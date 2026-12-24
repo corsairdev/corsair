@@ -1,0 +1,216 @@
+displayName: Hotmart
+domain: hotmart.com
+category: commerce
+description: Look up Hotmart sales, commissions, subscribers and course progress. Refund sales, manage subscriptions, and create coupons and payment links.
+readmeAuthLine: Create a credential under **Tools > Developer Credentials** in Hotmart and copy its Client ID and Client Secret.
+recommendedAuth: api_key
+connect:
+  fields:
+    client_id:
+      required: true
+      label: Client ID
+    api_key:
+      required: true
+      label: Client Secret
+    environment:
+      optional: true
+      label: Environment
+      example: production
+  check:
+    op: account.me
+overviewNote: |-
+  1. In Hotmart, open **Tools > [Developer Credentials](https://app-vlc.hotmart.com/tools/credentials)** and choose **Create Credential**.
+  2. Leave **Sandbox** unticked for your real account.
+  3. Copy the **Client ID** and **Client Secret** here. You don't need the Basic token.
+
+  Corsair signs in with them and renews the access token by itself. To try the plugin with Hotmart's made-up data, create a Sandbox credential and set `environment` to `sandbox`.
+
+  Dates are milliseconds since 1970 in UTC. Lists use `page_token`: pass `page_info.next_page_token` back until it is missing.
+
+  `sales.list`, `sales.listCommissions`, `sales.listParticipants`, `sales.listPriceDetails` and `sales.summarize` return only APPROVED and COMPLETE sales unless you set `transaction` or `transaction_status`. To follow a sale, use its `transaction` code, such as HP17715690036014.
+
+  Refunds, charges, cancellations, plan changes, coupons and new payment links ask for approval first.
+
+  **Webhooks.** In Hotmart open **Tools > Webhook**, add the URL from Corsair with version 2.0.0, and pick your events. Then copy the **hottok** from the Webhook tool's authentication tab and save it as the webhook secret. Hotmart sends that same token with every delivery and doesn't sign the content, so look a sale up before you act on it. Hooks receive codes and IDs, never buyer details.
+
+  [API reference](https://developers.hotmart.com/docs/en/)
+examples:
+  read:
+    path: sales.list
+    title: Find refunded sales
+    args:
+      transaction_status: REFUNDED
+      max_results: 20
+  write:
+    path: sales.refund
+    title: Refund a sale
+    args:
+      transaction: HP17715690036014
+apiExamples:
+  sales.list:
+    args:
+      transaction_status: REFUNDED
+      max_results: 20
+  sales.listCommissions:
+    args:
+      product_id: 2125812
+      commission_as: PRODUCER
+  sales.listParticipants:
+    args:
+      transaction: HP10014546320130
+  sales.listPriceDetails:
+    args:
+      transaction_status: CANCELLED
+      payment_type: CREDIT_CARD
+  sales.summarize:
+    args:
+      start_date: 1622689200000
+      end_date: 1622948400000
+  sales.refund:
+    args:
+      transaction: HP17715690036014
+  sales.createBankSlip:
+    args:
+      transaction: HP17715690036014
+  subscriptions.list:
+    args:
+      status:
+      - CANCELLED_BY_SELLER
+      - ACTIVE
+      product_id: 123456
+  subscriptions.summarize:
+    args:
+      accession_date: 1682910000000
+      end_accession_date: 1696374925000
+      max_results: 500
+  subscriptions.listTransactions:
+    args:
+      transaction_date: 1262354400000
+      end_transaction_date: 1735830000000
+      max_results: 500
+  subscriptions.listPurchases:
+    args:
+      subscriber_code: ABC12DEF
+  subscriptions.cancel:
+    args:
+      subscriber_code: 9W2LNSG2
+      send_mail: false
+  subscriptions.cancelMany:
+    args:
+      subscriber_code:
+      - 9W2LNSG2
+      - RGT90XMB
+      send_mail: false
+  subscriptions.reactivate:
+    args:
+      subscriber_code: 9W2LNSG2
+      charge: false
+  subscriptions.reactivateMany:
+    args:
+      subscriber_code:
+      - 9W2LNSG2
+      - RGT90XMB
+      charge: false
+  subscriptions.changeBillingDay:
+    args:
+      subscriber_code: B2HNQAXJ
+      due_day: 5
+  subscriptions.listPlanOptions:
+    args:
+      subscriber_codes:
+      - 5DW65K3K
+  subscriptions.switchPlan:
+    args:
+      subscriber_code: 1HV92L6D
+      offer_code: tqme5v8a
+  installments.negotiate:
+    args:
+      subscription_id: 123456
+      recurrences:
+      - 3
+      payment_type: PIX
+      discount:
+        type: CUSTOM
+        value: 100.11
+  products.list:
+    args:
+      status: ACTIVE
+      max_results: 50
+  products.listOffers:
+    args:
+      ucode: f2b3be1f-313f-4a2d-b5b7-1c39d67dd3ee
+  products.listPlans:
+    args:
+      ucode: 26a97448-2ac2-458d-9e03-bcc01e82bdd8
+  products.setBuyerEmails:
+    args:
+      product_id: 7487901
+      is_allowed_to_email_the_buyer: false
+  coupons.list:
+    args:
+      product_id: 1234567
+      code: AUTUMN20
+  coupons.create:
+    args:
+      product_id: 1234567
+      code: AUTUMN20
+      discount: 0.2
+  coupons.delete:
+    args:
+      coupon_id: 16
+  students.list:
+    args:
+      subdomain: my-subdomain
+      email: alex@example.org
+  students.getProgress:
+    args:
+      user_id: n2OM623n46
+      subdomain: my-subdomain
+  modules.list:
+    args:
+      subdomain: my-subdomain
+      is_extra: false
+  modules.listPages:
+    args:
+      module_id: 2z7ramxejw
+      product_id: 1117869
+  paymentLinks.create:
+    args:
+      name: My Payment Link
+      value: 10.25
+      currency: USD
+      checkout_configuration:
+        is_offer_paypal: true
+  paymentLinks.addOffer:
+    args:
+      payment_link_ucode: 5f082c58-98da-9e4959
+      name: Promo Price
+      value: 8.5
+      currency: USD
+  paymentLinks.addPlan:
+    args:
+      payment_link_ucode: 5f082c58-98da-9e4959
+      name: Promo Plan
+      value: 8.5
+      currency: USD
+      periodicity: MONTHLY
+      billing_configuration:
+        billing_type: UNTIL_CUSTOMER_CANCELS
+  paymentLinks.chargeOffer:
+    args:
+      token: f9ff1f36-ce3f-40e5-825f-16390a0a91d6
+      sck: recurrence2
+      offer_code: 20q1tm6p
+  paymentLinks.chargeAmount:
+    args:
+      token: f9ff1f36-ce3f-40e5-825f-16390a0a91d6
+      sck: recurrence2
+      value: 10.25
+  tickets.getEvent:
+    args:
+      event_id: 4744896
+  tickets.listParticipants:
+    args:
+      event_id: 4744896
+      ticket_status: SOLD
+      checkin_status: CONCLUDED

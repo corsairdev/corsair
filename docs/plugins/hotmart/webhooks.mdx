@@ -1,0 +1,1945 @@
+---
+title: "Hotmart webhooks"
+sidebarTitle: "Webhooks"
+description: "Hotmart incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Hotmart plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/hotmart/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `club`
+  - `firstAccess` (`club.firstAccess`)
+  - `moduleCompleted` (`club.moduleCompleted`)
+- `order`
+  - `fulfillmentRequested` (`order.fulfillmentRequested`)
+- `purchase`
+  - `approved` (`purchase.approved`)
+  - `bankSlipCreated` (`purchase.bankSlipCreated`)
+  - `canceled` (`purchase.canceled`)
+  - `cartAbandoned` (`purchase.cartAbandoned`)
+  - `chargeback` (`purchase.chargeback`)
+  - `completed` (`purchase.completed`)
+  - `delayed` (`purchase.delayed`)
+  - `expired` (`purchase.expired`)
+  - `refunded` (`purchase.refunded`)
+  - `refundRequested` (`purchase.refundRequested`)
+- `subscription`
+  - `canceled` (`subscription.canceled`)
+  - `chargeDateChanged` (`subscription.chargeDateChanged`)
+  - `planSwitched` (`subscription.planSwitched`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Club
+
+### First Access
+
+`club.firstAccess`
+
+A student opened the members area for the first time.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        club: {
+            firstAccess: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Module Completed
+
+`club.moduleCompleted`
+
+A student finished a module.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        club: {
+            moduleCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Order
+
+### Fulfillment Requested
+
+`order.fulfillmentRequested`
+
+An order with physical products is ready to be prepared and shipped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        order: {
+            fulfillmentRequested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Purchase
+
+### Approved
+
+`purchase.approved`
+
+A payment was approved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        purchase: {
+            approved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Bank Slip Created
+
+`purchase.bankSlipCreated`
+
+A bank slip, Pix or similar is waiting for payment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        purchase: {
+            bankSlipCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Canceled
+
+`purchase.canceled`
+
+A purchase was canceled, for example because the card was refused.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        purchase: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Cart Abandoned
+
+`purchase.cartAbandoned`
+
+A visitor left the checkout without buying.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        purchase: {
+            cartAbandoned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Chargeback
+
+`purchase.chargeback`
+
+The buyer disputed the charge with their bank.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        purchase: {
+            chargeback: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`purchase.completed`
+
+A purchase passed its guarantee period and can't be refunded any more.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        purchase: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delayed
+
+`purchase.delayed`
+
+A payment is overdue.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        purchase: {
+            delayed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`purchase.expired`
+
+A bank slip or Pix expired unpaid.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        purchase: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refunded
+
+`purchase.refunded`
+
+A purchase was refunded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        purchase: {
+            refunded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refund Requested
+
+`purchase.refundRequested`
+
+The buyer asked for a refund.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        purchase: {
+            refundRequested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscription
+
+### Canceled
+
+`subscription.canceled`
+
+A subscription was canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        subscription: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Charge Date Changed
+
+`subscription.chargeDateChanged`
+
+A subscription's billing day changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        subscription: {
+            chargeDateChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Plan Switched
+
+`subscription.planSwitched`
+
+A subscriber moved to another plan.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event` | `string` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `creation_date` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    status?: string | null,
+    offer?: {
+      code?: string | null
+    } | null,
+    recurrence_number?: number | string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  subscriber?: {
+    code?: string | null
+  } | null,
+  subscription?: {
+    id?: string | number | null,
+    status?: string | null,
+    subscriber_code?: string | null,
+    subscriber?: {
+      code?: string | null
+    } | null,
+    product?: {
+      id?: string | number | null
+    } | null,
+    plan?: {
+      id?: string | number | null
+    } | null
+  } | null,
+  plan?: {
+    id?: string | number | null
+  } | null,
+  plans?: {
+    id?: string | number | null,
+    current?: boolean | null
+  }[] | null,
+  module?: {
+    id?: string | number | null
+  } | null,
+  line_items?: {
+    product?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: PURCHASE_APPROVED | PURCHASE_COMPLETE | PURCHASE_CANCELED | PURCHASE_REFUNDED | PURCHASE_CHARGEBACK | PURCHASE_PROTEST | PURCHASE_DELAYED | PURCHASE_EXPIRED | PURCHASE_BILLET_PRINTED | PURCHASE_OUT_OF_SHOPPING_CART | SUBSCRIPTION_CANCELLATION | SWITCH_PLAN | UPDATE_SUBSCRIPTION_CHARGE_DATE | CLUB_FIRST_ACCESS | CLUB_MODULE_COMPLETED | ORDER_FULFILLMENT,
+  eventId: string | number,
+  createdAt?: number | string | null,
+  transaction?: string | null,
+  status?: string | null,
+  productId?: string | number | null,
+  productIds?: (string | number)[],
+  offerCode?: string | null,
+  subscriberCode?: string | null,
+  subscriptionId?: string | number | null,
+  planId?: string | number | null,
+  moduleId?: string | number | null,
+  recurrenceNumber?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+hotmart({
+    webhookHooks: {
+        subscription: {
+            planSwitched: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

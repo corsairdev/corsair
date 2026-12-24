@@ -1,0 +1,2490 @@
+---
+title: "Hotmart API reference"
+sidebarTitle: "API"
+description: "API reference for the Hotmart plugin in Corsair: every `hotmart.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### me
+
+`account.me`
+
+Get your own Hotmart profile: name, email, phone, address, time zone and commission currency.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.account.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `currency_code_commission` | `string \| null` | No | — |
+| `login` | `string \| null` | No | — |
+| `ucode` | `string \| null` | No | — |
+| `ddd_phone` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `url_photo` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `entity_type` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address?: string | null,
+  neighborhood?: string | null,
+  country?: string | null,
+  number?: string | null,
+  state?: string | null,
+  city?: string | null,
+  zip_code?: string | null,
+  complement?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Coupons
+
+### create
+
+`coupons.create`
+
+Create a coupon buyers can use. discount is a share, so 0.2 takes 20% off. Add offer_ids to limit it, or affiliate to share it with one affiliate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.coupons.create({ product_id: 1234567, code: 'AUTUMN20', discount: 0.2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Product ID from products.list |
+| `code` | `string` | Yes | Coupon code (max length = 25) |
+| `discount` | `number` | Yes | Share taken off, above 0 and below 0.99 |
+| `start_date` | `number` | No | Start of the period, in milliseconds since 1970 UTC |
+| `end_date` | `number` | No | End of the period, in milliseconds since 1970 UTC |
+| `affiliate` | `number` | No | ID of the affiliate to share it with |
+| `offer_ids` | `(string \| number)[]` | No | Offers the coupon works on |
+
+
+
+**Output:** `null`
+
+
+---
+
+### delete
+
+`coupons.delete`
+
+Delete a coupon, so its code stops working. Find its ID with coupons.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.coupons.delete({ coupon_id: 16 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### list
+
+`coupons.list`
+
+List a product's coupons, or find one by its code.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.coupons.list({ product_id: 1234567, code: 'AUTUMN20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Product ID from products.list |
+| `code` | `string` | No | Text representing an operator parameter as a coupon code. |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  start_date?: number | string | null,
+  status?: string | null,
+  time_zone?: {
+    offset?: string | null,
+    description?: string | null,
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  description?: string | null,
+  name?: string | null,
+  offset?: string | null,
+  active?: boolean | null,
+  coupon_code?: string | null,
+  discount?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null,
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Installments
+
+### negotiate
+
+`installments.negotiate`
+
+Create a Pix or bank slip a buyer can use to pay overdue instalments, with an optional discount. Hotmart returns the payment code; it doesn't say it contacts the buyer. Hotmart Club subscriptions allow only the latest instalment, others up to five.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.installments.negotiate({
+	subscription_id: 123456,
+	recurrences: [3],
+	payment_type: 'PIX',
+	discount: { type: 'CUSTOM', value: 100.11 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| number` | Yes | Displays the ID number of the subscription product at Hotmart. |
+| `recurrences` | `number[]` | Yes | Numbers of the instalments to renegotiate, 1 to 5 of them |
+| `payment_type` | `string` | Yes | PIX, BILLET (bank slip) or CASH_PAYMENT |
+| `discount` | `object` | No | This is the information about the discount, in case you want to offer any. |
+| `document` | `string` | No | The buyer's CPF or CNPJ, needed for a bank slip |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  type?: string,
+  value?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| number \| null` | No | — |
+| `transaction` | `string \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  type?: string | null,
+  expiration_date?: number | string | null,
+  billet_url?: string | null,
+  billet_barcode?: string | null,
+  pix_code?: string | null,
+  pix_qrcode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Modules
+
+### list
+
+`modules.list`
+
+List the modules of a members area.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.modules.list({ subdomain: 'my-subdomain', is_extra: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | Members area subdomain: the part before .club.hotmart.com in its address |
+| `is_extra` | `boolean` | No | Parameter to indicate if extra modules should be returned. The value true means that extra modules will be returned, false means that only main modules will be returned. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  module_id?: string | number | null,
+  name?: string | null,
+  sequence?: number | string | null,
+  is_public?: boolean | null,
+  is_extra?: boolean | null,
+  is_extra_paid?: boolean | null,
+  classes?: string[] | null,
+  total_pages?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPages
+
+`modules.listPages`
+
+List the pages of a module, with ratings, comments and release rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.modules.listPages({ module_id: '2z7ramxejw', product_id: 1117869 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module_id` | `string \| number` | Yes | Module ID from modules.list |
+| `product_id` | `string \| number` | Yes | Product ID from products.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  page_id?: string | number | null,
+  name?: string | null,
+  page_order?: number | string | null,
+  type?: string | null,
+  published?: boolean | null,
+  total_comments?: number | string | null,
+  rates_average?: number | string | null,
+  rates?: any | null,
+  has_media?: boolean | null,
+  driping_configs?: {
+    liberation?: {
+      type?: string | null,
+      liberation_date?: string | null,
+      liberation_days?: string | null,
+      page_id?: string | number | null
+    } | null,
+    expiration?: {
+      type?: string | null,
+      duration_days?: string | null
+    } | null,
+    classes?: {
+      id?: string | number | null,
+      name?: string | null,
+      default_class?: boolean | null
+    }[] | null
+  }[] | null,
+  dripping_configs?: {
+    liberation?: {
+      type?: string | null,
+      liberation_days?: number | string | null,
+      liberation_date?: string | null,
+      page_id?: string | number | null
+    } | null,
+    expiration?: {
+      type?: string | null,
+      duration_days?: number | string | null
+    } | null,
+    classes?: {
+      id?: string | number | null,
+      name?: string | null,
+      default_class?: boolean | null
+    }[] | null
+  }[] | null,
+  page_dd?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Payment Links
+
+### addOffer
+
+`paymentLinks.addOffer`
+
+Add another price to a payment link. With is_main_offer true it becomes the price buyers see by default.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.paymentLinks.addOffer({
+	payment_link_ucode: '5f082c58-98da-9e4959',
+	name: 'Promo Price',
+	value: 8.5,
+	currency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_link_ucode` | `string \| number` | Yes | Payment link ucode from paymentLinks.list |
+| `name` | `string` | Yes | The name of your offer and how it will be displayed in your reports, checkout page and notifications. Choose a name that makes sense to you and your customers. |
+| `value` | `number` | Yes | Price in whole currency units, so 10.25 is 10.25 |
+| `currency` | `string` | Yes | Base currency, such as BRL, USD or EUR. The checkout converts it for the buyer |
+| `is_main_offer` | `boolean` | No | Make this the link's default price |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ucode` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `offer_code` | `string \| null` | No | — |
+| `offer_name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+### addPlan
+
+`paymentLinks.addPlan`
+
+Add another subscription plan to a payment link, with an optional trial.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.paymentLinks.addPlan({
+	payment_link_ucode: '5f082c58-98da-9e4959',
+	name: 'Promo Plan',
+	value: 8.5,
+	currency: 'USD',
+	periodicity: 'MONTHLY',
+	billing_configuration: { billing_type: 'UNTIL_CUSTOMER_CANCELS' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_link_ucode` | `string \| number` | Yes | Payment link ucode from paymentLinks.list |
+| `name` | `string` | Yes | The name of your plan and how it will be displayed in your reports, checkout page and notifications. Choose a name that makes sense to you and your customers. |
+| `value` | `number` | Yes | Price in whole currency units, so 10.25 is 10.25 |
+| `currency` | `string` | Yes | Base currency, such as BRL, USD or EUR. The checkout converts it for the buyer |
+| `periodicity` | `WEEKLY \| MONTHLY \| BIMONTHLY \| QUARTERLY \| SEMIANNUAL \| ANNUAL` | Yes | Time between payments |
+| `billing_configuration` | `object` | Yes | How often the subscriber is billed |
+| `trial` | `object` | No | A trial before the first payment |
+
+<AccordionGroup>
+<Accordion title="billing_configuration full type">
+
+```text
+{
+  billing_type: PREDETERMINATED_RECURRENCY | UNTIL_CUSTOMER_CANCELS,
+  max_number_of_payments?: number
+}
+```
+</Accordion>
+
+<Accordion title="trial full type">
+
+```text
+{
+  trial_type?: FREE | TEST_DRIVE,
+  trial_period?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_name` | `string \| null` | No | — |
+| `plan_code` | `string \| null` | No | — |
+| `ucode` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+### chargeAmount
+
+`paymentLinks.chargeAmount`
+
+Charge a customer's saved payment details for an amount. The payment runs in the background, so check it with sales.list or a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.paymentLinks.chargeAmount({ token: 'f9ff1f36-ce3f-40e5-825f-16390a0a91d6', sck: 'recurrence2', value: 10.25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | Payment token Hotmart sent to your link_callback_url for this customer |
+| `sck` | `string` | Yes | Your own label for this charge, such as recurrence2 |
+| `value` | `number` | Yes | Price in whole currency units, so 10.25 is 10.25 |
+
+
+
+**Output:** `null`
+
+
+---
+
+### chargeOffer
+
+`paymentLinks.chargeOffer`
+
+Charge a customer's saved payment details for an offer. The payment runs in the background, so check it with sales.list or a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.paymentLinks.chargeOffer({ token: 'f9ff1f36-ce3f-40e5-825f-16390a0a91d6', sck: 'recurrence2', offer_code: '20q1tm6p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | Payment token Hotmart sent to your link_callback_url for this customer |
+| `sck` | `string` | Yes | Your own label for this charge, such as recurrence2 |
+| `offer_code` | `string` | Yes | The offer code used for billing is usually an 8-character string, such as 20q1tm6p. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### create
+
+`paymentLinks.create`
+
+Create a payment link: a live checkout anyone with the address can pay on, once or as a subscription. By default Hotmart doesn't email these buyers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.paymentLinks.create({
+	name: 'My Payment Link',
+	value: 10.25,
+	currency: 'USD',
+	checkout_configuration: { is_offer_paypal: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of your link and how it will be displayed in your reports, checkout page and notifications. Choose a name that makes sense to you and your customers. |
+| `value` | `number` | Yes | Price in whole currency units, so 10.25 is 10.25 |
+| `currency` | `string` | Yes | Base currency, such as BRL, USD or EUR. The checkout converts it for the buyer |
+| `checkout_configuration` | `object` | No | Where you define various checkout settings, such as available payment methods, thank you page redirect (coming soon), form fields (coming soon) etc. |
+| `link_configuration` | `object` | No | Where you define the callback URLs to receive payment link notifications. |
+| `subscription` | `object` | No | Makes the link sell a subscription |
+
+<AccordionGroup>
+<Accordion title="checkout_configuration full type">
+
+```text
+{
+  is_offer_pix?: boolean,
+  is_offer_paypal?: boolean,
+  is_offer_balance?: boolean,
+  is_hotmart_can_send_notification_for_buyer?: boolean,
+  offer_billet?: {
+    is_offer_billet?: boolean,
+    weekdays?: string[]
+  },
+  custom_thanks_page?: {
+    purchase_approved_url?: string,
+    purchase_waiting_payment_url?: string,
+    purchase_under_analysis_url?: string
+  },
+  is_show_coupon_option?: boolean,
+  is_request_buyer_address?: boolean,
+  is_request_phone_number?: boolean,
+  is_request_id_number?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="link_configuration full type">
+
+```text
+{
+  link_callback_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  periodicity: WEEKLY | MONTHLY | BIMONTHLY | QUARTERLY | SEMIANNUAL | ANNUAL,
+  billing_configuration: {
+    billing_type: PREDETERMINATED_RECURRENCY | UNTIL_CUSTOMER_CANCELS,
+    max_number_of_payments?: number
+  },
+  trial?: {
+    trial_type?: FREE | TEST_DRIVE,
+    trial_period?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ucode` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`paymentLinks.list`
+
+List your payment links and their addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.paymentLinks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+| `max_results` | `number` | No | Most records to return on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ucode?: string | null,
+  name?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  total_results?: number | string | null,
+  next_page_token?: string | null,
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Products
+
+### list
+
+`products.list`
+
+List your products with their ID, ucode, status and format.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.products.list({ status: 'ACTIVE', max_results: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_results` | `number` | No | Most records to return on one page |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+| `id` | `string \| number` | No | Unique identifier (ID) of the product (7-digit number). |
+| `status` | `DRAFT \| ACTIVE \| PAUSED \| NOT_APPROVED \| IN_REVIEW \| DELETED \| CHANGES_PENDING_ON_PRODUCT` | No | Product status |
+| `format` | `EBOOK \| SOFTWARE \| MOBILE_APPS \| VIDEOS \| AUDIOS \| TEMPLATES \| IMAGES \| ONLINE_COURSE \| SERIAL_CODES \| ETICKET \| ONLINE_SERVICE \| ONLINE_EVENT \| BUNDLE \| COMMUNITY \| AGENT` | No | Product format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  ucode?: string | null,
+  status?: string | null,
+  created_at?: number | string | null,
+  format?: string | null,
+  is_subscription?: boolean | null,
+  warranty_period?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  next_page_token?: string | null,
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listOffers
+
+`products.listOffers`
+
+List a product's offers with price, code and checkout link.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.products.listOffers({ ucode: 'f2b3be1f-313f-4a2d-b5b7-1c39d67dd3ee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ucode` | `string \| number` | Yes | Product ucode from products.list |
+| `max_results` | `number` | No | Most records to return on one page |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  description?: string | null,
+  price?: {
+    value?: number | string | null,
+    currency_code?: string | null
+  } | null,
+  payment_mode?: string | null,
+  is_currency_conversion_enabled?: boolean | null,
+  is_smart_recovery_enabled?: boolean | null,
+  is_main_offer?: boolean | null,
+  direct_offer_link_for_creator?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  next_page_token?: string | null,
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPlans
+
+`products.listPlans`
+
+List the subscription plans of a product with price and billing period.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.products.listPlans({ ucode: '26a97448-2ac2-458d-9e03-bcc01e82bdd8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ucode` | `string \| number` | Yes | Product ucode from products.list |
+| `max_results` | `number` | No | Most records to return on one page |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  description?: string | null,
+  value?: number | string | null,
+  periodicity?: string | null,
+  max_installments?: number | string | null,
+  currency_code?: string | null,
+  payment_mode?: string | null,
+  trial_period?: number | string | null,
+  is_subscription_recovery_enabled?: number | string | boolean | null,
+  is_switch_plan_enabled?: number | string | boolean | null,
+  price?: {
+    currency_code?: string | null,
+    value?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  next_page_token?: string | null,
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setBuyerEmails
+
+`products.setBuyerEmails`
+
+Turn Hotmart's transactional emails to a product's buyers on or off. Off means buyers no longer get purchase and access emails from Hotmart.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.products.setBuyerEmails({ product_id: 7487901, is_allowed_to_email_the_buyer: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Product ID from products.list |
+| `is_allowed_to_email_the_buyer` | `boolean` | Yes | false stops the emails |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number \| null` | No | — |
+| `is_allowed_to_email_the_buyer` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Sales
+
+### createBankSlip
+
+`sales.createBankSlip`
+
+Issue a new bank slip (boleto) for a sale and get its link. You must be the seller. Hotmart doesn't say what happens to the old slip.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.sales.createBankSlip({ transaction: 'HP17715690036014' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `string \| number` | Yes | Sale code, such as HP17715690036014 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billet_url` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`sales.list`
+
+List your sales with buyer, product, price, payment and Hotmart's fee. Only APPROVED and COMPLETE sales are returned unless you filter by transaction or transaction_status.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.sales.list({ transaction_status: 'REFUNDED', max_results: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_results` | `number` | No | Most records to return on one page |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+| `product_id` | `string \| number` | No | Product ID from products.list |
+| `start_date` | `number` | No | Start of the period, in milliseconds since 1970 UTC |
+| `end_date` | `number` | No | End of the period, in milliseconds since 1970 UTC |
+| `sales_source` | `string` | No | SRC code used in the link on the product payment page to track the origin. E.g., pay.hotmart.com/B00000000T?src=campaignname |
+| `transaction` | `string` | No | Sale code, such as HP17715690036014 |
+| `buyer_name` | `string` | No | Buyer Name. |
+| `buyer_email` | `string` | No | Email address of the buyer. You can use this information to search for specific purchases. |
+| `transaction_status` | `APPROVED \| BLOCKED \| CANCELLED \| CHARGEBACK \| COMPLETE \| EXPIRED \| NO_FUNDS \| OVERDUE \| PARTIALLY_REFUNDED \| PRE_ORDER \| PRINTED_BILLET \| PROCESSING_TRANSACTION \| PROTESTED \| REFUNDED \| STARTED \| UNDER_ANALISYS \| WAITING_PAYMENT` | No | Sale status. Without it, or transaction, only APPROVED and COMPLETE sales are returned |
+| `payment_type` | `BILLET \| CASH_PAYMENT \| CREDIT_CARD \| DIRECT_BANK_TRANSFER \| DIRECT_DEBIT \| FINANCED_BILLET \| FINANCED_INSTALLMENT \| GOOGLE_PAY \| HOTCARD \| HYBRID \| MANUAL_TRANSFER \| PAYPAL \| PAYPAL_INTERNACIONAL \| PICPAY \| PIX \| SAMSUNG_PAY \| WALLET` | No | How the buyer paid |
+| `offer_code` | `string` | No | Offer code of the product. |
+| `commission_as` | `PRODUCER \| COPRODUCER \| AFFILIATE` | No | The role you earned the commission in |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  product?: {
+    name?: string | null,
+    id?: string | number | null
+  } | null,
+  buyer?: {
+    name?: string | null,
+    ucode?: string | null,
+    email?: string | null
+  } | null,
+  producer?: {
+    name?: string | null,
+    ucode?: string | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    order_date?: number | string | null,
+    approved_date?: number | string | null,
+    status?: string | null,
+    recurrency_number?: number | string | null,
+    is_subscription?: boolean | null,
+    commission_as?: string | null,
+    price?: {
+      currency_code?: string | null,
+      value?: number | string | null
+    } | null,
+    payment?: {
+      method?: string | null,
+      installments_number?: number | string | null,
+      type?: string | null
+    } | null,
+    tracking?: {
+      source?: string | null,
+      source_sck?: string | null,
+      external_code?: string | null
+    } | null,
+    warranty_expire_date?: number | string | null,
+    offer?: {
+      payment_mode?: string | null,
+      code?: string | null
+    } | null,
+    hotmart_fee?: {
+      fixed?: number | string | null,
+      base?: number | string | null,
+      percentage?: number | string | null,
+      total?: number | string | null,
+      currency_code?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  total_results?: number | string | null,
+  next_page_token?: string | null,
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listCommissions
+
+`sales.listCommissions`
+
+List how each sale's commission was split between producer, co-producers and affiliates.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.sales.listCommissions({ product_id: 2125812, commission_as: 'PRODUCER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_results` | `number` | No | Most records to return on one page |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+| `product_id` | `string \| number` | No | Product ID from products.list |
+| `start_date` | `number` | No | Start of the period, in milliseconds since 1970 UTC |
+| `end_date` | `number` | No | End of the period, in milliseconds since 1970 UTC |
+| `transaction` | `string` | No | Sale code, such as HP17715690036014 |
+| `commission_as` | `PRODUCER \| COPRODUCER \| AFFILIATE` | No | The role you earned the commission in |
+| `transaction_status` | `APPROVED \| BLOCKED \| CANCELLED \| CHARGEBACK \| COMPLETE \| EXPIRED \| NO_FUNDS \| OVERDUE \| PARTIALLY_REFUNDED \| PRE_ORDER \| PRINTED_BILLET \| PROCESSING_TRANSACTION \| PROTESTED \| REFUNDED \| STARTED \| UNDER_ANALISYS \| WAITING_PAYMENT` | No | Sale status. Without it, or transaction, only APPROVED and COMPLETE sales are returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  transaction?: string | null,
+  product?: {
+    name?: string | null,
+    id?: string | number | null
+  } | null,
+  exchange_rate_currency_payout?: number | string | null,
+  commissions?: {
+    commission?: {
+      currency_value?: string | null,
+      value?: number | string | null
+    } | null,
+    user?: {
+      ucode?: string | null,
+      name?: string | null
+    } | null,
+    source?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  total_results?: number | string | null,
+  next_page_token?: string | null,
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listParticipants
+
+`sales.listParticipants`
+
+List the people in each sale, such as buyer, producer and affiliate, with their contact details.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.sales.listParticipants({ transaction: 'HP10014546320130' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_results` | `number` | No | Most records to return on one page |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+| `product_id` | `string \| number` | No | Product ID from products.list |
+| `start_date` | `number` | No | Start of the period, in milliseconds since 1970 UTC |
+| `end_date` | `number` | No | End of the period, in milliseconds since 1970 UTC |
+| `buyer_email` | `string` | No | Email address of the buyer. You can use this data to search for purchases made by specific people. |
+| `sales_source` | `string` | No | SRC code used in the link of the product payment page to identify the origin. E.g., pay.hotmart.com/B00000000T?src=campaignname |
+| `transaction` | `string` | No | Sale code, such as HP17715690036014 |
+| `buyer_name` | `string` | No | Buyer Name. |
+| `affiliate_name` | `string` | No | Name of the affiliate responsible for the sale (when the sale is made by an affiliate of your product). |
+| `commission_as` | `PRODUCER \| COPRODUCER \| AFFILIATE` | No | The role you earned the commission in |
+| `transaction_status` | `APPROVED \| BLOCKED \| CANCELLED \| CHARGEBACK \| COMPLETE \| EXPIRED \| NO_FUNDS \| OVERDUE \| PARTIALLY_REFUNDED \| PRE_ORDER \| PRINTED_BILLET \| PROCESSING_TRANSACTION \| PROTESTED \| REFUNDED \| STARTED \| UNDER_ANALISYS \| WAITING_PAYMENT` | No | Sale status. Without it, or transaction, only APPROVED and COMPLETE sales are returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  transaction?: string | null,
+  product?: {
+    name?: string | null,
+    id?: string | number | null
+  } | null,
+  users?: {
+    role?: string | null,
+    user?: {
+      ucode?: string | null,
+      locale?: string | null,
+      name?: string | null,
+      trade_name?: string | null,
+      cellphone?: string | null,
+      phone?: string | null,
+      email?: string | null,
+      documents?: {
+        value?: string | null,
+        type?: string | null
+      }[] | null,
+      address?: {
+        city?: string | null,
+        state?: string | null,
+        country?: string | null,
+        zip_code?: string | null,
+        address?: string | null,
+        complement?: string | null,
+        neighborhood?: string | null,
+        number?: string | null
+      } | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  total_results?: number | string | null,
+  next_page_token?: string | null,
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPriceDetails
+
+`sales.listPriceDetails`
+
+Break down what each buyer paid: base price, tax, instalment interest and coupon.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.sales.listPriceDetails({ transaction_status: 'CANCELLED', payment_type: 'CREDIT_CARD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_results` | `number` | No | Most records to return on one page |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+| `product_id` | `string \| number` | No | Product ID from products.list |
+| `start_date` | `number` | No | Start of the period, in milliseconds since 1970 UTC |
+| `end_date` | `number` | No | End of the period, in milliseconds since 1970 UTC |
+| `transaction` | `string` | No | Sale code, such as HP17715690036014 |
+| `transaction_status` | `STARTED \| COMPLETE \| PRINTED_BILLET \| WAITING_PAYMENT \| APPROVED \| UNDER_ANALISYS \| CANCELLED \| PROTESTED \| REFUNDED \| CHARGEBACK \| BLOCKED \| OVERDUE \| EXPIRED \| PARTIALLY_REFUNDED` | No | Sale status. Without it, or transaction, only APPROVED and COMPLETE sales are returned |
+| `payment_type` | `BILLET \| CASH_PAYMENT \| CREDIT_CARD \| DIRECT_BANK_TRANSFER \| DIRECT_DEBIT \| FINANCED_BILLET \| FINANCED_INSTALLMENT \| GOOGLE_PAY \| HOTCARD \| HYBRID \| MANUAL_TRANSFER \| PAYPAL \| PAYPAL_INTERNACIONAL \| PICPAY \| PIX \| SAMSUNG_PAY \| WALLET` | No | How the buyer paid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  transaction?: string | null,
+  product?: {
+    name?: string | null,
+    id?: string | number | null
+  } | null,
+  base?: {
+    currency_code?: string | null,
+    value?: number | string | null
+  } | null,
+  total?: {
+    currency_code?: string | null,
+    value?: number | string | null
+  } | null,
+  vat?: {
+    currency_code?: string | null,
+    value?: number | string | null
+  } | null,
+  fee?: {
+    currency_code?: string | null,
+    value?: number | string | null
+  } | null,
+  coupon?: {
+    code?: string | null,
+    value?: number | string | null
+  } | null,
+  real_conversion_rate?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  total_results?: number | string | null,
+  next_page_token?: string | null,
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### refund
+
+`sales.refund`
+
+Refund a sale to the buyer. The sale must be approved or complete, out of any trial, and inside its refund period (30 days when an affiliate sold it). BACS and SEPA payments can't be refunded here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.sales.refund({ transaction: 'HP17715690036014' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `string \| number` | Yes | Sale code, such as HP17715690036014 |
+
+
+
+**Output:** `null`
+
+
+---
+
+### summarize
+
+`sales.summarize`
+
+Add up commission per currency for the sales that match your filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.sales.summarize({ start_date: 1622689200000, end_date: 1622948400000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_results` | `number` | No | Most records to return on one page |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+| `product_id` | `string \| number` | No | Product ID from products.list |
+| `start_date` | `number` | No | Start of the period, in milliseconds since 1970 UTC |
+| `end_date` | `number` | No | End of the period, in milliseconds since 1970 UTC |
+| `sales_source` | `string` | No | SRC code used in the link of the product payment page to identify the origin. E.g., pay.hotmart.com/B00000000T?src=campaignname |
+| `affiliate_name` | `string` | No | Name of the affiliate responsible for the sale (when the sale is made by an affiliate of your product). |
+| `payment_type` | `BILLET \| CASH_PAYMENT \| CREDIT_CARD \| DIRECT_BANK_TRANSFER \| DIRECT_DEBIT \| FINANCED_BILLET \| FINANCED_INSTALLMENT \| GOOGLE_PAY \| HOTCARD \| HYBRID \| MANUAL_TRANSFER \| PAYPAL \| PAYPAL_INTERNACIONAL \| PICPAY \| PIX \| SAMSUNG_PAY \| WALLET` | No | How the buyer paid |
+| `offer_code` | `string` | No | Offer code of the product being sold. |
+| `transaction` | `string` | No | Sale code, such as HP17715690036014 |
+| `transaction_status` | `APPROVED \| BLOCKED \| CANCELLED \| CHARGEBACK \| COMPLETE \| EXPIRED \| NO_FUNDS \| OVERDUE \| PARTIALLY_REFUNDED \| PRE_ORDER \| PRINTED_BILLET \| PROCESSING_TRANSACTION \| PROTESTED \| REFUNDED \| STARTED \| UNDER_ANALISYS \| WAITING_PAYMENT` | No | Sale status. Without it, or transaction, only APPROVED and COMPLETE sales are returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  total_items?: number | string | null,
+  total_value?: {
+    currency_code?: string | null,
+    value?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  total_results?: number | string | null,
+  next_page_token?: string | null,
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Students
+
+### getProgress
+
+`students.getProgress`
+
+List the lessons of one student and which ones they completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.students.getProgress({ user_id: 'n2OM623n46', subdomain: 'my-subdomain' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | Student ID from students.list |
+| `subdomain` | `string` | Yes | Members area subdomain: the part before .club.hotmart.com in its address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lessons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lessons full type">
+
+```text
+{
+  page_id?: string | number | null,
+  page_name?: string | null,
+  module_name?: string | null,
+  is_module_extra?: boolean | null,
+  is_completed?: boolean | null,
+  completed_date?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`students.list`
+
+List the students of a members area with their role, progress and last visit. Filter by all or part of an email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.students.list({ subdomain: 'my-subdomain', email: 'alex@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `string` | Yes | Members area subdomain: the part before .club.hotmart.com in its address |
+| `email` | `string` | No | Parameter that can be sent in the request for the data of a specific student by email. The value can be the complete email or part of it. |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+| `max_results` | `number` | No | Most records to return on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  user_id?: string | number | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  last_access_date?: number | string | null,
+  first_access_date?: number | string | null,
+  locale?: string | null,
+  plus_access?: string | null,
+  progress?: {
+    completed_percentage?: number | string | null,
+    total?: number | string | null,
+    completed?: number | string | null
+  } | null,
+  status?: string | null,
+  purchase_date?: number | string | null,
+  access_count?: number | string | null,
+  is_deletable?: boolean | null,
+  class_id?: string | number | null,
+  type?: string | null,
+  engagement?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  total_results?: number | string | null,
+  next_page_token?: string | null,
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscriptions
+
+### cancel
+
+`subscriptions.cancel`
+
+Cancel one subscription. Hotmart emails the subscriber unless send_mail is false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.subscriptions.cancel({ subscriber_code: '9W2LNSG2', send_mail: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_code` | `string \| number` | Yes | Subscriber code from subscriptions.list |
+| `send_mail` | `boolean` | No | Email the subscriber about the cancellation. Hotmart sends it unless this is false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `subscriber_code` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `current_recurrence` | `number \| string \| null` | No | — |
+| `date_last_recurrence` | `string \| null` | No | — |
+| `date_next_charge` | `string \| null` | No | — |
+| `due_day` | `number \| string \| null` | No | — |
+| `trial_period` | `number \| string \| null` | No | — |
+| `interval_type_between_charges` | `string \| null` | No | — |
+| `interval_between_charges` | `number \| string \| null` | No | — |
+| `max_charge_cycles` | `number \| string \| null` | No | — |
+| `activation_date` | `string \| null` | No | — |
+| `shopper` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shopper full type">
+
+```text
+{
+  email?: string | null,
+  phone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### cancelMany
+
+`subscriptions.cancelMany`
+
+Cancel several subscriptions. Hotmart emails each subscriber unless send_mail is false. Read fail_subscriptions for any that weren't canceled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.subscriptions.cancelMany({
+	subscriber_code: ['9W2LNSG2', 'RGT90XMB'],
+	send_mail: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_code` | `string[]` | Yes | Subscriber codes from subscriptions.list |
+| `send_mail` | `boolean` | No | Email the subscriber about the cancellation. Hotmart sends it unless this is false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success_subscriptions` | `object[] \| null` | No | — |
+| `fail_subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="success_subscriptions full type">
+
+```text
+{
+  status?: string | null,
+  subscriber_code?: string | null,
+  creation_date?: string | null,
+  current_recurrence?: number | string | null,
+  date_last_recurrence?: string | null,
+  date_next_charge?: string | null,
+  due_day?: number | string | null,
+  trial_period?: number | string | null,
+  interval_type_between_charges?: string | null,
+  interval_between_charges?: number | string | null,
+  max_charge_cycles?: number | string | null,
+  activation_date?: string | null,
+  shopper?: {
+    email?: string | null,
+    phone?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fail_subscriptions full type">
+
+```text
+{
+  status?: string | null,
+  error?: string | null,
+  subscriber_code?: string | null,
+  creation_date?: string | null,
+  current_recurrence?: number | string | null,
+  date_last_recurrence?: string | null,
+  date_next_charge?: string | null,
+  due_day?: number | string | null,
+  trial_period?: number | string | null,
+  interval_type_between_charges?: string | null,
+  interval_between_charges?: number | string | null,
+  max_charge_cycles?: number | string | null,
+  activation_date?: string | null,
+  shopper?: {
+    email?: string | null,
+    phone?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### changeBillingDay
+
+`subscriptions.changeBillingDay`
+
+Change the day of the month an active or overdue subscription is billed on. It takes effect after the next charge that is already scheduled, and isn't possible during a trial.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.subscriptions.changeBillingDay({ subscriber_code: 'B2HNQAXJ', due_day: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_code` | `string \| number` | Yes | Subscriber code from subscriptions.list |
+| `due_day` | `number` | Yes | Day of the month, 1 to 31 |
+
+
+
+**Output:** `null`
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+List subscriptions by product, plan, status, subscriber or date. Without dates, Hotmart looks at the last 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.subscriptions.list({
+	status: ['CANCELLED_BY_SELLER', 'ACTIVE'],
+	product_id: 123456,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_results` | `number` | No | Most records to return on one page |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+| `product_id` | `string \| number` | No | Product ID from products.list |
+| `plan` | `string[]` | No | Plan names |
+| `plan_id` | `string \| number` | No | Unique ID of the subscription plan. |
+| `accession_date` | `number` | No | Subscribed from this time, in milliseconds since 1970 UTC. Default: 30 days ago |
+| `end_accession_date` | `number` | No | Subscribed until this time, in milliseconds since 1970 UTC |
+| `status` | `(ACTIVE \| INACTIVE \| DELAYED \| CANCELLED_BY_CUSTOMER \| CANCELLED_BY_SELLER \| CANCELLED_BY_ADMIN \| STARTED \| OVERDUE)[]` | No | Any of these statuses |
+| `subscriber_code` | `string` | No | Subscriber code from subscriptions.list |
+| `subscriber_email` | `string` | No | Shows the subscriber's email. |
+| `transaction` | `string` | No | Sale code, such as HP17715690036014 |
+| `trial` | `boolean` | No | Shows whether the subscription you are looking for has a trial period or not. Some subscriptions may have a trial period at the beginning. |
+| `cancelation_date` | `number` | No | Canceled from this time, in milliseconds since 1970 UTC |
+| `end_cancelation_date` | `number` | No | Canceled until this time, in milliseconds since 1970 UTC |
+| `date_next_charge` | `number` | No | Next charge from this time, in milliseconds since 1970 UTC |
+| `end_date_next_charge` | `number` | No | Next charge until this time, in milliseconds since 1970 UTC |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  subscriber_code?: number | string | string | null,
+  subscription_id?: string | number | null,
+  status?: string | null,
+  accession_date?: number | string | null,
+  end_accession_date?: number | string | null,
+  request_date?: number | string | null,
+  date_next_charge?: number | string | null,
+  trial?: boolean | null,
+  transaction?: string | null,
+  plan?: {
+    name?: string | null,
+    id?: string | number | null,
+    recurrency_period?: number | string | null,
+    max_charge_cycles?: number | string | null
+  } | null,
+  product?: {
+    id?: string | number | null,
+    name?: string | null,
+    ucode?: string | null
+  } | null,
+  price?: {
+    value?: number | string | null,
+    currency_code?: string | null
+  } | null,
+  subscriber?: {
+    name?: string | null,
+    email?: string | null,
+    ucode?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  total_results?: number | string | null,
+  next_page_token?: string | null,
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPlanOptions
+
+`subscriptions.listPlanOptions`
+
+List the plans subscribers can be moved to. Pass subscriber codes, a product, or offer codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.subscriptions.listPlanOptions({
+	subscriber_codes: ['5DW65K3K'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_codes` | `string[]` | No | List with subscribers' unique codes. |
+| `product_id` | `string \| number` | No | Product ID from products.list |
+| `offer_codes` | `string[]` | No | List of product's offer codes. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  subscriber_code?: string | null,
+  status?: string | null,
+  date_next_charge?: number | string | null,
+  recurrency?: {
+    number?: number | string | null
+  } | null,
+  product?: {
+    name?: string | null
+  } | null,
+  subscriber?: {
+    name?: string | null,
+    email?: string | null
+  } | null,
+  plans?: {
+    name?: string | null,
+    frequency_recurrence_days?: string | null,
+    max_charge_cycles?: string | number | string | null,
+    offer?: {
+      code?: string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPurchases
+
+`subscriptions.listPurchases`
+
+List every payment one subscriber has made.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.subscriptions.listPurchases({ subscriber_code: 'ABC12DEF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_code` | `string \| number` | Yes | Subscriber code from subscriptions.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transaction?: string | null,
+  approved_date?: number | string | null,
+  payment_engine?: string | null,
+  status?: string | null,
+  price?: {
+    value?: number | string | null,
+    currency_code?: string | null
+  } | null,
+  payment_type?: string | null,
+  payment_method?: string | null,
+  recurrency_number?: number | string | null,
+  under_warranty?: boolean | null,
+  purchase_subscription?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTransactions
+
+`subscriptions.listTransactions`
+
+List the recurring payments of your subscriptions, paid and unpaid, with offer, subscriber and next retry.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.subscriptions.listTransactions({ transaction_date: 1262354400000, end_transaction_date: 1735830000000, max_results: 500 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_results` | `number` | No | Most records to return on one page |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+| `product_id` | `string \| number` | No | Product ID from products.list |
+| `transaction` | `string` | No | Sale code, such as HP17715690036014 |
+| `subscriber_name` | `string` | No | Name of the buyer involved in the transaction. |
+| `subscriber_email` | `string` | No | Email of the buyer involved in the transaction. |
+| `billing_type` | `string` | No | The type of transaction indicates whether the subscriber_code is SUBSCRIPTION, SMART_INSTALLMENT or SMART_RECOVERY. This is mutually exclusive, i.e. the same subscription_id can only be one of the options. |
+| `subscription_status` | `string` | No | Related to the subscription type. It indicates the current status of the Subscription. The status can be: STARTED: the student has been charged for the first recurring payment of the subscription, but payment has not |
+| `recurrency_status` | `PAID \| NOT_PAID \| CLAIMED \| REFUNDED \| CHARGEBACK` | No | Describes the current payment status of a subscription |
+| `purchase_status` | `string` | No | Describes the status of a transaction. |
+| `transaction_date` | `number` | No | Start date of the filtered period. The date must be in milliseconds, from 1970-01-01 00:00:00 UTC. |
+| `end_transaction_date` | `number` | No | End date of the filtered period. The date must be in milliseconds, from 1970-01-01 00:00:00 UTC. |
+| `offer_code` | `string` | No | The offer key is a subscription identifier. This can change if the subscription plan changes. |
+| `purchase_payment_type` | `BILLET \| CASH_PAYMENT \| CREDIT_CARD \| DIRECT_BANK_TRANSFER \| DIRECT_DEBIT \| FINANCED_BILLET \| FINANCED_INSTALLMENT \| GOOGLE_PAY \| HOTCARD \| HYBRID \| MANUAL_TRANSFER \| PAYPAL \| PAYPAL_INTERNACIONAL \| PICPAY \| PIX \| SAMSUNG_PAY \| WALLET` | No | Type of payment method chosen by the buyer during the purchase |
+| `subscriber_code` | `string` | No | Subscriber code from subscriptions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  subscription_id?: string | number | null,
+  last_update?: number | string | null,
+  subscriber_code?: string | null,
+  status?: string | null,
+  billing_type?: string | null,
+  adoption_date?: number | string | null,
+  date_next_charge?: number | string | null,
+  last_recurrency_start_date?: number | string | null,
+  cancellation_date?: number | string | null,
+  max_cycles?: number | string | null,
+  last_recurrency_number?: number | string | null,
+  has_unpaid_recurrency?: boolean | null,
+  has_credit_card_change?: boolean | null,
+  is_paid_anticipation?: boolean | null,
+  is_paid_negotiation?: boolean | null,
+  product?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  trial_info?: {
+    trial?: boolean | null,
+    trial_period?: number | string | null,
+    trial_end?: number | string | null
+  } | null,
+  plan?: {
+    name?: string | null,
+    recurrency_period?: number | string | null,
+    recurrency_type?: string | null,
+    coupon_code?: string | null,
+    offer?: {
+      key?: string | null,
+      description?: string | null,
+      code?: string | null
+    } | null
+  } | null,
+  recurrency?: {
+    status?: string | null,
+    number?: number | string | null,
+    start_datetime?: number | string | null,
+    payment_delay_days?: number | string | null,
+    transaction_type?: string | null,
+    number_list?: number | string | string | null,
+    transaction_sequence?: number | string | null,
+    is_current_purchase?: boolean | null,
+    has_retry?: boolean | null,
+    scheduled_retry?: number | string | null,
+    payment_delays_days?: number | string | null
+  } | null,
+  purchase?: {
+    transaction?: string | null,
+    order_date?: number | string | null,
+    approved_date?: number | string | null,
+    status?: string | null,
+    payment?: {
+      payment_type?: string | null,
+      credit_card_flag?: string | null,
+      refusal_message?: string | null,
+      refund_chargeback_date?: number | string | null,
+      pix_expiration_date?: number | string | null,
+      billet_expiration_date?: number | string | null,
+      billet_reprint_code?: string | null,
+      billet_recovery_type?: string | null
+    } | null,
+    installment?: {
+      installment_type?: string | null,
+      installment_number?: number | string | null
+    } | null,
+    price?: {
+      currency?: string | null,
+      value?: number | string | null,
+      total_value?: number | string | null
+    } | null,
+    commission?: {
+      conversion_rate?: number | string | null,
+      currency?: string | null,
+      original_value?: number | string | null,
+      original_paid_value?: number | string | null,
+      producer_value?: number | string | null,
+      producer_paid_value?: number | string | null
+    } | null
+  } | null,
+  subscriber?: {
+    id?: string | number | null,
+    name?: string | null,
+    email?: string | null,
+    phone_ddd?: string | null,
+    phone?: string | null
+  } | null,
+  producer?: {
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  next_page_token?: string | null,
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reactivate
+
+`subscriptions.reactivate`
+
+Reactivate a canceled or overdue subscription. With charge true the buyer is charged again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.subscriptions.reactivate({ subscriber_code: '9W2LNSG2', charge: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_code` | `string \| number` | Yes | Subscriber code from subscriptions.list |
+| `charge` | `boolean` | No | Indicates whether to charge buyers again when reactivating subscriptions. It generates a new charge if you mark it as true, by default its value is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `subscriber_code` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `interval_between_charges` | `number \| string \| null` | No | — |
+| `shopper` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shopper full type">
+
+```text
+{
+  email?: string | null,
+  phone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reactivateMany
+
+`subscriptions.reactivateMany`
+
+Reactivate several subscriptions. With charge true each buyer is charged again. Read fail_subscriptions for any that weren't reactivated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.subscriptions.reactivateMany({
+	subscriber_code: ['9W2LNSG2', 'RGT90XMB'],
+	charge: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_code` | `string[]` | Yes | Subscriber codes from subscriptions.list |
+| `charge` | `boolean` | No | Indicates whether to charge buyers again when reactivating subscriptions. It generates a new charge if you mark it as true, by default its value is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success_subscriptions` | `object[] \| null` | No | — |
+| `fail_subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="success_subscriptions full type">
+
+```text
+{
+  status?: string | null,
+  subscriber_code?: string | null,
+  creation_date?: string | null,
+  interval_between_charges?: number | string | null,
+  shopper?: {
+    email?: string | null,
+    phone?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fail_subscriptions full type">
+
+```text
+{
+  status?: string | null,
+  error?: string | null,
+  subscriber_code?: string | null,
+  creation_date?: string | null,
+  interval_between_charges?: number | string | null,
+  shopper?: {
+    email?: string | null,
+    phone?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### summarize
+
+`subscriptions.summarize`
+
+List each subscription's lifetime, plan and latest recurring payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.subscriptions.summarize({ accession_date: 1682910000000, end_accession_date: 1696374925000, max_results: 500 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_results` | `number` | No | Most records to return on one page |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+| `product_id` | `string \| number` | No | Product ID from products.list |
+| `subscriber_code` | `string` | No | Subscriber code from subscriptions.list |
+| `accession_date` | `number` | No | Subscribed from this time, in milliseconds since 1970 UTC. Default: 30 days ago |
+| `end_accession_date` | `number` | No | Subscribed until this time, in milliseconds since 1970 UTC |
+| `date_next_charge` | `number` | No | Next charge from this time, in milliseconds since 1970 UTC |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  subscriber_code?: number | string | string | null,
+  subscription_id?: string | number | null,
+  status?: string | null,
+  lifetime?: number | string | null,
+  accession_date?: number | string | null,
+  end_accession_date?: number | string | null,
+  trial?: boolean | null,
+  plan?: {
+    name?: string | null,
+    recurrency_period?: number | string | null
+  } | null,
+  product?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  offer?: {
+    code?: string | null
+  } | null,
+  last_recurrency?: {
+    number?: number | string | null,
+    request_date?: number | string | null,
+    status?: string | null,
+    transaction_number?: number | string | null,
+    billing_type?: string | null
+  } | null,
+  unpaid_recurrencies?: {
+    number?: number | string | null,
+    charge_date?: number | string | null
+  }[] | null,
+  subscriber?: {
+    name?: string | null,
+    id?: string | number | null,
+    email?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  next_page_token?: string | null,
+  prev_page_token?: string | null,
+  results_per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### switchPlan
+
+`subscriptions.switchPlan`
+
+Move a subscriber to another plan of the product, by its offer code from subscriptions.listPlanOptions. Check status in the reply: SUCCESS or ERROR.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hotmart.api.subscriptions.switchPlan({ subscriber_code: '1HV92L6D', offer_code: 'tqme5v8a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_code` | `string` | Yes | Subscriber code from subscriptions.list |
+| `offer_code` | `string` | Yes | Code of the new plan you want to switch to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_code` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `offer_code` | `string \| null` | No | — |
+
+
+
+---
+
+## Tickets
+
+### getEvent
+
+`tickets.getEvent`
+
+Get an event's name, dates and ticket batches.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.tickets.getEvent({ event_id: 4744896 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | ID of a product in the Event Ticket format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | — |
+| `start_event_date` | `number \| string \| null` | No | — |
+| `end_event_date` | `number \| string \| null` | No | — |
+| `lots` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lots full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listParticipants
+
+`tickets.listParticipants`
+
+List an event's tickets with buyer, participant and check-in status.
+
+**Risk:** `read`
+
+```ts
+await corsair.hotmart.api.tickets.listParticipants({ event_id: 4744896, ticket_status: 'SOLD', checkin_status: 'CONCLUDED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | ID of a product in the Event Ticket format |
+| `max_results` | `number` | No | Most records to return on one page |
+| `page_token` | `string` | No | page_info.next_page_token or prev_page_token from the previous reply |
+| `buyer_email` | `string` | No | Buyer's email address. |
+| `participant_email` | `string` | No | Participant's email address. |
+| `last_update` | `number` | No | Date the ticket data was last updated. The date must be in milliseconds, from 1970-01-01 00:00:00 UTC. |
+| `id_lot` | `number` | No | Sequential ID representing the batch of the ticket. It may also represent a ticket's category as defined by the event creator. |
+| `ticket_status` | `SOLD \| INVITE \| INVITE_CANCELED \| REFUNDED \| CHARGEBACK \| EXCLUDED \| AVAILABLE \| RESERVED` | No | RESERVED is awaiting payment, EXCLUDED is deleted, AVAILABLE has no participant yet |
+| `ticket_type` | `PAID \| FREE \| ALL` | No | Paid tickets, free invitations, or both |
+| `checkin_status` | `PENDING \| PARTIAL \| CONCLUDED \| ALL` | No | Whether the participant checked in |
+| `id_eticket` | `number` | No | Sequential ticket ID that can be used for internal control. |
+| `ticket_qr_code` | `string` | No | Unique ticket code, which is randomly generated. It is represented by the QR Code displayed on the ticket and can be used for participant entry control at the event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  buyer?: {
+    ucode?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  participant?: {
+    id?: string | number | null,
+    name?: string | null,
+    email?: string | null,
+    document?: string | null,
+    phone?: string | number | string | null
+  } | null,
+  eticket?: {
+    ticket_qr_code?: string | null,
+    current_update?: number | string | null,
+    checkin_status?: string | null,
+    is_blocked?: boolean | null,
+    ticket_status?: string | null,
+    ticket_type?: string | null,
+    id?: string | number | null,
+    checkin_url?: string | null
+  } | null,
+  lot?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  product?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  results_per_page?: number | string | null,
+  next_page_token?: string | null,
+  total_results?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
