@@ -175,10 +175,11 @@ export const webhooks = {
 	activity: { received: receive('activity') },
 };
 export const webhookSchemas = Object.fromEntries(
-	Object.values(events).map((path) => [
+	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: incoming,
+			// What a before hook gets. `incoming` is what WebinarGeek sends.
+			payload: normalized.extend({ event: z.literal(event as Event) }),
 			response: normalized,
 			description: descriptions[path],
 		},
