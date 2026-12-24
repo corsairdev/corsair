@@ -13,6 +13,7 @@ const paging = {
 	marker: text.optional(),
 	next_url: text.optional(),
 };
+// Search, institution and location pages hold at most 100 rows.
 const search = { ...paging, limit: z.int().min(1).max(100).optional() };
 const pageInfo = {
 	next_url: text.nullable(),
@@ -1173,7 +1174,7 @@ export const operations = {
 		'GET',
 		'/institutions',
 		z.strictObject({
-			...paging,
+			...search,
 			hint: text.optional(),
 			email: z.email().optional(),
 			name: text.optional(),
@@ -1200,7 +1201,7 @@ export const operations = {
 		'read',
 		'GET',
 		'/locations',
-		z.strictObject({ ...paging, prefix: text.optional() }),
+		z.strictObject({ ...search, prefix: text.optional() }),
 		page(institution.extend({ latitude: n, longitude: n })),
 		'Suggest locations by name prefix.',
 		'page',

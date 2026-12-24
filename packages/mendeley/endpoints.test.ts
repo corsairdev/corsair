@@ -659,3 +659,18 @@ it('separates undoable edits from approvals and names group members', async () =
 	).rejects.toThrow(/input/);
 	expect(spy).not.toHaveBeenCalled();
 });
+it('keeps institution and location pages within the documented 100 rows', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json([]));
+	await api.locations.suggest({ prefix: 'LON', limit: 100 });
+	await api.institutions.list({ hint: 'LON', limit: 100 });
+	expect(spy).toHaveBeenCalledTimes(2);
+	await expect(
+		api.locations.suggest({ prefix: 'LON', limit: 101 }),
+	).rejects.toThrow(/limit/);
+	await expect(
+		api.institutions.list({ hint: 'LON', limit: 101 }),
+	).rejects.toThrow(/limit/);
+	expect(spy).toHaveBeenCalledTimes(2);
+});
