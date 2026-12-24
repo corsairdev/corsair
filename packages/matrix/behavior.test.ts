@@ -167,7 +167,7 @@ it('takes only emoji as reactions, and hides the text of a failed scheduled even
 			api.messages.react({ roomId, 'm.relates_to': { ...about, key } }),
 		).rejects.toThrow('key');
 	expect(mock).not.toHaveBeenCalled();
-	for (const key of ['👍🏽', '👨‍👩‍👧', '🇩🇪', '1️⃣']) {
+	for (const key of ['👍🏽', '👨‍👩‍👧', '🇩🇪', '1️⃣', 'ℹ️']) {
 		reply({ event_id: '$1' });
 		await api.messages.react({ roomId, 'm.relates_to': { ...about, key } });
 	}

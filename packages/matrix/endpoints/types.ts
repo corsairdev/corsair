@@ -699,7 +699,7 @@ export const matrixEndpointInputSchemas = {
 				event_id: z.string().min(1).describe('Event ID of the message'),
 				key: z
 					.string()
-					.regex(/^\P{L}{1,32}$/u)
+					.regex(/^(?:\P{L}|\u2139){1,32}$/u)
 					.describe(
 						'The emoji, such as 👍. No letters: everyone on the server can read it, also in encrypted rooms.',
 					),
