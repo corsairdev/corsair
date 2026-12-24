@@ -1,0 +1,4525 @@
+---
+title: "Fundraise Up API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Fundraise Up API reference for Campaigns: 11 `fundraiseup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fundraise Up API reference](/plugins/fundraiseup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`campaigns.archive`
+
+Archive a campaign. It stops taking donations, loses its end date and can't be updated until you unarchive it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.campaigns.archive({ id: 'FUNABCDE', livemode: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the campaign, formatted as FUN[A-Z\\d]&#123;8&#125;. |
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `campaign_page_url` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `designation_mode` | `string \| null` | No | — |
+| `designations` | `object[] \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `formats` | `(string \| null)[] \| null` | No | — |
+| `frequencies` | `object[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `media` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_path` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+Record<string, {
+  ask?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    title?: string | null
+  } | null,
+  campaign_page?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    thank_you?: {
+      redirect_url?: string | null,
+      sharing_message?: string | null,
+      sharing_url?: string | null
+    } | null,
+    title?: string | null
+  } | null,
+  consent?: {
+    additional_info?: string | null,
+    checkbox_text?: string | null,
+    details?: string | null
+  } | null,
+  disclaimer_text?: string | null,
+  phone_legal_text?: string | null,
+  terms_text?: string | null,
+  thank_you?: {
+    redirect_url?: string | null,
+    sharing_message?: string | null,
+    sharing_url?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="designations full type">
+
+```text
+(
+  {
+    code?: string | null,
+    frequencies?: (string | null)[] | null,
+    id?: string | number | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    children?: (
+      {
+        code?: string | null,
+        frequencies?: (JsonValue | null)[] | null,
+        id?: string | number | null,
+        is_default?: boolean | null,
+        name?: string | null,
+        type?: string | null
+      } | {
+        children?: JsonValue[] | null,
+        id?: string | number | null,
+        name?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="frequencies full type">
+
+```text
+{
+  default?: boolean | null,
+  default_amount?: string | null,
+  impact_descriptions_enabled?: boolean | null,
+  minimum_amount?: string | null,
+  suggested_amounts?: (string | null)[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  ask?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  campaign_page?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  ai_default_frequency?: boolean | null,
+  anonymous_enabled?: boolean | null,
+  ask_page_enabled?: boolean | null,
+  campaign_page?: {
+    sharing?: {
+      copy_link?: boolean | null,
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    thank_you?: {
+      include_supporter_data?: boolean | null,
+      sharing?: {
+        email?: boolean | null,
+        facebook?: boolean | null,
+        linkedin?: boolean | null,
+        twitter?: boolean | null
+      } | null,
+      type?: string | null
+    } | null
+  } | null,
+  comment_enabled?: boolean | null,
+  consent?: {
+    customized?: {
+      channels?: {
+        email?: boolean | null,
+        phone_calls?: boolean | null,
+        postal_mail?: boolean | null,
+        sms?: boolean | null,
+        social_media?: boolean | null
+      } | null,
+      collection_method?: string | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    general?: {
+      prechecked?: boolean | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  crypto_enabled?: boolean | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  default_language?: string | null,
+  default_payment_type?: string | null,
+  disclaimer_enabled?: boolean | null,
+  donation_matching?: {
+    enabled?: boolean | null,
+    end_date?: string | null,
+    end_date_enabled?: boolean | null,
+    limit?: string | null,
+    limit_enabled?: boolean | null,
+    minimum_amount?: string | null,
+    ratio?: string | null,
+    sponsor_enabled?: boolean | null,
+    sponsor_logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    sponsor_name?: string | null,
+    start_date?: string | null
+  } | null,
+  mailing_enabled?: boolean | null,
+  mailing_from_amount?: string | null,
+  mailing_required?: boolean | null,
+  mailing_required_from_amount?: string | null,
+  money_enabled?: boolean | null,
+  on_behalf_of_org_enabled?: boolean | null,
+  personalized_amounts?: boolean | null,
+  phone?: {
+    enabled?: boolean | null,
+    legal_text_enabled?: boolean | null,
+    required?: boolean | null
+  } | null,
+  post_donation_upsell?: boolean | null,
+  pre_donation_upsell?: boolean | null,
+  questions?: (string | null)[] | null,
+  questions_enabled?: boolean | null,
+  supported_languages?: (string | null)[] | null,
+  terms_enabled?: boolean | null,
+  terms_prechecked?: boolean | null,
+  thank_you?: {
+    include_supporter_data?: boolean | null,
+    sharing?: {
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  title_enabled?: boolean | null,
+  title_required?: boolean | null,
+  transaction_costs?: string | null,
+  tribute?: {
+    delivery_email?: boolean | null,
+    delivery_postal_mail?: boolean | null,
+    highlight_name?: boolean | null
+  } | null,
+  tribute_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assignDesignations
+
+`campaigns.assignDesignations`
+
+Offer designations in a campaign for the frequencies you name. Donors see the change at checkout. The reply has a result for each item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.campaigns.assignDesignations({
+	id: 'FUNABCDE',
+	body: {
+		items: [{
+			id: 'EABCDEFG',
+			frequencies: ['once', 'monthly'],
+		}],
+		livemode: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the campaign, formatted as FUN[A-Z\\d]&#123;8&#125;. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    frequencies: (once | daily | weekly | biweekly | every4weeks | monthly | bimonthly | quarterly | semiannual | annual)[],
+    id: string | number
+  }[],
+  livemode: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  frequencies?: (string | null)[] | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Create a campaign that donors can give to. Anything you leave out takes the dashboard defaults, and one invalid value means nothing is created.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.campaigns.create({
+	idempotency_key: '11111111-2222-4333-8444-555555555555',
+	body: {
+		type: 'regular',
+		name: 'Winter appeal',
+		code: 'WIN26',
+		formats: ['campaign_page'],
+		url_path: 'winter-appeal',
+		end_date: '2027-01-31',
+		livemode: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Unique to this create, up to 255 characters. Repeat the call with the same key after a timeout and Fundraise Up returns the first result. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: regular,
+  account?: string,
+  code?: string | null,
+  content?: {
+    ar?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    da?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    de?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    en?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    es?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    fi?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    fr?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    he?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    hu?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    it?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    ja?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    ko?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    nl?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    no?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    pl?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    pt?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    ru?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    sv?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    zh?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    }
+  },
+  end_date?: string | null,
+  formats?: (checkout_modal | campaign_page)[],
+  frequencies?: {
+    annual?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    bimonthly?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    biweekly?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    daily?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    every4weeks?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    monthly?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    once?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    quarterly?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    semiannual?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    weekly?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    }
+  },
+  livemode: boolean,
+  media?: {
+    ask?: {
+      image_crop?: smart | center | smart_faces | smart_objects | smart_faces_objects,
+      image_url?: string | null,
+      logo_crop?: smart | center | smart_faces | smart_objects | smart_faces_objects,
+      logo_url?: string | null,
+      video_url?: string | null
+    },
+    campaign_page?: {
+      image_crop?: smart | center | smart_faces | smart_objects | smart_faces_objects,
+      image_url?: string | null,
+      logo_crop?: smart | center | smart_faces | smart_objects | smart_faces_objects,
+      logo_url?: string | null,
+      video_url?: string | null
+    }
+  },
+  name?: string,
+  settings?: {
+    ai_default_frequency?: boolean,
+    anonymous_enabled?: boolean,
+    ask_page_enabled?: boolean,
+    campaign_page?: {
+      sharing?: {
+        copy_link?: boolean,
+        email?: boolean,
+        facebook?: boolean,
+        linkedin?: boolean,
+        twitter?: boolean
+      },
+      thank_you?: {
+        include_supporter_data?: boolean,
+        sharing?: {
+          email?: boolean,
+          facebook?: boolean,
+          linkedin?: boolean,
+          twitter?: boolean
+        },
+        type?: thank_you_screen | redirect
+      }
+    },
+    comment_enabled?: boolean,
+    consent?: {
+      customized?: {
+        channels?: {
+          email?: boolean,
+          phone_calls?: boolean,
+          postal_mail?: boolean,
+          sms?: boolean,
+          social_media?: boolean
+        },
+        collection_method?: explicit_opt_in | pre_checked_opt_in | auto_opt_in,
+        show_if_required_by_law?: boolean
+      },
+      general?: {
+        prechecked?: boolean,
+        show_if_required_by_law?: boolean
+      },
+      type?: none | general | customized
+    },
+    crypto_enabled?: boolean,
+    custom_fields?: {
+      name: string,
+      value: string
+    }[],
+    default_language?: string,
+    default_payment_type?: money | crypto,
+    disclaimer_enabled?: boolean,
+    donation_matching?: {
+      enabled?: boolean,
+      end_date?: string | null,
+      end_date_enabled?: boolean,
+      limit?: string | null,
+      limit_enabled?: boolean,
+      minimum_amount?: string | null,
+      ratio?: 2:1 | 1:1 | 1:2 | 1:3 | 1:4 | 1:5 | 1:6 | 1:7 | 1:8 | 1:9 | 1:10 | null,
+      sponsor_enabled?: boolean,
+      sponsor_logo?: string | null,
+      sponsor_logo_crop?: smart | center | smart_faces | smart_objects | smart_faces_objects,
+      sponsor_name?: string | null,
+      start_date?: string | null
+    },
+    mailing_enabled?: boolean,
+    mailing_from_amount?: string,
+    mailing_required?: boolean,
+    mailing_required_from_amount?: string,
+    money_enabled?: boolean,
+    on_behalf_of_org_enabled?: boolean,
+    personalized_amounts?: boolean,
+    phone?: {
+      enabled: boolean,
+      legal_text_enabled: boolean,
+      required: boolean
+    },
+    post_donation_upsell?: boolean,
+    pre_donation_upsell?: boolean,
+    questions?: string[],
+    questions_enabled?: boolean,
+    supported_languages?: (en | es | fr | nl | no | de | fi | ar | sv | it | pt | zh | ja | ko | hu | da | ru | pl | he)[],
+    terms_enabled?: boolean,
+    terms_prechecked?: boolean,
+    thank_you?: {
+      include_supporter_data?: boolean,
+      sharing?: {
+        email?: boolean,
+        facebook?: boolean,
+        linkedin?: boolean,
+        twitter?: boolean
+      },
+      type?: thank_you_screen | redirect
+    },
+    title_enabled?: boolean,
+    title_required?: boolean,
+    transaction_costs?: default_yes | default_no | only_yes | only_no | smart_covering,
+    tribute?: {
+      delivery_email?: boolean,
+      delivery_postal_mail?: boolean,
+      highlight_name?: boolean
+    },
+    tribute_enabled?: boolean
+  },
+  url_path?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `campaign_page_url` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `designation_mode` | `string \| null` | No | — |
+| `designations` | `object[] \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `formats` | `(string \| null)[] \| null` | No | — |
+| `frequencies` | `object[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `media` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_path` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+Record<string, {
+  ask?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    title?: string | null
+  } | null,
+  campaign_page?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    thank_you?: {
+      redirect_url?: string | null,
+      sharing_message?: string | null,
+      sharing_url?: string | null
+    } | null,
+    title?: string | null
+  } | null,
+  consent?: {
+    additional_info?: string | null,
+    checkbox_text?: string | null,
+    details?: string | null
+  } | null,
+  disclaimer_text?: string | null,
+  phone_legal_text?: string | null,
+  terms_text?: string | null,
+  thank_you?: {
+    redirect_url?: string | null,
+    sharing_message?: string | null,
+    sharing_url?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="designations full type">
+
+```text
+(
+  {
+    code?: string | null,
+    frequencies?: (string | null)[] | null,
+    id?: string | number | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    children?: (
+      {
+        code?: string | null,
+        frequencies?: (JsonValue | null)[] | null,
+        id?: string | number | null,
+        is_default?: boolean | null,
+        name?: string | null,
+        type?: string | null
+      } | {
+        children?: JsonValue[] | null,
+        id?: string | number | null,
+        name?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="frequencies full type">
+
+```text
+{
+  default?: boolean | null,
+  default_amount?: string | null,
+  impact_descriptions_enabled?: boolean | null,
+  minimum_amount?: string | null,
+  suggested_amounts?: (string | null)[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  ask?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  campaign_page?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  ai_default_frequency?: boolean | null,
+  anonymous_enabled?: boolean | null,
+  ask_page_enabled?: boolean | null,
+  campaign_page?: {
+    sharing?: {
+      copy_link?: boolean | null,
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    thank_you?: {
+      include_supporter_data?: boolean | null,
+      sharing?: {
+        email?: boolean | null,
+        facebook?: boolean | null,
+        linkedin?: boolean | null,
+        twitter?: boolean | null
+      } | null,
+      type?: string | null
+    } | null
+  } | null,
+  comment_enabled?: boolean | null,
+  consent?: {
+    customized?: {
+      channels?: {
+        email?: boolean | null,
+        phone_calls?: boolean | null,
+        postal_mail?: boolean | null,
+        sms?: boolean | null,
+        social_media?: boolean | null
+      } | null,
+      collection_method?: string | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    general?: {
+      prechecked?: boolean | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  crypto_enabled?: boolean | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  default_language?: string | null,
+  default_payment_type?: string | null,
+  disclaimer_enabled?: boolean | null,
+  donation_matching?: {
+    enabled?: boolean | null,
+    end_date?: string | null,
+    end_date_enabled?: boolean | null,
+    limit?: string | null,
+    limit_enabled?: boolean | null,
+    minimum_amount?: string | null,
+    ratio?: string | null,
+    sponsor_enabled?: boolean | null,
+    sponsor_logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    sponsor_name?: string | null,
+    start_date?: string | null
+  } | null,
+  mailing_enabled?: boolean | null,
+  mailing_from_amount?: string | null,
+  mailing_required?: boolean | null,
+  mailing_required_from_amount?: string | null,
+  money_enabled?: boolean | null,
+  on_behalf_of_org_enabled?: boolean | null,
+  personalized_amounts?: boolean | null,
+  phone?: {
+    enabled?: boolean | null,
+    legal_text_enabled?: boolean | null,
+    required?: boolean | null
+  } | null,
+  post_donation_upsell?: boolean | null,
+  pre_donation_upsell?: boolean | null,
+  questions?: (string | null)[] | null,
+  questions_enabled?: boolean | null,
+  supported_languages?: (string | null)[] | null,
+  terms_enabled?: boolean | null,
+  terms_prechecked?: boolean | null,
+  thank_you?: {
+    include_supporter_data?: boolean | null,
+    sharing?: {
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  title_enabled?: boolean | null,
+  title_required?: boolean | null,
+  transaction_costs?: string | null,
+  tribute?: {
+    delivery_email?: boolean | null,
+    delivery_postal_mail?: boolean | null,
+    highlight_name?: boolean | null
+  } | null,
+  tribute_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disable
+
+`campaigns.disable`
+
+Stop a campaign from taking donations and remove its end date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.campaigns.disable({ id: 'FUNABCDE', livemode: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the campaign, formatted as FUN[A-Z\\d]&#123;8&#125;. |
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `campaign_page_url` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `designation_mode` | `string \| null` | No | — |
+| `designations` | `object[] \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `formats` | `(string \| null)[] \| null` | No | — |
+| `frequencies` | `object[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `media` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_path` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+Record<string, {
+  ask?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    title?: string | null
+  } | null,
+  campaign_page?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    thank_you?: {
+      redirect_url?: string | null,
+      sharing_message?: string | null,
+      sharing_url?: string | null
+    } | null,
+    title?: string | null
+  } | null,
+  consent?: {
+    additional_info?: string | null,
+    checkbox_text?: string | null,
+    details?: string | null
+  } | null,
+  disclaimer_text?: string | null,
+  phone_legal_text?: string | null,
+  terms_text?: string | null,
+  thank_you?: {
+    redirect_url?: string | null,
+    sharing_message?: string | null,
+    sharing_url?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="designations full type">
+
+```text
+(
+  {
+    code?: string | null,
+    frequencies?: (string | null)[] | null,
+    id?: string | number | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    children?: (
+      {
+        code?: string | null,
+        frequencies?: (JsonValue | null)[] | null,
+        id?: string | number | null,
+        is_default?: boolean | null,
+        name?: string | null,
+        type?: string | null
+      } | {
+        children?: JsonValue[] | null,
+        id?: string | number | null,
+        name?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="frequencies full type">
+
+```text
+{
+  default?: boolean | null,
+  default_amount?: string | null,
+  impact_descriptions_enabled?: boolean | null,
+  minimum_amount?: string | null,
+  suggested_amounts?: (string | null)[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  ask?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  campaign_page?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  ai_default_frequency?: boolean | null,
+  anonymous_enabled?: boolean | null,
+  ask_page_enabled?: boolean | null,
+  campaign_page?: {
+    sharing?: {
+      copy_link?: boolean | null,
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    thank_you?: {
+      include_supporter_data?: boolean | null,
+      sharing?: {
+        email?: boolean | null,
+        facebook?: boolean | null,
+        linkedin?: boolean | null,
+        twitter?: boolean | null
+      } | null,
+      type?: string | null
+    } | null
+  } | null,
+  comment_enabled?: boolean | null,
+  consent?: {
+    customized?: {
+      channels?: {
+        email?: boolean | null,
+        phone_calls?: boolean | null,
+        postal_mail?: boolean | null,
+        sms?: boolean | null,
+        social_media?: boolean | null
+      } | null,
+      collection_method?: string | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    general?: {
+      prechecked?: boolean | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  crypto_enabled?: boolean | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  default_language?: string | null,
+  default_payment_type?: string | null,
+  disclaimer_enabled?: boolean | null,
+  donation_matching?: {
+    enabled?: boolean | null,
+    end_date?: string | null,
+    end_date_enabled?: boolean | null,
+    limit?: string | null,
+    limit_enabled?: boolean | null,
+    minimum_amount?: string | null,
+    ratio?: string | null,
+    sponsor_enabled?: boolean | null,
+    sponsor_logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    sponsor_name?: string | null,
+    start_date?: string | null
+  } | null,
+  mailing_enabled?: boolean | null,
+  mailing_from_amount?: string | null,
+  mailing_required?: boolean | null,
+  mailing_required_from_amount?: string | null,
+  money_enabled?: boolean | null,
+  on_behalf_of_org_enabled?: boolean | null,
+  personalized_amounts?: boolean | null,
+  phone?: {
+    enabled?: boolean | null,
+    legal_text_enabled?: boolean | null,
+    required?: boolean | null
+  } | null,
+  post_donation_upsell?: boolean | null,
+  pre_donation_upsell?: boolean | null,
+  questions?: (string | null)[] | null,
+  questions_enabled?: boolean | null,
+  supported_languages?: (string | null)[] | null,
+  terms_enabled?: boolean | null,
+  terms_prechecked?: boolean | null,
+  thank_you?: {
+    include_supporter_data?: boolean | null,
+    sharing?: {
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  title_enabled?: boolean | null,
+  title_required?: boolean | null,
+  transaction_costs?: string | null,
+  tribute?: {
+    delivery_email?: boolean | null,
+    delivery_postal_mail?: boolean | null,
+    highlight_name?: boolean | null
+  } | null,
+  tribute_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enable
+
+`campaigns.enable`
+
+Open a campaign to donations. An archived campaign also leaves the archive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.campaigns.enable({ id: 'FUNABCDE', livemode: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the campaign, formatted as FUN[A-Z\\d]&#123;8&#125;. |
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `campaign_page_url` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `designation_mode` | `string \| null` | No | — |
+| `designations` | `object[] \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `formats` | `(string \| null)[] \| null` | No | — |
+| `frequencies` | `object[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `media` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_path` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+Record<string, {
+  ask?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    title?: string | null
+  } | null,
+  campaign_page?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    thank_you?: {
+      redirect_url?: string | null,
+      sharing_message?: string | null,
+      sharing_url?: string | null
+    } | null,
+    title?: string | null
+  } | null,
+  consent?: {
+    additional_info?: string | null,
+    checkbox_text?: string | null,
+    details?: string | null
+  } | null,
+  disclaimer_text?: string | null,
+  phone_legal_text?: string | null,
+  terms_text?: string | null,
+  thank_you?: {
+    redirect_url?: string | null,
+    sharing_message?: string | null,
+    sharing_url?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="designations full type">
+
+```text
+(
+  {
+    code?: string | null,
+    frequencies?: (string | null)[] | null,
+    id?: string | number | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    children?: (
+      {
+        code?: string | null,
+        frequencies?: (JsonValue | null)[] | null,
+        id?: string | number | null,
+        is_default?: boolean | null,
+        name?: string | null,
+        type?: string | null
+      } | {
+        children?: JsonValue[] | null,
+        id?: string | number | null,
+        name?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="frequencies full type">
+
+```text
+{
+  default?: boolean | null,
+  default_amount?: string | null,
+  impact_descriptions_enabled?: boolean | null,
+  minimum_amount?: string | null,
+  suggested_amounts?: (string | null)[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  ask?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  campaign_page?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  ai_default_frequency?: boolean | null,
+  anonymous_enabled?: boolean | null,
+  ask_page_enabled?: boolean | null,
+  campaign_page?: {
+    sharing?: {
+      copy_link?: boolean | null,
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    thank_you?: {
+      include_supporter_data?: boolean | null,
+      sharing?: {
+        email?: boolean | null,
+        facebook?: boolean | null,
+        linkedin?: boolean | null,
+        twitter?: boolean | null
+      } | null,
+      type?: string | null
+    } | null
+  } | null,
+  comment_enabled?: boolean | null,
+  consent?: {
+    customized?: {
+      channels?: {
+        email?: boolean | null,
+        phone_calls?: boolean | null,
+        postal_mail?: boolean | null,
+        sms?: boolean | null,
+        social_media?: boolean | null
+      } | null,
+      collection_method?: string | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    general?: {
+      prechecked?: boolean | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  crypto_enabled?: boolean | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  default_language?: string | null,
+  default_payment_type?: string | null,
+  disclaimer_enabled?: boolean | null,
+  donation_matching?: {
+    enabled?: boolean | null,
+    end_date?: string | null,
+    end_date_enabled?: boolean | null,
+    limit?: string | null,
+    limit_enabled?: boolean | null,
+    minimum_amount?: string | null,
+    ratio?: string | null,
+    sponsor_enabled?: boolean | null,
+    sponsor_logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    sponsor_name?: string | null,
+    start_date?: string | null
+  } | null,
+  mailing_enabled?: boolean | null,
+  mailing_from_amount?: string | null,
+  mailing_required?: boolean | null,
+  mailing_required_from_amount?: string | null,
+  money_enabled?: boolean | null,
+  on_behalf_of_org_enabled?: boolean | null,
+  personalized_amounts?: boolean | null,
+  phone?: {
+    enabled?: boolean | null,
+    legal_text_enabled?: boolean | null,
+    required?: boolean | null
+  } | null,
+  post_donation_upsell?: boolean | null,
+  pre_donation_upsell?: boolean | null,
+  questions?: (string | null)[] | null,
+  questions_enabled?: boolean | null,
+  supported_languages?: (string | null)[] | null,
+  terms_enabled?: boolean | null,
+  terms_prechecked?: boolean | null,
+  thank_you?: {
+    include_supporter_data?: boolean | null,
+    sharing?: {
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  title_enabled?: boolean | null,
+  title_required?: boolean | null,
+  transaction_costs?: string | null,
+  tribute?: {
+    delivery_email?: boolean | null,
+    delivery_postal_mail?: boolean | null,
+    highlight_name?: boolean | null
+  } | null,
+  tribute_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Get a Checkout Modal or Campaign Page campaign with its settings, content, frequencies and media. Other types answer 422.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundraiseup.api.campaigns.get({ id: 'FUNABCDE', livemode: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the campaign, formatted as FUN[A-Z\\d]&#123;8&#125;. |
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `campaign_page_url` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `designation_mode` | `string \| null` | No | — |
+| `designations` | `object[] \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `formats` | `(string \| null)[] \| null` | No | — |
+| `frequencies` | `object[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `media` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_path` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+Record<string, {
+  ask?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    title?: string | null
+  } | null,
+  campaign_page?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    thank_you?: {
+      redirect_url?: string | null,
+      sharing_message?: string | null,
+      sharing_url?: string | null
+    } | null,
+    title?: string | null
+  } | null,
+  consent?: {
+    additional_info?: string | null,
+    checkbox_text?: string | null,
+    details?: string | null
+  } | null,
+  disclaimer_text?: string | null,
+  phone_legal_text?: string | null,
+  terms_text?: string | null,
+  thank_you?: {
+    redirect_url?: string | null,
+    sharing_message?: string | null,
+    sharing_url?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="designations full type">
+
+```text
+(
+  {
+    code?: string | null,
+    frequencies?: (string | null)[] | null,
+    id?: string | number | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    children?: (
+      {
+        code?: string | null,
+        frequencies?: (JsonValue | null)[] | null,
+        id?: string | number | null,
+        is_default?: boolean | null,
+        name?: string | null,
+        type?: string | null
+      } | {
+        children?: JsonValue[] | null,
+        id?: string | number | null,
+        name?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="frequencies full type">
+
+```text
+{
+  default?: boolean | null,
+  default_amount?: string | null,
+  impact_descriptions_enabled?: boolean | null,
+  minimum_amount?: string | null,
+  suggested_amounts?: (string | null)[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  ask?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  campaign_page?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  ai_default_frequency?: boolean | null,
+  anonymous_enabled?: boolean | null,
+  ask_page_enabled?: boolean | null,
+  campaign_page?: {
+    sharing?: {
+      copy_link?: boolean | null,
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    thank_you?: {
+      include_supporter_data?: boolean | null,
+      sharing?: {
+        email?: boolean | null,
+        facebook?: boolean | null,
+        linkedin?: boolean | null,
+        twitter?: boolean | null
+      } | null,
+      type?: string | null
+    } | null
+  } | null,
+  comment_enabled?: boolean | null,
+  consent?: {
+    customized?: {
+      channels?: {
+        email?: boolean | null,
+        phone_calls?: boolean | null,
+        postal_mail?: boolean | null,
+        sms?: boolean | null,
+        social_media?: boolean | null
+      } | null,
+      collection_method?: string | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    general?: {
+      prechecked?: boolean | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  crypto_enabled?: boolean | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  default_language?: string | null,
+  default_payment_type?: string | null,
+  disclaimer_enabled?: boolean | null,
+  donation_matching?: {
+    enabled?: boolean | null,
+    end_date?: string | null,
+    end_date_enabled?: boolean | null,
+    limit?: string | null,
+    limit_enabled?: boolean | null,
+    minimum_amount?: string | null,
+    ratio?: string | null,
+    sponsor_enabled?: boolean | null,
+    sponsor_logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    sponsor_name?: string | null,
+    start_date?: string | null
+  } | null,
+  mailing_enabled?: boolean | null,
+  mailing_from_amount?: string | null,
+  mailing_required?: boolean | null,
+  mailing_required_from_amount?: string | null,
+  money_enabled?: boolean | null,
+  on_behalf_of_org_enabled?: boolean | null,
+  personalized_amounts?: boolean | null,
+  phone?: {
+    enabled?: boolean | null,
+    legal_text_enabled?: boolean | null,
+    required?: boolean | null
+  } | null,
+  post_donation_upsell?: boolean | null,
+  pre_donation_upsell?: boolean | null,
+  questions?: (string | null)[] | null,
+  questions_enabled?: boolean | null,
+  supported_languages?: (string | null)[] | null,
+  terms_enabled?: boolean | null,
+  terms_prechecked?: boolean | null,
+  thank_you?: {
+    include_supporter_data?: boolean | null,
+    sharing?: {
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  title_enabled?: boolean | null,
+  title_required?: boolean | null,
+  transaction_costs?: string | null,
+  tribute?: {
+    delivery_email?: boolean | null,
+    delivery_postal_mail?: boolean | null,
+    highlight_name?: boolean | null
+  } | null,
+  tribute_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+List campaigns with their type and status. Returns regular campaigns unless types names others. Pass the last ID as starting_after for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundraiseup.api.campaigns.list({
+	livemode: true,
+	created: { gte: '2026-12-01T00:00:00Z' },
+	limit: 25,
+	types: ['regular', 'p2p'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+| `created` | `object` | No | Date range. Send at least one bound. |
+| `starting_after` | `string` | No | A cursor for pagination. Returns records older than the specified object ID. |
+| `ending_before` | `string` | No | A cursor for pagination. Returns records newer than the specified object ID. |
+| `limit` | `number` | No | This parameter specifies the number of records to display per page, ranging from 1 to 100 |
+| `account` | `string` | No | The ID of the account to filter by, formatted as [A-Z\\d]&#123;8&#125;. |
+| `designation` | `string` | No | The ID of the designation to filter by, formatted as E[A-Z\\d]&#123;7&#125;. |
+| `types` | `(regular \| gift_catalog \| pledge \| p2p \| tap_to_donate \| giving_station)[]` | No | An optional array of up to 6 campaign types. The response will include only campaigns of a matching type. Not passing this parameter will return regular campaigns only. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    code?: string | null,
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  campaign_page_url?: string | null,
+  code?: string | null,
+  currency?: string | null,
+  designation_mode?: string | null,
+  designations?: (
+    {
+      code?: string | null,
+      frequencies?: (string | null)[] | null,
+      id?: string | number | null,
+      is_default?: boolean | null,
+      name?: string | null,
+      type?: string | null
+    } | {
+      children?: JsonValue[] | null,
+      id?: string | number | null,
+      name?: string | null,
+      type?: string | null
+    }
+  )[] | null,
+  end_date?: string | null,
+  frequencies?: {
+    minimum_amount?: string | null,
+    type?: string | null
+  }[] | null,
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  tags?: (string | null)[] | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`campaigns.unarchive`
+
+Return a campaign from the archive. It stays closed to donations until campaigns.enable.
+
+**Risk:** `write`
+
+```ts
+await corsair.fundraiseup.api.campaigns.unarchive({ id: 'FUNABCDE', livemode: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the campaign, formatted as FUN[A-Z\\d]&#123;8&#125;. |
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `campaign_page_url` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `designation_mode` | `string \| null` | No | — |
+| `designations` | `object[] \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `formats` | `(string \| null)[] \| null` | No | — |
+| `frequencies` | `object[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `media` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_path` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+Record<string, {
+  ask?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    title?: string | null
+  } | null,
+  campaign_page?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    thank_you?: {
+      redirect_url?: string | null,
+      sharing_message?: string | null,
+      sharing_url?: string | null
+    } | null,
+    title?: string | null
+  } | null,
+  consent?: {
+    additional_info?: string | null,
+    checkbox_text?: string | null,
+    details?: string | null
+  } | null,
+  disclaimer_text?: string | null,
+  phone_legal_text?: string | null,
+  terms_text?: string | null,
+  thank_you?: {
+    redirect_url?: string | null,
+    sharing_message?: string | null,
+    sharing_url?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="designations full type">
+
+```text
+(
+  {
+    code?: string | null,
+    frequencies?: (string | null)[] | null,
+    id?: string | number | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    children?: (
+      {
+        code?: string | null,
+        frequencies?: (JsonValue | null)[] | null,
+        id?: string | number | null,
+        is_default?: boolean | null,
+        name?: string | null,
+        type?: string | null
+      } | {
+        children?: JsonValue[] | null,
+        id?: string | number | null,
+        name?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="frequencies full type">
+
+```text
+{
+  default?: boolean | null,
+  default_amount?: string | null,
+  impact_descriptions_enabled?: boolean | null,
+  minimum_amount?: string | null,
+  suggested_amounts?: (string | null)[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  ask?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  campaign_page?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  ai_default_frequency?: boolean | null,
+  anonymous_enabled?: boolean | null,
+  ask_page_enabled?: boolean | null,
+  campaign_page?: {
+    sharing?: {
+      copy_link?: boolean | null,
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    thank_you?: {
+      include_supporter_data?: boolean | null,
+      sharing?: {
+        email?: boolean | null,
+        facebook?: boolean | null,
+        linkedin?: boolean | null,
+        twitter?: boolean | null
+      } | null,
+      type?: string | null
+    } | null
+  } | null,
+  comment_enabled?: boolean | null,
+  consent?: {
+    customized?: {
+      channels?: {
+        email?: boolean | null,
+        phone_calls?: boolean | null,
+        postal_mail?: boolean | null,
+        sms?: boolean | null,
+        social_media?: boolean | null
+      } | null,
+      collection_method?: string | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    general?: {
+      prechecked?: boolean | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  crypto_enabled?: boolean | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  default_language?: string | null,
+  default_payment_type?: string | null,
+  disclaimer_enabled?: boolean | null,
+  donation_matching?: {
+    enabled?: boolean | null,
+    end_date?: string | null,
+    end_date_enabled?: boolean | null,
+    limit?: string | null,
+    limit_enabled?: boolean | null,
+    minimum_amount?: string | null,
+    ratio?: string | null,
+    sponsor_enabled?: boolean | null,
+    sponsor_logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    sponsor_name?: string | null,
+    start_date?: string | null
+  } | null,
+  mailing_enabled?: boolean | null,
+  mailing_from_amount?: string | null,
+  mailing_required?: boolean | null,
+  mailing_required_from_amount?: string | null,
+  money_enabled?: boolean | null,
+  on_behalf_of_org_enabled?: boolean | null,
+  personalized_amounts?: boolean | null,
+  phone?: {
+    enabled?: boolean | null,
+    legal_text_enabled?: boolean | null,
+    required?: boolean | null
+  } | null,
+  post_donation_upsell?: boolean | null,
+  pre_donation_upsell?: boolean | null,
+  questions?: (string | null)[] | null,
+  questions_enabled?: boolean | null,
+  supported_languages?: (string | null)[] | null,
+  terms_enabled?: boolean | null,
+  terms_prechecked?: boolean | null,
+  thank_you?: {
+    include_supporter_data?: boolean | null,
+    sharing?: {
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  title_enabled?: boolean | null,
+  title_required?: boolean | null,
+  transaction_costs?: string | null,
+  tribute?: {
+    delivery_email?: boolean | null,
+    delivery_postal_mail?: boolean | null,
+    highlight_name?: boolean | null
+  } | null,
+  tribute_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassignDesignations
+
+`campaigns.unassignDesignations`
+
+Stop offering designations in a campaign. Donors see the change at checkout. The reply has a result for each item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.campaigns.unassignDesignations({
+	id: 'FUNABCDE',
+	body: {
+		items: [{ id: 'EABCDEFG' }],
+		livemode: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the campaign, formatted as FUN[A-Z\\d]&#123;8&#125;. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    id: string | number
+  }[],
+  livemode: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Change a campaign donors may be using now: settings, content, frequencies, formats or end date. Fields you leave out stay, null clears a field, and an empty list empties it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.campaigns.update({
+	id: 'FUNABCDE',
+	body: {
+		settings: { comment_enabled: true },
+		end_date: null,
+		livemode: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the campaign, formatted as FUN[A-Z\\d]&#123;8&#125;. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code?: string | null,
+  content?: {
+    ar?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    da?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    de?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    en?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    es?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    fi?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    fr?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    he?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    hu?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    it?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    ja?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    ko?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    nl?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    no?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    pl?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    pt?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    ru?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    sv?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    },
+    zh?: {
+      ask?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        title?: string | null
+      },
+      campaign_page?: {
+        links?: {
+          label: string,
+          url: string
+        }[],
+        text?: string | null,
+        thank_you?: {
+          redirect_url?: string | null,
+          sharing_message?: string | null,
+          sharing_url?: string | null
+        },
+        title?: string | null
+      },
+      consent?: {
+        additional_info?: string | null,
+        checkbox_text?: string | null,
+        details?: string | null
+      },
+      disclaimer_text?: string | null,
+      phone_legal_text?: string | null,
+      terms_text?: string | null,
+      thank_you?: {
+        redirect_url?: string | null,
+        sharing_message?: string | null,
+        sharing_url?: string | null
+      }
+    }
+  },
+  end_date?: string | null,
+  formats?: (checkout_modal | campaign_page)[],
+  frequencies?: {
+    annual?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    bimonthly?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    biweekly?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    daily?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    every4weeks?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    monthly?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    once?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    quarterly?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    semiannual?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    },
+    weekly?: {
+      default?: boolean,
+      default_amount?: string | null,
+      enabled?: boolean,
+      impact_descriptions_enabled?: boolean,
+      minimum_amount?: string | null,
+      suggested_amounts?: (string | null)[]
+    }
+  },
+  livemode: boolean,
+  media?: {
+    ask?: {
+      image_crop?: smart | center | smart_faces | smart_objects | smart_faces_objects,
+      image_url?: string | null,
+      logo_crop?: smart | center | smart_faces | smart_objects | smart_faces_objects,
+      logo_url?: string | null,
+      video_url?: string | null
+    },
+    campaign_page?: {
+      image_crop?: smart | center | smart_faces | smart_objects | smart_faces_objects,
+      image_url?: string | null,
+      logo_crop?: smart | center | smart_faces | smart_objects | smart_faces_objects,
+      logo_url?: string | null,
+      video_url?: string | null
+    }
+  },
+  name?: string,
+  settings?: {
+    ai_default_frequency?: boolean,
+    anonymous_enabled?: boolean,
+    ask_page_enabled?: boolean,
+    campaign_page?: {
+      sharing?: {
+        copy_link?: boolean,
+        email?: boolean,
+        facebook?: boolean,
+        linkedin?: boolean,
+        twitter?: boolean
+      },
+      thank_you?: {
+        include_supporter_data?: boolean,
+        sharing?: {
+          email?: boolean,
+          facebook?: boolean,
+          linkedin?: boolean,
+          twitter?: boolean
+        },
+        type?: thank_you_screen | redirect
+      }
+    },
+    comment_enabled?: boolean,
+    consent?: {
+      customized?: {
+        channels?: {
+          email?: boolean,
+          phone_calls?: boolean,
+          postal_mail?: boolean,
+          sms?: boolean,
+          social_media?: boolean
+        },
+        collection_method?: explicit_opt_in | pre_checked_opt_in | auto_opt_in,
+        show_if_required_by_law?: boolean
+      },
+      general?: {
+        prechecked?: boolean,
+        show_if_required_by_law?: boolean
+      },
+      type?: none | general | customized
+    },
+    crypto_enabled?: boolean,
+    custom_fields?: {
+      name: string,
+      value: string
+    }[],
+    default_language?: string,
+    default_payment_type?: money | crypto,
+    disclaimer_enabled?: boolean,
+    donation_matching?: {
+      enabled?: boolean,
+      end_date?: string | null,
+      end_date_enabled?: boolean,
+      limit?: string | null,
+      limit_enabled?: boolean,
+      minimum_amount?: string | null,
+      ratio?: 2:1 | 1:1 | 1:2 | 1:3 | 1:4 | 1:5 | 1:6 | 1:7 | 1:8 | 1:9 | 1:10 | null,
+      sponsor_enabled?: boolean,
+      sponsor_logo?: string | null,
+      sponsor_logo_crop?: smart | center | smart_faces | smart_objects | smart_faces_objects,
+      sponsor_name?: string | null,
+      start_date?: string | null
+    },
+    mailing_enabled?: boolean,
+    mailing_from_amount?: string,
+    mailing_required?: boolean,
+    mailing_required_from_amount?: string,
+    money_enabled?: boolean,
+    on_behalf_of_org_enabled?: boolean,
+    personalized_amounts?: boolean,
+    phone?: {
+      enabled: boolean,
+      legal_text_enabled: boolean,
+      required: boolean
+    },
+    post_donation_upsell?: boolean,
+    pre_donation_upsell?: boolean,
+    questions?: string[],
+    questions_enabled?: boolean,
+    supported_languages?: (en | es | fr | nl | no | de | fi | ar | sv | it | pt | zh | ja | ko | hu | da | ru | pl | he)[],
+    terms_enabled?: boolean,
+    terms_prechecked?: boolean,
+    thank_you?: {
+      include_supporter_data?: boolean,
+      sharing?: {
+        email?: boolean,
+        facebook?: boolean,
+        linkedin?: boolean,
+        twitter?: boolean
+      },
+      type?: thank_you_screen | redirect
+    },
+    title_enabled?: boolean,
+    title_required?: boolean,
+    transaction_costs?: default_yes | default_no | only_yes | only_no | smart_covering,
+    tribute?: {
+      delivery_email?: boolean,
+      delivery_postal_mail?: boolean,
+      highlight_name?: boolean
+    },
+    tribute_enabled?: boolean
+  },
+  url_path?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `campaign_page_url` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `designation_mode` | `string \| null` | No | — |
+| `designations` | `object[] \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `formats` | `(string \| null)[] \| null` | No | — |
+| `frequencies` | `object[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `media` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_path` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+Record<string, {
+  ask?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    title?: string | null
+  } | null,
+  campaign_page?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    thank_you?: {
+      redirect_url?: string | null,
+      sharing_message?: string | null,
+      sharing_url?: string | null
+    } | null,
+    title?: string | null
+  } | null,
+  consent?: {
+    additional_info?: string | null,
+    checkbox_text?: string | null,
+    details?: string | null
+  } | null,
+  disclaimer_text?: string | null,
+  phone_legal_text?: string | null,
+  terms_text?: string | null,
+  thank_you?: {
+    redirect_url?: string | null,
+    sharing_message?: string | null,
+    sharing_url?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="designations full type">
+
+```text
+(
+  {
+    code?: string | null,
+    frequencies?: (string | null)[] | null,
+    id?: string | number | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    children?: (
+      {
+        code?: string | null,
+        frequencies?: (JsonValue | null)[] | null,
+        id?: string | number | null,
+        is_default?: boolean | null,
+        name?: string | null,
+        type?: string | null
+      } | {
+        children?: JsonValue[] | null,
+        id?: string | number | null,
+        name?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="frequencies full type">
+
+```text
+{
+  default?: boolean | null,
+  default_amount?: string | null,
+  impact_descriptions_enabled?: boolean | null,
+  minimum_amount?: string | null,
+  suggested_amounts?: (string | null)[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  ask?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  campaign_page?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  ai_default_frequency?: boolean | null,
+  anonymous_enabled?: boolean | null,
+  ask_page_enabled?: boolean | null,
+  campaign_page?: {
+    sharing?: {
+      copy_link?: boolean | null,
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    thank_you?: {
+      include_supporter_data?: boolean | null,
+      sharing?: {
+        email?: boolean | null,
+        facebook?: boolean | null,
+        linkedin?: boolean | null,
+        twitter?: boolean | null
+      } | null,
+      type?: string | null
+    } | null
+  } | null,
+  comment_enabled?: boolean | null,
+  consent?: {
+    customized?: {
+      channels?: {
+        email?: boolean | null,
+        phone_calls?: boolean | null,
+        postal_mail?: boolean | null,
+        sms?: boolean | null,
+        social_media?: boolean | null
+      } | null,
+      collection_method?: string | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    general?: {
+      prechecked?: boolean | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  crypto_enabled?: boolean | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  default_language?: string | null,
+  default_payment_type?: string | null,
+  disclaimer_enabled?: boolean | null,
+  donation_matching?: {
+    enabled?: boolean | null,
+    end_date?: string | null,
+    end_date_enabled?: boolean | null,
+    limit?: string | null,
+    limit_enabled?: boolean | null,
+    minimum_amount?: string | null,
+    ratio?: string | null,
+    sponsor_enabled?: boolean | null,
+    sponsor_logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    sponsor_name?: string | null,
+    start_date?: string | null
+  } | null,
+  mailing_enabled?: boolean | null,
+  mailing_from_amount?: string | null,
+  mailing_required?: boolean | null,
+  mailing_required_from_amount?: string | null,
+  money_enabled?: boolean | null,
+  on_behalf_of_org_enabled?: boolean | null,
+  personalized_amounts?: boolean | null,
+  phone?: {
+    enabled?: boolean | null,
+    legal_text_enabled?: boolean | null,
+    required?: boolean | null
+  } | null,
+  post_donation_upsell?: boolean | null,
+  pre_donation_upsell?: boolean | null,
+  questions?: (string | null)[] | null,
+  questions_enabled?: boolean | null,
+  supported_languages?: (string | null)[] | null,
+  terms_enabled?: boolean | null,
+  terms_prechecked?: boolean | null,
+  thank_you?: {
+    include_supporter_data?: boolean | null,
+    sharing?: {
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  title_enabled?: boolean | null,
+  title_required?: boolean | null,
+  transaction_costs?: string | null,
+  tribute?: {
+    delivery_email?: boolean | null,
+    delivery_postal_mail?: boolean | null,
+    highlight_name?: boolean | null
+  } | null,
+  tribute_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDetails
+
+`campaigns.updateDetails`
+
+Rename a campaign or change its export code. Nothing else about the campaign changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.fundraiseup.api.campaigns.updateDetails({
+	id: 'FUNABCDE',
+	body: { name: 'Winter appeal 2026', code: null, livemode: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the campaign, formatted as FUN[A-Z\\d]&#123;8&#125;. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code?: string | null,
+  livemode: boolean,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object \| null` | No | — |
+| `campaign_page_url` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `designation_mode` | `string \| null` | No | — |
+| `designations` | `object[] \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `formats` | `(string \| null)[] \| null` | No | — |
+| `frequencies` | `object[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `media` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_path` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+Record<string, {
+  ask?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    title?: string | null
+  } | null,
+  campaign_page?: {
+    links?: {
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    text?: string | null,
+    thank_you?: {
+      redirect_url?: string | null,
+      sharing_message?: string | null,
+      sharing_url?: string | null
+    } | null,
+    title?: string | null
+  } | null,
+  consent?: {
+    additional_info?: string | null,
+    checkbox_text?: string | null,
+    details?: string | null
+  } | null,
+  disclaimer_text?: string | null,
+  phone_legal_text?: string | null,
+  terms_text?: string | null,
+  thank_you?: {
+    redirect_url?: string | null,
+    sharing_message?: string | null,
+    sharing_url?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="designations full type">
+
+```text
+(
+  {
+    code?: string | null,
+    frequencies?: (string | null)[] | null,
+    id?: string | number | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    children?: (
+      {
+        code?: string | null,
+        frequencies?: (JsonValue | null)[] | null,
+        id?: string | number | null,
+        is_default?: boolean | null,
+        name?: string | null,
+        type?: string | null
+      } | {
+        children?: JsonValue[] | null,
+        id?: string | number | null,
+        name?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="frequencies full type">
+
+```text
+{
+  default?: boolean | null,
+  default_amount?: string | null,
+  impact_descriptions_enabled?: boolean | null,
+  minimum_amount?: string | null,
+  suggested_amounts?: (string | null)[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  ask?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  campaign_page?: {
+    image?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    video?: {
+      provider?: string | null,
+      url?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  ai_default_frequency?: boolean | null,
+  anonymous_enabled?: boolean | null,
+  ask_page_enabled?: boolean | null,
+  campaign_page?: {
+    sharing?: {
+      copy_link?: boolean | null,
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    thank_you?: {
+      include_supporter_data?: boolean | null,
+      sharing?: {
+        email?: boolean | null,
+        facebook?: boolean | null,
+        linkedin?: boolean | null,
+        twitter?: boolean | null
+      } | null,
+      type?: string | null
+    } | null
+  } | null,
+  comment_enabled?: boolean | null,
+  consent?: {
+    customized?: {
+      channels?: {
+        email?: boolean | null,
+        phone_calls?: boolean | null,
+        postal_mail?: boolean | null,
+        sms?: boolean | null,
+        social_media?: boolean | null
+      } | null,
+      collection_method?: string | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    general?: {
+      prechecked?: boolean | null,
+      show_if_required_by_law?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  crypto_enabled?: boolean | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  default_language?: string | null,
+  default_payment_type?: string | null,
+  disclaimer_enabled?: boolean | null,
+  donation_matching?: {
+    enabled?: boolean | null,
+    end_date?: string | null,
+    end_date_enabled?: boolean | null,
+    limit?: string | null,
+    limit_enabled?: boolean | null,
+    minimum_amount?: string | null,
+    ratio?: string | null,
+    sponsor_enabled?: boolean | null,
+    sponsor_logo?: {
+      height?: number | string | null,
+      url?: string | null,
+      width?: number | string | null
+    } | null,
+    sponsor_name?: string | null,
+    start_date?: string | null
+  } | null,
+  mailing_enabled?: boolean | null,
+  mailing_from_amount?: string | null,
+  mailing_required?: boolean | null,
+  mailing_required_from_amount?: string | null,
+  money_enabled?: boolean | null,
+  on_behalf_of_org_enabled?: boolean | null,
+  personalized_amounts?: boolean | null,
+  phone?: {
+    enabled?: boolean | null,
+    legal_text_enabled?: boolean | null,
+    required?: boolean | null
+  } | null,
+  post_donation_upsell?: boolean | null,
+  pre_donation_upsell?: boolean | null,
+  questions?: (string | null)[] | null,
+  questions_enabled?: boolean | null,
+  supported_languages?: (string | null)[] | null,
+  terms_enabled?: boolean | null,
+  terms_prechecked?: boolean | null,
+  thank_you?: {
+    include_supporter_data?: boolean | null,
+    sharing?: {
+      email?: boolean | null,
+      facebook?: boolean | null,
+      linkedin?: boolean | null,
+      twitter?: boolean | null
+    } | null,
+    type?: string | null
+  } | null,
+  title_enabled?: boolean | null,
+  title_required?: boolean | null,
+  transaction_costs?: string | null,
+  tribute?: {
+    delivery_email?: boolean | null,
+    delivery_postal_mail?: boolean | null,
+    highlight_name?: boolean | null
+  } | null,
+  tribute_enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

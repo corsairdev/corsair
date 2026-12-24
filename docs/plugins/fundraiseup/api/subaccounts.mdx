@@ -1,0 +1,272 @@
+---
+title: "Fundraise Up API: Subaccounts"
+sidebarTitle: "Subaccounts"
+description: "Fundraise Up API reference for Subaccounts: 5 `fundraiseup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fundraise Up API reference](/plugins/fundraiseup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subaccounts.create`
+
+Create a subaccount that takes donations with the parent's payment methods. Its country and currency come from the parent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.subaccounts.create({
+	idempotency_key: '11111111-2222-4333-8444-555555555555',
+	body: {
+		name: 'Chapter North',
+		code: 'NORTH',
+		use_parent_payment_methods: true,
+		use_parent_email_settings: true,
+		livemode: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Unique to this create, up to 255 characters. Repeat the call with the same key after a timeout and Fundraise Up returns the first result. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  use_parent_email_settings: boolean,
+  use_parent_payment_methods: boolean,
+  code?: string | null,
+  livemode: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `default_currency` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `use_parent_email_settings` | `boolean \| null` | No | — |
+| `use_parent_payment_methods` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`subaccounts.get`
+
+Get one subaccount.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundraiseup.api.subaccounts.get({ id: 'AABCDEFG', livemode: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the subaccount, formatted as [A-Z\\d]&#123;8&#125;. |
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `default_currency` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `use_parent_email_settings` | `boolean \| null` | No | — |
+| `use_parent_payment_methods` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`subaccounts.list`
+
+List the subaccounts of this account. Closed ones are left out. Pass the last ID as starting_after for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundraiseup.api.subaccounts.list({ livemode: true, limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+| `starting_after` | `string` | No | A cursor for pagination. Returns records older than the specified object ID. |
+| `ending_before` | `string` | No | A cursor for pagination. Returns records newer than the specified object ID. |
+| `limit` | `number` | No | This parameter specifies the number of records to display per page, ranging from 1 to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  country?: string | null,
+  created_at?: string | null,
+  default_currency?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  use_parent_email_settings?: boolean | null,
+  use_parent_payment_methods?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subaccounts.update`
+
+Change a subaccount, including whether its donor emails follow the parent's sender, design and texts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.subaccounts.update({
+	id: 'AABCDEFG',
+	body: { use_parent_email_settings: false, livemode: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the subaccount, formatted as [A-Z\\d]&#123;8&#125;. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code?: string | null,
+  livemode: boolean,
+  name?: string,
+  use_parent_email_settings?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `default_currency` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `use_parent_email_settings` | `boolean \| null` | No | — |
+| `use_parent_payment_methods` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateDetails
+
+`subaccounts.updateDetails`
+
+Rename a subaccount or change its export code. Null clears the code.
+
+**Risk:** `write`
+
+```ts
+await corsair.fundraiseup.api.subaccounts.updateDetails({
+	id: 'AABCDEFG',
+	body: { name: 'Chapter North', code: null, livemode: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the subaccount, formatted as [A-Z\\d]&#123;8&#125;. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code?: string | null,
+  livemode: boolean,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `default_currency` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `use_parent_email_settings` | `boolean \| null` | No | — |
+| `use_parent_payment_methods` | `boolean \| null` | No | — |
+
+
+
+---
+

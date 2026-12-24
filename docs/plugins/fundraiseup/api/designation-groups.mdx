@@ -1,0 +1,286 @@
+---
+title: "Fundraise Up API: Designation Groups"
+sidebarTitle: "Designation Groups"
+description: "Fundraise Up API reference for Designation Groups: 4 `fundraiseup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fundraise Up API reference](/plugins/fundraiseup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignDesignations
+
+`designationGroups.assignDesignations`
+
+Put designations into a group. Campaigns that offer the group show them to donors. The reply has a result for each item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.designationGroups.assignDesignations({
+	id: 'GABCDEFG',
+	body: {
+		items: [{ id: 'EABCDEFG' }],
+		livemode: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the designation group, formatted as L[A-Z\\d]&#123;7&#125;. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    id: string | number
+  }[],
+  livemode: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`designationGroups.get`
+
+Get one designation group with everything inside it.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundraiseup.api.designationGroups.get({ id: 'GABCDEFG', livemode: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the designation group, formatted as L[A-Z\\d]&#123;7&#125;. |
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `children` | `object[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="children full type">
+
+```text
+(
+  {
+    code?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  } | {
+    children?: (
+      {
+        code?: string | null,
+        id?: string | number | null,
+        name?: string | null,
+        type?: string | null
+      } | {
+        children?: JsonValue[] | null,
+        id?: string | number | null,
+        name?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`designationGroups.list`
+
+List designation groups with the designations and groups inside them. Pass the last ID as starting_after for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundraiseup.api.designationGroups.list({ livemode: true, limit: 25, designation: 'EABCDEFG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+| `starting_after` | `string` | No | A cursor for pagination. Returns records older than the specified object ID. |
+| `ending_before` | `string` | No | A cursor for pagination. Returns records newer than the specified object ID. |
+| `limit` | `number` | No | This parameter specifies the number of records to display per page, ranging from 1 to 100 |
+| `created` | `object` | No | Filters results by the record creation date. Accepts a single date or a date range in RFC 3339 format. |
+| `designation` | `string` | No | The ID of the designation to filter by. Returns groups containing the specified designation. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  children?: (
+    {
+      code?: string | null,
+      id?: string | number | null,
+      name?: string | null,
+      type?: string | null
+    } | {
+      children?: JsonValue[] | null,
+      id?: string | number | null,
+      name?: string | null,
+      type?: string | null
+    }
+  )[] | null,
+  id?: string | number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassignDesignations
+
+`designationGroups.unassignDesignations`
+
+Take designations out of a group. Campaigns that offer the group stop showing them. The reply has a result for each item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.designationGroups.unassignDesignations({
+	id: 'GABCDEFG',
+	body: {
+		items: [{ id: 'EABCDEFG' }],
+		livemode: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the designation group, formatted as L[A-Z\\d]&#123;7&#125;. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    id: string | number
+  }[],
+  livemode: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

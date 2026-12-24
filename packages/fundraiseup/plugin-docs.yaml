@@ -1,0 +1,353 @@
+displayName: Fundraise Up
+domain: fundraiseup.com
+description: Read Fundraise Up donations, recurring plans and supporters, take donations and manage campaigns and designations.
+category: crm
+readmeAuthLine: As an Organization Administrator, open Settings → API keys in the Fundraise Up dashboard, click Create API
+  key and tick the live or test permissions you need. Fundraise Up shows the key once.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+  check:
+    op: campaigns.list
+    args:
+      livemode: true
+overviewNote: 'As an Organization Administrator, open Settings → API keys in the Fundraise Up dashboard, click Create API
+  key and tick the live or test permissions you need. Fundraise Up shows the key once.
+
+
+  Calls use live data unless you pass `livemode: false`. Test data covers donations, recurring plans, supporters, events,
+  fundraisers and campaigns, and needs its own permissions on the key. donations.create and donations.update always ask for
+  `livemode`, because one of them charges a card.
+
+
+  Lists return the newest record first. Pass the last ID as `starting_after` while `has_more` is true. An account can run
+  three requests at a time, so read pages one after another.
+
+
+  A parent account''s key reads its subaccounts too. To charge a donation or make a donor link for a subaccount, connect that
+  subaccount''s own key.
+
+
+  Pass the same `idempotency_key` when you repeat a create after a timeout, and Fundraise Up returns the first result instead
+  of creating a second one.
+
+
+  For events, add an endpoint in Settings → Webhooks and save its `whsec_` secret as `webhook_signature`.
+
+
+  [API reference](https://api.fundraiseup.com/v1/docs/)'
+examples:
+  read:
+    path: campaigns.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  campaigns.list:
+    args:
+      livemode: true
+      created:
+        gte: '2026-12-01T00:00:00Z'
+      limit: 25
+      types:
+      - regular
+      - p2p
+  campaigns.get:
+    args:
+      id: FUNABCDE
+      livemode: true
+  campaigns.create:
+    args:
+      idempotency_key: 11111111-2222-4333-8444-555555555555
+      body:
+        type: regular
+        name: Winter appeal
+        code: WIN26
+        formats:
+        - campaign_page
+        url_path: winter-appeal
+        end_date: '2027-01-31'
+        livemode: true
+  campaigns.update:
+    args:
+      id: FUNABCDE
+      body:
+        settings:
+          comment_enabled: true
+        end_date: null
+        livemode: true
+  campaigns.updateDetails:
+    args:
+      id: FUNABCDE
+      body:
+        name: Winter appeal 2026
+        code: null
+        livemode: true
+  campaigns.enable:
+    args:
+      id: FUNABCDE
+      livemode: true
+  campaigns.disable:
+    args:
+      id: FUNABCDE
+      livemode: true
+  campaigns.archive:
+    args:
+      id: FUNABCDE
+      livemode: true
+  campaigns.unarchive:
+    args:
+      id: FUNABCDE
+      livemode: true
+  campaigns.assignDesignations:
+    args:
+      id: FUNABCDE
+      body:
+        items:
+        - id: EABCDEFG
+          frequencies:
+          - once
+          - monthly
+        livemode: true
+  campaigns.unassignDesignations:
+    args:
+      id: FUNABCDE
+      body:
+        items:
+        - id: EABCDEFG
+        livemode: true
+  designationConfigurations.list:
+    args:
+      livemode: true
+      campaign: FUNABCDE
+      repeat: all
+  designationConfigurations.get:
+    args:
+      id: DCABCDEF
+      livemode: true
+  designations.list:
+    args:
+      livemode: true
+      limit: 25
+      created:
+        gte: '2026-12-01T00:00:00Z'
+      campaign: FUNABCDE
+  designations.get:
+    args:
+      id: EABCDEFG
+      livemode: true
+  designations.create:
+    args:
+      idempotency_key: 11111111-2222-4333-8444-555555555555
+      body:
+        name: School meals
+        code: MEALS
+        livemode: true
+  designations.update:
+    args:
+      id: EABCDEFG
+      body:
+        name: School meals fund
+        code: null
+        livemode: true
+  designations.remove:
+    args:
+      id: EABCDEFG
+  designations.createMany:
+    args:
+      idempotency_key: 11111111-2222-4333-8444-555555555555
+      body:
+        items:
+        - name: School meals
+          code: MEALS
+        - name: Books
+        livemode: true
+  designations.updateMany:
+    args:
+      body:
+        items:
+        - id: EABCDEFG
+          name: School meals
+        livemode: true
+  designations.removeMany:
+    args:
+      body:
+        items:
+        - id: EABCDEFG
+        livemode: true
+  designationGroups.list:
+    args:
+      livemode: true
+      limit: 25
+      designation: EABCDEFG
+  designationGroups.get:
+    args:
+      id: GABCDEFG
+      livemode: true
+  designationGroups.assignDesignations:
+    args:
+      id: GABCDEFG
+      body:
+        items:
+        - id: EABCDEFG
+        livemode: true
+  designationGroups.unassignDesignations:
+    args:
+      id: GABCDEFG
+      body:
+        items:
+        - id: EABCDEFG
+        livemode: true
+  donations.create:
+    args:
+      idempotency_key: 11111111-2222-4333-8444-555555555555
+      body:
+        amount: '50.00'
+        currency: usd
+        campaign: FUNABCDE
+        designation: EABCDEFG
+        payment_method:
+          stripe:
+            id: pm_1ABCDEF
+        supporter:
+          first_name: Sam
+          last_name: Lee
+          email: sam@example.org
+        recurring_plan:
+          frequency: monthly
+        skip_thank_you_email: true
+        livemode: false
+  donations.list:
+    args:
+      livemode: true
+      limit: 25
+      created:
+        gte: '2026-12-01T00:00:00Z'
+      include: upgrade_link
+  donations.get:
+    args:
+      id: DABCDEFG
+      livemode: true
+  donations.update:
+    args:
+      id: DABCDEFG
+      body:
+        comment: null
+        designation: EABCDEFG
+        supporter:
+          phone: '+15145550100'
+        livemode: false
+  donations.getFee:
+    args:
+      livemode: true
+      currency: usd
+      amount: '50.00'
+  events.list:
+    args:
+      livemode: true
+      created:
+        gte: '2026-12-01T00:00:00Z'
+      limit: 25
+      types:
+      - donation.created
+      - donation.success
+  fundraisers.create:
+    args:
+      idempotency_key: 11111111-2222-4333-8444-555555555555
+      body:
+        campaign: FUNABCDE
+        name: Run for books
+        description: 10 km for the library.
+        status: paused
+        goal:
+          amount: '500.00'
+          end_date: '2027-03-01'
+        livemode: true
+  fundraisers.list:
+    args:
+      livemode: true
+      updated:
+        gt: '2026-12-01T00:00:00Z'
+      campaign_id: FUNABCDE
+      version: 2
+  fundraisers.get:
+    args:
+      id: FABCDEFG
+      livemode: true
+      version: 2
+  fundraisers.update:
+    args:
+      id: FABCDEFG
+      body:
+        name: Run for school books
+        status: active
+        livemode: true
+  recurringPlans.list:
+    args:
+      livemode: true
+      limit: 25
+      created:
+        gte: '2026-12-01T00:00:00Z'
+  recurringPlans.get:
+    args:
+      id: RABCDEFG
+      livemode: true
+  subaccounts.list:
+    args:
+      livemode: true
+      limit: 25
+  subaccounts.get:
+    args:
+      id: AABCDEFG
+      livemode: true
+  subaccounts.create:
+    args:
+      idempotency_key: 11111111-2222-4333-8444-555555555555
+      body:
+        name: Chapter North
+        code: NORTH
+        use_parent_payment_methods: true
+        use_parent_email_settings: true
+        livemode: true
+  subaccounts.update:
+    args:
+      id: AABCDEFG
+      body:
+        use_parent_email_settings: false
+        livemode: true
+  subaccounts.updateDetails:
+    args:
+      id: AABCDEFG
+      body:
+        name: Chapter North
+        code: null
+        livemode: true
+  supporters.list:
+    args:
+      livemode: true
+      created:
+        gte: '2026-12-01T00:00:00Z'
+      limit: 25
+  supporters.get:
+    args:
+      id: SABCDEFG
+      livemode: true
+  donorLinks.createForSupporter:
+    args:
+      id: SABCDEFG
+      idempotency_key: 11111111-2222-4333-8444-555555555555
+      body:
+        livemode: true
+  donorLinks.createForPlan:
+    args:
+      id: RABCDEFG
+      idempotency_key: 11111111-2222-4333-8444-555555555555
+      body:
+        back_url: https://example.org/thanks
+        livemode: true
+  donorLinks.createUpgrade:
+    args:
+      id: DABCDEFG
+      idempotency_key: 11111111-2222-4333-8444-555555555555

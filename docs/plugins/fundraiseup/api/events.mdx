@@ -1,0 +1,90 @@
+---
+title: "Fundraise Up API: Events"
+sidebarTitle: "Events"
+description: "Fundraise Up API reference for Events: 1 `fundraiseup.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fundraise Up API reference](/plugins/fundraiseup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`events.list`
+
+List what changed in the account: donations, plans, payment attempts, tributes and supporters. Pass up to 10 types. The IDs are in payments[]. Pass the last ID as starting_after for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundraiseup.api.events.list({
+	livemode: true,
+	created: { gte: '2026-12-01T00:00:00Z' },
+	limit: 25,
+	types: ['donation.created', 'donation.success'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+| `created` | `object` | No | Date range. Send at least one bound. |
+| `starting_after` | `string` | No | A cursor for pagination. Returns records older than the specified object ID. |
+| `ending_before` | `string` | No | A cursor for pagination. Returns records newer than the specified object ID. |
+| `limit` | `number` | No | This parameter specifies the number of records to display per page, ranging from 1 to 100 |
+| `types` | `(donation.created \| donation.success \| donation.pending \| donation.failed \| donation.updated \| donation.refunded \| donation.success_early_fraud_warning \| donation.pending_ach_verification_required \| donation.pending_incomplete \| donation.pending_scheduled \| donation.pending_waiting_for_transfer \| donation.pending_paypal_action_required \| donation.pending_retrying \| donation.personal_data_deleted \| donation_benefit.updated \| donation.success_dispute_created \| donation.success_dispute_lost \| donation.success_dispute_won \| donation.success_dispute_in_review \| recurring_plan.activated \| recurring_plan.scheduled \| recurring_plan.failed \| recurring_plan.completed \| recurring_plan.canceled \| recurring_plan.terms_updated \| recurring_plan.paused \| recurring_plan.retrying \| recurring_plan.details_updated \| recurring_plan.personal_data_deleted \| recurring_plan.reactivated_as_new_plan \| transaction_attempt.pending \| transaction_attempt.success \| transaction_attempt.failed \| tribute.created \| tribute.updated \| tribute.shared \| tribute.personal_data_deleted \| supporter.created \| supporter.personal_data_deleted \| supporter.updated)[]` | No | An optional array of up to 10 strings containing specific event types. The response will include only events with a matching type. Passing more than 10 values results in an error. Not passing this parameter will return all event types. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    code?: string | null,
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null,
+  id?: string | number | null,
+  livemode?: boolean | null,
+  payments?: {
+    donation?: string | null,
+    recurring_plan?: string | null
+  }[] | null,
+  supporter?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

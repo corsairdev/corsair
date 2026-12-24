@@ -1,0 +1,155 @@
+---
+title: "Fundraise Up plugin"
+sidebarTitle: "Overview"
+description: "Read Fundraise Up donations, recurring plans and supporters, take donations and manage campaigns and designations."
+---
+
+Use **Fundraise Up** through Corsair: one client, typed API calls, and incoming webhooks.
+
+As an Organization Administrator, open Settings → API keys in the Fundraise Up dashboard, click Create API key and tick the live or test permissions you need. Fundraise Up shows the key once.
+
+Calls use live data unless you pass `livemode: false`. Test data covers donations, recurring plans, supporters, events, fundraisers and campaigns, and needs its own permissions on the key. donations.create and donations.update always ask for `livemode`, because one of them charges a card.
+
+Lists return the newest record first. Pass the last ID as `starting_after` while `has_more` is true. An account can run three requests at a time, so read pages one after another.
+
+A parent account's key reads its subaccounts too. To charge a donation or make a donor link for a subaccount, connect that subaccount's own key.
+
+Pass the same `idempotency_key` when you repeat a create after a timeout, and Fundraise Up returns the first result instead of creating a second one.
+
+For events, add an endpoint in Settings → Webhooks and save its `whsec_` secret as `webhook_signature`.
+
+[API reference](https://api.fundraiseup.com/v1/docs/)
+
+**What you get:**
+
+- 47 typed API operations
+- 14 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/fundraiseup better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/fundraiseup better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/fundraiseup better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/fundraiseup better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { fundraiseup } from '@corsair-dev/fundraiseup';
+
+export const corsair = createCorsair({
+	plugins: [
+		fundraiseup({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Fundraise Up credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+fundraiseup({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'fundraiseup',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the connection**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fundraiseup.api.campaigns.list({});
+```
+
+
+**`campaigns.archive`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fundraiseup.api.campaigns.archive({ id: 'FUNABCDE', livemode: true });
+```
+
+
+See the full list on the [API](/plugins/fundraiseup/api) page.
+
+## Webhooks
+
+This plugin registers **14** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/fundraiseup/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/fundraiseup/api">
+    Every `fundraiseup.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/fundraiseup/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
