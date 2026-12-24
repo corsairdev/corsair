@@ -1,7 +1,7 @@
 // The WebDAV half of iCloud: signing in, finding the account's own server, and
 // reading multistatus replies. packages/icloudcalendar has the same file for
 // CalDAV; a plugin PR can't share code between two packages.
-import { createHash } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import { SaxesParser } from 'saxes';
 
@@ -360,7 +360,10 @@ export function segment(id: string): string {
 export function signInName(typed: string | null | undefined): string | null {
 	const name = typed?.trim() ?? '';
 	if (name.includes('@'))
-		return /^[!-9;-~]+@[!-9;-~]+$/.test(name) ? name : null;
+		// No "@" in either half, or a long run of them would take quadratic time to refuse.
+		return name.length <= 320 && /^[!-9;-?A-~]+@[!-9;-?A-~]+$/.test(name)
+			? name
+			: null;
 	if (!/^[+\d\s().-]+$/.test(name)) return null;
 	const digits = name.replace(/\D/g, '').replace(/^00/, '');
 	return digits.length >= 8 && digits.length <= 15 ? digits : null;
@@ -374,7 +377,11 @@ export type Account = {
 
 const HOME_TTL_MS = 60 * 60 * 1000;
 const MAX_CACHED = 500;
-/** By a hash of the login, so a warm process keeps no credentials and never mixes accounts. */
+/** New in every process, so the ids below say nothing about a login anywhere else. */
+const secret = randomBytes(32);
+const idOf = (key: string) =>
+	createHmac('sha256', secret).update(key).digest('hex');
+/** By that id, so a warm process keeps no credentials and never mixes accounts. */
 const accounts = new Map<string, { at: number; found: Promise<Account> }>();
 
 const PRINCIPAL =
@@ -426,7 +433,7 @@ async function discover(key: string): Promise<Account> {
 
 /** The account behind a login. Three requests the first time, then remembered for an hour. */
 export function account(key: string): Promise<Account> {
-	const id = createHash('sha256').update(key).digest('hex');
+	const id = idOf(key);
 	const known = accounts.get(id);
 	if (known && Date.now() - known.at < HOME_TTL_MS) return known.found;
 	const found = discover(key);
@@ -445,7 +452,7 @@ export function account(key: string): Promise<Account> {
 
 /** iCloud can answer 403 both to a revoked password and to something it doesn't allow. Asking again who this is tells them apart. */
 async function stillSignedIn(key: string): Promise<boolean> {
-	accounts.delete(createHash('sha256').update(key).digest('hex'));
+	accounts.delete(idOf(key));
 	try {
 		await account(key);
 		return true;

@@ -60,6 +60,13 @@ describe('signing in', () => {
 		expect(signInName(typed)).toBe(name);
 	});
 
+	it('refuses a name built to take for ever at once', () => {
+		const begin = Date.now();
+		expect(signInName('!@'.repeat(200_000))).toBeNull();
+		expect(signInName('a@b@c.com')).toBeNull();
+		expect(Date.now() - begin).toBeLessThan(200);
+	});
+
 	it('uses the stored login of each account, and the options only for the owner', async () => {
 		const { db } = createTestDatabase();
 		try {
