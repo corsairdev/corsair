@@ -1972,7 +1972,7 @@ export const textmagicEndpointOutputSchemas = {
 		.looseObject({ id: z.number().nullish(), href: z.string().nullish() })
 		.nullable(),
 	'callbacks.get': z.looseObject({
-		outUrl: z.string(),
+		outUrl: z.string().nullable(),
 		inUrl: z.string().nullish(),
 		format: z.string().nullish(),
 	}),
