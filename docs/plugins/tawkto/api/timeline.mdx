@@ -1,0 +1,124 @@
+---
+title: "tawk.to API: Timeline"
+sidebarTitle: "Timeline"
+description: "tawk.to API reference for Timeline: 1 `tawkto.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`timeline.list`
+
+List what happened with a property's contacts: custom events, chats, chat sessions, notes and tickets. Filter by person or organization for one contact's history. New events take a moment to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.timeline.list({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	sort: { order: 'asc' },
+	filters: {
+		personId: '5d107206aeb61c7d520a0f53',
+		organizationId: '5d1071f3aeb61c7d520a0f11',
+		objectType: ['custom-event'],
+		activity: 'activity',
+		createdOn: { before: '2019-08-24', after: '2019-08-24' },
+	},
+	expand: ['person'],
+	limit: 1,
+	next: 'eyJwIjoyfQ',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `sort` | `object` | Yes | Sort object |
+| `filters` | `object` | No | Filters to narrow the timeline (at least one required) |
+| `expand` | `person[]` | No | Related objects to expand into each record |
+| `limit` | `number` | No | Number of records to fetch per page (default 10) |
+| `next` | `string` | No | Cursor to retrieve the next page |
+| `previous` | `string` | No | Cursor to retrieve the previous page |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  order: asc | desc
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  personId?: string,
+  organizationId?: string,
+  objectType?: (custom-event | live-chat | live-chat-session | note | ticket)[],
+  activity?: string,
+  createdOn?: {
+    before?: string,
+    after?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `hasNext` | `boolean \| null` | No | — |
+| `hasPrevious` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  records: {
+    id?: string | null,
+    personId?: string | null,
+    organizationId?: string | null,
+    object?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    type?: string | null,
+    activity?: string | null,
+    data?: Record<string, JsonValue> | null,
+    executedBy?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    relatedObjects?: {
+      person?: Record<string, JsonValue> | null,
+      people?: Record<string, JsonValue>[] | null
+    } | null,
+    createdOn?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

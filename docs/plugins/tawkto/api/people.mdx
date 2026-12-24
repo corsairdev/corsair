@@ -1,0 +1,1184 @@
+---
+title: "tawk.to API: People"
+sidebarTitle: "People"
+description: "tawk.to API reference for People: 18 `tawkto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEmail
+
+`people.addEmail`
+
+Adds a value to a person's email collection, optionally setting it as primary.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.people.addEmail({
+	personId: '5d107206aeb61c7d520a0f53',
+	propertyId: '59071d1915a96b0c8ab35b74',
+	email: 'sam@example.com',
+	primary: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of person |
+| `propertyId` | `string` | Yes | ID of property |
+| `email` | `string` | Yes | Email address to add |
+| `primary` | `boolean` | No | Set the provided value as the primary email (default false) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## addPhone
+
+`people.addPhone`
+
+Adds a value to a person's phone collection, optionally setting it as primary.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.people.addPhone({
+	personId: '5d107206aeb61c7d520a0f53',
+	propertyId: '59071d1915a96b0c8ab35b74',
+	phone: '+15005550006',
+	primary: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of person |
+| `propertyId` | `string` | Yes | ID of property |
+| `phone` | `string` | Yes | Phone number to add |
+| `primary` | `boolean` | No | Set the provided value as the primary phone (default false) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## addTag
+
+`people.addTag`
+
+Add an existing tag to a person.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.people.addTag({ propertyId: '59071d1915a96b0c8ab35b74', personId: '5d107206aeb61c7d520a0f53', tagId: '5d1072caaeb61c7d520a0f71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `personId` | `string` | Yes | ID of person |
+| `tagId` | `string` | Yes | ID of tag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## create
+
+`people.create`
+
+Create a person (contact) in a property. The API has no call that deletes a person.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.people.create({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	person: {
+		name: { first: 'Sam', last: 'Rivera' },
+		primaryEmail: 'sam@example.com',
+		jobTitle: 'Buyer',
+		customAttributes: { plan: 'pro' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `allowDuplicatePrimaryEmail` | `boolean` | No | Allow creating a person when another person with the same primary email already exists. Requires the contact.person.createAllowDuplicatePrimaryEmail permission. |
+| `person` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  name: string | {
+    first?: string,
+    last?: string
+  },
+  organizationId?: string,
+  primaryEmail?: string,
+  primaryPhone?: string,
+  jobTitle?: string,
+  avatar?: {
+    type: file | avatar | url,
+    link: string
+  },
+  socialProfiles?: {
+    facebook?: string,
+    twitter?: string,
+    instagram?: string,
+    linkedin?: string
+  },
+  customAttributes?: Record<string, JsonValue>,
+  userId?: string,
+  rawAttributes?: Record<string, JsonValue>,
+  verified?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  person: {
+    id?: string | null,
+    name?: {
+      first?: string | null,
+      last?: string | null
+    } | null,
+    jobTitle?: string | null,
+    primaryEmail?: string | null,
+    emails?: string[] | null,
+    primaryPhone?: string | null,
+    phones?: string[] | null,
+    avatar?: {
+      type?: string | null,
+      link?: string | null
+    } | null,
+    socialProfiles?: {
+      facebook?: string | null,
+      twitter?: string | null,
+      instagram?: string | null,
+      linkedin?: string | null
+    } | null,
+    tags?: (string | {
+      id?: string | null,
+      name?: string | null
+    })[] | null,
+    organizationId?: string | null,
+    organization?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    relevance?: number | null,
+    userId?: string | null,
+    device?: {
+      ip?: string | null,
+      browser?: string | null,
+      os?: string | null
+    } | null,
+    location?: {
+      continent?: string | null,
+      country?: string | null,
+      cityId?: string | null,
+      cityName?: string | null,
+      regionId?: string | null,
+      regionName?: string | null,
+      point?: string | null
+    } | null,
+    webSession?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null,
+      pageViews?: number | null,
+      timeSpent?: number | null
+    } | null,
+    liveChat?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null,
+    ticket?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null,
+    firstSeenOn?: string | null,
+    lastSeenOn?: string | null,
+    customAttributes?: Record<string, JsonValue> | null,
+    customEvents?: Record<string, {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null> | null,
+    createdOn?: string | null,
+    updatedOn?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`people.get`
+
+Read the chosen fields of a person.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.people.get({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	personId: '5d107206aeb61c7d520a0f53',
+	fields: ['id', 'name', 'primaryEmail', 'tags'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `personId` | `string` | Yes | ID of person |
+| `fields` | `(id \| name \| jobTitle \| primaryEmail \| emails \| primaryPhone \| phones \| avatar \| socialProfiles \| tags \| organizationId \| userId \| device \| location \| webSession \| liveChat \| ticket \| firstSeenOn \| lastSeenOn \| customAttributes \| customEvents \| createdOn \| updatedOn)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  person: {
+    id?: string | null,
+    name?: {
+      first?: string | null,
+      last?: string | null
+    } | null,
+    jobTitle?: string | null,
+    primaryEmail?: string | null,
+    emails?: string[] | null,
+    primaryPhone?: string | null,
+    phones?: string[] | null,
+    avatar?: {
+      type?: string | null,
+      link?: string | null
+    } | null,
+    socialProfiles?: {
+      facebook?: string | null,
+      twitter?: string | null,
+      instagram?: string | null,
+      linkedin?: string | null
+    } | null,
+    tags?: (string | {
+      id?: string | null,
+      name?: string | null
+    })[] | null,
+    organizationId?: string | null,
+    organization?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    relevance?: number | null,
+    userId?: string | null,
+    device?: {
+      ip?: string | null,
+      browser?: string | null,
+      os?: string | null
+    } | null,
+    location?: {
+      continent?: string | null,
+      country?: string | null,
+      cityId?: string | null,
+      cityName?: string | null,
+      regionId?: string | null,
+      regionName?: string | null,
+      point?: string | null
+    } | null,
+    webSession?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null,
+      pageViews?: number | null,
+      timeSpent?: number | null
+    } | null,
+    liveChat?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null,
+    ticket?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null,
+    firstSeenOn?: string | null,
+    lastSeenOn?: string | null,
+    customAttributes?: Record<string, JsonValue> | null,
+    customEvents?: Record<string, {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null> | null,
+    createdOn?: string | null,
+    updatedOn?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkOrganization
+
+`people.linkOrganization`
+
+Link a person to an existing organization. A person belongs to one at a time, so this fails with already_associated when another is linked.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.people.linkOrganization({ propertyId: '59071d1915a96b0c8ab35b74', personId: '5d107206aeb61c7d520a0f53', organizationId: '5d1071f3aeb61c7d520a0f11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `personId` | `string` | Yes | ID of person |
+| `organizationId` | `string` | Yes | ID of the organization to associate with the person |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`people.list`
+
+List people with sorting, filters and cursor paging. Costs 2 rate-limit points.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.people.list({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	sort: { attribute: 'createdOn', order: 'asc' },
+	fields: ['field'],
+	query: 'invoice',
+	timezone: 'UTC',
+	next: 'eyJwIjoyfQ',
+	limit: 50,
+	expand: true,
+	includeRelevance: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `sort` | `object` | Yes | — |
+| `fields` | `string[]` | Yes | Data attributes to return, by fullPath (e.g. socialProfiles.instagram or customAttributes.). |
+| `query` | `string` | No | Search query (maximum 5 words) |
+| `filters` | `Record<string, JsonValue> \| Record<string, JsonValue>[]` | No | A filter object, or an array of attribute filters. |
+| `timezone` | `string` | No | Timezone for relative date math. Defaults to UTC. |
+| `next` | `string` | No | Cursor to retrieve the next page. Provide either next or previous, not both. |
+| `previous` | `string` | No | Cursor to retrieve the previous page. Provide either next or previous, not both. |
+| `limit` | `number` | No | Number of people to fetch per page |
+| `expand` | `boolean` | No | Whether data objects should be expanded |
+| `includeRelevance` | `boolean` | No | Whether search relevance should be included in the result |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  attribute: string,
+  order: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `warnings` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  unknownFields?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  people: {
+    id?: string | null,
+    name?: {
+      first?: string | null,
+      last?: string | null
+    } | null,
+    jobTitle?: string | null,
+    primaryEmail?: string | null,
+    emails?: string[] | null,
+    primaryPhone?: string | null,
+    phones?: string[] | null,
+    avatar?: {
+      type?: string | null,
+      link?: string | null
+    } | null,
+    socialProfiles?: {
+      facebook?: string | null,
+      twitter?: string | null,
+      instagram?: string | null,
+      linkedin?: string | null
+    } | null,
+    tags?: (string | {
+      id?: string | null,
+      name?: string | null
+    })[] | null,
+    organizationId?: string | null,
+    organization?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    relevance?: number | null,
+    userId?: string | null,
+    device?: {
+      ip?: string | null,
+      browser?: string | null,
+      os?: string | null
+    } | null,
+    location?: {
+      continent?: string | null,
+      country?: string | null,
+      cityId?: string | null,
+      cityName?: string | null,
+      regionId?: string | null,
+      regionName?: string | null,
+      point?: string | null
+    } | null,
+    webSession?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null,
+      pageViews?: number | null,
+      timeSpent?: number | null
+    } | null,
+    liveChat?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null,
+    ticket?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null,
+    firstSeenOn?: string | null,
+    lastSeenOn?: string | null,
+    customAttributes?: Record<string, JsonValue> | null,
+    customEvents?: Record<string, {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null> | null,
+    createdOn?: string | null,
+    updatedOn?: string | null
+  }[],
+  next?: string | null,
+  previous?: string | null,
+  hasNext?: boolean | null,
+  hasPrevious?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeEmail
+
+`people.removeEmail`
+
+Removes a value from a person's email collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.people.removeEmail({ personId: '5d107206aeb61c7d520a0f53', propertyId: '59071d1915a96b0c8ab35b74', email: 'sam@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of person |
+| `propertyId` | `string` | Yes | ID of property |
+| `email` | `string` | Yes | Email address to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removePhone
+
+`people.removePhone`
+
+Removes a value from a person's phone collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.people.removePhone({ personId: '5d107206aeb61c7d520a0f53', propertyId: '59071d1915a96b0c8ab35b74', phone: '+15005550006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of person |
+| `propertyId` | `string` | Yes | ID of property |
+| `phone` | `string` | Yes | Phone number to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removeTag
+
+`people.removeTag`
+
+Take a tag off a person.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.people.removeTag({ propertyId: '59071d1915a96b0c8ab35b74', personId: '5d107206aeb61c7d520a0f53', tagId: '5d1072caaeb61c7d520a0f71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `personId` | `string` | Yes | ID of person |
+| `tagId` | `string` | Yes | ID of tag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## search
+
+`people.search`
+
+Search people, with cursor paging. Costs 3 rate-limit points.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.people.search({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	search: { query: 'sam' },
+	cursor: { next: 'eyJwIjoyfQ' },
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `search` | `object` | No | — |
+| `cursor` | `object` | No | Pagination cursor. Provide either next or previous, not both. |
+| `limit` | `number` | No | Number of people to fetch per page |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  query: string
+}
+```
+</Accordion>
+
+<Accordion title="cursor full type">
+
+```text
+{
+  next?: string,
+  previous?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records: {
+    id?: string | null,
+    name?: {
+      first?: string | null,
+      last?: string | null
+    } | null,
+    email?: string | null,
+    phone?: string | null,
+    organization?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[],
+  next?: string | null,
+  previous?: string | null,
+  hasNext?: boolean | null,
+  hasPrevious?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setExternalUser
+
+`people.setExternalUser`
+
+Link a person to a user ID from your own system. Works only while the person has none.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.people.setExternalUser({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	personId: '5d107206aeb61c7d520a0f53',
+	person: { userId: 'user-42' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `personId` | `string` | Yes | ID of person |
+| `person` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  userId: string,
+  userDetails?: {
+    name?: string | {
+      first?: string,
+      last?: string
+    },
+    email?: {
+      value: string,
+      primary: boolean
+    },
+    phone?: {
+      value: string,
+      primary: boolean
+    },
+    verified?: boolean,
+    rawAttributes?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## setPrimaryEmail
+
+`people.setPrimaryEmail`
+
+Sets a value in a person's email collection as the primary email.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.people.setPrimaryEmail({ personId: '5d107206aeb61c7d520a0f53', propertyId: '59071d1915a96b0c8ab35b74', email: 'sam@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of person |
+| `propertyId` | `string` | Yes | ID of property |
+| `email` | `string` | Yes | Email address to set as primary |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## setPrimaryPhone
+
+`people.setPrimaryPhone`
+
+Sets a value in a person's phone collection as the primary phone.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.people.setPrimaryPhone({ personId: '5d107206aeb61c7d520a0f53', propertyId: '59071d1915a96b0c8ab35b74', phone: '+15005550006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of person |
+| `propertyId` | `string` | Yes | ID of property |
+| `phone` | `string` | Yes | Phone number to set as primary (E.164 format) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## unlinkOrganization
+
+`people.unlinkOrganization`
+
+Unlink a person from their current organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.people.unlinkOrganization({ propertyId: '59071d1915a96b0c8ab35b74', personId: '5d107206aeb61c7d520a0f53', organizationId: '5d1071f3aeb61c7d520a0f11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `personId` | `string` | Yes | ID of person |
+| `organizationId` | `string` | Yes | ID of the organization currently associated with the person |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`people.update`
+
+Change a person. Only the fields given change, and person needs at least one. A null custom attribute is cleared.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.people.update({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	personId: '5d107206aeb61c7d520a0f53',
+	person: {
+		jobTitle: 'Head of buying',
+		customAttributes: { plan: null },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of person |
+| `propertyId` | `string` | Yes | ID of property |
+| `person` | `object` | Yes | Person object containing the updates (at least one property required) |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  name?: string | {
+    first?: string,
+    last?: string
+  },
+  jobTitle?: string,
+  avatar?: {
+    type: file | avatar | url,
+    link: string
+  } | null,
+  socialProfiles?: {
+    facebook?: string,
+    twitter?: string,
+    instagram?: string,
+    linkedin?: string
+  },
+  userId?: string | null,
+  customAttributes?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  person: {
+    id?: string | null,
+    name?: {
+      first?: string | null,
+      last?: string | null
+    } | null,
+    jobTitle?: string | null,
+    primaryEmail?: string | null,
+    emails?: string[] | null,
+    primaryPhone?: string | null,
+    phones?: string[] | null,
+    avatar?: {
+      type?: string | null,
+      link?: string | null
+    } | null,
+    socialProfiles?: {
+      facebook?: string | null,
+      twitter?: string | null,
+      instagram?: string | null,
+      linkedin?: string | null
+    } | null,
+    tags?: (string | {
+      id?: string | null,
+      name?: string | null
+    })[] | null,
+    organizationId?: string | null,
+    organization?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    relevance?: number | null,
+    userId?: string | null,
+    device?: {
+      ip?: string | null,
+      browser?: string | null,
+      os?: string | null
+    } | null,
+    location?: {
+      continent?: string | null,
+      country?: string | null,
+      cityId?: string | null,
+      cityName?: string | null,
+      regionId?: string | null,
+      regionName?: string | null,
+      point?: string | null
+    } | null,
+    webSession?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null,
+      pageViews?: number | null,
+      timeSpent?: number | null
+    } | null,
+    liveChat?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null,
+    ticket?: {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null,
+    firstSeenOn?: string | null,
+    lastSeenOn?: string | null,
+    customAttributes?: Record<string, JsonValue> | null,
+    customEvents?: Record<string, {
+      first?: string | null,
+      latest?: string | null,
+      count?: number | null
+    } | null> | null,
+    createdOn?: string | null,
+    updatedOn?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmail
+
+`people.updateEmail`
+
+Updates an existing email in a person's email collection. The new email can optionally be set as the primary value.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.people.updateEmail({
+	personId: '5d107206aeb61c7d520a0f53',
+	propertyId: '59071d1915a96b0c8ab35b74',
+	email: 'sam@example.com',
+	update: { email: 'sam@example.com', primary: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of person |
+| `propertyId` | `string` | Yes | ID of property |
+| `email` | `string` | Yes | Current email address to update |
+| `update` | `object` | Yes | The new email address and/or primary flag (at least one required) |
+
+<AccordionGroup>
+<Accordion title="update full type">
+
+```text
+{
+  email?: string,
+  primary?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updatePhone
+
+`people.updatePhone`
+
+Updates an existing phone in a person's phone collection. The new phone can optionally be set as the primary value.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.people.updatePhone({
+	personId: '5d107206aeb61c7d520a0f53',
+	propertyId: '59071d1915a96b0c8ab35b74',
+	phone: '+15005550006',
+	update: { phone: '+15005550006', primary: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | ID of person |
+| `propertyId` | `string` | Yes | ID of property |
+| `phone` | `string` | Yes | Current phone number to update |
+| `update` | `object` | Yes | The new phone number and/or primary flag (at least one required) |
+
+<AccordionGroup>
+<Accordion title="update full type">
+
+```text
+{
+  phone?: string,
+  primary?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+

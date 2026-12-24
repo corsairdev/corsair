@@ -1,0 +1,232 @@
+---
+title: "tawk.to API: Chats"
+sidebarTitle: "Chats"
+description: "tawk.to API reference for Chats: 2 `tawkto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`chats.get`
+
+Read one chat with its messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.chats.get({ propertyId: '59071d1915a96b0c8ab35b74', chatId: '70fe3290-99ad-11e9-a30a-51567162179f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `chatId` | `string` | Yes | ID of chat |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  propertyId?: string | null,
+  status?: string | null,
+  visitor?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  location?: {
+    countryCode?: string | null,
+    city?: string | null
+  } | null,
+  domain?: string | null,
+  ip?: string | null,
+  personId?: string | null,
+  messageCount?: number | null,
+  chatDuration?: number | null,
+  rating?: number | null,
+  agents: string[],
+  createdOn?: string | null,
+  updatedOn?: string | null,
+  deleted?: boolean | null,
+  tags: string[],
+  offlineForm?: boolean | null,
+  messages: {
+    sender?: {
+      t?: string | null,
+      n?: string | null,
+      id?: string | null
+    } | null,
+    type?: string | null,
+    msg?: string | null,
+    data?: Record<string, JsonValue> | null,
+    attchs?: (
+      {
+        type?: string | null,
+        content?: {
+          options?: {
+            text?: string | null
+          }[] | null
+        } | null
+      } | {
+        type?: string | null,
+        content?: {
+          file?: {
+            url?: string | null,
+            name?: string | null,
+            mimeType?: string | null,
+            size?: number | null,
+            extension?: string | null
+          } | null
+        } | null
+      } | {
+        type?: string | null
+      }
+    )[] | null,
+    time?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`chats.list`
+
+List a property's chats with their messages, filtered by date, status or tag. Move startDate or endDate to read further back. Costs 5 rate-limit points.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.chats.list({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	size: 50,
+	startDate: '2019-08-24T14:15:22Z',
+	endDate: '2019-08-24T14:15:22Z',
+	messageCount: 0,
+	deleted: false,
+	status: 'open',
+	tags: ['tag'],
+	sort: 'co-new-old',
+	dateType: 'cso',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property for which to get chats for |
+| `size` | `number` | No | Number of entries to return. Min: 1, Max: 1000, Default: 50 |
+| `startDate` | `string` | No | Time from which to return chats |
+| `endDate` | `string` | No | Time up to which to return chats |
+| `messageCount` | `number` | No | Minimum message count chat needs to contain |
+| `deleted` | `boolean` | No | Deleted state of chats to return |
+| `status` | `open \| closed` | No | Status of chats to return |
+| `tags` | `string[]` | No | Tags that a chat should have to be returned |
+| `sort` | `co-new-old \| co-old-new \| uo-new-old \| uo-old-new` | No | Sort order of chats to be returned. Use co-new-old and co-old-new to sort by creation time, uo-new-old and uo-old-new to sort by update time |
+| `dateType` | `cso \| cuo` | No | Date type to use for filtering. cso for start date, cuo for date of last update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  propertyId?: string | null,
+  status?: string | null,
+  visitor?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  location?: {
+    countryCode?: string | null,
+    city?: string | null
+  } | null,
+  domain?: string | null,
+  ip?: string | null,
+  personId?: string | null,
+  messageCount?: number | null,
+  chatDuration?: number | null,
+  rating?: number | null,
+  agents?: string[] | null,
+  createdOn?: string | null,
+  updatedOn?: string | null,
+  deleted?: boolean | null,
+  tags?: string[] | null,
+  offlineForm?: boolean | null,
+  messages?: {
+    sender?: {
+      t?: string | null,
+      n?: string | null,
+      id?: string | null
+    } | null,
+    type?: string | null,
+    msg?: string | null,
+    data?: Record<string, JsonValue> | null,
+    attchs?: (
+      {
+        type?: string | null,
+        content?: {
+          options?: {
+            text?: string | null
+          }[] | null
+        } | null
+      } | {
+        type?: string | null,
+        content?: {
+          file?: {
+            url?: string | null,
+            name?: string | null,
+            mimeType?: string | null,
+            size?: number | null,
+            extension?: string | null
+          } | null
+        } | null
+      } | {
+        type?: string | null
+      }
+    )[] | null,
+    time?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

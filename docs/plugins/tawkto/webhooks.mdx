@@ -1,0 +1,795 @@
+---
+title: "tawk.to webhooks"
+sidebarTitle: "Webhooks"
+description: "tawk.to incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The tawk.to plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/tawkto/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `chat`
+  - `ended` (`chat.ended`)
+  - `started` (`chat.started`)
+  - `transcriptCreated` (`chat.transcriptCreated`)
+- `ticket`
+  - `created` (`ticket.created`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Chat
+
+### Ended
+
+`chat.ended`
+
+A chat ended.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `chatId` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `property` | `object \| null` | Yes | — |
+| `message` | `object \| null` | Yes | — |
+| `visitor` | `object \| null` | Yes | — |
+| `chat` | `object \| null` | Yes | — |
+| `requester` | `object \| null` | Yes | — |
+| `ticket` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="property full type">
+
+```text
+{
+  id: string | null,
+  name: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  text: string | null,
+  type: string | null,
+  sender: {
+    type: string | null,
+    t: string | null,
+    id: string | null,
+    n: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="visitor full type">
+
+```text
+{
+  name: string | null,
+  email: string | null,
+  city: string | null,
+  country: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chat full type">
+
+```text
+{
+  id: string | null,
+  visitor: {
+    name: string | null,
+    email: string | null
+  } | null,
+  messages: {
+    msg: string | null,
+    type: string | null,
+    time: string | null,
+    sender: {
+      type: string | null,
+      t: string | null,
+      id: string | null,
+      n: string | null
+    } | null,
+    attchs: {
+      content: {
+        file: {
+          url: string | null,
+          name: string | null,
+          mimeType: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="requester full type">
+
+```text
+{
+  name: string | null,
+  email: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ticket full type">
+
+```text
+{
+  id: string | null,
+  humanId: number | string | null,
+  subject: string | null,
+  message: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: chat:start | chat:end | chat:transcript_created | ticket:create,
+  deliveryId?: string,
+  time: string | null,
+  propertyId: string | null,
+  chatId: string | null,
+  ticketId: string | null,
+  ticketNumber?: number | string | null,
+  subject: string | null,
+  message?: {
+    text: string | null,
+    type: string | null,
+    time: string | null,
+    senderType: string | null,
+    senderId: string | null,
+    senderName: string | null,
+    files?: {
+      url: string | null,
+      name: string | null,
+      mimeType: string | null
+    }[]
+  },
+  messages?: {
+    text: string | null,
+    type: string | null,
+    time: string | null,
+    senderType: string | null,
+    senderId: string | null,
+    senderName: string | null,
+    files?: {
+      url: string | null,
+      name: string | null,
+      mimeType: string | null
+    }[]
+  }[],
+  from?: {
+    name: string | null,
+    email: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tawkto({
+    webhookHooks: {
+        chat: {
+            ended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`chat.started`
+
+A visitor or agent sent the first message of a chat.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `chatId` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `property` | `object \| null` | Yes | — |
+| `message` | `object \| null` | Yes | — |
+| `visitor` | `object \| null` | Yes | — |
+| `chat` | `object \| null` | Yes | — |
+| `requester` | `object \| null` | Yes | — |
+| `ticket` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="property full type">
+
+```text
+{
+  id: string | null,
+  name: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  text: string | null,
+  type: string | null,
+  sender: {
+    type: string | null,
+    t: string | null,
+    id: string | null,
+    n: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="visitor full type">
+
+```text
+{
+  name: string | null,
+  email: string | null,
+  city: string | null,
+  country: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chat full type">
+
+```text
+{
+  id: string | null,
+  visitor: {
+    name: string | null,
+    email: string | null
+  } | null,
+  messages: {
+    msg: string | null,
+    type: string | null,
+    time: string | null,
+    sender: {
+      type: string | null,
+      t: string | null,
+      id: string | null,
+      n: string | null
+    } | null,
+    attchs: {
+      content: {
+        file: {
+          url: string | null,
+          name: string | null,
+          mimeType: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="requester full type">
+
+```text
+{
+  name: string | null,
+  email: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ticket full type">
+
+```text
+{
+  id: string | null,
+  humanId: number | string | null,
+  subject: string | null,
+  message: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: chat:start | chat:end | chat:transcript_created | ticket:create,
+  deliveryId?: string,
+  time: string | null,
+  propertyId: string | null,
+  chatId: string | null,
+  ticketId: string | null,
+  ticketNumber?: number | string | null,
+  subject: string | null,
+  message?: {
+    text: string | null,
+    type: string | null,
+    time: string | null,
+    senderType: string | null,
+    senderId: string | null,
+    senderName: string | null,
+    files?: {
+      url: string | null,
+      name: string | null,
+      mimeType: string | null
+    }[]
+  },
+  messages?: {
+    text: string | null,
+    type: string | null,
+    time: string | null,
+    senderType: string | null,
+    senderId: string | null,
+    senderName: string | null,
+    files?: {
+      url: string | null,
+      name: string | null,
+      mimeType: string | null
+    }[]
+  }[],
+  from?: {
+    name: string | null,
+    email: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tawkto({
+    webhookHooks: {
+        chat: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transcript Created
+
+`chat.transcriptCreated`
+
+The transcript of a finished chat is ready.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `chatId` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `property` | `object \| null` | Yes | — |
+| `message` | `object \| null` | Yes | — |
+| `visitor` | `object \| null` | Yes | — |
+| `chat` | `object \| null` | Yes | — |
+| `requester` | `object \| null` | Yes | — |
+| `ticket` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="property full type">
+
+```text
+{
+  id: string | null,
+  name: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  text: string | null,
+  type: string | null,
+  sender: {
+    type: string | null,
+    t: string | null,
+    id: string | null,
+    n: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="visitor full type">
+
+```text
+{
+  name: string | null,
+  email: string | null,
+  city: string | null,
+  country: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chat full type">
+
+```text
+{
+  id: string | null,
+  visitor: {
+    name: string | null,
+    email: string | null
+  } | null,
+  messages: {
+    msg: string | null,
+    type: string | null,
+    time: string | null,
+    sender: {
+      type: string | null,
+      t: string | null,
+      id: string | null,
+      n: string | null
+    } | null,
+    attchs: {
+      content: {
+        file: {
+          url: string | null,
+          name: string | null,
+          mimeType: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="requester full type">
+
+```text
+{
+  name: string | null,
+  email: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ticket full type">
+
+```text
+{
+  id: string | null,
+  humanId: number | string | null,
+  subject: string | null,
+  message: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: chat:start | chat:end | chat:transcript_created | ticket:create,
+  deliveryId?: string,
+  time: string | null,
+  propertyId: string | null,
+  chatId: string | null,
+  ticketId: string | null,
+  ticketNumber?: number | string | null,
+  subject: string | null,
+  message?: {
+    text: string | null,
+    type: string | null,
+    time: string | null,
+    senderType: string | null,
+    senderId: string | null,
+    senderName: string | null,
+    files?: {
+      url: string | null,
+      name: string | null,
+      mimeType: string | null
+    }[]
+  },
+  messages?: {
+    text: string | null,
+    type: string | null,
+    time: string | null,
+    senderType: string | null,
+    senderId: string | null,
+    senderName: string | null,
+    files?: {
+      url: string | null,
+      name: string | null,
+      mimeType: string | null
+    }[]
+  }[],
+  from?: {
+    name: string | null,
+    email: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tawkto({
+    webhookHooks: {
+        chat: {
+            transcriptCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Ticket
+
+### Created
+
+`ticket.created`
+
+A ticket was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | — |
+| `chatId` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `property` | `object \| null` | Yes | — |
+| `message` | `object \| null` | Yes | — |
+| `visitor` | `object \| null` | Yes | — |
+| `chat` | `object \| null` | Yes | — |
+| `requester` | `object \| null` | Yes | — |
+| `ticket` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="property full type">
+
+```text
+{
+  id: string | null,
+  name: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  text: string | null,
+  type: string | null,
+  sender: {
+    type: string | null,
+    t: string | null,
+    id: string | null,
+    n: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="visitor full type">
+
+```text
+{
+  name: string | null,
+  email: string | null,
+  city: string | null,
+  country: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chat full type">
+
+```text
+{
+  id: string | null,
+  visitor: {
+    name: string | null,
+    email: string | null
+  } | null,
+  messages: {
+    msg: string | null,
+    type: string | null,
+    time: string | null,
+    sender: {
+      type: string | null,
+      t: string | null,
+      id: string | null,
+      n: string | null
+    } | null,
+    attchs: {
+      content: {
+        file: {
+          url: string | null,
+          name: string | null,
+          mimeType: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="requester full type">
+
+```text
+{
+  name: string | null,
+  email: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ticket full type">
+
+```text
+{
+  id: string | null,
+  humanId: number | string | null,
+  subject: string | null,
+  message: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: chat:start | chat:end | chat:transcript_created | ticket:create,
+  deliveryId?: string,
+  time: string | null,
+  propertyId: string | null,
+  chatId: string | null,
+  ticketId: string | null,
+  ticketNumber?: number | string | null,
+  subject: string | null,
+  message?: {
+    text: string | null,
+    type: string | null,
+    time: string | null,
+    senderType: string | null,
+    senderId: string | null,
+    senderName: string | null,
+    files?: {
+      url: string | null,
+      name: string | null,
+      mimeType: string | null
+    }[]
+  },
+  messages?: {
+    text: string | null,
+    type: string | null,
+    time: string | null,
+    senderType: string | null,
+    senderId: string | null,
+    senderName: string | null,
+    files?: {
+      url: string | null,
+      name: string | null,
+      mimeType: string | null
+    }[]
+  }[],
+  from?: {
+    name: string | null,
+    email: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tawkto({
+    webhookHooks: {
+        ticket: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

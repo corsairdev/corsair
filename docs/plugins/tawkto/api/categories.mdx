@@ -1,0 +1,463 @@
+---
+title: "tawk.to API: Categories"
+sidebarTitle: "Categories"
+description: "tawk.to API reference for Categories: 8 `tawkto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`categories.create`
+
+Create an article category.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.categories.create({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	category: {
+		meta: {
+			icon: { type: 'predefined', content: 'Prefers email' },
+			parent: '5d1072f8aeb61c7d520a0fa2',
+			position: 0,
+		},
+		content: {
+			siteId: '5d107306aeb61c7d520a0fb3',
+			name: 'Support',
+			description: '',
+			slug: 'opening-hours',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+| `category` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  meta?: {
+    icon?: {
+      type: predefined,
+      content: string
+    } | null,
+    parent?: string | null,
+    position?: number
+  },
+  content: {
+    siteId: string,
+    name: string,
+    description?: string,
+    slug?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category: {
+    meta?: {
+      icon?: {
+        type?: string | null,
+        content?: string | null
+      } | null,
+      parent?: string | null,
+      position?: number | null
+    } | null,
+    content?: {
+      siteId?: string | null,
+      name?: string | null,
+      description?: string | null,
+      slug?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`categories.get`
+
+Read a category as written for one site.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.categories.get({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	categoryId: '5d1072f8aeb61c7d520a0fa2',
+	siteId: '5d107306aeb61c7d520a0fb3',
+	fields: ['meta'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+| `categoryId` | `string` | Yes | ID of category. |
+| `siteId` | `string` | Yes | ID of site. |
+| `fields` | `(meta \| content)[]` | No | If provided, the provided items will be the fields to be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category: {
+    meta?: {
+      icon?: {
+        type?: string | null,
+        content?: string | null
+      } | null,
+      parent?: string | null,
+      position?: number | null
+    } | null,
+    content?: {
+      siteId?: string | null,
+      name?: string | null,
+      description?: string | null,
+      slug?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`categories.list`
+
+List categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.categories.list({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	siteId: '5d107306aeb61c7d520a0fb3',
+	parentId: 'a1b2c3d4',
+	fields: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+| `siteId` | `string` | No | ID of site. If provided, name, description, slug, createdAt and updatedAt are returned based on the category translation when available. |
+| `parentId` | `string \| null` | No | Parent category ID |
+| `fields` | `(name \| description \| slug \| sites \| icon \| position \| parent \| articlesCount \| hasChildren \| createdAt \| updatedAt)[]` | No | The fields to be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  categories: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    slug?: string | null,
+    sites?: string[] | null,
+    icon?: {
+      type?: string | null,
+      content?: string | null
+    } | null,
+    position?: number | null,
+    parent?: string | null,
+    articlesCount?: number | null,
+    hasChildren?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listArticles
+
+`categories.listArticles`
+
+List the articles in a category.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.categories.listArticles({ propertyId: '59071d1915a96b0c8ab35b74', categoryId: '5d1072f8aeb61c7d520a0fa2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+| `categoryId` | `string` | Yes | ID of category. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  articles: {
+    id?: string | null,
+    title?: string | null,
+    position?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveArticle
+
+`categories.moveArticle`
+
+Change an article's place within its category.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.categories.moveArticle({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	articleId: '5d1072e9aeb61c7d520a0f91',
+	categoryId: '5d1072f8aeb61c7d520a0fa2',
+	position: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Property Id |
+| `articleId` | `string` | Yes | Article Id |
+| `categoryId` | `string` | Yes | Category Id |
+| `position` | `number` | Yes | Article Position |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`categories.remove`
+
+Delete a category for all sites. Its subcategories move to its parent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.categories.remove({ propertyId: '59071d1915a96b0c8ab35b74', categoryId: '5d1072f8aeb61c7d520a0fa2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+| `categoryId` | `string` | Yes | ID of category. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removeTranslation
+
+`categories.removeTranslation`
+
+Delete one site's translation of a category.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.categories.removeTranslation({ propertyId: '59071d1915a96b0c8ab35b74', categoryId: '5d1072f8aeb61c7d520a0fa2', siteId: '5d107306aeb61c7d520a0fb3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+| `categoryId` | `string` | Yes | ID of category. |
+| `siteId` | `string` | Yes | ID of site. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`categories.update`
+
+Change a category.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.categories.update({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	categoryId: '5d1072f8aeb61c7d520a0fa2',
+	category: {
+		meta: {
+			icon: { type: 'predefined', content: 'Prefers email' },
+			parent: '5d1072f8aeb61c7d520a0fa2',
+			position: 0,
+		},
+		content: {
+			siteId: '5d107306aeb61c7d520a0fb3',
+			name: 'Support',
+			description: 'Answers to common questions',
+			slug: 'opening-hours',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property. |
+| `categoryId` | `string` | Yes | ID of category. |
+| `category` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  meta?: {
+    icon?: {
+      type: predefined,
+      content: string
+    } | null,
+    parent?: string | null,
+    position?: number
+  },
+  content?: {
+    siteId: string,
+    name: string,
+    description: string,
+    slug?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+

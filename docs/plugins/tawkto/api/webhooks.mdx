@@ -1,0 +1,245 @@
+---
+title: "tawk.to API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "tawk.to API reference for Webhooks: 5 `tawkto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send a property's events to an HTTPS address. tawk.to signs them with a secret shown in its dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.webhooks.create({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	events: ['chat:start'],
+	url: 'https://example.com/page',
+	enabled: true,
+	name: 'Support',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Property id |
+| `events` | `(chat:start \| chat:end \| chat:transcript_created \| ticket:create)[]` | Yes | Webhook events |
+| `url` | `string` | Yes | HTTPS address that gets the events |
+| `enabled` | `boolean` | No | Webhook enabled state |
+| `name` | `string` | Yes | Webhook config name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hookId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Read one webhook without its signing secret.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.webhooks.get({ hookId: '5d107315aeb61c7d520a0fc4', propertyId: '59071d1915a96b0c8ab35b74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hookId` | `string` | Yes | Webhook id |
+| `propertyId` | `string` | Yes | Property id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hookId?: string | null,
+  propertyId?: string | null,
+  name?: string | null,
+  url?: string | null,
+  events: string[],
+  enabled?: boolean | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List a property's webhooks without their signing secrets.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.webhooks.list({ propertyId: '59071d1915a96b0c8ab35b74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Property id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hooks: {
+    hookId?: string | null,
+    propertyId?: string | null,
+    name?: string | null,
+    url?: string | null,
+    events?: string[] | null,
+    enabled?: boolean | null,
+    createdOn?: string | null,
+    updatedOn?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`webhooks.remove`
+
+Delete a webhook. Its address stops getting events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.webhooks.remove({ hookId: '5d107315aeb61c7d520a0fc4', propertyId: '59071d1915a96b0c8ab35b74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hookId` | `string` | Yes | Webhook id |
+| `propertyId` | `string` | Yes | Property id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change where a webhook sends events, which ones, or whether it is on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.webhooks.update({
+	hookId: '5d107315aeb61c7d520a0fc4',
+	propertyId: '59071d1915a96b0c8ab35b74',
+	config: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hookId` | `string` | Yes | Webhook id |
+| `propertyId` | `string` | Yes | Property id |
+| `config` | `object` | Yes | Webhook config to be updated |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  events?: (chat:start | chat:end | chat:transcript_created | ticket:create)[],
+  url?: string,
+  enabled?: boolean,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+

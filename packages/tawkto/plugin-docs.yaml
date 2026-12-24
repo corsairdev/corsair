@@ -1,0 +1,291 @@
+displayName: tawk.to
+domain: tawk.to
+category: support
+description: "Read chats and tickets, look after contacts and knowledge base articles, and manage chat widgets and team members in tawk.to."
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: |
+    Use your own tawk.to OAuth client. Ask tawk.to support for one, with the redirect address `https://auth.corsair.dev/oauth/callback`. Choose the scopes your operations need; `offline_access` lets Corsair renew the sign-in.
+connect:
+  fields:
+    api_key: { label: "REST API key", required: true, placeholder: "ak006107553640b511e7a919" }
+  check:
+    op: agents.me
+overviewNote: |
+  tawk.to gives API access on request. Ask its support to turn on API keys for your account, then open your profile picture, **Edit Profile**, **REST API Keys** and choose **Create Key**. The API is an alpha release, so tawk.to can still change it.
+
+  Start with `properties.list`: almost every other operation takes a `propertyId`. `chats.list` and `tickets.list` return up to 1,000 items at once; move `startDate` or `endDate` to read further back. Contact lists return `next` and `previous` cursors. Pass one of them back unchanged, never both.
+
+  The API reads chats and tickets but cannot send a chat message or answer a ticket. It has no call that deletes a person or an organization, so check before you create one. Tags must exist already.
+
+  To add a photo, call `contacts.uploadImage` and pass the returned name to `people.update` or `organizations.update`. Set `status` to `draft` on an article to keep it off your public help center.
+
+  Every call costs points: 20 a second, 240 a minute and 1,200 an hour for each agent. Most calls cost one, chat and ticket lists and metrics cost five.
+
+  Four signed webhooks are supported: chat started, chat ended, transcript ready and ticket created. With one property, Corsair adds the webhook itself. With several, add the address under **Administration > Webhooks** in tawk.to and store the secret key as `webhook_signature`. tawk.to retries a delivery with the same ID, so skip a `deliveryId` you have handled.
+
+  [API reference](https://docs.tawk.to/)
+examples:
+  read:
+    path: chats.list
+    title: "Read recent chats"
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "size": 20, "status": "open", "startDate": "2026-12-01T00:00:00Z", "endDate": "2026-12-08T00:00:00Z"}
+  write:
+    path: people.create
+    title: "Add a person"
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "person": {"name": {"first": "Sam", "last": "Rivera"}, "primaryEmail": "sam@example.com", "jobTitle": "Buyer", "customAttributes": {"plan": "pro"}}}
+apiExamples:
+  properties.createSite:
+    args: {"name": "My New Fancy Page", "uri": "https://shop.myfancystore.com", "lang": "en"}
+  properties.get:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "fields": {"settings": true, "agents": true, "widgets": true, "assets": true, "createdOn": true}}
+  properties.list:
+    args: {"type": "business", "enabled": true}
+  widgets.create:
+    args: {"propertyId": "5bb247d2dd3be23da280cf8e", "widget": {"type": "inline", "name": "Property Widget Name", "language": "en"}}
+  widgets.addCard:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "widgetId": "1dkfs0q8e", "state": "online", "card": {"type": "agents", "section": "header", "position": 0, "enabled": true, "content": {"agentIds": ["agentid0000001", "agentid0000002", "agentid0000003"]}}}
+  widgets.removeCard:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "widgetId": "1dkfs0q8e", "cardId": "c1a2b3", "state": "online"}
+  widgets.updateCard:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "widgetId": "1dkfs0q8e", "cardId": "c1a2b3", "state": "online", "card": {"section": "header", "position": 0, "enabled": true, "content": {"agentIds": ["agentid0000001", "agentid0000002", "agentid0000003"]}}}
+  widgets.get:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "widgetId": "1dkfs0q8e", "fields": ["name", "enabled", "theme"]}
+  widgets.getGlobalSettings:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74"}
+  widgets.updateGlobalSettings:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "settings": {"secureJsAPI": true}}
+  widgets.remove:
+    args: {"propertyId": "5bb247d2dd3be23da280cf8e", "widgetId": "1duf6cbf9"}
+  widgets.update:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "widgetId": "1dkfs0q8e", "widget": {"name": "Support chat", "behavior": {"click": "max"}}}
+  agents.get:
+    args: {"id": "a1b2c3d4"}
+  agents.me:
+    args: {}
+  members.list:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74"}
+  members.listInvites:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74"}
+  members.invite:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "email": "user@example.com", "role": "agent"}
+  members.updateInvite:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "inviteId": "59073b0531fa683acd5a18d", "role": "agent"}
+  members.revokeInvite:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "inviteId": "59073b0531fa683acd5a18d"}
+  members.enable:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "agentId": "503b20eec73eae740f000007"}
+  members.disable:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "agentId": "503b20eec73eae740f000007", "successor": {"type": "agent", "id": "a1b2c3d4"}}
+  members.updateRole:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "agentId": "503b20eec73eae740f000007", "role": "agent"}
+  members.remove:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "agentId": "503b20eec73eae740f000007", "successor": {"type": "agent", "id": "a1b2c3d4"}}
+  members.updateAccess:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "agentId": "503b20eec73eae740f000007", "role": "agent", "enabled": true}
+  people.create:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "person": {"name": {"first": "Sam", "last": "Rivera"}, "primaryEmail": "sam@example.com", "jobTitle": "Buyer", "customAttributes": {"plan": "pro"}}}
+  people.get:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "personId": "5d107206aeb61c7d520a0f53", "fields": ["id", "name", "primaryEmail", "tags"]}
+  people.list:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "sort": {"attribute": "createdOn", "order": "asc"}, "fields": ["field"], "query": "invoice", "timezone": "UTC", "next": "eyJwIjoyfQ", "limit": 50, "expand": true, "includeRelevance": true}
+  people.search:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "search": {"query": "sam"}, "cursor": {"next": "eyJwIjoyfQ"}, "limit": 20}
+  people.update:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "personId": "5d107206aeb61c7d520a0f53", "person": {"jobTitle": "Head of buying", "customAttributes": {"plan": null}}}
+  people.setExternalUser:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "personId": "5d107206aeb61c7d520a0f53", "person": {"userId": "user-42"}}
+  people.addEmail:
+    args: {"personId": "5d107206aeb61c7d520a0f53", "propertyId": "59071d1915a96b0c8ab35b74", "email": "sam@example.com", "primary": true}
+  people.updateEmail:
+    args: {"personId": "5d107206aeb61c7d520a0f53", "propertyId": "59071d1915a96b0c8ab35b74", "email": "sam@example.com", "update": {"email": "sam@example.com", "primary": true}}
+  people.setPrimaryEmail:
+    args: {"personId": "5d107206aeb61c7d520a0f53", "propertyId": "59071d1915a96b0c8ab35b74", "email": "sam@example.com"}
+  people.removeEmail:
+    args: {"personId": "5d107206aeb61c7d520a0f53", "propertyId": "59071d1915a96b0c8ab35b74", "email": "sam@example.com"}
+  people.addPhone:
+    args: {"personId": "5d107206aeb61c7d520a0f53", "propertyId": "59071d1915a96b0c8ab35b74", "phone": "+15005550006", "primary": true}
+  people.updatePhone:
+    args: {"personId": "5d107206aeb61c7d520a0f53", "propertyId": "59071d1915a96b0c8ab35b74", "phone": "+15005550006", "update": {"phone": "+15005550006", "primary": true}}
+  people.setPrimaryPhone:
+    args: {"personId": "5d107206aeb61c7d520a0f53", "propertyId": "59071d1915a96b0c8ab35b74", "phone": "+15005550006"}
+  people.removePhone:
+    args: {"personId": "5d107206aeb61c7d520a0f53", "propertyId": "59071d1915a96b0c8ab35b74", "phone": "+15005550006"}
+  people.addTag:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "personId": "5d107206aeb61c7d520a0f53", "tagId": "5d1072caaeb61c7d520a0f71"}
+  people.removeTag:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "personId": "5d107206aeb61c7d520a0f53", "tagId": "5d1072caaeb61c7d520a0f71"}
+  people.linkOrganization:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "personId": "5d107206aeb61c7d520a0f53", "organizationId": "5d1071f3aeb61c7d520a0f11"}
+  people.unlinkOrganization:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "personId": "5d107206aeb61c7d520a0f53", "organizationId": "5d1071f3aeb61c7d520a0f11"}
+  attributes.list:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "object": "person"}
+  attributes.listInternal:
+    args: {"object": "person"}
+  attributes.create:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "dataAttribute": {"key": "key", "object": "person", "label": "Plan", "dataType": "string", "options": ["option"]}}
+  attributes.update:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "attributeId": "5d1072d7aeb61c7d520a0f80", "dataAttribute": {"label": "Plan"}}
+  attributes.remove:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "attributeId": "5d1072d7aeb61c7d520a0f80"}
+  attributes.addOption:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "attributeId": "5d1072d7aeb61c7d520a0f80", "option": {"label": "Plan"}}
+  attributes.updateOption:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "attributeId": "5d1072d7aeb61c7d520a0f80", "optionId": "opt1", "option": {"label": "Plan"}}
+  attributes.removeOption:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "attributeId": "5d1072d7aeb61c7d520a0f80", "optionId": "opt1"}
+  organizations.create:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "organization": {"name": "Support", "logo": {"type": "file", "link": "link"}, "primaryEmail": "sam@example.com", "primaryPhone": "+15005550006", "website": "website", "socialProfiles": {"facebook": "https://facebook.com/example", "twitter": "example", "instagram": "example", "linkedin": "https://linkedin.com/in/example"}, "customAttributes": {}}}
+  organizations.get:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "organizationId": "5d1071f3aeb61c7d520a0f11", "fields": ["id", "name", "website"]}
+  organizations.list:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "sort": {"attribute": "createdOn", "order": "asc"}, "fields": ["field"], "query": "invoice", "timezone": "UTC", "next": "eyJwIjoyfQ", "limit": 50, "expand": true, "includeRelevance": true}
+  organizations.update:
+    args: {"organizationId": "5d1071f3aeb61c7d520a0f11", "propertyId": "59071d1915a96b0c8ab35b74", "organization": {"name": "Support", "logo": {"type": "file", "link": "link"}, "website": "website", "socialProfiles": {"facebook": "https://facebook.com/example", "twitter": "example", "instagram": "example", "linkedin": "https://linkedin.com/in/example"}, "customAttributes": {}}}
+  organizations.addEmail:
+    args: {"organizationId": "5d1071f3aeb61c7d520a0f11", "propertyId": "59071d1915a96b0c8ab35b74", "email": "sam@example.com", "primary": true}
+  organizations.updateEmail:
+    args: {"organizationId": "5d1071f3aeb61c7d520a0f11", "propertyId": "59071d1915a96b0c8ab35b74", "email": "sam@example.com", "update": {"email": "sam@example.com", "primary": true}}
+  organizations.setPrimaryEmail:
+    args: {"organizationId": "5d1071f3aeb61c7d520a0f11", "propertyId": "59071d1915a96b0c8ab35b74", "email": "sam@example.com"}
+  organizations.removeEmail:
+    args: {"organizationId": "5d1071f3aeb61c7d520a0f11", "propertyId": "59071d1915a96b0c8ab35b74", "email": "sam@example.com"}
+  organizations.addPhone:
+    args: {"organizationId": "5d1071f3aeb61c7d520a0f11", "propertyId": "59071d1915a96b0c8ab35b74", "phone": "+15005550006", "primary": true}
+  organizations.updatePhone:
+    args: {"organizationId": "5d1071f3aeb61c7d520a0f11", "propertyId": "59071d1915a96b0c8ab35b74", "phone": "+15005550006", "update": {"phone": "+15005550006", "primary": true}}
+  organizations.setPrimaryPhone:
+    args: {"organizationId": "5d1071f3aeb61c7d520a0f11", "propertyId": "59071d1915a96b0c8ab35b74", "phone": "+15005550006"}
+  organizations.removePhone:
+    args: {"organizationId": "5d1071f3aeb61c7d520a0f11", "propertyId": "59071d1915a96b0c8ab35b74", "phone": "+15005550006"}
+  organizations.addTag:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "organizationId": "5d1071f3aeb61c7d520a0f11", "tagId": "5d1072caaeb61c7d520a0f71"}
+  organizations.removeTag:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "organizationId": "5d1071f3aeb61c7d520a0f11", "tagId": "5d1072caaeb61c7d520a0f71"}
+  contacts.uploadImage:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "type": "contact-person-avatar", "objectId": "5d107206aeb61c7d520a0f53"}
+  notes.createForPerson:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "personId": "5d107206aeb61c7d520a0f53", "content": "Prefers email"}
+  notes.createForOrganization:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "organizationId": "5d1071f3aeb61c7d520a0f11", "content": "Prefers email"}
+  notes.get:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "noteId": "5d1072b1aeb61c7d520a0f60"}
+  notes.listForPerson:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "personId": "5d107206aeb61c7d520a0f53", "limit": 1, "next": "eyJwIjoyfQ"}
+  notes.listForOrganization:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "organizationId": "5d1071f3aeb61c7d520a0f11", "limit": 1, "next": "eyJwIjoyfQ"}
+  notes.update:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "noteId": "5d1072b1aeb61c7d520a0f60", "content": "Prefers email"}
+  notes.remove:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "noteId": "5d1072b1aeb61c7d520a0f60"}
+  timeline.list:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "sort": {"order": "asc"}, "filters": {"personId": "5d107206aeb61c7d520a0f53", "organizationId": "5d1071f3aeb61c7d520a0f11", "objectType": ["custom-event"], "activity": "activity", "createdOn": {"before": "2019-08-24", "after": "2019-08-24"}}, "expand": ["person"], "limit": 1, "next": "eyJwIjoyfQ"}
+  chats.get:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "chatId": "70fe3290-99ad-11e9-a30a-51567162179f"}
+  chats.list:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "size": 50, "startDate": "2019-08-24T14:15:22Z", "endDate": "2019-08-24T14:15:22Z", "messageCount": 0, "deleted": false, "status": "open", "tags": ["tag"], "sort": "co-new-old", "dateType": "cso"}
+  tickets.get:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "ticketId": "365ed020-a972-11e9-8218-513918a05ec7"}
+  tickets.list:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "size": 50, "startDate": "2019-08-24T14:15:22Z", "endDate": "2019-08-24T14:15:22Z", "deleted": false, "status": "open", "tags": ["tag"], "sort": "co-new-old", "dateType": "cso"}
+  tabs.create:
+    args: {"propertyId": "5bb247d2dd3be23da280cf8e", "type": "text", "subType": "history", "enabled": true, "parent": "m1djg4k7mq", "position": 0, "label": "Attention!", "content": "The archive closures the curious consequence after a warehouse.", "icon": {"type": "icon", "value": "my-fancy-icon"}}
+  tabs.listAvailable:
+    args: {"propertyId": "5bb247d2dd3be23da280cf8e"}
+  tabs.get:
+    args: {"propertyId": "5bb247d2dd3be23da280cf8e", "tabId": "m1djg5nqh4"}
+  tabs.list:
+    args: {"propertyId": "5bb247d2dd3be23da280cf8e"}
+  tabs.remove:
+    args: {"propertyId": "5bb247d2dd3be23da280cf8e", "tabId": "history"}
+  tabs.update:
+    args: {"propertyId": "5bb247d2dd3be23da280cf8e", "tabId": "m1djg5nqh4", "enabled": true, "label": "My Drawer", "position": 1, "icon": null}
+  articles.create:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "article": {"content": {"siteId": "5d107306aeb61c7d520a0fb3", "title": "Opening hours", "status": "draft", "subtitle": "When we answer", "author": "503b20eec73eae740f000007", "slug": "opening-hours", "metadata": {"banner": {"type": "url", "content": "Prefers email"}, "description": "Answers to common questions"}, "contents": [{"type": "header", "content": {"text": "Hello", "heading": "h2", "color": "#336699"}}]}, "meta": {"visibility": "private", "categories": [{"id": "a1b2c3d4", "name": "Support", "primary": true}], "relatedArticles": [{"id": "a1b2c3d4", "title": "Opening hours"}]}}}
+  articles.removeTranslation:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "articleId": "5d1072e9aeb61c7d520a0f91", "siteId": "5d107306aeb61c7d520a0fb3"}
+  articles.remove:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "articleId": "5d1072e9aeb61c7d520a0f91"}
+  articles.get:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "articleId": "5d1072e9aeb61c7d520a0f91", "siteId": "5d107306aeb61c7d520a0fb3", "fields": ["meta"], "includePreviewUrl": false, "includeWhitelabelUrl": false}
+  articles.list:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "query": "invoice", "filters": {"site": ["site"], "author": ["503b20eec73eae740f000007"], "category": ["category"], "status": "status", "visibility": "private", "createdAt": {"from": "from", "to": "+15005550006"}, "updatedAt": {"from": "from", "to": "+15005550006"}}, "highlight": true, "sort": {"field": "title", "order": "asc"}, "next": "eyJwIjoyfQ", "limit": 50}
+  articles.search:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "siteId": "5d107306aeb61c7d520a0fb3", "query": "invoice", "filters": {"slug": "opening-hours", "author": "503b20eec73eae740f000007", "category": "category", "status": "draft", "visibility": "private", "createdAt": {"from": "from", "to": "+15005550006"}, "updatedAt": {"from": "from", "to": "+15005550006"}}, "sort": {"field": "score", "order": "asc"}, "highlight": true, "includeUrl": false, "from": 0, "next": "eyJwIjoyfQ", "limit": 50}
+  articles.update:
+    args: {"articleId": "5d1072e9aeb61c7d520a0f91", "propertyId": "59071d1915a96b0c8ab35b74", "article": {"content": {"siteId": "5d107306aeb61c7d520a0fb3", "title": "Opening hours", "status": "draft", "subtitle": "When we answer", "author": "503b20eec73eae740f000007", "slug": "opening-hours", "metadata": {"banner": {"type": "url", "content": "Prefers email"}, "description": "Answers to common questions"}, "contents": [{"type": "header", "content": {"text": "Hello", "heading": "h2", "color": "#336699"}}]}, "meta": {"visibility": "private", "categories": [{"id": "a1b2c3d4", "name": "Support", "primary": true}], "relatedArticles": [{"id": "a1b2c3d4", "title": "Opening hours"}]}}}
+  categories.listArticles:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "categoryId": "5d1072f8aeb61c7d520a0fa2"}
+  categories.moveArticle:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "articleId": "5d1072e9aeb61c7d520a0f91", "categoryId": "5d1072f8aeb61c7d520a0fa2", "position": 0}
+  categories.create:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "category": {"meta": {"icon": {"type": "predefined", "content": "Prefers email"}, "parent": "5d1072f8aeb61c7d520a0fa2", "position": 0}, "content": {"siteId": "5d107306aeb61c7d520a0fb3", "name": "Support", "description": "", "slug": "opening-hours"}}}
+  categories.removeTranslation:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "categoryId": "5d1072f8aeb61c7d520a0fa2", "siteId": "5d107306aeb61c7d520a0fb3"}
+  categories.remove:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "categoryId": "5d1072f8aeb61c7d520a0fa2"}
+  categories.get:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "categoryId": "5d1072f8aeb61c7d520a0fa2", "siteId": "5d107306aeb61c7d520a0fb3", "fields": ["meta"]}
+  categories.list:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "siteId": "5d107306aeb61c7d520a0fb3", "parentId": "a1b2c3d4", "fields": ["name"]}
+  categories.update:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "categoryId": "5d1072f8aeb61c7d520a0fa2", "category": {"meta": {"icon": {"type": "predefined", "content": "Prefers email"}, "parent": "5d1072f8aeb61c7d520a0fa2", "position": 0}, "content": {"siteId": "5d107306aeb61c7d520a0fb3", "name": "Support", "description": "Answers to common questions", "slug": "opening-hours"}}}
+  knowledgeBase.create:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "language": "en", "title": "Opening hours", "description": "Answers to common questions", "subdomain": "acme-help", "widgetId": "1dkfs0q8e", "published": true}
+  knowledgeBase.listFonts:
+    args: {}
+  knowledgeBase.listLanguages:
+    args: {}
+  knowledgeBase.addDomainCandidate:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "domain": "help.example.com"}
+  knowledgeBase.checkDomain:
+    args: {"domain": "help.example.com"}
+  knowledgeBase.checkSubdomain:
+    args: {"subdomain": "acme-help"}
+  knowledgeBase.getSettings:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "fields": ["sites"]}
+  knowledgeBase.removeDomainCandidate:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74"}
+  knowledgeBase.removeDomain:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74"}
+  knowledgeBase.updateSubdomain:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "subdomain": "acme-help"}
+  knowledgeBase.updateSettings:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "settings": {"published": true, "socialLinks": {"linkedin": "https://linkedin.com/in/example", "facebook": "https://facebook.com/example", "instagram": "example", "twitter": "example"}, "colors": {"primary": "primary", "highlight": "highlight", "headingText": "headingText", "categoryText": "categoryText"}, "font": "Roboto", "homepageLayout": "card", "logo": {"type": "file", "content": "Prefers email"}, "favicon": {"type": "file", "content": "Prefers email"}, "headerBanner": {"type": "file", "content": "Prefers email"}, "socialMediaBanner": {"type": "file", "content": "Prefers email"}, "feedback": {"style": "thumbs", "enabled": true}, "ticketFormEnabled": true, "googleAnalyticsId": "G-ABC123"}}
+  sites.create:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "language": "en", "title": "Opening hours", "description": "Answers to common questions"}
+  sites.remove:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "siteId": "5d107306aeb61c7d520a0fb3"}
+  sites.get:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "siteId": "5d107306aeb61c7d520a0fb3", "fields": ["id"]}
+  sites.addLink:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "siteId": "5d107306aeb61c7d520a0fb3", "link": {"label": "Plan", "url": "https://example.com/page"}}
+  sites.removeLink:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "siteId": "5d107306aeb61c7d520a0fb3", "linkId": "l1"}
+  sites.updateLink:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "siteId": "5d107306aeb61c7d520a0fb3", "linkId": "l1", "link": {"label": "Plan", "url": "https://example.com/page"}}
+  sites.list:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "fields": ["id"]}
+  sites.update:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "siteId": "5d107306aeb61c7d520a0fb3", "site": {"language": "en", "primary": true, "title": "Opening hours", "description": "Answers to common questions", "header": "header", "banner": {"title": "Opening hours", "subtitle": "When we answer"}, "ticketForm": {"title": "Opening hours", "nameLabel": "nameLabel", "emailLabel": "sam@example.com", "subjectLabel": "subjectLabel", "messageLabel": "messageLabel", "enabled": true, "additionalFields": [{"type": "text", "label": "Plan"}]}, "enabled": true, "widgetId": "1dkfs0q8e"}}
+  webhooks.create:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "events": ["chat:start"], "url": "https://example.com/page", "enabled": true, "name": "Support"}
+  webhooks.remove:
+    args: {"hookId": "5d107315aeb61c7d520a0fc4", "propertyId": "59071d1915a96b0c8ab35b74"}
+  webhooks.get:
+    args: {"hookId": "5d107315aeb61c7d520a0fc4", "propertyId": "59071d1915a96b0c8ab35b74"}
+  webhooks.list:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74"}
+  webhooks.update:
+    args: {"hookId": "5d107315aeb61c7d520a0fc4", "propertyId": "59071d1915a96b0c8ab35b74", "config": {"enabled": false}}
+  metrics.chats:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "metrics": {"total": true, "ratings": true, "missed": true, "messages": true, "responseTime": true, "duration": true}, "query": {"startTime": "2026-12-01T00:00:00Z", "endTime": "2026-12-08T00:00:00Z", "timezone": 0, "granularity": "hour", "tags": ["tag"], "agents": ["503b20eec73eae740f000007"], "departments": ["department"]}}
+  metrics.newTickets:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "metrics": {"total": true, "source": true}, "query": {"startTime": "2026-12-01T00:00:00Z", "endTime": "2026-12-08T00:00:00Z", "timezone": 0, "granularity": "hour", "tags": ["tag"], "assignee": ["assignee"]}}
+  metrics.reopenedTickets:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "metrics": {"total": true, "reopenedBy": true}, "query": {"startTime": "2026-12-01T00:00:00Z", "endTime": "2026-12-08T00:00:00Z", "timezone": 0, "granularity": "hour", "tags": ["tag"], "assignee": ["assignee"]}}
+  metrics.resolvedTickets:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "metrics": {"total": true, "resolutionTime": true}, "query": {"startTime": "2026-12-01T00:00:00Z", "endTime": "2026-12-08T00:00:00Z", "timezone": 0, "granularity": "hour", "tags": ["tag"], "resolvedBy": ["resolvedBy"]}}
+  metrics.ticketResponses:
+    args: {"propertyId": "59071d1915a96b0c8ab35b74", "metrics": {"total": true, "firstResponseTime": true}, "query": {"startTime": "2026-12-01T00:00:00Z", "endTime": "2026-12-08T00:00:00Z", "timezone": 0, "granularity": "hour", "tags": ["tag"], "firstRespondedBy": ["firstRespondedBy"]}}

@@ -1,0 +1,424 @@
+---
+title: "tawk.to API: Attributes"
+sidebarTitle: "Attributes"
+description: "tawk.to API reference for Attributes: 8 `tawkto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addOption
+
+`attributes.addOption`
+
+Adds an option to an existing custom data attribute. Options are only available for set and enum data types.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.attributes.addOption({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	attributeId: '5d1072d7aeb61c7d520a0f80',
+	option: { label: 'Plan' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `attributeId` | `string` | Yes | ID of attribute |
+| `option` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="option full type">
+
+```text
+{
+  label: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`attributes.create`
+
+Creates a custom data attribute for an object.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.attributes.create({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	dataAttribute: {
+		key: 'key',
+		object: 'person',
+		label: 'Plan',
+		dataType: 'string',
+		options: ['option'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `dataAttribute` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dataAttribute full type">
+
+```text
+{
+  key?: string,
+  object: person | organization,
+  label: string,
+  dataType: string | integer | float | boolean | datetime | text | enum | set,
+  options?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dataAttribute: {
+    id?: string | null,
+    key?: string | null,
+    object?: string | null,
+    fullPath?: string | null,
+    dataType?: string | null,
+    label?: string | null,
+    writable?: boolean | null,
+    options?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    createdOn?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attributes.list`
+
+List the custom attributes of people or organizations.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.attributes.list({ propertyId: '59071d1915a96b0c8ab35b74', object: 'person' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `object` | `person \| organization` | Yes | Contact type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dataAttributes: {
+    id?: string | null,
+    key?: string | null,
+    object?: string | null,
+    fullPath?: string | null,
+    dataType?: string | null,
+    label?: string | null,
+    writable?: boolean | null,
+    options?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    createdOn?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInternal
+
+`attributes.listInternal`
+
+List the built-in attributes of people or organizations.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.attributes.listInternal({ object: 'person' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `person \| organization` | Yes | Type of object the attributes are associated with |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dataAttributes: {
+    id?: string | null,
+    key?: string | null,
+    object?: string | null,
+    path?: string | null,
+    fullPath?: string | null,
+    dataType?: string | null,
+    label?: string | null,
+    options?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    filterable?: boolean | null,
+    sortable?: boolean | null,
+    writable?: boolean | null,
+    custom?: boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`attributes.remove`
+
+Delete a custom attribute definition from a property.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.attributes.remove({ propertyId: '59071d1915a96b0c8ab35b74', attributeId: '5d1072d7aeb61c7d520a0f80' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `attributeId` | `string` | Yes | ID of attribute |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removeOption
+
+`attributes.removeOption`
+
+Remove an option from a set or enum attribute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.attributes.removeOption({ propertyId: '59071d1915a96b0c8ab35b74', attributeId: '5d1072d7aeb61c7d520a0f80', optionId: 'opt1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `attributeId` | `string` | Yes | ID of attribute |
+| `optionId` | `string` | Yes | ID of option |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`attributes.update`
+
+Updates a specific custom data attribute.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.attributes.update({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	attributeId: '5d1072d7aeb61c7d520a0f80',
+	dataAttribute: { label: 'Plan' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `attributeId` | `string` | Yes | ID of attribute |
+| `dataAttribute` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dataAttribute full type">
+
+```text
+{
+  label?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateOption
+
+`attributes.updateOption`
+
+Updates an option in an existing custom data attribute. Options are only available for set and enum data types.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.attributes.updateOption({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	attributeId: '5d1072d7aeb61c7d520a0f80',
+	optionId: 'opt1',
+	option: { label: 'Plan' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `attributeId` | `string` | Yes | ID of attribute |
+| `optionId` | `string` | Yes | ID of option |
+| `option` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="option full type">
+
+```text
+{
+  label: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+

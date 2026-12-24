@@ -1,0 +1,339 @@
+---
+title: "tawk.to API: Tabs"
+sidebarTitle: "Tabs"
+description: "tawk.to API reference for Tabs: 6 `tawkto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tabs.create`
+
+Add a tab to the agents' chat window for a property. Agents see it, visitors don't.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.tabs.create({
+	propertyId: '5bb247d2dd3be23da280cf8e',
+	type: 'text',
+	subType: 'history',
+	enabled: true,
+	parent: 'm1djg4k7mq',
+	position: 0,
+	label: 'Attention!',
+	content: 'The archive closures the curious consequence after a warehouse.',
+	icon: { type: 'icon', value: 'my-fancy-icon' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property to add a tab to |
+| `type` | `url \| text \| menu \| internal \| integration` | Yes | Type of tab to add. |
+| `subType` | `shopify \| history \| shortcuts \| chat_details \| knowledge_base` | No | Sub-type of tab. For internal type the possible values are history, shortcuts, chat_details and knowledge_base For integration type the only valid subType is shopify (if shopify is installed) |
+| `enabled` | `boolean` | No | Specifies enabled status If this property is not specified, it defaults to true |
+| `parent` | `string` | No | ID of parent menu tab. Any type can have a parent except for the menu type |
+| `position` | `number` | No | Position is indexed by zero, and it determines the location of the tab |
+| `label` | `string` | No | Label for the tab label can only be added to url, text, and menu type of tab Minimum number of character is 1 Maximum number of character is 25 |
+| `content` | `string` | No | Theurl type of tab should always begin with https and it must a valid URL (e.g. https://www.tawk.to) For url type of tab The maximum number of character is 1024. |
+| `icon` | `object` | No | The url and text type of tabs are only allowed to have an icon |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  type: icon,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  propertyId?: string | null,
+  tabId?: string | null,
+  type?: string | null,
+  subType?: string | null,
+  position?: number | null,
+  enabled?: boolean | null,
+  label?: string | null,
+  content?: string | null,
+  parent?: string | null,
+  icon?: {
+    type?: string | null,
+    value?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tabs.get`
+
+Read one tab by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.tabs.get({ propertyId: '5bb247d2dd3be23da280cf8e', tabId: 'm1djg5nqh4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property to where the tab belongs |
+| `tabId` | `string` | Yes | ID of tab to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  propertyId?: string | null,
+  tabId?: string | null,
+  type?: string | null,
+  subType?: string | null,
+  position?: number | null,
+  enabled?: boolean | null,
+  label?: string | null,
+  content?: string | null,
+  parent?: string | null,
+  icon?: {
+    type?: string | null,
+    value?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tabs.list`
+
+List the tabs of a property.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.tabs.list({ propertyId: '5bb247d2dd3be23da280cf8e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tabs: {
+    propertyId?: string | null,
+    tabId?: string | null,
+    type?: string | null,
+    subType?: string | null,
+    position?: number | null,
+    enabled?: boolean | null,
+    label?: string | null,
+    content?: string | null,
+    parent?: string | null,
+    icon?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  }[],
+  updatedOn?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailable
+
+`tabs.listAvailable`
+
+List the built-in and integration tabs a property can add.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.tabs.listAvailable({ propertyId: '5bb247d2dd3be23da280cf8e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  available: {
+    type?: string | null,
+    subType?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`tabs.remove`
+
+Remove a tab from a property.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.tabs.remove({ propertyId: '5bb247d2dd3be23da280cf8e', tabId: 'history' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `tabId` | `string` | Yes | ID of tab to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`tabs.update`
+
+Change a tab by ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.tabs.update({
+	propertyId: '5bb247d2dd3be23da280cf8e',
+	tabId: 'm1djg5nqh4',
+	enabled: true,
+	label: 'My Drawer',
+	position: 1,
+	icon: null,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `tabId` | `string` | Yes | ID of tab to update |
+| `enabled` | `boolean` | No | Specifies enabled status If this property is not specified, it defaults to true |
+| `label` | `string` | No | Label for the tab label can only be added to url, text, and menu type of tab Minimum number of character is 1 Maximum number of character is 25 |
+| `content` | `string` | No | The url type of tab should always begin with https and it must a valid URL (e.g. https://www.tawk.to) For url type of tab The maximum number of character is 1024. |
+| `parent` | `string` | No | ID of parent menu tab. Any type can have a parent except for the menu type |
+| `position` | `number` | No | Position is indexed by zero, and it determines the location of the tab |
+| `icon` | `object \| null` | No | The url and text type of tabs are only allowed to have an icon to remove an icon, user can provide null instead of an object |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  type: icon,
+  value: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+

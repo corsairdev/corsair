@@ -1,0 +1,180 @@
+---
+title: "tawk.to API: Tickets"
+sidebarTitle: "Tickets"
+description: "tawk.to API reference for Tickets: 2 `tawkto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tickets.get`
+
+Read one ticket with its events.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.tickets.get({ propertyId: '59071d1915a96b0c8ab35b74', ticketId: '365ed020-a972-11e9-8218-513918a05ec7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `ticketId` | `string` | Yes | ID of ticket |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  humanId?: number | null,
+  type?: string | null,
+  source?: string | null,
+  propertyId?: string | null,
+  subject?: string | null,
+  message?: string | null,
+  requester?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  personId?: string | null,
+  status?: string | null,
+  priority?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null,
+  deleted?: boolean | null,
+  tags: string[],
+  spam?: boolean | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  assignee?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  events: {
+    operation?: string | null,
+    createdOn?: string | null,
+    creator?: {
+      id?: string | null,
+      type?: string | null,
+      name?: string | null
+    } | null,
+    data?: Record<string, JsonValue> | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tickets.list`
+
+List a property's tickets, filtered by date, status or tag. Move startDate or endDate to read further back. Costs 5 rate-limit points.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.tickets.list({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	size: 50,
+	startDate: '2019-08-24T14:15:22Z',
+	endDate: '2019-08-24T14:15:22Z',
+	deleted: false,
+	status: 'open',
+	tags: ['tag'],
+	sort: 'co-new-old',
+	dateType: 'cso',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property for which to get tickets for |
+| `size` | `number` | No | Number of entries to return. Min: 1, Max: 1000, Default: 50 |
+| `startDate` | `string` | No | Time from which to return tickets |
+| `endDate` | `string` | No | Time up to which to return tickets |
+| `deleted` | `boolean` | No | Deleted state of tickets to return |
+| `status` | `open \| closed` | No | Status of tickets to return |
+| `tags` | `string[]` | No | Tags that a ticket should have to be returned |
+| `sort` | `co-new-old \| co-old-new \| uo-new-old \| uo-old-new` | No | Sort order of tickets to be returned. Use co-new-old and co-old-new to sort by creation time, uo-new-old and uo-old-new to sort by update time |
+| `dateType` | `cso \| cuo` | No | Date type to use for filtering. cso for start date, cuo for date of last update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  humanId?: number | null,
+  type?: string | null,
+  source?: string | null,
+  propertyId?: string | null,
+  subject?: string | null,
+  message?: string | null,
+  requester?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  personId?: string | null,
+  status?: string | null,
+  priority?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null,
+  deleted?: boolean | null,
+  tags?: string[] | null,
+  spam?: boolean | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  assignee?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
