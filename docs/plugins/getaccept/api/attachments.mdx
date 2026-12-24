@@ -1,0 +1,241 @@
+---
+title: "GetAccept API: Attachments"
+sidebarTitle: "Attachments"
+description: "GetAccept API reference for Attachments: 4 `getaccept.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetAccept API reference](/plugins/getaccept/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`attachments.list`
+
+List the attachments you can add to documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.attachments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  attachment_id?: number | string | null,
+  attachment_description?: string | null,
+  attachment_type?: string | null,
+  attachment_title?: string | null,
+  attachment_url?: string | null,
+  attachment_extension?: string | null,
+  attachment_size?: number | string | null,
+  published?: boolean | null,
+  library?: boolean | null,
+  access_recipient_list?: string | null,
+  editable?: boolean | null,
+  restrict_access?: boolean | null,
+  require_view?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForDocument
+
+`attachments.listForDocument`
+
+List the attachments of a document or template.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.attachments.listForDocument({ id: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  document_attachment_id?: number | string | null,
+  attachment_id?: number | string | null,
+  attachment_type?: string | null,
+  attachment_title?: string | null,
+  attachment_description?: string | null,
+  attachment_extension?: string | null,
+  attachment_url?: string | null,
+  attachment_filename?: string | null,
+  restrict_access?: boolean | null,
+  access_recipient_names?: string[] | null,
+  require_view?: boolean | null,
+  preview_url?: string | null,
+  download_url?: string | null,
+  last_attachment_view?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`attachments.upload`
+
+Upload a file of up to 20 MB that you can attach to many documents. Pass its id in documents.create.
+
+**Risk:** `write`
+
+```ts
+await corsair.getaccept.api.attachments.upload({ file: 'https://example.org/terms.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | — |
+| `file_id` | `number \| string` | No | — |
+| `job_id` | `number \| string` | No | — |
+| `video_id` | `number \| string` | No | — |
+| `file_status` | `string` | No | — |
+| `document` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadToDocument
+
+`attachments.uploadToDocument`
+
+Put a file in an attachment slot of a document that nobody has signed. Recipients of a sent document can see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.getaccept.api.attachments.uploadToDocument({ documentId: 'xy45za9', documentAttachmentId: 'abc123', file: 'https://example.org/terms.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number \| string` | Yes | — |
+| `documentAttachmentId` | `number \| string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | — |
+| `file_id` | `number \| string` | No | — |
+| `job_id` | `number \| string` | No | — |
+| `video_id` | `number \| string` | No | — |
+| `file_status` | `string` | No | — |
+| `document` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

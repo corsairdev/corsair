@@ -1,0 +1,512 @@
+displayName: GetAccept
+domain: getaccept.com
+description: Create, send and track documents for signing in GetAccept, with templates, envelopes, contacts, products, videos and teams.
+category: docs
+docsUrl: https://developer.getaccept.com/
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: Ask GetAccept support for an API app with the redirect URL shown here. They send you its client ID and client secret.
+  managed: One-click sign-in needs a Corsair app registered with GetAccept. Use your own app until Hub offers it.
+overviewNote: 'GetAccept gives out API apps by hand. Ask [their support](https://developer.getaccept.com/) for one with the redirect URL Corsair shows you. They send you a
+  client ID and client secret. The plan of the company you connect must include API access.
+
+
+  GetAccept can also sign in with a person''s email and password. Corsair doesn''t offer that, so nobody has to share a password.
+
+
+  To send something for signing: `files.upload`, then `documents.create` with the `file_id` and the recipients, then `documents.getStatus` until it says `draft`, then `documents.send`.
+  `documents.createAndSend` does it in one step. With a `template_id` you don''t need a file.
+
+
+  `documents.seal` and `envelopes.seal` lock a document and return a personal signing link for each recipient, without an email. Anyone with that link can open the document
+  as that person, so share it only with them.
+
+
+  After signing, `documents.download` returns the PDF. Lists start at `offset` 0. Raise it by `limit` to read more. GetAccept allows 60 calls a minute and 3,600 an hour.
+
+
+  GetAccept''s own AI features are left out, because its terms keep them for people working in the app.
+
+
+  GetAccept does not sign its webhooks, so Corsair does not accept them as verified events. `subscriptions.create` can point one at your own server. Put a secret in its `payload`
+  and check it there.'
+examples:
+  read:
+    path: account.test
+    title: Check the sign-in and read which user and company it belongs to
+    args: {}
+  write:
+    path: fields.create
+    title: Add a field to a page of a document that is not sent yet
+    args:
+      id: xy45za9
+      body:
+        page_num: 1
+        field_type: text
+        field_label: Purchase order number
+        is_collectable: true
+        is_required: true
+        recipient_id: r3c1p13n
+        field_top: 520
+        field_left: 72
+        field_width: 180
+        field_height: 24
+apiExamples:
+  documents.list:
+    args:
+      offset: 1
+      limit: 1
+  documents.get:
+    args:
+      id: xy45za9
+  documents.getByExternalId:
+    args:
+      externalId: xy45za9
+  documents.getStatus:
+    args:
+      id: xy45za9
+  documents.update:
+    args:
+      id: xy45za9
+      body: {}
+  documents.recallOrDelete:
+    args:
+      id: xy45za9
+  documents.seal:
+    args:
+      id: xy45za9
+      body: {}
+  documents.send:
+    args:
+      id: xy45za9
+      body: {}
+  documents.sendToRecipients:
+    args:
+      id: xy45za9
+      body:
+        recipient_ids:
+        - b7cd8ef3
+  documents.forward:
+    args:
+      id: xy45za9
+      body: {}
+  documents.setExpiration:
+    args:
+      id: xy45za9
+      body:
+        expiration_date: '2026-01-15'
+  documents.markSigned:
+    args:
+      id: xy45za9
+      body: {}
+  documents.markLost:
+    args:
+      id: xy45za9
+  documents.publishRevision:
+    args:
+      id: xy45za9
+      body: {}
+  documents.createVersion:
+    args:
+      id: xy45za9
+      body: {}
+  documents.preview:
+    args:
+      id: xy45za9
+      body: {}
+  documents.listEvents:
+    args:
+      documentId: xy45za9
+  documents.listLog:
+    args:
+      documentId: xy45za9
+  documents.listPages:
+    args:
+      documentId: xy45za9
+  documents.listPageTimes:
+    args:
+      documentId: xy45za9
+  recipients.list:
+    args:
+      id: xy45za9
+  recipients.removeSigner:
+    args:
+      id: xy45za9
+      recipientId: xy45za9
+  reminders.getOptions:
+    args:
+      documentId: xy45za9
+  reminders.send:
+    args:
+      documentId: xy45za9
+      body:
+        type: sms
+  fields.list:
+    args:
+      documentId: xy45za9
+  fields.create:
+    args:
+      id: xy45za9
+      body:
+        page_num: 1
+        field_type: text
+        field_label: Purchase order number
+        is_collectable: true
+        is_required: true
+        recipient_id: r3c1p13n
+        field_top: 520
+        field_left: 72
+        field_width: 180
+        field_height: 24
+  fields.fill:
+    args:
+      id: xy45za9
+      body:
+        editor_fields:
+        - value: sample
+  fields.getValues:
+    args:
+      documentId: xy45za9
+  pricing.get:
+    args:
+      id: xy45za9
+  pricing.update:
+    args:
+      id: xy45za9
+      body:
+        pricing_tables:
+        - id: sample
+          sections:
+          - id: sample
+            rows: []
+  attachments.listForDocument:
+    args:
+      id: xy45za9
+  comments.list:
+    args:
+      documentId: xy45za9
+  comments.create:
+    args:
+      id: xy45za9
+      body:
+        text: sample
+  comments.listLatest:
+    args:
+      offset: 1
+      limit: 1
+  documentData.list:
+    args:
+      documentId: xy45za9
+      limit: 1
+      offset: 1
+  documentData.get:
+    args:
+      documentId: xy45za9
+      customDataId: xy45za9
+  documentData.create:
+    args:
+      documentId: xy45za9
+      body:
+        property:
+          key: sample
+          value: sample
+          value_type: string
+  documentData.update:
+    args:
+      documentId: xy45za9
+      customDataId: xy45za9
+      body:
+        property:
+          value: sample
+          value_type: string
+  documentData.delete:
+    args:
+      documentId: xy45za9
+      customDataId: xy45za9
+  dataProperties.create:
+    args:
+      body:
+        key: sample
+        value_type: string
+  dataProperties.update:
+    args:
+      key: xy45za9
+      body: {}
+  dataProperties.delete:
+    args:
+      key: xy45za9
+  envelopes.list:
+    args:
+      offset: 0
+      limit: 20
+  envelopes.get:
+    args:
+      envelopeId: xy45za9
+  envelopes.update:
+    args:
+      envelopeId: xy45za9
+      body: {}
+  envelopes.delete:
+    args:
+      envelopeId: xy45za9
+  envelopes.seal:
+    args:
+      envelopeId: xy45za9
+  templates.get:
+    args:
+      templateId: xy45za9
+  templates.listRoles:
+    args:
+      templateId: xy45za9
+  templates.listFields:
+    args:
+      templateId: xy45za9
+  templates.listFieldRoles:
+    args:
+      templateId: xy45za9
+  templates.getPricing:
+    args:
+      templateId: xy45za9
+  templates.updatePricing:
+    args:
+      templateId: xy45za9
+      body:
+        pricing_tables:
+        - id: sample
+          sections:
+          - id: sample
+            rows: []
+  templates.listImages:
+    args:
+      templateId: xy45za9
+  templates.getEditorLink:
+    args:
+      templateId: xy45za9
+      body:
+        external_editor: sample
+  subscriptions.get:
+    args:
+      id: xy45za9
+  subscriptions.listErrors:
+    args:
+      offset: 1
+      limit: 1
+  subscriptions.delete:
+    args:
+      id: xy45za9
+  subscriptions.sendTest:
+    args:
+      body:
+        event: document.signed
+        document_id: xy45za9
+  contacts.list:
+    args:
+      offset: 1
+      limit: 1
+  contacts.create:
+    args:
+      body: {}
+  contacts.delete:
+    args:
+      id: xy45za9
+  products.list:
+    args:
+      limit: 100
+      offset: 0
+  products.listProperties:
+    args:
+      limit: 15
+      offset: 0
+  products.create:
+    args:
+      body:
+        name: sample
+        description: sample
+        sku: sample
+        price: sample
+        meta_data:
+          locale: sample
+          currency: sample
+  products.update:
+    args:
+      productId: xy45za9
+      body: {}
+  products.delete:
+    args:
+      productId: xy45za9
+  emailTemplates.get:
+    args:
+      emailTemplateId: xy45za9
+  emailTemplates.create:
+    args:
+      body:
+        name: sample
+        code: sample
+  emailTemplates.update:
+    args:
+      emailTemplateId: xy45za9
+      body: {}
+  messageTemplates.list:
+    args:
+      limit: 1
+      offset: 1
+  messageTemplates.get:
+    args:
+      communicationTemplateId: xy45za9
+  messageTemplates.create:
+    args:
+      body:
+        name: sample
+        language: sv
+        status: draft
+  messageTemplates.update:
+    args:
+      communicationTemplateId: xy45za9
+      body: {}
+  folders.get:
+    args:
+      id: xy45za9
+  videos.list:
+    args:
+      offset: sample
+      limit: sample
+  videos.get:
+    args:
+      id: xy45za9
+  videos.getJob:
+    args:
+      id: xy45za9
+  users.get:
+    args:
+      id: xy45za9
+  users.getStatistics:
+    args:
+      id: xy45za9
+  users.getSession:
+    args:
+      id: xy45za9
+  users.updateMe:
+    args:
+      body: {}
+  users.create:
+    args:
+      body:
+        email: sample
+  users.delete:
+    args:
+      id: xy45za9
+  users.deactivate:
+    args:
+      id: xy45za9
+  teams.create:
+    args:
+      body:
+        name: sample
+        status: active
+  teams.update:
+    args:
+      teamId: xy45za9
+      body: {}
+  teams.delete:
+    args:
+      teamId: xy45za9
+  teams.listUsers:
+    args:
+      teamId: xy45za9
+  teams.addUser:
+    args:
+      teamId: xy45za9
+      body:
+        user_id: sample
+  teams.removeUser:
+    args:
+      teamId: xy45za9
+      userId: xy45za9
+  salesforce.connect:
+    args:
+      body:
+        api_base_url: https://example.my.salesforce.com
+  salesforce.test:
+    args:
+      body:
+        api_base_url: https://example.my.salesforce.com
+  salesforce.disconnect:
+    args:
+      api_base_url: https://acme.my.salesforce.com
+  account.listNotifications:
+    args:
+      offset: 1
+      limit: 1
+  documents.create:
+    args:
+      body:
+        name: The big proposal
+        value: 8400
+        file_ids: pvmhqx9n.pdf
+        recipients:
+        - first_name: Jane
+          last_name: Doe
+          email: jane@example.com
+          role: signer
+  documents.createAndSend:
+    args:
+      body:
+        name: The big proposal
+        value: 8400
+        file_ids: pvmhqx9n.pdf
+        recipients:
+        - first_name: Jane
+          last_name: Doe
+          email: jane@example.com
+          role: signer
+  envelopes.create:
+    args:
+      body:
+        recipients:
+        - email: sample
+        documents:
+        - name: sample
+          requirement: required
+  envelopes.createAndSend:
+    args:
+      body:
+        recipients:
+        - email: sample
+        documents:
+        - name: sample
+          requirement: required
+  subscriptions.create:
+    args:
+      body:
+        event: document.signed
+        target_url: https://webhooks.example.com/getaccept/signed
+        payload: a-secret-of-yours
+  subscriptions.replace:
+    args:
+      id: xy45za9
+      body:
+        event: document.signed
+        target_url: https://webhooks.example.com/getaccept/signed
+        payload: a-secret-of-yours
+  files.upload:
+    args:
+      file: https://example.org/proposal.pdf
+  attachments.upload:
+    args:
+      file: https://example.org/terms.pdf
+  attachments.uploadToDocument:
+    args:
+      documentId: xy45za9
+      documentAttachmentId: abc123
+      file: https://example.org/terms.pdf
+  videos.upload:
+    args:
+      file: https://example.org/hello.mp4
+  documents.archiveSigned:
+    args:
+      file: https://example.org/signed.pdf
+      name: Signed proposal
+      sign_date: '2026-01-15'
+  documents.download:
+    args:
+      id: xy45za9

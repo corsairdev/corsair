@@ -1,0 +1,172 @@
+---
+title: "GetAccept plugin"
+sidebarTitle: "Overview"
+description: "Create, send and track documents for signing in GetAccept, with templates, envelopes, contacts, products, videos and teams."
+---
+
+Use **GetAccept** through Corsair: one client, typed API calls.
+
+GetAccept gives out API apps by hand. Ask [their support](https://developer.getaccept.com/) for one with the redirect URL Corsair shows you. They send you a client ID and client secret. The plan of the company you connect must include API access.
+
+GetAccept can also sign in with a person's email and password. Corsair doesn't offer that, so nobody has to share a password.
+
+To send something for signing: `files.upload`, then `documents.create` with the `file_id` and the recipients, then `documents.getStatus` until it says `draft`, then `documents.send`. `documents.createAndSend` does it in one step. With a `template_id` you don't need a file.
+
+`documents.seal` and `envelopes.seal` lock a document and return a personal signing link for each recipient, without an email. Anyone with that link can open the document as that person, so share it only with them.
+
+After signing, `documents.download` returns the PDF. Lists start at `offset` 0. Raise it by `limit` to read more. GetAccept allows 60 calls a minute and 3,600 an hour.
+
+GetAccept's own AI features are left out, because its terms keep them for people working in the app.
+
+GetAccept does not sign its webhooks, so Corsair does not accept them as verified events. `subscriptions.create` can point one at your own server. Put a secret in its `payload` and check it there.
+
+**What you get:**
+
+- 125 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/getaccept better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/getaccept better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/getaccept better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/getaccept better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { getaccept } from '@corsair-dev/getaccept';
+
+export const corsair = createCorsair({
+	plugins: [
+		getaccept({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Ask GetAccept support for an API app with the redirect URL shown here. They send you its client ID and client secret.
+
+```ts
+getaccept({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+One-click sign-in needs a Corsair app registered with GetAccept. Use your own app until Hub offers it.
+
+```ts
+getaccept({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'getaccept',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the sign-in and read which user and company it belongs to**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.getaccept.api.account.test({});
+```
+
+
+**Add a field to a page of a document that is not sent yet**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.getaccept.api.fields.create({
+	id: 'xy45za9',
+	body: {
+		page_num: 1,
+		field_type: 'text',
+		field_label: 'Purchase order number',
+		is_collectable: true,
+		is_required: true,
+		recipient_id: 'r3c1p13n',
+		field_top: 520,
+		field_left: 72,
+		field_width: 180,
+		field_height: 24,
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/getaccept/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/getaccept/api">
+    Every `getaccept.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
