@@ -108,6 +108,96 @@ await corsair.gelato.api.catalogs.list({});
 
 ## Orders
 
+### cancel
+
+`orders.cancel`
+
+Cancel an order and stop its production. Gelato refuses once an item is printed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gelato.api.orders.cancel({ id: '37365096-6628-4538-a9c2-fbf9892deb85' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### checkArtwork
+
+`orders.checkArtwork`
+
+Check whether artwork files can be printed on a product, without creating an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.orders.checkArtwork({
+	body: {
+		productUid: 'flat_product_pf_210x297-mm_pt_170-gsm-65lb-coated-silk_cl_4-0_ver',
+		files: [{ type: 'default', url: 'https://example.com/artwork.pdf' }],
+		pageCount: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  productUid: string,
+  files: {
+    type: default | back,
+    url: string
+  }[],
+  pageCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean` | Yes | — |
+| `issues` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  code: string,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### createDraft
 
 `orders.createDraft`
@@ -208,9 +298,34 @@ await corsair.gelato.api.orders.createDraft({
 | `createdAt` | `string` | No | — |
 | `itemsCount` | `number` | No | — |
 | `totalInclVat` | `number \| string \| null` | No | — |
+| `storeId` | `string \| null` | No | — |
+| `orderedAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `refusalReason` | `string \| null` | No | — |
+| `refusalReasonCode` | `string \| null` | No | — |
+| `shipment` | `object \| null` | No | — |
 | `items` | `object[]` | No | — |
 
 <AccordionGroup>
+<Accordion title="shipment full type">
+
+```text
+{
+  shipmentMethodUid?: string | null,
+  shipmentMethodName?: string | null,
+  minDeliveryDate?: string | null,
+  maxDeliveryDate?: string | null,
+  fulfillmentCountry?: string | null,
+  packages?: {
+    id?: string | null,
+    orderItemIds?: string[] | null,
+    trackingCode?: string | null,
+    trackingUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
 <Accordion title="items full type">
 
 ```text
@@ -219,12 +334,40 @@ await corsair.gelato.api.orders.createDraft({
   itemReferenceId: string,
   productUid: string,
   quantity?: number,
-  fulfillmentStatus?: string | null
+  fulfillmentStatus?: string | null,
+  storeProductId?: string | null,
+  storeProductVariantId?: string | null,
+  refusalReason?: string | null
 }[]
 ```
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+### deleteDraft
+
+`orders.deleteDraft`
+
+Delete a draft. An order that was submitted cannot be deleted, only canceled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gelato.api.orders.deleteDraft({ id: '37365096-6628-4538-a9c2-fbf9892deb85' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
 
 
 ---
@@ -262,9 +405,34 @@ await corsair.gelato.api.orders.get({ id: '37365096-6628-4538-a9c2-fbf9892deb85'
 | `createdAt` | `string` | No | — |
 | `itemsCount` | `number` | No | — |
 | `totalInclVat` | `number \| string \| null` | No | — |
+| `storeId` | `string \| null` | No | — |
+| `orderedAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `refusalReason` | `string \| null` | No | — |
+| `refusalReasonCode` | `string \| null` | No | — |
+| `shipment` | `object \| null` | No | — |
 | `items` | `object[]` | No | — |
 
 <AccordionGroup>
+<Accordion title="shipment full type">
+
+```text
+{
+  shipmentMethodUid?: string | null,
+  shipmentMethodName?: string | null,
+  minDeliveryDate?: string | null,
+  maxDeliveryDate?: string | null,
+  fulfillmentCountry?: string | null,
+  packages?: {
+    id?: string | null,
+    orderItemIds?: string[] | null,
+    trackingCode?: string | null,
+    trackingUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
 <Accordion title="items full type">
 
 ```text
@@ -273,11 +441,60 @@ await corsair.gelato.api.orders.get({ id: '37365096-6628-4538-a9c2-fbf9892deb85'
   itemReferenceId: string,
   productUid: string,
   quantity?: number,
-  fulfillmentStatus?: string | null
+  fulfillmentStatus?: string | null,
+  storeProductId?: string | null,
+  storeProductVariantId?: string | null,
+  refusalReason?: string | null
 }[]
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### getShippingAddress
+
+`orders.getShippingAddress`
+
+Get the delivery address of an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.orders.getShippingAddress({ id: '37365096-6628-4538-a9c2-fbf9892deb85' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `addressLine1` | `string \| null` | No | — |
+| `addressLine2` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `postCode` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `isBusiness` | `boolean \| null` | No | — |
+| `federalTaxId` | `string \| null` | No | — |
+| `stateTaxId` | `string \| null` | No | — |
+| `registrationStateCode` | `string \| null` | No | — |
+| `registrationState` | `string \| null` | No | — |
 
 
 
@@ -402,6 +619,88 @@ await corsair.gelato.api.orders.quote({
 
 ---
 
+### resolve
+
+`orders.resolve`
+
+Send a refused order again after you fixed its address, artwork or shipping method. It goes to production and is charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gelato.api.orders.resolve({ id: '37365096-6628-4538-a9c2-fbf9892deb85' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `orderReferenceId` | `string` | Yes | — |
+| `orderType` | `draft \| order \| not_connected` | Yes | — |
+| `fulfillmentStatus` | `string \| null` | No | — |
+| `financialStatus` | `string \| null` | No | — |
+| `currency` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `itemsCount` | `number` | No | — |
+| `totalInclVat` | `number \| string \| null` | No | — |
+| `storeId` | `string \| null` | No | — |
+| `orderedAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `refusalReason` | `string \| null` | No | — |
+| `refusalReasonCode` | `string \| null` | No | — |
+| `shipment` | `object \| null` | No | — |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipment full type">
+
+```text
+{
+  shipmentMethodUid?: string | null,
+  shipmentMethodName?: string | null,
+  minDeliveryDate?: string | null,
+  maxDeliveryDate?: string | null,
+  fulfillmentCountry?: string | null,
+  packages?: {
+    id?: string | null,
+    orderItemIds?: string[] | null,
+    trackingCode?: string | null,
+    trackingUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  itemReferenceId: string,
+  productUid: string,
+  quantity?: number,
+  fulfillmentStatus?: string | null,
+  storeProductId?: string | null,
+  storeProductVariantId?: string | null,
+  refusalReason?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### search
 
 `orders.search`
@@ -463,7 +762,8 @@ await corsair.gelato.api.orders.search({
   currency?: string,
   createdAt?: string,
   itemsCount?: number,
-  totalInclVat?: number | string | null
+  totalInclVat?: number | string | null,
+  storeId?: string | null
 }[]
 ```
 </Accordion>
@@ -521,9 +821,34 @@ await corsair.gelato.api.orders.submit({
 | `createdAt` | `string` | No | — |
 | `itemsCount` | `number` | No | — |
 | `totalInclVat` | `number \| string \| null` | No | — |
+| `storeId` | `string \| null` | No | — |
+| `orderedAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `refusalReason` | `string \| null` | No | — |
+| `refusalReasonCode` | `string \| null` | No | — |
+| `shipment` | `object \| null` | No | — |
 | `items` | `object[]` | No | — |
 
 <AccordionGroup>
+<Accordion title="shipment full type">
+
+```text
+{
+  shipmentMethodUid?: string | null,
+  shipmentMethodName?: string | null,
+  minDeliveryDate?: string | null,
+  maxDeliveryDate?: string | null,
+  fulfillmentCountry?: string | null,
+  packages?: {
+    id?: string | null,
+    orderItemIds?: string[] | null,
+    trackingCode?: string | null,
+    trackingUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
 <Accordion title="items full type">
 
 ```text
@@ -532,11 +857,354 @@ await corsair.gelato.api.orders.submit({
   itemReferenceId: string,
   productUid: string,
   quantity?: number,
-  fulfillmentStatus?: string | null
+  fulfillmentStatus?: string | null,
+  storeProductId?: string | null,
+  storeProductVariantId?: string | null,
+  refusalReason?: string | null
 }[]
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### updateDraft
+
+`orders.updateDraft`
+
+Replace a whole draft with a new one. It stays a draft and is not submitted. Its items get new IDs.
+
+**Risk:** `write`
+
+```ts
+await corsair.gelato.api.orders.updateDraft({
+	id: '37365096-6628-4538-a9c2-fbf9892deb85',
+	body: {
+		orderReferenceId: 'print-51',
+		customerReferenceId: 'customer-21',
+		currency: 'USD',
+		orderType: 'draft',
+		shippingAddress: {
+			firstName: 'Alex',
+			lastName: 'Example',
+			addressLine1: '101 Example St',
+			city: 'New York',
+			state: 'NY',
+			postCode: '10001',
+			country: 'US',
+			email: 'buyer@example.com',
+			phone: '+12025550123',
+		},
+		shipmentMethodUid: 'ups_surepost',
+		items: [{
+			itemReferenceId: 'cards-1',
+			productUid: 'cards_pf_5r_pt_100-lb-cover-coated-silk_cl_4-4_hor',
+			quantity: 30,
+			files: [{ type: 'default', url: 'https://cdn-origin.gelato-api-dashboard.ie.live.gelato.tech/docs/sample-print-files/business_card_empty.pdf' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  orderReferenceId: string,
+  customerReferenceId: string,
+  currency: string,
+  orderType: draft,
+  shippingAddress: {
+    firstName: string,
+    lastName: string,
+    addressLine1: string,
+    addressLine2?: string,
+    companyName?: string,
+    isBusiness?: boolean,
+    federalTaxId?: string,
+    stateTaxId?: string,
+    registrationStateCode?: string,
+    city: string,
+    postCode: string,
+    country: string,
+    state?: string,
+    email: string,
+    phone?: string
+  },
+  shipmentMethodUid: string,
+  items: {
+    itemReferenceId: string,
+    productUid: string,
+    quantity: number,
+    pageCount?: number,
+    files: {
+      type: default | back,
+      url: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `orderReferenceId` | `string` | Yes | — |
+| `orderType` | `draft \| order \| not_connected` | Yes | — |
+| `fulfillmentStatus` | `string \| null` | No | — |
+| `financialStatus` | `string \| null` | No | — |
+| `currency` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `itemsCount` | `number` | No | — |
+| `totalInclVat` | `number \| string \| null` | No | — |
+| `storeId` | `string \| null` | No | — |
+| `orderedAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `refusalReason` | `string \| null` | No | — |
+| `refusalReasonCode` | `string \| null` | No | — |
+| `shipment` | `object \| null` | No | — |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipment full type">
+
+```text
+{
+  shipmentMethodUid?: string | null,
+  shipmentMethodName?: string | null,
+  minDeliveryDate?: string | null,
+  maxDeliveryDate?: string | null,
+  fulfillmentCountry?: string | null,
+  packages?: {
+    id?: string | null,
+    orderItemIds?: string[] | null,
+    trackingCode?: string | null,
+    trackingUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  itemReferenceId: string,
+  productUid: string,
+  quantity?: number,
+  fulfillmentStatus?: string | null,
+  storeProductId?: string | null,
+  storeProductVariantId?: string | null,
+  refusalReason?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateDraftItems
+
+`orders.updateDraftItems`
+
+Change items of a draft, such as a quantity or the artwork. Items you leave out are removed, so send the id alone of those that stay as they are. It stays a draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.gelato.api.orders.updateDraftItems({
+	id: '37365096-6628-4538-a9c2-fbf9892deb85',
+	items: [{ id: '0549170c-bd7d-4d43-b7a1-34c855e6aefb', quantity: 25, itemReferenceId: 'item-1-edited' }, { id: '13c165fe-de51-4ea9-86e6-98503ae14486' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  itemReferenceId?: string,
+  productUid?: string,
+  quantity?: number,
+  files?: {
+    type: default | back,
+    url: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `orderReferenceId` | `string` | Yes | — |
+| `orderType` | `draft \| order \| not_connected` | Yes | — |
+| `fulfillmentStatus` | `string \| null` | No | — |
+| `financialStatus` | `string \| null` | No | — |
+| `currency` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `itemsCount` | `number` | No | — |
+| `totalInclVat` | `number \| string \| null` | No | — |
+| `storeId` | `string \| null` | No | — |
+| `orderedAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `refusalReason` | `string \| null` | No | — |
+| `refusalReasonCode` | `string \| null` | No | — |
+| `shipment` | `object \| null` | No | — |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipment full type">
+
+```text
+{
+  shipmentMethodUid?: string | null,
+  shipmentMethodName?: string | null,
+  minDeliveryDate?: string | null,
+  maxDeliveryDate?: string | null,
+  fulfillmentCountry?: string | null,
+  packages?: {
+    id?: string | null,
+    orderItemIds?: string[] | null,
+    trackingCode?: string | null,
+    trackingUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  itemReferenceId: string,
+  productUid: string,
+  quantity?: number,
+  fulfillmentStatus?: string | null,
+  storeProductId?: string | null,
+  storeProductVariantId?: string | null,
+  refusalReason?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateShippingAddress
+
+`orders.updateShippingAddress`
+
+Change where an order is delivered, also after it was submitted and paid, until an item is printed. Send the whole address. The country cannot change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gelato.api.orders.updateShippingAddress({
+	id: '37365096-6628-4538-a9c2-fbf9892deb85',
+	body: {
+		firstName: 'Alex',
+		lastName: 'Example',
+		addressLine1: '101 Example St',
+		city: 'New York',
+		state: 'NY',
+		postCode: '10001',
+		country: 'US',
+		email: 'buyer@example.com',
+		phone: '+12025550123',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  firstName: string,
+  lastName: string,
+  addressLine1: string,
+  addressLine2?: string,
+  companyName?: string,
+  isBusiness?: boolean,
+  federalTaxId?: string,
+  stateTaxId?: string,
+  registrationStateCode?: string,
+  city: string,
+  postCode: string,
+  country: string,
+  state?: string,
+  email: string,
+  phone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `addressLine1` | `string \| null` | No | — |
+| `addressLine2` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `postCode` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `isBusiness` | `boolean \| null` | No | — |
+| `federalTaxId` | `string \| null` | No | — |
+| `stateTaxId` | `string \| null` | No | — |
+| `registrationStateCode` | `string \| null` | No | — |
+| `registrationState` | `string \| null` | No | — |
 
 
 
@@ -944,6 +1612,750 @@ await corsair.gelato.api.shipping.methods({});
   isBusiness?: boolean,
   isPrivate?: boolean
 }[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Stores
+
+### createProduct
+
+`stores.createProduct`
+
+Create an empty store product, with no variants. For one with variants and artwork, use stores.createProductFromTemplate.
+
+**Risk:** `write`
+
+```ts
+await corsair.gelato.api.stores.createProduct({
+	storeId: '6ada0d2f-73f4-41f4-af92-91911c22171d',
+	body: {
+		title: 'Classic Unisex Crewneck T-shirt',
+		description: 'Made on demand. No minimums.',
+		tags: ['tshirt', 'unisex'],
+		productType: 'T-shirt',
+		vendor: 'My Brand',
+		metadata: [{ key: 'season', value: 'summer' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  tags?: string[],
+  productType?: string,
+  vendor?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  productVariantOptions?: {
+    name: string,
+    values: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `storeId` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `publishingErrorCode` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  externalId?: string | null,
+  connectionStatus?: string | null,
+  productUid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createProductFromTemplate
+
+`stores.createProductFromTemplate`
+
+Create a store product with variants and artwork from a Gelato template. publishProduct true puts it on sale in the live store. false keeps it for review until stores.publishProduct.
+
+**Risk:** `write`
+
+```ts
+await corsair.gelato.api.stores.createProductFromTemplate({
+	storeId: '6ada0d2f-73f4-41f4-af92-91911c22171d',
+	body: {
+		templateId: 'c12a363e-0d4e-4d96-be4b-bf4138eb8743',
+		title: 'Classic Unisex Crewneck T-shirt',
+		description: 'Made on demand. No minimums.',
+		publishProduct: false,
+		salesChannels: ['web'],
+		tags: ['tshirt', 'unisex'],
+		variants: [{
+			templateVariantId: '83e30e31-0aee-4eca-8a8f-dceb2455cdc1',
+			imagePlaceholders: [{ name: 'ImageFront', fileUrl: 'https://cdn-origin.gelato-api-dashboard.ie.live.gelato.tech/docs/sample-print-files/business_card_empty.pdf' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  templateId: string,
+  title: string,
+  description: string,
+  publishProduct: boolean,
+  isVisibleInTheOnlineStore?: boolean,
+  salesChannels?: (web | global)[],
+  tags?: string[],
+  productType?: string,
+  vendor?: string,
+  variants?: {
+    templateVariantId: string,
+    position?: number,
+    imagePlaceholders?: {
+      name: string,
+      fileUrl: string,
+      fitMethod?: slice | meet
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `storeId` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `publishingErrorCode` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  externalId?: string | null,
+  connectionStatus?: string | null,
+  productUid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteProduct
+
+`stores.deleteProduct`
+
+Delete a store product and its variants, in Gelato and in the connected online store. The delete can be queued, so stores.getProduct may still find it for a while.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gelato.api.stores.deleteProduct({ storeId: '6ada0d2f-73f4-41f4-af92-91911c22171d', productId: '2e856a12-2f83-4a1f-ac50-4d63c57bc233' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code: 0
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### disconnectProduct
+
+`stores.disconnectProduct`
+
+Disconnect every variant of a store product from Gelato. The product stays on sale, but orders for it are not printed until its variants are connected again in Gelato.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gelato.api.stores.disconnectProduct({ storeId: '6ada0d2f-73f4-41f4-af92-91911c22171d', productId: '2e856a12-2f83-4a1f-ac50-4d63c57bc233' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `storeId` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `publishingErrorCode` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  externalId?: string | null,
+  connectionStatus?: string | null,
+  productUid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getProduct
+
+`stores.getProduct`
+
+Get a store product with its variants. externalId is the store's own product or variant ID, productUid the Gelato product a variant prints on, and connectionStatus whether it is connected.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.stores.getProduct({ storeId: '6ada0d2f-73f4-41f4-af92-91911c22171d', productId: '2e856a12-2f83-4a1f-ac50-4d63c57bc233' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `storeId` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `publishingErrorCode` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  externalId?: string | null,
+  connectionStatus?: string | null,
+  productUid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`stores.list`
+
+List the online stores connected to the Gelato account. Each id is the storeId other calls take.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.stores.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stores` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="stores full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listProducts
+
+`stores.listProducts`
+
+List the products of a connected store, up to 100 at a time. Gelato gives no total: raise offset until fewer than limit come back.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.stores.listProducts({ storeId: '6ada0d2f-73f4-41f4-af92-91911c22171d', limit: 100, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `orderBy` | `createdAt \| updatedAt` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id: string,
+  storeId?: string | null,
+  externalId?: string | null,
+  title?: string | null,
+  status?: string | null,
+  publishingErrorCode?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  variants?: {
+    id: string,
+    title?: string | null,
+    externalId?: string | null,
+    connectionStatus?: string | null,
+    productUid?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publishProduct
+
+`stores.publishProduct`
+
+Put a store product on sale in the live store, or send its changes there. It can take a while: read stores.getProduct until status is active, publishing_error or review_failed.
+
+**Risk:** `write`
+
+```ts
+await corsair.gelato.api.stores.publishProduct({
+	storeId: '6ada0d2f-73f4-41f4-af92-91911c22171d',
+	productId: '2e856a12-2f83-4a1f-ac50-4d63c57bc233',
+	body: { isVisibleInTheOnlineStore: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  isVisibleInTheOnlineStore?: boolean,
+  withFreeShipping?: boolean,
+  scopes?: (product | variants | shipping_profiles | prices | images | videos)[],
+  salesChannels?: (web | global)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `storeId` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `publishingErrorCode` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  externalId?: string | null,
+  connectionStatus?: string | null,
+  productUid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateProduct
+
+`stores.updateProduct`
+
+Replace the details of a store product. Gelato clears every field you leave out, so read it with stores.getProduct and send back what should stay. What it returns empty or not at all goes back empty. Without its externalId the product loses its link to the online store. The store shows the change after stores.publishProduct.
+
+**Risk:** `write`
+
+```ts
+await corsair.gelato.api.stores.updateProduct({
+	storeId: '6ada0d2f-73f4-41f4-af92-91911c22171d',
+	productId: '2e856a12-2f83-4a1f-ac50-4d63c57bc233',
+	body: {
+		title: 'Classic Unisex Crewneck T-shirt (new)',
+		description: 'Updated description',
+		tags: ['tshirt'],
+		externalId: '7647344525468',
+		productVariantOptions: [{
+			name: 'Size',
+			values: ['S', 'M', 'L'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description: string,
+  tags: string[],
+  productType?: string,
+  vendor?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  externalId: string | null,
+  productVariantOptions: {
+    name: string,
+    values: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `storeId` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `publishingErrorCode` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  externalId?: string | null,
+  connectionStatus?: string | null,
+  productUid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### validateProduct
+
+`stores.validateProduct`
+
+Check a product and its variants for a store before you create or publish it. Saves nothing. No errors does not prove the prices: only Etsy and TikTok stores check them.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.stores.validateProduct({
+	storeId: '6ada0d2f-73f4-41f4-af92-91911c22171d',
+	body: {
+		product: { title: 'Classic Unisex Crewneck T-shirt' },
+		productVariants: [{
+			title: 'White / S',
+			productUid: 'apparel_product_gca_t-shirt_gsc_crewneck_gcu_unisex_gqa_classic_gsi_s_gco_white_gpr_4-4',
+			price: 19.9,
+			connectionStatus: 'connected',
+		}],
+		scopes: ['variants_count', 'prices'],
+		currency: 'EUR',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product?: {
+    title?: string,
+    description?: string,
+    tags?: string[],
+    productType?: string,
+    vendor?: string,
+    metadata?: {
+      key: string,
+      value: string
+    }[]
+  },
+  productVariants?: {
+    title?: string,
+    productUid?: string,
+    price?: number,
+    connectionStatus?: created | not_connected | connected | ignored,
+    designId?: string
+  }[],
+  productImages?: {
+  }[],
+  scopes?: (product_attributes | variant_attributes | variants_count | images_count | prices | additional_attributes)[],
+  currency?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[]` | Yes | — |
+| `requiredAttributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="requiredAttributes full type">
+
+```text
+{
+  key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### get
+
+`templates.get`
+
+Get a product template with its variants and the names of their image placeholders, which stores.createProductFromTemplate needs.
+
+**Risk:** `read`
+
+```ts
+await corsair.gelato.api.templates.get({ id: 'c12a363e-0d4e-4d96-be4b-bf4138eb8743' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `templateName` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  productUid?: string | null,
+  imagePlaceholders?: {
+    name: string,
+    printArea?: string | null
+  }[] | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>

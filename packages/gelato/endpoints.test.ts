@@ -55,7 +55,9 @@ it.each(cases)('$id sends the documented request', async (c) => {
 		? 'https://order.gelatoapis.com/v4'
 		: c.id === 'shipping.methods'
 			? 'https://shipment.gelatoapis.com/v1'
-			: 'https://product.gelatoapis.com/v3';
+			: /^(stores|templates)\./.test(c.id)
+				? 'https://ecommerce.gelatoapis.com/v1'
+				: 'https://product.gelatoapis.com/v3';
 	expect(url).toBe(base + c.path);
 	expect(sent).toMatchObject({
 		method: c.method,
@@ -179,6 +181,144 @@ it('keeps products whose weight Gelato leaves empty', async () => {
 	await expect(
 		reply('products.search', { products: [product], hits: {} }),
 	).resolves.toEqual({ products: [product] });
+});
+// Gelato's docs leave these out: fields that are empty until a product is
+// published, and fields it sends without listing them.
+it('keeps every field of a store product, documented or not', async () => {
+	const unpublished = {
+		id: '2c078c4b-434c-4d57-8afb-1b41780d97a3',
+		externalId: null,
+		title: 'Poster',
+		status: 'created',
+		publishedAt: null,
+		isReadyToPublish: true,
+		productImages: [],
+		variants: [
+			{ id: 'v1', title: 'A4', productUid: null, connectionStatus: 'ignored' },
+		],
+	};
+	await expect(reply('stores.getProduct', unpublished)).resolves.toEqual(
+		unpublished,
+	);
+	const products = [unpublished, { id: 'without-variants' }];
+	await expect(reply('stores.listProducts', { products })).resolves.toEqual({
+		products,
+	});
+	const stores = [
+		{ id: 's1', name: 'My shop', platform: 'wix' },
+		{ name: null },
+	];
+	await expect(reply('stores.list', { stores })).resolves.toEqual({ stores });
+});
+it('sends only the store paging the caller asked for', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ products: [] }));
+	await expect(
+		account.api.stores.listProducts({ storeId: 's1' }),
+	).resolves.toEqual({ products: [] });
+	expect(fetcher.mock.lastCall?.[0]).toBe(
+		'https://ecommerce.gelatoapis.com/v1/stores/s1/products',
+	);
+});
+it.each(['../x', 'a/b', 'a?b', '..', ''])(
+	'refuses %p as a store or product ID before sending',
+	async (bad) => {
+		const wire = jest.spyOn(globalThis, 'fetch');
+		for (const args of [
+			{ storeId: bad, productId: 'p1' },
+			{ storeId: 's1', productId: bad },
+		])
+			await expect(account.api.stores.getProduct(args)).rejects.toThrow(
+				/Invalid Gelato/,
+			);
+		await expect(
+			account.api.stores.listProducts({ storeId: bad }),
+		).rejects.toThrow(/Invalid Gelato/);
+		expect(wire).not.toHaveBeenCalled();
+	},
+);
+it('returns the tracking of an order and none of the bookkeeping', async () => {
+	const kept = {
+		id: '37365096-6628-4538-a9c2-fbf9892deb85',
+		orderReferenceId: 'print-51',
+		orderType: 'order',
+		fulfillmentStatus: 'shipped',
+		refusalReason: null,
+		storeId: '90365096-6628-4538-a9c2-fbf9892deb46',
+		shipment: {
+			shipmentMethodName: 'UPS Surepost',
+			packages: [
+				{
+					id: '4a771ca0-7de4-4f0b-a7d4-9c952093af6c',
+					orderItemIds: ['0549170c-bd7d-4d43-b7a1-34c855e6aefb'],
+					trackingCode: '12345678990',
+					trackingUrl: 'https://example.com/track/12345678990',
+				},
+			],
+		},
+	};
+	await expect(
+		reply('orders.get', {
+			...kept,
+			clientId: 'internal',
+			processingLog: [{ note: 'internal' }],
+		}),
+	).resolves.toEqual(kept);
+});
+it('never places an order while editing one', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	for (const id of ['orders.updateDraft', 'orders.updateDraftItems'] as const) {
+		const c = cases.find((c) => c.id === id)!;
+		const body = (c.args.body ?? {}) as object;
+		for (const args of [
+			{ ...c.args, body: { ...body, orderType: 'order' } },
+			{ ...c.args, orderType: 'order' },
+		])
+			await expect(invoke({ ...c, args })).rejects.toThrow(/Invalid Gelato/);
+		wire.mockResolvedValueOnce(Response.json(c.response));
+		await invoke(c);
+		expect(JSON.parse(String(wire.mock.lastCall?.[1]?.body)).orderType).toBe(
+			'draft',
+		);
+	}
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+it('does not take a product Gelato kept for deleted', async () => {
+	const c = cases.find((c) => c.id === 'stores.deleteProduct')!;
+	for (const body of ['Cant delete product.', { error: { code: 7 } }]) {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(body, { status: 200 }));
+		await expect(invoke(c)).rejects.toThrow(/Check the outcome/);
+	}
+});
+it.each([
+	['stores.updateProduct', 'externalId'],
+	['stores.updateProduct', 'productVariantOptions'],
+	['stores.updateProduct', 'description'],
+	['stores.updateProduct', 'tags'],
+	['stores.createProductFromTemplate', 'publishProduct'],
+] as const)(
+	'%s asks for %s, which Gelato would clear or decide',
+	async (id, field) => {
+		const c = cases.find((c) => c.id === id)!;
+		const { [field]: _left, ...body } = c.args.body as Record<string, unknown>;
+		const wire = jest.spyOn(globalThis, 'fetch');
+		await expect(invoke({ ...c, args: { ...c.args, body } })).rejects.toThrow(
+			/Invalid Gelato/,
+		);
+		expect(wire).not.toHaveBeenCalled();
+	},
+);
+it('sends back the product fields this plugin does not name', async () => {
+	const c = cases.find((c) => c.id === 'stores.updateProduct')!;
+	const body = { ...(c.args.body as object), collectionsIds: ['c1'] };
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(c.response));
+	await invoke({ ...c, args: { ...c.args, body } });
+	expect(JSON.parse(String(wire.mock.lastCall?.[1]?.body))).toEqual(body);
 });
 it('rejects malformed success', async () => {
 	jest

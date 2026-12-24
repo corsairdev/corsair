@@ -114,11 +114,13 @@ export async function send(
 	request: Request,
 ): Promise<unknown> {
 	const { path, method, query, body } = request;
-	const origin = path.startsWith('/orders')
+	const origin = /^\/(orders|artwork-checks)/.test(path)
 		? 'https://order.gelatoapis.com/v4'
 		: path === '/shipment-methods'
 			? 'https://shipment.gelatoapis.com/v1'
-			: productApi;
+			: /^\/(stores|templates)\//.test(path + '/')
+				? 'https://ecommerce.gelatoapis.com/v1'
+				: productApi;
 	const url = new URL(origin + path);
 	if (url.origin !== new URL(origin).origin || !path.startsWith('/'))
 		throw new Error('Invalid Gelato path');
