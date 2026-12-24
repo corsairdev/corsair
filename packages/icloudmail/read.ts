@@ -2,11 +2,13 @@ import { ApiError } from 'corsair/http';
 import type {
 	FetchMessageObject,
 	ImapFlow,
+	ListOptions,
 	ListResponse,
 	MessageAddressObject,
 	MessageStructureObject,
+	SearchObject,
 } from 'imapflow';
-import { ICloudMailError } from './connection';
+import { ICloudMailError, unanswered } from './connection';
 import type { MessageRef } from './ids';
 import { messageId } from './ids';
 import {
@@ -15,6 +17,7 @@ import {
 	escapeHtml,
 	htmlToText,
 	oneLine,
+	unwrap,
 } from './text';
 
 // ── Mailboxes ───────────────────────────────────────────────────────────────
@@ -33,17 +36,44 @@ export type SpecialName = keyof typeof SPECIAL;
 const isSpecial = (name: string): name is SpecialName =>
 	Object.hasOwn(SPECIAL, name);
 
+/** Apple's names for them, which say more than a guess: iCloud's Sent mailbox is not the one called "Sent". */
+const APPLE_NAMES: Record<string, string> = {
+	INBOX: SPECIAL.inbox,
+	'Sent Messages': SPECIAL.sent,
+	Drafts: SPECIAL.drafts,
+	'Deleted Messages': SPECIAL.trash,
+	Junk: SPECIAL.junk,
+	Archive: SPECIAL.archive,
+};
+
 export const specialName = (box: ListResponse): SpecialName | undefined =>
 	(Object.keys(SPECIAL) as SpecialName[]).find(
 		(name) => SPECIAL[name] === box.specialUse,
 	);
 
 /** Real mailboxes only: some names in a tree just hold others. */
-export async function mailboxes(client: ImapFlow): Promise<ListResponse[]> {
-	const all = await client.list();
-	return all.filter(
+export async function mailboxes(
+	client: ImapFlow,
+	options: ListOptions = {},
+): Promise<ListResponse[]> {
+	const all = (await client.list(options)).filter(
 		(box) => !box.flags.has('\\Noselect') && !box.flags.has('\\NonExistent'),
 	);
+	// When the server doesn't say what a mailbox is for, the library guesses by its name.
+	const said = new Set(
+		all
+			.filter((box) => box.specialUseSource === 'extension')
+			.map((box) => box.specialUse),
+	);
+	const named = new Set(all.map((box) => APPLE_NAMES[box.path]));
+	return all.map((box) => {
+		if (box.specialUseSource === 'extension') return box;
+		const own = APPLE_NAMES[box.path];
+		const guess =
+			box.specialUse && !named.has(box.specialUse) ? box.specialUse : undefined;
+		const role = own ?? guess;
+		return { ...box, specialUse: role && !said.has(role) ? role : undefined };
+	});
 }
 
 /** The path for "inbox", "sent" and the like, or for a path as mailboxes.list gives it. */
@@ -101,7 +131,7 @@ export const addresses = (list: MessageAddressObject[] | undefined) =>
 
 export type Part = MessageStructureObject & { part: string };
 /** One stretch of the message: its plain text, its HTML, or the same words in both. */
-type Segment = { plain?: Part; html?: Part };
+type Segment = { plain: Part[]; html: Part[] };
 type Contents = { segments: Segment[]; attachments: Part[] };
 
 const nameOf = (node: MessageStructureObject) =>
@@ -113,17 +143,23 @@ export function contents(root: MessageStructureObject | undefined): Contents {
 		const type = node.type.toLowerCase();
 		if (type.startsWith('multipart/') && depth < 30) {
 			const inside = (node.childNodes ?? []).map((n) => walk(n, depth + 1));
-			const segments = inside.flatMap((c) => c.segments);
 			const attachments = inside.flatMap((c) => c.attachments);
-			if (type !== 'multipart/alternative') return { segments, attachments };
-			// Versions of the same words, the richest last.
-			const plain = segments.find((s) => s.plain)?.plain;
-			const html = segments.findLast((s) => s.html)?.html;
+			if (type !== 'multipart/alternative')
+				return { segments: inside.flatMap((c) => c.segments), attachments };
+			// Versions of the same words, the richest last. Apple Mail splits the
+			// HTML version around each attachment, so all of a version's parts count.
+			const partsOf = (child: Contents | undefined, kind: keyof Segment) =>
+				child?.segments.flatMap((s) => s[kind]) ?? [];
+			const plain = partsOf(
+				inside.find((c) => partsOf(c, 'plain').length > 0),
+				'plain',
+			);
+			const html = partsOf(
+				inside.findLast((c) => partsOf(c, 'html').length > 0),
+				'html',
+			);
 			return {
-				segments:
-					plain || html
-						? [{ ...(plain ? { plain } : {}), ...(html ? { html } : {}) }]
-						: [],
+				segments: plain.length + html.length > 0 ? [{ plain, html }] : [],
 				attachments,
 			};
 		}
@@ -132,13 +168,22 @@ export function contents(root: MessageStructureObject | undefined): Contents {
 		const readable =
 			node.disposition?.toLowerCase() !== 'attachment' && !nameOf(node);
 		if (readable && type === 'text/plain')
-			return { segments: [{ plain: leaf }], attachments: [] };
+			return { segments: [{ plain: [leaf], html: [] }], attachments: [] };
 		if (readable && type === 'text/html')
-			return { segments: [{ html: leaf }], attachments: [] };
+			return { segments: [{ plain: [], html: [leaf] }], attachments: [] };
 		return { segments: [], attachments: [leaf] };
 	};
 	return root ? walk(root, 0) : { segments: [], attachments: [] };
 }
+
+const EXTENSIONS: Record<string, string> = {
+	calendar: 'ics',
+	plain: 'txt',
+	'pgp-signature': 'asc',
+	'pkcs7-signature': 'p7s',
+	'x-pkcs7-signature': 'p7s',
+	'pkcs7-mime': 'p7m',
+};
 
 /** The name an attachment is saved under. */
 export function attachmentName(part: Part): string {
@@ -147,7 +192,7 @@ export function attachmentName(part: Part): string {
 	const [kind = '', subtype = ''] = part.type.toLowerCase().split('/');
 	if (kind === 'message' && subtype === 'rfc822')
 		return `${part.envelope?.subject?.trim() || 'message'}.eml`;
-	const extension = subtype.replace(/^x-|\+.*$/g, '');
+	const extension = EXTENSIONS[subtype] ?? subtype.replace(/^x-|\+.*$/g, '');
 	return `attachment-${part.part}${/^[a-z\d]{1,8}$/.test(extension) ? `.${extension}` : ''}`;
 }
 
@@ -158,14 +203,21 @@ const realSize = (part: Part) =>
 			Math.floor(((part.size ?? 0) * 76 * 3) / (78 * 4))
 		: (part.size ?? 0);
 
+/**
+ * A picture that belongs inside the message. A Content-ID alone doesn't say so:
+ * Gmail gives every file one, and Apple Mail marks a PDF "inline" too.
+ */
+export const isInline = (part: Part) =>
+	part.type.toLowerCase().startsWith('image/') &&
+	part.disposition?.toLowerCase() !== 'attachment' &&
+	Boolean(part.id);
+
 export const attachmentView = (part: Part) => ({
 	attachmentId: part.part,
 	filename: attachmentName(part),
 	contentType: part.type.toLowerCase(),
 	size: realSize(part),
-	...(part.disposition?.toLowerCase() === 'inline' || part.id
-		? { inline: true }
-		: {}),
+	...(isInline(part) ? { inline: true } : {}),
 });
 
 export const SUMMARY = {
@@ -205,18 +257,23 @@ export function summary(
 		flagged: flags?.has('\\Flagged') ?? false,
 		answered: flags?.has('\\Answered') ?? false,
 		attachments: contents(message.bodyStructure).attachments.filter(
-			(part) => !attachmentView(part).inline,
+			(part) => !isInline(part),
 		).length,
 	};
 }
 export type Summary = ReturnType<typeof summary> & { preview?: string };
 
 /** One part as text. `partial`: only its start was fetched. */
-const partText = (part: Part, bytes: Buffer, partial: boolean) =>
-	decodeCharset(
+function partText(part: Part, bytes: Buffer, partial: boolean): string {
+	const { charset, format, delsp } = part.parameters ?? {};
+	const text = decodeCharset(
 		decodeTransfer(bytes, part.encoding, partial),
-		part.parameters?.charset,
+		charset,
 	);
+	return format?.toLowerCase() === 'flowed'
+		? unwrap(text, delsp?.toLowerCase() === 'yes')
+		: text;
+}
 
 const PREVIEW_BYTES = { plain: 1_500, html: 12_000 };
 const PREVIEW_LENGTH = 200;
@@ -234,9 +291,9 @@ export async function summaries(
 	const groups = new Map<string, { part: Map<number, Part>; html: boolean }>();
 	for (const message of messages) {
 		const [first] = contents(message.bodyStructure).segments;
-		const part = first?.plain ?? first?.html;
+		const part = first?.plain[0] ?? first?.html[0];
 		if (!part) continue;
-		const html = !first?.plain;
+		const html = !first?.plain[0];
 		const key = `${part.part} ${html}`;
 		const group = groups.get(key) ?? { part: new Map(), html };
 		group.part.set(message.uid, part);
@@ -289,6 +346,17 @@ export const gone = (op: string) =>
 		'iCloud Mail no longer has that message there. It was moved or deleted: list or search again.',
 	);
 
+/** Uids that match, lowest first. A search the server didn't answer is never taken for "none". */
+export async function find(
+	client: ImapFlow,
+	op: string,
+	query: SearchObject,
+): Promise<number[]> {
+	const found = await client.search(query, { uid: true });
+	if (!found) throw unanswered(client, op);
+	return found.sort((a, b) => a - b);
+}
+
 /** Opens the message's mailbox and fetches it, or says it is gone. */
 export async function fetchMessage(
 	client: ImapFlow,
@@ -306,6 +374,9 @@ export async function fetchMessage(
 	return message;
 }
 
+/** Parts asked for in one command: a message can have hundreds, and each command is a round trip. */
+const BATCH = { parts: 40, bytes: 8 * 1024 * 1024 };
+
 /** The bytes of some parts, by part number. `maxLength` cuts each one off there. */
 export async function fetchParts(
 	client: ImapFlow,
@@ -313,27 +384,43 @@ export async function fetchParts(
 	parts: Part[],
 	maxLength?: number,
 ): Promise<Map<string, Buffer>> {
+	const batches: Part[][] = [];
+	let room = 0;
+	for (const part of parts) {
+		const size = Math.min(part.size ?? 0, maxLength ?? Number.MAX_SAFE_INTEGER);
+		const last = batches.at(-1);
+		if (last && last.length < BATCH.parts && size <= room) last.push(part);
+		else {
+			batches.push([part]);
+			room = BATCH.bytes;
+		}
+		room -= size;
+	}
 	const bytes = new Map<string, Buffer>();
-	// One at a time: a reply holding several big parts could pass the client's limit.
-	for (const { part } of parts) {
+	for (const batch of batches) {
 		const message = await client.fetchOne(
 			String(uid),
 			{
 				uid: true,
-				bodyParts: [maxLength ? { key: part, start: 0, maxLength } : part],
+				bodyParts: batch.map(({ part }) =>
+					maxLength ? { key: part, start: 0, maxLength } : part,
+				),
 			},
 			{ uid: true },
 		);
-		const found = message
-			? message.bodyParts?.values().next().value
-			: undefined;
-		if (found) bytes.set(part, found);
+		if (!message) continue;
+		for (const { part } of batch) {
+			const found = message.bodyParts?.get(part);
+			if (found) bytes.set(part, found);
+		}
 	}
 	return bytes;
 }
 
 /** Most of one text part that is fetched. */
 const MAX_TEXT_BYTES = 2 * 1024 * 1024;
+/** Text parts that are read. Nobody writes more; someone might send more. */
+const MAX_TEXT_PARTS = 100;
 
 /** The message's words, as plain text and, when it has any, as HTML. */
 export async function body(
@@ -341,31 +428,38 @@ export async function body(
 	message: FetchMessageObject,
 ): Promise<{ text: string; html?: string }> {
 	const { segments } = contents(message.bodyStructure);
-	const parts = segments.flatMap((s) =>
-		[s.plain, s.html].filter((part) => part !== undefined),
-	);
+	const parts = segments
+		.flatMap((s) => [...s.plain, ...s.html])
+		.slice(0, MAX_TEXT_PARTS);
 	const bytes = await fetchParts(client, message.uid, parts, MAX_TEXT_BYTES);
-	const read = (part: Part | undefined) => {
-		const found = part && bytes.get(part.part);
-		return found
-			? partText(part, found, found.length >= MAX_TEXT_BYTES)
-			: undefined;
-	};
+	const read = (list: Part[]) =>
+		list
+			.map((part) => {
+				const found = bytes.get(part.part);
+				return found
+					? partText(part, found, found.length >= MAX_TEXT_BYTES)
+					: '';
+			})
+			.join('\n');
 	const plain: string[] = [];
 	const rich: string[] = [];
 	for (const segment of segments) {
 		const text = read(segment.plain);
 		const html = read(segment.html);
 		// Some senders leave the plain version empty.
-		plain.push(text?.trim() ? text : html ? htmlToText(html) : '');
-		rich.push(html ?? (text ? `<pre>${escapeHtml(text)}</pre>` : ''));
+		plain.push(text.trim() ? text : htmlToText(html));
+		rich.push(
+			html.trim() ? html : text ? `<pre>${escapeHtml(text)}</pre>` : '',
+		);
 	}
 	return {
 		text: plain
 			.map((t) => t.replaceAll('\r\n', '\n').trim())
 			.filter(Boolean)
 			.join('\n\n'),
-		...(segments.some((s) => s.html) ? { html: rich.join('\n') } : {}),
+		...(segments.some((s) => s.html.length > 0)
+			? { html: rich.join('\n') }
+			: {}),
 	};
 }
 

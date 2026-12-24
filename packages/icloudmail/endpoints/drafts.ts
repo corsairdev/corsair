@@ -1,7 +1,14 @@
 import type { FetchMessageObject, ImapFlow } from 'imapflow';
 import type { Letter } from '../compose';
 import { replyTo } from '../compose';
-import { ICloudMailError, readLogin, withImap } from '../connection';
+import {
+	changing,
+	ICloudMailError,
+	readLogin,
+	timeLeft,
+	withImap,
+	within,
+} from '../connection';
 import type { MessageRef } from '../ids';
 import { parseMessageId } from '../ids';
 import {
@@ -16,7 +23,8 @@ import { operation } from './operation';
 import {
 	deliver,
 	fromDraft,
-	ownAddresses,
+	identity,
+	ownOf,
 	parseMessage,
 	pathFor,
 	people,
@@ -69,17 +77,35 @@ async function openDraft(
 	return { message, source: whole.source };
 }
 
-/** Takes the old draft away. It is saved or sent by then, so a leftover copy is no reason to fail. */
-async function removeDraft(client: ImapFlow, ref: MessageRef) {
-	try {
-		if (!client.capabilities.has('UIDPLUS')) return;
+/**
+ * Takes the old draft away, and says whether it did. It is saved or sent by
+ * then, so a leftover copy is reported and not thrown.
+ */
+async function removeDraft(
+	client: ImapFlow,
+	ref: MessageRef,
+): Promise<boolean> {
+	const remove = async () => {
 		await open(client, ref.mailbox, {
 			write: true,
 			uidValidity: ref.uidValidity,
 		});
-		await client.messageDelete([ref.uid], { uid: true });
-	} catch {}
+		if (client.capabilities.has('UIDPLUS'))
+			return client.messageDelete([ref.uid], { uid: true });
+		const trash = pathFor(await mailboxes(client), 'trash');
+		return trash && client.capabilities.has('MOVE')
+			? Boolean(await client.messageMove([ref.uid], trash, { uid: true }))
+			: false;
+	};
+	const done = await within(
+		Math.max(2_000, timeLeft(client)),
+		remove().catch(() => false),
+	);
+	return done ?? false;
 }
+
+/** Drafts being sent right now, so that two calls at once don't both send one. */
+const sending = new Set<string>();
 
 export const drafts = {
 	create: operation({
@@ -93,40 +119,33 @@ export const drafts = {
 			const original = input.replyToMessageId
 				? parseMessageId(input.replyToMessageId)
 				: undefined;
-			return withImap(
-				key,
-				'drafts.create',
-				async (client) => {
-					const boxes = await mailboxes(client);
-					const path = draftsPath(boxes);
-					const words = { text: input.text, html: input.html };
-					let answer: Partial<Letter> = words;
-					if (original) {
-						const message = await fetchMessage(
-							client,
-							'drafts.create',
-							original,
-						);
-						answer = replyTo(message, words, await body(client, message), {
-							own: ownAddresses(readLogin(key).email),
-							all: input.replyAll ?? false,
-						});
-					}
-					return saveDraft(client, path, {
-						...answer,
-						...who,
-						to: who.to.length > 0 ? who.to : (answer.to ?? []),
-						cc: who.cc.length > 0 ? who.cc : (answer.cc ?? []),
-						from: await senderOf(client, key, boxes, {
-							from: who.from,
-							fromName: input.fromName,
-						}),
-						subject: input.subject ?? answer.subject ?? '',
-						attachments,
+			return withImap(key, 'drafts.create', async (client) => {
+				const boxes = await mailboxes(client);
+				const path = draftsPath(boxes);
+				const known = await identity(client, pathFor(boxes, 'sent'));
+				const words = { text: input.text, html: input.html };
+				let answer: Partial<ReturnType<typeof replyTo>> = words;
+				if (original) {
+					const message = await fetchMessage(client, 'drafts.create', original);
+					answer = replyTo(message, words, await body(client, message), {
+						own: ownOf(key, known, who.from),
+						all: input.replyAll ?? false,
 					});
-				},
-				{ write: true },
-			);
+				}
+				return saveDraft(client, path, {
+					...answer,
+					...who,
+					to: who.to.length > 0 ? who.to : (answer.to ?? []),
+					cc: [...(answer.cc ?? []), ...who.cc],
+					from: senderOf(key, known, {
+						from: who.from,
+						fromName: input.fromName,
+						address: answer.from,
+					}),
+					subject: input.subject ?? answer.subject ?? '',
+					attachments,
+				});
+			});
 		},
 	}),
 	update: operation({
@@ -139,89 +158,82 @@ export const drafts = {
 			const attachments =
 				input.attachments && (await resolveAttachments(input.attachments));
 			const ref = parseMessageId(input.messageId);
-			return withImap(
-				key,
-				'drafts.update',
-				async (client) => {
-					const { source } = await openDraft(client, 'drafts.update', ref);
-					const { messageId: _old, ...draft } = await parseMessage(source);
-					const rewritten =
-						input.text !== undefined || input.html !== undefined;
-					const from = {
-						address: who.from?.email ?? draft.from.address,
-						name: input.fromName ?? who.from?.name ?? draft.from.name,
-					};
-					const saved = await saveDraft(client, ref.mailbox, {
-						...draft,
-						from: from.address
-							? from
-							: { ...from, address: readLogin(key).email },
-						...(input.to !== undefined ? { to: who.to } : {}),
-						...(input.cc !== undefined ? { cc: who.cc } : {}),
-						...(input.bcc !== undefined ? { bcc: who.bcc } : {}),
-						...(who.replyTo ? { replyTo: who.replyTo } : {}),
-						...(input.subject !== undefined ? { subject: input.subject } : {}),
-						...(rewritten ? { text: input.text, html: input.html } : {}),
-						...(attachments ? { attachments } : {}),
-					});
-					await removeDraft(client, ref);
-					return saved;
-				},
-				{ write: true },
-			);
+			return withImap(key, 'drafts.update', async (client) => {
+				const { source } = await openDraft(client, 'drafts.update', ref);
+				const { messageId: _old, ...draft } = await parseMessage(source);
+				const rewritten = input.text !== undefined || input.html !== undefined;
+				const from = {
+					address: who.from?.email ?? draft.from.address,
+					name: input.fromName ?? who.from?.name ?? draft.from.name,
+				};
+				const saved = await saveDraft(client, ref.mailbox, {
+					...draft,
+					from: from.address
+						? from
+						: { ...from, address: readLogin(key).email },
+					...(input.to !== undefined ? { to: who.to } : {}),
+					...(input.cc !== undefined ? { cc: who.cc } : {}),
+					...(input.bcc !== undefined ? { bcc: who.bcc } : {}),
+					...(who.replyTo ? { replyTo: who.replyTo } : {}),
+					...(input.subject !== undefined ? { subject: input.subject } : {}),
+					...(rewritten ? { text: input.text, html: input.html } : {}),
+					...(attachments ? { attachments } : {}),
+				});
+				const draftRemoved = await removeDraft(client, ref);
+				return { ...saved, ...(draftRemoved ? {} : { oldDraftKept: true }) };
+			});
 		},
 	}),
 	send: operation({
 		...schemas.draftsSend,
 		riskLevel: 'destructive',
 		description: 'Send a draft as it is and take it out of Drafts',
-		run: (key, input) =>
-			withImap(
-				key,
-				'drafts.send',
-				async (client) => {
-					const op = 'drafts.send';
-					const ref = parseMessageId(input.messageId);
-					const { source } = await openDraft(client, op, ref);
-					const written = await fromDraft(source);
-					if (!written.envelope.from)
-						throw new ICloudMailError(
-							'The draft has no sender. Give it one with drafts.update.',
-							'invalid',
-						);
-					const boxes = await mailboxes(client);
-					const sent = await deliver(client, key, op, boxes, written);
-					await removeDraft(client, ref);
-					return sent;
-				},
-				{ write: true },
-			),
+		run: async (key, input) => {
+			const claim = `${key} ${input.messageId}`;
+			if (sending.has(claim))
+				throw new ICloudMailError(
+					'That draft is being sent by another call right now.',
+					'busy',
+				);
+			sending.add(claim);
+			return withImap(key, 'drafts.send', async (client) => {
+				const op = 'drafts.send';
+				const ref = parseMessageId(input.messageId);
+				const { source } = await openDraft(client, op, ref);
+				const written = await fromDraft(source);
+				if (!written.envelope.from)
+					throw new ICloudMailError(
+						'The draft has no sender. Give it one with drafts.update.',
+						'invalid',
+					);
+				const boxes = await mailboxes(client);
+				const sent = await deliver(client, key, op, boxes, written);
+				const draftRemoved = await removeDraft(client, ref);
+				return { ...sent, ...(draftRemoved ? {} : { draftKept: true }) };
+			}).finally(() => sending.delete(claim));
+		},
 	}),
 	delete: operation({
 		...schemas.draftsDelete,
 		riskLevel: 'write',
 		description: 'Throw a draft away. It goes to the trash',
 		run: (key, input) =>
-			withImap(
-				key,
-				'drafts.delete',
-				async (client) => {
-					const ref = parseMessageId(input.messageId);
-					await openDraft(client, 'drafts.delete', ref);
-					const trash = pathFor(await mailboxes(client), 'trash');
-					const moved =
-						trash &&
-						(client.capabilities.has('MOVE') ||
-							client.capabilities.has('UIDPLUS')) &&
-						(await client.messageMove([ref.uid], trash, { uid: true }));
-					if (!moved)
-						throw new ICloudMailError(
-							'iCloud Mail did not move the draft to the trash.',
-							'refused',
-						);
-					return { deleted: true as const };
-				},
-				{ write: true },
-			),
+			withImap(key, 'drafts.delete', async (client) => {
+				const ref = parseMessageId(input.messageId);
+				await openDraft(client, 'drafts.delete', ref);
+				const trash = pathFor(await mailboxes(client), 'trash');
+				changing(client);
+				const moved =
+					trash &&
+					(client.capabilities.has('MOVE') ||
+						client.capabilities.has('UIDPLUS')) &&
+					(await client.messageMove([ref.uid], trash, { uid: true }));
+				if (!moved)
+					throw new ICloudMailError(
+						'iCloud Mail did not move the draft to the trash.',
+						'refused',
+					);
+				return { deleted: true as const };
+			}),
 	}),
 };

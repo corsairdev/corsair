@@ -12,7 +12,12 @@ export const servers = {
 };
 
 const CONNECT_MS = 10_000;
-const SILENCE_MS = 20_000;
+const SILENCE_MS = 12_000;
+/** Corsair stops a call after 25 seconds, so one works to finish before that. */
+const CALL_MS = 23_000;
+/** Later than this no message is handed over: its sender may not hear how it went. */
+const LAST_SEND_MS = 13_000;
+const MAX_WAIT_MS = 6_000;
 /** Connections one mailbox gets at a time from this process; more calls wait their turn. */
 const MAX_CONNECTIONS = 3;
 
@@ -53,6 +58,9 @@ export function readLogin(key: string): Login {
 
 const CHECK_FIRST = ' It may have gone through: check before trying again.';
 const NOT_SENT = ' Nothing was sent.';
+/** Sent holds only what this plugin puts there afterwards, so looking there proves nothing. */
+const MAYBE_SENT =
+	' The message may be on its way, and the Sent mailbox will not show it. Ask the owner before sending it again.';
 
 /** What went wrong, as the ApiError core and Hub read. Under 200 characters: Hub shows no more. */
 function apiError(
@@ -163,8 +171,8 @@ export function smtpFailure(
 	const failure: MailFailure =
 		typeof error === 'object' && error !== null ? error : {};
 	const { code, responseCode } = failure;
-	if (code === 'EAUTH' || responseCode === 535 || responseCode === 534)
-		return refusedLogin(op);
+	// The library calls every failed sign-in EAUTH, a server that is only busy included.
+	if (responseCode === 535 || responseCode === 534) return refusedLogin(op);
 	if (responseCode && responseCode >= 500)
 		return apiError(
 			op,
@@ -181,7 +189,7 @@ export function smtpFailure(
 		);
 	if (!code) return error;
 	return new ICloudMailError(
-		`Lost the connection to iCloud Mail during ${op}.${handedOver ? ' It may have been sent: check the Sent mailbox before trying again.' : NOT_SENT}`,
+		`Lost the connection to iCloud Mail during ${op}.${handedOver ? MAYBE_SENT : NOT_SENT}`,
 		'network',
 	);
 }
@@ -191,12 +199,32 @@ export function smtpFailure(
 const lanes = new Map<string, { open: number; waiting: (() => void)[] }>();
 
 /** Waits for one of the mailbox's connections and gives it back when `work` ends. */
-async function inLane<T>(key: string, work: () => Promise<T>): Promise<T> {
+async function inLane<T>(
+	key: string,
+	op: string,
+	work: () => Promise<T>,
+): Promise<T> {
 	const lane = lanes.get(key) ?? { open: 0, waiting: [] };
 	lanes.set(key, lane);
-	if (lane.open >= MAX_CONNECTIONS)
-		await new Promise<void>((ready) => lane.waiting.push(ready));
-	else lane.open += 1;
+	if (lane.open < MAX_CONNECTIONS) lane.open += 1;
+	else
+		await new Promise<void>((ready, reject) => {
+			const turn = () => {
+				clearTimeout(timer);
+				ready();
+			};
+			// A call that waited too long must not run after its caller has left.
+			const timer = setTimeout(() => {
+				lane.waiting.splice(lane.waiting.indexOf(turn), 1);
+				reject(
+					new ICloudMailError(
+						`Too many calls to this mailbox at once, so ${op} did not run. Try again with fewer at a time.`,
+						'busy',
+					),
+				);
+			}, MAX_WAIT_MS);
+			lane.waiting.push(turn);
+		});
 	try {
 		return await work();
 	} finally {
@@ -206,14 +234,50 @@ async function inLane<T>(key: string, work: () => Promise<T>): Promise<T> {
 	}
 }
 
-/** Signs in to the mailbox, runs `work` and signs out. `write`: it changes something. */
+/** `work`, or undefined once `ms` have passed. For what is worth doing but not worth waiting for. */
+export async function within<T>(
+	ms: number,
+	work: Promise<T>,
+): Promise<T | undefined> {
+	let timer: NodeJS.Timeout | undefined;
+	const late = new Promise<undefined>((done) => {
+		timer = setTimeout(() => done(undefined), Math.max(0, ms));
+	});
+	// It may still fail after nobody listens any more.
+	work.catch(() => {});
+	return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}
+
+/** What is known of the call a connection belongs to. */
+const calls = new WeakMap<ImapFlow, { started: number; changing: boolean }>();
+
+/** Milliseconds left of the call's time. */
+export const timeLeft = (client: ImapFlow) =>
+	CALL_MS - (Date.now() - (calls.get(client)?.started ?? Date.now()));
+
+/** Said right before the first command that changes something, for the error if it fails. */
+export function changing(client: ImapFlow) {
+	const call = calls.get(client);
+	if (call) call.changing = true;
+}
+
+/** For a command the library answered with false: the server's refusal, or a line that dropped. */
+export const unanswered = (client: ImapFlow, op: string) =>
+	client.usable
+		? new ICloudMailError(
+				`iCloud Mail did not carry out ${op}. List the messages again to see where they are.`,
+				'refused',
+			)
+		: Object.assign(new Error('closed'), { code: 'NoConnection' });
+
+/** Signs in to the mailbox, runs `work` and signs out. */
 export function withImap<T>(
 	key: string,
 	op: string,
 	work: (client: ImapFlow) => Promise<T>,
-	{ write = false } = {},
 ): Promise<T> {
-	return inLane(key, async () => {
+	const started = Date.now();
+	return inLane(key, op, async () => {
 		const { email, password } = readLogin(key);
 		// Loaded with the first call: a host imports every plugin it has, used or not.
 		const { ImapFlow } = await import('imapflow');
@@ -226,6 +290,8 @@ export function withImap<T>(
 			greetingTimeout: CONNECT_MS,
 			socketTimeout: SILENCE_MS,
 		});
+		const call = { started, changing: false };
+		calls.set(client, call);
 		// A dropped connection is also emitted here; without a listener it would end the process.
 		client.on('error', () => {});
 		let connected = false;
@@ -234,9 +300,13 @@ export function withImap<T>(
 			connected = true;
 			return await work(client);
 		} catch (error) {
-			throw imapFailure(op, error, write && connected);
+			throw imapFailure(op, error, call.changing);
 		} finally {
-			if (connected) await client.logout().catch(() => {});
+			if (connected)
+				await within(
+					1_000,
+					client.logout().catch(() => {}),
+				);
 			client.close();
 		}
 	});
@@ -250,7 +320,14 @@ export async function sendRaw(
 	op: string,
 	envelope: { from: string; to: string[] },
 	raw: Buffer,
+	/** Time left of the call. */
+	left = CALL_MS,
 ): Promise<Sent> {
+	if (left < CALL_MS - LAST_SEND_MS)
+		throw new ICloudMailError(
+			`iCloud Mail was too slow for ${op}.${NOT_SENT} Try again.`,
+			'slow',
+		);
 	const { email, password } = readLogin(key);
 	const { default: SMTPConnection } = await import(
 		'nodemailer/lib/smtp-connection'
@@ -271,9 +348,17 @@ export async function sendRaw(
 			this.push(null);
 		},
 	});
+	let timer: NodeJS.Timeout | undefined;
+	let settled = false;
 	try {
-		return await new Promise<Sent>((resolve, reject) => {
-			connection.once('error', reject);
+		const sent = await new Promise<Sent>((resolve, reject) => {
+			// Two seconds are kept for the copy in Sent.
+			timer = setTimeout(
+				() => reject(Object.assign(new Error('late'), { code: 'ETIMEDOUT' })),
+				left - 2_000,
+			);
+			// For good: an error after the first would otherwise have no listener.
+			connection.on('error', reject);
 			connection.once('end', () =>
 				reject(Object.assign(new Error('closed'), { code: 'ECONNECTION' })),
 			);
@@ -294,10 +379,14 @@ export async function sendRaw(
 				),
 			);
 		});
+		settled = true;
+		return sent;
 	} catch (error) {
 		throw smtpFailure(op, error, handedOver);
 	} finally {
-		// Says goodbye; close() would cut the line at once.
-		connection.quit();
+		clearTimeout(timer);
+		// Goodbye after an answer; otherwise the line is cut, so that nothing more goes out.
+		if (settled) connection.quit();
+		else connection.close();
 	}
 }

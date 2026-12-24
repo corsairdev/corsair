@@ -1,5 +1,5 @@
 import type { ImapFlow } from 'imapflow';
-import { ICloudMailError, withImap } from '../connection';
+import { changing, ICloudMailError, withImap } from '../connection';
 import { mailboxes as all, pathOf, specialName } from '../read';
 import { operation } from './operation';
 import { schemas } from './types';
@@ -26,26 +26,24 @@ export const mailboxes = {
 		description: 'List the mailboxes (folders) with their message counts',
 		run: (key) =>
 			withImap(key, 'mailboxes.list', async (client) => {
-				const boxes = await client.list({
+				const boxes = await all(client, {
 					statusQuery: { messages: true, unseen: true },
 				});
 				return {
-					mailboxes: boxes
-						.filter((box) => !box.flags.has('\\Noselect'))
-						.map((box) => {
-							const role = specialName(box);
-							return {
-								path: box.path,
-								name: box.name,
-								...(role ? { role } : {}),
-								...(box.status?.messages !== undefined
-									? { messages: box.status.messages }
-									: {}),
-								...(box.status?.unseen !== undefined
-									? { unread: box.status.unseen }
-									: {}),
-							};
-						}),
+					mailboxes: boxes.map((box) => {
+						const role = specialName(box);
+						return {
+							path: box.path,
+							name: box.name,
+							...(role ? { role } : {}),
+							...(box.status?.messages !== undefined
+								? { messages: box.status.messages }
+								: {}),
+							...(box.status?.unseen !== undefined
+								? { unread: box.status.unseen }
+								: {}),
+						};
+					}),
 				};
 			}),
 	}),
@@ -54,20 +52,16 @@ export const mailboxes = {
 		riskLevel: 'write',
 		description: 'Add a mailbox (folder)',
 		run: (key, { path }) =>
-			withImap(
-				key,
-				'mailboxes.create',
-				async (client) => {
-					const made = await client.mailboxCreate(parts(path));
-					if (!made.created)
-						throw new ICloudMailError(
-							'There is already a mailbox by that name.',
-							'exists',
-						);
-					return { path: made.path };
-				},
-				{ write: true },
-			),
+			withImap(key, 'mailboxes.create', async (client) => {
+				changing(client);
+				const made = await client.mailboxCreate(parts(path));
+				if (!made.created)
+					throw new ICloudMailError(
+						'There is already a mailbox by that name.',
+						'exists',
+					);
+				return { path: made.path };
+			}),
 	}),
 	rename: operation({
 		...schemas.mailboxesRename,
@@ -75,19 +69,15 @@ export const mailboxes = {
 		description:
 			'Rename a mailbox (folder) or move it into another. Ids of the messages in it change',
 		run: (key, { mailbox, newPath }) =>
-			withImap(
-				key,
-				'mailboxes.rename',
-				async (client) => {
-					const from = await ownMailbox(client, mailbox);
-					const { newPath: path } = await client.mailboxRename(
-						from,
-						parts(newPath),
-					);
-					return { path };
-				},
-				{ write: true },
-			),
+			withImap(key, 'mailboxes.rename', async (client) => {
+				const from = await ownMailbox(client, mailbox);
+				changing(client);
+				const { newPath: path } = await client.mailboxRename(
+					from,
+					parts(newPath),
+				);
+				return { path };
+			}),
 	}),
 	delete: operation({
 		...schemas.mailboxesDelete,
@@ -95,14 +85,11 @@ export const mailboxes = {
 		description:
 			'Delete a mailbox (folder) and every message in it, for good. Move the messages out first to keep them',
 		run: (key, { mailbox }) =>
-			withImap(
-				key,
-				'mailboxes.delete',
-				async (client) => {
-					await client.mailboxDelete(await ownMailbox(client, mailbox));
-					return { deleted: true as const };
-				},
-				{ write: true },
-			),
+			withImap(key, 'mailboxes.delete', async (client) => {
+				const path = await ownMailbox(client, mailbox);
+				changing(client);
+				await client.mailboxDelete(path);
+				return { deleted: true as const };
+			}),
 	}),
 };

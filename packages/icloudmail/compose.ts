@@ -7,7 +7,8 @@ import { addresses, references } from './read';
 import { escapeHtml, htmlToText } from './text';
 
 /** iCloud takes 28,319,744 bytes as sent, and a file grows by 37% on the way. */
-export const MAX_ATTACHED_BYTES = 20 * 1024 * 1024;
+const MAX_SENT_BYTES = 28_000_000;
+export const MAX_ATTACHED_BYTES = 19 * 1024 * 1024;
 
 export type Attachment = {
 	filename: string;
@@ -71,7 +72,7 @@ export async function resolveAttachments(
 
 export const tooBig = () =>
 	new ICloudMailError(
-		'The attachments are over 20 MB together, more than iCloud Mail sends. Share a link to the file instead.',
+		'The message is over 19 MB with its attachments, more than iCloud Mail sends. Share a link to the file instead.',
 		'too_large',
 	);
 
@@ -117,6 +118,7 @@ export async function write(letter: Letter): Promise<Written> {
 	const messageId = node.messageId();
 	node.keepBcc = true;
 	const own = await node.build();
+	if (own.byteLength > MAX_SENT_BYTES) throw tooBig();
 	const { from, to } = node.getEnvelope();
 	return {
 		own,
@@ -132,20 +134,31 @@ export function withoutHeaders(
 	names: string[],
 	add: Record<string, string> = {},
 ): Buffer {
-	const end = raw.indexOf('\r\n\r\n');
-	const head = (end < 0 ? raw : raw.subarray(0, end)).toString('latin1');
+	// latin1 keeps every byte as it is. Another mail app may have ended lines with a bare line feed.
+	const text = raw.toString('latin1');
+	const end = /\r?\n\r?\n/.exec(text);
+	const head = end ? text.slice(0, end.index) : text;
 	const kept: string[] = [];
 	let skipping = false;
-	for (const line of head.split('\r\n')) {
+	for (const line of head.split(/\r?\n/)) {
 		// A line that starts with a space belongs to the header above it.
 		if (!/^[ \t]/.test(line))
-			skipping = names.includes(line.split(':', 1)[0]?.toLowerCase() ?? '');
+			skipping = names.includes(
+				line.split(':', 1)[0]?.trim().toLowerCase() ?? '',
+			);
 		if (!skipping) kept.push(line);
 	}
 	const added = Object.entries(add).map(([name, value]) => `${name}: ${value}`);
+	const headers = [...added, ...kept].join('\r\n');
+	// The last guard before a hidden recipient would be shown to everyone.
+	if (names.includes('bcc') && /(?:^|[\r\n])bcc[ \t]*:/i.test(headers))
+		throw new ICloudMailError(
+			'The Bcc line of this message can not be taken off safely, so it was not sent.',
+			'unsafe',
+		);
 	return Buffer.concat([
-		Buffer.from([...added, ...kept].join('\r\n'), 'latin1'),
-		end < 0 ? Buffer.from('\r\n\r\n') : raw.subarray(end),
+		Buffer.from(`${headers}\r\n\r\n`, 'latin1'),
+		end ? raw.subarray(end.index + end[0].length) : Buffer.alloc(0),
 	]);
 }
 
@@ -206,6 +219,9 @@ export function replyTo(
 		to: toList.length > 0 ? toList : mine ? to : sender,
 		cc: ccList,
 		subject: prefixed('Re', envelope?.subject ?? ''),
+		/** The owner's address this mail came to, so that an alias answers as itself. */
+		from: [...(mine ? from : []), ...to, ...addresses(envelope?.cc)].find(isOwn)
+			?.email,
 		...(parent
 			? {
 					inReplyTo: parent,
@@ -265,20 +281,25 @@ function quote(
 	return words;
 }
 
-/** The name the owner last sent mail under, so new mail carries it too. */
-export async function ownerName(
+/** Who the owner has been in the mail they sent lately: each address, and the name on it. */
+export type Identity = Map<string, string | undefined>;
+
+export async function identity(
 	client: ImapFlow,
 	sentPath: string | undefined,
-	email: string,
-): Promise<string | undefined> {
-	if (!sentPath) return undefined;
+): Promise<Identity> {
+	const known: Identity = new Map();
+	if (!sentPath) return known;
 	const box = await client.mailboxOpen(sentPath, { readOnly: true });
-	if (box.exists === 0) return undefined;
-	const recent = await client.fetchAll(`${Math.max(1, box.exists - 9)}:*`, {
+	if (box.exists === 0) return known;
+	const recent = await client.fetchAll(`${Math.max(1, box.exists - 49)}:*`, {
 		envelope: true,
 	});
-	return recent
-		.reverse()
-		.flatMap((m) => addresses(m.envelope?.from))
-		.find((a) => a.email.toLowerCase() === email && a.name)?.name;
+	for (const message of recent.reverse())
+		for (const { name, email } of addresses(message.envelope?.from)) {
+			const address = email.toLowerCase();
+			// The latest name counts; an older one fills in where there was none.
+			if (!known.get(address)) known.set(address, name);
+		}
+	return known;
 }

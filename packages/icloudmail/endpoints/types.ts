@@ -79,7 +79,7 @@ const sender = {
 		.max(320)
 		.optional()
 		.describe(
-			"Send from another of the account's own addresses: an iCloud alias or a custom email domain (default: the connected address).",
+			"Send from another of the account's own addresses: an iCloud alias or a custom email domain. By default the connected address, and for an answer the address the message came to when the owner has sent from it before.",
 		),
 	fromName: z
 		.string()
@@ -93,7 +93,7 @@ const attachments = z
 	.array(FileInputSchema)
 	.max(50)
 	.optional()
-	.describe('Files to attach, 20 MB together: a fileId or a link each.');
+	.describe('Files to attach, 19 MB together: a fileId or a link each.');
 
 const letter = {
 	cc: recipients.optional(),
@@ -125,7 +125,11 @@ const SentSchema = z.object({
 		.array(z.string())
 		.optional()
 		.describe('Addresses iCloud refused. The others still got it.'),
-	savedToSent: z.boolean(),
+	savedToSent: z
+		.boolean()
+		.describe(
+			'Whether the copy in Sent is confirmed. The message went out either way.',
+		),
 });
 
 const BatchSchema = z.object({
@@ -412,7 +416,7 @@ export const schemas = {
 			replyToMessageId: messageId
 				.optional()
 				.describe(
-					'Make it an answer to this message: to, subject and the quoted text come from it unless you give your own.',
+					'Make it an answer to this message. The quoted text comes from it, and so do to and subject unless you give your own. Your cc is added.',
 				),
 			replyAll: z
 				.boolean()
@@ -431,11 +435,23 @@ export const schemas = {
 				'The files the draft should have from now on, instead of those it has. Leave out to keep them.',
 			),
 		}),
-		output: DraftSchema.describe('The draft has a new id after every change.'),
+		output: DraftSchema.extend({
+			oldDraftKept: z
+				.boolean()
+				.optional()
+				.describe('The draft from before the change is still there too.'),
+		}).describe('The draft has a new id after every change.'),
 	},
 	draftsSend: {
 		input: z.object({ messageId: messageId.describe('The draft.') }),
-		output: SentSchema,
+		output: SentSchema.extend({
+			draftKept: z
+				.boolean()
+				.optional()
+				.describe(
+					'It was sent, but is still in Drafts. Delete it and do not send it again.',
+				),
+		}),
 	},
 	draftsDelete: {
 		input: z.object({ messageId: messageId.describe('The draft.') }),

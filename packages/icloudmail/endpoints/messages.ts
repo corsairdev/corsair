@@ -2,7 +2,13 @@ import { toFileOutput } from 'corsair/http';
 import type { ImapFlow } from 'imapflow';
 import type { Attachment } from '../compose';
 import { forward, MAX_ATTACHED_BYTES, replyTo } from '../compose';
-import { ICloudMailError, readLogin, withImap } from '../connection';
+import {
+	changing,
+	ICloudMailError,
+	unanswered,
+	withImap,
+	within,
+} from '../connection';
 import { byMailbox, messageId, parseMessageId } from '../ids';
 import type { Part } from '../read';
 import {
@@ -13,7 +19,9 @@ import {
 	contents,
 	fetchMessage,
 	fetchParts,
+	find,
 	gone,
+	isInline,
 	mailboxes,
 	mailboxPath,
 	open,
@@ -24,7 +32,9 @@ import { list, search, thread } from './find';
 import { operation } from './operation';
 import {
 	deliver,
-	ownAddresses,
+	identity,
+	ownOf,
+	pathFor,
 	people,
 	resolveAttachments,
 	senderOf,
@@ -43,6 +53,7 @@ const safeName = (name: string) =>
 /** Runs `change` on the messages that are still there, one mailbox at a time. */
 async function onMessages(
 	client: ImapFlow,
+	op: string,
 	ids: string[],
 	change: (
 		uids: number[],
@@ -60,31 +71,24 @@ async function onMessages(
 			uidValidity,
 		});
 		// iCloud says OK to a change on a message that is gone, so ask first.
-		const found = exists
-			? await client.search(
-					{ uid: refs.map((r) => r.uid).join(',') },
-					{ uid: true },
-				)
-			: [];
-		const present = new Set(found || []);
+		const present = new Set(
+			exists
+				? await find(client, op, { uid: refs.map((r) => r.uid).join(',') })
+				: [],
+		);
 		missing.push(...refs.filter((r) => !present.has(r.uid)).map(messageId));
 		const uids = refs.map((r) => r.uid).filter((uid) => present.has(uid));
 		if (uids.length === 0) continue;
+		changing(client);
 		await change(uids, { mailbox, uidValidity });
 		done += uids.length;
 	}
 	return { done, ...(missing.length > 0 ? { missing } : {}) };
 }
 
-const refused = (op: string) =>
-	new ICloudMailError(
-		`iCloud Mail did not carry out ${op}. List the messages again to see where they are.`,
-		'refused',
-	);
-
 /** Without UID EXPUNGE, removing one message would also remove every other one marked for removal. */
 function needsUidExpunge(client: ImapFlow, op: string) {
-	if (!client.capabilities.has('UIDPLUS')) throw refused(op);
+	if (!client.capabilities.has('UIDPLUS')) throw unanswered(client, op);
 }
 
 async function move(client: ImapFlow, op: string, ids: string[], to: string) {
@@ -96,9 +100,9 @@ async function move(client: ImapFlow, op: string, ids: string[], to: string) {
 		);
 	if (!client.capabilities.has('MOVE')) needsUidExpunge(client, op);
 	const moved: { messageId: string; newMessageId: string }[] = [];
-	const result = await onMessages(client, ids, async (uids, box) => {
+	const result = await onMessages(client, op, ids, async (uids, box) => {
 		const answer = await client.messageMove(uids, target, { uid: true });
-		if (!answer) throw refused(op);
+		if (!answer) throw unanswered(client, op);
 		for (const [from, uid] of answer.uidMap ?? [])
 			moved.push({
 				messageId: messageId({ ...box, uid: from }),
@@ -112,31 +116,41 @@ async function move(client: ImapFlow, op: string, ids: string[], to: string) {
 	return { ...result, mailbox: target, moved };
 }
 
+/** A part's type with what belongs to it, such as an invitation's method. The name travels apart. */
+function fullType(part: Part): string {
+	const extra = Object.entries(part.parameters ?? {}).flatMap(([key, value]) =>
+		['charset', 'method', 'component', 'protocol', 'micalg'].includes(key) &&
+		/^[\w.+/-]{1,64}$/.test(value)
+			? [`; ${key}="${value}"`]
+			: [],
+	);
+	return `${part.type.toLowerCase()}${extra.join('')}`;
+}
+
 async function filesOf(
 	client: ImapFlow,
+	op: string,
 	uid: number,
 	parts: Part[],
-	inlineToo: boolean,
 ): Promise<Attachment[]> {
-	const wanted = parts.filter((p) => inlineToo || !attachmentView(p).inline);
 	if (
-		wanted.reduce((sum, p) => sum + attachmentView(p).size, 0) >
+		parts.reduce((sum, p) => sum + attachmentView(p).size, 0) >
 		MAX_ATTACHED_BYTES
 	)
 		throw tooBig();
-	const bytes = await fetchParts(client, uid, wanted);
-	return wanted.flatMap((part) => {
+	const bytes = await fetchParts(client, uid, parts);
+	return parts.map((part) => {
 		const found = bytes.get(part.part);
-		return found
-			? [
-					{
-						filename: attachmentName(part),
-						contentType: part.type.toLowerCase(),
-						content: decodeTransfer(found, part.encoding),
-						...(part.id ? { cid: part.id.replace(/^<|>$/g, '') } : {}),
-					},
-				]
-			: [];
+		// A forward that quietly leaves a file behind is worse than none.
+		if (!found) throw gone(op);
+		return {
+			filename: attachmentName(part),
+			contentType: fullType(part),
+			content: decodeTransfer(found, part.encoding),
+			...(isInline(part) && part.id
+				? { cid: part.id.replace(/^<|>$/g, '') }
+				: {}),
+		};
 	});
 }
 
@@ -270,26 +284,22 @@ export const messages = {
 		run: async (key, input) => {
 			const who = await people(input);
 			const attachments = await resolveAttachments(input.attachments);
-			return withImap(
-				key,
-				'messages.send',
-				async (client) => {
-					const boxes = await mailboxes(client);
-					const written = await write({
-						...who,
-						from: await senderOf(client, key, boxes, {
-							from: who.from,
-							fromName: input.fromName,
-						}),
-						subject: input.subject,
-						text: input.text,
-						html: input.html,
-						attachments,
-					});
-					return deliver(client, key, 'messages.send', boxes, written);
-				},
-				{ write: true },
-			);
+			return withImap(key, 'messages.send', async (client) => {
+				const boxes = await mailboxes(client);
+				const known = await identity(client, pathFor(boxes, 'sent'));
+				const written = await write({
+					...who,
+					from: senderOf(key, known, {
+						from: who.from,
+						fromName: input.fromName,
+					}),
+					subject: input.subject,
+					text: input.text,
+					html: input.html,
+					attachments,
+				});
+				return deliver(client, key, 'messages.send', boxes, written);
+			});
 		},
 	}),
 	reply: operation({
@@ -301,47 +311,45 @@ export const messages = {
 			const who = await people(input);
 			const attachments = await resolveAttachments(input.attachments);
 			const ref = parseMessageId(input.messageId);
-			return withImap(
-				key,
-				'messages.reply',
-				async (client) => {
-					const op = 'messages.reply';
-					const boxes = await mailboxes(client);
-					const original = await fetchMessage(client, op, ref);
-					const answer = replyTo(
-						original,
-						{ text: input.text, html: input.html },
-						input.quote === false ? null : await body(client, original),
-						{
-							own: ownAddresses(
-								readLogin(key).email,
-								...(who.from ? [who.from.email] : []),
-							),
-							all: input.replyAll ?? false,
-						},
-					);
-					const written = await write({
-						...answer,
-						cc: [...answer.cc, ...who.cc],
-						bcc: who.bcc,
-						from: await senderOf(client, key, boxes, {
-							from: who.from,
-							fromName: input.fromName,
-						}),
-						attachments,
+			return withImap(key, 'messages.reply', async (client) => {
+				const op = 'messages.reply';
+				const boxes = await mailboxes(client);
+				const known = await identity(client, pathFor(boxes, 'sent'));
+				const original = await fetchMessage(client, op, ref);
+				const answer = replyTo(
+					original,
+					{ text: input.text, html: input.html },
+					input.quote === false ? null : await body(client, original),
+					{
+						own: ownOf(key, known, who.from),
+						all: input.replyAll ?? false,
+					},
+				);
+				const written = await write({
+					...answer,
+					cc: [...answer.cc, ...who.cc],
+					bcc: who.bcc,
+					from: senderOf(key, known, {
+						from: who.from,
+						fromName: input.fromName,
+						address: answer.from,
+					}),
+					attachments,
+				});
+				const sent = await deliver(client, key, op, boxes, written);
+				// The arrow mail apps show. The answer is out, so this may fail quietly.
+				const mark = async () => {
+					await open(client, ref.mailbox, { write: true });
+					await client.messageFlagsAdd([ref.uid], ['\\Answered'], {
+						uid: true,
 					});
-					const sent = await deliver(client, key, op, boxes, written);
-					// The arrow mail apps show. The answer is out, so this may fail quietly.
-					try {
-						await open(client, ref.mailbox, { write: true });
-						await client.messageFlagsAdd([ref.uid], ['\\Answered'], {
-							uid: true,
-						});
-					} catch {}
-					return sent;
-				},
-				{ write: true },
-			);
+				};
+				await within(
+					2_000,
+					mark().catch(() => {}),
+				);
+				return sent;
+			});
 		},
 	}),
 	forward: operation({
@@ -352,41 +360,33 @@ export const messages = {
 			const who = await people(input);
 			const more = await resolveAttachments(input.attachments);
 			const ref = parseMessageId(input.messageId);
-			return withImap(
-				key,
-				'messages.forward',
-				async (client) => {
-					const op = 'messages.forward';
-					const boxes = await mailboxes(client);
-					const original = await fetchMessage(client, op, ref);
-					const quoted = await body(client, original);
-					const { attachments: parts } = contents(original.bodyStructure);
-					const own =
-						input.withAttachments === false
-							? []
-							: await filesOf(
-									client,
-									ref.uid,
-									parts,
-									quoted.html !== undefined,
-								);
-					const written = await write({
-						...who,
-						...forward(
-							original,
-							{ text: input.text, html: input.html },
-							quoted,
-						),
-						from: await senderOf(client, key, boxes, {
-							from: who.from,
-							fromName: input.fromName,
-						}),
-						attachments: [...own, ...more],
-					});
-					return deliver(client, key, op, boxes, written);
-				},
-				{ write: true },
-			);
+			return withImap(key, 'messages.forward', async (client) => {
+				const op = 'messages.forward';
+				const boxes = await mailboxes(client);
+				const known = await identity(client, pathFor(boxes, 'sent'));
+				const original = await fetchMessage(client, op, ref);
+				const quoted = await body(client, original);
+				const { attachments: parts } = contents(original.bodyStructure);
+				// Without its files, the message still needs the pictures inside it.
+				const own = await filesOf(
+					client,
+					op,
+					ref.uid,
+					input.withAttachments === false
+						? parts.filter((p) => quoted.html !== undefined && isInline(p))
+						: parts,
+				);
+				const written = await write({
+					...who,
+					...forward(original, { text: input.text, html: input.html }, quoted),
+					from: senderOf(key, known, {
+						from: who.from,
+						fromName: input.fromName,
+					}),
+					attachments: [...own, ...more],
+				});
+				return deliver(client, key, op, boxes, written);
+			});
 		},
 	}),
 	update: operation({
@@ -394,25 +394,26 @@ export const messages = {
 		riskLevel: 'write',
 		description: 'Mark messages as read or unread, or flag and unflag them',
 		run: (key, input) =>
-			withImap(
-				key,
-				'messages.update',
-				(client) =>
-					onMessages(client, input.messageIds, async (uids) => {
+			withImap(key, 'messages.update', (client) =>
+				onMessages(
+					client,
+					'messages.update',
+					input.messageIds,
+					async (uids) => {
 						const set = async (flag: string, on: boolean | undefined) => {
 							if (on === undefined) return;
 							const done = on
 								? await client.messageFlagsAdd(uids, [flag], { uid: true })
 								: await client.messageFlagsRemove(uids, [flag], { uid: true });
-							if (!done) throw refused('messages.update');
+							if (!done) throw unanswered(client, 'messages.update');
 						};
 						await set(
 							'\\Seen',
 							input.unread === undefined ? undefined : !input.unread,
 						);
 						await set('\\Flagged', input.flagged);
-					}),
-				{ write: true },
+					},
+				),
 			),
 	}),
 	move: operation({
@@ -421,12 +422,8 @@ export const messages = {
 		description:
 			'Move messages to another mailbox: archive them, file them in a folder, or take them out of junk or trash',
 		run: (key, input) =>
-			withImap(
-				key,
-				'messages.move',
-				(client) =>
-					move(client, 'messages.move', input.messageIds, input.mailbox),
-				{ write: true },
+			withImap(key, 'messages.move', (client) =>
+				move(client, 'messages.move', input.messageIds, input.mailbox),
 			),
 	}),
 	trash: operation({
@@ -435,11 +432,8 @@ export const messages = {
 		description:
 			'Move messages to the trash. iCloud empties it after 30 days, and messages.move takes them out again',
 		run: (key, input) =>
-			withImap(
-				key,
-				'messages.trash',
-				(client) => move(client, 'messages.trash', input.messageIds, 'trash'),
-				{ write: true },
+			withImap(key, 'messages.trash', (client) =>
+				move(client, 'messages.trash', input.messageIds, 'trash'),
 			),
 	}),
 	delete: operation({
@@ -448,17 +442,17 @@ export const messages = {
 		description:
 			"Delete messages for good, on all the owner's devices. messages.trash can be undone; this can not",
 		run: (key, input) =>
-			withImap(
-				key,
-				'messages.delete',
-				(client) => {
-					needsUidExpunge(client, 'messages.delete');
-					return onMessages(client, input.messageIds, async (uids) => {
+			withImap(key, 'messages.delete', (client) => {
+				needsUidExpunge(client, 'messages.delete');
+				return onMessages(
+					client,
+					'messages.delete',
+					input.messageIds,
+					async (uids) => {
 						if (!(await client.messageDelete(uids, { uid: true })))
-							throw refused('messages.delete');
-					});
-				},
-				{ write: true },
-			),
+							throw unanswered(client, 'messages.delete');
+					},
+				);
+			}),
 	}),
 };

@@ -1,10 +1,11 @@
-import type { ImapFlow, SearchObject } from 'imapflow';
+import type { SearchObject } from 'imapflow';
 import type { z } from 'zod';
 import { ICloudMailError, withImap } from '../connection';
 import { parseMessageId } from '../ids';
 import type { Summary } from '../read';
 import {
 	fetchMessage,
+	find,
 	mailboxes,
 	mailboxPath,
 	open,
@@ -23,17 +24,11 @@ type Input<K extends keyof typeof schemas> = z.output<
 const USUAL = 25;
 /** Mailboxes one search opens: each takes a few round trips, and a host stops a call that runs too long. */
 const MAX_MAILBOXES = 20;
-
-/** Uids that match, lowest first. */
-async function find(client: ImapFlow, query: SearchObject): Promise<number[]> {
-	const found = await client.search(query, { uid: true });
-	if (!found)
-		throw new ICloudMailError(
-			'iCloud Mail did not answer the search. Try again, or search for less.',
-			'search',
-		);
-	return found.sort((a, b) => a - b);
-}
+/**
+ * Hits in one mailbox whose dates are compared. A mailbox is in the order mail
+ * was put there, which for an archive says little about when it came.
+ */
+const MAX_DATED = 1_000;
 
 export const list = (key: string, input: Input<'messagesList'>) =>
 	withImap(key, 'messages.list', async (client) => {
@@ -56,7 +51,7 @@ export const list = (key: string, input: Input<'messagesList'>) =>
 		let uids: number[];
 		let more: boolean;
 		if (before || input.unread !== undefined || input.flagged !== undefined) {
-			const all = await find(client, {
+			const all = await find(client, 'messages.list', {
 				...(before ? { uid: `1:${before - 1}` } : { all: true }),
 				...(input.unread !== undefined ? { seen: !input.unread } : {}),
 				...(input.flagged !== undefined ? { flagged: input.flagged } : {}),
@@ -110,12 +105,12 @@ export const search = (key: string, input: Input<'messagesSearch'>) =>
 		for (const path of wanted.slice(0, MAX_MAILBOXES)) {
 			const { uidValidity, exists } = await open(client, path);
 			if (exists === 0) continue;
-			const uids = await find(client, query);
+			const uids = await find(client, 'messages.search', query);
 			if (uids.length === 0) continue;
 			validity.set(path, uidValidity);
 			total += uids.length;
 			const dates = await client.fetchAll(
-				uids.slice(-limit),
+				uids.slice(-MAX_DATED),
 				{ uid: true, internalDate: true },
 				{ uid: true },
 			);
@@ -177,7 +172,7 @@ export const thread = (key: string, input: Input<'messagesGetThread'>) =>
 		for (const path of paths) {
 			const { uidValidity, exists } = await open(client, path);
 			if (exists === 0) continue;
-			const uids = await find(client, query);
+			const uids = await find(client, op, query);
 			if (path === ref.mailbox && !uids.includes(ref.uid)) uids.push(ref.uid);
 			const page = await summaries(client, uids.slice(-MAX_THREAD), {
 				path,
