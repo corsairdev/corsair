@@ -1,0 +1,2614 @@
+---
+title: "Salla API: Orders"
+sidebarTitle: "Orders"
+description: "Salla API reference for Orders: 13 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`orders.addNote`
+
+Add a note to the history of an order.
+
+**Risk:** `write`
+
+```ts
+await corsair.salla.api.orders.addNote({
+	order_id: 2116149737,
+	body: { note: 'Call before delivery' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  note: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  customized?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    slug?: string | null,
+    original?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    parent?: string | Record<string, JsonValue> | null
+  } | null,
+  note?: string | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`orders.create`
+
+Create an order for a customer. It uses stock, and the customer can get a message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.orders.create({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer?: {
+    id?: number | string,
+    mobile?: string,
+    name?: string,
+    email?: string
+  },
+  receiver?: {
+    name?: string,
+    country?: string,
+    phone?: string,
+    email?: string,
+    notify?: boolean,
+    country_code?: string
+  },
+  payment?: {
+    status: paid | pending_payment,
+    method?: credit_card | mada | bank | cod | subscription,
+    accepted_methods?: credit_card | mada | bank | cod,
+    reference_id?: number | string,
+    receipt_image_path?: string,
+    cash_on_delivery?: {
+      amount?: number,
+      currency?: string
+    },
+    recurring?: boolean
+  },
+  delivery_method?: pickup | shipping | null,
+  branch_id?: number | string,
+  courier_id?: number | string,
+  ship_to?: {
+    country: number,
+    city: number,
+    district: number | null,
+    block: string | null,
+    street_number: string,
+    address_line: string,
+    postal_code: number | null,
+    short_address: string | null,
+    building_number: string | null,
+    additional_number: number | null,
+    geo_coordinates: {
+      lat: number,
+      lang: number
+    }
+  },
+  products?: {
+    identifier_type?: id | sku,
+    identifier?: string,
+    quantity: number,
+    options?: {
+      id?: number | string,
+      value?: string[]
+    }[],
+    donating_amount?: number,
+    recurring?: {
+      slug: string,
+      interval_unit: day | month | week | year,
+      interval_count: number,
+      meta?: Record<string, JsonValue>
+    }
+  }[],
+  coupon_code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  external_order_id?: number | string | null,
+  external_reference_id?: number | string | null,
+  checkout_id?: number | string | null,
+  reference_id?: number | string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null,
+    rating?: string | null,
+    digital_content?: string | null,
+    gift_confirmation?: string | null
+  } | null,
+  date?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  updated_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  source?: string | null,
+  draft?: boolean | null,
+  read?: boolean | null,
+  source_details?: {
+    type?: string | null,
+    value?: string | null,
+    device?: string | null,
+    user-agent?: string | null,
+    utm_source?: string | null,
+    utm_campaign?: string | null,
+    utm_medium?: string | null,
+    utm_term?: string | null,
+    utm_content?: string | null,
+    ip?: string | null
+  } | null,
+  status?: {
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    customized?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  payment_method?: string | null,
+  payment_methods?: {
+    amount?: number | string | null,
+    payment_method?: string | null,
+    transaction_reference?: string | null
+  }[] | null,
+  receipt_image?: string | null,
+  currency?: string | null,
+  amounts?: {
+    sub_total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    shipping_cost?: {
+      amount?: number | string | null,
+      currency?: string | null,
+      original_cost?: number | string | null,
+      shipping_cost_discount?: number | string | null
+    } | null,
+    cash_on_delivery?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    tax?: {
+      percent?: string | null,
+      amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    discounts?: Record<string, JsonValue>[] | null,
+    total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  exchange_rate?: {
+    base_currency?: string | null,
+    exchange_currency?: string | null,
+    rate?: string | null
+  } | null,
+  scope_exchange_rate?: Record<string, JsonValue> | null,
+  campaign?: {
+    medium?: string | null,
+    source?: string | null,
+    campaign?: string | null
+  } | null,
+  gateway?: Record<string, JsonValue> | null,
+  show_weight?: boolean | null,
+  shipping_status?: string | null,
+  pending_payment_ends_at?: number | string | null,
+  total_weight?: string | null,
+  type?: string | null,
+  is_overweighted?: boolean | null,
+  has_customer_session?: boolean | null,
+  features?: {
+    shippable?: boolean | null,
+    is_international?: boolean | null,
+    internationally_shippable?: boolean | null,
+    digitalable?: boolean | null,
+    pickable?: boolean | null,
+    multiple_shipments_supported?: boolean | null,
+    order_type_price_quote?: boolean | null,
+    has_suspicious_alert?: boolean | null,
+    bullet_delivery?: {
+      is_bullet_delivery?: boolean | null,
+      bullet_countdown?: number | string | null,
+      on_demand_countdown?: number | string | null,
+      on_demand_delivery?: boolean | null,
+      on_demand_timer?: boolean | null
+    } | null,
+    wallet?: boolean | null
+  } | null,
+  receiver?: Record<string, JsonValue> | null,
+  actions?: {
+    cancellable?: boolean | null,
+    reorderable?: boolean | null,
+    payable?: boolean | null
+  } | null,
+  accepted_payment_methods?: string[] | null,
+  payment_actions?: {
+    refund_action?: {
+      refunded_transactions?: Record<string, JsonValue>[] | null,
+      pending_refund_amount?: number | string | null,
+      has_refund_amount?: boolean | null,
+      payment_method_label?: string | null,
+      can_print_refund_invoice?: boolean | null,
+      paid_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      refund_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      loyalty_point_programs?: Record<string, JsonValue>[] | null,
+      can_send_sms?: boolean | null,
+      can_send_sms_msg?: string | null,
+      can_refund_loyalty_prize_points?: boolean | null,
+      can_restore_loyalty_buy_from_store_points?: boolean | null,
+      can_refund_to_wallet?: boolean | null
+    } | null,
+    remaining_action?: {
+      has_remaining_amount?: boolean | null,
+      payment_method_label?: string | null,
+      paid_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      checkout_url?: string | null,
+      remaining_amount?: number | string | Record<string, JsonValue> | null
+    } | null
+  } | null,
+  address_incomplete?: boolean | null,
+  customer?: {
+    id?: number | string | null,
+    full_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    mobile?: number | string | null,
+    mobile_code?: string | null,
+    email?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null
+    } | null,
+    avatar?: string | null,
+    gender?: string | null,
+    birthday?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    city?: string | null,
+    country?: string | null,
+    country_code?: string | null,
+    currency?: string | null,
+    location?: string | null,
+    lang?: string | null,
+    created_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    type?: string | null,
+    groups?: Record<string, JsonValue>[] | null
+  } | null,
+  notes?: string | null,
+  fraud_reasons?: Record<string, JsonValue>[] | null,
+  bank?: Record<string, JsonValue> | null,
+  tags?: Record<string, JsonValue>[] | null,
+  is_price_quote?: boolean | null,
+  can_cancel?: boolean | null,
+  can_reorder?: boolean | null,
+  is_pending_payment?: boolean | null,
+  shipping?: JsonValue | null,
+  shipments?: JsonValue | null,
+  shipment_branch?: {
+    id?: number | string | null,
+    name?: string | null,
+    status?: string | null,
+    is_default?: boolean | null,
+    type?: Record<string, JsonValue> | null
+  }[] | null,
+  items?: {
+    id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    product_sku_id?: JsonValue | null,
+    quantity?: number | string | null,
+    free_quantity?: number | string | null,
+    currency?: string | null,
+    weight?: number | string | null,
+    weight_label?: string | null,
+    weight_type?: string | null,
+    product_type?: string | null,
+    product_thumbnail?: string | null,
+    mpn?: JsonValue | null,
+    gtin?: JsonValue | null,
+    amounts?: {
+      original_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      price_without_tax?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      total_discount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      tax?: {
+        percent?: string | null,
+        amount?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      } | null,
+      total?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    notes?: string | null,
+    product?: {
+      id?: number | string | null,
+      type?: string | null,
+      promotion?: {
+        title?: JsonValue | null,
+        sub_title?: JsonValue | null
+      } | null,
+      quantity?: number | string | null,
+      status?: string | null,
+      is_available?: boolean | null,
+      sku?: string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      sale_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      currency?: string | null,
+      url?: string | null,
+      thumbnail?: string | null,
+      has_special_price?: boolean | null,
+      regular_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      calories?: JsonValue | null,
+      mpn?: JsonValue | null,
+      gtin?: JsonValue | null,
+      description?: string | null,
+      has_preorder_campaign?: boolean | null,
+      preorder?: JsonValue | null,
+      favorite?: JsonValue | null,
+      features?: {
+        availability_notify?: {
+          email?: boolean | null,
+          sms?: boolean | null,
+          mobile?: boolean | null,
+          whatsapp?: boolean | null
+        } | null,
+        show_rating?: boolean | null
+      } | null,
+      starting_price?: JsonValue | null,
+      activePreorderCampaign?: JsonValue | null
+    } | null,
+    options?: JsonValue[] | null,
+    images?: JsonValue[] | null,
+    reservations?: JsonValue[] | null,
+    product_reservations?: JsonValue[] | null
+  }[] | null,
+  store?: {
+    id?: number | string | null,
+    store_id?: number | string | null,
+    user_id?: number | string | null,
+    user_email?: string | null,
+    username?: string | null,
+    name?: {
+      ar?: string | null,
+      en?: JsonValue | null
+    } | null,
+    avatar?: string | null,
+    plan?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`orders.createDraft`
+
+Start an empty draft order. Fill it with orders.update and orderItems.create.
+
+**Risk:** `write`
+
+```ts
+await corsair.salla.api.orders.createDraft({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  reference_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createExternal
+
+`orders.createExternal`
+
+Record an order that was placed outside Salla. The customer can get a message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.orders.createExternal({
+	body: {
+		external_order_id: 'R-100',
+		currency: 'USD',
+		subtotal: 1,
+		tax: { value: 1 },
+		customer: {},
+		products: [{
+			price: 1,
+			tax: { value: 1 },
+		}],
+		payment: {
+			status: 'Status',
+			method: 'Method',
+			gateway: { label: 'Label', reference_id: 'R-100' },
+			cash_on_delivery: { amount: 1 },
+		},
+		receiver: {
+			name: 'Acme',
+			phone: '+15550100',
+			country_code: 'Country code',
+			email: 'sam@example.org',
+			notify: 1,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  external_order_id: number | string,
+  date?: string,
+  source?: string,
+  status_name?: string,
+  currency: string,
+  exchange_currency_rate?: number,
+  subtotal: number,
+  tax: {
+    rate?: number,
+    value: number
+  },
+  customer: {
+    id?: number | string,
+    name?: string,
+    mobile?: string,
+    email?: string,
+    is_guest?: boolean
+  },
+  products: {
+    name?: string,
+    price: number,
+    cost_price?: number,
+    sku?: string,
+    weight?: number,
+    quantity?: number,
+    weight_type?: string,
+    require_shipping?: boolean,
+    product_type?: string,
+    mpn?: string,
+    gtin?: string,
+    product_discount?: number,
+    thumbnail?: string,
+    tax: {
+      rate?: number,
+      value: number
+    },
+    identifier_type?: id | sku,
+    identifier?: string,
+    sku_price?: number,
+    options?: {
+      id: number | string,
+      value?: string | number | string[],
+      price?: number
+    }[]
+  }[],
+  discounts?: {
+    code: string,
+    amount: number,
+    shipping_amount: number
+  },
+  payment: {
+    status: string,
+    method: string,
+    gateway: {
+      label: string,
+      reference_id: number | string
+    },
+    cash_on_delivery: {
+      amount: number
+    }
+  },
+  receiver: {
+    name: string,
+    phone: string,
+    country_code: string,
+    email: string,
+    notify: number
+  },
+  delivery_method?: string,
+  courier_id?: number | string,
+  shipping_cost?: number,
+  ship_to?: {
+    country: number,
+    city: number,
+    block?: string,
+    district?: number,
+    street_number?: string,
+    address?: string,
+    address_line?: string,
+    postal_code?: string,
+    geo_coordinates?: {
+      lat: number,
+      lng: number
+    },
+    house_desc?: string,
+    branch_id?: number | string
+  },
+  generate_invoice?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  reference_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## duplicate
+
+`orders.duplicate`
+
+Create a copy of an order. It uses stock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.orders.duplicate({
+	body: { order_id: 212342 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  external_order_id?: number | string | null,
+  external_reference_id?: number | string | null,
+  checkout_id?: number | string | null,
+  reference_id?: number | string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null,
+    rating?: string | null,
+    digital_content?: string | null,
+    gift_confirmation?: string | null
+  } | null,
+  date?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  updated_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  source?: string | null,
+  draft?: boolean | null,
+  read?: boolean | null,
+  source_details?: {
+    type?: string | null,
+    value?: string | null,
+    device?: string | null,
+    user-agent?: string | null,
+    utm_source?: string | null,
+    utm_campaign?: string | null,
+    utm_medium?: string | null,
+    utm_term?: string | null,
+    utm_content?: string | null,
+    ip?: string | null
+  } | null,
+  status?: {
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    customized?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  payment_method?: string | null,
+  payment_methods?: {
+    amount?: number | string | null,
+    payment_method?: string | null,
+    transaction_reference?: string | null
+  }[] | null,
+  receipt_image?: string | null,
+  currency?: string | null,
+  amounts?: {
+    sub_total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    shipping_cost?: {
+      amount?: number | string | null,
+      currency?: string | null,
+      original_cost?: number | string | null,
+      shipping_cost_discount?: number | string | null
+    } | null,
+    cash_on_delivery?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    tax?: {
+      percent?: string | null,
+      amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    discounts?: Record<string, JsonValue>[] | null,
+    total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  exchange_rate?: {
+    base_currency?: string | null,
+    exchange_currency?: string | null,
+    rate?: string | null
+  } | null,
+  scope_exchange_rate?: Record<string, JsonValue> | null,
+  campaign?: {
+    medium?: string | null,
+    source?: string | null,
+    campaign?: string | null
+  } | null,
+  gateway?: Record<string, JsonValue> | null,
+  show_weight?: boolean | null,
+  shipping_status?: string | null,
+  pending_payment_ends_at?: number | string | null,
+  total_weight?: string | null,
+  type?: string | null,
+  is_overweighted?: boolean | null,
+  has_customer_session?: boolean | null,
+  features?: {
+    shippable?: boolean | null,
+    is_international?: boolean | null,
+    internationally_shippable?: boolean | null,
+    digitalable?: boolean | null,
+    pickable?: boolean | null,
+    multiple_shipments_supported?: boolean | null,
+    order_type_price_quote?: boolean | null,
+    has_suspicious_alert?: boolean | null,
+    bullet_delivery?: {
+      is_bullet_delivery?: boolean | null,
+      bullet_countdown?: number | string | null,
+      on_demand_countdown?: number | string | null,
+      on_demand_delivery?: boolean | null,
+      on_demand_timer?: boolean | null
+    } | null,
+    wallet?: boolean | null
+  } | null,
+  receiver?: Record<string, JsonValue> | null,
+  actions?: {
+    cancellable?: boolean | null,
+    reorderable?: boolean | null,
+    payable?: boolean | null
+  } | null,
+  accepted_payment_methods?: string[] | null,
+  payment_actions?: {
+    refund_action?: {
+      refunded_transactions?: Record<string, JsonValue>[] | null,
+      pending_refund_amount?: number | string | null,
+      has_refund_amount?: boolean | null,
+      payment_method_label?: string | null,
+      can_print_refund_invoice?: boolean | null,
+      paid_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      refund_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      loyalty_point_programs?: Record<string, JsonValue>[] | null,
+      can_send_sms?: boolean | null,
+      can_send_sms_msg?: string | null,
+      can_refund_loyalty_prize_points?: boolean | null,
+      can_restore_loyalty_buy_from_store_points?: boolean | null,
+      can_refund_to_wallet?: boolean | null
+    } | null,
+    remaining_action?: {
+      has_remaining_amount?: boolean | null,
+      payment_method_label?: string | null,
+      paid_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      checkout_url?: string | null,
+      remaining_amount?: number | string | Record<string, JsonValue> | null
+    } | null
+  } | null,
+  address_incomplete?: boolean | null,
+  customer?: {
+    id?: number | string | null,
+    full_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    mobile?: number | string | null,
+    mobile_code?: string | null,
+    email?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null
+    } | null,
+    avatar?: string | null,
+    gender?: string | null,
+    birthday?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    city?: string | null,
+    country?: string | null,
+    country_code?: string | null,
+    currency?: string | null,
+    location?: string | null,
+    lang?: string | null,
+    created_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    type?: string | null,
+    groups?: Record<string, JsonValue>[] | null
+  } | null,
+  notes?: string | null,
+  fraud_reasons?: Record<string, JsonValue>[] | null,
+  bank?: Record<string, JsonValue> | null,
+  tags?: Record<string, JsonValue>[] | null,
+  is_price_quote?: boolean | null,
+  can_cancel?: boolean | null,
+  can_reorder?: boolean | null,
+  is_pending_payment?: boolean | null,
+  shipping?: JsonValue | null,
+  shipments?: JsonValue | null,
+  shipment_branch?: {
+    id?: number | string | null,
+    name?: string | null,
+    status?: string | null,
+    is_default?: boolean | null,
+    type?: Record<string, JsonValue> | null
+  }[] | null,
+  items?: {
+    id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    product_sku_id?: JsonValue | null,
+    quantity?: number | string | null,
+    free_quantity?: number | string | null,
+    currency?: string | null,
+    weight?: number | string | null,
+    weight_label?: string | null,
+    weight_type?: string | null,
+    product_type?: string | null,
+    product_thumbnail?: string | null,
+    mpn?: JsonValue | null,
+    gtin?: JsonValue | null,
+    amounts?: {
+      original_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      price_without_tax?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      total_discount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      tax?: {
+        percent?: string | null,
+        amount?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      } | null,
+      total?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    notes?: string | null,
+    product?: {
+      id?: number | string | null,
+      type?: string | null,
+      promotion?: {
+        title?: JsonValue | null,
+        sub_title?: JsonValue | null
+      } | null,
+      quantity?: number | string | null,
+      status?: string | null,
+      is_available?: boolean | null,
+      sku?: string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      sale_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      currency?: string | null,
+      url?: string | null,
+      thumbnail?: string | null,
+      has_special_price?: boolean | null,
+      regular_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      calories?: JsonValue | null,
+      mpn?: JsonValue | null,
+      gtin?: JsonValue | null,
+      description?: string | null,
+      has_preorder_campaign?: boolean | null,
+      preorder?: JsonValue | null,
+      favorite?: JsonValue | null,
+      features?: {
+        availability_notify?: {
+          email?: boolean | null,
+          sms?: boolean | null,
+          mobile?: boolean | null,
+          whatsapp?: boolean | null
+        } | null,
+        show_rating?: boolean | null
+      } | null,
+      starting_price?: JsonValue | null,
+      activePreorderCampaign?: JsonValue | null
+    } | null,
+    options?: JsonValue[] | null,
+    images?: JsonValue[] | null,
+    reservations?: JsonValue[] | null,
+    product_reservations?: JsonValue[] | null
+  }[] | null,
+  store?: {
+    id?: number | string | null,
+    store_id?: number | string | null,
+    user_id?: number | string | null,
+    user_email?: string | null,
+    username?: string | null,
+    name?: {
+      ar?: string | null,
+      en?: JsonValue | null
+    } | null,
+    avatar?: string | null,
+    plan?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Read one order with its customer, amounts, payment and shipping.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.orders.get({ order_id: 2116149737, format: 'light' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | — |
+| `format` | `light` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  external_order_id?: number | string | null,
+  external_reference_id?: number | string | null,
+  checkout_id?: number | string | null,
+  reference_id?: number | string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null,
+    rating?: string | null,
+    digital_content?: string | null,
+    gift_confirmation?: string | null
+  } | null,
+  date?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  updated_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  source?: string | null,
+  draft?: boolean | null,
+  read?: boolean | null,
+  source_details?: {
+    type?: string | null,
+    value?: string | null,
+    device?: string | null,
+    user-agent?: string | null,
+    utm_source?: string | null,
+    utm_campaign?: string | null,
+    utm_medium?: string | null,
+    utm_term?: string | null,
+    utm_content?: string | null,
+    ip?: string | null
+  } | null,
+  status?: {
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    customized?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  payment_method?: string | null,
+  payment_methods?: {
+    amount?: string | null,
+    payment_method?: string | null,
+    transaction_reference?: string | null
+  }[] | null,
+  receipt_image?: string | null,
+  currency?: string | null,
+  amounts?: {
+    sub_total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    shipping_cost?: {
+      amount?: number | string | null,
+      currency?: string | null,
+      original_cost?: number | string | null,
+      shipping_cost_discount?: number | string | null
+    } | null,
+    cash_on_delivery?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    tax?: {
+      percent?: string | null,
+      amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    discounts?: {
+      title?: string | null,
+      type?: string | null,
+      code?: string | null,
+      discount?: string | null,
+      currency?: string | null,
+      discounted_shipping?: string | null,
+      hasMarketing?: boolean | null
+    }[] | null,
+    total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  exchange_rate?: {
+    base_currency?: string | null,
+    exchange_currency?: string | null,
+    rate?: string | null
+  } | null,
+  scope_exchange_rate?: Record<string, JsonValue> | string | null,
+  campaign?: {
+    medium?: string | null,
+    source?: string | null,
+    campaign?: string | null
+  } | null,
+  gateway?: Record<string, JsonValue> | null,
+  show_weight?: boolean | null,
+  shipping_status?: string | null,
+  pending_payment_ends_at?: number | string | null,
+  total_weight?: string | null,
+  type?: string | null,
+  is_overweighted?: boolean | null,
+  has_customer_session?: boolean | null,
+  features?: {
+    shippable?: boolean | null,
+    is_international?: boolean | null,
+    internationally_shippable?: boolean | null,
+    digitalable?: boolean | null,
+    pickable?: boolean | null,
+    multiple_shipments_supported?: boolean | null,
+    order_type_price_quote?: boolean | null,
+    has_suspicious_alert?: boolean | null,
+    bullet_delivery?: {
+      is_bullet_delivery?: boolean | null,
+      bullet_countdown?: number | string | null,
+      on_demand_countdown?: number | string | null,
+      on_demand_delivery?: boolean | null,
+      on_demand_timer?: boolean | null
+    } | null,
+    wallet?: boolean | null
+  } | null,
+  receiver?: Record<string, JsonValue> | null,
+  actions?: {
+    cancellable?: boolean | null,
+    reorderable?: boolean | null,
+    payable?: boolean | null
+  } | null,
+  accepted_payment_methods?: string[] | null,
+  order_branches?: Record<string, JsonValue>[] | null,
+  payment_actions?: {
+    refund_action?: {
+      refunded_transactions?: Record<string, JsonValue>[] | null,
+      pending_refund_amount?: number | string | null,
+      has_refund_amount?: boolean | null,
+      payment_method_label?: string | null,
+      can_print_refund_invoice?: boolean | null,
+      paid_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      refund_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      loyalty_point_programs?: Record<string, JsonValue>[] | null,
+      can_send_sms?: boolean | null,
+      can_send_sms_msg?: string | null,
+      can_refund_loyalty_prize_points?: boolean | null,
+      can_restore_loyalty_buy_from_store_points?: boolean | null,
+      can_refund_to_wallet?: boolean | null
+    } | null,
+    remaining_action?: {
+      has_remaining_amount?: boolean | null,
+      payment_method_label?: string | null,
+      paid_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      checkout_url?: string | null,
+      remaining_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null
+  } | null,
+  address_incomplete?: boolean | null,
+  customer?: {
+    id?: number | string | null,
+    full_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    mobile?: number | string | null,
+    mobile_code?: string | null,
+    email?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null
+    } | null,
+    avatar?: string | null,
+    gender?: string | null,
+    birthday?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    city?: string | null,
+    country?: string | null,
+    country_code?: string | null,
+    currency?: string | null,
+    location?: string | null,
+    lang?: string | null,
+    created_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    type?: string | null,
+    groups?: Record<string, JsonValue>[] | null
+  } | null,
+  fraud_reasons?: Record<string, JsonValue>[] | null,
+  bank?: {
+    id?: number | string | null,
+    bank_name?: string | null,
+    bank_id?: number | string | null,
+    account_name?: string | null,
+    account_number?: string | null,
+    iban_number?: string | null,
+    iban_certificate?: string | null,
+    sbc_certificate?: string | null,
+    certificate_type?: string | null,
+    account_type?: string | null,
+    status?: string | null
+  } | null,
+  tags?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  notes?: JsonValue | null,
+  cod?: {
+    is_available?: boolean | null,
+    message?: string | null
+  } | null,
+  source_device?: string | null,
+  shipping?: {
+    id?: number | string | null,
+    app_id?: JsonValue | null,
+    company?: string | null,
+    logo?: string | null,
+    receiver?: {
+      name?: string | null,
+      email?: string | null,
+      phone?: string | null
+    } | null,
+    shipper?: {
+      name?: string | null,
+      company_name?: string | null,
+      email?: string | null,
+      phone?: string | null
+    } | null,
+    pickup_address?: {
+      country?: string | null,
+      country_code?: string | null,
+      city?: string | null,
+      shipping_address?: string | null,
+      street_number?: string | null,
+      block?: string | null,
+      postal_code?: string | null,
+      geo_coordinates?: {
+        lat?: number | string | null,
+        lng?: number | string | null
+      } | null
+    } | null,
+    address?: {
+      country?: string | null,
+      country_code?: string | null,
+      city?: string | null,
+      shipping_address?: string | null,
+      street_number?: string | null,
+      block?: string | null,
+      postal_code?: string | null,
+      geo_coordinates?: {
+        lat?: number | string | null,
+        lng?: number | string | null
+      } | null
+    } | null,
+    shipment?: {
+      id?: number | string | null,
+      pickup_id?: JsonValue | null,
+      tracking_link?: string | null,
+      label?: {
+        format?: string | null,
+        url?: string | null
+      } | null
+    } | null,
+    policy_options?: JsonValue[] | null,
+    shipment_reference?: number | string | null,
+    branch_id?: number | string | null
+  } | null,
+  shipments?: {
+    id?: number | string | null,
+    created_at?: JsonValue | null,
+    type?: string | null,
+    courier_id?: number | string | null,
+    courier_name?: string | null,
+    courier_logo?: string | null,
+    shipping_number?: JsonValue | null,
+    tracking_number?: JsonValue | null,
+    pickup_id?: JsonValue | null,
+    trackable?: boolean | null,
+    tracking_link?: JsonValue | null,
+    label?: JsonValue | null,
+    payment_method?: string | null,
+    source?: string | null,
+    status?: string | null,
+    total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cash_on_delivery?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    is_international?: boolean | null,
+    total_weight?: {
+      value?: number | string | null,
+      units?: string | null
+    } | null,
+    packages?: {
+      item_id?: number | string | null,
+      external_id?: JsonValue | null,
+      quantity?: number | string | null,
+      weight?: {
+        value?: number | string | null,
+        units?: string | null
+      } | null
+    }[] | null,
+    ship_from?: {
+      type?: string | null,
+      name?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      country?: string | null,
+      city?: string | null,
+      address_line?: string | null,
+      street_number?: string | null,
+      block?: string | null,
+      postal_code?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      branch_id?: number | string | null
+    } | null,
+    ship_to?: {
+      type?: string | null,
+      name?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      country?: string | null,
+      city?: string | null,
+      address_line?: string | null,
+      street_number?: string | null,
+      block?: string | null,
+      postal_code?: string | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    meta?: {
+      app_id?: number | string | null,
+      policy_options?: {
+        dimensions?: {
+          length?: string | null,
+          width?: string | null,
+          height?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  can_cancel?: boolean | null,
+  can_reorder?: boolean | null,
+  is_pending_payment?: boolean | null,
+  shipment_branch?: {
+    id?: number | string | null,
+    name?: string | null,
+    status?: string | null,
+    is_default?: boolean | null,
+    type?: JsonValue[] | null
+  }[] | null,
+  items?: {
+    id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    quantity?: number | string | null,
+    currency?: string | null,
+    weight?: number | string | null,
+    weight_label?: string | null,
+    amounts?: {
+      price_without_tax?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      total_discount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      tax?: {
+        percent?: string | null,
+        amount?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      } | null,
+      total?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    notes?: string | null,
+    product?: {
+      id?: number | string | null,
+      type?: string | null,
+      promotion?: {
+        title?: string | null,
+        sub_title?: JsonValue | null
+      } | null,
+      quantity?: number | string | null,
+      status?: string | null,
+      is_available?: boolean | null,
+      sku?: string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      sale_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      currency?: string | null,
+      url?: string | null,
+      thumbnail?: string | null,
+      has_special_price?: boolean | null,
+      regular_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      calories?: JsonValue | null,
+      mpn?: string | null,
+      gtin?: string | null,
+      description?: string | null,
+      favorite?: JsonValue | null,
+      features?: {
+        availability_notify?: {
+          email?: boolean | null,
+          sms?: boolean | null,
+          mobile?: boolean | null
+        } | null
+      } | null,
+      starting_price?: JsonValue | null
+    } | null,
+    options?: JsonValue[] | null,
+    images?: JsonValue[] | null,
+    codes?: JsonValue[] | null,
+    files?: JsonValue[] | null,
+    weight_type?: string | null,
+    product_type?: string | null,
+    product_thumbnail?: string | null,
+    mpn?: string | null,
+    gtin?: string | null
+  }[] | null,
+  product_reservations?: {
+    id?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    date?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List orders. Filter by status, date, customer, product or branch. Read pages in order, from 1.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.orders.list({
+	page: 1,
+	status: [566146469],
+	branch: [1866839222],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `customer.mobile \| customer.name \| shipping_number \| reference_id \| tag_name` | No | — |
+| `payment_method` | `(string \| number)[]` | No | — |
+| `status` | `(string \| number)[]` | No | — |
+| `from_date` | `string` | No | — |
+| `to_date` | `string` | No | — |
+| `country` | `number` | No | — |
+| `city` | `string` | No | — |
+| `product` | `string` | No | — |
+| `branch` | `(string \| number)[]` | No | — |
+| `tags` | `(string \| number)[]` | No | — |
+| `expanded` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `reference_id` | `number \| string` | No | — |
+| `coupon` | `string` | No | — |
+| `customer_id` | `number \| string` | No | — |
+| `shipping_app_id` | `(string \| number)[]` | No | — |
+| `source` | `(string \| number)[]` | No | — |
+| `sort_by` | `id \| total \| updated_at \| created_at` | No | — |
+| `accounting_services` | `qoyod \| daftra \| zoho_books` | No | — |
+| `unread` | `boolean` | No | — |
+| `assign_employee` | `(string \| number)[]` | No | — |
+| `selling_channel` | `(mobile \| mobile-app \| desktop \| affiliate \| mahly-app)[]` | No | — |
+| `created_by` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  external_reference_id?: number | string | null,
+  reference_id?: number | string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null
+  } | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  exchange_rate?: {
+    base_currency?: string | null,
+    exchange_currency?: string | null,
+    rate?: string | null
+  } | null,
+  scope_exchange_rate?: Record<string, JsonValue> | null,
+  date?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  source?: string | null,
+  status?: {
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    customized?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  draft?: boolean | null,
+  read?: boolean | null,
+  can_cancel?: boolean | null,
+  can_reorder?: boolean | null,
+  payment_method?: string | null,
+  payment_methods?: {
+    amount?: number | string | null,
+    payment_method?: string | null,
+    transaction_reference?: string | null
+  }[] | null,
+  is_pending_payment?: boolean | null,
+  pending_payment_ends_at?: number | string | null,
+  is_overweighted?: boolean | null,
+  features?: {
+    shippable?: boolean | null,
+    is_international?: boolean | null,
+    internationally_shippable?: boolean | null,
+    digitalable?: boolean | null,
+    pickable?: boolean | null,
+    has_suspicious_alert?: boolean | null,
+    bullet_delivery?: {
+      is_bullet_delivery?: boolean | null,
+      bullet_countdown?: number | string | null,
+      on_demand_countdown?: number | string | null,
+      on_demand_delivery?: boolean | null,
+      on_demand_timer?: boolean | null
+    } | null
+  } | null,
+  gateway?: Record<string, JsonValue> | null,
+  payment_actions?: {
+    refund_action?: {
+      refunded_transactions?: Record<string, JsonValue>[] | null,
+      pending_refund_amount?: number | string | null,
+      has_refund_amount?: boolean | null,
+      payment_method_label?: string | null,
+      can_print_refund_invoice?: boolean | null,
+      paid_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      refund_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      loyalty_point_programs?: Record<string, JsonValue>[] | null,
+      can_send_sms?: boolean | null,
+      can_send_sms_msg?: string | null,
+      can_refund_loyalty_prize_points?: boolean | null,
+      can_restore_loyalty_buy_from_store_points?: boolean | null,
+      can_refund_to_wallet?: boolean | null
+    } | null,
+    remaining_action?: {
+      has_remaining_amount?: boolean | null,
+      payment_method_label?: string | null,
+      paid_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      checkout_url?: string | null,
+      remaining_amount?: number | string | Record<string, JsonValue> | null
+    } | null
+  } | null,
+  items?: {
+    name?: string | null,
+    quantity?: number | string | null,
+    thumbnail?: string | null
+  }[] | null,
+  customer?: {
+    id?: number | string | null,
+    full_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    mobile?: number | string | null,
+    mobile_code?: string | null,
+    email?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null
+    } | null,
+    avatar?: string | null,
+    gender?: string | null,
+    birthday?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    city?: string | null,
+    country?: string | null,
+    country_code?: string | null,
+    currency?: string | null,
+    location?: string | null,
+    lang?: string | null,
+    created_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    type?: string | null,
+    groups?: Record<string, JsonValue>[] | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: {
+    next?: string | null
+  } | JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`orders.listHistory`
+
+List the status changes and notes of an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.orders.listHistory({ order_id: 2116149737, page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  note?: string | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  created_by?: {
+    id?: number | string | null,
+    name?: string | null,
+    avatar?: string | null
+  } | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: {
+    next?: string | null
+  } | JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## relocateStock
+
+`orders.relocateStock`
+
+Take the items of an order from another branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.orders.relocateStock({
+	order_id: 2116149737,
+	body: {
+		source: 1923546554,
+		destination: 495787195,
+		items: [{ id: 123413414, quantity: 2 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  source: number,
+  destination: number,
+  items?: {
+    id: number | string,
+    quantity: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runAction
+
+`orders.runAction`
+
+Run one action on many orders, such as refund, cancel, delete, send an invoice or make shipping labels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.orders.runAction({
+	body: {
+		operations: [{ action_name: 'print_prepare_list' }, {
+			action_name: 'change_status',
+			value: {
+				status: 525144736,
+				send_status_sms: true,
+				return_police: true,
+				restore_items: true,
+				note: 'one note',
+				branch_id: 21123,
+			},
+		}, {
+			action_name: 'assign_users',
+			value: [461258256, 1968921873],
+		}, {
+			action_name: 'assign_tags',
+			value: ['new tag', 'tag 3'],
+		}],
+		filters: {
+			order_ids: [1296837389, 1936133132],
+			order_status: [3, 5],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  operations: {
+    action_name: create_shipping_policy | create_return_policy | print_shipping_policy | cancel_policy | assign_users | export | assign_tags | change_status | print_prepare_list | print_invoice | send_invoice | print_invoice_summary | send_payment_link | extend_payment_due | resend_codes | send_rating | mark_as_read | refund | delete,
+    value?: (
+      {
+        status: string,
+        send_status_sms?: boolean,
+        return_police?: boolean,
+        restore_items?: boolean,
+        note?: string,
+        branch_id?: number | string
+      } | number[] | string[] | number | string
+    )[] | Record<string, JsonValue>
+  }[],
+  filters: {
+    order_ids?: (number | string)[],
+    order_status?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  operation_id?: number | string | null,
+  action_name?: string | null,
+  status?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`orders.setStatus`
+
+Change the status of an order. The customer can get a message, and restore_items puts the items back in stock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.orders.setStatus({
+	order_id: 2116149737,
+	body: { slug: 'restoring', restore_items: true, send_status_sms: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status_id?: number | string,
+  slug?: string,
+  note?: string,
+  restore_items?: boolean,
+  send_status_sms?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatusesFromFile
+
+`orders.setStatusesFromFile`
+
+Change the status of many orders from an xlsx file. Customers can get messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.orders.setStatusesFromFile({ file: 'https://example.org/statuses.xlsx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## update
+
+`orders.update`
+
+Change the customer, address, delivery, payment or coupon of an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.orders.update({
+	order_id: 2116149737,
+	body: {
+		customer: {
+			id: 1209983424,
+			name: 'new name',
+			mobile: '+966566666666',
+			email: 'mail@mail.com',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer?: {
+    id?: number | string,
+    name?: string,
+    mobile?: string,
+    email?: string
+  },
+  receiver?: {
+    name?: string,
+    country_code?: string,
+    phone?: string,
+    email?: string,
+    notify?: boolean
+  },
+  delivery_method?: string,
+  branch_id?: number | string,
+  courier_id?: number | string,
+  ship_to?: {
+    country: number,
+    city: number,
+    district: number,
+    block: string,
+    street_number: string,
+    address_line: string,
+    postal_code: string,
+    short_address?: string,
+    building_number?: string,
+    additional_number?: string,
+    address?: string,
+    geo_coordinates: {
+      lat: number,
+      lng: number
+    }
+  },
+  payment?: {
+    status?: string,
+    method?: string,
+    store_bank_id?: number | string,
+    receipt_image_path?: string,
+    accepted_methods?: string[],
+    cash_on_delivery?: {
+      amount?: number,
+      currency?: string
+    }
+  },
+  coupon_code?: string,
+  employees?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  external_order_id?: number | string | null,
+  external_reference_id?: number | string | null,
+  checkout_id?: number | string | null,
+  reference_id?: number | string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null,
+    rating?: string | null,
+    digital_content?: string | null,
+    gift_confirmation?: string | null
+  } | null,
+  date?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  updated_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  source?: string | null,
+  draft?: boolean | null,
+  read?: boolean | null,
+  source_details?: {
+    type?: string | null,
+    value?: string | null,
+    device?: string | null,
+    user-agent?: string | null,
+    utm_source?: string | null,
+    utm_campaign?: string | null,
+    utm_medium?: string | null,
+    utm_term?: string | null,
+    utm_content?: string | null,
+    ip?: string | null
+  } | null,
+  status?: {
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    customized?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  payment_method?: string | null,
+  payment_methods?: {
+    amount?: number | string | null,
+    payment_method?: string | null,
+    transaction_reference?: string | null
+  }[] | null,
+  receipt_image?: string | null,
+  currency?: string | null,
+  amounts?: {
+    sub_total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    shipping_cost?: {
+      amount?: number | string | null,
+      currency?: string | null,
+      original_cost?: number | string | null,
+      shipping_cost_discount?: number | string | null
+    } | null,
+    cash_on_delivery?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    tax?: {
+      percent?: string | null,
+      amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    discounts?: Record<string, JsonValue>[] | null,
+    total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  exchange_rate?: {
+    base_currency?: string | null,
+    exchange_currency?: string | null,
+    rate?: string | null
+  } | null,
+  scope_exchange_rate?: Record<string, JsonValue> | null,
+  campaign?: {
+    medium?: string | null,
+    source?: string | null,
+    campaign?: string | null
+  } | null,
+  gateway?: Record<string, JsonValue> | null,
+  show_weight?: boolean | null,
+  shipping_status?: string | null,
+  pending_payment_ends_at?: number | string | null,
+  total_weight?: string | null,
+  type?: string | null,
+  is_overweighted?: boolean | null,
+  has_customer_session?: boolean | null,
+  features?: {
+    shippable?: boolean | null,
+    is_international?: boolean | null,
+    internationally_shippable?: boolean | null,
+    digitalable?: boolean | null,
+    pickable?: boolean | null,
+    multiple_shipments_supported?: boolean | null,
+    order_type_price_quote?: boolean | null,
+    has_suspicious_alert?: boolean | null,
+    bullet_delivery?: {
+      is_bullet_delivery?: boolean | null,
+      bullet_countdown?: number | string | null,
+      on_demand_countdown?: number | string | null,
+      on_demand_delivery?: boolean | null,
+      on_demand_timer?: boolean | null
+    } | null,
+    wallet?: boolean | null
+  } | null,
+  receiver?: Record<string, JsonValue> | null,
+  actions?: {
+    cancellable?: boolean | null,
+    reorderable?: boolean | null,
+    payable?: boolean | null
+  } | null,
+  accepted_payment_methods?: string[] | null,
+  payment_actions?: {
+    refund_action?: {
+      refunded_transactions?: Record<string, JsonValue>[] | null,
+      pending_refund_amount?: number | string | null,
+      has_refund_amount?: boolean | null,
+      payment_method_label?: string | null,
+      can_print_refund_invoice?: boolean | null,
+      paid_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      refund_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      loyalty_point_programs?: Record<string, JsonValue>[] | null,
+      can_send_sms?: boolean | null,
+      can_send_sms_msg?: string | null,
+      can_refund_loyalty_prize_points?: boolean | null,
+      can_restore_loyalty_buy_from_store_points?: boolean | null,
+      can_refund_to_wallet?: boolean | null
+    } | null,
+    remaining_action?: {
+      has_remaining_amount?: boolean | null,
+      payment_method_label?: string | null,
+      paid_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      checkout_url?: string | null,
+      remaining_amount?: number | string | Record<string, JsonValue> | null
+    } | null
+  } | null,
+  address_incomplete?: boolean | null,
+  customer?: {
+    id?: number | string | null,
+    full_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    mobile?: number | string | null,
+    mobile_code?: string | null,
+    email?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null
+    } | null,
+    avatar?: string | null,
+    gender?: string | null,
+    birthday?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    city?: string | null,
+    country?: string | null,
+    country_code?: string | null,
+    currency?: string | null,
+    location?: string | null,
+    lang?: string | null,
+    created_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    type?: string | null,
+    groups?: Record<string, JsonValue>[] | null
+  } | null,
+  notes?: string | null,
+  fraud_reasons?: Record<string, JsonValue>[] | null,
+  bank?: Record<string, JsonValue> | null,
+  tags?: Record<string, JsonValue>[] | null,
+  is_price_quote?: boolean | null,
+  can_cancel?: boolean | null,
+  can_reorder?: boolean | null,
+  is_pending_payment?: boolean | null,
+  shipping?: JsonValue | null,
+  shipments?: JsonValue | null,
+  shipment_branch?: {
+    id?: number | string | null,
+    name?: string | null,
+    status?: string | null,
+    is_default?: boolean | null,
+    type?: Record<string, JsonValue> | null
+  }[] | null,
+  items?: {
+    id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    product_sku_id?: JsonValue | null,
+    quantity?: number | string | null,
+    free_quantity?: number | string | null,
+    currency?: string | null,
+    weight?: number | string | null,
+    weight_label?: string | null,
+    weight_type?: string | null,
+    product_type?: string | null,
+    product_thumbnail?: string | null,
+    mpn?: JsonValue | null,
+    gtin?: JsonValue | null,
+    amounts?: {
+      original_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      price_without_tax?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      total_discount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      tax?: {
+        percent?: string | null,
+        amount?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      } | null,
+      total?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    notes?: string | null,
+    product?: {
+      id?: number | string | null,
+      type?: string | null,
+      promotion?: {
+        title?: JsonValue | null,
+        sub_title?: JsonValue | null
+      } | null,
+      quantity?: number | string | null,
+      status?: string | null,
+      is_available?: boolean | null,
+      sku?: string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      sale_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      currency?: string | null,
+      url?: string | null,
+      thumbnail?: string | null,
+      has_special_price?: boolean | null,
+      regular_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      calories?: JsonValue | null,
+      mpn?: JsonValue | null,
+      gtin?: JsonValue | null,
+      description?: string | null,
+      has_preorder_campaign?: boolean | null,
+      preorder?: JsonValue | null,
+      favorite?: JsonValue | null,
+      features?: {
+        availability_notify?: {
+          email?: boolean | null,
+          sms?: boolean | null,
+          mobile?: boolean | null,
+          whatsapp?: boolean | null
+        } | null,
+        show_rating?: boolean | null
+      } | null,
+      starting_price?: JsonValue | null,
+      activePreorderCampaign?: JsonValue | null
+    } | null,
+    options?: JsonValue[] | null,
+    images?: JsonValue[] | null,
+    reservations?: JsonValue[] | null,
+    product_reservations?: JsonValue[] | null
+  }[] | null,
+  store?: {
+    id?: number | string | null,
+    store_id?: number | string | null,
+    user_id?: number | string | null,
+    user_email?: string | null,
+    username?: string | null,
+    name?: {
+      ar?: string | null,
+      en?: JsonValue | null
+    } | null,
+    avatar?: string | null,
+    plan?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

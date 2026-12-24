@@ -1,0 +1,1473 @@
+---
+title: "Salla API: Shipments"
+sidebarTitle: "Shipments"
+description: "Salla API reference for Shipments: 8 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`shipments.cancel`
+
+Cancel a shipment with the courier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.shipments.cancel({ shipment_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipment_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tracking_link?: string | null,
+  ship_to?: {
+    country?: string | null,
+    city?: string | null,
+    company?: string | null,
+    branch_id?: number | string | null,
+    address_line?: string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: JsonValue | null,
+    phone?: string | null,
+    street_number?: string | null,
+    block?: string | null,
+    postal_code?: string | null,
+    geo_coordinates?: {
+      lat?: string | null,
+      lng?: string | null
+    } | null
+  } | null | null,
+  id?: number | string | null,
+  type?: string | null,
+  tags?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  courier_id?: number | string | null,
+  courier_name?: string | null,
+  courier_logo?: string | null,
+  shipping_number?: string | null,
+  tracking_number?: string | null,
+  pickup_id?: number | string | null,
+  trackable?: boolean | null,
+  payment_method?: string | null,
+  source?: string | null,
+  status?: string | Record<string, JsonValue> | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  cash_on_delivery?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  is_international?: boolean | null,
+  packages?: {
+    item_id?: number | string | null,
+    external_id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    quantity?: number | string | null,
+    hs_code?: string | null,
+    weight?: {
+      value?: string | null,
+      unit?: string | null
+    } | null
+  }[] | null,
+  ship_from?: {
+    country?: string | null,
+    city?: string | null,
+    company?: string | null,
+    branch_id?: number | string | null,
+    address_line?: string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: JsonValue | null,
+    phone?: string | null,
+    street_number?: string | null,
+    block?: string | null,
+    postal_code?: string | null,
+    geo_coordinates?: {
+      lat?: string | null,
+      lng?: string | null
+    } | null
+  } | null | null,
+  translated_status?: string | null,
+  tracking_url?: string | null,
+  driver_info?: {
+    name?: string | null,
+    mobile?: string | null,
+    reference_number?: string | null
+  } | null,
+  order_id?: number | string | null,
+  order_reference_id?: number | string | null,
+  reference?: {
+    external_id?: JsonValue | null,
+    external_additional_id?: JsonValue | null
+  } | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  courier?: {
+    id?: number | string | null,
+    name?: string | null,
+    logo?: string | null
+  } | null,
+  external_company_name?: string | null,
+  label?: JsonValue[] | null,
+  billing_account?: string | null,
+  description?: JsonValue | null,
+  remarks?: JsonValue | null,
+  service_types?: JsonValue[] | null,
+  shipping_route?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  meta?: {
+    app_id?: JsonValue | null,
+    policy_options?: {
+      boxes?: number | string | null
+    } | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`shipments.create`
+
+Create a shipment or a return with a courier. It can cost money.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.shipments.create({
+	body: {
+		overwrite_exists_pending: true,
+		courier_id: 1927161457,
+		order_id: 54534523,
+		shipment_type: 'shipment',
+		payment_method: 'pre_paid',
+		cash_on_delivery: { amount: 10.7, currency: 'SAR' },
+		description: 'Fashion Apparel - 3 T-Shirts',
+		remarks: 'Customer requested delivery after 5 PM',
+		external_id: '34567898',
+		external_additional_id: 'OM656545543',
+		external_company_name: 'Salla Express',
+		service_types: ['international', 'normal', 'fulfillment'],
+		policy_options: { boxes: 1 },
+		ship_to: {
+			name: 'Mohammed Khalid',
+			email: 'test@gmail.com',
+			phone: '966501636784',
+			country: 1473353380,
+			city: 1473353380,
+			postal_code: '95128',
+			street_number: '2345',
+			block: 'السلام',
+			address_line: 'شارع عبدالله  سنابل السلام  مكة  السعوديه',
+			geo_coordinates: { lat: 21.3825905096851, lng: 39.77319103068542 },
+		},
+		ship_from: {
+			type: 'address',
+			name: 'الفرع الرئيسي',
+			email: '',
+			phone: '966501636784',
+			country: 1473353380,
+			city: 1939592358,
+			address_line: 'Mecca,السعودية',
+			street_number: '1234',
+			block: 'block',
+			postal_code: '1234',
+			geo_coordinates: {
+				latitude: [21.3825905096851],
+				longitude: [39.77319103068542],
+			},
+		},
+		packages: [{
+			external_id: null,
+			name: 'منتج تجريبي',
+			sku: '52743-145',
+			quantity: 1,
+			price: { amount: 25.5, currency: 'SAR' },
+			weight: { value: 5, units: 'kg' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  overwrite_exists_pending?: boolean,
+  courier_id: number | string,
+  order_id?: number | string,
+  shipment_id?: number | string,
+  shipment_type: return | shipment,
+  payment_method: cod | pre_paid,
+  cash_on_delivery?: {
+    amount: number,
+    currency: string
+  },
+  description?: string,
+  remarks?: string,
+  external_id?: number | string,
+  external_additional_id?: number | string,
+  external_company_name?: string,
+  service_types?: string[],
+  policy_options?: Record<string, JsonValue>,
+  ship_to?: {
+    name: string,
+    email: string,
+    phone: string,
+    country: string | number,
+    city: string | number,
+    address_line: string,
+    street_number: string,
+    block: string,
+    short_address?: string | null,
+    building_number?: string | null,
+    additional_number?: number | null,
+    postal_code: string | null,
+    country_id?: number | string,
+    city_id?: number | string,
+    geo_coordinates: {
+      lat: string | number,
+      lng: string | number
+    }
+  },
+  ship_from?: {
+    type: address | branch,
+    branch_id?: number | string,
+    name?: string,
+    email?: string,
+    phone?: string,
+    country?: string | number,
+    city?: string | number,
+    address_line?: string,
+    street_number?: string,
+    block?: string,
+    short_address?: string | null,
+    building_number?: string | null,
+    additional_number?: number | null,
+    postal_code?: string | null,
+    country_id?: number | string,
+    city_id?: number | string,
+    geo_coordinates?: {
+      lat?: string,
+      lng?: string,
+      latitude?: number[],
+      longitude?: number[]
+    }
+  },
+  packages: {
+    external_id?: number | string | null,
+    name?: string,
+    sku?: string,
+    price?: {
+      amount?: number,
+      currency?: string
+    },
+    quantity?: number,
+    weight?: {
+      value?: number,
+      units?: kg | g | lb | oz
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tracking_link?: string | null,
+  ship_to?: {
+    country?: string | null,
+    city?: string | null,
+    company?: string | null,
+    branch_id?: number | string | null,
+    address_line?: string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: JsonValue | null,
+    phone?: string | null,
+    street_number?: string | null,
+    block?: string | null,
+    postal_code?: string | null,
+    geo_coordinates?: {
+      lat?: string | null,
+      lng?: string | null
+    } | null
+  } | null | null,
+  id?: number | string | null,
+  type?: string | null,
+  tags?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  courier_id?: number | string | null,
+  courier_name?: string | null,
+  courier_logo?: string | null,
+  shipping_number?: string | null,
+  tracking_number?: string | null,
+  pickup_id?: number | string | null,
+  trackable?: boolean | null,
+  payment_method?: string | null,
+  source?: string | null,
+  status?: string | Record<string, JsonValue> | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  cash_on_delivery?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  is_international?: boolean | null,
+  packages?: {
+    item_id?: number | string | null,
+    external_id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    quantity?: number | string | null,
+    hs_code?: string | null,
+    weight?: {
+      value?: string | null,
+      unit?: string | null
+    } | null
+  }[] | null,
+  ship_from?: {
+    country?: string | null,
+    city?: string | null,
+    company?: string | null,
+    branch_id?: number | string | null,
+    address_line?: string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: JsonValue | null,
+    phone?: string | null,
+    street_number?: string | null,
+    block?: string | null,
+    postal_code?: string | null,
+    geo_coordinates?: {
+      lat?: string | null,
+      lng?: string | null
+    } | null
+  } | null | null,
+  translated_status?: string | null,
+  tracking_url?: string | null,
+  driver_info?: {
+    name?: string | null,
+    mobile?: string | null,
+    reference_number?: string | null
+  } | null,
+  order_id?: number | string | null,
+  order_reference_id?: number | string | null,
+  reference?: {
+    external_id?: JsonValue | null,
+    external_additional_id?: JsonValue | null
+  } | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  courier?: {
+    id?: number | string | null,
+    name?: string | null,
+    logo?: string | null
+  } | null,
+  external_company_name?: string | null,
+  label?: JsonValue[] | null,
+  billing_account?: string | null,
+  description?: JsonValue | null,
+  remarks?: JsonValue | null,
+  service_types?: JsonValue[] | null,
+  shipping_route?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  meta?: {
+    app_id?: JsonValue | null,
+    policy_options?: {
+      boxes?: number | string | null
+    } | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`shipments.get`
+
+Read one shipment.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.shipments.get({ shipment_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipment_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tracking_link?: string | null,
+  ship_to?: {
+    country?: string | null,
+    city?: string | null,
+    company?: string | null,
+    branch_id?: number | string | null,
+    address_line?: string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: JsonValue | null,
+    phone?: string | null,
+    street_number?: string | null,
+    block?: string | null,
+    postal_code?: string | null,
+    geo_coordinates?: {
+      lat?: string | null,
+      lng?: string | null
+    } | null
+  } | null | null,
+  id?: number | string | null,
+  type?: string | null,
+  tags?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  courier_id?: number | string | null,
+  courier_name?: string | null,
+  courier_logo?: string | null,
+  shipping_number?: string | null,
+  tracking_number?: string | null,
+  pickup_id?: number | string | null,
+  trackable?: boolean | null,
+  payment_method?: string | null,
+  source?: string | null,
+  status?: string | Record<string, JsonValue> | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  cash_on_delivery?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  is_international?: boolean | null,
+  packages?: {
+    item_id?: number | string | null,
+    external_id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    quantity?: number | string | null,
+    hs_code?: string | null,
+    weight?: {
+      value?: string | null,
+      unit?: string | null
+    } | null
+  }[] | null,
+  ship_from?: {
+    country?: string | null,
+    city?: string | null,
+    company?: string | null,
+    branch_id?: number | string | null,
+    address_line?: string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: JsonValue | null,
+    phone?: string | null,
+    street_number?: string | null,
+    block?: string | null,
+    postal_code?: string | null,
+    geo_coordinates?: {
+      lat?: string | null,
+      lng?: string | null
+    } | null
+  } | null | null,
+  translated_status?: string | null,
+  tracking_url?: string | null,
+  driver_info?: {
+    name?: string | null,
+    mobile?: string | null,
+    reference_number?: string | null
+  } | null,
+  order_id?: number | string | null,
+  order_reference_id?: number | string | null,
+  reference?: {
+    external_id?: JsonValue | null,
+    external_additional_id?: JsonValue | null
+  } | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  courier?: {
+    id?: number | string | null,
+    name?: string | null,
+    logo?: string | null
+  } | null,
+  external_company_name?: string | null,
+  label?: JsonValue[] | null,
+  billing_account?: string | null,
+  description?: JsonValue | null,
+  remarks?: JsonValue | null,
+  service_types?: JsonValue[] | null,
+  shipping_route?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  meta?: {
+    app_id?: JsonValue | null,
+    policy_options?: {
+      boxes?: number | string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shipments.list`
+
+List shipments. Filter by order, courier, status or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.shipments.list({
+	order_id: 1743861419,
+	courier_id: 1723506348,
+	courier_slug: 'smsa',
+	status: 'delivered',
+	shipment_type: 'shipment',
+	payment_method: 'pre_paid',
+	from_date: '2024-11-29',
+	to_date: '2024-12-29',
+	ship_to_country_id: 1473353380,
+	ship_to_country_code: 'SA',
+	ship_to_city_id: 566146469,
+	ship_from_country_id: 1473353380,
+	ship_from_country_code: 'SA',
+	ship_from_city_id: 566146469,
+	source: 'api',
+	per_page: 5,
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | No | — |
+| `courier_id` | `number \| string` | No | — |
+| `courier_slug` | `string` | No | — |
+| `status` | `created \| in_progress \| in_transit \| received_at_final_hub \| to_be_reattempted \| reattempted \| unable_to_deliver \| delivering \| delivered \| partially_delivered \| shipped \| cancelled \| lost \| damaged \| return_to_origin \| return_in_progress` | No | — |
+| `shipment_type` | `string` | No | — |
+| `payment_method` | `string` | No | — |
+| `from_date` | `string` | No | — |
+| `to_date` | `string` | No | — |
+| `ship_to_country_id` | `number` | No | — |
+| `ship_to_country_code` | `string` | No | — |
+| `ship_to_city_id` | `number` | No | — |
+| `ship_from_country_id` | `number` | No | — |
+| `ship_from_country_code` | `string` | No | — |
+| `ship_from_city_id` | `number` | No | — |
+| `source` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  order_id?: number | string | null,
+  order_reference_id?: number | string | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  type?: string | null,
+  tags?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  courier_id?: number | string | null,
+  courier_name?: string | null,
+  courier_logo?: string | null,
+  shipping_number?: string | null,
+  tracking_number?: string | null,
+  pickup_id?: JsonValue | string | null,
+  trackable?: boolean | null,
+  tracking_link?: string | null,
+  label?: {
+    format?: string | null,
+    url?: string | null
+  } | null,
+  payment_method?: string | null,
+  source?: string | null,
+  status?: string | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  cash_on_delivery?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  is_international?: boolean | null,
+  total_weight?: {
+    value?: number | string | null,
+    units?: string | null
+  } | null,
+  packages?: {
+    item_id?: number | string | null,
+    external_id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    quantity?: number | string | null,
+    weight?: {
+      value?: number | string | null,
+      units?: string | null
+    } | null
+  }[] | null,
+  ship_from?: {
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    country?: string | null,
+    city?: string | null,
+    address_line?: string | null,
+    street_number?: JsonValue | string | null,
+    block?: JsonValue | string | null,
+    postal_code?: JsonValue | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    branch_id?: number | string | null
+  } | null,
+  ship_to?: {
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    country?: string | null,
+    city?: string | null,
+    address_line?: string | null,
+    street_number?: string | null,
+    block?: string | null,
+    postal_code?: string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  meta?: {
+    app_id?: number | string | null,
+    policy_options?: {
+      shipment_content_type?: string[] | null,
+      packaging_type?: string[] | null,
+      boxes?: number | string | null
+    } | null
+  } | null,
+  billing_account?: string | null,
+  pagination?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestLabel
+
+`shipments.requestLabel`
+
+Ask the courier for a shipping label. It can cost money. Only apps that Salla allows can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.shipments.requestLabel({
+	body: { shipment_id: 739574177 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  shipment_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  order_id?: number | string | null,
+  order_reference_id?: number | string | null,
+  reference?: string | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  type?: string | null,
+  tags?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  courier_id?: number | string | null,
+  courier_name?: string | null,
+  courier_logo?: string | null,
+  external_company_name?: string | null,
+  shipping_number?: string | null,
+  tracking_number?: string | null,
+  pickup_id?: number | string | null,
+  trackable?: boolean | null,
+  tracking_link?: string | null,
+  tracking_embed_link?: string | null,
+  estimated_delivery_at?: string | null,
+  actual_delivered_at?: string | null,
+  label?: string | null,
+  payment_method?: string | null,
+  source?: string | null,
+  status?: string | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  cash_on_delivery?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  amounts?: {
+    sub_total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    shipping_cost?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cash_on_delivery?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    tax?: {
+      percent?: string | null,
+      amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    discounts?: string[] | null,
+    total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  exchange_rate?: {
+    base_currency?: string | null,
+    exchange_currency?: string | null,
+    rate?: number | string | null
+  } | null,
+  is_international?: boolean | null,
+  is_bullet_delivery?: boolean | null,
+  is_mahly_express?: boolean | null,
+  total_weight?: {
+    value?: number | string | null,
+    units?: string | null
+  } | null,
+  billing_account?: string | null,
+  description?: string | null,
+  remarks?: string | null,
+  shipping_route?: string | null,
+  service_types?: string[] | null,
+  packages?: {
+    item_id?: number | string | null,
+    external_id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    quantity?: number | string | null,
+    weight?: {
+      value?: number | string | null,
+      units?: string | null
+    } | null,
+    options?: string[] | null
+  }[] | null,
+  ship_from?: {
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    country?: string | null,
+    country_id?: number | string | null,
+    country_code?: string | null,
+    region?: {
+      id?: number | string | null,
+      name?: string | null,
+      code?: string | null
+    } | null,
+    city?: string | null,
+    city_id?: number | string | null,
+    district?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    address_line?: string | null,
+    address_line_two?: string | null,
+    street_number?: string | null,
+    block?: string | null,
+    subblock?: JsonValue | null,
+    short_address?: string | null,
+    building_number?: string | null,
+    additional_number?: string | null,
+    postal_code?: string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    branch_id?: number | string | null
+  } | null,
+  ship_to?: {
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    country?: string | null,
+    country_id?: number | string | null,
+    country_code?: string | null,
+    region?: {
+      id?: number | string | null,
+      name?: string | null,
+      code?: string | null
+    } | null,
+    city?: string | null,
+    city_id?: number | string | null,
+    district?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    address_line?: string | null,
+    address_line_two?: string | null,
+    street_number?: string | null,
+    block?: string | null,
+    subblock?: string | null,
+    short_address?: string | null,
+    building_number?: string | null,
+    additional_number?: string | null,
+    postal_code?: string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  driver_info?: string | null,
+  meta?: {
+    app_id?: number | string | null,
+    policy_options?: string[] | null,
+    commercial_invoice_url?: JsonValue | null,
+    delivery_model?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## return
+
+`shipments.return`
+
+Send a shipment back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.shipments.return({ shipment_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipment_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tracking_link?: string | null,
+  ship_to?: {
+    country?: string | null,
+    city?: string | null,
+    company?: string | null,
+    branch_id?: number | string | null,
+    address_line?: string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: JsonValue | null,
+    phone?: string | null,
+    street_number?: string | null,
+    block?: string | null,
+    postal_code?: string | null,
+    geo_coordinates?: {
+      lat?: string | null,
+      lng?: string | null
+    } | null
+  } | null | null,
+  id?: number | string | null,
+  type?: string | null,
+  tags?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  courier_id?: number | string | null,
+  courier_name?: string | null,
+  courier_logo?: string | null,
+  shipping_number?: string | null,
+  tracking_number?: string | null,
+  pickup_id?: number | string | null,
+  trackable?: boolean | null,
+  payment_method?: string | null,
+  source?: string | null,
+  status?: string | Record<string, JsonValue> | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  cash_on_delivery?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  is_international?: boolean | null,
+  packages?: {
+    item_id?: number | string | null,
+    external_id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    quantity?: number | string | null,
+    hs_code?: string | null,
+    weight?: {
+      value?: string | null,
+      unit?: string | null
+    } | null
+  }[] | null,
+  ship_from?: {
+    country?: string | null,
+    city?: string | null,
+    company?: string | null,
+    branch_id?: number | string | null,
+    address_line?: string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: JsonValue | null,
+    phone?: string | null,
+    street_number?: string | null,
+    block?: string | null,
+    postal_code?: string | null,
+    geo_coordinates?: {
+      lat?: string | null,
+      lng?: string | null
+    } | null
+  } | null | null,
+  translated_status?: string | null,
+  tracking_url?: string | null,
+  driver_info?: {
+    name?: string | null,
+    mobile?: string | null,
+    reference_number?: string | null
+  } | null,
+  order_id?: number | string | null,
+  order_reference_id?: number | string | null,
+  reference?: {
+    external_id?: JsonValue | null,
+    external_additional_id?: JsonValue | null
+  } | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  courier?: {
+    id?: number | string | null,
+    name?: string | null,
+    logo?: string | null
+  } | null,
+  external_company_name?: string | null,
+  label?: JsonValue[] | null,
+  billing_account?: string | null,
+  description?: JsonValue | null,
+  remarks?: JsonValue | null,
+  service_types?: JsonValue[] | null,
+  shipping_route?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  meta?: {
+    app_id?: JsonValue | null,
+    policy_options?: {
+      boxes?: number | string | null
+    } | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## track
+
+`shipments.track`
+
+Read the tracking steps of a shipment.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.shipments.track({ shipment_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipment_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  order_id?: number | string | null,
+  order_reference_id?: number | string | null,
+  type?: string | null,
+  courier_id?: number | string | null,
+  courier_name?: string | null,
+  courier_logo?: string | null,
+  shipping_number?: string | null,
+  tracking_number?: string | null,
+  pickup_id?: JsonValue | null,
+  trackable?: boolean | null,
+  tracking_link?: string | null,
+  label?: {
+    format?: string | null,
+    url?: string | null
+  } | null,
+  status?: string | null,
+  history?: {
+    status?: string | null,
+    note?: string | null,
+    create_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shipments.update`
+
+Change a shipment: status, tracking number or label. The customer can see it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.shipments.update({
+	shipment_id: 2116149737,
+	body: {
+		shipment_number: '846984645',
+		order_id: 76587644,
+		tracking_number: '54563653',
+		tracking_link: 'https://api.shipengine.com/v1/labels/498498496/track',
+		status: 'delivered',
+		status_note: 'The shipment has been delivered',
+		actual_updated_at: '2026-11-03T14:35:00+03:00',
+		status_reason: 'delivered_to_reception',
+		attempt_number: 1,
+		location: {
+			city: 'Riyadh',
+			hub_code: 'RUH-02',
+			lat: 24.7136,
+			lng: 46.6753,
+		},
+		pdf_label: 'https://api.shipengine.com/v1/downloads/10/F91fByOB-0aJJadf7JLeww/label-63563751.pdf',
+		cost: 40,
+		external_company_name: 'Salla Express',
+		policy_options: { boxes: 3, number_of_delivery_attempts: 2, shipment_content_type: 'document' },
+		driver_info: { name: 'test', mobile: '966511111111', reference_number: '11111111111' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipment_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  shipment_number: string,
+  order_id?: number | string | null,
+  tracking_number?: string | null,
+  tracking_link?: string | null,
+  tracking_embed_link?: string | null,
+  pdf_label?: string | null,
+  cost?: number | null,
+  weight?: number | null,
+  external_company_name?: string | null,
+  policy_options?: Record<string, string | number> | null,
+  compensation?: {
+    amount: number,
+    reason: string
+  } | null,
+  status: created | in_progress | shipped | in_transit | received_at_final_hub | driver_assigned | delivering | reattempted | to_be_reattempted | unable_to_deliver | partially_delivered | delivered | return_to_origin | return_in_progress | lost | damaged | cancelled | packed | ready_for_pickup | driver_arrived_pickup | dropped_off | picked_up | pickup_failed | received_at_origin_hub | departed_hub | transferred_to_carrier | delayed | on_hold | delivery_scheduled | driver_arrived_dropoff | ready_for_collection | delivery_refused | returned_to_merchant | disposed,
+  status_note?: string | null,
+  actual_updated_at?: string | null,
+  status_reason?: customer_unreachable | customer_not_available | customer_requested_reschedule | customer_refused | customer_moved | business_closed | package_unclaimed | cod_not_ready | wrong_address | incomplete_address | out_of_service_area | merchant_not_ready | merchant_closed | documents_missing | prohibited_item | capacity | vehicle_issue | sorting_delay | missorted | damaged_in_transit | weather | customs_clearance | force_majeure | other | delivered_to_neighbor | delivered_to_reception | cod_collected | cancelled_by_merchant | cancelled_by_customer | cancelled_by_carrier,
+  attempt_number?: number | null,
+  scheduled_at?: string | null,
+  estimated_delivery_at?: string | null,
+  location?: {
+    city?: string,
+    hub_code?: string,
+    lat?: number | null,
+    lng?: number | null
+  } | null,
+  driver_info?: {
+    name: string,
+    mobile: string,
+    reference_number?: string | null
+  } | null,
+  actual_delivered_at?: string | null,
+  actual_picked_up_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tracking_link?: string | null,
+  ship_to?: {
+    country?: string | null,
+    city?: string | null,
+    company?: string | null,
+    branch_id?: number | string | null,
+    address_line?: string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: JsonValue | null,
+    phone?: string | null,
+    street_number?: string | null,
+    block?: string | null,
+    postal_code?: string | null,
+    geo_coordinates?: {
+      lat?: string | null,
+      lng?: string | null
+    } | null
+  } | null | null,
+  id?: number | string | null,
+  type?: string | null,
+  tags?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  courier_id?: number | string | null,
+  courier_name?: string | null,
+  courier_logo?: string | null,
+  shipping_number?: string | null,
+  tracking_number?: string | null,
+  pickup_id?: number | string | null,
+  trackable?: boolean | null,
+  payment_method?: string | null,
+  source?: string | null,
+  status?: string | Record<string, JsonValue> | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  cash_on_delivery?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  is_international?: boolean | null,
+  packages?: {
+    item_id?: number | string | null,
+    external_id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    quantity?: number | string | null,
+    hs_code?: string | null,
+    weight?: {
+      value?: string | null,
+      unit?: string | null
+    } | null
+  }[] | null,
+  ship_from?: {
+    country?: string | null,
+    city?: string | null,
+    company?: string | null,
+    branch_id?: number | string | null,
+    address_line?: string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: JsonValue | null,
+    phone?: string | null,
+    street_number?: string | null,
+    block?: string | null,
+    postal_code?: string | null,
+    geo_coordinates?: {
+      lat?: string | null,
+      lng?: string | null
+    } | null
+  } | null | null,
+  translated_status?: string | null,
+  tracking_url?: string | null,
+  driver_info?: {
+    name?: string | null,
+    mobile?: string | null,
+    reference_number?: string | null
+  } | null,
+  order_id?: number | string | null,
+  order_reference_id?: number | string | null,
+  reference?: {
+    external_id?: JsonValue | null,
+    external_additional_id?: JsonValue | null
+  } | null,
+  created_at?: {
+    date?: string | null,
+    timezone_type?: number | string | null,
+    timezone?: string | null
+  } | null,
+  courier?: {
+    id?: number | string | null,
+    name?: string | null,
+    logo?: string | null
+  } | null,
+  external_company_name?: string | null,
+  label?: JsonValue[] | null,
+  billing_account?: string | null,
+  description?: JsonValue | null,
+  remarks?: JsonValue | null,
+  service_types?: JsonValue[] | null,
+  shipping_route?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  meta?: {
+    app_id?: JsonValue | null,
+    policy_options?: {
+      boxes?: number | string | null
+    } | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

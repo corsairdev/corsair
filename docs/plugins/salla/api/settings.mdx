@@ -1,0 +1,145 @@
+---
+title: "Salla API: Settings"
+sidebarTitle: "Settings"
+description: "Salla API reference for Settings: 3 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`settings.get`
+
+Read one store setting by its slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.settings.get({ slug: 'store.show_quantity' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | No | — |
+
+
+
+---
+
+## list
+
+`settings.list`
+
+List store settings for one part of the store, such as orders or products.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.settings.list({ entity: 'store' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `products \| orders \| customers \| reports \| blogs \| mahally \| feedbacks \| shipping \| store` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slug?: string | null,
+  type?: string | null,
+  value?: string | JsonValue[] | boolean | Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`settings.update`
+
+Change one store setting. Shoppers can see the effect right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.settings.update({
+	slug: 'store.show_quantity',
+	body: { value: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value?: boolean | string | JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

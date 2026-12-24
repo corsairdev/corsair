@@ -1,0 +1,900 @@
+---
+title: "Salla API: Product Options"
+sidebarTitle: "Product Options"
+description: "Salla API reference for Product Options: 8 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addValue
+
+`productOptions.addValue`
+
+Add a value to a product option. This creates a new variant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.productOptions.addValue({
+	option: 2116149737,
+	body: { name: 'VG', price: 21, display_value: 'Vg' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `option` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  price?: number,
+  quantity?: number,
+  display_value?: string,
+  is_default?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  associated_with_order_time?: number | string | null,
+  sort?: number | string | null,
+  display_type?: string | null,
+  visibility?: string | null,
+  visibility_condition_type?: string | null,
+  visibility_condition_option?: number | string | null,
+  visibility_condition_value?: number | string | null,
+  values?: {
+    id?: number | string | null,
+    name?: string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    formatted_price?: string | null,
+    display_value?: string | null,
+    advance?: boolean | null,
+    option_id?: number | string | null,
+    image_url?: string | null,
+    hashed_display_value?: string | null,
+    translations?: {
+      ar?: {
+        option_details_name?: string | null
+      } | null
+    } | null,
+    is_default?: boolean | null,
+    is_out_of_stock?: boolean | null,
+    skus?: {
+      id?: number | string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      regular_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      sale_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      stock_quantity?: number | string | null,
+      barcode?: string | null,
+      sku?: string | null,
+      related_option_values?: (number | string)[] | null
+    }[] | null
+  }[] | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    has_special_price?: boolean | null,
+    stock_quantity?: number | string | null,
+    unlimited_quantity?: boolean | null,
+    notify_low?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: string | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    related_options?: (number | string)[] | null,
+    related_option_values?: (number | string)[] | null,
+    weight?: number | string | null,
+    weight_type?: string | null,
+    weight_label?: string | null,
+    is_user_subscribed_to_sku?: boolean | null,
+    is_default?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`productOptions.create`
+
+Add an option such as size or color to a product. New variants need a price before they can sell.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.productOptions.create({
+	product: 2116149737,
+	body: {
+		name: 'option name',
+		required: true,
+		visibility: 'on_condition',
+		visibility_condition_type: '=',
+		visibility_condition_option: 2134428744,
+		visibility_condition_value: 306646512,
+		display_type: 'image',
+		values: [{ name: 'value 3', price: '10', is_default: false }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type?: radio | textarea | number | checkbox | image | date | time | datetime | map | file | color_picker | splitter,
+  display_type?: text | image | color,
+  visibility?: always | on_condition,
+  visibility_condition_type?: = | != |
+> | <, visibility_condition_option?: string | number, visibility_condition_value?: string | number, sort?: number, advance?: string, associated_with_order_time?: boolean, not_same_day_order?: boolean, values?: {
+  name: string,
+  price?: number | string,
+  display_value?: image | color,
+  is_default?: boolean
+}[], required?: boolean}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  associated_with_order_time?: number | string | null,
+  sort?: number | string | null,
+  display_type?: string | null,
+  visibility?: string | null,
+  visibility_condition_type?: string | null,
+  visibility_condition_option?: number | string | null,
+  visibility_condition_value?: number | string | null,
+  values?: {
+    id?: number | string | null,
+    name?: string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    formatted_price?: string | null,
+    display_value?: string | null,
+    advance?: boolean | null,
+    option_id?: number | string | null,
+    image_url?: string | null,
+    hashed_display_value?: string | null,
+    translations?: {
+      ar?: {
+        option_details_name?: string | null
+      } | null
+    } | null,
+    is_default?: boolean | null,
+    is_out_of_stock?: boolean | null,
+    skus?: {
+      id?: number | string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      regular_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      sale_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      stock_quantity?: number | string | null,
+      barcode?: string | null,
+      sku?: string | null,
+      related_option_values?: (number | string)[] | null
+    }[] | null
+  }[] | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    has_special_price?: boolean | null,
+    stock_quantity?: number | string | null,
+    unlimited_quantity?: boolean | null,
+    notify_low?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: string | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    related_options?: (number | string)[] | null,
+    related_option_values?: (number | string)[] | null,
+    weight?: number | string | null,
+    weight_type?: string | null,
+    weight_label?: string | null,
+    is_user_subscribed_to_sku?: boolean | null,
+    is_default?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`productOptions.delete`
+
+Delete a product option with its values and variants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.productOptions.delete({ option: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `option` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteValue
+
+`productOptions.deleteValue`
+
+Delete an option value and its variants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.productOptions.deleteValue({ value: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`productOptions.get`
+
+Read one product option with its values.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.productOptions.get({ option: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `option` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  associated_with_order_time?: number | string | null,
+  sort?: number | string | null,
+  display_type?: string | null,
+  visibility?: string | null,
+  visibility_condition_type?: string | null,
+  visibility_condition_option?: number | string | null,
+  visibility_condition_value?: number | string | null,
+  values?: {
+    id?: number | string | null,
+    name?: string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    formatted_price?: string | null,
+    display_value?: string | null,
+    advance?: boolean | null,
+    option_id?: number | string | null,
+    image_url?: string | null,
+    hashed_display_value?: string | null,
+    translations?: {
+      ar?: {
+        option_details_name?: string | null
+      } | null
+    } | null,
+    is_default?: boolean | null,
+    is_out_of_stock?: boolean | null,
+    skus?: {
+      id?: number | string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      regular_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      sale_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      stock_quantity?: number | string | null,
+      barcode?: string | null,
+      sku?: string | null,
+      related_option_values?: (number | string)[] | null
+    }[] | null
+  }[] | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    has_special_price?: boolean | null,
+    stock_quantity?: number | string | null,
+    unlimited_quantity?: boolean | null,
+    notify_low?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: string | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    related_options?: (number | string)[] | null,
+    related_option_values?: (number | string)[] | null,
+    weight?: number | string | null,
+    weight_type?: string | null,
+    weight_label?: string | null,
+    is_user_subscribed_to_sku?: boolean | null,
+    is_default?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getValue
+
+`productOptions.getValue`
+
+Read one value of a product option.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.productOptions.getValue({ value: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  formatted_price?: string | null,
+  display_value?: string | null,
+  advance?: boolean | null,
+  option_id?: number | string | null,
+  image_url?: string | null,
+  hashed_display_value?: string | null,
+  translations?: {
+    ar?: {
+      option_details_name?: string | null
+    } | null
+  } | null,
+  is_default?: boolean | null,
+  is_out_of_stock?: boolean | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    stock_quantity?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    related_option_values?: (number | string)[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`productOptions.update`
+
+Change a product option. New values create new variants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.productOptions.update({
+	option: 2116149737,
+	body: {
+		name: 'text update',
+		required: false,
+		sort: 44,
+		display_type: 'text',
+		associated_with_order_time: false,
+		not_same_day_order: false,
+		availability_range: true,
+		visibility: 'on_condition',
+		visibility_condition_type: '=',
+		visibility_condition_option: 131932457,
+		visibility_condition_value: 1516487768,
+		advance: true,
+		values: [{ name: 'value new' }, { name: 'value new 2' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `option` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  required?: boolean,
+  visibility?: always | on_condition,
+  visibility_condition_type?: = | != |
+> | <, visibility_condition_option?: string | number, visibility_condition_value?: string | number, display_type?: text | image | color, values?: {
+  name: string,
+  price?: number,
+  quantity?: number,
+  display_value?: string,
+  is_default?: boolean
+}[], sort?: number, associated_with_order_time?: boolean, not_same_day_order?: boolean, availability_range?: boolean, advance?: boolean}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  associated_with_order_time?: number | string | null,
+  sort?: number | string | null,
+  display_type?: string | null,
+  visibility?: string | null,
+  visibility_condition_type?: string | null,
+  visibility_condition_option?: number | string | null,
+  visibility_condition_value?: number | string | null,
+  values?: {
+    id?: number | string | null,
+    name?: string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    formatted_price?: string | null,
+    display_value?: string | null,
+    advance?: boolean | null,
+    option_id?: number | string | null,
+    image_url?: string | null,
+    hashed_display_value?: string | null,
+    translations?: {
+      ar?: {
+        option_details_name?: string | null
+      } | null
+    } | null,
+    is_default?: boolean | null,
+    is_out_of_stock?: boolean | null,
+    skus?: {
+      id?: number | string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      regular_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      sale_price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      stock_quantity?: number | string | null,
+      barcode?: string | null,
+      sku?: string | null,
+      related_option_values?: (number | string)[] | null
+    }[] | null
+  }[] | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    has_special_price?: boolean | null,
+    stock_quantity?: number | string | null,
+    unlimited_quantity?: boolean | null,
+    notify_low?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: string | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    related_options?: (number | string)[] | null,
+    related_option_values?: (number | string)[] | null,
+    weight?: number | string | null,
+    weight_type?: string | null,
+    weight_label?: string | null,
+    is_user_subscribed_to_sku?: boolean | null,
+    is_default?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateValue
+
+`productOptions.updateValue`
+
+Change the name, price or stock of an option value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.productOptions.updateValue({
+	value: 2116149737,
+	body: { name: 'XzL', price: 121, display_value: 'xzzl' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  price?: number,
+  quantity?: number,
+  display_value?: string,
+  is_default?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  formatted_price?: string | null,
+  display_value?: string | null,
+  advance?: boolean | null,
+  option_id?: number | string | null,
+  image_url?: string | null,
+  hashed_display_value?: string | null,
+  translations?: {
+    ar?: {
+      option_details_name?: string | null
+    } | null
+  } | null,
+  is_default?: boolean | null,
+  is_out_of_stock?: boolean | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    stock_quantity?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    related_option_values?: (number | string)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

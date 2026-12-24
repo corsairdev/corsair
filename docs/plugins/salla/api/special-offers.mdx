@@ -1,0 +1,1878 @@
+---
+title: "Salla API: Special Offers"
+sidebarTitle: "Special Offers"
+description: "Salla API reference for Special Offers: 6 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`specialOffers.create`
+
+Create a special offer that shoppers get during its dates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.specialOffers.create({
+	body: {
+		name: 'Buy One Get One Free',
+		message: 'Buy One Get One Free',
+		applied_channel: 'browser_and_application',
+		offer_type: 'buy_x_get_y',
+		applied_to: 'product',
+		start_date: '2024-12-30',
+		expiry_date: '2024-12-31',
+		min_purchase_amount: 100,
+		buy: {
+			type: 'product',
+			quantity: 1,
+			products: [401511871],
+		},
+		get: {
+			type: 'product',
+			discount_type: 'percentage',
+			discount_amount: 5,
+			quantity: 1,
+			products: [401511871],
+		},
+		countries: [566146469, 1473353380],
+		select_by: 'mobile',
+		scopes_ids: [289292369, 1473353380],
+		customer_groups: [1354073706],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  message?: string,
+  applied_channel: browser | browser_and_application,
+  offer_type: tiered_offer | buy_x_get_y | discounts_table | cart_offer | special_price,
+  applied_to?: order | product | category | paymentMethod,
+  start_date: string,
+  expiry_date: string,
+  min_purchase_amount?: number,
+  min_items_count?: number,
+  buy?: {
+    categories?: number[],
+    products?: number[],
+    type?: string,
+    quantity?: number
+  },
+  get?: {
+    type?: string,
+    discount_type?: percentage | free-product,
+    discount_amount?: number,
+    quantity?: number,
+    products?: (
+      {
+        id: number | string,
+        type: product | service | group_products | codes | digital | food | donating,
+        promotion?: {
+          title: string | null,
+          sub_title: string | null
+        },
+        status: string,
+        is_available?: boolean,
+        sku: string,
+        name: string,
+        price: {
+          amount?: number,
+          currency?: string
+        } | number,
+        sale_price: {
+          amount: number,
+          currency: string
+        } | null,
+        url?: string,
+        has_special_price?: boolean,
+        regular_price?: {
+          amount: number,
+          currency: string
+        },
+        currency: string,
+        thumbnail: string | null,
+        calories: string | null,
+        mpn: string | null,
+        gtin: string | null,
+        favorite?: string | null,
+        starting_price?: string | number | null,
+        description?: JsonValue,
+        options?: string,
+        store_id?: number | string,
+        brand_id?: JsonValue,
+        quantity?: number | null,
+        rand_token?: string,
+        views?: number,
+        created_at?: string,
+        updated_at?: string,
+        minimum_order_time?: string,
+        maximum_daily_order?: JsonValue,
+        maximum_quantity_per_order?: JsonValue,
+        allow_attachments?: number,
+        pinned?: number,
+        pinned_date?: string,
+        sale_end?: JsonValue,
+        source?: string | null,
+        require_shipping?: number,
+        cost_price?: JsonValue,
+        digital_download_limit?: JsonValue,
+        digital_download_expiry?: JsonValue,
+        from_instagram?: number,
+        weight?: JsonValue,
+        with_tax?: boolean,
+        hide_quantity?: boolean,
+        min_amount_donating?: JsonValue,
+        max_amount_donating?: JsonValue,
+        subtitle?: JsonValue,
+        active_advance?: number,
+        enable_upload_image?: boolean,
+        searchable_at?: JsonValue,
+        promotion_title?: JsonValue,
+        extra_attributes?: {
+          tax_reason_code?: JsonValue,
+          has_custom_fields?: boolean
+        },
+        sort?: number,
+        enable_note?: boolean,
+        thumbnail_alt_seo?: string | null,
+        target_donating_enable?: boolean,
+        unlimited_quantity?: boolean,
+        managed_by_branches?: number,
+        notify_quantity?: JsonValue,
+        show_in_app?: boolean,
+        child?: number,
+        customized_sku_quantity?: number,
+        custom_url?: JsonValue,
+        minimum_notify_quantity?: JsonValue,
+        subscribers_percentage?: JsonValue,
+        real_weight?: JsonValue,
+        weight_type?: string,
+        show_in_mahly_app?: number,
+        mahly_category_id?: JsonValue,
+        spam_status?: number,
+        show_in_web?: boolean,
+        minimum_quantity_per_order?: number,
+        shipping_international?: JsonValue,
+        shipping_box_id?: JsonValue,
+        scoped_prices?: JsonValue[],
+        sale_start?: JsonValue,
+        manufacture_country_id?: JsonValue,
+        show_in_landing_page?: boolean,
+        has_preorder_campaign?: boolean,
+        preorder?: JsonValue,
+        features?: {
+          availability_notify?: JsonValue,
+          show_rating?: boolean
+        },
+        activePreorderCampaign?: JsonValue
+      } | number | number
+    )[],
+    categories?: {
+      id?: number | string,
+      name?: string,
+      image?: string | null,
+      urls?: {
+        customer?: string,
+        admin?: string,
+        digital_content?: string,
+        rating?: string,
+        checkout?: string
+      },
+      parent_id?: number | string,
+      sort_order?: number | null,
+      product_sort_type?: string,
+      status?: active | hidden,
+      show_in?: {
+        app?: boolean,
+        salla_points?: boolean
+      },
+      has_hidden_products?: boolean,
+      update_at?: string | Record<string, JsonValue>,
+      metadata?: {
+        title?: string,
+        description?: string,
+        url?: string
+      },
+      sub_categories?: string[],
+      translations?: {
+        en?: {
+          name?: string,
+          metadata?: {
+            title?: string,
+            description?: string,
+            url?: string
+          }
+        }
+      } | JsonValue[],
+      items?: JsonValue[]
+    }[]
+  },
+  price?: string | number,
+  quantity?: string | number,
+  scopes_ids?: number | string | JsonValue[],
+  countries?: number[],
+  select_by?: string,
+  customer_groups?: string | JsonValue[],
+  status?: active | inactive,
+  applied_with_coupon?: boolean,
+  discounts_table?: {
+    quantity?: string | number,
+    discount_amount?: string | number,
+    max_discount_amount?: number | null
+  }[],
+  based_on?: order_amount | products_count,
+  options?: {
+    discount_apply_type: percentage | fixed | free_product,
+    condition_threshold: number,
+    max_customer_discount?: string | number | null,
+    discount_amount: string,
+    products?: number[]
+  }[],
+  tiers?: {
+    name: string,
+    discount: string | number,
+    min_purchases: string | number,
+    type: fixed | percentage
+  }[],
+  apply_type?: min_purchases | min_external_purchases,
+  with_current_cart?: boolean,
+  exclude_sale_products?: boolean,
+  excluded_buy_products_ids?: (number | string)[],
+  excluded_buy_categories_ids?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  message?: string | null,
+  expiry_date?: string | null,
+  start_date?: string | null,
+  offer_type?: string | null,
+  status?: string | null,
+  show_price_after_discount?: boolean | null,
+  show_discounts_table_message?: boolean | null,
+  countries?: (number | string)[] | null,
+  customer_groups?: (number | string)[] | null,
+  select_by?: string | null,
+  applied_to?: string | null,
+  options?: {
+    discount_apply_type?: string | null,
+    condition_threshold?: number | string | null,
+    max_customer_discount?: string | number | null,
+    discount_amount?: string | number | null,
+    id?: number | string | null,
+    products?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: number | string | null,
+      image?: string | null,
+      status?: string | null
+    }[] | null
+  }[] | null,
+  based_on?: string | null,
+  buy?: {
+    type?: string | null,
+    quantity?: number | string | null,
+    min_amount?: number | string | null,
+    products?: (
+      {
+        id?: number | string | null,
+        type?: string | null,
+        promotion?: {
+          title?: string | null,
+          sub_title?: string | null
+        } | null,
+        status?: string | null,
+        is_available?: boolean | null,
+        sku?: string | null,
+        name?: string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | number | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        url?: string | null,
+        has_special_price?: boolean | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        currency?: string | null,
+        thumbnail?: string | null,
+        calories?: string | null,
+        mpn?: string | null,
+        gtin?: string | null,
+        favorite?: string | null,
+        starting_price?: string | number | null,
+        description?: JsonValue | null,
+        options?: string | null,
+        store_id?: number | string | null,
+        brand_id?: JsonValue | null,
+        quantity?: number | string | null,
+        rand_token?: string | null,
+        views?: number | string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        minimum_order_time?: string | null,
+        maximum_daily_order?: JsonValue | null,
+        maximum_quantity_per_order?: JsonValue | null,
+        allow_attachments?: number | string | null,
+        pinned?: number | string | null,
+        pinned_date?: string | null,
+        sale_end?: JsonValue | null,
+        source?: string | null,
+        require_shipping?: number | string | null,
+        cost_price?: JsonValue | null,
+        digital_download_limit?: JsonValue | null,
+        digital_download_expiry?: JsonValue | null,
+        from_instagram?: number | string | null,
+        weight?: JsonValue | null,
+        with_tax?: boolean | null,
+        hide_quantity?: boolean | null,
+        min_amount_donating?: JsonValue | null,
+        max_amount_donating?: JsonValue | null,
+        subtitle?: JsonValue | null,
+        active_advance?: number | string | null,
+        enable_upload_image?: boolean | null,
+        searchable_at?: JsonValue | null,
+        promotion_title?: JsonValue | null,
+        extra_attributes?: {
+          tax_reason_code?: JsonValue | null,
+          has_custom_fields?: boolean | null
+        } | null,
+        sort?: number | string | null,
+        enable_note?: boolean | null,
+        thumbnail_alt_seo?: string | null,
+        target_donating_enable?: boolean | null,
+        unlimited_quantity?: boolean | null,
+        managed_by_branches?: number | string | null,
+        notify_quantity?: JsonValue | null,
+        show_in_app?: boolean | null,
+        child?: number | string | null,
+        customized_sku_quantity?: number | string | null,
+        custom_url?: JsonValue | null,
+        minimum_notify_quantity?: JsonValue | null,
+        subscribers_percentage?: JsonValue | null,
+        real_weight?: JsonValue | null,
+        weight_type?: string | null,
+        show_in_mahly_app?: number | string | null,
+        mahly_category_id?: JsonValue | null,
+        spam_status?: number | string | null,
+        show_in_web?: boolean | null,
+        minimum_quantity_per_order?: number | string | null,
+        shipping_international?: JsonValue | null,
+        shipping_box_id?: JsonValue | null,
+        scoped_prices?: JsonValue[] | null,
+        sale_start?: JsonValue | null,
+        manufacture_country_id?: JsonValue | null,
+        show_in_landing_page?: boolean | null,
+        has_preorder_campaign?: boolean | null,
+        preorder?: JsonValue | null,
+        features?: {
+          availability_notify?: JsonValue | null,
+          show_rating?: boolean | null
+        } | null,
+        activePreorderCampaign?: JsonValue | null
+      } | number | number
+    )[] | null,
+    categories?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    min_items?: number | string | null
+  } | null,
+  get?: {
+    type?: string | null,
+    discount_type?: string | null,
+    quantity?: number | string | null,
+    products?: (
+      {
+        id?: number | string | null,
+        type?: string | null,
+        promotion?: {
+          title?: string | null,
+          sub_title?: string | null
+        } | null,
+        status?: string | null,
+        is_available?: boolean | null,
+        sku?: string | null,
+        name?: string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | number | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        url?: string | null,
+        has_special_price?: boolean | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        currency?: string | null,
+        thumbnail?: string | null,
+        calories?: string | null,
+        mpn?: string | null,
+        gtin?: string | null,
+        favorite?: string | null,
+        starting_price?: string | number | null,
+        description?: JsonValue | null,
+        options?: string | null,
+        store_id?: number | string | null,
+        brand_id?: JsonValue | null,
+        quantity?: number | string | null,
+        rand_token?: string | null,
+        views?: number | string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        minimum_order_time?: string | null,
+        maximum_daily_order?: JsonValue | null,
+        maximum_quantity_per_order?: JsonValue | null,
+        allow_attachments?: number | string | null,
+        pinned?: number | string | null,
+        pinned_date?: string | null,
+        sale_end?: JsonValue | null,
+        source?: string | null,
+        require_shipping?: number | string | null,
+        cost_price?: JsonValue | null,
+        digital_download_limit?: JsonValue | null,
+        digital_download_expiry?: JsonValue | null,
+        from_instagram?: number | string | null,
+        weight?: JsonValue | null,
+        with_tax?: boolean | null,
+        hide_quantity?: boolean | null,
+        min_amount_donating?: JsonValue | null,
+        max_amount_donating?: JsonValue | null,
+        subtitle?: JsonValue | null,
+        active_advance?: number | string | null,
+        enable_upload_image?: boolean | null,
+        searchable_at?: JsonValue | null,
+        promotion_title?: JsonValue | null,
+        extra_attributes?: {
+          tax_reason_code?: JsonValue | null,
+          has_custom_fields?: boolean | null
+        } | null,
+        sort?: number | string | null,
+        enable_note?: boolean | null,
+        thumbnail_alt_seo?: string | null,
+        target_donating_enable?: boolean | null,
+        unlimited_quantity?: boolean | null,
+        managed_by_branches?: number | string | null,
+        notify_quantity?: JsonValue | null,
+        show_in_app?: boolean | null,
+        child?: number | string | null,
+        customized_sku_quantity?: number | string | null,
+        custom_url?: JsonValue | null,
+        minimum_notify_quantity?: JsonValue | null,
+        subscribers_percentage?: JsonValue | null,
+        real_weight?: JsonValue | null,
+        weight_type?: string | null,
+        show_in_mahly_app?: number | string | null,
+        mahly_category_id?: JsonValue | null,
+        spam_status?: number | string | null,
+        show_in_web?: boolean | null,
+        minimum_quantity_per_order?: number | string | null,
+        shipping_international?: JsonValue | null,
+        shipping_box_id?: JsonValue | null,
+        scoped_prices?: JsonValue[] | null,
+        sale_start?: JsonValue | null,
+        manufacture_country_id?: JsonValue | null,
+        show_in_landing_page?: boolean | null,
+        has_preorder_campaign?: boolean | null,
+        preorder?: JsonValue | null,
+        features?: {
+          availability_notify?: JsonValue | null,
+          show_rating?: boolean | null
+        } | null,
+        activePreorderCampaign?: JsonValue | null
+      } | number | number
+    )[] | null,
+    categories?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    discount_amount?: string | null
+  } | null,
+  tiers?: {
+    name?: string | null,
+    discount?: string | number | null,
+    min_purchases?: string | number | null,
+    type?: string | null
+  }[] | null,
+  apply_type?: string | null,
+  with_current_cart?: boolean | null,
+  special_price?: {
+    quantity?: string | number | null,
+    price?: string | number | null
+  } | null,
+  applied_with_coupon?: boolean | null,
+  scopes?: (number | string)[] | null,
+  exclude_sale_products?: boolean | null,
+  excluded_buy_products_ids?: (number | string)[] | null,
+  excluded_buy_categories_ids?: (number | string)[] | null,
+  discounts_table?: {
+    quantity?: string | null,
+    discount_amount?: string | null,
+    max_discount_amount?: number | string | null
+  }[] | null,
+  exclude_sale_items?: boolean | null,
+  source?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`specialOffers.delete`
+
+Delete a special offer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.specialOffers.delete({ specialoffer: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specialoffer` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`specialOffers.get`
+
+Read one special offer.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.specialOffers.get({ specialoffer: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specialoffer` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  message?: string | null,
+  expiry_date?: string | null,
+  start_date?: string | null,
+  offer_type?: string | null,
+  status?: string | null,
+  show_price_after_discount?: boolean | null,
+  show_discounts_table_message?: boolean | null,
+  countries?: (number | string)[] | null,
+  customer_groups?: (number | string)[] | null,
+  select_by?: string | null,
+  applied_to?: string | null,
+  options?: {
+    discount_apply_type?: string | null,
+    condition_threshold?: number | string | null,
+    max_customer_discount?: string | number | null,
+    discount_amount?: string | number | null,
+    id?: number | string | null,
+    products?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: number | string | null,
+      image?: string | null,
+      status?: string | null
+    }[] | null
+  }[] | null,
+  based_on?: string | null,
+  buy?: {
+    type?: string | null,
+    quantity?: number | string | null,
+    min_amount?: number | string | null,
+    products?: (
+      {
+        id?: number | string | null,
+        type?: string | null,
+        promotion?: {
+          title?: string | null,
+          sub_title?: string | null
+        } | null,
+        status?: string | null,
+        is_available?: boolean | null,
+        sku?: string | null,
+        name?: string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | number | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        url?: string | null,
+        has_special_price?: boolean | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        currency?: string | null,
+        thumbnail?: string | null,
+        calories?: string | null,
+        mpn?: string | null,
+        gtin?: string | null,
+        favorite?: string | null,
+        starting_price?: string | number | null,
+        description?: JsonValue | null,
+        options?: string | null,
+        store_id?: number | string | null,
+        brand_id?: JsonValue | null,
+        quantity?: number | string | null,
+        rand_token?: string | null,
+        views?: number | string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        minimum_order_time?: string | null,
+        maximum_daily_order?: JsonValue | null,
+        maximum_quantity_per_order?: JsonValue | null,
+        allow_attachments?: number | string | null,
+        pinned?: number | string | null,
+        pinned_date?: string | null,
+        sale_end?: JsonValue | null,
+        source?: string | null,
+        require_shipping?: number | string | null,
+        cost_price?: JsonValue | null,
+        digital_download_limit?: JsonValue | null,
+        digital_download_expiry?: JsonValue | null,
+        from_instagram?: number | string | null,
+        weight?: JsonValue | null,
+        with_tax?: boolean | null,
+        hide_quantity?: boolean | null,
+        min_amount_donating?: JsonValue | null,
+        max_amount_donating?: JsonValue | null,
+        subtitle?: JsonValue | null,
+        active_advance?: number | string | null,
+        enable_upload_image?: boolean | null,
+        searchable_at?: JsonValue | null,
+        promotion_title?: JsonValue | null,
+        extra_attributes?: {
+          tax_reason_code?: JsonValue | null,
+          has_custom_fields?: boolean | null
+        } | null,
+        sort?: number | string | null,
+        enable_note?: boolean | null,
+        thumbnail_alt_seo?: string | null,
+        target_donating_enable?: boolean | null,
+        unlimited_quantity?: boolean | null,
+        managed_by_branches?: number | string | null,
+        notify_quantity?: JsonValue | null,
+        show_in_app?: boolean | null,
+        child?: number | string | null,
+        customized_sku_quantity?: number | string | null,
+        custom_url?: JsonValue | null,
+        minimum_notify_quantity?: JsonValue | null,
+        subscribers_percentage?: JsonValue | null,
+        real_weight?: JsonValue | null,
+        weight_type?: string | null,
+        show_in_mahly_app?: number | string | null,
+        mahly_category_id?: JsonValue | null,
+        spam_status?: number | string | null,
+        show_in_web?: boolean | null,
+        minimum_quantity_per_order?: number | string | null,
+        shipping_international?: JsonValue | null,
+        shipping_box_id?: JsonValue | null,
+        scoped_prices?: JsonValue[] | null,
+        sale_start?: JsonValue | null,
+        manufacture_country_id?: JsonValue | null,
+        show_in_landing_page?: boolean | null,
+        has_preorder_campaign?: boolean | null,
+        preorder?: JsonValue | null,
+        features?: {
+          availability_notify?: JsonValue | null,
+          show_rating?: boolean | null
+        } | null,
+        activePreorderCampaign?: JsonValue | null
+      } | number | number
+    )[] | null,
+    categories?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    min_items?: number | string | null
+  } | null,
+  get?: {
+    type?: string | null,
+    discount_type?: string | null,
+    quantity?: number | string | null,
+    products?: (
+      {
+        id?: number | string | null,
+        type?: string | null,
+        promotion?: {
+          title?: string | null,
+          sub_title?: string | null
+        } | null,
+        status?: string | null,
+        is_available?: boolean | null,
+        sku?: string | null,
+        name?: string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | number | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        url?: string | null,
+        has_special_price?: boolean | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        currency?: string | null,
+        thumbnail?: string | null,
+        calories?: string | null,
+        mpn?: string | null,
+        gtin?: string | null,
+        favorite?: string | null,
+        starting_price?: string | number | null,
+        description?: JsonValue | null,
+        options?: string | null,
+        store_id?: number | string | null,
+        brand_id?: JsonValue | null,
+        quantity?: number | string | null,
+        rand_token?: string | null,
+        views?: number | string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        minimum_order_time?: string | null,
+        maximum_daily_order?: JsonValue | null,
+        maximum_quantity_per_order?: JsonValue | null,
+        allow_attachments?: number | string | null,
+        pinned?: number | string | null,
+        pinned_date?: string | null,
+        sale_end?: JsonValue | null,
+        source?: string | null,
+        require_shipping?: number | string | null,
+        cost_price?: JsonValue | null,
+        digital_download_limit?: JsonValue | null,
+        digital_download_expiry?: JsonValue | null,
+        from_instagram?: number | string | null,
+        weight?: JsonValue | null,
+        with_tax?: boolean | null,
+        hide_quantity?: boolean | null,
+        min_amount_donating?: JsonValue | null,
+        max_amount_donating?: JsonValue | null,
+        subtitle?: JsonValue | null,
+        active_advance?: number | string | null,
+        enable_upload_image?: boolean | null,
+        searchable_at?: JsonValue | null,
+        promotion_title?: JsonValue | null,
+        extra_attributes?: {
+          tax_reason_code?: JsonValue | null,
+          has_custom_fields?: boolean | null
+        } | null,
+        sort?: number | string | null,
+        enable_note?: boolean | null,
+        thumbnail_alt_seo?: string | null,
+        target_donating_enable?: boolean | null,
+        unlimited_quantity?: boolean | null,
+        managed_by_branches?: number | string | null,
+        notify_quantity?: JsonValue | null,
+        show_in_app?: boolean | null,
+        child?: number | string | null,
+        customized_sku_quantity?: number | string | null,
+        custom_url?: JsonValue | null,
+        minimum_notify_quantity?: JsonValue | null,
+        subscribers_percentage?: JsonValue | null,
+        real_weight?: JsonValue | null,
+        weight_type?: string | null,
+        show_in_mahly_app?: number | string | null,
+        mahly_category_id?: JsonValue | null,
+        spam_status?: number | string | null,
+        show_in_web?: boolean | null,
+        minimum_quantity_per_order?: number | string | null,
+        shipping_international?: JsonValue | null,
+        shipping_box_id?: JsonValue | null,
+        scoped_prices?: JsonValue[] | null,
+        sale_start?: JsonValue | null,
+        manufacture_country_id?: JsonValue | null,
+        show_in_landing_page?: boolean | null,
+        has_preorder_campaign?: boolean | null,
+        preorder?: JsonValue | null,
+        features?: {
+          availability_notify?: JsonValue | null,
+          show_rating?: boolean | null
+        } | null,
+        activePreorderCampaign?: JsonValue | null
+      } | number | number
+    )[] | null,
+    categories?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    discount_amount?: string | null
+  } | null,
+  tiers?: {
+    name?: string | null,
+    discount?: string | number | null,
+    min_purchases?: string | number | null,
+    type?: string | null
+  }[] | null,
+  apply_type?: string | null,
+  with_current_cart?: boolean | null,
+  special_price?: {
+    quantity?: string | number | null,
+    price?: string | number | null
+  } | null,
+  applied_with_coupon?: boolean | null,
+  scopes?: (number | string)[] | null,
+  exclude_sale_products?: boolean | null,
+  excluded_buy_products_ids?: (number | string)[] | null,
+  excluded_buy_categories_ids?: (number | string)[] | null,
+  discounts_table?: {
+    quantity?: string | null,
+    discount_amount?: string | null,
+    max_discount_amount?: number | string | null
+  }[] | null,
+  exclude_sale_items?: boolean | null,
+  source?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`specialOffers.list`
+
+List special offers.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.specialOffers.list({ per_page: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  message?: string | null,
+  expiry_date?: string | null,
+  start_date?: string | null,
+  offer_type?: string | null,
+  status?: string | null,
+  show_price_after_discount?: boolean | null,
+  show_discounts_table_message?: boolean | null,
+  countries?: (number | string)[] | null,
+  customer_groups?: (number | string)[] | null,
+  select_by?: string | null,
+  applied_to?: string | null,
+  options?: {
+    discount_apply_type?: string | null,
+    condition_threshold?: number | string | null,
+    max_customer_discount?: string | number | null,
+    discount_amount?: string | number | null,
+    id?: number | string | null
+  }[] | null,
+  based_on?: string | null,
+  buy?: {
+    type?: string | null,
+    quantity?: number | string | null,
+    min_amount?: number | string | null,
+    products?: (
+      {
+        id?: number | string | null,
+        type?: string | null,
+        promotion?: {
+          title?: string | null,
+          sub_title?: string | null
+        } | null,
+        status?: string | null,
+        is_available?: boolean | null,
+        sku?: string | null,
+        name?: string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | number | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        url?: string | null,
+        has_special_price?: boolean | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        currency?: string | null,
+        thumbnail?: string | null,
+        calories?: string | null,
+        mpn?: string | null,
+        gtin?: string | null,
+        favorite?: string | null,
+        starting_price?: string | number | null,
+        description?: JsonValue | null,
+        options?: string | null,
+        store_id?: number | string | null,
+        brand_id?: JsonValue | null,
+        quantity?: number | string | null,
+        rand_token?: string | null,
+        views?: number | string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        minimum_order_time?: string | null,
+        maximum_daily_order?: JsonValue | null,
+        maximum_quantity_per_order?: JsonValue | null,
+        allow_attachments?: number | string | null,
+        pinned?: number | string | null,
+        pinned_date?: string | null,
+        sale_end?: JsonValue | null,
+        source?: string | null,
+        require_shipping?: number | string | null,
+        cost_price?: JsonValue | null,
+        digital_download_limit?: JsonValue | null,
+        digital_download_expiry?: JsonValue | null,
+        from_instagram?: number | string | null,
+        weight?: JsonValue | null,
+        with_tax?: boolean | null,
+        hide_quantity?: boolean | null,
+        min_amount_donating?: JsonValue | null,
+        max_amount_donating?: JsonValue | null,
+        subtitle?: JsonValue | null,
+        active_advance?: number | string | null,
+        enable_upload_image?: boolean | null,
+        searchable_at?: JsonValue | null,
+        promotion_title?: JsonValue | null,
+        extra_attributes?: {
+          tax_reason_code?: JsonValue | null,
+          has_custom_fields?: boolean | null
+        } | null,
+        sort?: number | string | null,
+        enable_note?: boolean | null,
+        thumbnail_alt_seo?: string | null,
+        target_donating_enable?: boolean | null,
+        unlimited_quantity?: boolean | null,
+        managed_by_branches?: number | string | null,
+        notify_quantity?: JsonValue | null,
+        show_in_app?: boolean | null,
+        child?: number | string | null,
+        customized_sku_quantity?: number | string | null,
+        custom_url?: JsonValue | null,
+        minimum_notify_quantity?: JsonValue | null,
+        subscribers_percentage?: JsonValue | null,
+        real_weight?: JsonValue | null,
+        weight_type?: string | null,
+        show_in_mahly_app?: number | string | null,
+        mahly_category_id?: JsonValue | null,
+        spam_status?: number | string | null,
+        show_in_web?: boolean | null,
+        minimum_quantity_per_order?: number | string | null,
+        shipping_international?: JsonValue | null,
+        shipping_box_id?: JsonValue | null,
+        scoped_prices?: JsonValue[] | null,
+        sale_start?: JsonValue | null,
+        manufacture_country_id?: JsonValue | null,
+        show_in_landing_page?: boolean | null,
+        has_preorder_campaign?: boolean | null,
+        preorder?: JsonValue | null,
+        features?: {
+          availability_notify?: JsonValue | null,
+          show_rating?: boolean | null
+        } | null,
+        activePreorderCampaign?: JsonValue | null
+      } | number | number
+    )[] | null,
+    categories?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    min_items?: number | string | null
+  } | null,
+  get?: {
+    type?: string | null,
+    discount_type?: string | null,
+    quantity?: number | string | null,
+    products?: (
+      {
+        id?: number | string | null,
+        type?: string | null,
+        promotion?: {
+          title?: string | null,
+          sub_title?: string | null
+        } | null,
+        status?: string | null,
+        is_available?: boolean | null,
+        sku?: string | null,
+        name?: string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | number | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        url?: string | null,
+        has_special_price?: boolean | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        currency?: string | null,
+        thumbnail?: string | null,
+        calories?: string | null,
+        mpn?: string | null,
+        gtin?: string | null,
+        favorite?: string | null,
+        starting_price?: string | number | null,
+        description?: JsonValue | null,
+        options?: string | null,
+        store_id?: number | string | null,
+        brand_id?: JsonValue | null,
+        quantity?: number | string | null,
+        rand_token?: string | null,
+        views?: number | string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        minimum_order_time?: string | null,
+        maximum_daily_order?: JsonValue | null,
+        maximum_quantity_per_order?: JsonValue | null,
+        allow_attachments?: number | string | null,
+        pinned?: number | string | null,
+        pinned_date?: string | null,
+        sale_end?: JsonValue | null,
+        source?: string | null,
+        require_shipping?: number | string | null,
+        cost_price?: JsonValue | null,
+        digital_download_limit?: JsonValue | null,
+        digital_download_expiry?: JsonValue | null,
+        from_instagram?: number | string | null,
+        weight?: JsonValue | null,
+        with_tax?: boolean | null,
+        hide_quantity?: boolean | null,
+        min_amount_donating?: JsonValue | null,
+        max_amount_donating?: JsonValue | null,
+        subtitle?: JsonValue | null,
+        active_advance?: number | string | null,
+        enable_upload_image?: boolean | null,
+        searchable_at?: JsonValue | null,
+        promotion_title?: JsonValue | null,
+        extra_attributes?: {
+          tax_reason_code?: JsonValue | null,
+          has_custom_fields?: boolean | null
+        } | null,
+        sort?: number | string | null,
+        enable_note?: boolean | null,
+        thumbnail_alt_seo?: string | null,
+        target_donating_enable?: boolean | null,
+        unlimited_quantity?: boolean | null,
+        managed_by_branches?: number | string | null,
+        notify_quantity?: JsonValue | null,
+        show_in_app?: boolean | null,
+        child?: number | string | null,
+        customized_sku_quantity?: number | string | null,
+        custom_url?: JsonValue | null,
+        minimum_notify_quantity?: JsonValue | null,
+        subscribers_percentage?: JsonValue | null,
+        real_weight?: JsonValue | null,
+        weight_type?: string | null,
+        show_in_mahly_app?: number | string | null,
+        mahly_category_id?: JsonValue | null,
+        spam_status?: number | string | null,
+        show_in_web?: boolean | null,
+        minimum_quantity_per_order?: number | string | null,
+        shipping_international?: JsonValue | null,
+        shipping_box_id?: JsonValue | null,
+        scoped_prices?: JsonValue[] | null,
+        sale_start?: JsonValue | null,
+        manufacture_country_id?: JsonValue | null,
+        show_in_landing_page?: boolean | null,
+        has_preorder_campaign?: boolean | null,
+        preorder?: JsonValue | null,
+        features?: {
+          availability_notify?: JsonValue | null,
+          show_rating?: boolean | null
+        } | null,
+        activePreorderCampaign?: JsonValue | null
+      } | number | number
+    )[] | null,
+    categories?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    discount_amount?: string | null
+  } | null,
+  tiers?: {
+    name?: string | null,
+    discount?: string | null,
+    min_purchases?: string | null,
+    type?: string | null
+  }[] | null,
+  apply_type?: string | null,
+  with_current_cart?: boolean | null,
+  special_price?: {
+    quantity?: string | number | null,
+    price?: string | number | null
+  } | null,
+  applied_with_coupon?: boolean | null,
+  scopes?: (number | string)[] | null,
+  exclude_sale_products?: boolean | null,
+  excluded_buy_products_ids?: (number | string)[] | null,
+  excluded_buy_categories_ids?: (number | string)[] | null,
+  discounts_table?: {
+    quantity?: string | null,
+    discount_amount?: string | null,
+    max_discount_amount?: number | string | null
+  }[] | null,
+  exclude_sale_items?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`specialOffers.setStatus`
+
+Turn a special offer on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.specialOffers.setStatus({
+	offer: 2116149737,
+	body: { status: 'inactive' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offer` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`specialOffers.update`
+
+Change a special offer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.specialOffers.update({
+	specialoffer: 2116149737,
+	body: {
+		name: 'Offer with Countries Condition',
+		message: 'Buy One Get One Free',
+		applied_channel: 'browser_and_application',
+		offer_type: 'buy_x_get_y',
+		applied_to: 'product',
+		start_date: '2025-12-26',
+		expiry_date: '2026-12-31',
+		min_purchase_amount: 10,
+		buy: {
+			type: 'product',
+			quantity: 1,
+			products: [1462551237],
+		},
+		get: {
+			type: 'product',
+			discount_type: 'percentage',
+			discount_amount: 50,
+			quantity: 1,
+			products: [1668259787],
+		},
+		countries: [566146469, 1473353380],
+		select_by: 'mobile',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specialoffer` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  message?: string,
+  applied_channel: browser | browser_and_application,
+  offer_type: tiered_offer | buy_x_get_y | discounts_table | cart_offer | special_price,
+  applied_to?: order | product | category | paymentMethod,
+  start_date: string,
+  expiry_date: string,
+  min_purchase_amount?: number,
+  min_items_count?: number,
+  buy?: {
+    categories?: number[],
+    products?: number[],
+    type?: string,
+    quantity?: number
+  },
+  get?: {
+    type?: string,
+    discount_type?: percentage | free-product,
+    discount_amount?: number,
+    quantity?: number,
+    products?: (
+      {
+        id: number | string,
+        type: product | service | group_products | codes | digital | food | donating,
+        promotion?: {
+          title: string | null,
+          sub_title: string | null
+        },
+        status: string,
+        is_available?: boolean,
+        sku: string,
+        name: string,
+        price: {
+          amount?: number,
+          currency?: string
+        } | number,
+        sale_price: {
+          amount: number,
+          currency: string
+        } | null,
+        url?: string,
+        has_special_price?: boolean,
+        regular_price?: {
+          amount: number,
+          currency: string
+        },
+        currency: string,
+        thumbnail: string | null,
+        calories: string | null,
+        mpn: string | null,
+        gtin: string | null,
+        favorite?: string | null,
+        starting_price?: string | number | null,
+        description?: JsonValue,
+        options?: string,
+        store_id?: number | string,
+        brand_id?: JsonValue,
+        quantity?: number | null,
+        rand_token?: string,
+        views?: number,
+        created_at?: string,
+        updated_at?: string,
+        minimum_order_time?: string,
+        maximum_daily_order?: JsonValue,
+        maximum_quantity_per_order?: JsonValue,
+        allow_attachments?: number,
+        pinned?: number,
+        pinned_date?: string,
+        sale_end?: JsonValue,
+        source?: string | null,
+        require_shipping?: number,
+        cost_price?: JsonValue,
+        digital_download_limit?: JsonValue,
+        digital_download_expiry?: JsonValue,
+        from_instagram?: number,
+        weight?: JsonValue,
+        with_tax?: boolean,
+        hide_quantity?: boolean,
+        min_amount_donating?: JsonValue,
+        max_amount_donating?: JsonValue,
+        subtitle?: JsonValue,
+        active_advance?: number,
+        enable_upload_image?: boolean,
+        searchable_at?: JsonValue,
+        promotion_title?: JsonValue,
+        extra_attributes?: {
+          tax_reason_code?: JsonValue,
+          has_custom_fields?: boolean
+        },
+        sort?: number,
+        enable_note?: boolean,
+        thumbnail_alt_seo?: string | null,
+        target_donating_enable?: boolean,
+        unlimited_quantity?: boolean,
+        managed_by_branches?: number,
+        notify_quantity?: JsonValue,
+        show_in_app?: boolean,
+        child?: number,
+        customized_sku_quantity?: number,
+        custom_url?: JsonValue,
+        minimum_notify_quantity?: JsonValue,
+        subscribers_percentage?: JsonValue,
+        real_weight?: JsonValue,
+        weight_type?: string,
+        show_in_mahly_app?: number,
+        mahly_category_id?: JsonValue,
+        spam_status?: number,
+        show_in_web?: boolean,
+        minimum_quantity_per_order?: number,
+        shipping_international?: JsonValue,
+        shipping_box_id?: JsonValue,
+        scoped_prices?: JsonValue[],
+        sale_start?: JsonValue,
+        manufacture_country_id?: JsonValue,
+        show_in_landing_page?: boolean,
+        has_preorder_campaign?: boolean,
+        preorder?: JsonValue,
+        features?: {
+          availability_notify?: JsonValue,
+          show_rating?: boolean
+        },
+        activePreorderCampaign?: JsonValue
+      } | number | number
+    )[],
+    categories?: {
+      id?: number | string,
+      name?: string,
+      image?: string | null,
+      urls?: {
+        customer?: string,
+        admin?: string,
+        digital_content?: string,
+        rating?: string,
+        checkout?: string
+      },
+      parent_id?: number | string,
+      sort_order?: number | null,
+      product_sort_type?: string,
+      status?: active | hidden,
+      show_in?: {
+        app?: boolean,
+        salla_points?: boolean
+      },
+      has_hidden_products?: boolean,
+      update_at?: string | Record<string, JsonValue>,
+      metadata?: {
+        title?: string,
+        description?: string,
+        url?: string
+      },
+      sub_categories?: string[],
+      translations?: {
+        en?: {
+          name?: string,
+          metadata?: {
+            title?: string,
+            description?: string,
+            url?: string
+          }
+        }
+      } | JsonValue[],
+      items?: JsonValue[]
+    }[]
+  },
+  price?: string | number,
+  quantity?: string | number,
+  scopes_ids?: number | string | JsonValue[],
+  countries?: number[],
+  select_by?: string,
+  customer_groups?: string | JsonValue[],
+  status?: active | inactive,
+  applied_with_coupon?: boolean,
+  discounts_table?: {
+    quantity?: string | number,
+    discount_amount?: string | number,
+    max_discount_amount?: number | null
+  }[],
+  based_on?: order_amount | products_count,
+  options?: {
+    discount_apply_type: percentage | fixed | free_product,
+    condition_threshold: number,
+    max_customer_discount?: string | number | null,
+    discount_amount: string,
+    products?: number[]
+  }[],
+  tiers?: {
+    name: string,
+    discount: string | number,
+    min_purchases: string | number,
+    type: fixed | percentage
+  }[],
+  apply_type?: min_purchases | min_external_purchases,
+  with_current_cart?: boolean,
+  exclude_sale_products?: boolean,
+  excluded_buy_products_ids?: (number | string)[],
+  excluded_buy_categories_ids?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  message?: string | null,
+  expiry_date?: string | null,
+  start_date?: string | null,
+  offer_type?: string | null,
+  status?: string | null,
+  show_price_after_discount?: boolean | null,
+  show_discounts_table_message?: boolean | null,
+  countries?: (number | string)[] | null,
+  customer_groups?: (number | string)[] | null,
+  select_by?: string | null,
+  applied_to?: string | null,
+  options?: {
+    discount_apply_type?: string | null,
+    condition_threshold?: number | string | null,
+    max_customer_discount?: string | number | null,
+    discount_amount?: string | number | null,
+    id?: number | string | null,
+    products?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: number | string | null,
+      image?: string | null,
+      status?: string | null
+    }[] | null
+  }[] | null,
+  based_on?: string | null,
+  buy?: {
+    type?: string | null,
+    quantity?: number | string | null,
+    min_amount?: number | string | null,
+    products?: (
+      {
+        id?: number | string | null,
+        type?: string | null,
+        promotion?: {
+          title?: string | null,
+          sub_title?: string | null
+        } | null,
+        status?: string | null,
+        is_available?: boolean | null,
+        sku?: string | null,
+        name?: string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | number | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        url?: string | null,
+        has_special_price?: boolean | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        currency?: string | null,
+        thumbnail?: string | null,
+        calories?: string | null,
+        mpn?: string | null,
+        gtin?: string | null,
+        favorite?: string | null,
+        starting_price?: string | number | null,
+        description?: JsonValue | null,
+        options?: string | null,
+        store_id?: number | string | null,
+        brand_id?: JsonValue | null,
+        quantity?: number | string | null,
+        rand_token?: string | null,
+        views?: number | string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        minimum_order_time?: string | null,
+        maximum_daily_order?: JsonValue | null,
+        maximum_quantity_per_order?: JsonValue | null,
+        allow_attachments?: number | string | null,
+        pinned?: number | string | null,
+        pinned_date?: string | null,
+        sale_end?: JsonValue | null,
+        source?: string | null,
+        require_shipping?: number | string | null,
+        cost_price?: JsonValue | null,
+        digital_download_limit?: JsonValue | null,
+        digital_download_expiry?: JsonValue | null,
+        from_instagram?: number | string | null,
+        weight?: JsonValue | null,
+        with_tax?: boolean | null,
+        hide_quantity?: boolean | null,
+        min_amount_donating?: JsonValue | null,
+        max_amount_donating?: JsonValue | null,
+        subtitle?: JsonValue | null,
+        active_advance?: number | string | null,
+        enable_upload_image?: boolean | null,
+        searchable_at?: JsonValue | null,
+        promotion_title?: JsonValue | null,
+        extra_attributes?: {
+          tax_reason_code?: JsonValue | null,
+          has_custom_fields?: boolean | null
+        } | null,
+        sort?: number | string | null,
+        enable_note?: boolean | null,
+        thumbnail_alt_seo?: string | null,
+        target_donating_enable?: boolean | null,
+        unlimited_quantity?: boolean | null,
+        managed_by_branches?: number | string | null,
+        notify_quantity?: JsonValue | null,
+        show_in_app?: boolean | null,
+        child?: number | string | null,
+        customized_sku_quantity?: number | string | null,
+        custom_url?: JsonValue | null,
+        minimum_notify_quantity?: JsonValue | null,
+        subscribers_percentage?: JsonValue | null,
+        real_weight?: JsonValue | null,
+        weight_type?: string | null,
+        show_in_mahly_app?: number | string | null,
+        mahly_category_id?: JsonValue | null,
+        spam_status?: number | string | null,
+        show_in_web?: boolean | null,
+        minimum_quantity_per_order?: number | string | null,
+        shipping_international?: JsonValue | null,
+        shipping_box_id?: JsonValue | null,
+        scoped_prices?: JsonValue[] | null,
+        sale_start?: JsonValue | null,
+        manufacture_country_id?: JsonValue | null,
+        show_in_landing_page?: boolean | null,
+        has_preorder_campaign?: boolean | null,
+        preorder?: JsonValue | null,
+        features?: {
+          availability_notify?: JsonValue | null,
+          show_rating?: boolean | null
+        } | null,
+        activePreorderCampaign?: JsonValue | null
+      } | number | number
+    )[] | null,
+    categories?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    min_items?: number | string | null
+  } | null,
+  get?: {
+    type?: string | null,
+    discount_type?: string | null,
+    quantity?: number | string | null,
+    products?: (
+      {
+        id?: number | string | null,
+        type?: string | null,
+        promotion?: {
+          title?: string | null,
+          sub_title?: string | null
+        } | null,
+        status?: string | null,
+        is_available?: boolean | null,
+        sku?: string | null,
+        name?: string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | number | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        url?: string | null,
+        has_special_price?: boolean | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        currency?: string | null,
+        thumbnail?: string | null,
+        calories?: string | null,
+        mpn?: string | null,
+        gtin?: string | null,
+        favorite?: string | null,
+        starting_price?: string | number | null,
+        description?: JsonValue | null,
+        options?: string | null,
+        store_id?: number | string | null,
+        brand_id?: JsonValue | null,
+        quantity?: number | string | null,
+        rand_token?: string | null,
+        views?: number | string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        minimum_order_time?: string | null,
+        maximum_daily_order?: JsonValue | null,
+        maximum_quantity_per_order?: JsonValue | null,
+        allow_attachments?: number | string | null,
+        pinned?: number | string | null,
+        pinned_date?: string | null,
+        sale_end?: JsonValue | null,
+        source?: string | null,
+        require_shipping?: number | string | null,
+        cost_price?: JsonValue | null,
+        digital_download_limit?: JsonValue | null,
+        digital_download_expiry?: JsonValue | null,
+        from_instagram?: number | string | null,
+        weight?: JsonValue | null,
+        with_tax?: boolean | null,
+        hide_quantity?: boolean | null,
+        min_amount_donating?: JsonValue | null,
+        max_amount_donating?: JsonValue | null,
+        subtitle?: JsonValue | null,
+        active_advance?: number | string | null,
+        enable_upload_image?: boolean | null,
+        searchable_at?: JsonValue | null,
+        promotion_title?: JsonValue | null,
+        extra_attributes?: {
+          tax_reason_code?: JsonValue | null,
+          has_custom_fields?: boolean | null
+        } | null,
+        sort?: number | string | null,
+        enable_note?: boolean | null,
+        thumbnail_alt_seo?: string | null,
+        target_donating_enable?: boolean | null,
+        unlimited_quantity?: boolean | null,
+        managed_by_branches?: number | string | null,
+        notify_quantity?: JsonValue | null,
+        show_in_app?: boolean | null,
+        child?: number | string | null,
+        customized_sku_quantity?: number | string | null,
+        custom_url?: JsonValue | null,
+        minimum_notify_quantity?: JsonValue | null,
+        subscribers_percentage?: JsonValue | null,
+        real_weight?: JsonValue | null,
+        weight_type?: string | null,
+        show_in_mahly_app?: number | string | null,
+        mahly_category_id?: JsonValue | null,
+        spam_status?: number | string | null,
+        show_in_web?: boolean | null,
+        minimum_quantity_per_order?: number | string | null,
+        shipping_international?: JsonValue | null,
+        shipping_box_id?: JsonValue | null,
+        scoped_prices?: JsonValue[] | null,
+        sale_start?: JsonValue | null,
+        manufacture_country_id?: JsonValue | null,
+        show_in_landing_page?: boolean | null,
+        has_preorder_campaign?: boolean | null,
+        preorder?: JsonValue | null,
+        features?: {
+          availability_notify?: JsonValue | null,
+          show_rating?: boolean | null
+        } | null,
+        activePreorderCampaign?: JsonValue | null
+      } | number | number
+    )[] | null,
+    categories?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    discount_amount?: string | null
+  } | null,
+  tiers?: {
+    name?: string | null,
+    discount?: string | number | null,
+    min_purchases?: string | number | null,
+    type?: string | null
+  }[] | null,
+  apply_type?: string | null,
+  with_current_cart?: boolean | null,
+  special_price?: {
+    quantity?: string | number | null,
+    price?: string | number | null
+  } | null,
+  applied_with_coupon?: boolean | null,
+  scopes?: (number | string)[] | null,
+  exclude_sale_products?: boolean | null,
+  excluded_buy_products_ids?: (number | string)[] | null,
+  excluded_buy_categories_ids?: (number | string)[] | null,
+  discounts_table?: {
+    quantity?: string | null,
+    discount_amount?: string | null,
+    max_discount_amount?: number | string | null
+  }[] | null,
+  exclude_sale_items?: boolean | null,
+  source?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1367,6 +1367,7 @@ export const BaseProviders = [
 	'salesloft',
 	'salesmate',
 	'salesmsg',
+	'salla',
 	'samsara',
 	'sanity',
 	'sapconcur',
@@ -3151,6 +3152,7 @@ export const ProviderDisplayNames = {
 	salesloft: 'Salesloft',
 	salesmate: 'Salesmate',
 	salesmsg: 'Salesmsg',
+	salla: 'Salla',
 	samsara: 'Samsara',
 	sanity: 'Sanity',
 	sapconcur: 'SAP Concur',
@@ -4942,6 +4944,7 @@ export type AllProviders =
 	| 'salesloft'
 	| 'salesmate'
 	| 'salesmsg'
+	| 'salla'
 	| 'samsara'
 	| 'sanity'
 	| 'sapconcur'

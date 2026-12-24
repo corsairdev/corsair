@@ -1,0 +1,4088 @@
+---
+title: "Salla API: Products"
+sidebarTitle: "Products"
+description: "Salla API reference for Products: 15 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Create a hidden product. Add an image with productMedia.addImage, then put it on sale with products.setStatus.
+
+**Risk:** `write`
+
+```ts
+await corsair.salla.api.products.create({
+	body: {
+		name: 'Coffee cup',
+		price: 79,
+		product_type: 'product',
+		quantity: 40,
+		status: 'hidden',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  price: number,
+  status: hidden,
+  product_type: product | service | group_products | codes | digital | food | booking | donating,
+  quantity?: number,
+  booking_details?: {
+    location?: string,
+    type?: date_time | date,
+    session_duration?: number,
+    session_gap?: number,
+    session_count?: number,
+    time_strict_value?: number,
+    time_strict_type?: minutes | hours | days,
+    availabilities?: {
+      day?: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+      is_available?: boolean,
+      times?: {
+        from?: string,
+        to?: string
+      }[]
+    }[],
+    overrides?: {
+      day?: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+      date?: string
+    }[],
+    sessions_count?: number
+  },
+  unlimited_quantity?: boolean,
+  description?: string,
+  categories?: number[],
+  min_amount_donating?: number,
+  max_amount_donating?: number,
+  sale_price?: number,
+  cost_price?: number,
+  sale_end?: string,
+  sale_start?: string,
+  require_shipping?: boolean,
+  maximum_quantity_per_order?: number,
+  weight?: number,
+  weight_type?: kg | g | lb | oz,
+  video?: {
+    url?: string,
+    sort?: number
+  },
+  videos?: {
+    url?: string,
+    sort?: number
+  }[],
+  sku?: string,
+  mpn?: string,
+  gtin?: string,
+  calories?: string,
+  with_tax?: boolean | null,
+  tax_reason_code?: VATEX-SA-29 | VATEX-SA-29-7 | VATEX-SA-30 | VATEX-SA-32 | VATEX-SA-33 | VATEX-SA-34-1 | VATEX-SA-34-2 | VATEX-SA-34-3 | VATEX-SA-34-4 | VATEX-SA-34-5 | VATEX-SA-35 | VATEX-SA-36 | VATEX-SA-EDU | VATEX-SA-HEA | VATEX-SA-MLTRY,
+  hide_quantity?: boolean,
+  show_in_web?: boolean,
+  enable_upload_image?: boolean,
+  enable_note?: boolean,
+  pinned?: boolean,
+  active_advance?: boolean,
+  subtitle?: string,
+  promotion_title?: string,
+  promotion_subtitle?: string,
+  metadata_title?: string,
+  metadata_description?: string,
+  metadata_url?: string,
+  scoped_prices?: {
+    scope_id?: number | string,
+    price?: number,
+    cost_price?: number,
+    sale_price?: number,
+    sale_end?: string,
+    sale_start?: string
+  } | JsonValue[],
+  brand_id?: number | string,
+  tags?: number[],
+  consisted_products?: {
+    id?: number | string,
+    quantity?: number
+  }[],
+  images?: {
+    original: string,
+    thumbnail?: string,
+    alt?: string,
+    default?: boolean,
+    sort?: number
+  }[],
+  channels?: (app | web)[],
+  options?: (
+    {
+      name?: string,
+      required?: boolean,
+      visibility?: always | on_condition,
+      visibility_condition_type?: = | != |
+    > | <, visibility_condition_option?: string | number, visibility_condition_value?: string | number, display_type?: text | image | color, values?: {
+      name: string,
+      price?: number,
+      quantity?: number,
+      display_value?: string,
+      is_default?: boolean
+    }[], sort?: number, associated_with_order_time?: boolean, not_same_day_order?: boolean, availability_range?: boolean, advance?: boolean}
+  )[],
+  sort?: number | null,
+  branches_quantities?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  promotion?: {
+    title?: string | null,
+    sub_title?: string | null
+  } | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtin?: string | null,
+  type?: string | null,
+  name?: string | null,
+  short_link_code?: string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null,
+    digital_content?: string | null,
+    rating?: string | null,
+    checkout?: string | null
+  } | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  taxed_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  pre_tax_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  description?: string | null,
+  quantity?: number | string | null,
+  unlimited_quantity?: boolean | null,
+  status?: string | null,
+  is_available?: boolean | null,
+  views?: number | string | null,
+  sale_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  sale_end?: string | Record<string, JsonValue> | null,
+  require_shipping?: boolean | null,
+  cost_price?: number | string | null,
+  weight?: number | string | null,
+  weight_type?: string | null,
+  with_tax?: boolean | null,
+  url?: string | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    main?: boolean | null,
+    alt?: string | null,
+    video_url?: string | null,
+    type?: string | null,
+    sort?: number | string | null,
+    three_d_image_url?: string | null,
+    main_image?: string | null
+  }[] | null,
+  sold_quantity?: number | string | null,
+  rating?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    rate?: number | string | null
+  } | null,
+  regular_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  max_items_per_user?: number | string | null,
+  maximum_quantity_per_order?: number | string | null,
+  show_in_app?: boolean | null,
+  notify_quantity?: string | null,
+  hide_quantity?: boolean | null,
+  channels?: string[] | null,
+  managed_by_branches?: boolean | null,
+  service_blocks?: {
+    installments?: {
+      name?: string | null,
+      title?: string | null,
+      logo?: string | null,
+      details?: string | null
+    }[] | null
+  } | null,
+  calories?: string | number | null,
+  starting_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | string | null,
+  allow_attachments?: boolean | null,
+  is_pinned?: boolean | null,
+  pinned_date?: string | null,
+  sort?: number | string | null,
+  active_advance?: boolean | null,
+  enable_upload_image?: boolean | null,
+  updated_at?: string | null,
+  options?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    associated_with_order_time?: number | string | null,
+    sort?: number | string | null,
+    display_type?: string | null,
+    visibility?: string | null,
+    visibility_condition_type?: string | null,
+    visibility_condition_option?: number | string | null,
+    visibility_condition_value?: number | string | null,
+    values?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      formatted_price?: string | null,
+      display_value?: string | null,
+      advance?: boolean | null,
+      option_id?: number | string | null,
+      image_url?: string | null,
+      hashed_display_value?: string | null,
+      translations?: {
+        ar?: {
+          option_details_name?: string | null
+        } | null
+      } | null,
+      is_default?: boolean | null,
+      is_out_of_stock?: boolean | null,
+      skus?: {
+        id?: number | string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        stock_quantity?: number | string | null,
+        barcode?: string | null,
+        sku?: string | null,
+        related_option_values?: (number | string)[] | null
+      }[] | null
+    }[] | null,
+    availability_range?: boolean | null,
+    not_same_day_order?: boolean | null,
+    choose_date_time?: JsonValue | null,
+    from_date_time?: JsonValue | null,
+    to_date_time?: JsonValue | null,
+    advance?: boolean | null,
+    translations?: {
+      ar?: {
+        option_name?: string | null,
+        description?: JsonValue | null
+      } | null
+    } | null
+  }[] | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    has_special_price?: boolean | null,
+    stock_quantity?: number | string | null,
+    unlimited_quantity?: boolean | null,
+    notify_low?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: string | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    related_options?: (number | string)[] | null,
+    related_option_values?: (number | string)[] | null,
+    weight?: number | string | null,
+    weight_type?: string | null,
+    weight_label?: string | null,
+    is_user_subscribed_to_sku?: boolean | null,
+    is_default?: boolean | null
+  }[] | null,
+  metadata?: {
+    title?: string | null,
+    description?: string | null,
+    url?: string | null
+  } | null,
+  hs_code?: string | null,
+  booking_details?: {
+    id?: number | string | null,
+    location?: string | null,
+    type?: string | null,
+    session_duration?: string | number | null,
+    session_gap?: number | string | null,
+    sessions_count?: number | string | null,
+    time_strict_value?: number | string | null,
+    time_strict_type?: string | null,
+    availabilities?: {
+      day?: string | null,
+      is_available?: boolean | null,
+      times?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      id?: number | string | null
+    }[] | null,
+    overrides?: {
+      id?: number | string | null,
+      date?: string | null
+    }[] | null,
+    time_strict?: number | string | null
+  } | null,
+  categories?: {
+    id?: number | string | null,
+    name?: string | null,
+    image?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null,
+      digital_content?: string | null,
+      rating?: string | null,
+      checkout?: string | null
+    } | null,
+    parent_id?: number | string | null,
+    sort_order?: number | string | null,
+    product_sort_type?: string | null,
+    status?: string | null,
+    show_in?: {
+      app?: boolean | null,
+      salla_points?: boolean | null
+    } | null,
+    has_hidden_products?: boolean | null,
+    update_at?: string | Record<string, JsonValue> | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null,
+    sub_categories?: string[] | null,
+    translations?: {
+      en?: {
+        name?: string | null,
+        metadata?: {
+          title?: string | null,
+          description?: string | null,
+          url?: string | null
+        } | null
+      } | null
+    } | JsonValue[] | null,
+    items?: JsonValue[] | null
+  }[] | null,
+  brand?: {
+    id?: number | string | null,
+    name?: string | null,
+    label?: string | null,
+    status?: boolean | null,
+    description?: string | null,
+    banner?: string | null,
+    logo?: string | null,
+    ar_char?: string | null,
+    en_char?: string | null,
+    channels?: string[] | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  tags?: (
+    {
+      id?: number | string | null,
+      name?: string | null
+    } | number
+  )[] | null,
+  scoped_prices?: {
+    scope_id?: number | string | null,
+    price?: number | string | null,
+    cost_price?: number | string | null,
+    sale_price?: number | string | null,
+    sale_end?: string | null,
+    sale_start?: string | null,
+    currency?: string | null
+  } | JsonValue[] | null,
+  main_image?: string | null,
+  services_blocks?: {
+    installments?: JsonValue[] | null
+  } | null,
+  thumbnail?: string | null,
+  customized_sku_quantity?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndSell
+
+`products.createAndSell`
+
+Create a product that goes on sale. It stays hidden until it has at least one image.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.products.createAndSell({
+	body: {
+		name: 'Coffee cup',
+		price: 79,
+		product_type: 'product',
+		quantity: 40,
+		status: 'sale',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  price: number,
+  status?: sale | out | hidden | deleted,
+  product_type: product | service | group_products | codes | digital | food | booking | donating,
+  quantity?: number,
+  booking_details?: {
+    location?: string,
+    type?: date_time | date,
+    session_duration?: number,
+    session_gap?: number,
+    session_count?: number,
+    time_strict_value?: number,
+    time_strict_type?: minutes | hours | days,
+    availabilities?: {
+      day?: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+      is_available?: boolean,
+      times?: {
+        from?: string,
+        to?: string
+      }[]
+    }[],
+    overrides?: {
+      day?: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+      date?: string
+    }[],
+    sessions_count?: number
+  },
+  unlimited_quantity?: boolean,
+  description?: string,
+  categories?: number[],
+  min_amount_donating?: number,
+  max_amount_donating?: number,
+  sale_price?: number,
+  cost_price?: number,
+  sale_end?: string,
+  sale_start?: string,
+  require_shipping?: boolean,
+  maximum_quantity_per_order?: number,
+  weight?: number,
+  weight_type?: kg | g | lb | oz,
+  video?: {
+    url?: string,
+    sort?: number
+  },
+  videos?: {
+    url?: string,
+    sort?: number
+  }[],
+  sku?: string,
+  mpn?: string,
+  gtin?: string,
+  calories?: string,
+  with_tax?: boolean | null,
+  tax_reason_code?: VATEX-SA-29 | VATEX-SA-29-7 | VATEX-SA-30 | VATEX-SA-32 | VATEX-SA-33 | VATEX-SA-34-1 | VATEX-SA-34-2 | VATEX-SA-34-3 | VATEX-SA-34-4 | VATEX-SA-34-5 | VATEX-SA-35 | VATEX-SA-36 | VATEX-SA-EDU | VATEX-SA-HEA | VATEX-SA-MLTRY,
+  hide_quantity?: boolean,
+  show_in_web?: boolean,
+  enable_upload_image?: boolean,
+  enable_note?: boolean,
+  pinned?: boolean,
+  active_advance?: boolean,
+  subtitle?: string,
+  promotion_title?: string,
+  promotion_subtitle?: string,
+  metadata_title?: string,
+  metadata_description?: string,
+  metadata_url?: string,
+  scoped_prices?: {
+    scope_id?: number | string,
+    price?: number,
+    cost_price?: number,
+    sale_price?: number,
+    sale_end?: string,
+    sale_start?: string
+  } | JsonValue[],
+  brand_id?: number | string,
+  tags?: number[],
+  consisted_products?: {
+    id?: number | string,
+    quantity?: number
+  }[],
+  images?: {
+    original: string,
+    thumbnail?: string,
+    alt?: string,
+    default?: boolean,
+    sort?: number
+  }[],
+  channels?: (app | web)[],
+  options?: (
+    {
+      name?: string,
+      required?: boolean,
+      visibility?: always | on_condition,
+      visibility_condition_type?: = | != |
+    > | <, visibility_condition_option?: string | number, visibility_condition_value?: string | number, display_type?: text | image | color, values?: {
+      name: string,
+      price?: number,
+      quantity?: number,
+      display_value?: string,
+      is_default?: boolean
+    }[], sort?: number, associated_with_order_time?: boolean, not_same_day_order?: boolean, availability_range?: boolean, advance?: boolean}
+  )[],
+  sort?: number | null,
+  branches_quantities?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  promotion?: {
+    title?: string | null,
+    sub_title?: string | null
+  } | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtin?: string | null,
+  type?: string | null,
+  name?: string | null,
+  short_link_code?: string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null,
+    digital_content?: string | null,
+    rating?: string | null,
+    checkout?: string | null
+  } | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  taxed_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  pre_tax_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  description?: string | null,
+  quantity?: number | string | null,
+  unlimited_quantity?: boolean | null,
+  status?: string | null,
+  is_available?: boolean | null,
+  views?: number | string | null,
+  sale_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  sale_end?: string | Record<string, JsonValue> | null,
+  require_shipping?: boolean | null,
+  cost_price?: number | string | null,
+  weight?: number | string | null,
+  weight_type?: string | null,
+  with_tax?: boolean | null,
+  url?: string | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    main?: boolean | null,
+    alt?: string | null,
+    video_url?: string | null,
+    type?: string | null,
+    sort?: number | string | null,
+    three_d_image_url?: string | null,
+    main_image?: string | null
+  }[] | null,
+  sold_quantity?: number | string | null,
+  rating?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    rate?: number | string | null
+  } | null,
+  regular_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  max_items_per_user?: number | string | null,
+  maximum_quantity_per_order?: number | string | null,
+  show_in_app?: boolean | null,
+  notify_quantity?: string | null,
+  hide_quantity?: boolean | null,
+  channels?: string[] | null,
+  managed_by_branches?: boolean | null,
+  service_blocks?: {
+    installments?: {
+      name?: string | null,
+      title?: string | null,
+      logo?: string | null,
+      details?: string | null
+    }[] | null
+  } | null,
+  calories?: string | number | null,
+  starting_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | string | null,
+  allow_attachments?: boolean | null,
+  is_pinned?: boolean | null,
+  pinned_date?: string | null,
+  sort?: number | string | null,
+  active_advance?: boolean | null,
+  enable_upload_image?: boolean | null,
+  updated_at?: string | null,
+  options?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    associated_with_order_time?: number | string | null,
+    sort?: number | string | null,
+    display_type?: string | null,
+    visibility?: string | null,
+    visibility_condition_type?: string | null,
+    visibility_condition_option?: number | string | null,
+    visibility_condition_value?: number | string | null,
+    values?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      formatted_price?: string | null,
+      display_value?: string | null,
+      advance?: boolean | null,
+      option_id?: number | string | null,
+      image_url?: string | null,
+      hashed_display_value?: string | null,
+      translations?: {
+        ar?: {
+          option_details_name?: string | null
+        } | null
+      } | null,
+      is_default?: boolean | null,
+      is_out_of_stock?: boolean | null,
+      skus?: {
+        id?: number | string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        stock_quantity?: number | string | null,
+        barcode?: string | null,
+        sku?: string | null,
+        related_option_values?: (number | string)[] | null
+      }[] | null
+    }[] | null,
+    availability_range?: boolean | null,
+    not_same_day_order?: boolean | null,
+    choose_date_time?: JsonValue | null,
+    from_date_time?: JsonValue | null,
+    to_date_time?: JsonValue | null,
+    advance?: boolean | null,
+    translations?: {
+      ar?: {
+        option_name?: string | null,
+        description?: JsonValue | null
+      } | null
+    } | null
+  }[] | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    has_special_price?: boolean | null,
+    stock_quantity?: number | string | null,
+    unlimited_quantity?: boolean | null,
+    notify_low?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: string | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    related_options?: (number | string)[] | null,
+    related_option_values?: (number | string)[] | null,
+    weight?: number | string | null,
+    weight_type?: string | null,
+    weight_label?: string | null,
+    is_user_subscribed_to_sku?: boolean | null,
+    is_default?: boolean | null
+  }[] | null,
+  metadata?: {
+    title?: string | null,
+    description?: string | null,
+    url?: string | null
+  } | null,
+  hs_code?: string | null,
+  booking_details?: {
+    id?: number | string | null,
+    location?: string | null,
+    type?: string | null,
+    session_duration?: string | number | null,
+    session_gap?: number | string | null,
+    sessions_count?: number | string | null,
+    time_strict_value?: number | string | null,
+    time_strict_type?: string | null,
+    availabilities?: {
+      day?: string | null,
+      is_available?: boolean | null,
+      times?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      id?: number | string | null
+    }[] | null,
+    overrides?: {
+      id?: number | string | null,
+      date?: string | null
+    }[] | null,
+    time_strict?: number | string | null
+  } | null,
+  categories?: {
+    id?: number | string | null,
+    name?: string | null,
+    image?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null,
+      digital_content?: string | null,
+      rating?: string | null,
+      checkout?: string | null
+    } | null,
+    parent_id?: number | string | null,
+    sort_order?: number | string | null,
+    product_sort_type?: string | null,
+    status?: string | null,
+    show_in?: {
+      app?: boolean | null,
+      salla_points?: boolean | null
+    } | null,
+    has_hidden_products?: boolean | null,
+    update_at?: string | Record<string, JsonValue> | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null,
+    sub_categories?: string[] | null,
+    translations?: {
+      en?: {
+        name?: string | null,
+        metadata?: {
+          title?: string | null,
+          description?: string | null,
+          url?: string | null
+        } | null
+      } | null
+    } | JsonValue[] | null,
+    items?: JsonValue[] | null
+  }[] | null,
+  brand?: {
+    id?: number | string | null,
+    name?: string | null,
+    label?: string | null,
+    status?: boolean | null,
+    description?: string | null,
+    banner?: string | null,
+    logo?: string | null,
+    ar_char?: string | null,
+    en_char?: string | null,
+    channels?: string[] | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  tags?: (
+    {
+      id?: number | string | null,
+      name?: string | null
+    } | number
+  )[] | null,
+  scoped_prices?: {
+    scope_id?: number | string | null,
+    price?: number | string | null,
+    cost_price?: number | string | null,
+    sale_price?: number | string | null,
+    sale_end?: string | null,
+    sale_start?: string | null,
+    currency?: string | null
+  } | JsonValue[] | null,
+  main_image?: string | null,
+  services_blocks?: {
+    installments?: JsonValue[] | null
+  } | null,
+  thumbnail?: string | null,
+  customized_sku_quantity?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.products.delete({ product: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteBySku
+
+`products.deleteBySku`
+
+Delete a product by its SKU.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.products.deleteBySku({ sku: 'CUP-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`products.get`
+
+Read one product with its options, variants, images and stock.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.products.get({ product: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  promotion?: {
+    title?: string | null,
+    sub_title?: string | null
+  } | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtin?: string | null,
+  type?: string | null,
+  name?: string | null,
+  short_link_code?: string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null,
+    digital_content?: string | null,
+    rating?: string | null,
+    checkout?: string | null
+  } | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  taxed_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  pre_tax_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  description?: string | null,
+  quantity?: number | string | null,
+  unlimited_quantity?: boolean | null,
+  status?: string | null,
+  is_available?: boolean | null,
+  views?: number | string | null,
+  sale_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  sale_end?: string | Record<string, JsonValue> | null,
+  require_shipping?: boolean | null,
+  cost_price?: number | string | null,
+  weight?: number | string | null,
+  weight_type?: string | null,
+  with_tax?: boolean | null,
+  url?: string | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    main?: boolean | null,
+    alt?: string | null,
+    video_url?: string | null,
+    type?: string | null,
+    sort?: number | string | null,
+    three_d_image_url?: string | null,
+    main_image?: string | null
+  }[] | null,
+  sold_quantity?: number | string | null,
+  rating?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    rate?: number | string | null
+  } | null,
+  regular_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  max_items_per_user?: number | string | null,
+  maximum_quantity_per_order?: number | string | null,
+  show_in_app?: boolean | null,
+  notify_quantity?: string | null,
+  hide_quantity?: boolean | null,
+  channels?: string[] | null,
+  managed_by_branches?: boolean | null,
+  service_blocks?: {
+    installments?: {
+      name?: string | null,
+      title?: string | null,
+      logo?: string | null,
+      details?: string | null
+    }[] | null
+  } | null,
+  calories?: string | number | null,
+  starting_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | string | null,
+  allow_attachments?: boolean | null,
+  is_pinned?: boolean | null,
+  pinned_date?: string | null,
+  sort?: number | string | null,
+  active_advance?: boolean | null,
+  enable_upload_image?: boolean | null,
+  updated_at?: string | null,
+  options?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    associated_with_order_time?: number | string | null,
+    sort?: number | string | null,
+    display_type?: string | null,
+    visibility?: string | null,
+    visibility_condition_type?: string | null,
+    visibility_condition_option?: number | string | null,
+    visibility_condition_value?: number | string | null,
+    values?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      formatted_price?: string | null,
+      display_value?: string | null,
+      advance?: boolean | null,
+      option_id?: number | string | null,
+      image_url?: string | null,
+      hashed_display_value?: string | null,
+      translations?: {
+        ar?: {
+          option_details_name?: string | null
+        } | null
+      } | null,
+      is_default?: boolean | null,
+      is_out_of_stock?: boolean | null,
+      skus?: {
+        id?: number | string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        stock_quantity?: number | string | null,
+        barcode?: string | null,
+        sku?: string | null,
+        related_option_values?: (number | string)[] | null
+      }[] | null
+    }[] | null,
+    availability_range?: boolean | null,
+    not_same_day_order?: boolean | null,
+    choose_date_time?: JsonValue | null,
+    from_date_time?: JsonValue | null,
+    to_date_time?: JsonValue | null,
+    advance?: boolean | null,
+    translations?: {
+      ar?: {
+        option_name?: string | null,
+        description?: JsonValue | null
+      } | null
+    } | null
+  }[] | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    has_special_price?: boolean | null,
+    stock_quantity?: number | string | null,
+    unlimited_quantity?: boolean | null,
+    notify_low?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: string | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    related_options?: (number | string)[] | null,
+    related_option_values?: (number | string)[] | null,
+    weight?: number | string | null,
+    weight_type?: string | null,
+    weight_label?: string | null,
+    is_user_subscribed_to_sku?: boolean | null,
+    is_default?: boolean | null
+  }[] | null,
+  metadata?: {
+    title?: string | null,
+    description?: string | null,
+    url?: string | null
+  } | null,
+  hs_code?: string | null,
+  booking_details?: {
+    id?: number | string | null,
+    location?: string | null,
+    type?: string | null,
+    session_duration?: string | number | null,
+    session_gap?: number | string | null,
+    sessions_count?: number | string | null,
+    time_strict_value?: number | string | null,
+    time_strict_type?: string | null,
+    availabilities?: {
+      day?: string | null,
+      is_available?: boolean | null,
+      times?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      id?: number | string | null
+    }[] | null,
+    overrides?: {
+      id?: number | string | null,
+      date?: string | null
+    }[] | null,
+    time_strict?: number | string | null
+  } | null,
+  categories?: {
+    id?: number | string | null,
+    name?: string | null,
+    image?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null,
+      digital_content?: string | null,
+      rating?: string | null,
+      checkout?: string | null
+    } | null,
+    parent_id?: number | string | null,
+    sort_order?: number | string | null,
+    product_sort_type?: string | null,
+    status?: string | null,
+    show_in?: {
+      app?: boolean | null,
+      salla_points?: boolean | null
+    } | null,
+    has_hidden_products?: boolean | null,
+    update_at?: string | Record<string, JsonValue> | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null,
+    sub_categories?: string[] | null,
+    translations?: {
+      en?: {
+        name?: string | null,
+        metadata?: {
+          title?: string | null,
+          description?: string | null,
+          url?: string | null
+        } | null
+      } | null
+    } | JsonValue[] | null,
+    items?: JsonValue[] | null
+  }[] | null,
+  brand?: {
+    id?: number | string | null,
+    name?: string | null,
+    label?: string | null,
+    status?: boolean | null,
+    description?: string | null,
+    banner?: string | null,
+    logo?: string | null,
+    ar_char?: string | null,
+    en_char?: string | null,
+    channels?: string[] | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  tags?: (
+    {
+      id?: number | string | null,
+      name?: string | null
+    } | number
+  )[] | null,
+  scoped_prices?: {
+    scope_id?: number | string | null,
+    price?: number | string | null,
+    cost_price?: number | string | null,
+    sale_price?: number | string | null,
+    sale_end?: string | null,
+    sale_start?: string | null,
+    currency?: string | null
+  } | JsonValue[] | null,
+  main_image?: string | null,
+  services_blocks?: {
+    installments?: JsonValue[] | null
+  } | null,
+  thumbnail?: string | null,
+  customized_sku_quantity?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBySku
+
+`products.getBySku`
+
+Read a product by its SKU.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.products.getBySku({ sku: 'CUP-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  promotion?: {
+    title?: string | null,
+    sub_title?: string | null
+  } | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtin?: string | null,
+  type?: string | null,
+  name?: string | null,
+  short_link_code?: string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null,
+    digital_content?: string | null,
+    rating?: string | null,
+    checkout?: string | null
+  } | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  taxed_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  pre_tax_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  description?: string | null,
+  quantity?: number | string | null,
+  unlimited_quantity?: boolean | null,
+  status?: string | null,
+  is_available?: boolean | null,
+  views?: number | string | null,
+  sale_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  sale_end?: string | Record<string, JsonValue> | null,
+  require_shipping?: boolean | null,
+  cost_price?: number | string | null,
+  weight?: number | string | null,
+  weight_type?: string | null,
+  with_tax?: boolean | null,
+  url?: string | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    main?: boolean | null,
+    alt?: string | null,
+    video_url?: string | null,
+    type?: string | null,
+    sort?: number | string | null,
+    three_d_image_url?: string | null,
+    main_image?: string | null
+  }[] | null,
+  sold_quantity?: number | string | null,
+  rating?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    rate?: number | string | null
+  } | null,
+  regular_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  max_items_per_user?: number | string | null,
+  maximum_quantity_per_order?: number | string | null,
+  show_in_app?: boolean | null,
+  notify_quantity?: string | null,
+  hide_quantity?: boolean | null,
+  channels?: string[] | null,
+  managed_by_branches?: boolean | null,
+  service_blocks?: {
+    installments?: {
+      name?: string | null,
+      title?: string | null,
+      logo?: string | null,
+      details?: string | null
+    }[] | null
+  } | null,
+  calories?: string | number | null,
+  starting_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | string | null,
+  allow_attachments?: boolean | null,
+  is_pinned?: boolean | null,
+  pinned_date?: string | null,
+  sort?: number | string | null,
+  active_advance?: boolean | null,
+  enable_upload_image?: boolean | null,
+  updated_at?: string | null,
+  options?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    associated_with_order_time?: number | string | null,
+    sort?: number | string | null,
+    display_type?: string | null,
+    visibility?: string | null,
+    visibility_condition_type?: string | null,
+    visibility_condition_option?: number | string | null,
+    visibility_condition_value?: number | string | null,
+    values?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      formatted_price?: string | null,
+      display_value?: string | null,
+      advance?: boolean | null,
+      option_id?: number | string | null,
+      image_url?: string | null,
+      hashed_display_value?: string | null,
+      translations?: {
+        ar?: {
+          option_details_name?: string | null
+        } | null
+      } | null,
+      is_default?: boolean | null,
+      is_out_of_stock?: boolean | null,
+      skus?: {
+        id?: number | string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        stock_quantity?: number | string | null,
+        barcode?: string | null,
+        sku?: string | null,
+        related_option_values?: (number | string)[] | null
+      }[] | null
+    }[] | null,
+    availability_range?: boolean | null,
+    not_same_day_order?: boolean | null,
+    choose_date_time?: JsonValue | null,
+    from_date_time?: JsonValue | null,
+    to_date_time?: JsonValue | null,
+    advance?: boolean | null,
+    translations?: {
+      ar?: {
+        option_name?: string | null,
+        description?: JsonValue | null
+      } | null
+    } | null
+  }[] | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    has_special_price?: boolean | null,
+    stock_quantity?: number | string | null,
+    unlimited_quantity?: boolean | null,
+    notify_low?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: string | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    related_options?: (number | string)[] | null,
+    related_option_values?: (number | string)[] | null,
+    weight?: number | string | null,
+    weight_type?: string | null,
+    weight_label?: string | null,
+    is_user_subscribed_to_sku?: boolean | null,
+    is_default?: boolean | null
+  }[] | null,
+  metadata?: {
+    title?: string | null,
+    description?: string | null,
+    url?: string | null
+  } | null,
+  hs_code?: string | null,
+  booking_details?: {
+    id?: number | string | null,
+    location?: string | null,
+    type?: string | null,
+    session_duration?: string | number | null,
+    session_gap?: number | string | null,
+    sessions_count?: number | string | null,
+    time_strict_value?: number | string | null,
+    time_strict_type?: string | null,
+    availabilities?: {
+      day?: string | null,
+      is_available?: boolean | null,
+      times?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      id?: number | string | null
+    }[] | null,
+    overrides?: {
+      id?: number | string | null,
+      date?: string | null
+    }[] | null,
+    time_strict?: number | string | null
+  } | null,
+  categories?: {
+    id?: number | string | null,
+    name?: string | null,
+    image?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null,
+      digital_content?: string | null,
+      rating?: string | null,
+      checkout?: string | null
+    } | null,
+    parent_id?: number | string | null,
+    sort_order?: number | string | null,
+    product_sort_type?: string | null,
+    status?: string | null,
+    show_in?: {
+      app?: boolean | null,
+      salla_points?: boolean | null
+    } | null,
+    has_hidden_products?: boolean | null,
+    update_at?: string | Record<string, JsonValue> | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null,
+    sub_categories?: string[] | null,
+    translations?: {
+      en?: {
+        name?: string | null,
+        metadata?: {
+          title?: string | null,
+          description?: string | null,
+          url?: string | null
+        } | null
+      } | null
+    } | JsonValue[] | null,
+    items?: JsonValue[] | null
+  }[] | null,
+  brand?: {
+    id?: number | string | null,
+    name?: string | null,
+    label?: string | null,
+    status?: boolean | null,
+    description?: string | null,
+    banner?: string | null,
+    logo?: string | null,
+    ar_char?: string | null,
+    en_char?: string | null,
+    channels?: string[] | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  tags?: (
+    {
+      id?: number | string | null,
+      name?: string | null
+    } | number
+  )[] | null,
+  scoped_prices?: {
+    scope_id?: number | string | null,
+    price?: number | string | null,
+    cost_price?: number | string | null,
+    sale_price?: number | string | null,
+    sale_end?: string | null,
+    sale_start?: string | null,
+    currency?: string | null
+  } | JsonValue[] | null,
+  main_image?: string | null,
+  services_blocks?: {
+    installments?: JsonValue[] | null
+  } | null,
+  thumbnail?: string | null,
+  customized_sku_quantity?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importFile
+
+`products.importFile`
+
+Add or change products, prices, stock, brands or categories from an Excel file of up to 25 MB. Salla works through it in the background, and shoppers see the result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.products.importFile({ file: 'https://example.org/prices.xlsx', type: 'prices' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `type` | `products \| quantities \| seo \| prices \| hs-codes \| products-update \| brand \| category` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`products.list`
+
+List products. Filter by keyword, status, category or date. Set format to light for short rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.products.list({
+	page: 1,
+	per_page: 1,
+	created_from: '2026-12-30',
+	created_to: '2026-12-31',
+	updated_from: '2026-12-30',
+	updated_to: '2026-12-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `keyword` | `string` | No | — |
+| `status` | `string` | No | — |
+| `category` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `format` | `light` | No | — |
+| `created_from` | `string` | No | — |
+| `created_to` | `string` | No | — |
+| `updated_from` | `string` | No | — |
+| `updated_to` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  promotion?: {
+    title?: string | null,
+    sub_title?: string | null
+  } | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtin?: string | null,
+  type?: string | null,
+  name?: string | null,
+  short_link_code?: string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null,
+    digital_content?: string | null,
+    rating?: string | null,
+    checkout?: string | null
+  } | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  taxed_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  pre_tax_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  description?: string | null,
+  quantity?: number | string | null,
+  unlimited_quantity?: boolean | null,
+  status?: string | null,
+  is_available?: boolean | null,
+  views?: number | string | null,
+  sale_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  sale_end?: string | Record<string, JsonValue> | null,
+  require_shipping?: boolean | null,
+  cost_price?: number | string | null,
+  weight?: number | string | null,
+  weight_type?: string | null,
+  with_tax?: boolean | null,
+  url?: string | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    main?: boolean | null,
+    alt?: string | null,
+    video_url?: string | null,
+    type?: string | null,
+    sort?: number | string | null,
+    three_d_image_url?: string | null,
+    main_image?: string | null
+  }[] | null,
+  sold_quantity?: number | string | null,
+  rating?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    rate?: number | string | null
+  } | null,
+  regular_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  max_items_per_user?: number | string | null,
+  maximum_quantity_per_order?: number | string | null,
+  show_in_app?: boolean | null,
+  notify_quantity?: string | null,
+  hide_quantity?: boolean | null,
+  channels?: string[] | null,
+  managed_by_branches?: boolean | null,
+  service_blocks?: {
+    installments?: {
+      name?: string | null,
+      title?: string | null,
+      logo?: string | null,
+      details?: string | null
+    }[] | null
+  } | null,
+  calories?: string | number | null,
+  starting_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | string | null,
+  allow_attachments?: boolean | null,
+  is_pinned?: boolean | null,
+  pinned_date?: string | null,
+  sort?: number | string | null,
+  active_advance?: boolean | null,
+  enable_upload_image?: boolean | null,
+  updated_at?: string | null,
+  options?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    associated_with_order_time?: number | string | null,
+    sort?: number | string | null,
+    display_type?: string | null,
+    visibility?: string | null,
+    visibility_condition_type?: string | null,
+    visibility_condition_option?: number | string | null,
+    visibility_condition_value?: number | string | null,
+    values?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      formatted_price?: string | null,
+      display_value?: string | null,
+      advance?: boolean | null,
+      option_id?: number | string | null,
+      image_url?: string | null,
+      hashed_display_value?: string | null,
+      translations?: {
+        ar?: {
+          option_details_name?: string | null
+        } | null
+      } | null,
+      is_default?: boolean | null,
+      is_out_of_stock?: boolean | null,
+      skus?: {
+        id?: number | string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        stock_quantity?: number | string | null,
+        barcode?: string | null,
+        sku?: string | null,
+        related_option_values?: (number | string)[] | null
+      }[] | null
+    }[] | null,
+    availability_range?: boolean | null,
+    not_same_day_order?: boolean | null,
+    choose_date_time?: JsonValue | null,
+    from_date_time?: JsonValue | null,
+    to_date_time?: JsonValue | null,
+    advance?: boolean | null,
+    translations?: {
+      ar?: {
+        option_name?: string | null,
+        description?: JsonValue | null
+      } | null
+    } | null
+  }[] | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    has_special_price?: boolean | null,
+    stock_quantity?: number | string | null,
+    unlimited_quantity?: boolean | null,
+    notify_low?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: string | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    related_options?: (number | string)[] | null,
+    related_option_values?: (number | string)[] | null,
+    weight?: number | string | null,
+    weight_type?: string | null,
+    weight_label?: string | null,
+    is_user_subscribed_to_sku?: boolean | null,
+    is_default?: boolean | null
+  }[] | null,
+  metadata?: {
+    title?: string | null,
+    description?: string | null,
+    url?: string | null
+  } | null,
+  hs_code?: string | null,
+  booking_details?: {
+    id?: number | string | null,
+    location?: string | null,
+    type?: string | null,
+    session_duration?: string | number | null,
+    session_gap?: number | string | null,
+    sessions_count?: number | string | null,
+    time_strict_value?: number | string | null,
+    time_strict_type?: string | null,
+    availabilities?: {
+      day?: string | null,
+      is_available?: boolean | null,
+      times?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      id?: number | string | null
+    }[] | null,
+    overrides?: {
+      id?: number | string | null,
+      date?: string | null
+    }[] | null,
+    time_strict?: number | string | null
+  } | null,
+  categories?: {
+    id?: number | string | null,
+    name?: string | null,
+    image?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null,
+      digital_content?: string | null,
+      rating?: string | null,
+      checkout?: string | null
+    } | null,
+    parent_id?: number | string | null,
+    sort_order?: number | string | null,
+    product_sort_type?: string | null,
+    status?: string | null,
+    show_in?: {
+      app?: boolean | null,
+      salla_points?: boolean | null
+    } | null,
+    has_hidden_products?: boolean | null,
+    update_at?: string | Record<string, JsonValue> | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null,
+    sub_categories?: string[] | null,
+    translations?: {
+      en?: {
+        name?: string | null,
+        metadata?: {
+          title?: string | null,
+          description?: string | null,
+          url?: string | null
+        } | null
+      } | null
+    } | JsonValue[] | null,
+    items?: JsonValue[] | null
+  }[] | null,
+  brand?: {
+    id?: number | string | null,
+    name?: string | null,
+    label?: string | null,
+    status?: boolean | null,
+    description?: string | null,
+    banner?: string | null,
+    logo?: string | null,
+    ar_char?: string | null,
+    en_char?: string | null,
+    channels?: string[] | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  tags?: (
+    {
+      id?: number | string | null,
+      name?: string | null
+    } | number
+  )[] | null,
+  scoped_prices?: {
+    scope_id?: number | string | null,
+    price?: number | string | null,
+    cost_price?: number | string | null,
+    sale_price?: number | string | null,
+    sale_end?: string | null,
+    sale_start?: string | null,
+    currency?: string | null
+  } | JsonValue[] | null,
+  main_image?: string | null,
+  services_blocks?: {
+    installments?: JsonValue[] | null
+  } | null,
+  thumbnail?: string | null,
+  customized_sku_quantity?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runAction
+
+`products.runAction`
+
+Run one action on many products: pricing, sales channels, features, copies or restore. Several products are handled in the background.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.products.runAction({
+	body: {
+		operations: [{ action_name: 'duplicate' }, {
+			action_name: 'sale-channels',
+			value: {
+				channels: ['web', 'app'],
+			},
+		}, {
+			action_name: 'features',
+			value: {
+				mahly_category_id: 5670235101,
+				categories: [537348185],
+				brand_id: 959852531,
+				tags: [1982584825],
+			},
+		}, {
+			action_name: 'notify-quantity',
+			value: { notify_quantity: 10, minimum_notify_quantity: 20, subscribers_percentage: 5 },
+		}, {
+			action_name: 'pricing',
+			value: {
+				column: 'price',
+				formula: 'price - (price * amount /100 )',
+				amount: 50,
+				apply_on: 'product',
+			},
+		}],
+		filters: {
+			select_all: false,
+			unselected_ids: [],
+			ids: [1661028235, 388819608],
+			categories: [48702356, 12857436],
+			brands: [716569785, 125713981],
+			wholesale: false,
+			mahly: 'unlinked',
+			status: ['sale'],
+			types: ['product', 'digital'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  operations: {
+    action_name?: duplicate | sale-channels | features | notify-quantity | pricing | restore,
+    value?: {
+      channels?: (app | web)[],
+      mahly_category_id?: number | string,
+      categories?: number[],
+      brand_id?: number | string,
+      tags?: number[],
+      notify_quantity?: number,
+      minimum_notify_quantity?: number,
+      subscribers_percentage?: number,
+      column?: cost_price | sale_price | price,
+      formula?: string,
+      amount?: number,
+      apply_on?: product | product_and_variants | variants
+    }
+  }[],
+  filters: {
+    select_all?: boolean,
+    unselected_ids?: (number | string)[],
+    ids?: (number | string)[],
+    categories?: (string | number)[],
+    brands?: (string | number)[],
+    wholesale?: boolean,
+    mahly?: linked | unlinked,
+    status?: (hidden | out | sale | none)[],
+    types?: (product | service | group_products | financial_support | codes | digital | food | donating | booking)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  operation_id?: number | string | null,
+  action_name?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPriceBySku
+
+`products.setPriceBySku`
+
+Change the price of a product by its SKU. Shoppers see it right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.products.setPriceBySku({
+	sku: 'CUP-01',
+	body: { price: 15 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  price: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  promotion?: {
+    title?: string | null,
+    sub_title?: string | null
+  } | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtin?: string | null,
+  type?: string | null,
+  name?: string | null,
+  short_link_code?: string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null,
+    digital_content?: string | null,
+    rating?: string | null,
+    checkout?: string | null
+  } | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  taxed_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  pre_tax_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  description?: string | null,
+  quantity?: number | string | null,
+  unlimited_quantity?: boolean | null,
+  status?: string | null,
+  is_available?: boolean | null,
+  views?: number | string | null,
+  sale_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  sale_end?: string | Record<string, JsonValue> | null,
+  require_shipping?: boolean | null,
+  cost_price?: number | string | null,
+  weight?: number | string | null,
+  weight_type?: string | null,
+  with_tax?: boolean | null,
+  url?: string | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    main?: boolean | null,
+    alt?: string | null,
+    video_url?: string | null,
+    type?: string | null,
+    sort?: number | string | null,
+    three_d_image_url?: string | null,
+    main_image?: string | null
+  }[] | null,
+  sold_quantity?: number | string | null,
+  rating?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    rate?: number | string | null
+  } | null,
+  regular_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  max_items_per_user?: number | string | null,
+  maximum_quantity_per_order?: number | string | null,
+  show_in_app?: boolean | null,
+  notify_quantity?: string | null,
+  hide_quantity?: boolean | null,
+  channels?: string[] | null,
+  managed_by_branches?: boolean | null,
+  service_blocks?: {
+    installments?: {
+      name?: string | null,
+      title?: string | null,
+      logo?: string | null,
+      details?: string | null
+    }[] | null
+  } | null,
+  calories?: string | number | null,
+  starting_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | string | null,
+  allow_attachments?: boolean | null,
+  is_pinned?: boolean | null,
+  pinned_date?: string | null,
+  sort?: number | string | null,
+  active_advance?: boolean | null,
+  enable_upload_image?: boolean | null,
+  updated_at?: string | null,
+  options?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    associated_with_order_time?: number | string | null,
+    sort?: number | string | null,
+    display_type?: string | null,
+    visibility?: string | null,
+    visibility_condition_type?: string | null,
+    visibility_condition_option?: number | string | null,
+    visibility_condition_value?: number | string | null,
+    values?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      formatted_price?: string | null,
+      display_value?: string | null,
+      advance?: boolean | null,
+      option_id?: number | string | null,
+      image_url?: string | null,
+      hashed_display_value?: string | null,
+      translations?: {
+        ar?: {
+          option_details_name?: string | null
+        } | null
+      } | null,
+      is_default?: boolean | null,
+      is_out_of_stock?: boolean | null,
+      skus?: {
+        id?: number | string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        stock_quantity?: number | string | null,
+        barcode?: string | null,
+        sku?: string | null,
+        related_option_values?: (number | string)[] | null
+      }[] | null
+    }[] | null,
+    availability_range?: boolean | null,
+    not_same_day_order?: boolean | null,
+    choose_date_time?: JsonValue | null,
+    from_date_time?: JsonValue | null,
+    to_date_time?: JsonValue | null,
+    advance?: boolean | null,
+    translations?: {
+      ar?: {
+        option_name?: string | null,
+        description?: JsonValue | null
+      } | null
+    } | null
+  }[] | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    has_special_price?: boolean | null,
+    stock_quantity?: number | string | null,
+    unlimited_quantity?: boolean | null,
+    notify_low?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: string | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    related_options?: (number | string)[] | null,
+    related_option_values?: (number | string)[] | null,
+    weight?: number | string | null,
+    weight_type?: string | null,
+    weight_label?: string | null,
+    is_user_subscribed_to_sku?: boolean | null,
+    is_default?: boolean | null
+  }[] | null,
+  metadata?: {
+    title?: string | null,
+    description?: string | null,
+    url?: string | null
+  } | null,
+  hs_code?: string | null,
+  booking_details?: {
+    id?: number | string | null,
+    location?: string | null,
+    type?: string | null,
+    session_duration?: string | number | null,
+    session_gap?: number | string | null,
+    sessions_count?: number | string | null,
+    time_strict_value?: number | string | null,
+    time_strict_type?: string | null,
+    availabilities?: {
+      day?: string | null,
+      is_available?: boolean | null,
+      times?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      id?: number | string | null
+    }[] | null,
+    overrides?: {
+      id?: number | string | null,
+      date?: string | null
+    }[] | null,
+    time_strict?: number | string | null
+  } | null,
+  categories?: {
+    id?: number | string | null,
+    name?: string | null,
+    image?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null,
+      digital_content?: string | null,
+      rating?: string | null,
+      checkout?: string | null
+    } | null,
+    parent_id?: number | string | null,
+    sort_order?: number | string | null,
+    product_sort_type?: string | null,
+    status?: string | null,
+    show_in?: {
+      app?: boolean | null,
+      salla_points?: boolean | null
+    } | null,
+    has_hidden_products?: boolean | null,
+    update_at?: string | Record<string, JsonValue> | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null,
+    sub_categories?: string[] | null,
+    translations?: {
+      en?: {
+        name?: string | null,
+        metadata?: {
+          title?: string | null,
+          description?: string | null,
+          url?: string | null
+        } | null
+      } | null
+    } | JsonValue[] | null,
+    items?: JsonValue[] | null
+  }[] | null,
+  brand?: {
+    id?: number | string | null,
+    name?: string | null,
+    label?: string | null,
+    status?: boolean | null,
+    description?: string | null,
+    banner?: string | null,
+    logo?: string | null,
+    ar_char?: string | null,
+    en_char?: string | null,
+    channels?: string[] | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  tags?: (
+    {
+      id?: number | string | null,
+      name?: string | null
+    } | number
+  )[] | null,
+  scoped_prices?: {
+    scope_id?: number | string | null,
+    price?: number | string | null,
+    cost_price?: number | string | null,
+    sale_price?: number | string | null,
+    sale_end?: string | null,
+    sale_start?: string | null,
+    currency?: string | null
+  } | JsonValue[] | null,
+  main_image?: string | null,
+  services_blocks?: {
+    installments?: JsonValue[] | null
+  } | null,
+  thumbnail?: string | null,
+  customized_sku_quantity?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPrices
+
+`products.setPrices`
+
+Change the prices of many products at once. Shoppers see them right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.products.setPrices({
+	body: {
+		products: [{
+			id: 784769282,
+			price: 500,
+			cost_price: 550,
+			sale_price: 600,
+			sale_end: '2022-07-30',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  products: {
+    id: number | string,
+    price: number,
+    cost_price?: number,
+    sale_price?: number,
+    sale_end?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`products.setStatus`
+
+Put a product on sale, hide it or mark it as sold out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.products.setStatus({
+	product: 2116149737,
+	body: { status: 'sale' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: out | sale | hidden
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Edit the texts, codes or weight of a product. Use products.updateSale for price, stock, status, categories and sales channels.
+
+**Risk:** `write`
+
+```ts
+await corsair.salla.api.products.update({
+	product: 2116149737,
+	body: { name: 'Coffee cup', subtitle: 'Holds 300 ml' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  weight?: number,
+  weight_type?: kg | g | lb | oz,
+  sku?: string,
+  mpn?: string,
+  gtin?: string,
+  calories?: string,
+  subtitle?: string,
+  promotion_title?: string,
+  promotion_subtitle?: string,
+  metadata_title?: string,
+  metadata_description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  promotion?: {
+    title?: string | null,
+    sub_title?: string | null
+  } | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtin?: string | null,
+  type?: string | null,
+  name?: string | null,
+  short_link_code?: string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null,
+    digital_content?: string | null,
+    rating?: string | null,
+    checkout?: string | null
+  } | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  taxed_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  pre_tax_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  description?: string | null,
+  quantity?: number | string | null,
+  unlimited_quantity?: boolean | null,
+  status?: string | null,
+  is_available?: boolean | null,
+  views?: number | string | null,
+  sale_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  sale_end?: string | Record<string, JsonValue> | null,
+  require_shipping?: boolean | null,
+  cost_price?: number | string | null,
+  weight?: number | string | null,
+  weight_type?: string | null,
+  with_tax?: boolean | null,
+  url?: string | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    main?: boolean | null,
+    alt?: string | null,
+    video_url?: string | null,
+    type?: string | null,
+    sort?: number | string | null,
+    three_d_image_url?: string | null,
+    main_image?: string | null
+  }[] | null,
+  sold_quantity?: number | string | null,
+  rating?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    rate?: number | string | null
+  } | null,
+  regular_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  max_items_per_user?: number | string | null,
+  maximum_quantity_per_order?: number | string | null,
+  show_in_app?: boolean | null,
+  notify_quantity?: string | null,
+  hide_quantity?: boolean | null,
+  channels?: string[] | null,
+  managed_by_branches?: boolean | null,
+  service_blocks?: {
+    installments?: {
+      name?: string | null,
+      title?: string | null,
+      logo?: string | null,
+      details?: string | null
+    }[] | null
+  } | null,
+  calories?: string | number | null,
+  starting_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | string | null,
+  allow_attachments?: boolean | null,
+  is_pinned?: boolean | null,
+  pinned_date?: string | null,
+  sort?: number | string | null,
+  active_advance?: boolean | null,
+  enable_upload_image?: boolean | null,
+  updated_at?: string | null,
+  options?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    associated_with_order_time?: number | string | null,
+    sort?: number | string | null,
+    display_type?: string | null,
+    visibility?: string | null,
+    visibility_condition_type?: string | null,
+    visibility_condition_option?: number | string | null,
+    visibility_condition_value?: number | string | null,
+    values?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      formatted_price?: string | null,
+      display_value?: string | null,
+      advance?: boolean | null,
+      option_id?: number | string | null,
+      image_url?: string | null,
+      hashed_display_value?: string | null,
+      translations?: {
+        ar?: {
+          option_details_name?: string | null
+        } | null
+      } | null,
+      is_default?: boolean | null,
+      is_out_of_stock?: boolean | null,
+      skus?: {
+        id?: number | string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        stock_quantity?: number | string | null,
+        barcode?: string | null,
+        sku?: string | null,
+        related_option_values?: (number | string)[] | null
+      }[] | null
+    }[] | null,
+    availability_range?: boolean | null,
+    not_same_day_order?: boolean | null,
+    choose_date_time?: JsonValue | null,
+    from_date_time?: JsonValue | null,
+    to_date_time?: JsonValue | null,
+    advance?: boolean | null,
+    translations?: {
+      ar?: {
+        option_name?: string | null,
+        description?: JsonValue | null
+      } | null
+    } | null
+  }[] | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    has_special_price?: boolean | null,
+    stock_quantity?: number | string | null,
+    unlimited_quantity?: boolean | null,
+    notify_low?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: string | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    related_options?: (number | string)[] | null,
+    related_option_values?: (number | string)[] | null,
+    weight?: number | string | null,
+    weight_type?: string | null,
+    weight_label?: string | null,
+    is_user_subscribed_to_sku?: boolean | null,
+    is_default?: boolean | null
+  }[] | null,
+  metadata?: {
+    title?: string | null,
+    description?: string | null,
+    url?: string | null
+  } | null,
+  hs_code?: string | null,
+  booking_details?: {
+    id?: number | string | null,
+    location?: string | null,
+    type?: string | null,
+    session_duration?: string | number | null,
+    session_gap?: number | string | null,
+    sessions_count?: number | string | null,
+    time_strict_value?: number | string | null,
+    time_strict_type?: string | null,
+    availabilities?: {
+      day?: string | null,
+      is_available?: boolean | null,
+      times?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      id?: number | string | null
+    }[] | null,
+    overrides?: {
+      id?: number | string | null,
+      date?: string | null
+    }[] | null,
+    time_strict?: number | string | null
+  } | null,
+  categories?: {
+    id?: number | string | null,
+    name?: string | null,
+    image?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null,
+      digital_content?: string | null,
+      rating?: string | null,
+      checkout?: string | null
+    } | null,
+    parent_id?: number | string | null,
+    sort_order?: number | string | null,
+    product_sort_type?: string | null,
+    status?: string | null,
+    show_in?: {
+      app?: boolean | null,
+      salla_points?: boolean | null
+    } | null,
+    has_hidden_products?: boolean | null,
+    update_at?: string | Record<string, JsonValue> | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null,
+    sub_categories?: string[] | null,
+    translations?: {
+      en?: {
+        name?: string | null,
+        metadata?: {
+          title?: string | null,
+          description?: string | null,
+          url?: string | null
+        } | null
+      } | null
+    } | JsonValue[] | null,
+    items?: JsonValue[] | null
+  }[] | null,
+  brand?: {
+    id?: number | string | null,
+    name?: string | null,
+    label?: string | null,
+    status?: boolean | null,
+    description?: string | null,
+    banner?: string | null,
+    logo?: string | null,
+    ar_char?: string | null,
+    en_char?: string | null,
+    channels?: string[] | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  tags?: (
+    {
+      id?: number | string | null,
+      name?: string | null
+    } | number
+  )[] | null,
+  scoped_prices?: {
+    scope_id?: number | string | null,
+    price?: number | string | null,
+    cost_price?: number | string | null,
+    sale_price?: number | string | null,
+    sale_end?: string | null,
+    sale_start?: string | null,
+    currency?: string | null
+  } | JsonValue[] | null,
+  main_image?: string | null,
+  services_blocks?: {
+    installments?: JsonValue[] | null
+  } | null,
+  thumbnail?: string | null,
+  customized_sku_quantity?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBySku
+
+`products.updateBySku`
+
+Change a product by its SKU, including price, stock, status and categories. Shoppers see it right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.products.updateBySku({
+	sku: 'CUP-01',
+	body: {
+		name: 'T-Shirt Blue',
+		price: 96.33,
+		quantity: 4,
+		description: '<strong>Good snowboard!</strong>',
+		categories: [254121314, 254221314, 254521314],
+		min_amount_donating: 1,
+		max_amount_donating: 5,
+		sale_price: 43,
+		cost_price: 35,
+		sale_end: '2019-08-13',
+		require_shipping: false,
+		maximum_quantity_per_order: 0,
+		weight: 12,
+		sku: '23-TD23-32',
+		mpn: '45343',
+		gtin: '14643439',
+		calories: '500.00',
+		hide_quantity: false,
+		channels: ['web', 'app'],
+		enable_upload_image: true,
+		enable_note: true,
+		pinned: true,
+		subtitle: 'Collection 2020',
+		promotion_title: 'New',
+		metadata_title: 'T-Shirt blue - collection 2020',
+		metadata_description: 'T-Shirt blue - collection 2020',
+		brand_id: 254221314,
+		tags: [254121314, 254221314, 254521314],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  price?: number,
+  status?: sale | out | hidden | deleted,
+  quantity?: number,
+  booking_details?: {
+    location?: string,
+    type?: date_time | date,
+    session_duration?: number,
+    session_gap?: number,
+    session_count?: number,
+    time_strict_value?: number,
+    time_strict_type?: minutes | hours | days,
+    availabilities?: {
+      day?: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+      is_available?: boolean,
+      times?: {
+        from?: string,
+        to?: string
+      }[]
+    }[],
+    overrides?: {
+      day?: string,
+      date?: string
+    }[]
+  },
+  unlimited_quantity?: boolean,
+  description?: string,
+  categories?: number[],
+  min_amount_donating?: number,
+  max_amount_donating?: number,
+  sale_price?: number,
+  cost_price?: number,
+  sale_end?: string,
+  sale_start?: string,
+  require_shipping?: boolean,
+  maximum_quantity_per_order?: number,
+  weight?: number,
+  weight_type?: kg | g | lb | oz,
+  sku?: string,
+  mpn?: string,
+  gtin?: string,
+  calories?: string,
+  with_tax?: boolean,
+  tax_reason_code?: VATEX-SA-29 | VATEX-SA-29-7 | VATEX-SA-30 | VATEX-SA-32 | VATEX-SA-33 | VATEX-SA-34-1 | VATEX-SA-34-2 | VATEX-SA-34-3 | VATEX-SA-34-4 | VATEX-SA-34-5 | VATEX-SA-35 | VATEX-SA-36 | VATEX-SA-EDU | VATEX-SA-HEA | VATEX-SA-MLTRY,
+  hide_quantity?: boolean,
+  show_in_web?: boolean,
+  channels?: (app | web)[],
+  enable_upload_image?: boolean,
+  enable_note?: boolean,
+  pinned?: boolean,
+  active_advance?: boolean,
+  subtitle?: string,
+  promotion_title?: string,
+  promotion_subtitle?: string,
+  metadata_title?: string,
+  metadata_description?: string,
+  metadata_url?: string,
+  scoped_prices?: {
+    scope_id?: number | string,
+    price?: number,
+    cost_price?: number,
+    sale_price?: number,
+    sale_end?: string,
+    sale_start?: string
+  },
+  brand_id?: number | string,
+  tags?: number[],
+  sort?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  promotion?: {
+    title?: string | null,
+    sub_title?: string | null
+  } | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtin?: string | null,
+  type?: string | null,
+  name?: string | null,
+  short_link_code?: string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null,
+    digital_content?: string | null,
+    rating?: string | null,
+    checkout?: string | null
+  } | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  taxed_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  pre_tax_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  description?: string | null,
+  quantity?: number | string | null,
+  unlimited_quantity?: boolean | null,
+  status?: string | null,
+  is_available?: boolean | null,
+  views?: number | string | null,
+  sale_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  sale_end?: string | Record<string, JsonValue> | null,
+  require_shipping?: boolean | null,
+  cost_price?: number | string | null,
+  weight?: number | string | null,
+  weight_type?: string | null,
+  with_tax?: boolean | null,
+  url?: string | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    main?: boolean | null,
+    alt?: string | null,
+    video_url?: string | null,
+    type?: string | null,
+    sort?: number | string | null,
+    three_d_image_url?: string | null,
+    main_image?: string | null
+  }[] | null,
+  sold_quantity?: number | string | null,
+  rating?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    rate?: number | string | null
+  } | null,
+  regular_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  max_items_per_user?: number | string | null,
+  maximum_quantity_per_order?: number | string | null,
+  show_in_app?: boolean | null,
+  notify_quantity?: string | null,
+  hide_quantity?: boolean | null,
+  channels?: string[] | null,
+  managed_by_branches?: boolean | null,
+  service_blocks?: {
+    installments?: {
+      name?: string | null,
+      title?: string | null,
+      logo?: string | null,
+      details?: string | null
+    }[] | null
+  } | null,
+  calories?: string | number | null,
+  starting_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | string | null,
+  allow_attachments?: boolean | null,
+  is_pinned?: boolean | null,
+  pinned_date?: string | null,
+  sort?: number | string | null,
+  active_advance?: boolean | null,
+  enable_upload_image?: boolean | null,
+  updated_at?: string | null,
+  options?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    associated_with_order_time?: number | string | null,
+    sort?: number | string | null,
+    display_type?: string | null,
+    visibility?: string | null,
+    visibility_condition_type?: string | null,
+    visibility_condition_option?: number | string | null,
+    visibility_condition_value?: number | string | null,
+    values?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      formatted_price?: string | null,
+      display_value?: string | null,
+      advance?: boolean | null,
+      option_id?: number | string | null,
+      image_url?: string | null,
+      hashed_display_value?: string | null,
+      translations?: {
+        ar?: {
+          option_details_name?: string | null
+        } | null
+      } | null,
+      is_default?: boolean | null,
+      is_out_of_stock?: boolean | null,
+      skus?: {
+        id?: number | string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        stock_quantity?: number | string | null,
+        barcode?: string | null,
+        sku?: string | null,
+        related_option_values?: (number | string)[] | null
+      }[] | null
+    }[] | null,
+    availability_range?: boolean | null,
+    not_same_day_order?: boolean | null,
+    choose_date_time?: JsonValue | null,
+    from_date_time?: JsonValue | null,
+    to_date_time?: JsonValue | null,
+    advance?: boolean | null,
+    translations?: {
+      ar?: {
+        option_name?: string | null,
+        description?: JsonValue | null
+      } | null
+    } | null
+  }[] | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    has_special_price?: boolean | null,
+    stock_quantity?: number | string | null,
+    unlimited_quantity?: boolean | null,
+    notify_low?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: string | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    related_options?: (number | string)[] | null,
+    related_option_values?: (number | string)[] | null,
+    weight?: number | string | null,
+    weight_type?: string | null,
+    weight_label?: string | null,
+    is_user_subscribed_to_sku?: boolean | null,
+    is_default?: boolean | null
+  }[] | null,
+  metadata?: {
+    title?: string | null,
+    description?: string | null,
+    url?: string | null
+  } | null,
+  hs_code?: string | null,
+  booking_details?: {
+    id?: number | string | null,
+    location?: string | null,
+    type?: string | null,
+    session_duration?: string | number | null,
+    session_gap?: number | string | null,
+    sessions_count?: number | string | null,
+    time_strict_value?: number | string | null,
+    time_strict_type?: string | null,
+    availabilities?: {
+      day?: string | null,
+      is_available?: boolean | null,
+      times?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      id?: number | string | null
+    }[] | null,
+    overrides?: {
+      id?: number | string | null,
+      date?: string | null
+    }[] | null,
+    time_strict?: number | string | null
+  } | null,
+  categories?: {
+    id?: number | string | null,
+    name?: string | null,
+    image?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null,
+      digital_content?: string | null,
+      rating?: string | null,
+      checkout?: string | null
+    } | null,
+    parent_id?: number | string | null,
+    sort_order?: number | string | null,
+    product_sort_type?: string | null,
+    status?: string | null,
+    show_in?: {
+      app?: boolean | null,
+      salla_points?: boolean | null
+    } | null,
+    has_hidden_products?: boolean | null,
+    update_at?: string | Record<string, JsonValue> | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null,
+    sub_categories?: string[] | null,
+    translations?: {
+      en?: {
+        name?: string | null,
+        metadata?: {
+          title?: string | null,
+          description?: string | null,
+          url?: string | null
+        } | null
+      } | null
+    } | JsonValue[] | null,
+    items?: JsonValue[] | null
+  }[] | null,
+  brand?: {
+    id?: number | string | null,
+    name?: string | null,
+    label?: string | null,
+    status?: boolean | null,
+    description?: string | null,
+    banner?: string | null,
+    logo?: string | null,
+    ar_char?: string | null,
+    en_char?: string | null,
+    channels?: string[] | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  tags?: (
+    {
+      id?: number | string | null,
+      name?: string | null
+    } | number
+  )[] | null,
+  scoped_prices?: {
+    scope_id?: number | string | null,
+    price?: number | string | null,
+    cost_price?: number | string | null,
+    sale_price?: number | string | null,
+    sale_end?: string | null,
+    sale_start?: string | null,
+    currency?: string | null
+  } | JsonValue[] | null,
+  main_image?: string | null,
+  services_blocks?: {
+    installments?: JsonValue[] | null
+  } | null,
+  thumbnail?: string | null,
+  customized_sku_quantity?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSale
+
+`products.updateSale`
+
+Change anything about a product, including price, stock, status, categories and sales channels. Shoppers see it right away, and lists you send replace the saved ones.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.products.updateSale({
+	product: 2116149737,
+	body: { price: 69, sale_price: 59 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  price?: number,
+  status?: sale | out | hidden | deleted,
+  quantity?: number,
+  booking_details?: {
+    location?: string,
+    type?: date_time | date,
+    session_duration?: number,
+    session_gap?: number,
+    session_count?: number,
+    time_strict_value?: number,
+    time_strict_type?: minutes | hours | days,
+    availabilities?: {
+      day?: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+      is_available?: boolean,
+      times?: {
+        from?: string,
+        to?: string
+      }[]
+    }[],
+    overrides?: {
+      day?: string,
+      date?: string
+    }[],
+    sessions_count?: number
+  },
+  unlimited_quantity?: boolean,
+  description?: string,
+  categories?: number[],
+  min_amount_donating?: number,
+  max_amount_donating?: number,
+  sale_price?: number,
+  cost_price?: number,
+  sale_end?: string,
+  sale_start?: string,
+  require_shipping?: boolean,
+  maximum_quantity_per_order?: number,
+  weight?: number,
+  weight_type?: kg | g | lb | oz,
+  sku?: string,
+  mpn?: string,
+  gtin?: string,
+  calories?: string,
+  with_tax?: boolean,
+  tax_reason_code?: VATEX-SA-29 | VATEX-SA-29-7 | VATEX-SA-30 | VATEX-SA-32 | VATEX-SA-33 | VATEX-SA-34-1 | VATEX-SA-34-2 | VATEX-SA-34-3 | VATEX-SA-34-4 | VATEX-SA-34-5 | VATEX-SA-35 | VATEX-SA-36 | VATEX-SA-EDU | VATEX-SA-HEA | VATEX-SA-MLTRY,
+  hide_quantity?: boolean,
+  show_in_web?: boolean,
+  channels?: (app | web)[],
+  enable_upload_image?: boolean,
+  enable_note?: boolean,
+  pinned?: boolean,
+  active_advance?: boolean,
+  subtitle?: string,
+  promotion_title?: string,
+  promotion_subtitle?: string,
+  metadata_title?: string,
+  metadata_description?: string,
+  metadata_url?: string,
+  scoped_prices?: {
+    scope_id?: number | string,
+    price?: number,
+    cost_price?: number,
+    sale_price?: number,
+    sale_end?: string,
+    sale_start?: string
+  },
+  brand_id?: number | string,
+  tags?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  promotion?: {
+    title?: string | null,
+    sub_title?: string | null
+  } | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtin?: string | null,
+  type?: string | null,
+  name?: string | null,
+  short_link_code?: string | null,
+  urls?: {
+    customer?: string | null,
+    admin?: string | null,
+    digital_content?: string | null,
+    rating?: string | null,
+    checkout?: string | null
+  } | null,
+  price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  taxed_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  pre_tax_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  description?: string | null,
+  quantity?: number | string | null,
+  unlimited_quantity?: boolean | null,
+  status?: string | null,
+  is_available?: boolean | null,
+  views?: number | string | null,
+  sale_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  sale_end?: string | Record<string, JsonValue> | null,
+  require_shipping?: boolean | null,
+  cost_price?: number | string | null,
+  weight?: number | string | null,
+  weight_type?: string | null,
+  with_tax?: boolean | null,
+  url?: string | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    main?: boolean | null,
+    alt?: string | null,
+    video_url?: string | null,
+    type?: string | null,
+    sort?: number | string | null,
+    three_d_image_url?: string | null,
+    main_image?: string | null
+  }[] | null,
+  sold_quantity?: number | string | null,
+  rating?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    rate?: number | string | null
+  } | null,
+  regular_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  max_items_per_user?: number | string | null,
+  maximum_quantity_per_order?: number | string | null,
+  show_in_app?: boolean | null,
+  notify_quantity?: string | null,
+  hide_quantity?: boolean | null,
+  channels?: string[] | null,
+  managed_by_branches?: boolean | null,
+  service_blocks?: {
+    installments?: {
+      name?: string | null,
+      title?: string | null,
+      logo?: string | null,
+      details?: string | null
+    }[] | null
+  } | null,
+  calories?: string | number | null,
+  starting_price?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | string | null,
+  allow_attachments?: boolean | null,
+  is_pinned?: boolean | null,
+  pinned_date?: string | null,
+  sort?: number | string | null,
+  active_advance?: boolean | null,
+  enable_upload_image?: boolean | null,
+  updated_at?: string | null,
+  options?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    associated_with_order_time?: number | string | null,
+    sort?: number | string | null,
+    display_type?: string | null,
+    visibility?: string | null,
+    visibility_condition_type?: string | null,
+    visibility_condition_option?: number | string | null,
+    visibility_condition_value?: number | string | null,
+    values?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      formatted_price?: string | null,
+      display_value?: string | null,
+      advance?: boolean | null,
+      option_id?: number | string | null,
+      image_url?: string | null,
+      hashed_display_value?: string | null,
+      translations?: {
+        ar?: {
+          option_details_name?: string | null
+        } | null
+      } | null,
+      is_default?: boolean | null,
+      is_out_of_stock?: boolean | null,
+      skus?: {
+        id?: number | string | null,
+        price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        regular_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        sale_price?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        stock_quantity?: number | string | null,
+        barcode?: string | null,
+        sku?: string | null,
+        related_option_values?: (number | string)[] | null
+      }[] | null
+    }[] | null,
+    availability_range?: boolean | null,
+    not_same_day_order?: boolean | null,
+    choose_date_time?: JsonValue | null,
+    from_date_time?: JsonValue | null,
+    to_date_time?: JsonValue | null,
+    advance?: boolean | null,
+    translations?: {
+      ar?: {
+        option_name?: string | null,
+        description?: JsonValue | null
+      } | null
+    } | null
+  }[] | null,
+  skus?: {
+    id?: number | string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    regular_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    sale_price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    has_special_price?: boolean | null,
+    stock_quantity?: number | string | null,
+    unlimited_quantity?: boolean | null,
+    notify_low?: number | string | null,
+    barcode?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: string | null,
+    updated_at?: {
+      date?: string | null,
+      timezone_type?: number | string | null,
+      timezone?: string | null
+    } | null,
+    related_options?: (number | string)[] | null,
+    related_option_values?: (number | string)[] | null,
+    weight?: number | string | null,
+    weight_type?: string | null,
+    weight_label?: string | null,
+    is_user_subscribed_to_sku?: boolean | null,
+    is_default?: boolean | null
+  }[] | null,
+  metadata?: {
+    title?: string | null,
+    description?: string | null,
+    url?: string | null
+  } | null,
+  hs_code?: string | null,
+  booking_details?: {
+    id?: number | string | null,
+    location?: string | null,
+    type?: string | null,
+    session_duration?: string | number | null,
+    session_gap?: number | string | null,
+    sessions_count?: number | string | null,
+    time_strict_value?: number | string | null,
+    time_strict_type?: string | null,
+    availabilities?: {
+      day?: string | null,
+      is_available?: boolean | null,
+      times?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      id?: number | string | null
+    }[] | null,
+    overrides?: {
+      id?: number | string | null,
+      date?: string | null
+    }[] | null,
+    time_strict?: number | string | null
+  } | null,
+  categories?: {
+    id?: number | string | null,
+    name?: string | null,
+    image?: string | null,
+    urls?: {
+      customer?: string | null,
+      admin?: string | null,
+      digital_content?: string | null,
+      rating?: string | null,
+      checkout?: string | null
+    } | null,
+    parent_id?: number | string | null,
+    sort_order?: number | string | null,
+    product_sort_type?: string | null,
+    status?: string | null,
+    show_in?: {
+      app?: boolean | null,
+      salla_points?: boolean | null
+    } | null,
+    has_hidden_products?: boolean | null,
+    update_at?: string | Record<string, JsonValue> | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null,
+    sub_categories?: string[] | null,
+    translations?: {
+      en?: {
+        name?: string | null,
+        metadata?: {
+          title?: string | null,
+          description?: string | null,
+          url?: string | null
+        } | null
+      } | null
+    } | JsonValue[] | null,
+    items?: JsonValue[] | null
+  }[] | null,
+  brand?: {
+    id?: number | string | null,
+    name?: string | null,
+    label?: string | null,
+    status?: boolean | null,
+    description?: string | null,
+    banner?: string | null,
+    logo?: string | null,
+    ar_char?: string | null,
+    en_char?: string | null,
+    channels?: string[] | null,
+    metadata?: {
+      title?: string | null,
+      description?: string | null,
+      url?: string | null
+    } | null
+  } | null,
+  tags?: (
+    {
+      id?: number | string | null,
+      name?: string | null
+    } | number
+  )[] | null,
+  scoped_prices?: {
+    scope_id?: number | string | null,
+    price?: number | string | null,
+    cost_price?: number | string | null,
+    sale_price?: number | string | null,
+    sale_end?: string | null,
+    sale_start?: string | null,
+    currency?: string | null
+  } | JsonValue[] | null,
+  main_image?: string | null,
+  services_blocks?: {
+    installments?: JsonValue[] | null
+  } | null,
+  thumbnail?: string | null,
+  customized_sku_quantity?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

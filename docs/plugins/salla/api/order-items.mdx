@@ -1,0 +1,510 @@
+---
+title: "Salla API: Order Items"
+sidebarTitle: "Order Items"
+description: "Salla API reference for Order Items: 5 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachDigital
+
+`orderItems.attachDigital`
+
+Give the buyer a digital code or file link for an order item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.orderItems.attachDigital({
+	order_item: 2116149737,
+	body: { file_url: 'https://glum-wheel.name/file.pdf', code: 'Salla75' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_item` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file_url?: string | null,
+  code?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`orderItems.create`
+
+Add an item to an order. This changes its total.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.orderItems.create({
+	body: {
+		order_id: 837293123,
+		identifier_type: 'id',
+		identifier: 123456,
+		quantity: 1,
+		branch_id: 12342,
+		options: [{
+			id: 789012,
+			value: ['value1', 'value2'],
+		}],
+		name: 'Custom Product Name',
+		price: 100,
+		cost_price: 80,
+		weight: 150,
+		weight_type: 'g',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_id: number | string,
+  identifier_type?: id | sku,
+  identifier?: number | string,
+  quantity?: number,
+  branch_id?: number | string,
+  options?: {
+    id?: number | string,
+    value?: string[]
+  }[],
+  name?: string,
+  price?: number,
+  cost_price?: number,
+  weight?: number,
+  weight_type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  sku?: string | null,
+  quantity?: number | string | null,
+  currency?: string | null,
+  weight?: number | string | null,
+  weight_label?: string | null,
+  amounts?: {
+    price_without_tax?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    total_discount?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    tax?: {
+      percent?: string | null,
+      amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  notes?: string | null,
+  options?: {
+    id?: number | string | null,
+    product_option_id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    value?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    }[] | Record<string, JsonValue> | null
+  }[] | null,
+  images?: {
+    id?: number | string | null,
+    image?: string | null,
+    type?: string | null
+  }[] | null,
+  codes?: {
+    code?: string | null,
+    status?: string | null
+  }[] | null,
+  files?: {
+    url?: string | null,
+    name?: string | null,
+    size?: number | string | null
+  }[] | null,
+  reservations?: {
+    id?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    date?: string | null
+  }[] | null,
+  branches_quantity?: (number | string)[] | null,
+  product_reservations?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orderItems.delete`
+
+Remove an item from an order. This changes its total.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.orderItems.delete({ item_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orderItems.list`
+
+List the items of an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.orderItems.list({ order_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  sku?: string | null,
+  quantity?: number | string | null,
+  currency?: string | null,
+  weight?: number | string | null,
+  weight_label?: string | null,
+  amounts?: {
+    price_without_tax?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    total_discount?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    tax?: {
+      percent?: string | null,
+      amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  notes?: string | null,
+  options?: {
+    id?: number | string | null,
+    product_option_id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    value?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    }[] | Record<string, JsonValue> | null
+  }[] | null,
+  images?: {
+    id?: number | string | null,
+    image?: string | null,
+    type?: string | null
+  }[] | null,
+  codes?: {
+    code?: string | null,
+    status?: string | null
+  }[] | null,
+  files?: {
+    url?: string | null,
+    name?: string | null,
+    size?: number | string | null
+  }[] | null,
+  reservations?: {
+    id?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    date?: string | null
+  }[] | null,
+  branches_quantity?: (number | string)[] | null,
+  product_reservations?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orderItems.update`
+
+Change the quantity, price or options of an order item. This changes the total.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.orderItems.update({
+	item_id: 2116149737,
+	body: {
+		quantity: 2,
+		branch_id: 12342,
+		price: 100,
+		weight: 0.2,
+		weight_type: 'kg',
+		options: [{
+			id: 789012,
+			value: ['value1'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  quantity?: number,
+  branch_id?: number | string,
+  price?: number,
+  weight?: number,
+  weight_type?: string,
+  options?: {
+    id?: number | string,
+    value?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  sku?: string | null,
+  quantity?: number | string | null,
+  currency?: string | null,
+  weight?: number | string | null,
+  weight_label?: string | null,
+  amounts?: {
+    price_without_tax?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    total_discount?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    tax?: {
+      percent?: string | null,
+      amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  notes?: string | null,
+  options?: {
+    id?: number | string | null,
+    product_option_id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    value?: {
+      id?: number | string | null,
+      name?: string | null,
+      price?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    }[] | Record<string, JsonValue> | null
+  }[] | null,
+  images?: {
+    id?: number | string | null,
+    image?: string | null,
+    type?: string | null
+  }[] | null,
+  codes?: {
+    code?: string | null,
+    status?: string | null
+  }[] | null,
+  files?: {
+    url?: string | null,
+    name?: string | null,
+    size?: number | string | null
+  }[] | null,
+  reservations?: {
+    id?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    date?: string | null
+  }[] | null,
+  branches_quantity?: (number | string)[] | null,
+  product_reservations?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

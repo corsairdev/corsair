@@ -1,0 +1,417 @@
+---
+title: "Salla API: Delivery Zones"
+sidebarTitle: "Delivery Zones"
+description: "Salla API reference for Delivery Zones: 5 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deliveryZones.create`
+
+Add an area that a branch delivers to. Only apps that Salla allows can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.deliveryZones.create({
+	body: {
+		status: true,
+		branch_id: 525010325,
+		rules: {
+			coverage: {
+				enabled: true,
+				method: 'polygon',
+				coordinates: [{ lat: 24.919427692528, lng: 46.7360729 }, { lat: 24.840317240711, lng: 46.138643243018 }, { lat: 24.506501651095, lng: 46.168807580176 }, { lat: 24.407746339329, lng: 46.55411184043 }, { lat: 24.608925155159, lng: 46.763634850684 }, { lat: 24.766767432571, lng: 47.065710808936 }, { lat: 24.919427692528, lng: 46.7360729 }],
+			},
+			working_hours: {
+				sunday: {
+					enabled: 'on',
+					from: ['08:00', '19:00'],
+					to: ['17:00', '23:30'],
+				},
+				monday: {
+					enabled: 'on',
+					from: ['08:00', '19:00'],
+					to: ['17:00', '23:30'],
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: number | boolean,
+  branch_id: number | string,
+  rules: {
+    coverage: {
+      enabled: boolean,
+      method: string,
+      radius_meters?: number | null,
+      coordinates: {
+        lat: number,
+        lng: number
+      }[] | null
+    },
+    working_hours?: {
+      day?: {
+        enabled: string,
+        from: string[],
+        to: string[]
+      },
+      sunday?: {
+        enabled?: string,
+        from?: string[],
+        to?: string[]
+      },
+      monday?: {
+        enabled?: string,
+        from?: string[],
+        to?: string[]
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  branch_id?: number | string | null,
+  status?: boolean | null,
+  rules?: {
+    coverage?: {
+      enabled?: boolean | null,
+      method?: string | null,
+      radius_meters?: JsonValue | null,
+      coordinates?: {
+        lat?: number | string | null,
+        lng?: number | string | null
+      }[] | null
+    } | null,
+    working_hours?: {
+      name?: string | null,
+      times?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`deliveryZones.delete`
+
+Delete an area that a branch delivers to. Only apps that Salla allows can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.deliveryZones.delete({ zone_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `code` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`deliveryZones.get`
+
+Read one delivery area. Only apps that Salla allows can do this.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.deliveryZones.get({ zone_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  branch_id?: number | string | null,
+  status?: boolean | null,
+  rules?: {
+    coverage?: {
+      enabled?: boolean | null,
+      method?: string | null,
+      radius_meters?: JsonValue | null,
+      coordinates?: {
+        lat?: number | string | null,
+        lng?: number | string | null
+      }[] | null
+    } | null,
+    working_hours?: {
+      name?: string | null,
+      times?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deliveryZones.list`
+
+List the areas each branch delivers to. Only apps that Salla allows can do this.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.deliveryZones.list({ branch_id: 566146469, per_page: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch_id` | `number \| string` | No | — |
+| `per_page` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  branch_id?: number | string | null,
+  status?: boolean | null,
+  rules?: {
+    coverage?: {
+      enabled?: boolean | null,
+      method?: string | null,
+      radius_meters?: JsonValue | null,
+      coordinates?: {
+        lat?: number | string | null,
+        lng?: number | string | null
+      }[] | null
+    } | null,
+    working_hours?: {
+      name?: string | null,
+      times?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`deliveryZones.update`
+
+Change an area that a branch delivers to. Only apps that Salla allows can do this.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.deliveryZones.update({
+	zone_id: 2116149737,
+	body: {
+		status: true,
+		branch_id: 525010325,
+		rules: {
+			coverage: { enabled: true, method: 'radius', radius_meters: 500 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: number | boolean | null,
+  branch_id?: number | string | null,
+  rules?: {
+    coverage?: {
+      enabled?: boolean | null,
+      method?: string | null,
+      radius_meters?: number,
+      coordinates?: {
+        lat: number,
+        lng: number
+      }[] | null
+    } | null,
+    working_hours?: {
+      day: {
+        enabled: string,
+        from: string[],
+        to: string[]
+      }
+    }
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  branch_id?: number | string | null,
+  status?: boolean | null,
+  rules?: {
+    coverage?: {
+      enabled?: boolean | null,
+      method?: string | null,
+      radius_meters?: JsonValue | null,
+      coordinates?: {
+        lat?: number | string | null,
+        lng?: number | string | null
+      }[] | null
+    } | null,
+    working_hours?: {
+      name?: string | null,
+      times?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,471 @@
+---
+title: "Salla API: Shipping Zones"
+sidebarTitle: "Shipping Zones"
+description: "Salla API reference for Shipping Zones: 5 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shippingZones.create`
+
+Add a shipping zone with its fees and cash on delivery. Shoppers can choose it at checkout.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.shippingZones.create({
+	body: {
+		company: 488260393,
+		shipping: {
+			country: 1939592358,
+			city: 1592433390,
+			cities_excluded: [257742554, 81998629],
+			cash_on_delivery: { fees: 12, status: true },
+			fees: {
+				type: 'rate',
+				amount: 11,
+				up_to_weight: 5,
+				amount_per_unit: 2,
+				per_unit: 3,
+			},
+			duration: '13 days',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company: number,
+  shipping?: {
+    country: number,
+    city: number,
+    cities_excluded?: number[],
+    cash_on_delivery?: {
+      fees?: number,
+      status?: boolean
+    },
+    fees: {
+      type?: rate | fixed,
+      amount?: number,
+      up_to_weight?: number,
+      amount_per_unit?: number,
+      per_unit?: number
+    },
+    duration: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  zone_code?: string | null,
+  company?: {
+    id?: number | string | null,
+    slug?: string | null
+  } | null,
+  country?: {
+    id?: number | string | null,
+    name?: string | null,
+    name_en?: string | null,
+    code?: string | null,
+    mobile_code?: string | null
+  } | null,
+  city?: {
+    id?: number | string | null,
+    name?: string | null,
+    name_en?: string | null
+  } | null,
+  cities_excluded?: {
+    id?: number | string | null,
+    name?: string | null,
+    name_en?: string | null
+  }[] | null,
+  fees?: {
+    amount?: string | null,
+    currency?: string | null,
+    type?: string | null,
+    weight_unit?: string | null,
+    up_to_weight?: number | string | null,
+    amount_per_unit?: number | string | null,
+    per_unit?: number | string | null
+  } | null,
+  cash_on_delivery?: {
+    status?: boolean | null,
+    fees?: string | null
+  } | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shippingZones.delete`
+
+Delete a shipping zone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.shippingZones.delete({ zone_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`shippingZones.get`
+
+Read one shipping zone.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.shippingZones.get({ zone_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  zone_code?: string | null,
+  company?: {
+    id?: number | string | null,
+    slug?: string | null
+  } | null,
+  country?: {
+    id?: number | string | null,
+    name?: string | null,
+    name_en?: string | null,
+    code?: string | null,
+    mobile_code?: string | null
+  } | null,
+  city?: {
+    id?: number | string | null,
+    name?: string | null,
+    name_en?: string | null
+  } | null,
+  cities_excluded?: {
+    id?: number | string | null,
+    name?: string | null,
+    name_en?: string | null
+  }[] | null,
+  fees?: {
+    amount?: string | null,
+    currency?: string | null,
+    type?: string | null,
+    weight_unit?: string | null,
+    up_to_weight?: number | string | null,
+    amount_per_unit?: number | string | null,
+    per_unit?: number | string | null
+  } | null,
+  cash_on_delivery?: {
+    status?: boolean | null,
+    fees?: string | null
+  } | null,
+  duration?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shippingZones.list`
+
+List your own shipping zones with their fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.shippingZones.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| Record<string, JsonValue>` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  zone_code?: string | null,
+  company?: {
+    id?: number | string | null,
+    slug?: string | null
+  } | null,
+  country?: {
+    id?: number | string | null,
+    name?: string | null,
+    name_en?: string | null,
+    code?: string | null,
+    mobile_code?: string | null
+  } | null,
+  city?: {
+    id?: number | string | null,
+    name?: string | null,
+    name_en?: string | null
+  } | null,
+  cities_excluded?: {
+    id?: number | string | null,
+    name?: string | null,
+    name_en?: string | null
+  }[] | null,
+  fees?: {
+    amount?: string | null,
+    currency?: string | null,
+    type?: string | null,
+    weight_unit?: string | null,
+    up_to_weight?: number | string | null,
+    amount_per_unit?: number | string | null,
+    per_unit?: number | string | null
+  } | null,
+  cash_on_delivery?: {
+    status?: boolean | null,
+    fees?: string | null
+  } | null,
+  duration?: string | null
+}[] | Record<string, JsonValue>
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shippingZones.update`
+
+Change a shipping zone or its fees.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.shippingZones.update({
+	zone_id: 2116149737,
+	body: {
+		company: 488260393,
+		shipping: {
+			country: 1939592358,
+			city: 1592433390,
+			cities_excluded: [257742554, 81998629],
+			cash_on_delivery: { fees: 12, status: true },
+			fees: {
+				type: 'rate',
+				amount: 11,
+				up_to_weight: 5,
+				amount_per_unit: 2,
+				per_unit: 3,
+			},
+			duration: '13 days',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company: number,
+  shipping?: {
+    country: number,
+    city: number,
+    cities_excluded?: number[],
+    cash_on_delivery?: {
+      fees?: number,
+      status?: boolean
+    },
+    fees: {
+      type?: rate | fixed,
+      amount?: number,
+      up_to_weight?: number,
+      amount_per_unit?: number,
+      per_unit?: number
+    },
+    duration: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  zone_code?: string | null,
+  company?: {
+    id?: number | string | null,
+    slug?: string | null
+  } | null,
+  country?: {
+    id?: number | string | null,
+    name?: string | null,
+    name_en?: string | null,
+    code?: string | null,
+    mobile_code?: string | null
+  } | null,
+  city?: {
+    id?: number | string | null,
+    name?: string | null,
+    name_en?: string | null
+  } | null,
+  cities_excluded?: {
+    id?: number | string | null,
+    name?: string | null,
+    name_en?: string | null
+  }[] | null,
+  fees?: {
+    amount?: string | null,
+    currency?: string | null,
+    type?: string | null,
+    weight_unit?: string | null,
+    up_to_weight?: number | string | null,
+    amount_per_unit?: number | string | null,
+    per_unit?: number | string | null
+  } | null,
+  cash_on_delivery?: {
+    status?: boolean | null,
+    fees?: string | null
+  } | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

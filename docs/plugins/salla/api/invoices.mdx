@@ -1,0 +1,455 @@
+---
+title: "Salla API: Invoices"
+sidebarTitle: "Invoices"
+description: "Salla API reference for Invoices: 5 `salla.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Salla API reference](/plugins/salla/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoices.create`
+
+Issue a tax invoice or credit note for an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.invoices.create({
+	body: { order_id: 1818813486, type: 'tax_invoice', data_type: 'data' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_id: number | string,
+  type: tax_invoice | credit_note,
+  data_type: data | url | file | order,
+  url?: string,
+  invoice_number?: string,
+  sub_total?: number,
+  total?: number,
+  shipping_cost?: number,
+  cash_on_delivery_cost?: number,
+  tax?: number,
+  tax_value?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  invoice_number?: string | null,
+  uuid?: number | string | null,
+  order_id?: number | string | null,
+  invoice_reference_id?: number | string | null,
+  type?: string | null,
+  date?: string | null,
+  qr_code?: string | null,
+  payment_method?: string | null,
+  subtotal?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  shipping_cost?: {
+    amount?: string | number | null,
+    taxable?: boolean | null,
+    currency?: string | null
+  } | null,
+  cod_cost?: {
+    amount?: number | string | null,
+    taxable?: boolean | null,
+    currency?: string | null
+  } | null,
+  discount?: {
+    amount?: string | number | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    percent?: number | string | null,
+    amount?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  items?: {
+    id?: number | string | null,
+    item_id?: number | string | null,
+    product_id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    quantity?: string | number | null,
+    type?: string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    discount?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    tax?: {
+      percent?: number | string | null,
+      amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  sub_total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Read one invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.invoices.get({ invoice_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  invoice_number?: string | null,
+  uuid?: number | string | null,
+  order_id?: number | string | null,
+  invoice_reference_id?: number | string | null,
+  type?: string | null,
+  date?: string | null,
+  qr_code?: string | null,
+  payment_method?: string | null,
+  subtotal?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  shipping_cost?: {
+    amount?: string | number | null,
+    taxable?: boolean | null,
+    currency?: string | null
+  } | null,
+  cod_cost?: {
+    amount?: number | string | null,
+    taxable?: boolean | null,
+    currency?: string | null
+  } | null,
+  discount?: {
+    amount?: string | number | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    percent?: number | string | null,
+    amount?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  items?: {
+    id?: number | string | null,
+    item_id?: number | string | null,
+    product_id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    quantity?: string | number | null,
+    type?: string | null,
+    price?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    discount?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    tax?: {
+      percent?: number | string | null,
+      amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    } | null,
+    total?: {
+      amount?: number | string | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  sub_total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List order invoices by date or order.
+
+**Risk:** `read`
+
+```ts
+await corsair.salla.api.invoices.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | No | — |
+| `to_date` | `string` | No | — |
+| `order_id` | `number \| string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  invoice_number?: string | null,
+  uuid?: number | string | null,
+  order_id?: number | string | null,
+  invoice_reference_id?: number | string | null,
+  type?: string | null,
+  date?: string | null,
+  qr_code?: string | null,
+  payment_method?: string | null,
+  sub_total?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  shipping_cost?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  cod_cost?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  discount?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    percent?: string | null,
+    amount?: {
+      amount?: string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  current?: number | string | null,
+  next?: string | null,
+  total?: number | string | null,
+  perPage?: number | string | null,
+  currentPage?: number | string | null,
+  totalPages?: number | string | null,
+  links?: JsonValue[] | Record<string, JsonValue> | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## print
+
+`invoices.print`
+
+Make a PDF of the invoice of an order and get its link.
+
+**Risk:** `write`
+
+```ts
+await corsair.salla.api.invoices.print({ order_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`invoices.send`
+
+Email the invoice of an order to the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salla.api.invoices.send({ order_id: 2116149737 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
