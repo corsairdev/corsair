@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { connectFacts } from './connect-facts';
+import { integrationAsks } from './integration-asks';
+
+describe('connectFacts', () => {
+	it('gives each written app 2 to 5 facts, most from a page of the app', () => {
+		for (const id of [
+			'fitbit',
+			'microsoftplanner',
+			'wave',
+			'alpaca',
+			'revolutbusiness',
+			'tripo',
+			'coinranking',
+		]) {
+			const facts = connectFacts(id);
+			assert.ok(facts.length >= 2 && facts.length <= 5, id);
+			const labels = facts.map((fact) => fact.label);
+			assert.equal(new Set(labels).size, labels.length, id);
+			assert.ok(
+				facts.some((fact) => fact.source),
+				id,
+			);
+			for (const { text, source } of facts) {
+				assert.ok(!text.includes('—'), text);
+				if (source) assert.equal(new URL(source).protocol, 'https:');
+			}
+		}
+	});
+
+	it('has none for an app nobody wrote, so its page has no section', () => {
+		assert.deepEqual(connectFacts('linear'), []);
+	});
+
+	// One-click Fitbit sign-in is read-only, for activity, health metrics and sleep.
+	it('asks Fitbit only for what its sign-in can read', () => {
+		for (const ask of integrationAsks('fitbit'))
+			assert.ok(!/\b(log|add|update|delete|devices?)\b/i.test(ask), ask);
+	});
+});
