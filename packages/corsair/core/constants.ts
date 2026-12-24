@@ -1595,6 +1595,7 @@ export const BaseProviders = [
 	'tpscheck',
 	'trackingmore',
 	'trakt',
+	'transistor',
 	'transloadit',
 	'trello',
 	'tremendous',
@@ -3362,6 +3363,7 @@ export const ProviderDisplayNames = {
 	tpscheck: 'TPSCheck',
 	trackingmore: 'TrackingMore',
 	trakt: 'Trakt',
+	transistor: 'Transistor',
 	transloadit: 'Transloadit',
 	trello: 'Trello',
 	tremendous: 'Tremendous',
@@ -5136,6 +5138,7 @@ export type AllProviders =
 	| 'tpscheck'
 	| 'trackingmore'
 	| 'trakt'
+	| 'transistor'
 	| 'transloadit'
 	| 'trello'
 	| 'tremendous'
