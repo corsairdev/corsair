@@ -739,6 +739,7 @@ export const BaseProviders = [
 	'aiven',
 	'confluent',
 	'ovhcloud',
+	'signoz',
 	'strapi',
 	'unifi',
 	'hevy',
@@ -2513,6 +2514,7 @@ export const ProviderDisplayNames = {
 	aiven: 'Aiven',
 	confluent: 'Confluent Cloud',
 	ovhcloud: 'OVHcloud',
+	signoz: 'SigNoz',
 	strapi: 'Strapi',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
@@ -4294,6 +4296,7 @@ export type AllProviders =
 	| 'aiven'
 	| 'confluent'
 	| 'ovhcloud'
+	| 'signoz'
 	| 'strapi'
 	| 'unifi'
 	| 'hevy'
