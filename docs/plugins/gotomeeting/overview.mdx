@@ -1,0 +1,171 @@
+---
+title: "GoTo Meeting plugin"
+sidebarTitle: "Overview"
+description: "Schedule GoTo meetings, webinars and training sessions, register attendees, and review attendance, recordings and surveys."
+---
+
+Use **GoTo Meeting** through Corsair: one client, typed API calls, and incoming webhooks.
+
+[Register an OAuth client](https://developer.goto.com/guides/Get%20Started/02_HOW_createClient/) and save the client ID and one-time client secret. Register your exact redirect URI. Select Meeting for meetings and meeting reports, Webinar for webinars, recordings and events, and Training for courses and training reports. GoTo Webinar requires the collab: scope. GoTo applies the product selections in your client and the signed-in user's licenses. Webinar registration requires an eligible plan.
+
+Call identity.me for your organizerKey (the id field) and accounts. Use a string for long numeric keys. Meeting history needs UTC startDate and endDate. Webinars use fromTime and toTime. Pages begin at zero. When replacing a webinar, include the entire series. Cancellation removes all sessions by default. Treat host, join and recording download URLs as private. Opening a host URL can launch a session without signing in.
+
+For [GoTo Webinar webhooks](https://developer.goto.com/guides/GoToWebinar/08_HOW_webhooks/), configure a unique HTTPS URL per connection that answers the empty GET probe with 200. Preserve the query string and the exact POST bytes. GoTo signs each event using a single application key. For a new app, call webinarHooks.createSigningKey once and store value as webhook_secret. Replacing this key can interrupt other subscriptions.
+
+With developer access, automatic setup creates and activates the five callbacks and subscribes the signed-in organizer. A shared app can provide webhook_keys as a JSON object mapping registrant.added, registrant.joined, webinar.created, webinar.changed and survey.submitted to existing active webhook keys. Setup then manages only user subscriptions. Deduplicate by eventKey. Meeting and Training have no signed events here.
+
+**What you get:**
+
+- 97 typed API operations
+- 5 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/gotomeeting better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/gotomeeting better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/gotomeeting better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/gotomeeting better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { gotomeeting } from '@corsair-dev/gotomeeting';
+
+export const corsair = createCorsair({
+	plugins: [
+		gotomeeting({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Create a confidential OAuth client in the GoTo developer portal. Register the exact redirect URI, select Meeting, Webinar and Training as needed and save the client secret when shown.
+
+```ts
+gotomeeting({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Requires a registered Corsair OAuth client and Hub provider. Use your own OAuth client until these are enabled.
+
+```ts
+gotomeeting({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'gotomeeting',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find my organizer key and accounts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gotomeeting.api.identity.me({});
+```
+
+
+**Schedule a meeting**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gotomeeting.api.meetings.create({
+	body: {
+		subject: 'Design review',
+		starttime: '2027-02-01T15:00:00Z',
+		endtime: '2027-02-01T16:00:00Z',
+		passwordrequired: true,
+		conferencecallinfo: 'VoIP',
+		meetingtype: 'scheduled',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/gotomeeting/api) page.
+
+## Webhooks
+
+This plugin registers **5** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/gotomeeting/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/gotomeeting/api">
+    Every `gotomeeting.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/gotomeeting/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,378 @@
+---
+title: "GoTo Meeting webhooks"
+sidebarTitle: "Webhooks"
+description: "GoTo Meeting incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The GoTo Meeting plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/gotomeeting/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `registrantAdded` (`events.registrantAdded`)
+  - `registrantJoined` (`events.registrantJoined`)
+  - `surveySubmitted` (`events.surveySubmitted`)
+  - `webinarChanged` (`events.webinarChanged`)
+  - `webinarCreated` (`events.webinarCreated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Registrant Added
+
+`events.registrantAdded`
+
+GoTo Webinar registrant.added. Deduplicate by eventKey.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `g2w` | Yes | — |
+| `eventName` | `registrant.added \| registrant.joined \| webinar.created \| webinar.changed \| survey.submitted` | Yes | — |
+| `eventVersion` | `1.0.0` | Yes | — |
+| `eventKey` | `string` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `registrantKey` | `string \| number` | No | — |
+| `sessionKey` | `string \| number` | No | — |
+| `accountKey` | `string \| number` | No | — |
+| `organizerKey` | `string \| number` | No | — |
+| `webinarCreatorKey` | `string \| number` | No | — |
+| `recurrenceKey` | `string \| number` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  product: g2w,
+  eventName: registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted,
+  eventVersion: 1.0.0,
+  eventKey: string,
+  webinarKey: string | number,
+  registrantKey?: string | number,
+  sessionKey?: string | number,
+  accountKey?: string | number,
+  organizerKey?: string | number,
+  webinarCreatorKey?: string | number,
+  recurrenceKey?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+gotomeeting({
+    webhookHooks: {
+        events: {
+            registrantAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Registrant Joined
+
+`events.registrantJoined`
+
+GoTo Webinar registrant.joined. Deduplicate by eventKey.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `g2w` | Yes | — |
+| `eventName` | `registrant.added \| registrant.joined \| webinar.created \| webinar.changed \| survey.submitted` | Yes | — |
+| `eventVersion` | `1.0.0` | Yes | — |
+| `eventKey` | `string` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `registrantKey` | `string \| number` | No | — |
+| `sessionKey` | `string \| number` | No | — |
+| `accountKey` | `string \| number` | No | — |
+| `organizerKey` | `string \| number` | No | — |
+| `webinarCreatorKey` | `string \| number` | No | — |
+| `recurrenceKey` | `string \| number` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  product: g2w,
+  eventName: registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted,
+  eventVersion: 1.0.0,
+  eventKey: string,
+  webinarKey: string | number,
+  registrantKey?: string | number,
+  sessionKey?: string | number,
+  accountKey?: string | number,
+  organizerKey?: string | number,
+  webinarCreatorKey?: string | number,
+  recurrenceKey?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+gotomeeting({
+    webhookHooks: {
+        events: {
+            registrantJoined: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Survey Submitted
+
+`events.surveySubmitted`
+
+GoTo Webinar survey.submitted. Deduplicate by eventKey.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `g2w` | Yes | — |
+| `eventName` | `registrant.added \| registrant.joined \| webinar.created \| webinar.changed \| survey.submitted` | Yes | — |
+| `eventVersion` | `1.0.0` | Yes | — |
+| `eventKey` | `string` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `registrantKey` | `string \| number` | No | — |
+| `sessionKey` | `string \| number` | No | — |
+| `accountKey` | `string \| number` | No | — |
+| `organizerKey` | `string \| number` | No | — |
+| `webinarCreatorKey` | `string \| number` | No | — |
+| `recurrenceKey` | `string \| number` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  product: g2w,
+  eventName: registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted,
+  eventVersion: 1.0.0,
+  eventKey: string,
+  webinarKey: string | number,
+  registrantKey?: string | number,
+  sessionKey?: string | number,
+  accountKey?: string | number,
+  organizerKey?: string | number,
+  webinarCreatorKey?: string | number,
+  recurrenceKey?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+gotomeeting({
+    webhookHooks: {
+        events: {
+            surveySubmitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Webinar Changed
+
+`events.webinarChanged`
+
+GoTo Webinar webinar.changed. Deduplicate by eventKey.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `g2w` | Yes | — |
+| `eventName` | `registrant.added \| registrant.joined \| webinar.created \| webinar.changed \| survey.submitted` | Yes | — |
+| `eventVersion` | `1.0.0` | Yes | — |
+| `eventKey` | `string` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `registrantKey` | `string \| number` | No | — |
+| `sessionKey` | `string \| number` | No | — |
+| `accountKey` | `string \| number` | No | — |
+| `organizerKey` | `string \| number` | No | — |
+| `webinarCreatorKey` | `string \| number` | No | — |
+| `recurrenceKey` | `string \| number` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  product: g2w,
+  eventName: registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted,
+  eventVersion: 1.0.0,
+  eventKey: string,
+  webinarKey: string | number,
+  registrantKey?: string | number,
+  sessionKey?: string | number,
+  accountKey?: string | number,
+  organizerKey?: string | number,
+  webinarCreatorKey?: string | number,
+  recurrenceKey?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+gotomeeting({
+    webhookHooks: {
+        events: {
+            webinarChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Webinar Created
+
+`events.webinarCreated`
+
+GoTo Webinar webinar.created. Deduplicate by eventKey.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `g2w` | Yes | — |
+| `eventName` | `registrant.added \| registrant.joined \| webinar.created \| webinar.changed \| survey.submitted` | Yes | — |
+| `eventVersion` | `1.0.0` | Yes | — |
+| `eventKey` | `string` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `registrantKey` | `string \| number` | No | — |
+| `sessionKey` | `string \| number` | No | — |
+| `accountKey` | `string \| number` | No | — |
+| `organizerKey` | `string \| number` | No | — |
+| `webinarCreatorKey` | `string \| number` | No | — |
+| `recurrenceKey` | `string \| number` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  product: g2w,
+  eventName: registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted,
+  eventVersion: 1.0.0,
+  eventKey: string,
+  webinarKey: string | number,
+  registrantKey?: string | number,
+  sessionKey?: string | number,
+  accountKey?: string | number,
+  organizerKey?: string | number,
+  webinarCreatorKey?: string | number,
+  recurrenceKey?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+gotomeeting({
+    webhookHooks: {
+        events: {
+            webinarCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
