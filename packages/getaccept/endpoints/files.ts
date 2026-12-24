@@ -53,7 +53,14 @@ type Upload<K extends Name> = CorsairEndpoint<
 	z.input<(typeof inputs)[K]>,
 	z.output<typeof uploaded> | null
 >;
-const riskLevel = 'write' as const;
+const levels = {
+	'files.upload': 'write',
+	'attachments.upload': 'write',
+	'videos.upload': 'write',
+	// The document can be with its recipients already.
+	'attachments.uploadToDocument': 'destructive',
+	'documents.archiveSigned': 'write',
+} as const satisfies Record<Name, 'write' | 'destructive'>;
 const MB = 1024 * 1024;
 const uploads: Record<Name, { path: string; limit: number; about: string }> = {
 	'files.upload': {
@@ -92,8 +99,11 @@ const downloadInput = z.strictObject({ id });
 const downloadAbout =
 	'Download a document as a PDF. A signed document includes its signatures.';
 const uploadMeta = Object.fromEntries(
-	names.map((name) => [name, { description: uploads[name].about, riskLevel }]),
-) as Record<Name, { description: string; riskLevel: typeof riskLevel }>;
+	names.map((name) => [
+		name,
+		{ description: uploads[name].about, riskLevel: levels[name] },
+	]),
+) as { [K in Name]: { description: string; riskLevel: (typeof levels)[K] } };
 const uploadSchemas = Object.fromEntries(
 	names.map((name) => [
 		name,
@@ -127,6 +137,7 @@ const refuse = (name: string, issue?: { path: PropertyKey[] }) =>
 
 function uploader<K extends Name>(name: K): Upload<K> {
 	const { path, limit, about } = uploads[name];
+	const riskLevel = levels[name];
 	const route: Route = {
 		method: 'POST',
 		path,
@@ -161,9 +172,9 @@ function uploader<K extends Name>(name: K): Upload<K> {
 			(!output.data && name !== 'attachments.uploadToDocument')
 		)
 			throw new Error(
-				'Invalid or empty GetAccept ' +
+				'GetAccept accepted ' +
 					name +
-					' response. Check the outcome before retrying.',
+					', but its reply was unexpected. Check the outcome before retrying.',
 			);
 		return output.data;
 	};

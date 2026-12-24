@@ -19,11 +19,11 @@ pnpm add @corsair-dev/getaccept
 | `attachments.list` | `getaccept.api.attachments.list` | `read` | List the attachments you can add to documents. |
 | `attachments.listForDocument` | `getaccept.api.attachments.listForDocument` | `read` | List the attachments of a document or template. |
 | `attachments.upload` | `getaccept.api.attachments.upload` | `write` | Upload a file of up to 20 MB that you can attach to many documents. Pass its id in documents.create. |
-| `attachments.uploadToDocument` | `getaccept.api.attachments.uploadToDocument` | `write` | Put a file in an attachment slot of a document that nobody has signed. Recipients of a sent document can see it. |
+| `attachments.uploadToDocument` | `getaccept.api.attachments.uploadToDocument` | `destructive` | Put a file in an attachment slot of a document that nobody has signed. Recipients of a sent document can see it. |
 | `comments.create` | `getaccept.api.comments.create` | `destructive` | Write a chat message on a document. Its recipients can read it and get an email. |
 | `comments.list` | `getaccept.api.comments.list` | `read` | List the chat messages on a document. |
 | `comments.listLatest` | `getaccept.api.comments.listLatest` | `read` | List the last chat message on each document, newest first. |
-| `contacts.create` | `getaccept.api.contacts.create` | `write` | Add a contact with an email address or a mobile number. |
+| `contacts.create` | `getaccept.api.contacts.create` | `destructive` | Add a contact with an email address or a mobile number. If one with that email exists, it is changed instead: title, mobile, note, phone and company details you leave out are cleared. |
 | `contacts.delete` | `getaccept.api.contacts.delete` | `destructive` | Delete a contact. |
 | `contacts.list` | `getaccept.api.contacts.list` | `read` | List contacts. Search by name, company or email. |
 | `dataProperties.create` | `getaccept.api.dataProperties.create` | `write` | Define a custom data property for documents. |
@@ -71,15 +71,15 @@ pnpm add @corsair-dev/getaccept
 | `envelopes.get` | `getaccept.api.envelopes.get` | `read` | Read an envelope with its documents, their status and the recipients. |
 | `envelopes.list` | `getaccept.api.envelopes.list` | `read` | List envelopes. An envelope holds several documents that are signed in one go. |
 | `envelopes.seal` | `getaccept.api.envelopes.seal` | `destructive` | Lock all documents of an envelope and get a personal signing link for each recipient. GetAccept sends no email, so share the links yourself. |
-| `envelopes.update` | `getaccept.api.envelopes.update` | `write` | Edit the name, your own ID or the welcome message of an envelope. Fields left out keep their values. |
+| `envelopes.update` | `getaccept.api.envelopes.update` | `write` | Edit the name, your own ID or the welcome message of an envelope. Recipients see the message above the documents. Fields left out keep their values. |
 | `fields.create` | `getaccept.api.fields.create` | `write` | Add a field to a page of a document that is not sent yet. A page is 900 units wide. |
-| `fields.fill` | `getaccept.api.fields.fill` | `write` | Fill in fields of a document by ID or by name. This works until a recipient has signed. |
+| `fields.fill` | `getaccept.api.fields.fill` | `destructive` | Fill in fields of a document by ID or by name. This works until a recipient has signed, so it can change a document they already have. |
 | `fields.getValues` | `getaccept.api.fields.getValues` | `read` | Read what the fields of a document contain. |
 | `fields.list` | `getaccept.api.fields.list` | `read` | List the fields of a document or template. |
 | `files.upload` | `getaccept.api.files.upload` | `write` | Upload a file of up to 20 MB for a document. PDF works best, and Office files and images are converted. Pass file_id in documents.create within 48 hours. |
 | `folders.get` | `getaccept.api.folders.get` | `read` | Read a folder with the folders in it. |
 | `folders.list` | `getaccept.api.folders.list` | `read` | List the main folders for templates or archived documents. |
-| `messageTemplates.create` | `getaccept.api.messageTemplates.create` | `write` | Create a set of message texts. |
+| `messageTemplates.create` | `getaccept.api.messageTemplates.create` | `write` | Create a set of message texts. GetAccept does not say whether type default replaces the default set of the company. |
 | `messageTemplates.get` | `getaccept.api.messageTemplates.get` | `read` | Read one set of message texts. |
 | `messageTemplates.list` | `getaccept.api.messageTemplates.list` | `read` | List the sets of texts for sending, reminding and thanking recipients. |
 | `messageTemplates.update` | `getaccept.api.messageTemplates.update` | `write` | Edit a set of message texts. New messages use it. |
@@ -115,7 +115,7 @@ pnpm add @corsair-dev/getaccept
 | `teams.removeUser` | `getaccept.api.teams.removeUser` | `destructive` | Remove a user from a team. |
 | `teams.update` | `getaccept.api.teams.update` | `destructive` | Change a team and what its members can see. |
 | `templates.get` | `getaccept.api.templates.get` | `read` | Read one template. |
-| `templates.getEditorLink` | `getaccept.api.templates.getEditorLink` | `write` | Get a link to edit a template that is stored in Google Docs. |
+| `templates.getEditorLink` | `getaccept.api.templates.getEditorLink` | `write` | Get a link to edit a template that is stored in Google Docs. Without external_editor_id, GetAccept makes a copy in Google Drive and links to that. |
 | `templates.getPricing` | `getaccept.api.templates.getPricing` | `read` | Read the pricing tables of a template. |
 | `templates.list` | `getaccept.api.templates.list` | `read` | List document templates. Without folder_id you get the ones in the main folder. |
 | `templates.listFieldRoles` | `getaccept.api.templates.listFieldRoles` | `read` | List which role fills in each field of a template. |

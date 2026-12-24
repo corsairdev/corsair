@@ -3027,9 +3027,6 @@ const outUserSessionDto = z.looseObject({
 			team_ids: z.array(reference).nullish(),
 			team_names: z.array(z.string()).nullish(),
 			disallow_create: z.boolean().nullish(),
-			iio_hash: z.string().nullish(),
-			iio_hash_ios: z.string().nullish(),
-			iio_hash_android: z.string().nullish(),
 		})
 		.nullish(),
 });
@@ -4154,7 +4151,7 @@ export const getacceptEndpointOutputSchemas = {
 	'documents.sendToRecipients': z.null(),
 	'documents.forward': z.null(),
 	'documents.setExpiration': outUpdateDocumentExpirationResponse,
-	'documents.markSigned': z.union([z.null(), z.looseObject({})]),
+	'documents.markSigned': z.null(),
 	'documents.markLost': z.null(),
 	'documents.publishRevision': z.record(z.string(), z.json()).nullable(),
 	'documents.createVersion': outCreateNewDocumentVersionResponseDto,
@@ -4232,7 +4229,7 @@ export const getacceptEndpointOutputSchemas = {
 		document_ids: z.array(reference),
 		documents: z.array(outEnvelopeDocumentDto),
 		recipients: z.array(outEnvelopeStateRecipientDto),
-		signing_groups: z.array(outEnvelopeSigningGroupDto),
+		signing_groups: z.array(outEnvelopeSigningGroupDto).nullish(),
 		welcome_message: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -4251,7 +4248,7 @@ export const getacceptEndpointOutputSchemas = {
 	}),
 	'templates.listFieldRoles': z.looseObject({
 		roles: z.array(outTemplateRoleDto),
-		fields: z.array(outTemplateFieldDto),
+		fields: z.array(outTemplateFieldDto).nullish(),
 	}),
 	'templates.getPricing': z.looseObject({
 		pricing_tables: z.array(outTemplatePricingTableDto),
@@ -4266,7 +4263,7 @@ export const getacceptEndpointOutputSchemas = {
 	'subscriptions.listEvents': z.array(outSubscriptionEventResponse),
 	'subscriptions.listErrors': z.array(outSubscriptionErrorResponse),
 	'subscriptions.delete': z.null(),
-	'subscriptions.sendTest': z.union([z.null(), z.looseObject({})]),
+	'subscriptions.sendTest': z.null(),
 	'contacts.list': z.union([outListContactsResponse, z.array(z.json())]),
 	'contacts.create': outCreateContactResponse,
 	'contacts.delete': z.null(),
@@ -4290,156 +4287,10 @@ export const getacceptEndpointOutputSchemas = {
 	'messageTemplates.list': z.looseObject({
 		communication_templates: z.array(outCommunicationTemplateDto),
 	}),
-	'messageTemplates.get': z.looseObject({
-		id: reference.nullish(),
-		entity_id: reference.nullish(),
-		name: z.string().nullish(),
-		language: z.string().nullish(),
-		email_sendout_template: z
-			.looseObject({
-				email_subject: z.string().nullish(),
-				message: z.string().nullish(),
-				button_text: z.string().nullish(),
-				footer: z.string().nullish(),
-				sms_message: z.string().nullish(),
-				automatic_message: z.boolean().nullish(),
-				role_texts: z
-					.looseObject({
-						signer: z
-							.looseObject({
-								enabled: z.boolean().nullish(),
-								email_subject: z.string().nullish(),
-								message: z.string().nullish(),
-								sms_message: z.string().nullish(),
-							})
-							.nullish(),
-						approver: z
-							.looseObject({
-								enabled: z.boolean().nullish(),
-								email_subject: z.string().nullish(),
-								message: z.string().nullish(),
-								sms_message: z.string().nullish(),
-							})
-							.nullish(),
-						cc: z
-							.looseObject({
-								enabled: z.boolean().nullish(),
-								email_subject: z.string().nullish(),
-								message: z.string().nullish(),
-								sms_message: z.string().nullish(),
-							})
-							.nullish(),
-					})
-					.nullish(),
-			})
-			.nullish(),
-		email_sendout_reminder_template: z
-			.looseObject({
-				email_subject: z.string().nullish(),
-				message: z.string().nullish(),
-				button_text: z.string().nullish(),
-				footer: z.string().nullish(),
-				sms_message: z.string().nullish(),
-				automatic_message: z.boolean().nullish(),
-				role_texts: z
-					.looseObject({
-						signer: z
-							.looseObject({
-								enabled: z.boolean().nullish(),
-								email_subject: z.string().nullish(),
-								message: z.string().nullish(),
-								sms_message: z.string().nullish(),
-							})
-							.nullish(),
-						approver: z
-							.looseObject({
-								enabled: z.boolean().nullish(),
-								email_subject: z.string().nullish(),
-								message: z.string().nullish(),
-								sms_message: z.string().nullish(),
-							})
-							.nullish(),
-						cc: z
-							.looseObject({
-								enabled: z.boolean().nullish(),
-								email_subject: z.string().nullish(),
-								message: z.string().nullish(),
-								sms_message: z.string().nullish(),
-							})
-							.nullish(),
-					})
-					.nullish(),
-			})
-			.nullish(),
-		signed_sendout_template: z
-			.looseObject({
-				email_subject: z.string().nullish(),
-				message: z.string().nullish(),
-				button_text: z.string().nullish(),
-				footer: z.string().nullish(),
-				role_texts: z
-					.looseObject({
-						signer: z
-							.looseObject({
-								enabled: z.boolean().nullish(),
-								email_subject: z.string().nullish(),
-								message: z.string().nullish(),
-								sms_message: z.string().nullish(),
-							})
-							.nullish(),
-						approver: z
-							.looseObject({
-								enabled: z.boolean().nullish(),
-								email_subject: z.string().nullish(),
-								message: z.string().nullish(),
-								sms_message: z.string().nullish(),
-							})
-							.nullish(),
-						cc: z
-							.looseObject({
-								enabled: z.boolean().nullish(),
-								email_subject: z.string().nullish(),
-								message: z.string().nullish(),
-								sms_message: z.string().nullish(),
-							})
-							.nullish(),
-					})
-					.nullish(),
-			})
-			.nullish(),
-		conversation_sendout_template: z
-			.looseObject({
-				conversation_starter: z.string().nullish(),
-				automatic_message: z.boolean().nullish(),
-				reminder_message: z.string().nullish(),
-				automatic_reminder_message: z.boolean().nullish(),
-			})
-			.nullish(),
-		created_by: z.string().nullish(),
-		updated_by: z.string().nullish(),
-		tags: z.array(z.string()),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		status: z.string().nullish(),
-		deleted_at: numeric.nullish(),
-		deleted_by: z.string().nullish(),
-		type: z.string().nullish(),
-	}),
+	'messageTemplates.get': outCommunicationTemplateDto,
 	'messageTemplates.create': outCommunicationTemplateDto,
 	'messageTemplates.update': z.null(),
-	'folders.list': z
-		.looseObject({
-			current: z
-				.looseObject({
-					id: reference.nullish(),
-					type: z.string().nullish(),
-					name: z.string().nullish(),
-					path: z.array(outFolderPathItem).nullish(),
-				})
-				.nullish(),
-			folders: z.array(outFolderListItem),
-		})
-		.nullable(),
+	'folders.list': outGetFolderResponse.nullable(),
 	'folders.get': outGetFolderResponse,
 	'videos.list': z.looseObject({ videos: z.array(outGetVideoResponse) }),
 	'videos.get': outGetVideoResponse,

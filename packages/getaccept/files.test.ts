@@ -8,9 +8,9 @@ const file = {
 	filename: 'proposal.pdf',
 	contentType: 'application/pdf',
 };
-async function form(call?: unknown[]) {
+async function form(call?: Parameters<typeof fetch>) {
 	const sent: Record<string, string> = {};
-	const body = (call?.[1] as RequestInit).body as FormData;
+	const body = call?.[1]?.body as FormData;
 	for (const [key, value] of body.entries())
 		sent[key] = typeof value === 'string' ? value : await value.text();
 	return sent;
@@ -42,7 +42,7 @@ it.each([
 	const run = (
 		endpoints[group] as unknown as Record<
 			string,
-			(ctx: never, args: object) => Promise<unknown>
+			(ctx: never, args: object) => Promise<object | null>
 		>
 	)[action]!;
 	expect(await run(ctx, { file })).toEqual(reply);
@@ -176,6 +176,47 @@ it('asks for the job of an uploaded video', async () => {
 		Response.json({ status: 1, id: 'pvmhqx9n', video_id: 'pvmhqx9n' }),
 	);
 	await expect(endpoints.videos.upload(ctx, { file })).rejects.toThrow(
-		'Invalid or empty GetAccept videos.upload response',
+		'GetAccept accepted videos.upload, but its reply was unexpected',
 	);
+});
+
+// GetAccept leaves these lists out when they are empty.
+it.each([
+	[
+		'envelopes',
+		'get',
+		{ envelopeId: 'e1' },
+		{
+			id: 'e1',
+			document_ids: ['d1'],
+			documents: [{ id: 'd1' }],
+			recipients: [{ id: 'r1' }],
+		},
+	],
+	['templates', 'listFieldRoles', { templateId: 't1' }, { roles: [] }],
+	['folders', 'list', {}, { current: null }],
+	['folders', 'get', { id: 'f1' }, { current: { id: 'f1' } }],
+	['messageTemplates', 'get', { communicationTemplateId: 'm1' }, { id: 'm1' }],
+] as const)(
+	'%s.%s takes a reply without its list',
+	async (group, action, args, reply) => {
+		mock().mockResolvedValueOnce(Response.json(reply));
+		// The table picks the operation, so its type is only known at run time.
+		const run = (
+			endpoints[group] as unknown as Record<
+				string,
+				(ctx: never, args: object) => Promise<object>
+			>
+		)[action]!;
+		expect(await run(ctx, args)).toEqual(reply);
+	},
+);
+it('leaves the support chat hashes out of a session', async () => {
+	const plain = { user_hash: 'a1', entity_hash: 'b2' };
+	const proofs = { iio_hash: 'x', iio_hash_ios: 'y', iio_hash_android: 'z' };
+	mock().mockResolvedValueOnce(
+		Response.json({ user: { ...plain, ...proofs }, ...plain, ...proofs }),
+	);
+	const session = await endpoints.users.getSession(ctx, { id: 'u1' });
+	expect(session).toEqual({ user: plain, ...plain });
 });

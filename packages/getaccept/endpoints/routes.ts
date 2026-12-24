@@ -15,6 +15,8 @@ export type Route = {
 	host?: string;
 	/** Media type of a reply that is not JSON. It comes back as text. */
 	accept?: string;
+	/** The reply says nothing beyond success. The operation returns null. */
+	empty?: true;
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -111,6 +113,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change a document: value, tags, dates, who can see it or who gets the signed copy. What you can change depends on its status.',
+		empty: true,
 	},
 	'documents.recallOrDelete': {
 		method: 'DELETE',
@@ -119,6 +122,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take back a sent document so nobody can sign it, or delete one for good if it was never sent or is already taken back.',
+		empty: true,
 	},
 	'documents.seal': {
 		method: 'POST',
@@ -142,6 +146,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Email a sealed document to some of its recipients.',
+		empty: true,
 	},
 	'documents.forward': {
 		method: 'POST',
@@ -150,6 +155,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Send a document to another person, as a copy or with the right to sign.',
+		empty: true,
 	},
 	'documents.setExpiration': {
 		method: 'POST',
@@ -166,6 +172,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Mark a document as signed, with a signed file from files.upload if you have one. This cannot be undone.',
+		empty: true,
 	},
 	'documents.markLost': {
 		method: 'POST',
@@ -173,6 +180,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Mark the deal of a document as lost.',
+		empty: true,
 	},
 	'documents.publishRevision': {
 		method: 'POST',
@@ -241,6 +249,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take away the right of a recipient to sign. They can still read the document.',
+		empty: true,
 	},
 	'reminders.getOptions': {
 		method: 'GET',
@@ -276,9 +285,10 @@ export const routes = {
 		method: 'PUT',
 		path: '/v1/documents/{id}/fields',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Fill in fields of a document by ID or by name. This works until a recipient has signed.',
+			'Fill in fields of a document by ID or by name. This works until a recipient has signed, so it can change a document they already have.',
+		empty: true,
 	},
 	'fields.getValues': {
 		method: 'GET',
@@ -301,6 +311,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change the pricing tables of a document nobody has signed. Recipients of a sent document see the new prices.',
+		empty: true,
 	},
 	'attachments.listForDocument': {
 		method: 'GET',
@@ -366,6 +377,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Change a custom data value of a document.',
+		empty: true,
 	},
 	'documentData.delete': {
 		method: 'DELETE',
@@ -373,6 +385,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a custom data value from a document.',
+		empty: true,
 	},
 	'dataProperties.list': {
 		method: 'GET',
@@ -394,6 +407,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Edit a custom data property.',
+		empty: true,
 	},
 	'dataProperties.delete': {
 		method: 'DELETE',
@@ -402,6 +416,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Delete a custom data property. New documents can no longer use it.',
+		empty: true,
 	},
 	'tags.list': {
 		method: 'GET',
@@ -439,7 +454,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Edit the name, your own ID or the welcome message of an envelope. Fields left out keep their values.',
+			'Edit the name, your own ID or the welcome message of an envelope. Recipients see the message above the documents. Fields left out keep their values.',
 	},
 	'envelopes.delete': {
 		method: 'DELETE',
@@ -447,6 +462,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete an envelope. Its documents stay.',
+		empty: true,
 	},
 	'envelopes.seal': {
 		method: 'POST',
@@ -506,6 +522,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change the pricing tables of a template. New documents use them.',
+		empty: true,
 	},
 	'templates.listImages': {
 		method: 'GET',
@@ -519,7 +536,8 @@ export const routes = {
 		path: '/v1/templates/{templateId}/editor',
 		query: [],
 		riskLevel: 'write',
-		description: 'Get a link to edit a template that is stored in Google Docs.',
+		description:
+			'Get a link to edit a template that is stored in Google Docs. Without external_editor_id, GetAccept makes a copy in Google Drive and links to that.',
 	},
 	'subscriptions.list': {
 		method: 'GET',
@@ -555,6 +573,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a webhook, so its address stops getting events.',
+		empty: true,
 	},
 	'subscriptions.sendTest': {
 		method: 'POST',
@@ -563,6 +582,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Send a test event about a document to every active webhook for that event.',
+		empty: true,
 	},
 	'contacts.list': {
 		method: 'GET',
@@ -584,8 +604,9 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/contacts',
 		query: [],
-		riskLevel: 'write',
-		description: 'Add a contact with an email address or a mobile number.',
+		riskLevel: 'destructive',
+		description:
+			'Add a contact with an email address or a mobile number. If one with that email exists, it is changed instead: title, mobile, note, phone and company details you leave out are cleared.',
 	},
 	'contacts.delete': {
 		method: 'DELETE',
@@ -593,6 +614,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a contact.',
+		empty: true,
 	},
 	'products.list': {
 		method: 'GET',
@@ -621,6 +643,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Edit a product. Fields left out keep their values.',
+		empty: true,
 	},
 	'products.delete': {
 		method: 'DELETE',
@@ -628,6 +651,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a product from the library for good.',
+		empty: true,
 	},
 	'emailTemplates.list': {
 		method: 'GET',
@@ -656,6 +680,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Edit an email template. New emails use it.',
+		empty: true,
 	},
 	'messageTemplates.list': {
 		method: 'GET',
@@ -677,7 +702,8 @@ export const routes = {
 		path: '/v1/communication-templates',
 		query: [],
 		riskLevel: 'write',
-		description: 'Create a set of message texts.',
+		description:
+			'Create a set of message texts. GetAccept does not say whether type default replaces the default set of the company.',
 	},
 	'messageTemplates.update': {
 		method: 'PUT',
@@ -685,6 +711,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Edit a set of message texts. New messages use it.',
+		empty: true,
 	},
 	'folders.list': {
 		method: 'GET',
@@ -763,6 +790,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Edit your own profile.',
+		empty: true,
 	},
 	'users.create': {
 		method: 'POST',
@@ -778,6 +806,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Remove a user from the company and its teams.',
+		empty: true,
 	},
 	'users.deactivate': {
 		method: 'PUT',
@@ -785,6 +814,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Stop a user from signing in to the company.',
+		empty: true,
 	},
 	'teams.list': {
 		method: 'GET',
@@ -806,6 +836,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Change a team and what its members can see.',
+		empty: true,
 	},
 	'teams.delete': {
 		method: 'DELETE',
@@ -813,6 +844,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a team.',
+		empty: true,
 	},
 	'teams.listUsers': {
 		method: 'GET',
@@ -834,6 +866,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Remove a user from a team.',
+		empty: true,
 	},
 	'salesforce.list': {
 		method: 'GET',
@@ -862,6 +895,7 @@ export const routes = {
 		query: ['api_base_url'],
 		riskLevel: 'destructive',
 		description: 'Disconnect a Salesforce account.',
+		empty: true,
 	},
 	'account.listNotifications': {
 		method: 'GET',
