@@ -17,6 +17,15 @@ function operation<K extends Id>(
 ): CorsairEndpoint<GoToMeetingContext, Input<K>, Output<K>> {
 	const { riskLevel } = routes[id];
 	return async (ctx, args) => {
+		// In a one-click connection the app is Corsair's. Its signing key covers
+		// every customer, so no single account may read or replace it.
+		if (
+			id === 'webinarHooks.createSigningKey' &&
+			ctx.options?.authType === 'managed'
+		)
+			throw new Error(
+				'GoToMeeting webinarHooks.createSigningKey needs your own GoTo app. A one-click connection shares its signing key with other accounts.',
+			);
 		const input = inputs[id].safeParse(args);
 		if (!input.success)
 			throw new Error(

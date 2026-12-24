@@ -1,0 +1,124 @@
+import { ApiError } from 'corsair/http';
+import { send, sendAuthorized } from './client';
+import { endpointSchemas, endpoints } from './endpoints';
+import { subscribe } from './subscriptions';
+
+type Call = Parameters<typeof send>[1];
+const invalid = () =>
+	Response.json(
+		{ int_err_code: 'InvalidToken', msg: 'private detail' },
+		{ status: 403 },
+	);
+const reply = (value: object) => Response.json(value);
+afterEach(() => jest.restoreAllMocks());
+
+it.each([
+	['a read', 'meetings.upcoming', false],
+	['a change', 'registrants.register', false],
+	['webhook setup', 'webinarHooks.list', true],
+] as const)(
+	'reports GoTo’s 403 for a dead token as a sign-in failure on %s',
+	async (_, id, setup) => {
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async () => invalid());
+		const error = await send('dead', id as Call, {}, setup).catch((e) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		if (!(error instanceof ApiError)) throw error;
+		// Core renews reads on 401, so this is the status it has to see.
+		expect(error.status).toBe(401);
+		expect(error.message).toContain('403 InvalidToken');
+		expect(error.message).not.toContain('private');
+	},
+);
+
+it('renews once and resends a change that GoTo refused for its token', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(async () => invalid())
+		.mockImplementation(async () => reply({ registrantKey: '1' }));
+	const refresh = jest.fn(async () => 'fresh');
+	await sendAuthorized(
+		{ key: 'dead', _refreshAuth: refresh },
+		'registrants.register',
+		{ organizerKey: '1', webinarKey: '2', body: {} },
+	);
+	expect(refresh).toHaveBeenCalledTimes(1);
+	expect(fetch).toHaveBeenCalledTimes(2);
+	expect(
+		new Headers(fetch.mock.calls[1]?.[1]?.headers).get('authorization'),
+	).toBe('Bearer fresh');
+});
+
+it('keeps any other 403 as a refusal with its reason', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json({ int_err_code: 'NoPermission' }, { status: 403 }),
+		);
+	const refresh = jest.fn(async () => 'fresh');
+	await expect(
+		sendAuthorized(
+			{ key: 'k', _refreshAuth: refresh },
+			'registrants.register',
+			{},
+		),
+	).rejects.toMatchObject({ status: 403 });
+	await expect(send('k', 'registrants.register', {})).rejects.toThrow(
+		'NoPermission',
+	);
+	expect(refresh).not.toHaveBeenCalled();
+	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('never touches the app’s signing key in a one-click connection', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => reply({ value: 'app-wide' }));
+	const run = endpoints.webinarHooks.createSigningKey;
+	const input = { body: {} } as Parameters<typeof run>[1];
+	const as = (authType: string) =>
+		// Only the two fields this operation reads.
+		({ key: 'k', options: { authType } }) as unknown as Parameters<
+			typeof run
+		>[0];
+	await expect(run(as('managed'), input)).rejects.toThrow('your own GoTo app');
+	expect(fetch).not.toHaveBeenCalled();
+	await run(as('oauth_2'), input);
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+	['webinars.list', 'webinars'],
+	['webinars.listForAccount', 'webinars'],
+	['webinars.attendees', 'attendeeParticipationResponses'],
+	['webinarSessions.list', 'sessionInfoResources'],
+	['webinarSessions.listForOrganizer', 'sessionInfoResources'],
+	['recordings.search', 'recordingAssets'],
+	['recordings.searchForAccount', 'recordingAssets'],
+] as const)(
+	'reads an empty %s page as empty, and a page without a count as broken',
+	async (id, list) => {
+		const mock = jest.spyOn(globalThis, 'fetch');
+		mock.mockImplementationOnce(async () =>
+			reply({ page: { totalElements: 0 } }),
+		);
+		const empty = await send('k', id, {});
+		expect(endpointSchemas[id].output.parse(empty)).toMatchObject({
+			_embedded: { [list]: [] },
+		});
+		for (const value of [{}, { page: { totalElements: 3 } }]) {
+			mock.mockImplementationOnce(async () => reply(value));
+			expect(
+				endpointSchemas[id].output.safeParse(await send('k', id, {})).success,
+			).toBe(false);
+		}
+	},
+);
+
+it('leaves webhooks alone, without an alert, when no signing key is saved', async () => {
+	await expect(
+		subscribe({ key: 'k', authType: 'oauth_2' }, {
+			target: 'https://example.org/hook',
+			resource: '',
+		} as Parameters<typeof subscribe>[1]),
+	).rejects.toMatchObject({ code: 'not_supported' });
+});

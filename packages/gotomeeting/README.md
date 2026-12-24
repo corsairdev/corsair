@@ -42,7 +42,7 @@ pnpm add @corsair-dev/gotomeeting
 | `panelists.remove` | `gotomeeting.api.panelists.remove` | `destructive` | Remove the panelist and revoke access to the webinar. |
 | `panelists.resendInvitation` | `gotomeeting.api.panelists.resendInvitation` | `destructive` | Send another invitation email to the panelist. |
 | `recordings.list` | `gotomeeting.api.recordings.list` | `read` | Get all the recording assets associated with online recordings of the webinarKey. |
-| `recordings.search` | `gotomeeting.api.recordings.search` | `read` | Search completed recordings for the signed-in organizer. Optional includes adds sharing links or webinar keys. |
+| `recordings.search` | `gotomeeting.api.recordings.search` | `read` | Search completed recordings for the signed-in organizer. Recordings and transcripts come back as download links. Optional includes adds sharing links or webinar keys. |
 | `recordings.searchForAccount` | `gotomeeting.api.recordings.searchForAccount` | `read` | Search recordings across an account with administrator access. |
 | `registrants.cancel` | `gotomeeting.api.registrants.cancel` | `destructive` | Cancel the registration and revoke access to the webinar. |
 | `registrants.fields` | `gotomeeting.api.registrants.fields` | `read` | Retrieve required, optional registration, and custom questions for a specified webinar. |
@@ -77,7 +77,7 @@ pnpm add @corsair-dev/gotomeeting
 | `trainings.updateDetails` | `gotomeeting.api.trainings.updateDetails` | `write` | Edit the training name and description. Include the existing description to keep it. |
 | `trainings.updateRegistration` | `gotomeeting.api.trainings.updateRegistration` | `destructive` | Change who can register and whether confirmation emails are sent. |
 | `trainings.updateTimes` | `gotomeeting.api.trainings.updateTimes` | `destructive` | Replace the session schedule. Supply every session to keep. notifyTrainers and notifyRegistrants send email. |
-| `webinarHooks.createSigningKey` | `gotomeeting.api.webinarHooks.createSigningKey` | `destructive` | Create a signing key for the entire developer application. This can invalidate existing webhook signatures. Store the returned value securely immediately. |
+| `webinarHooks.createSigningKey` | `gotomeeting.api.webinarHooks.createSigningKey` | `destructive` | Create a signing key for your whole GoTo developer application. This can invalidate existing webhook signatures. Needs your own GoTo app, not a one-click connection. Store the returned value securely immediately. |
 | `webinarHooks.get` | `gotomeeting.api.webinarHooks.get` | `read` | Get a webhook by webhookKey for the requesting user. |
 | `webinarHooks.getSubscription` | `gotomeeting.api.webinarHooks.getSubscription` | `read` | Get a user subscription by userSubscriptionKey for the requesting user. |
 | `webinarHooks.list` | `gotomeeting.api.webinarHooks.list` | `read` | Get the list of webhooks by product for the requesting user. |
@@ -114,7 +114,7 @@ pnpm add @corsair-dev/gotomeeting
 
 [Create a GoTo OAuth client](https://developer.goto.com/guides/Get%20Started/02_HOW_createClient/). Set the exact callback URI and select the products you use. Save the client ID and secret. Use oauth_2 until a Corsair Hub provider is configured. Call identity.me for the organizer ID and account list. Keep long identifiers as strings.
 
-To receive signed Webinar events, save the application signing key as webhook_signature. Use a unique HTTPS callback per organizer. Setup activates developer webhooks and subscribes the organizer. For shared apps, provide the five existing webhooks as a JSON map in the subscription resource. Never rotate a shared signing key when connecting an organizer.
+Signed Webinar events work in a self-hosted SDK with your own GoTo app. They don't reach Corsair Cloud yet, because GoTo checks each callback with a GET request that Cloud's webhook address doesn't answer. Save the application signing key as webhook_signature and use one HTTPS callback per organizer.
 
 ## Webhooks
 

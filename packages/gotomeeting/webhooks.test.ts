@@ -252,6 +252,6 @@ it('never rotates an app signing key during organizer setup', async () => {
 			},
 			request,
 		),
-	).rejects.toMatchObject({ code: 'needs_admin' });
+	).rejects.toMatchObject({ code: 'not_supported' });
 	expect(log).toEqual([]);
 });

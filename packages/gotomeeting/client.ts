@@ -25,6 +25,18 @@ const operations = {
 	unsubscribeUser: mutation('userSubscriptions', 'DELETE'),
 };
 type Id = keyof typeof operations;
+
+// GoTo leaves _embedded out when a page holds nothing. These are the lists each
+// paged read puts there.
+const pagedLists: Partial<Record<Id, string>> = {
+	'webinars.listForAccount': 'webinars',
+	'webinars.list': 'webinars',
+	'webinars.attendees': 'attendeeParticipationResponses',
+	'webinarSessions.listForOrganizer': 'sessionInfoResources',
+	'webinarSessions.list': 'sessionInfoResources',
+	'recordings.search': 'recordingAssets',
+	'recordings.searchForAccount': 'recordingAssets',
+};
 // Endpoint-specific fields include typed bodies, path and query parameters.
 type Fields = Record<string, unknown>;
 function retryAfter(r: Response) {
@@ -103,9 +115,18 @@ export async function send(
 				: {};
 		const code = errorCode(problem, key);
 		const status = response.status;
+		// GoTo answers a dead token with 403 InvalidToken. Core and sendAuthorized
+		// renew on 401, so report it as one. Every other 403 is a real refusal.
+		const expired = status === 403 && code === 'InvalidToken';
 		throw new ApiError(
 			{ method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
+			{
+				status: expired ? 401 : status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: {},
+			},
 			'GoToMeeting ' +
 				id +
 				' failed (' +
@@ -129,7 +150,8 @@ export async function send(
 		const code = errorCode(data, key);
 		if (
 			code &&
-			(('error_code' in data && 'message' in data) ||
+			(('int_err_code' in data && 'msg' in data) ||
+				('error_code' in data && 'message' in data) ||
 				('errorCode' in data && ('description' in data || 'message' in data)) ||
 				('error' in data && 'error_description' in data) ||
 				('type' in data &&
@@ -149,6 +171,15 @@ export async function send(
 			);
 		}
 	}
+	const list = pagedLists[id];
+	if (
+		list &&
+		isObject(data) &&
+		data._embedded === undefined &&
+		isObject(data.page) &&
+		data.page.totalElements === 0
+	)
+		data._embedded = { [list]: [] };
 	if (!subscription && id.startsWith('webinarHooks.') && isObject(data)) {
 		const lists = isObject(data._embedded) ? data._embedded : {};
 		for (const item of [
@@ -237,7 +268,8 @@ function safeCode(value: unknown, credential: string) {
 }
 function errorCode(problem: Fields, credential: string) {
 	return safeCode(
-		problem.error_code ??
+		problem.int_err_code ??
+			problem.error_code ??
 			problem.errorCode ??
 			problem.code ??
 			problem.errorcode ??

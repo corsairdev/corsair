@@ -472,7 +472,7 @@ export const routes = {
 		path: '/G2W/rest/v2/recordingassets/search',
 		query: ['page', 'size', 'includes'],
 		description:
-			'Search completed recordings for the signed-in organizer. Optional includes adds sharing links or webinar keys.',
+			'Search completed recordings for the signed-in organizer. Recordings and transcripts come back as download links. Optional includes adds sharing links or webinar keys.',
 		riskLevel: 'read',
 	},
 	'recordings.searchForAccount': {
@@ -496,7 +496,7 @@ export const routes = {
 		path: '/G2W/rest/v2/webhooks/secretkey',
 		query: [],
 		description:
-			'Create a signing key for the entire developer application. This can invalidate existing webhook signatures. Store the returned value securely immediately.',
+			'Create a signing key for your whole GoTo developer application. This can invalidate existing webhook signatures. Needs your own GoTo app, not a one-click connection. Store the returned value securely immediately.',
 		riskLevel: 'destructive',
 	},
 	'webinarHooks.list': {

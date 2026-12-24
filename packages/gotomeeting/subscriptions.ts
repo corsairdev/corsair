@@ -134,9 +134,10 @@ export async function subscribe(
 		ctx.hasExplicitAccount === false
 			? ctx.options?.webhookSecret
 			: undefined);
+	// Events are optional, and reconnecting cannot supply this key.
 	if (!secret)
 		throw new WebhookSubscribeError(
-			'needs_admin',
+			'not_supported',
 			undefined,
 			'Save the GoTo application signing key as webhook_signature before connecting organizers.',
 		);
