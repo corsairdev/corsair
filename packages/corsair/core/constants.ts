@@ -179,11 +179,13 @@ export const BaseProviders = [
 	'bluebeam',
 	'bluesky',
 	'boat',
+	'bolcom',
 	'boldsign',
 	'boloforms',
 	'boltiot',
 	'bonsai',
 	'bookingmood',
+	'bookstack',
 	'booqable',
 	'borneo',
 	'botbaba',
@@ -265,6 +267,7 @@ export const BaseProviders = [
 	'chaser',
 	'chatbotkit',
 	'chatfai',
+	'chatwoot',
 	'chatwork',
 	'checkly',
 	'checkoutcom',
@@ -517,6 +520,7 @@ export const BaseProviders = [
 	'eventee',
 	'eventzilla',
 	'everhour',
+	'evernote',
 	'eversign',
 	'everyinfra',
 	'exa',
@@ -723,6 +727,7 @@ export const BaseProviders = [
 	'heroku',
 	'hetzner',
 	'ovhcloud',
+	'unifi',
 	'hevy',
 	'heypocket',
 	'hex',
@@ -741,6 +746,7 @@ export const BaseProviders = [
 	'hlrlookup',
 	'holded',
 	'holidayapi',
+	'homeassistant',
 	'honeybadger',
 	'honeycomb',
 	'honeyhive',
@@ -1061,6 +1067,7 @@ export const BaseProviders = [
 	'ninox',
 	'neverbounce',
 	'newsapi',
+	'nextcloud',
 	'nextdns',
 	'nmbrs',
 	'noaa',
@@ -1294,6 +1301,7 @@ export const BaseProviders = [
 	'retellai',
 	'retently',
 	'revai',
+	'revenuecat',
 	'reversecontact',
 	'revolt',
 	'revolutbusiness',
@@ -1380,6 +1388,7 @@ export const BaseProviders = [
 	'sevdesk',
 	'sevenio',
 	'sevenshifts',
+	'seventeentrack',
 	'sharefile',
 	'sharepoint',
 	'shipbob',
@@ -1624,6 +1633,7 @@ export const BaseProviders = [
 	'verifiemail',
 	'veriphone',
 	'vestaboard',
+	'vidyard',
 	'vimeo',
 	'vincere',
 	'virustotal',
@@ -1908,11 +1918,13 @@ export const ProviderDisplayNames = {
 	bluebeam: 'Bluebeam',
 	bluesky: 'Bluesky',
 	boat: 'Boat',
+	bolcom: 'bol Retailer API',
 	boldsign: 'Boldsign',
 	boloforms: 'Boloforms',
 	boltiot: 'Bolt IoT',
 	bonsai: 'Bonsai',
 	bookingmood: 'Bookingmood',
+	bookstack: 'BookStack',
 	booqable: 'Booqable',
 	borneo: 'Borneo',
 	botbaba: 'Botbaba',
@@ -1994,6 +2006,7 @@ export const ProviderDisplayNames = {
 	chaser: 'Chaser',
 	chatbotkit: 'ChatBotKit',
 	chatfai: 'ChatFAI',
+	chatwoot: 'Chatwoot',
 	chatwork: 'Chatwork',
 	checkly: 'Checkly',
 	checkoutcom: 'Checkout.com',
@@ -2246,6 +2259,7 @@ export const ProviderDisplayNames = {
 	eventee: 'Eventee',
 	eventzilla: 'Eventzilla',
 	everhour: 'Everhour',
+	evernote: 'Evernote',
 	eversign: 'Eversign',
 	everyinfra: 'Everyinfra',
 	exa: 'Exa',
@@ -2452,6 +2466,7 @@ export const ProviderDisplayNames = {
 	heroku: 'Heroku',
 	hetzner: 'Hetzner Cloud',
 	ovhcloud: 'OVHcloud',
+	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
 	hex: 'Hex',
@@ -2470,6 +2485,7 @@ export const ProviderDisplayNames = {
 	hlrlookup: 'HLRLookup',
 	holded: 'Holded',
 	holidayapi: 'HolidayAPI',
+	homeassistant: 'Home Assistant',
 	honeybadger: 'Honeybadger',
 	honeycomb: 'Honeycomb',
 	honeyhive: 'HoneyHive',
@@ -2790,6 +2806,7 @@ export const ProviderDisplayNames = {
 	ninox: 'Ninox',
 	neverbounce: 'NeverBounce',
 	newsapi: 'NewsAPI',
+	nextcloud: 'Nextcloud',
 	nextdns: 'NextDNS',
 	nmbrs: 'Nmbrs',
 	noaa: 'NOAA Climate Data Online',
@@ -3023,6 +3040,7 @@ export const ProviderDisplayNames = {
 	retellai: 'Retell AI',
 	retently: 'Retently',
 	revai: 'RevAI',
+	revenuecat: 'RevenueCat',
 	reversecontact: 'Reverse Contact',
 	revolt: 'Revolt (Stoat)',
 	revolutbusiness: 'Revolut Business',
@@ -3109,6 +3127,7 @@ export const ProviderDisplayNames = {
 	sevdesk: 'Sevdesk',
 	sevenio: 'SevenIo',
 	sevenshifts: '7shifts',
+	seventeentrack: '17TRACK',
 	sharefile: 'ShareFile',
 	sharepoint: 'SharePoint',
 	shipbob: 'ShipBob',
@@ -3353,6 +3372,7 @@ export const ProviderDisplayNames = {
 	verifiemail: 'VerifiEmail',
 	veriphone: 'Veriphone',
 	vestaboard: 'Vestaboard',
+	vidyard: 'Vidyard',
 	vimeo: 'Vimeo',
 	vincere: 'Vincere',
 	virustotal: 'VirusTotal',
@@ -3644,11 +3664,13 @@ export type AllProviders =
 	| 'bluebeam'
 	| 'bluesky'
 	| 'boat'
+	| 'bolcom'
 	| 'boldsign'
 	| 'boloforms'
 	| 'boltiot'
 	| 'bonsai'
 	| 'bookingmood'
+	| 'bookstack'
 	| 'booqable'
 	| 'borneo'
 	| 'botbaba'
@@ -3730,6 +3752,7 @@ export type AllProviders =
 	| 'chaser'
 	| 'chatbotkit'
 	| 'chatfai'
+	| 'chatwoot'
 	| 'chatwork'
 	| 'checkly'
 	| 'checkoutcom'
@@ -3982,6 +4005,7 @@ export type AllProviders =
 	| 'eventee'
 	| 'eventzilla'
 	| 'everhour'
+	| 'evernote'
 	| 'eversign'
 	| 'everyinfra'
 	| 'exa'
@@ -4188,6 +4212,7 @@ export type AllProviders =
 	| 'heroku'
 	| 'hetzner'
 	| 'ovhcloud'
+	| 'unifi'
 	| 'hevy'
 	| 'hex'
 	| 'hexpm'
@@ -4206,6 +4231,7 @@ export type AllProviders =
 	| 'hlrlookup'
 	| 'holded'
 	| 'holidayapi'
+	| 'homeassistant'
 	| 'honeybadger'
 	| 'honeycomb'
 	| 'honeyhive'
@@ -4526,6 +4552,7 @@ export type AllProviders =
 	| 'ninox'
 	| 'neverbounce'
 	| 'newsapi'
+	| 'nextcloud'
 	| 'nextdns'
 	| 'nmbrs'
 	| 'noaa'
@@ -4759,6 +4786,7 @@ export type AllProviders =
 	| 'retellai'
 	| 'retently'
 	| 'revai'
+	| 'revenuecat'
 	| 'reversecontact'
 	| 'revolt'
 	| 'revolutbusiness'
@@ -4845,6 +4873,7 @@ export type AllProviders =
 	| 'sevdesk'
 	| 'sevenio'
 	| 'sevenshifts'
+	| 'seventeentrack'
 	| 'sharefile'
 	| 'sharepoint'
 	| 'shipbob'
@@ -5089,6 +5118,7 @@ export type AllProviders =
 	| 'verifiemail'
 	| 'veriphone'
 	| 'vestaboard'
+	| 'vidyard'
 	| 'vimeo'
 	| 'vincere'
 	| 'virustotal'
