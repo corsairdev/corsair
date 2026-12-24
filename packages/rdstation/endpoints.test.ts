@@ -115,14 +115,14 @@ it('removes only destination credentials', async () => {
 					uuid: '1',
 					auth_key: 'hidden',
 					auth_header: 'secret',
-					url: 'https://service:pw@example.org/',
+					url: 'https://service:pw@example.org/?token=hidden&id=7#top',
 				},
 			],
 		}),
 	);
 	const out = await endpoints.subscriptions.list({ key } as never, {});
 	expect(out.webhooks).toEqual([
-		{ uuid: '1', url: 'https://service:***@example.org/' },
+		{ uuid: '1', url: 'https://service:***@example.org/?token=***&id=***#top' },
 	]);
 });
 it('hides the sign-in of a product feed', async () => {
@@ -265,5 +265,51 @@ it('never reports a finished change as failed', async () => {
 	spy.mockResolvedValueOnce(new Response('<html>'));
 	await expect(remove()).rejects.toThrow('RD Station accepted contacts.delete');
 	spy.mockResolvedValueOnce(Response.json({ errors: [{ error_type: 'X' }] }));
-	await expect(remove()).rejects.toThrow('RD Station refused contacts.delete');
+	await expect(remove()).rejects.toThrow('contacts.delete failed (400)');
+});
+
+it('does not return a refusal inside a 200 as a record', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	for (const body of [
+		{ success: false },
+		{ errors: [{ error_type: 'INVALID', error_message: 'private' }] },
+	]) {
+		spy.mockResolvedValueOnce(Response.json(body));
+		const error = await endpoints.contacts
+			.create({ key } as never, { body: { email: 'sam@example.org' } })
+			.catch((e: ApiError) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(String(error)).toContain('contacts.create failed (400)');
+		expect(String(error)).not.toContain('private');
+	}
+});
+it('takes an empty list of errors as no error', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ errors: [] }));
+	const gone = endpoints.contacts.delete({ key } as never, {
+		identifier: 'email',
+		value: 'sam@example.org',
+	});
+	expect(await gone).toBeNull();
+});
+it('refuses to save an address with hidden values', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	for (const url of [
+		'https://service:***@example.org/',
+		'https://example.org/?token=***',
+	])
+		await expect(
+			endpoints.subscriptions.create(
+				{ key } as never,
+				{
+					body: {
+						event_type: 'WEBHOOK.CONVERTED',
+						entity_type: 'CONTACT',
+						url,
+					},
+				} as never,
+			),
+		).rejects.toThrow('body.url');
+	expect(spy).not.toHaveBeenCalled();
 });

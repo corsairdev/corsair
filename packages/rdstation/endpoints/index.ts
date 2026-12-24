@@ -46,7 +46,8 @@ function operation<K extends Id>(
 	};
 }
 
-// Project the same ID into the public schema and metadata maps.
+// Object.keys and Object.fromEntries widen every key to string. Both maps are built
+// from the routes themselves, so no operation can be missing or extra.
 const ids = Object.keys(routes) as Id[];
 export const endpointMeta = Object.fromEntries(
 	ids.map((id) => {

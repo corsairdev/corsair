@@ -52,6 +52,7 @@ export type RdstationPlugin<T extends RdstationPluginOptions> = CorsairPlugin<
 export { endpointSchemas as rdstationEndpointSchemas };
 
 export function rdstation<const T extends RdstationPluginOptions>(
+	// Every option can be left out, so an empty object fits any T.
 	incoming: RdstationPluginOptions & T = {} as RdstationPluginOptions & T,
 ): RdstationPlugin<T> {
 	const options = {

@@ -23,7 +23,7 @@ export const rdstationEndpointInputSchemas = {
 			event_identifiers: z.array(z.string()).optional(),
 			url: z.url().refine((v) => {
 				try {
-					return new URL(v).password !== '***';
+					return !new URL(v).href.includes('***');
 				} catch {
 					return false;
 				}
@@ -50,7 +50,7 @@ export const rdstationEndpointInputSchemas = {
 			event_identifiers: z.array(z.string()).optional(),
 			url: z.url().refine((v) => {
 				try {
-					return new URL(v).password !== '***';
+					return !new URL(v).href.includes('***');
 				} catch {
 					return false;
 				}
@@ -806,7 +806,7 @@ export const rdstationEndpointInputSchemas = {
 			name: z.string(),
 			url: z.url().refine((v) => {
 				try {
-					return new URL(v).password !== '***';
+					return !new URL(v).href.includes('***');
 				} catch {
 					return false;
 				}
@@ -822,7 +822,7 @@ export const rdstationEndpointInputSchemas = {
 			name: z.string(),
 			url: z.url().refine((v) => {
 				try {
-					return new URL(v).password !== '***';
+					return !new URL(v).href.includes('***');
 				} catch {
 					return false;
 				}

@@ -24,7 +24,7 @@ export const routes = {
 		csv: [],
 		riskLevel: 'read',
 		description:
-			'Read a subscription created by this integration without credentials.',
+			'Read a subscription created by this integration without credentials. Values in the query of its address are hidden.',
 	},
 	'subscriptions.replace': {
 		method: 'PUT',
@@ -33,7 +33,7 @@ export const routes = {
 		csv: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace the callback and event filters. The new address will receive contact data.',
+			'Replace the callback and event filters. The new address will receive contact data. Send the full address, because reads hide the values in its query.',
 	},
 	'subscriptions.delete': {
 		empty: true,
@@ -322,7 +322,8 @@ export const routes = {
 		query: [],
 		csv: [],
 		riskLevel: 'read',
-		description: 'Read a catalog feed without its password.',
+		description:
+			'Read a catalog feed without its password. Values in the query of its address are hidden.',
 	},
 	'catalogs.create': {
 		method: 'POST',

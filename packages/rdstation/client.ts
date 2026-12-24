@@ -22,6 +22,20 @@ function quotaHours(failure: Unchecked) {
 	);
 	return seconds > 60 ? Math.ceil(seconds / 3600) : undefined;
 }
+const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
+/** Whether a reply says no: success is false, or there is nothing but an error in it. */
+function saysNo(value: Unchecked, empty: boolean) {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if ('success' in value && typeof value.success === 'boolean')
+		return !value.success;
+	const errors = 'errors' in value ? value.errors : undefined;
+	const failed =
+		('error' in value && Boolean(value.error)) ||
+		(Array.isArray(errors) ? errors.length > 0 : Boolean(errors));
+	return (
+		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
+	);
+}
 export async function send(
 	key: string,
 	id: Id,
@@ -47,6 +61,7 @@ export async function send(
 		if (value === undefined) continue;
 		if (
 			Array.isArray(value) &&
+			// Each csv list is a constant of its own. As strings they can be searched.
 			!(routes[id].csv as readonly string[]).includes(n)
 		) {
 			for (const item of value) url.searchParams.append(n, String(item));
@@ -80,10 +95,8 @@ export async function send(
 		throw new Error('RD Station ' + id + ' connection failed.' + warning);
 	}
 
-	if (!response.ok) {
-		const status = response.status;
-		// Request and response shapes vary by operation and are checked at runtime.
-		const failure: Unchecked = await response.json().catch(() => undefined);
+	// The error for a refused call. RD Station says why in the body.
+	const refused = (status: number, failure: Unchecked) => {
 		const error =
 			typeof failure === 'object' &&
 			failure !== null &&
@@ -127,7 +140,7 @@ export async function send(
 			/^[\w$.]{1,80}$/.test(error.path)
 				? ' at ' + error.path
 				: '');
-		throw new ApiError(
+		return new ApiError(
 			{ method, url: id },
 			{
 				status,
@@ -146,7 +159,12 @@ export async function send(
 				(status >= 500 || status === 408 ? warning : ''),
 			{ retryAfter: retryAfter(response) },
 		);
-	}
+	};
+	if (!response.ok)
+		throw refused(
+			response.status,
+			await response.json().catch(() => undefined),
+		);
 
 	// Request and response shapes vary by operation and are checked at runtime.
 	let value: Unchecked;
@@ -163,16 +181,11 @@ export async function send(
 						warning,
 		);
 	}
-	// Nothing useful comes back from a delete, so any answer without an error is a success.
-	if ('empty' in routes[id]) {
-		if (
-			value &&
-			typeof value === 'object' &&
-			('errors' in value || 'error' in value)
-		)
-			throw new Error('RD Station refused ' + id + '.' + warning);
-		return null;
-	}
+	// A 200 can still hold a refusal.
+	const empty = 'empty' in routes[id];
+	if (saysNo(value, empty)) throw refused(400, value);
+	// Nothing useful comes back from a delete, so any other answer is a success.
+	if (empty) return null;
 	// Only webhook records and feed definitions can contain stored destination credentials.
 	function clean(record: object) {
 		if ('auth_key' in record) Reflect.deleteProperty(record, 'auth_key');
@@ -184,8 +197,11 @@ export async function send(
 		if ('url' in record && typeof record.url === 'string') {
 			try {
 				const url = new URL(record.url);
-				if (url.password) {
-					url.password = '***';
+				// The query of a saved address often holds a key, under any name.
+				const names = [...new Set(url.searchParams.keys())];
+				if (url.password || names.length) {
+					if (url.password) url.password = '***';
+					for (const name of names) url.searchParams.set(name, '***');
 					record.url = url.toString();
 				}
 			} catch {

@@ -21,7 +21,7 @@ pnpm add @corsair-dev/rdstation
 | `campaigns.listItems` | `rdstation.api.campaigns.listItems` | `read` | List the assets associated with a campaign. |
 | `catalogs.create` | `rdstation.api.catalogs.create` | `destructive` | Start importing products from a catalog feed URL. |
 | `catalogs.delete` | `rdstation.api.catalogs.delete` | `destructive` | Delete a product catalog feed and stop its sync. |
-| `catalogs.get` | `rdstation.api.catalogs.get` | `read` | Read a catalog feed without its password. |
+| `catalogs.get` | `rdstation.api.catalogs.get` | `read` | Read a catalog feed without its password. Values in the query of its address are hidden. |
 | `catalogs.list` | `rdstation.api.catalogs.list` | `read` | List product catalog feeds and their sync status. |
 | `catalogs.update` | `rdstation.api.catalogs.update` | `destructive` | Update a catalog source and start syncing its products. |
 | `contacts.addTags` | `rdstation.api.contacts.addTags` | `write` | Append tags without removing existing tags. This can start automations. |
@@ -65,9 +65,9 @@ pnpm add @corsair-dev/rdstation
 | `segments.listContacts` | `rdstation.api.segments.listContacts` | `read` | Page through contacts in a segment returned by segments.list. |
 | `subscriptions.create` | `rdstation.api.subscriptions.create` | `destructive` | Register a destination to receive contact data when selected events occur. |
 | `subscriptions.delete` | `rdstation.api.subscriptions.delete` | `destructive` | Stop deliveries by deleting a subscription. |
-| `subscriptions.get` | `rdstation.api.subscriptions.get` | `read` | Read a subscription created by this integration without credentials. |
+| `subscriptions.get` | `rdstation.api.subscriptions.get` | `read` | Read a subscription created by this integration without credentials. Values in the query of its address are hidden. |
 | `subscriptions.list` | `rdstation.api.subscriptions.list` | `read` | List subscriptions created by this integration. Credentials are omitted. |
-| `subscriptions.replace` | `rdstation.api.subscriptions.replace` | `destructive` | Replace the callback and event filters. The new address will receive contact data. |
+| `subscriptions.replace` | `rdstation.api.subscriptions.replace` | `destructive` | Replace the callback and event filters. The new address will receive contact data. Send the full address, because reads hide the values in its query. |
 | `workflows.addLeads` | `rdstation.api.workflows.addLeads` | `destructive` | Enroll existing contacts in a workflow. It may send emails immediately. Check leads_not_found for partial failures. |
 | `workflows.get` | `rdstation.api.workflows.get` | `read` | Get details of one automation workflow. |
 | `workflows.list` | `rdstation.api.workflows.list` | `read` | List automation workflows by page or ID. |
