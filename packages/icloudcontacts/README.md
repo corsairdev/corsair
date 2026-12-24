@@ -12,6 +12,7 @@ pnpm add @corsair-dev/icloudcontacts
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
+| `account.get` | `icloudcontacts.api.account.get` | `read` | Get the account owner's name |
 | `contacts.create` | `icloudcontacts.api.contacts.create` | `write` | Add a contact. Needs a name, company, email or phone number. Search first: iCloud does not merge duplicates |
 | `contacts.delete` | `icloudcontacts.api.contacts.delete` | `destructive` | Delete a contact from iCloud, its groups and all the owner's devices. Send the etag you read with it, so that only that version is deleted |
 | `contacts.deletePhoto` | `icloudcontacts.api.contacts.deletePhoto` | `destructive` | Remove a contact's photo |

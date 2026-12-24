@@ -166,6 +166,10 @@ const members = z.strictObject({
 });
 
 export const schemas = {
+	accountGet: {
+		input: z.strictObject({}),
+		output: z.object({ name: z.string().nullable() }),
+	},
 	contactsList: {
 		input: z.strictObject({
 			groupId: groupId.optional().describe('Only the people in this group.'),
