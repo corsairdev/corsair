@@ -15,7 +15,7 @@ pnpm add @corsair-dev/icloudcontacts
 | `contacts.create` | `icloudcontacts.api.contacts.create` | `write` | Add a contact. Needs a name, company, email or phone number. Search first: iCloud does not merge duplicates |
 | `contacts.delete` | `icloudcontacts.api.contacts.delete` | `destructive` | Delete a contact from iCloud, its groups and all the owner's devices |
 | `contacts.deletePhoto` | `icloudcontacts.api.contacts.deletePhoto` | `destructive` | Remove a contact's photo |
-| `contacts.export` | `icloudcontacts.api.contacts.export` | `read` | Get contacts as one .vcf file, to hand to another app. Photos are in it for up to 25 contacts at a time, and photosMissing lists who had one that is not |
+| `contacts.export` | `icloudcontacts.api.contacts.export` | `read` | Get contacts as one .vcf file, to hand to another app. For photos too, ask for 25 contacts at most: with more, the file has none. photosMissing lists whose photo is not in it |
 | `contacts.get` | `icloudcontacts.api.contacts.get` | `read` | Get one contact |
 | `contacts.getPhoto` | `icloudcontacts.api.contacts.getPhoto` | `read` | Get a contact's photo as a file |
 | `contacts.import` | `icloudcontacts.api.contacts.import` | `write` | Add the contacts of a .vcf file. Each becomes a new contact, even when the person is there already. leftOut names what could not come along |
@@ -27,7 +27,7 @@ pnpm add @corsair-dev/icloudcontacts
 | `groups.create` | `icloudcontacts.api.groups.create` | `write` | Add a contact group, empty or with people in it |
 | `groups.delete` | `icloudcontacts.api.groups.delete` | `destructive` | Delete a contact group. The people in it stay |
 | `groups.list` | `icloudcontacts.api.groups.list` | `read` | List the contact groups (Apple also calls them lists) and how many people each has |
-| `groups.removeContacts` | `icloudcontacts.api.groups.removeContacts` | `write` | Take contacts out of a group. The contacts themselves stay. Also takes the id or uid of someone who was deleted |
+| `groups.removeContacts` | `icloudcontacts.api.groups.removeContacts` | `write` | Take contacts out of a group. The contacts themselves stay. For someone who was deleted, send the uid that contacts.delete returned |
 | `groups.update` | `icloudcontacts.api.groups.update` | `write` | Rename a contact group |
 
 ## Auth

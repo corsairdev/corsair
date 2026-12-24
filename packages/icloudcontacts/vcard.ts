@@ -1071,8 +1071,26 @@ export const withPhoto = (card: Card, bytes: Uint8Array | null) =>
 
 // ── Groups ──────────────────────────────────────────────────────────────────
 
+/**
+ * Both cards say the same, to the letter. iCloud gives a card back the way it was
+ * sent, except for a photo, which it swaps for a link.
+ */
+export function sameCard(a: Card, b: Card): boolean {
+	const written = (card: Card) =>
+		writeCard(card.filter(({ name }) => name !== 'PHOTO'));
+	return written(a) === written(b) && !photoOf(a) === !photoOf(b);
+}
+
 const MEMBER = 'X-ADDRESSBOOKSERVER-MEMBER';
 const memberUid = (value: string) => value.trim().replace(/^urn:uuid:/i, '');
+
+const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
+export const isUuid = (uid: string) => UUID.test(uid);
+/**
+ * One spelling per uid, so two can be compared. A UUID is the same in either
+ * case. Any other uid is only itself: "Ana-1" and "ana-1" can be two people.
+ */
+export const sameUid = (uid: string) => (isUuid(uid) ? uid.toUpperCase() : uid);
 
 export const membersOf = (card: Card) =>
 	all(card, MEMBER).map(({ value }) => memberUid(value));
@@ -1092,15 +1110,16 @@ export function changeMembers(
 	add: string[],
 	remove: string[],
 ): Card {
-	const leaving = new Set(remove.map((uid) => uid.toUpperCase()));
+	const leaving = new Set(remove.map(sameUid));
 	const kept = all(card, MEMBER).filter(
-		({ value }) => !leaving.has(memberUid(value).toUpperCase()),
+		({ value }) => !leaving.has(sameUid(memberUid(value))),
 	);
-	const known = new Set(
-		kept.map(({ value }) => memberUid(value).toUpperCase()),
-	);
-	const added = [...new Set(add)]
-		.filter((uid) => !known.has(uid.toUpperCase()))
-		.map((uid) => line(MEMBER, `urn:uuid:${uid}`));
+	const known = new Set(kept.map(({ value }) => sameUid(memberUid(value))));
+	const added: Line[] = [];
+	for (const uid of add) {
+		if (known.has(sameUid(uid))) continue;
+		known.add(sameUid(uid));
+		added.push(line(MEMBER, `urn:uuid:${uid}`));
+	}
 	return stamp(place(card, MEMBER, [...kept, ...added]));
 }

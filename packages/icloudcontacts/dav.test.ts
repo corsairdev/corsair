@@ -92,7 +92,10 @@ describe('signing in', () => {
 			await other.keys.set_apple_id(APPLE_ID);
 			// Copied from Apple's page with a space around it.
 			await other.keys.set_api_key(` ${PASSWORD} `);
-			expect(await other.api.groups.list({})).toEqual({ groups: [] });
+			expect(await other.api.groups.list({})).toEqual({
+				groups: [],
+				unreadable: [],
+			});
 		} finally {
 			await db.destroy();
 		}

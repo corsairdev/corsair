@@ -12,7 +12,7 @@ import {
 	segment,
 } from './dav';
 import type { Card } from './vcard';
-import { readCard, writeCard } from './vcard';
+import { readCard, sameCard, writeCard } from './vcard';
 
 const NS = 'xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:carddav"';
 const PROPS = '<d:prop><d:getetag/><c:address-data/></d:prop>';
@@ -120,13 +120,18 @@ export async function readAll(
 }
 
 /** The cards that are groups, without reading the people. */
-export const readGroups = async (key: string, op: string) =>
+export const readGroups = async (
+	key: string,
+	op: string,
+	unreadable: string[],
+) =>
 	readItems(
 		await report(
 			key,
 			op,
 			`<c:addressbook-query ${NS}>${PROPS}<c:filter><c:prop-filter name="X-ADDRESSBOOKSERVER-KIND"><c:text-match match-type="equals">group</c:text-match></c:prop-filter></c:filter></c:addressbook-query>`,
 		),
+		unreadable,
 	);
 
 export async function readOne(
@@ -145,9 +150,6 @@ export async function readOne(
 
 /** `max-resource-size` of an iCloud address book. Over it, iCloud refuses the card. */
 const MAX_CARD_BYTES = 563_200;
-
-const writtenAt = (card: Card) =>
-	card.find(({ name }) => name === 'REV')?.value.trim();
 
 /** Saves a card and returns its new etag. `etag` null means it must not exist yet. */
 export async function save(
@@ -178,11 +180,12 @@ export async function save(
 		return reply.etag;
 	} catch (error) {
 		// Without an answer to a new card, look whether it is there before anyone tries
-		// again and makes a second one. The time it was written tells it from an older
-		// card under the same uid.
+		// again and makes a second one. Another card can be under the same uid, so it
+		// counts only when it says all that this one does.
 		if (etag === null && mayHaveLanded(error)) {
 			const there = await readOne(key, op, id).catch(() => null);
-			if (there && writtenAt(there.card) === writtenAt(card)) return there.etag;
+			// Read back from text, as the other one was.
+			if (there && sameCard(there.card, readCard(body))) return there.etag;
 		}
 		throw error;
 	}

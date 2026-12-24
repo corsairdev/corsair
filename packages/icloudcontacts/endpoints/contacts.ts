@@ -27,6 +27,7 @@ import {
 	photoOf,
 	photoType,
 	readCards,
+	sameUid,
 	setPhoto,
 	uidOf,
 	withPhoto,
@@ -77,10 +78,8 @@ export async function groupMembers(
 		cards.filter(({ card }) => !isGroup(card));
 	// Cards made by other apps can be stored under a name that is not their uid, so
 	// a card found by name counts only when it also says it is that member.
-	const wanted = new Set(uids.map((uid) => uid.toUpperCase()));
-	const found = new Set(
-		direct.map(({ card }) => uidOf(card)?.toUpperCase() ?? ''),
-	);
+	const wanted = new Set(uids.map(sameUid));
+	const found = new Set(direct.map(({ card }) => sameUid(uidOf(card) ?? '')));
 	if (
 		direct.length === uids.length &&
 		[...wanted].every((uid) => found.has(uid))
@@ -88,7 +87,7 @@ export async function groupMembers(
 		return people(direct);
 	unreadable.length = 0;
 	return people(await readAll(key, op, unreadable)).filter(({ card }) =>
-		wanted.has(uidOf(card)?.toUpperCase() ?? ''),
+		wanted.has(sameUid(uidOf(card) ?? '')),
 	);
 }
 
@@ -103,19 +102,21 @@ async function photoBytes(key: string, op: string, card: Card) {
 
 /**
  * A deleted person's uid stays in every group they were in, so they are taken
- * out. Returns the groups that could not be changed, or null when iCloud didn't
- * say which there are. The delete itself is done by then.
+ * out. Returns the groups that could not be read or changed, or null when iCloud
+ * didn't say which there are. The delete itself is done by then.
  */
 async function leaveGroups(
 	key: string,
 	uid: string | null,
 ): Promise<string[] | null> {
 	if (!uid) return [];
-	const groups = await readGroups(key, 'contacts.delete').catch(() => null);
-	if (!groups) return null;
 	const missed: string[] = [];
+	const groups = await readGroups(key, 'contacts.delete', missed).catch(
+		() => null,
+	);
+	if (!groups) return null;
 	for (const { id, card } of groups) {
-		if (!membersOf(card).some((m) => m.toUpperCase() === uid.toUpperCase()))
+		if (!membersOf(card).some((member) => sameUid(member) === sameUid(uid)))
 			continue;
 		await edit(key, 'contacts.delete', id, undefined, (current) =>
 			changeMembers(current, [], [uid]),
@@ -321,7 +322,7 @@ export const contacts = {
 		...schemas.contactsExport,
 		riskLevel: 'read',
 		description:
-			'Get contacts as one .vcf file, to hand to another app. Photos are in it for up to 25 contacts at a time, and photosMissing lists who had one that is not',
+			'Get contacts as one .vcf file, to hand to another app. For photos too, ask for 25 contacts at most: with more, the file has none. photosMissing lists whose photo is not in it',
 		run: async (key, { contactIds }) => {
 			const ids = [...new Set(contactIds)];
 			const found = await readMany(key, 'contacts.export', ids);

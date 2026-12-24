@@ -219,7 +219,7 @@ await corsair.icloudcontacts.api.contacts.delete({ contactId: '5EE84432-9B5A-47B
 | `deleted` | `true` | Yes | — |
 | `contactId` | `string` | Yes | — |
 | `uid` | `string \| null` | Yes | — |
-| `stillInGroups` | `string[] \| null` | Yes | Ids of groups that still count this contact because they could not be changed. Take it out with groups.removeContacts and the uid. null: iCloud did not say which groups there are. |
+| `stillInGroups` | `string[] \| null` | Yes | Ids of groups that could not be read or changed, so they may still count this contact. Take it out with groups.removeContacts and the uid. null: iCloud did not say which groups there are. |
 
 
 
@@ -322,7 +322,7 @@ await corsair.icloudcontacts.api.contacts.deletePhoto({ contactId: '5EE84432-9B5
 
 `contacts.export`
 
-Get contacts as one .vcf file, to hand to another app. Photos are in it for up to 25 contacts at a time, and photosMissing lists who had one that is not
+Get contacts as one .vcf file, to hand to another app. For photos too, ask for 25 contacts at most: with more, the file has none. photosMissing lists whose photo is not in it
 
 **Risk:** `read`
 
@@ -1189,6 +1189,7 @@ await corsair.icloudcontacts.api.groups.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `groups` | `object[]` | Yes | — |
+| `unreadable` | `string[]` | Yes | Ids of cards that could not be read, so they are not in the result. |
 
 <AccordionGroup>
 <Accordion title="groups full type">
@@ -1212,7 +1213,7 @@ await corsair.icloudcontacts.api.groups.list({});
 
 `groups.removeContacts`
 
-Take contacts out of a group. The contacts themselves stay. Also takes the id or uid of someone who was deleted
+Take contacts out of a group. The contacts themselves stay. For someone who was deleted, send the uid that contacts.delete returned
 
 **Risk:** `write`
 

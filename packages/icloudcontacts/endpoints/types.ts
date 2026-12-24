@@ -234,7 +234,7 @@ export const schemas = {
 				.array(z.string())
 				.nullable()
 				.describe(
-					'Ids of groups that still count this contact because they could not be changed. Take it out with groups.removeContacts and the uid. null: iCloud did not say which groups there are.',
+					'Ids of groups that could not be read or changed, so they may still count this contact. Take it out with groups.removeContacts and the uid. null: iCloud did not say which groups there are.',
 				),
 		}),
 	},
@@ -297,7 +297,7 @@ export const schemas = {
 	},
 	groupsList: {
 		input: z.strictObject({}),
-		output: z.object({ groups: z.array(Group) }),
+		output: z.object({ groups: z.array(Group), unreadable }),
 	},
 	groupsCreate: {
 		input: z.strictObject({

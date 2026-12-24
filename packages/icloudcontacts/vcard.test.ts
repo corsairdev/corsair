@@ -320,9 +320,15 @@ it('adds and removes group members once each', () => {
 		[],
 	);
 	expect(membersOf(group)).toEqual(['u1', 'u2']);
-	group = renameGroup(changeMembers(group, ['U2', 'u3'], ['U1']), 'Crew');
+	group = renameGroup(changeMembers(group, ['u2', 'u3'], ['u1']), 'Crew');
 	expect(membersOf(group)).toEqual(['u2', 'u3']);
 	expect(writeCard(group)).toContain('FN:Crew\r\nREV');
+	// A UUID is the same in either case. Any other uid can be somebody else's.
+	const uuid = '5EE84432-9B5A-47B3-8F37-0123456789AB';
+	group = changeMembers(group, [uuid, uuid.toLowerCase()], ['U2']);
+	expect(membersOf(group)).toEqual(['u2', 'u3', uuid]);
+	group = changeMembers(group, ['U3'], [uuid.toLowerCase()]);
+	expect(membersOf(group)).toEqual(['u2', 'u3', 'U3']);
 });
 
 describe('search', () => {
@@ -374,6 +380,13 @@ describe('search', () => {
 		expect(score(card('TEL:+49 30 4155550199'), '4155550199')).toBe(0);
 		expect(score(card('EMAIL:ana@localhost.example'), 'ana@localhost')).toBe(0);
 		expect(score(card('EMAIL:ana@localhost'), 'ana@localhost')).toBe(100);
+	});
+
+	it('finds a few digits anywhere, however they begin', () => {
+		const london = read(vcf('FN:B', 'TEL:+44 20 7001 2345'));
+		expect(score(london, '0012345')).toBe(50);
+		expect(score(london, '+44 20')).toBe(50);
+		expect(score(london, '+1 20 7001 2345')).toBe(0);
 	});
 
 	it('knows a number with and without its country code, and prefers the exact one', () => {

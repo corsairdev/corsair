@@ -128,6 +128,55 @@ function png(size: number): Buffer {
 		await expect(api.contacts.create(input)).rejects.toThrow(/already exists/);
 	});
 
+	it('knows its own contact when the answer got lost', async () => {
+		const real = globalThis.fetch;
+		// iCloud saves it, and the plugin is told that it failed.
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (input, init) => {
+				const reply = await real(input, init);
+				return init?.method === 'PUT'
+					? new Response(null, { status: 502 })
+					: reply;
+			});
+		try {
+			// Before anything can fail, so it is deleted at the end either way.
+			made.add(`corsair-lost-${run}.vcf`);
+			const { contact } = await api.contacts.create({
+				uid: `corsair-lost-${run}`,
+				firstName: 'Lost; "é"',
+				lastName: last,
+				phones: [{ phone: '+44 20 7001 2345', label: 'Press & media' }],
+				birthday: '--04-09',
+				note: 'Line 1\nLine 2, 日本 🎉',
+			});
+			expect(contact.etag).toBeTruthy();
+			// iCloud swaps a photo for a link, which is no reason to doubt the card.
+			const { imported, failed } = await api.contacts.import({
+				file: {
+					base64: Buffer.from(
+						[
+							'BEGIN:VCARD',
+							'VERSION:3.0',
+							`N:${last};Pictured;;;`,
+							`FN:Pictured ${last}`,
+							'X-ODD;X-P="a b":kept',
+							`PHOTO;ENCODING=b;TYPE=PNG:${png(8).toString('base64')}`,
+							'END:VCARD',
+							'',
+						].join('\r\n'),
+					).toString('base64'),
+				},
+			});
+			for (const { contactId: id } of [...imported, ...failed])
+				if (id) made.add(id);
+			expect(failed).toEqual([]);
+			expect(imported).toHaveLength(1);
+		} finally {
+			spy.mockRestore();
+		}
+	});
+
 	it('finds people however they are asked for', async () => {
 		const ids = async (query: string) =>
 			(await api.contacts.search({ query })).contacts.map(({ id }) => id);

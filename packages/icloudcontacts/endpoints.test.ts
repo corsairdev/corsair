@@ -106,7 +106,7 @@ describe('reading', () => {
 	});
 
 	it('contacts.list finds group members stored under another name', async () => {
-		icloud.put('g.vcf', group('g', 'Friends', 'a', 'other-uid', 'deleted'));
+		icloud.put('g.vcf', group('g', 'Friends', 'a', 'OTHER-UID', 'deleted'));
 		expect(
 			(await api.contacts.list({ groupId: 'g.vcf' })).contacts.map(
 				({ name }) => name,
@@ -343,6 +343,7 @@ describe('writing', () => {
 	it('groups are made, renamed, filled, emptied and deleted, and people stay', async () => {
 		expect(await api.groups.list({})).toEqual({
 			groups: [{ id: 'g.vcf', etag: '"v3"', name: 'Friends', contactCount: 1 }],
+			unreadable: [],
 		});
 		const { group: crew } = await api.groups.create({
 			name: 'Crew; 1',
@@ -538,7 +539,7 @@ describe('what CodeRabbit found', () => {
 		]);
 		await api.groups.removeContacts({
 			groupId: 'g.vcf',
-			contactIds: ['a.vcf'],
+			contactIds: [uid as string],
 		});
 		expect(await count()).toEqual([
 			['Friends', 0],
@@ -556,6 +557,66 @@ describe('what CodeRabbit found', () => {
 		expect(
 			(await api.contacts.delete({ contactId: 'odd-name.vcf' })).stillInGroups,
 		).toBeNull();
+	});
+
+	it('a delete also names the groups it could not read', async () => {
+		icloud.put('broken.vcf', 'KIND:group garbage');
+		expect(
+			(await api.contacts.delete({ contactId: 'a.vcf' })).stillInGroups,
+		).toEqual(['broken.vcf']);
+		const { groups, unreadable } = await api.groups.list({});
+		expect(groups).toMatchObject([{ name: 'Friends', contactCount: 0 }]);
+		expect(unreadable).toEqual(['broken.vcf']);
+	});
+
+	it('takes out of a group only who was meant', async () => {
+		const gone = '5EE84432-9B5A-47B3-8F37-0123456789AB';
+		icloud.put(
+			'g.vcf',
+			group('g', 'Friends', 'member-1', 'ana-01', 'person.vcf', gone),
+		);
+		const left = async (contactId: string) => {
+			await api.groups.removeContacts({
+				groupId: 'g.vcf',
+				contactIds: [contactId],
+			});
+			return icloud
+				.vcf('g.vcf')
+				.match(/(?<=urn:uuid:).*/g)
+				?.map((uid) => uid.trim());
+		};
+		// member-1.vcf is somebody else's card. Unreadable or deleted, it is not member-1.
+		icloud.put('member-1.vcf', 'garbage');
+		await expect(left('member-1.vcf')).rejects.toThrow(/Nothing was changed/);
+		icloud.cards.delete('member-1.vcf');
+		await expect(left('member-1.vcf')).rejects.toThrow(/send its uid/);
+		// Another spelling is another uid, unless it is a UUID.
+		await expect(left('ANA-01')).rejects.toThrow(/neither/);
+		expect(await left('person.vcf')).toEqual(['member-1', 'ana-01', gone]);
+		expect(await left(`${gone.toLowerCase()}.vcf`)).toEqual([
+			'member-1',
+			'ana-01',
+		]);
+		expect(await left('member-1')).toEqual(['ana-01']);
+	});
+
+	it('a card that says something else is not proof, whatever its stamp', async () => {
+		jest.useFakeTimers({
+			now: Date.UTC(2026, 0, 1),
+			doNotFake: ['setTimeout'],
+		});
+		try {
+			const alice = { uid: 'person-0001', firstName: 'Alice' };
+			await api.contacts.create(alice);
+			icloud.queue.push(lost(false));
+			await expect(
+				api.contacts.create({ ...alice, firstName: 'Bob' }),
+			).rejects.toThrow(/502.*check before you try again/);
+			icloud.queue.push(lost(false));
+			expect((await api.contacts.create(alice)).contact.name).toBe('Alice');
+		} finally {
+			jest.useRealTimers();
+		}
 	});
 
 	it('a new contact whose answer got lost is looked up, not made twice', async () => {

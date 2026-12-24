@@ -48,10 +48,10 @@ function phoneScore(stored: string, asked: string): number {
 		(n.length >= 9 ? n.replace(/^00/, '') : n).replace(/^0/, '');
 	const [have, want] = [bare(a), bare(b)];
 	if (have === want) return 100;
-	// +91 20 2555 0100 ends like +1 202 555 0100, and is someone else.
-	if (isInternational(stored) && isInternational(asked)) return 0;
 	const [short, long] = have.length < want.length ? [have, want] : [want, have];
 	if (
+		// +91 20 2555 0100 ends like +1 202 555 0100, and is someone else.
+		!(isInternational(stored) && isInternational(asked)) &&
 		short.length >= 7 &&
 		long.length - short.length <= 3 &&
 		long.endsWith(short)
