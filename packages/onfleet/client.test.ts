@@ -72,3 +72,16 @@ it('accepts a driver with only the fields asked for', async () => {
 		call('workers', 'get', { id: 'c~1', filter: ['name'] }),
 	).resolves.toEqual({ name: 'Sam Lee' });
 });
+
+it('hides the values in the address of a webhook, and never saves the mark', async () => {
+	const url = 'https://me:pw@example.org/hook?token=private&b';
+	const shown = 'https://[set]@example.org/hook?token=[set]&[set]';
+	const fetch = answer(200, [{ id: 'a', url }]);
+	await expect(call('webhooks', 'list', {})).resolves.toMatchObject([
+		{ url: shown },
+	]);
+	await expect(
+		call('webhooks', 'update', { id: 'a', url: shown }),
+	).rejects.toThrow('stands for a value');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});

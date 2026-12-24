@@ -1,3 +1,4 @@
+import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Problem } from './transport';
 import { run } from './transport';
@@ -56,14 +57,23 @@ function prepare(id: keyof typeof routes, args: Record<string, unknown>) {
 	};
 }
 
-export function send(
+/** Webhook addresses often carry a token of their owner. */
+function shown(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(shown);
+	const hook = Object(value);
+	return hook.url === undefined ? value : { ...hook, url: hidden(hook.url) };
+}
+
+export async function send(
 	resolved: string,
 	id: keyof typeof routes,
 	// The arguments passed the schema of this operation.
 	args: Record<string, unknown>,
 ) {
 	const { key } = JSON.parse(resolved);
-	return run(
+	const hooks = id.startsWith('webhooks.');
+	if (hooks) refuseHidden(args);
+	const reply = await run(
 		id,
 		routes[id],
 		{
@@ -76,4 +86,5 @@ export function send(
 		prepare(id, args),
 		problem,
 	);
+	return hooks ? shown(reply) : reply;
 }

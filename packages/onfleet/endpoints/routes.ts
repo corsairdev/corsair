@@ -407,6 +407,7 @@ export const routes = {
 	'tasks.getBatch': {
 		method: 'GET',
 		path: '/tasks/batch/{jobId}',
+		mixed: true,
 		riskLevel: 'read',
 		description:
 			'Get the state of a batch, with the tasks that were made and the ones that failed.',
