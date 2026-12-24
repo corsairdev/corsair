@@ -346,7 +346,7 @@ export const operations = {
 			data: z.strictObject({ ...metadata, title: s, type: s }).refine(changed),
 		}),
 		document,
-		'Update a reference, including whether it is hidden. Setting hidden to false allows catalog publication. Use documents.edit for every other field. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since.',
+		'Update a reference, including whether it is hidden. Setting hidden to false allows catalog publication. Use documents.edit for every other field. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since. The check has one-second precision, so an edit within a second of that time is not detected.',
 		'',
 	),
 	'documents.edit': operation(
@@ -360,7 +360,7 @@ export const operations = {
 			data: z.strictObject({ ...editable, title: s, type: s }).refine(changed),
 		}),
 		document,
-		'Correct the title, authors, tags or other details of a reference, which may be shared. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since.',
+		'Correct the title, authors, tags or other details of a reference, which may be shared. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since. The check has one-second precision, so an edit within a second of that time is not detected.',
 		'',
 	),
 	'documents.trash': operation(

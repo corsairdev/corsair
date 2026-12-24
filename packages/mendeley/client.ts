@@ -91,7 +91,8 @@ function disposition(filename: string) {
 
 // The header takes an HTTP date, and servers ignore any other form. Reads return
 // ISO timestamps, so convert them. HTTP dates have no milliseconds: rounding up
-// keeps a record that hasn't changed from being refused.
+// keeps a record that hasn't changed from being refused. An edit less than
+// a second after that time can therefore still pass, as the operations say.
 function httpDate(value: string) {
 	const known =
 		/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(

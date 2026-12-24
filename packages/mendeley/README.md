@@ -32,14 +32,14 @@ pnpm add @corsair-dev/mendeley
 | `documents.createShared` | `mendeley.api.documents.createShared` | `destructive` | Add a reference to a shared group library, visible to other members. |
 | `documents.delete` | `mendeley.api.documents.delete` | `destructive` | Permanently delete a reference from the library without using trash. If the reference is in a group library, this applies for every member. |
 | `documents.deleted` | `mendeley.api.documents.deleted` | `read` | List IDs removed from a library since a timestamp. |
-| `documents.edit` | `mendeley.api.documents.edit` | `write` | Correct the title, authors, tags or other details of a reference, which may be shared. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since. |
+| `documents.edit` | `mendeley.api.documents.edit` | `write` | Correct the title, authors, tags or other details of a reference, which may be shared. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since. The check has one-second precision, so an edit within a second of that time is not detected. |
 | `documents.get` | `mendeley.api.documents.get` | `read` | Read a reference by its library ID. |
 | `documents.importFile` | `mendeley.api.documents.importFile` | `destructive` | Extract a reference from an uploaded file. Mendeley may add its metadata to the catalog. |
 | `documents.list` | `mendeley.api.documents.list` | `read` | List references in the personal library or a group, optionally filtered by modification date. |
 | `documents.listBibtex` | `mendeley.api.documents.listBibtex` | `read` | Export a page of references as BibTeX. |
 | `documents.search` | `mendeley.api.documents.search` | `read` | Find references in your personal library with a text query. |
 | `documents.trash` | `mendeley.api.documents.trash` | `destructive` | Remove a reference from the library and send it to trash. If the reference is in a group library, this applies for every member. |
-| `documents.update` | `mendeley.api.documents.update` | `destructive` | Update a reference, including whether it is hidden. Setting hidden to false allows catalog publication. Use documents.edit for every other field. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since. |
+| `documents.update` | `mendeley.api.documents.update` | `destructive` | Update a reference, including whether it is hidden. Setting hidden to false allows catalog publication. Use documents.edit for every other field. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since. The check has one-second precision, so an edit within a second of that time is not detected. |
 | `drafts.addFile` | `mendeley.api.drafts.addFile` | `write` | Attach uploaded content to an unpublished dataset. |
 | `drafts.create` | `mendeley.api.drafts.create` | `write` | Create an unpublished research dataset. |
 | `drafts.delete` | `mendeley.api.drafts.delete` | `destructive` | Delete the unpublished draft dataset. |
