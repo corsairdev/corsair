@@ -1,0 +1,552 @@
+---
+title: "SamCart API: Prices"
+sidebarTitle: "Prices"
+description: "SamCart API reference for Prices: 8 `samcart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SamCart API reference](/plugins/samcart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`prices.archive`
+
+Archive a price, so buyers can no longer choose it. This cannot be undone. Existing subscribers keep it. The last active price of a product's checkout or of an own-link price cannot be archived; add another first. Archiving the Recommended price makes the first remaining price Recommended.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.prices.archive({ id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `variant_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `recommended` | `boolean \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `sales` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null,
+  frequency?: string | null,
+  rebill_days?: number | string | null,
+  rebill_price?: number | string | null,
+  duration?: number | string | null,
+  trial_period_days?: number | string | null,
+  recurring_shipping?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sales full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: number | string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  buyer_cap?: number | string | null,
+  buyers?: number | string | null,
+  remaining?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archiveSale
+
+`prices.archiveSale`
+
+End a sale now, or cancel one that has not started. This cannot be undone; create a new sale instead. Buyers who already got the sale amount keep it. Archiving an archived sale changes nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.prices.archiveSale({ id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W', sale_id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `sale_id` | `string \| number` | Yes | The sale id (ULID), from the price's sales |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `starts_at` | `string \| null` | No | — |
+| `ends_at` | `string \| null` | No | — |
+| `buyer_cap` | `number \| string \| null` | No | — |
+| `buyers` | `number \| string \| null` | No | — |
+| `remaining` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`prices.create`
+
+Add a price buyers can choose at a product's checkout, or on an own-link price with variant_id. Up to 10 active prices each. The first price added also keeps the current price as a named price.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.prices.create({ product_id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W', name: 'Autumn sale', amount: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | The product the price is for |
+| `variant_id` | `string \| number \| null` | No | An own-link price of the product, to add the price to it instead of to the product's checkout |
+| `name` | `string` | Yes | Price name buyers see. Unique among the prices of the product, or of the own-link price, ignoring case |
+| `amount` | `number` | Yes | First charge, in the smallest currency unit of the product's currency |
+| `recommended` | `boolean` | No | Make this the Recommended price, selected by default at checkout |
+| `subscription` | `object \| null` | No | Billing for a recurring or limited price, in the same shape a price or variant returns in subscription. Send null for a one-time price. |
+| `kept_price_name` | `string \| null` | No | Name for the current price when this is the first price added. Ignored otherwise |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  frequency: weekly | monthly | quarterly | yearly | days,
+  rebill_days?: number | null,
+  rebill_price: number,
+  type: recurring | limited,
+  duration?: number | null,
+  trial_period_days?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product_id?: string | number | null,
+  id?: string | number | null,
+  variant_id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  recommended?: boolean | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sales?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    buyer_cap?: number | string | null,
+    buyers?: number | string | null,
+    remaining?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSale
+
+`prices.createSale`
+
+Put a one-time price on sale: buyers pay amount instead of the price's amount from starts_at until ends_at, or until buyer_cap buyers have bought it at that amount. A price can have several sales, as long as they don't overlap. Recurring and archived prices cannot go on sale.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.prices.createSale({
+	id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W',
+	amount: 1,
+	starts_at: '2026-11-04T12:00:00Z',
+	ends_at: '2026-11-04T12:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `amount` | `number` | Yes | Sale amount, in the smallest currency unit of the product's currency. Lower than the price's amount |
+| `starts_at` | `string` | Yes | When the sale starts, ISO 8601. Without an offset, UTC. Fractions of a second are dropped |
+| `ends_at` | `string` | Yes | When the sale ends, ISO 8601. After starts_at and in the future. Without an offset, UTC. Fractions of a second are dropped |
+| `buyer_cap` | `number \| null` | No | How many buyers can get the sale amount. Null or left out for no cap |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `starts_at` | `string \| null` | No | — |
+| `ends_at` | `string \| null` | No | — |
+| `buyer_cap` | `number \| string \| null` | No | — |
+| `buyers` | `number \| string \| null` | No | — |
+| `remaining` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`prices.get`
+
+Get a single price by id (ULID), including an archived one.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.prices.get({ id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `variant_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `recommended` | `boolean \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `sales` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null,
+  frequency?: string | null,
+  rebill_days?: number | string | null,
+  rebill_price?: number | string | null,
+  duration?: number | string | null,
+  trial_period_days?: number | string | null,
+  recurring_shipping?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sales full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: number | string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  buyer_cap?: number | string | null,
+  buyers?: number | string | null,
+  remaining?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`prices.list`
+
+List prices, oldest first: prices on products' checkouts and prices of own-link prices. Archived prices are included unless filtered with status.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.prices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | No | Only the prices of this product (ULID) |
+| `variant_id` | `string \| number` | No | Only the prices of this own-link price (ULID) |
+| `status` | `active \| archived` | No | Only active or only archived prices |
+| `cursor` | `string` | No | meta.next_cursor or meta.prev_cursor from the previous page |
+| `limit` | `number` | No | Page size, between 1 and 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product_id?: string | number | null,
+  id?: string | number | null,
+  variant_id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  recommended?: boolean | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sales?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    buyer_cap?: number | string | null,
+    buyers?: number | string | null,
+    remaining?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | null,
+  prev_cursor?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`prices.update`
+
+Change a live price: its name, amount, billing or position, or make it the recommended one. Existing subscribers keep the terms they bought.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.prices.update({ id: '01J4X6ZPR1CE09GJ4X6Z0V8Q3W', amount: 5900 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `amount` | `number` | No | First charge, in the smallest currency unit |
+| `recommended` | `boolean` | No | — |
+| `subscription` | `object \| null` | No | Billing for a recurring or limited price, in the same shape a price or variant returns in subscription. Send null for a one-time price. |
+| `position` | `number` | No | Display order among the prices of the product or own-link price |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  frequency: weekly | monthly | quarterly | yearly | days,
+  rebill_days?: number | null,
+  rebill_price: number,
+  type: recurring | limited,
+  duration?: number | null,
+  trial_period_days?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `variant_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `recommended` | `boolean \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `sales` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null,
+  frequency?: string | null,
+  rebill_days?: number | string | null,
+  rebill_price?: number | string | null,
+  duration?: number | string | null,
+  trial_period_days?: number | string | null,
+  recurring_shipping?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sales full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: number | string | null,
+  starts_at?: string | null,
+  ends_at?: string | null,
+  buyer_cap?: number | string | null,
+  buyers?: number | string | null,
+  remaining?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSale
+
+`prices.updateSale`
+
+Change a sale. Send only the fields to change; a field left out keeps its value, and buyer_cap null removes the cap. The same rules as creating apply, and the cap cannot go below the buyers the sale already has. An archived sale cannot be changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.prices.updateSale({ id: '01J4X6ZPR1CE09GJ4X6Z0V8Q3W', sale_id: '01J4X6ZSA1E009GJ4X6Z0V8Q3W', buyer_cap: null });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `sale_id` | `string \| number` | Yes | The sale id (ULID), from the price's sales |
+| `amount` | `number` | No | Sale amount, in the smallest currency unit |
+| `starts_at` | `string` | No | ISO 8601. Without an offset, UTC. Fractions of a second are dropped |
+| `ends_at` | `string` | No | ISO 8601. Without an offset, UTC. Fractions of a second are dropped |
+| `buyer_cap` | `number \| null` | No | How many buyers can get the sale amount. Null for no cap |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `starts_at` | `string \| null` | No | — |
+| `ends_at` | `string \| null` | No | — |
+| `buyer_cap` | `number \| string \| null` | No | — |
+| `buyers` | `number \| string \| null` | No | — |
+| `remaining` | `number \| string \| null` | No | — |
+
+
+
+---
+

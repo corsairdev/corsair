@@ -1,0 +1,120 @@
+---
+title: "SamCart API: Refunds"
+sidebarTitle: "Refunds"
+description: "SamCart API reference for Refunds: 2 `samcart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SamCart API reference](/plugins/samcart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`refunds.create`
+
+Refund a charge to the buyer. Leave out amount for a full refund, or send part of it in the smallest currency unit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.refunds.create({ charge_id: '01J4X6ZCHARGE9GJ4X6Z0V8Q3W', amount: 1500 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `charge_id` | `string \| number` | Yes | The charge to refund (ULID) |
+| `amount` | `number \| null` | No | Refund amount in cents. Omit for a full refund. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `charge_id` | `string \| number \| null` | No | — |
+| `order_id` | `string \| number \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `test_mode` | `boolean \| null` | No | — |
+| `processor_refund_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`refunds.list`
+
+List refunds, newest first. Filter by order, charge or customer. amount is the amount of that refund.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.refunds.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legacy_id` | `string \| number` | No | The record's old numeric ID from API v1 |
+| `order_id` | `string \| number` | No | Filter by order id (ULID) |
+| `charge_id` | `string \| number` | No | Filter by charge id (ULID). Replaces the v1 /charges/&#123;id&#125;/refunds route |
+| `customer_id` | `string \| number` | No | Filter by customer id (ULID), resolved through the order |
+| `created_at_min` | `string` | No | Include refunds created at or after this ISO 8601 date |
+| `created_at_max` | `string` | No | Include refunds created at or before this ISO 8601 date |
+| `test_mode` | `boolean` | No | Filter by test mode, taken from the refunded charge |
+| `cursor` | `string` | No | meta.next_cursor or meta.prev_cursor from the previous page |
+| `limit` | `number` | No | Page size, between 1 and 100 |
+| `sort` | `id \| -id` | No | Sort order by refund id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  charge_id?: string | number | null,
+  order_id?: string | number | null,
+  customer_id?: string | number | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  test_mode?: boolean | null,
+  processor_refund_id?: string | number | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | null,
+  prev_cursor?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

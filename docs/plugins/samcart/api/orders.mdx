@@ -1,0 +1,714 @@
+---
+title: "SamCart API: Orders"
+sidebarTitle: "Orders"
+description: "SamCart API reference for Orders: 6 `samcart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SamCart API reference](/plugins/samcart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addProduct
+
+`orders.addProduct`
+
+Charge a product to an existing order now, using the buyer's saved payment method. Send price_id when the product has more than one active price.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.orders.addProduct({ id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W', product_id: '01J4X6ZPR0DCT9GJ4X6Z0V8Q3W', price_id: '01J4X6ZPR1CE09GJ4X6Z0V8Q3W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `product_id` | `string \| number` | Yes | The id (ULID) of the product to add to the order. The product must belong to the same marketplace as the order. |
+| `variant_id` | `string \| number \| null` | No | The id (ULID) of a variant of the product: a Live option variant, which a product with options requires, or an own-link price. |
+| `price_id` | `string \| number \| null` | No | The id (ULID) of an active price of the product, or of the chosen own-link price when it has its own prices. Required when there is more than one to choose from. Without it, the only price is charged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number \| null` | No | — |
+| `product_id` | `string \| number \| null` | No | — |
+| `variant_id` | `string \| number \| null` | No | — |
+| `price_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## batchAddProducts
+
+`orders.batchAddProducts`
+
+Charge products to many orders in bulk, using each buyer's saved payment method. Every product is charged to every order. Send product_ids or items, not both. Accepted, not finished: read each result with orders.getBatch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.orders.batchAddProducts({
+	order_ids: ['01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W'],
+	product_ids: ['01J4X6ZPR0DCT9GJ4X6Z0V8Q3W'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_ids` | `(string \| number)[]` | Yes | The ids (ULIDs) of the orders to charge. Maximum of 5000 orders per request. |
+| `product_ids` | `(string \| number)[]` | No | The ids (ULIDs) of the products to add to each order. Maximum of 25 products per request. Required unless items is sent. |
+| `items` | `object[]` | No | The products to add to each order, each with an optional variant and price. Maximum of 25 items per request, with no exact duplicates. Required unless product_ids is sent. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  product_id: string | number,
+  variant_id?: string | number | null,
+  price_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `processed` | `number \| string \| null` | No | — |
+| `succeeded` | `number \| string \| null` | No | — |
+| `failed` | `number \| string \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+| `failures_truncated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failures full type">
+
+```text
+{
+  order_id?: string | number | null,
+  product_id?: string | number | null,
+  variant_id?: string | number | null,
+  price_id?: string | number | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Get one order with addresses, attribution, custom fields and full item detail. Totals show what was charged at checkout, so subtract refunds from refunds.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.orders.get({ id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `test_mode` | `boolean \| null` | No | — |
+| `subtotal` | `number \| string \| null` | No | — |
+| `discount` | `number \| string \| null` | No | — |
+| `taxes` | `number \| string \| null` | No | — |
+| `shipping` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `tax_offline` | `boolean \| null` | No | — |
+| `payment_method` | `string \| null` | No | — |
+| `card_used` | `string \| null` | No | — |
+| `processor_name` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `shipping_address` | `object \| null` | No | — |
+| `affiliate` | `object \| null` | No | — |
+| `attribution` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `upsell_custom_fields` | `object \| null` | No | — |
+| `ip_address` | `string \| null` | No | — |
+| `cart_items` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `attribution_enhanced` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  region?: string | null,
+  postal_code?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  region?: string | null,
+  postal_code?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="affiliate full type">
+
+```text
+{
+  id?: string | number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attribution full type">
+
+```text
+{
+  referrer?: string | null,
+  funnel_id?: string | number | null,
+  utm_parameters?: {
+    campaign?: string | null,
+    content?: string | null,
+    medium?: string | null,
+    source?: string | null,
+    lead_source?: string | null
+  } | null,
+  url_parameters?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  value?: string | null,
+  slug?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="upsell_custom_fields full type">
+
+```text
+Record<string, {
+  value?: string | null,
+  slug?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="cart_items full type">
+
+```text
+{
+  product_id?: string | number | null,
+  product_name?: string | null,
+  internal_product_name?: string | null,
+  sku?: string | null,
+  quantity?: number | string | null,
+  status?: string | null,
+  pricing_type?: string | null,
+  currency?: string | null,
+  charge_id?: string | number | null,
+  subscription_id?: string | number | null,
+  upsell_id?: string | number | null,
+  upgraded?: boolean | null,
+  processor_transaction_id?: string | number | null,
+  initial_price?: {
+    subtotal?: number | string | null,
+    taxes?: number | string | null,
+    total?: number | string | null,
+    prorated_amount?: number | string | null
+  } | null,
+  recurring_price?: {
+    subtotal?: number | string | null,
+    taxes?: number | string | null,
+    shipping?: number | string | null,
+    total?: number | string | null
+  } | null,
+  coupon_id?: string | number | null,
+  variant?: {
+    id?: string | number | null,
+    type?: string | null,
+    name?: string | null,
+    sku?: string | null,
+    option_values?: {
+      option?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  price?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attribution_enhanced full type">
+
+```text
+{
+  data_source?: string | null,
+  checkout_format?: string | null,
+  utm_parameters?: {
+    campaign?: string | null,
+    content?: string | null,
+    medium?: string | null,
+    source?: string | null,
+    lead_source?: string | null
+  } | null,
+  all_params?: Record<string, string> | null,
+  sources?: {
+    source_type?: string | null,
+    source_url?: string | null,
+    params?: Record<string, string> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBatch
+
+`orders.getBatch`
+
+Get the progress and per-charge results of orders.batchAddProducts. It is complete once processed equals total.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.orders.getBatch({ batchId: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string \| number` | Yes | The batch_id returned by the batch-add-to-order endpoint (ULID). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `processed` | `number \| string \| null` | No | — |
+| `succeeded` | `number \| string \| null` | No | — |
+| `failed` | `number \| string \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+| `failures_truncated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failures full type">
+
+```text
+{
+  order_id?: string | number | null,
+  product_id?: string | number | null,
+  variant_id?: string | number | null,
+  price_id?: string | number | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List orders with their totals, customer summary and a short item summary. Use orders.get for the complete record.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.orders.list({
+	status: ['refunded', 'partially_refunded'],
+	test_mode: false,
+	limit: 10,
+	sort: '-id',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legacy_id` | `string \| number` | No | The record's old numeric ID from API v1 |
+| `customer_id` | `string \| number` | No | Filter by customer id (ULID) |
+| `email` | `string` | No | Filter by the exact email of the order customer |
+| `status` | `(pending \| charged \| declined \| refunded \| fulfilled \| reversed \| partially_refunded \| partially_declined)[]` | No | Filter by order status. Several values match any of them. |
+| `product_id` | `string \| number` | No | Filter to orders containing a cart item for this product id (ULID). Accepts the deleted: marker the product-sales report returns for a deleted product, which matches no orders |
+| `coupon_code` | `string` | No | Filter to orders where any cart item used this exact coupon code |
+| `funnel_id` | `string \| number` | No | Filter to orders placed through this upsell funnel id (ULID), as returned by the funnels report. Accepts the deleted: marker that report returns for a deleted funnel, which matches no orders |
+| `upsell_id` | `string \| number` | No | Filter to orders containing a cart item accepted from this upsell id (ULID), as returned by the upsells report. Accepts the deleted: marker that report returns for a deleted upsell, which matches no orders |
+| `created_at_min` | `string` | No | Include orders created at or after this ISO 8601 date |
+| `created_at_max` | `string` | No | Include orders created at or before this ISO 8601 date |
+| `test_mode` | `boolean` | No | Filter by test mode |
+| `cursor` | `string` | No | meta.next_cursor or meta.prev_cursor from the previous page |
+| `limit` | `number` | No | Page size, between 1 and 100 |
+| `sort` | `id \| -id` | No | Sort order by order id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null,
+  test_mode?: boolean | null,
+  subtotal?: number | string | null,
+  discount?: number | string | null,
+  taxes?: number | string | null,
+  shipping?: number | string | null,
+  total?: number | string | null,
+  currency?: string | null,
+  payment_method?: string | null,
+  customer?: {
+    id?: string | number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null,
+  cart_items?: {
+    product_id?: string | number | null,
+    product_name?: string | null,
+    sku?: string | null,
+    quantity?: number | string | null,
+    status?: string | null,
+    subscription_id?: string | number | null,
+    variant?: {
+      id?: string | number | null,
+      name?: string | null
+    } | null,
+    price?: {
+      id?: string | number | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | null,
+  prev_cursor?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomFields
+
+`orders.updateCustomFields`
+
+Update custom field values on an order, keyed by the slugs orders.get returns. Only the slugs you send change. An empty string or null erases the buyer's answer.
+
+**Risk:** `write`
+
+```ts
+await corsair.samcart.api.orders.updateCustomFields({
+	id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W',
+	custom_fields: { shirt_size: 'L', gift_note: null },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `custom_fields` | `Record<string, string \| null>` | Yes | Custom field values to write, keyed by custom field slug. An empty string or null erases the stored value rather than leaving it unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `test_mode` | `boolean \| null` | No | — |
+| `subtotal` | `number \| string \| null` | No | — |
+| `discount` | `number \| string \| null` | No | — |
+| `taxes` | `number \| string \| null` | No | — |
+| `shipping` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `tax_offline` | `boolean \| null` | No | — |
+| `payment_method` | `string \| null` | No | — |
+| `card_used` | `string \| null` | No | — |
+| `processor_name` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `shipping_address` | `object \| null` | No | — |
+| `affiliate` | `object \| null` | No | — |
+| `attribution` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `upsell_custom_fields` | `object \| null` | No | — |
+| `ip_address` | `string \| null` | No | — |
+| `cart_items` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `attribution_enhanced` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  region?: string | null,
+  postal_code?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  region?: string | null,
+  postal_code?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="affiliate full type">
+
+```text
+{
+  id?: string | number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attribution full type">
+
+```text
+{
+  referrer?: string | null,
+  funnel_id?: string | number | null,
+  utm_parameters?: {
+    campaign?: string | null,
+    content?: string | null,
+    medium?: string | null,
+    source?: string | null,
+    lead_source?: string | null
+  } | null,
+  url_parameters?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  value?: string | null,
+  slug?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="upsell_custom_fields full type">
+
+```text
+Record<string, {
+  value?: string | null,
+  slug?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="cart_items full type">
+
+```text
+{
+  product_id?: string | number | null,
+  product_name?: string | null,
+  internal_product_name?: string | null,
+  sku?: string | null,
+  quantity?: number | string | null,
+  status?: string | null,
+  pricing_type?: string | null,
+  currency?: string | null,
+  charge_id?: string | number | null,
+  subscription_id?: string | number | null,
+  upsell_id?: string | number | null,
+  upgraded?: boolean | null,
+  processor_transaction_id?: string | number | null,
+  initial_price?: {
+    subtotal?: number | string | null,
+    taxes?: number | string | null,
+    total?: number | string | null,
+    prorated_amount?: number | string | null
+  } | null,
+  recurring_price?: {
+    subtotal?: number | string | null,
+    taxes?: number | string | null,
+    shipping?: number | string | null,
+    total?: number | string | null
+  } | null,
+  coupon_id?: string | number | null,
+  variant?: {
+    id?: string | number | null,
+    type?: string | null,
+    name?: string | null,
+    sku?: string | null,
+    option_values?: {
+      option?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  price?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attribution_enhanced full type">
+
+```text
+{
+  data_source?: string | null,
+  checkout_format?: string | null,
+  utm_parameters?: {
+    campaign?: string | null,
+    content?: string | null,
+    medium?: string | null,
+    source?: string | null,
+    lead_source?: string | null
+  } | null,
+  all_params?: Record<string, string> | null,
+  sources?: {
+    source_type?: string | null,
+    source_url?: string | null,
+    params?: Record<string, string> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
