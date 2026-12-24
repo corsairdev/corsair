@@ -1,0 +1,503 @@
+---
+title: "Mendeley API: Annotations"
+sidebarTitle: "Annotations"
+description: "Mendeley API reference for Annotations: 6 `mendeley.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mendeley API reference](/plugins/mendeley/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`annotations.create`
+
+Add a private note or highlight.
+
+**Risk:** `write`
+
+```ts
+await corsair.mendeley.api.annotations.create({
+	data: {
+		document_id: '2bf33ebd-7cd1-3786-903d-d74d04958e40',
+		filehash: 'bd3293b2-d20c-0d9f-3773-df51a506c7b2',
+		positions: [{
+			top_left: { x: 269.035, y: 695.428 },
+			bottom_right: { x: 269.035, y: 695.428 },
+			page: 1,
+		}],
+		text: 'This is a sticky note',
+		color: { r: 255, g: 255, b: 0 },
+		privacy_level: 'private',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  text?: string,
+  color?: {
+    r: number,
+    g: number,
+    b: number
+  },
+  positions?: {
+    top_left: {
+      x: number,
+      y: number
+    },
+    bottom_right: {
+      x: number,
+      y: number
+    },
+    page: number
+  }[],
+  document_id: string | number,
+  filehash: string,
+  profile_id?: string | number,
+  privacy_level: private
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `document_id` | `string \| number \| null` | No | — |
+| `profile_id` | `string \| number \| null` | No | — |
+| `filehash` | `string \| null` | No | — |
+| `privacy_level` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `positions` | `object[] \| null` | No | — |
+| `color` | `object \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="positions full type">
+
+```text
+{
+  top_left: {
+    x: number,
+    y: number
+  },
+  bottom_right: {
+    x: number,
+    y: number
+  },
+  page: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="color full type">
+
+```text
+{
+  r: number,
+  g: number,
+  b: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`annotations.delete`
+
+Delete the note or highlight, including any copy shared with a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.annotations.delete({ id: 'f2405d7a-466b-46f3-8f2f-ab57003dafcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`annotations.get`
+
+Read a single note or highlight.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.annotations.get({ id: 'f2405d7a-466b-46f3-8f2f-ab57003dafcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `document_id` | `string \| number \| null` | No | — |
+| `profile_id` | `string \| number \| null` | No | — |
+| `filehash` | `string \| null` | No | — |
+| `privacy_level` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `positions` | `object[] \| null` | No | — |
+| `color` | `object \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="positions full type">
+
+```text
+{
+  top_left: {
+    x: number,
+    y: number
+  },
+  bottom_right: {
+    x: number,
+    y: number
+  },
+  page: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="color full type">
+
+```text
+{
+  r: number,
+  g: number,
+  b: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`annotations.list`
+
+List notes and highlights for a document or group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.annotations.list({ document_id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+| `modified_since` | `string` | No | — |
+| `deleted_since` | `string` | No | — |
+| `document_id` | `string \| number` | No | — |
+| `group_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  document_id?: string | number | null,
+  profile_id?: string | number | null,
+  filehash?: string | null,
+  privacy_level?: string | null,
+  text?: string | null,
+  positions?: {
+    top_left: {
+      x: number,
+      y: number
+    },
+    bottom_right: {
+      x: number,
+      y: number
+    },
+    page: number
+  }[] | null,
+  color?: {
+    r: number,
+    g: number,
+    b: number
+  } | null,
+  created?: string | null,
+  last_modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share
+
+`annotations.share`
+
+Share a note or highlight with group members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.annotations.share({
+	data: {
+		document_id: '2bf33ebd-7cd1-3786-903d-d74d04958e40',
+		filehash: 'bd3293b2-d20c-0d9f-3773-df51a506c7b2',
+		positions: [{
+			top_left: { x: 269.035, y: 695.428 },
+			bottom_right: { x: 269.035, y: 695.428 },
+			page: 1,
+		}],
+		text: 'This is a sticky note',
+		color: { r: 255, g: 255, b: 0 },
+		privacy_level: 'group',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  text?: string,
+  color?: {
+    r: number,
+    g: number,
+    b: number
+  },
+  positions?: {
+    top_left: {
+      x: number,
+      y: number
+    },
+    bottom_right: {
+      x: number,
+      y: number
+    },
+    page: number
+  }[],
+  document_id: string | number,
+  filehash: string,
+  profile_id?: string | number,
+  privacy_level: group
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `document_id` | `string \| number \| null` | No | — |
+| `profile_id` | `string \| number \| null` | No | — |
+| `filehash` | `string \| null` | No | — |
+| `privacy_level` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `positions` | `object[] \| null` | No | — |
+| `color` | `object \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="positions full type">
+
+```text
+{
+  top_left: {
+    x: number,
+    y: number
+  },
+  bottom_right: {
+    x: number,
+    y: number
+  },
+  page: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="color full type">
+
+```text
+{
+  r: number,
+  g: number,
+  b: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`annotations.update`
+
+Change a note or highlight, which may be visible to the group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.annotations.update({
+	id: 'f2405d7a-466b-46f3-8f2f-ab57003dafcd',
+	data: { text: 'Another observation' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  text?: string,
+  color?: {
+    r: number,
+    g: number,
+    b: number
+  },
+  positions?: {
+    top_left: {
+      x: number,
+      y: number
+    },
+    bottom_right: {
+      x: number,
+      y: number
+    },
+    page: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `document_id` | `string \| number \| null` | No | — |
+| `profile_id` | `string \| number \| null` | No | — |
+| `filehash` | `string \| null` | No | — |
+| `privacy_level` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `positions` | `object[] \| null` | No | — |
+| `color` | `object \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="positions full type">
+
+```text
+{
+  top_left: {
+    x: number,
+    y: number
+  },
+  bottom_right: {
+    x: number,
+    y: number
+  },
+  page: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="color full type">
+
+```text
+{
+  r: number,
+  g: number,
+  b: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
