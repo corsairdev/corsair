@@ -1506,6 +1506,7 @@ export const BaseProviders = [
 	'superchat',
 	'supermemory',
 	'supersaas',
+	'sumup',
 	'supabase',
 	'supadata',
 	'superset',
@@ -3267,6 +3268,7 @@ export const ProviderDisplayNames = {
 	superchat: 'Superchat',
 	supermemory: 'Supermemory',
 	supersaas: 'SuperSaaS',
+	sumup: 'SumUp',
 	supabase: 'Supabase',
 	supadata: 'Supadata',
 	superset: 'Apache Superset',
@@ -5035,6 +5037,7 @@ export type AllProviders =
 	| 'superchat'
 	| 'supermemory'
 	| 'supersaas'
+	| 'sumup'
 	| 'supabase'
 	| 'supadata'
 	| 'superset'
