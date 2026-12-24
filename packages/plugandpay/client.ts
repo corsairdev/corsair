@@ -60,6 +60,8 @@ function errorCode(body: string) {
 
 function reason(status: number) {
 	switch (status) {
+		case 409:
+			return 'conflicts with the current state. The order may already be refunded';
 		case 400:
 		case 422:
 			return 'rejected the request fields';
@@ -69,8 +71,6 @@ function reason(status: number) {
 			return 'denied access';
 		case 404:
 			return 'could not find the record';
-		case 409:
-			return 'conflicts with the current state';
 		case 429:
 			return 'reached the rate limit';
 		default:

@@ -1316,11 +1316,15 @@ export const plugandpayEndpointInputSchemas = {
 	}),
 	'productPrices.get': z.strictObject({
 		product_id: segment,
-		price_id: segment,
+		price_id: segment.describe(
+			'Price ID from productPrices.list, not a price of a checkout',
+		),
 	}),
 	'productPrices.update': z.strictObject({
 		product_id: segment,
-		price_id: segment,
+		price_id: segment.describe(
+			'Price ID from productPrices.list, not a price of a checkout',
+		),
 		first: z
 			.strictObject({
 				amount: z.string().optional(),
@@ -1381,7 +1385,9 @@ export const plugandpayEndpointInputSchemas = {
 	}),
 	'productPrices.delete': z.strictObject({
 		product_id: segment,
-		price_id: segment,
+		price_id: segment.describe(
+			'Price ID from productPrices.list, not a price of a checkout',
+		),
 	}),
 	'orders.list': z.strictObject({
 		affiliate_id: identifier.optional(),
@@ -3291,11 +3297,15 @@ export const plugandpayEndpointInputSchemas = {
 	'checkouts.restore': z.strictObject({ checkout_id: segment }),
 	'checkoutPrices.get': z.strictObject({
 		checkout_id: segment,
-		price_id: segment,
+		price_id: segment.describe(
+			'Price ID from checkoutPrices.list, not a price of the product',
+		),
 	}),
 	'checkoutPrices.update': z.strictObject({
 		checkout_id: segment,
-		price_id: segment,
+		price_id: segment.describe(
+			'Price ID from checkoutPrices.list, not a price of the product',
+		),
 		first: z
 			.strictObject({
 				amount: z.string().optional(),
@@ -3356,7 +3366,9 @@ export const plugandpayEndpointInputSchemas = {
 	}),
 	'checkoutPrices.delete': z.strictObject({
 		checkout_id: segment,
-		price_id: segment,
+		price_id: segment.describe(
+			'Price ID from checkoutPrices.list, not a price of the product',
+		),
 	}),
 	'checkoutPrices.listStates': z.strictObject({
 		checkout_id: segment,

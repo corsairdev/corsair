@@ -52,16 +52,16 @@ pnpm add @corsair-dev/plugandpay
 | `orderBumps.list` | `plugandpay.api.orderBumps.list` | `read` | List the extra offers shown on a checkout. |
 | `orderBumps.update` | `plugandpay.api.orderBumps.update` | `destructive` | Change an extra offer on a checkout: its product, texts or reminder. |
 | `orders.addComment` | `plugandpay.api.orders.addComment` | `write` | Add an internal note to an order. |
-| `orders.create` | `plugandpay.api.orders.create` | `destructive` | Create an order. The payment type decides what happens: mail sends the customer a payment link, mandate charges by direct debit, manual does neither. |
+| `orders.create` | `plugandpay.api.orders.create` | `destructive` | Create an order. The payment type decides what happens: mail sends the customer a payment link, mandate charges by direct debit, manual does neither. The account's automations may message the customer. |
 | `orders.delete` | `plugandpay.api.orders.delete` | `destructive` | Delete an order. |
 | `orders.get` | `plugandpay.api.orders.get` | `read` | Get one order. include adds billing, items, payment, comments and more. |
 | `orders.getPayment` | `plugandpay.api.orders.getPayment` | `read` | Get the payment of an order with its status and link. |
 | `orders.list` | `plugandpay.api.orders.list` | `read` | List orders, newest first, by customer, product, payment status or date. include adds billing, items, payment, comments and more. |
 | `orders.listComments` | `plugandpay.api.orders.listComments` | `read` | List the internal notes on an order. |
-| `orders.refund` | `plugandpay.api.orders.refund` | `destructive` | Refund an order to the customer and create its credit order. The order needs an invoice number and no earlier refund. It is accepted, not finished: check it with orders.getPayment. |
-| `orders.setPaymentStatus` | `plugandpay.api.orders.setPaymentStatus` | `destructive` | Set an order's payment status by hand. It moves no money, but can start rules such as giving access. |
-| `orders.setTags` | `plugandpay.api.orders.setTags` | `write` | Replace an order's tags or your own stored values (meta), or hide it in the admin. The customer sees none of this. |
-| `orders.update` | `plugandpay.api.orders.update` | `destructive` | Change an order's billing or shipping details, debtor status, payment status or cancellation date. |
+| `orders.refund` | `plugandpay.api.orders.refund` | `destructive` | Refund an order to the customer and create its credit order. The order needs an invoice number and no earlier refund. It is accepted, not finished: check it with orders.getPayment. The account's automations may message the customer. |
+| `orders.setPaymentStatus` | `plugandpay.api.orders.setPaymentStatus` | `destructive` | Set an order's payment status by hand. It moves no money, but can start rules such as giving access. The account's automations may message the customer. |
+| `orders.setTags` | `plugandpay.api.orders.setTags` | `write` | Replace an order's tags or your own stored values, or hide it in the admin. meta replaces all stored values. The customer sees none of this. |
+| `orders.update` | `plugandpay.api.orders.update` | `destructive` | Change an order's billing or shipping details, debtor status, payment status or cancellation date. The account's automations may message the customer. |
 | `productPrices.create` | `plugandpay.api.productPrices.create` | `destructive` | Add a price to a product. Checkouts without their own prices offer it right away. |
 | `productPrices.delete` | `plugandpay.api.productPrices.delete` | `destructive` | Delete a product's price. |
 | `productPrices.get` | `plugandpay.api.productPrices.get` | `read` | Get one price of a product. |
@@ -85,15 +85,15 @@ pnpm add @corsair-dev/plugandpay
 | `rules.list` | `plugandpay.api.rules.list` | `read` | List rules by product, checkout, form or driver. Webhook keys are left out. |
 | `rules.update` | `plugandpay.api.rules.update` | `destructive` | Change a rule. If you send action_data for a webhook, send its api_key again too, because reads leave it out. |
 | `subscriptions.addComment` | `plugandpay.api.subscriptions.addComment` | `write` | Add an internal note to a subscription. |
-| `subscriptions.cancel` | `plugandpay.api.subscriptions.cancel` | `destructive` | Cancel a subscription, now or from termination_at. Reason 99 is another reason, which goes in cancellation_reason. |
-| `subscriptions.create` | `plugandpay.api.subscriptions.create` | `destructive` | Create a subscription that bills the customer from billing.schedule.next_at. notifications ["invoice"] forces the invoice email. |
+| `subscriptions.cancel` | `plugandpay.api.subscriptions.cancel` | `destructive` | Cancel a subscription, now or from termination_at. Reason 99 is another reason, which goes in cancellation_reason. The account's automations may message the customer. |
+| `subscriptions.create` | `plugandpay.api.subscriptions.create` | `destructive` | Create a subscription that bills the customer from billing.schedule.next_at. notifications ["invoice"] forces the invoice email. The account's automations may message the customer. |
 | `subscriptions.delete` | `plugandpay.api.subscriptions.delete` | `destructive` | Delete a subscription with its history. Use subscriptions.cancel to stop it and keep the record. |
 | `subscriptions.get` | `plugandpay.api.subscriptions.get` | `read` | Get one subscription. include adds billing, product, pricing and more. |
 | `subscriptions.list` | `plugandpay.api.subscriptions.list` | `read` | List subscriptions and instalment plans by customer, product, status, price or date. include adds billing, product, pricing and more. |
 | `subscriptions.listComments` | `plugandpay.api.subscriptions.listComments` | `read` | List the internal notes on a subscription. |
 | `subscriptions.moveBillingDate` | `plugandpay.api.subscriptions.moveBillingDate` | `destructive` | Move the next billing date of a subscription forward or back. |
-| `subscriptions.resume` | `plugandpay.api.subscriptions.resume` | `destructive` | Resume a canceled subscription, so it bills again. |
-| `subscriptions.update` | `plugandpay.api.subscriptions.update` | `destructive` | Change a subscription's price, product, billing details or schedule. meta replaces all stored values. |
+| `subscriptions.resume` | `plugandpay.api.subscriptions.resume` | `destructive` | Resume a canceled subscription, so it bills again. The account's automations may message the customer. |
+| `subscriptions.update` | `plugandpay.api.subscriptions.update` | `destructive` | Change a subscription's price, product, billing details or schedule. meta replaces all stored values. The account's automations may message the customer. |
 | `taxRates.list` | `plugandpay.api.taxRates.list` | `read` | List the tax rates of your country, or another with country. |
 
 ## Auth

@@ -176,7 +176,7 @@ export const routes = {
 		path: '/orders',
 		riskLevel: 'destructive',
 		description:
-			'Create an order. The payment type decides what happens: mail sends the customer a payment link, mandate charges by direct debit, manual does neither.',
+			"Create an order. The payment type decides what happens: mail sends the customer a payment link, mandate charges by direct debit, manual does neither. The account's automations may message the customer.",
 		query: ['include'],
 	},
 	'orders.get': {
@@ -192,7 +192,7 @@ export const routes = {
 		path: '/orders/{id}',
 		riskLevel: 'destructive',
 		description:
-			"Change an order's billing or shipping details, debtor status, payment status or cancellation date.",
+			"Change an order's billing or shipping details, debtor status, payment status or cancellation date. The account's automations may message the customer.",
 		query: ['include'],
 	},
 	'orders.setTags': {
@@ -223,7 +223,7 @@ export const routes = {
 		path: '/orders/{id}/payment',
 		riskLevel: 'destructive',
 		description:
-			"Set an order's payment status by hand. It moves no money, but can start rules such as giving access.",
+			"Set an order's payment status by hand. It moves no money, but can start rules such as giving access. The account's automations may message the customer.",
 		query: [],
 	},
 	'orders.refund': {
@@ -231,7 +231,7 @@ export const routes = {
 		path: '/orders/{id}/refund',
 		riskLevel: 'destructive',
 		description:
-			'Refund an order to the customer and create its credit order. The order needs an invoice number and no earlier refund. It is accepted, not finished: check it with orders.getPayment.',
+			"Refund an order to the customer and create its credit order. The order needs an invoice number and no earlier refund. It is accepted, not finished: check it with orders.getPayment. The account's automations may message the customer.",
 		query: [],
 		empty: true,
 	},
@@ -372,7 +372,7 @@ export const routes = {
 		path: '/subscriptions',
 		riskLevel: 'destructive',
 		description:
-			'Create a subscription that bills the customer from billing.schedule.next_at. notifications ["invoice"] forces the invoice email.',
+			'Create a subscription that bills the customer from billing.schedule.next_at. notifications ["invoice"] forces the invoice email. The account\'s automations may message the customer.',
 		query: ['include'],
 	},
 	'subscriptions.get': {
@@ -388,7 +388,7 @@ export const routes = {
 		path: '/subscriptions/{id}',
 		riskLevel: 'destructive',
 		description:
-			"Change a subscription's price, product, billing details or schedule. meta replaces all stored values.",
+			"Change a subscription's price, product, billing details or schedule. meta replaces all stored values. The account's automations may message the customer.",
 		query: ['include'],
 	},
 	'subscriptions.delete': {
@@ -405,14 +405,15 @@ export const routes = {
 		path: '/subscriptions/{id}/cancel',
 		riskLevel: 'destructive',
 		description:
-			'Cancel a subscription, now or from termination_at. Reason 99 is another reason, which goes in cancellation_reason.',
+			"Cancel a subscription, now or from termination_at. Reason 99 is another reason, which goes in cancellation_reason. The account's automations may message the customer.",
 		query: [],
 	},
 	'subscriptions.resume': {
 		method: 'PATCH',
 		path: '/subscriptions/{id}/resume',
 		riskLevel: 'destructive',
-		description: 'Resume a canceled subscription, so it bills again.',
+		description:
+			"Resume a canceled subscription, so it bills again. The account's automations may message the customer.",
 		query: [],
 	},
 	'subscriptions.moveBillingDate': {
