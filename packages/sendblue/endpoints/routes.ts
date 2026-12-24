@@ -306,7 +306,7 @@ export const routes = {
 		path: '/api/upload-file',
 		description:
 			'Upload a file of up to 100 MB to send. Returns a media_url for messages.send. Anyone with that address can open the file.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'multipart/form-data',
 	},
 	'media.uploadFromUrl': {
