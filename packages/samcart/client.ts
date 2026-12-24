@@ -52,7 +52,7 @@ function errorCode(body: string) {
 function reason(status: number) {
 	switch (status) {
 		case 403:
-			return 'denied access. The SamCart plan may not include the API, or the key lacks this permission';
+			return 'denied access. The SamCart plan may not include the API, the key may lack this permission, or the SamCart account is not active';
 		case 400:
 		case 422:
 			return 'rejected the request fields';
@@ -104,6 +104,7 @@ export async function send(
 	}
 	const unsure =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	let accepted = false;
 	try {
 		const response = await fetch(url, {
 			method: route.method,
@@ -112,6 +113,7 @@ export async function send(
 			redirect: 'error',
 			signal: AbortSignal.timeout(60_000),
 		});
+		accepted = response.ok && route.riskLevel !== 'read';
 		const read = readText(response);
 		// An error keeps its status even when its text can't be read.
 		const text = await (response.ok ? read : read.catch(() => ''));
@@ -132,6 +134,11 @@ export async function send(
 		return JSON.parse(text);
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
+		// The status said yes, so the change is made even if its reply is cut off or no JSON.
+		if (accepted)
+			throw new Error(
+				`SamCart ${id}: the service accepted the change, but its reply couldn't be read.${unsure}`,
+			);
 		const problem =
 			error instanceof ReplyTooLarge
 				? 'the reply is larger than 25 MB. Ask for a smaller page or date range'

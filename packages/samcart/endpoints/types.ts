@@ -2661,7 +2661,7 @@ export const samcartEndpointInputSchemas = {
 		canceled_at_min: z
 			.string()
 			.describe(
-				'Include subscriptions that ended at or after this ISO 8601 date. The end date is set when a subscription reaches any terminal status (canceled, completed, deleted), so combine with `status=canceled` to see cancellations',
+				'Include subscriptions that ended at or after this ISO 8601 date. The end date is set when a subscription reaches any terminal status (canceled, completed, deleted), so combine with `status=canceled` to see cancellations only.',
 			)
 			.optional(),
 		canceled_at_max: z
@@ -2692,7 +2692,7 @@ export const samcartEndpointInputSchemas = {
 		card_expires_at_max: z
 			.string()
 			.describe(
-				'Include subscriptions whose card on file expires at or before this ISO 8601 date. A card expires at the end of its expiry month, compared in UTC, so a card expiring this month matches only when this is at or after the',
+				'Include subscriptions whose card on file expires at or before this ISO 8601 date. A card expires at the end of its expiry month, compared in UTC, so a card expiring this month matches only when this is at or after the end of the last day of the month.',
 			)
 			.optional(),
 		cursor: z
