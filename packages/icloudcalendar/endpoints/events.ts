@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { setImmediate as others } from 'node:timers/promises';
 import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import type { z } from 'zod';
 import { account, ICloudCalendarError, mayHaveLanded } from '../dav';
@@ -48,6 +49,8 @@ const MAX_IMPORT_EVENTS = 200;
 
 /** Sorting and describing more holds up everyone else the process serves. */
 const MAX_FOUND = 20_000;
+/** How long working out events may go on before everyone else gets a turn. */
+const MAX_TURN_MS = 25;
 
 const invalid = (message: string) =>
 	new ICloudCalendarError(message, 'invalid');
@@ -96,6 +99,7 @@ export async function search(
 	const problems: Problem[] = [];
 	let failure: Error | undefined;
 	const found: Found[] = [];
+	let turn = performance.now();
 	await inBatches(wanted, async (calendarId) => {
 		const calendar = all.find(({ id }) => id === calendarId);
 		if (!calendar) {
@@ -116,6 +120,10 @@ export async function search(
 				start - DAY,
 				end + DAY,
 			)) {
+				if (performance.now() - turn > MAX_TURN_MS) {
+					await others();
+					turn = performance.now();
+				}
 				try {
 					if (stored.ics === null)
 						throw new ICloudCalendarError(
@@ -220,7 +228,8 @@ async function described(
 /**
  * The same, as iCloud has it once it has written to the guests. Only that copy
  * says who could be reached. The save itself is done, so when the second look
- * fails the caller gets the event without that.
+ * fails, or finds a version somebody saved after it, the caller gets the event
+ * without that.
  */
 async function describedAfterNotifying(
 	key: string,
@@ -236,11 +245,17 @@ async function describedAfterNotifying(
 			where.calendarId,
 			where.eventId,
 		);
-		const now = { file: parseFile(ics), etag: etag ?? saved.etag };
-		return await described(key, where, now, occurrence);
+		if (etag && etag === saved.etag)
+			return await described(
+				key,
+				where,
+				{ file: parseFile(ics), etag },
+				occurrence,
+			);
 	} catch {
-		return described(key, where, saved, occurrence);
+		// What was saved is still true.
 	}
+	return described(key, where, saved, occurrence);
 }
 
 type ChangeInput = z.output<typeof schemas.eventsUpdate.input>;
@@ -353,7 +368,8 @@ export const events = {
 	move: operation({
 		...schemas.eventsMove,
 		riskLevel: 'write',
-		description: 'Move an event to another calendar in the same account',
+		description:
+			'Move an event to another calendar in the same account. People who share that calendar can then see it',
 		run: async (key, { calendarId, eventId, toCalendarId }) => {
 			if (calendarId === toCalendarId)
 				throw invalid('The event is already in that calendar.');
@@ -419,7 +435,7 @@ export const events = {
 		...schemas.eventsUninvite,
 		riskLevel: 'destructive',
 		description:
-			'Take guests off an event. iCloud emails each one a cancellation',
+			'Take guests off an event. iCloud emails each one a cancellation, but does not report whether it could',
 		run: async (key, { calendarId, eventId, emails, etag }) => {
 			let removed = 0;
 			const saved = await editEvent(

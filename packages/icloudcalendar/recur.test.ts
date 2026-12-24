@@ -148,6 +148,7 @@ it('answers at once whatever a rule lists', () => {
 		`FREQ=YEARLY;COUNT=999999999;BYYEARDAY=${count(366)};BYDAY=${every}`,
 		`FREQ=MONTHLY;COUNT=999999999;BYMONTHDAY=${count(31)};BYDAY=${every}`,
 		`FREQ=YEARLY;COUNT=999999999;BYYEARDAY=${count(366)};BYHOUR=${count(20)};BYMINUTE=1,2,3,4,5`,
+		`FREQ=YEARLY;COUNT=999999999;BYYEARDAY=${count(366)};BYHOUR=${count(20)};BYMINUTE=1,2,3,4,5;BYSETPOS=1`,
 		`FREQ=WEEKLY;COUNT=999999999;BYDAY=${count(20_000, () => 'MO')}`,
 	]) {
 		const begin = Date.now();

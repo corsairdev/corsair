@@ -18,7 +18,9 @@ Times: send 2026-01-15T09:30:00 with a `timeZone`, a time with an offset, or a b
 
 Guests: iCloud emails people when they are invited, when an event they are on changes, and when it is cancelled. `notified` on each guest says whether iCloud could send its last message. events.update refuses an event with guests and points to events.updateAndNotify.
 
-Approval: the operations that email people or delete something are marked destructive. In the SDK that alone does not stop an agent. Set `permissions: { mode: 'cautious' }` on the plugin so that they wait for approval. See [permissions](/concepts/permissions).
+Approval: calendars.delete, events.delete, events.invite, events.uninvite, events.updateAndNotify and events.respond are marked destructive, because they delete something or email people. In the SDK that alone does not stop an agent. Set `permissions: { mode: 'cautious' }` on the plugin so that these six wait for approval. Other changes still go through, such as clearing an event's notes or moving it to a calendar you share. Gate those one by one with `overrides`. See [permissions](/concepts/permissions).
+
+Time zones: iCloud keeps only the zones it knows by name. Europe/Kyiv, America/Nuuk, Pacific/Kanton, America/Ciudad_Juarez and America/Coyhaique are too new for it, so the plugin saves an older name with the same clock, such as Europe/Kiev. An imported event in a zone the file made up gets a common name with the same clock.
 
 Reminders are not included, because Apple stopped offering them this way with iOS 13. Calendars you subscribe to by link, such as public holidays, are not included either. iCloud sends no webhooks.
 

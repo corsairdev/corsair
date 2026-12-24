@@ -308,6 +308,72 @@ const timeZone = 'America/New_York';
 		}
 	});
 
+	it('keeps the time zone of an event iCloud has no name for', async () => {
+		// iCloud drops the definition of a zone it doesn't know, and with it the time.
+		const zoneAt = async (id: string) => {
+			const { text, contentBase64 } = await api.events.export({
+				calendarId,
+				eventId: id,
+			});
+			return (
+				/BEGIN:VTIMEZONE[\s\S]*?TZID:([^\r\n]+)/.exec(
+					text ?? Buffer.from(contentBase64 ?? '', 'base64').toString(),
+				)?.[1] ?? null
+			);
+		};
+		const { event } = await api.events.create({
+			calendarId,
+			title: `Kyiv ${run}`,
+			start: '2027-03-20T10:00:00',
+			timeZone: 'europe/kyiv',
+		});
+		expect(event.start).toBe('2027-03-20T10:00:00+02:00');
+		expect(await zoneAt(event.id)).toBe('Europe/Kiev');
+		const change = (kind: string, from: string, to: string, rule: string) => [
+			`BEGIN:${kind}`,
+			'DTSTART:16010101T020000',
+			`TZOFFSETFROM:${from}`,
+			`TZOFFSETTO:${to}`,
+			`RRULE:FREQ=YEARLY;${rule}`,
+			`END:${kind}`,
+		];
+		const { imported, failed } = await api.events.import({
+			calendarId,
+			file: {
+				base64: Buffer.from(
+					[
+						'BEGIN:VCALENDAR',
+						'VERSION:2.0',
+						'PRODID:-//Test//EN',
+						'BEGIN:VTIMEZONE',
+						'TZID:(UTC-05:00) Eastern Time (US & Canada)',
+						...change('STANDARD', '-0400', '-0500', 'BYDAY=1SU;BYMONTH=11'),
+						...change('DAYLIGHT', '-0500', '-0400', 'BYDAY=2SU;BYMONTH=3'),
+						'END:VTIMEZONE',
+						// Sixteen, since iCloud answers 500 to some of the writes it gets at once.
+						...Array.from({ length: 16 }, (_, i) => [
+							'BEGIN:VEVENT',
+							`UID:corsair-outlook-${run}-${i}`,
+							`DTSTART;TZID="(UTC-05:00) Eastern Time (US & Canada)":202703${i + 10}T100000`,
+							'DURATION:PT30M',
+							`SUMMARY:Outlook ${i}`,
+							'END:VEVENT',
+						]).flat(),
+						'END:VCALENDAR',
+						'',
+					].join('\r\n'),
+				).toString('base64'),
+			},
+		});
+		expect(failed).toEqual([]);
+		expect(imported).toHaveLength(16);
+		expect(await zoneAt(imported[0]?.eventId ?? '')).toBe('America/New_York');
+		const found = await list('outlook');
+		expect(found).toHaveLength(16);
+		expect(found[0]?.start).toBe('2027-03-10T10:00:00-05:00');
+		expect(found.at(-1)?.start).toBe('2027-03-25T10:00:00-04:00');
+	});
+
 	it('moves an event to another calendar', async () => {
 		await api.events.move({ calendarId, eventId, toCalendarId: second });
 		const { event } = await api.events.get({ calendarId: second, eventId });

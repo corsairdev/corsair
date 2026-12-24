@@ -90,6 +90,35 @@ const MAX_ZONES = 100;
 const MAX_DAYS = 5_000;
 const zones = new Map<string, Zone>();
 
+/**
+ * What to call a zone, by what Node calls it. The first ones are the names people
+ * use now. The last five are newer than iCloud: it throws their definition away
+ * (measured 2026-12-24), so they get an older name with the same clock.
+ */
+const NAMES: Record<string, string> = {
+	'Africa/Asmera': 'Africa/Asmara',
+	'America/Buenos_Aires': 'America/Argentina/Buenos_Aires',
+	'America/Catamarca': 'America/Argentina/Catamarca',
+	'America/Coral_Harbour': 'America/Atikokan',
+	'America/Cordoba': 'America/Argentina/Cordoba',
+	'America/Indianapolis': 'America/Indiana/Indianapolis',
+	'America/Jujuy': 'America/Argentina/Jujuy',
+	'America/Louisville': 'America/Kentucky/Louisville',
+	'America/Mendoza': 'America/Argentina/Mendoza',
+	'Asia/Calcutta': 'Asia/Kolkata',
+	'Asia/Katmandu': 'Asia/Kathmandu',
+	'Asia/Rangoon': 'Asia/Yangon',
+	'Asia/Saigon': 'Asia/Ho_Chi_Minh',
+	'Atlantic/Faeroe': 'Atlantic/Faroe',
+	'Pacific/Ponape': 'Pacific/Pohnpei',
+	'Pacific/Truk': 'Pacific/Chuuk',
+	'America/Ciudad_Juarez': 'America/Denver',
+	'America/Coyhaique': 'America/Punta_Arenas',
+	'America/Nuuk': 'America/Godthab',
+	'Europe/Kyiv': 'Europe/Kiev',
+	'Pacific/Kanton': 'Pacific/Enderbury',
+};
+
 /** A time zone by its IANA name, or null when there is none by that name. */
 export function namedZone(id: string): Zone | null {
 	if (/^(utc|gmt|z|etc\/utc|etc\/gmt)$/i.test(id)) return UTC;
@@ -107,7 +136,10 @@ export function namedZone(id: string): Zone | null {
 		wallOn(clock, utc) - Math.floor(utc / SECOND) * SECOND;
 	/** The offset of each day that has only one, which is nearly all of them. Intl is slow. */
 	const days = new Map<number, number | null>();
-	const zone = zoneBy(id, (utc) => {
+	// Node corrects the spelling too. iCloud doesn't know america/new_york.
+	const own = clock.resolvedOptions().timeZone;
+	if (/^(UTC|GMT)$/.test(own)) return UTC;
+	const zone = zoneBy(NAMES[own] ?? own, (utc) => {
 		const day = Math.floor(utc / DAY);
 		let offset = days.get(day);
 		if (offset === undefined) {
@@ -121,6 +153,31 @@ export function namedZone(id: string): Zone | null {
 	if (zones.size >= MAX_ZONES) zones.clear();
 	zones.set(id, zone);
 	return zone;
+}
+
+/** One for each clock in use, by the name most people know it by. */
+const COMMON =
+	'America/New_York America/Chicago America/Denver America/Phoenix America/Los_Angeles America/Anchorage Pacific/Honolulu America/Halifax America/St_Johns America/Mexico_City America/Bogota America/Caracas America/Santiago America/Sao_Paulo America/Havana Atlantic/Azores Europe/London Africa/Lagos Europe/Berlin Africa/Johannesburg Africa/Cairo Asia/Jerusalem Asia/Beirut Europe/Athens Europe/Moscow Asia/Tehran Asia/Dubai Asia/Kabul Asia/Karachi Asia/Kolkata Asia/Kathmandu Asia/Dhaka Asia/Yangon Asia/Bangkok Asia/Shanghai Asia/Tokyo Australia/Adelaide Australia/Darwin Australia/Brisbane Australia/Sydney Australia/Lord_Howe Pacific/Noumea Pacific/Auckland Pacific/Chatham Pacific/Tongatapu Pacific/Kiritimati'.split(
+		' ',
+	);
+
+/** A zone with a name whose clock reads the same as this one's in the years around an instant. */
+export function namedLike(zone: Zone, around: number): Zone | null {
+	const year = new Date(around).getUTCFullYear();
+	const [start, end] = [Date.UTC(year, 0, 1), Date.UTC(year + 3, 0, 1)];
+	const clockOf = (one: Zone) =>
+		JSON.stringify([one.toWall(start) - start, changes(one, start, end)]);
+	const wanted = clockOf(zone);
+	for (const id of COMMON) {
+		const known = namedZone(id);
+		if (
+			known &&
+			known.toWall(start) === zone.toWall(start) &&
+			clockOf(known) === wanted
+		)
+			return known;
+	}
+	return null;
 }
 
 export function zoneOrThrow(id: string): Zone {

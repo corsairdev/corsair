@@ -13,8 +13,8 @@ const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 const MAX_PERIODS = 20_000;
 /** Dates one rule may give in one call. */
 const MAX_DATES = 5_000;
-/** Dates looked at to find those. A daily COUNT from fifty years ago needs 20,000. */
-const MAX_LOOKED_AT = 500_000;
+/** Steps to find those, a date or a listed value each. A daily COUNT from fifty years ago needs 40,000. */
+const MAX_STEPS = 500_000;
 
 /** A rule as ical.js parses it: names in lower case, one value or a list. Values are checked below. */
 export type RawRule = Record<string, unknown>;
@@ -268,21 +268,26 @@ export function ruleDates(
 	const last = Math.min(to - 1, until ?? Number.POSITIVE_INFINITY);
 	const found: number[] = [];
 	let counted = 0;
-	let lookedAt = 0;
+	/** What a period costs before it gives a single date. */
+	const listedValues = [days, months, monthDays, yearDays, weeks].reduce(
+		(sum, list) => sum + (list?.length ?? 0),
+		1,
+	);
+	let steps = 0;
 	for (let looked = 0; ; n++, looked++) {
 		const { begins, days: pick } = period(n);
 		// Also true of a date past the calendar's end, which reads as NaN.
 		if (!(begins <= last)) return found;
-		if (looked >= MAX_PERIODS || lookedAt > MAX_LOOKED_AT)
+		const picked = [...new Set(pick())].sort((a, b) => a - b);
+		// Before BYSETPOS leaves most of them out again.
+		steps += listedValues + picked.length * times.length;
+		if (looked >= MAX_PERIODS || steps > MAX_STEPS)
 			throw unsupported('too many repeats to count');
-		let set = [...new Set(pick())]
-			.sort((a, b) => a - b)
-			.flatMap((day) => times.map((time) => day + time));
+		let set = picked.flatMap((day) => times.map((time) => day + time));
 		if (positions)
 			set = [
 				...new Set(positions.flatMap((p) => set.at(p > 0 ? p - 1 : p) ?? [])),
 			].sort((a, b) => a - b);
-		lookedAt += set.length;
 		for (const at of set) {
 			if (at < start) continue;
 			if (at > last) return found;

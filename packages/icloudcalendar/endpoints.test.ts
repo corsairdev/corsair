@@ -865,6 +865,28 @@ describe('what a review found', () => {
 		expect(Date.now() - begin).toBeLessThan(5000);
 	});
 
+	it('lets others work while it reads a calendar full of hard rules', async () => {
+		const days = Array.from({ length: 366 }, (_, i) => i + 1).join(',');
+		for (let i = 0; i < 40; i++)
+			icloud.put(
+				'home',
+				`h${i}.ics`,
+				event(
+					`h${i}`,
+					'DTSTART:16010101T090000Z',
+					`RRULE:FREQ=YEARLY;COUNT=999999999;BYYEARDAY=${days}`,
+				),
+			);
+		let turns = 0;
+		const timer = setInterval(() => turns++, 1);
+		try {
+			await api.events.list(january);
+		} finally {
+			clearInterval(timer);
+		}
+		expect(turns).toBeGreaterThan(5);
+	});
+
 	it('shows both of the hours that happen twice', async () => {
 		icloud.put(
 			'home',
@@ -976,7 +998,12 @@ describe('answers that got lost', () => {
 					...['a', 'b', 'c', 'd', 'e'].flatMap((uid) => [
 						'BEGIN:VEVENT',
 						`UID:${uid}`,
-						...(uid === 'e' ? [] : ['DTSTART:20260110T100000Z']),
+						// One has no start, and one a date ical.js only trips over later.
+						...(uid === 'd'
+							? ['DTSTART:2026XX01T100000Z']
+							: uid === 'e'
+								? []
+								: ['DTSTART:20260110T100000Z']),
 						`SUMMARY:${uid}`,
 						'END:VEVENT',
 					]),
@@ -987,8 +1014,13 @@ describe('answers that got lost', () => {
 			calendarId: 'home',
 			file: bad,
 		});
-		expect(imported.map(({ title }) => title)).toEqual(['a', 'b', 'c', 'd']);
+		expect(imported.map(({ title }) => title)).toEqual(['a', 'b', 'c']);
 		expect(failed).toEqual([
+			{
+				title: 'd',
+				reason: expect.stringMatching(/could not read/),
+				eventId: null,
+			},
 			{ title: 'e', reason: expect.stringMatching(/no start/), eventId: null },
 		]);
 	});

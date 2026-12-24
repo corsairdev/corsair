@@ -98,6 +98,45 @@ describe('time zones', () => {
 		).toThrow(/hour that comes twice/);
 	});
 
+	it('reads a new end on the clock of the start, not in UTC', () => {
+		const file = createFile(
+			{
+				title: 'x',
+				start: '2026-11-01T01:30:00',
+				timeZone: 'America/New_York',
+			},
+			'late-00001',
+		);
+		expect(file.toString()).toContain('DTEND:20261101T063000Z');
+		updateSeries(file, { end: '2026-11-01T02:30:00' });
+		expect(describeFirst(file).end).toBe('2026-11-01T02:30:00-05:00');
+		expect(file.toString()).toContain(
+			'DTEND;TZID=America/New_York:20261101T023000',
+		);
+	});
+
+	it('calls every zone by a name iCloud knows', () => {
+		for (const [asked, name] of [
+			['america/new_york', 'America/New_York'],
+			['US/Eastern', 'America/New_York'],
+			['asia/kolkata', 'Asia/Kolkata'],
+			['Asia/Calcutta', 'Asia/Kolkata'],
+			['Europe/Kyiv', 'Europe/Kiev'],
+			['America/Nuuk', 'America/Godthab'],
+			['Etc/UTC', 'UTC'],
+		] as const)
+			expect(zoneOrThrow(asked).id).toBe(name);
+		// The clock is the same as Denver's since the end of 2022.
+		const juarez = zoneOrThrow('America/Ciudad_Juarez');
+		expect(juarez.id).toBe('America/Denver');
+		expect(
+			format(
+				{ allDay: false, wall: Date.UTC(2027, 6, 1, 9), zone: juarez },
+				UTC,
+			),
+		).toBe('2027-07-01T15:00:00Z');
+	});
+
 	it('refuses an offset no clock has', () => {
 		for (const offset of ['+99:99', '+05:60', '-14:01'])
 			expect(() =>
@@ -763,10 +802,70 @@ describe('importing', () => {
 		const [a, b, c] = parts.map(({ make }) => make().toString());
 		expect(a).not.toMatch(/METHOD|ORGANIZER|ATTENDEE|VALARM/);
 		expect(a).toContain('DTSTAMP');
-		expect(b).toContain('TZID:Used Zone');
-		expect(b).not.toContain('Unused Zone');
+		// Five hours behind all year. Bogota is the best known name for that.
+		expect(b).toContain('DTSTART;TZID=America/Bogota:20260101T100000');
+		expect(b).not.toMatch(/Used Zone|Unused Zone/);
 		expect(c).toContain('BEGIN:VTIMEZONE\r\nTZID:Asia/Tokyo');
 		expect(() => splitForImport(parseFiles(two), 1)).toThrow(/has 2 events/);
+	});
+
+	it('gives a zone the file made up a name iCloud keeps', () => {
+		const made = (offsets: [string, string], ...body: string[]) => {
+			const [winter, summer] = offsets;
+			const change = (kind: string, from: string, to: string, rule: string) => [
+				`BEGIN:${kind}`,
+				'DTSTART:16010101T020000',
+				`TZOFFSETFROM:${from}`,
+				`TZOFFSETTO:${to}`,
+				`RRULE:FREQ=YEARLY;${rule}`,
+				`END:${kind}`,
+			];
+			const [part] = splitForImport(
+				parseFiles(
+					calendar(
+						'BEGIN:VTIMEZONE',
+						'TZID:Customized Time Zone',
+						...change('STANDARD', summer, winter, 'BYDAY=1SU;BYMONTH=11'),
+						...change('DAYLIGHT', winter, summer, 'BYDAY=2SU;BYMONTH=3'),
+						'END:VTIMEZONE',
+						'BEGIN:VEVENT',
+						'UID:x',
+						...body,
+						'END:VEVENT',
+					),
+				),
+				10,
+			);
+			return part?.make().toString() ?? '';
+		};
+		const at = (name: string, time: string) =>
+			`${name};TZID=Customized Time Zone:${time}`;
+		const eastern: [string, string] = ['-0500', '-0400'];
+		const flight = made(
+			eastern,
+			at('DTSTART', '20260701T100000'),
+			at('DTEND', '20260701T110000'),
+		);
+		expect(flight).toContain('DTSTART;TZID=America/New_York:20260701T100000');
+		expect(flight).toContain('DTEND;TZID=America/New_York:20260701T110000');
+		expect(flight).not.toContain('Customized');
+		// New York had other rules in 2005. The file only knows those of today.
+		expect(
+			made(
+				eastern,
+				at('DTSTART', '20050601T100000'),
+				'RRULE:FREQ=WEEKLY',
+				at('EXDATE', '20260107T100000'),
+			),
+		).toMatch(/EXDATE;TZID=America\/New_York:20260107T100000/);
+		// Nobody lives by this clock: 7 hours 13 minutes ahead.
+		const odd: [string, string] = ['+0713', '+0813'];
+		expect(made(odd, at('DTSTART', '20260101T100000'))).toContain(
+			'DTSTART:20260101T024700Z',
+		);
+		expect(() =>
+			made(odd, at('DTSTART', '20260101T100000'), 'RRULE:FREQ=DAILY'),
+		).toThrow(/time zone made up by the file/);
 	});
 
 	it('gives an event without a uid the same one every time', () => {

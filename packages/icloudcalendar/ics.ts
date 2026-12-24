@@ -12,6 +12,7 @@ import {
 	format,
 	icalTime,
 	instant,
+	namedLike,
 	namedZone,
 	onClock,
 	readWhen,
@@ -227,10 +228,15 @@ function endFor(part: Part, file: File, start: When, end: When, to: When) {
 		: endOf(part, file, to);
 }
 
+/** The end is read on the clock of the start: always the same one, or one only UTC had a name for. */
+const endsLikeStart = (start: When, end: When) =>
+	sameZone(start, end) ||
+	(!start.allDay && !end.allDay && start.zone !== null && end.zone === UTC);
+
 /** An end moved along with its start, exactly as far from it as before. */
 function moveEnd(start: When, end: When, to: When): When {
 	// The end of a flight stays in its own zone. Any other goes where the start goes.
-	const like = start.allDay || sameZone(start, end) ? to : end;
+	const like = start.allDay || endsLikeStart(start, end) ? to : end;
 	if (like.allDay || start.allDay || end.allDay || !start.zone || !end.zone)
 		return { ...like, wall: end.wall + (to.wall - start.wall) };
 	return onClock(
@@ -271,7 +277,10 @@ function defineZones(file: File) {
 			const zone = zoneFor(tzid, file);
 			if (!zone) continue;
 			defined.add(tzid);
-			file.addSubcomponent(vtimezone(zone, startOf(event, file).wall));
+			// By the name the event uses for it.
+			file.addSubcomponent(
+				vtimezone({ ...zone, id: tzid }, startOf(event, file).wall),
+			);
 			added = true;
 		}
 	if (!added) return;
@@ -544,9 +553,7 @@ export function describeEvent(
 	/** Pass the same map for every date of a file: a daily event is then read once, not a thousand times. */
 	read: Map<Part, { event: CalendarEvent; alerts: Alerts }> = new Map(),
 ): CalendarEvent {
-	/** An end only UTC has a name for still reads best on the clock of the start. */
-	const endsIn =
-		!start.allDay && !end.allDay && end.zone?.id === 'UTC' ? start.zone : null;
+	const endsIn = !start.allDay && endsLikeStart(start, end) ? start.zone : null;
 	const times = (alerts: Alerts) => ({
 		start: format(start, show),
 		end: format(end, show ?? endsIn ?? undefined),
@@ -813,7 +820,10 @@ function readTimes(
 	let end: When;
 	if (fields.end !== undefined) {
 		// A flight ends in another zone than it starts in, unless the caller names one.
-		const own = old && !old.end.allDay ? old.end.zone : null;
+		const own =
+			old && !old.end.allDay && !endsLikeStart(old.start, old.end)
+				? old.end.zone
+				: null;
 		end = readWhen(fields.end, 'end', fields.timeZone ? zone : (own ?? zone));
 	} else if (old && old.start.allDay === start.allDay)
 		end = moveEnd(old.start, old.end, start);
@@ -1239,15 +1249,57 @@ export function splitForImport(files: File[], most: number): ToImport[] {
 		return {
 			uid,
 			title: (main && text(main.event, 'summary')) ?? '',
-			make: () => fileFor(uid, sources),
+			make: () => {
+				try {
+					return fileFor(uid, sources);
+				} catch (error) {
+					if (error instanceof ICloudCalendarError) throw error;
+					// ical.js throws plain errors, and for a bad date only once it is used.
+					throw new ICloudCalendarError(
+						'The plugin could not read this event.',
+						'bad_file',
+					);
+				}
+			},
 		};
 	});
+}
+
+/**
+ * iCloud throws away the definition of a zone it has no name for, and the event
+ * would lose its real time. So a zone the file made up becomes one with a name and
+ * the same clock, or UTC when there is none and the event is on a single date.
+ */
+function nameZones(event: Part, file: File, repeats: boolean) {
+	const around = startOf(event, file).wall;
+	for (const property of event.getAllProperties()) {
+		const tzid = property.getFirstParameter('tzid');
+		const zone = tzid ? zoneFor(tzid, file) : null;
+		if (!zone || zone === UTC) continue;
+		const named =
+			namedZone(zone.id) ??
+			namedLike(zone, around) ??
+			// An old series, in a file that only knows the rules of today.
+			(repeats ? namedLike(zone, Date.now()) : null);
+		if (named) property.setParameter('tzid', named.id);
+		else if (repeats)
+			throw new ICloudCalendarError(
+				'This event repeats in a time zone made up by the file, and iCloud does not keep those. Give it one like America/New_York.',
+				'bad_file',
+			);
+		else if (['dtstart', 'dtend'].includes(property.name)) {
+			const utc = instant(whenOf(property, file), UTC);
+			setTime(event, property.name, { allDay: false, wall: utc, zone: UTC });
+		}
+	}
 }
 
 /** What would make iCloud mail someone is taken off: guests, the organizer and email alerts. */
 function fileFor(uid: string, sources: Source[]): File {
 	const one = newFile();
-	const zones = new Set<string>();
+	const repeats = sources.some(({ event }) =>
+		['rrule', 'rdate', 'recurrence-id'].some((name) => event.hasProperty(name)),
+	);
 	for (const { event, file } of sources) {
 		const copy = new ICAL.Component(structuredClone(event.toJSON()));
 		copy.removeAllProperties('attendee');
@@ -1256,21 +1308,10 @@ function fileFor(uid: string, sources: Source[]): File {
 			if (/^email$/i.test(text(alarm, 'action') ?? ''))
 				copy.removeSubcomponent(alarm);
 		copy.updatePropertyWithValue('uid', uid);
-		for (const property of copy.getAllProperties()) {
-			const tzid = property.getFirstParameter('tzid');
-			if (!tzid || zones.has(tzid) || namedZone(tzid)) continue;
-			zones.add(tzid);
-			// Only the zones this event uses, and only those defineZones can't write itself.
-			const own = file
-				.getAllSubcomponents('vtimezone')
-				.find((zone) => text(zone, 'tzid') === tzid);
-			if (own)
-				one.addSubcomponent(new ICAL.Component(structuredClone(own.toJSON())));
-		}
+		// Also says so when there is no start, where iCloud would refuse it without a word.
+		nameZones(copy, file, repeats);
 		one.addSubcomponent(copy);
 		if (!copy.hasProperty('dtstamp')) setTime(copy, 'dtstamp', now());
-		// Said here in words, instead of refused by iCloud without any.
-		startOf(copy, one);
 	}
 	defineZones(one);
 	return one;
