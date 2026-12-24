@@ -956,6 +956,7 @@ export const BaseProviders = [
 	'hystruct',
 	'icloudcalendar',
 	'icloudcontacts',
+	'icloudmail',
 	'icons8',
 	'icypeas',
 	'idealpostcodes',
@@ -2966,6 +2967,7 @@ export const ProviderDisplayNames = {
 	hystruct: 'Hystruct',
 	icloudcalendar: 'iCloud Calendar',
 	icloudcontacts: 'iCloud Contacts',
+	icloudmail: 'iCloud Mail',
 	icons8: 'Icons8',
 	icypeas: 'Icypeas',
 	idealpostcodes: 'Ideal Postcodes',
@@ -4983,6 +4985,7 @@ export type AllProviders =
 	| 'hystruct'
 	| 'icloudcalendar'
 	| 'icloudcontacts'
+	| 'icloudmail'
 	| 'icons8'
 	| 'icypeas'
 	| 'idealpostcodes'

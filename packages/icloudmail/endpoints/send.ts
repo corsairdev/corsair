@@ -1,0 +1,220 @@
+import type { ImapFlow, ListResponse } from 'imapflow';
+import type { Letter, Written } from '../compose';
+import {
+	ownerName,
+	parseAddresses,
+	resolveAttachments,
+	tooBig,
+	withoutHeaders,
+	write,
+} from '../compose';
+import { ICloudMailError, readLogin, sendRaw } from '../connection';
+import { messageId } from '../ids';
+import type { Address } from '../read';
+import { SPECIAL } from '../read';
+
+/** Every address of the account that is known without asking. icloud.com, me.com and mac.com are one mailbox. */
+export function ownAddresses(...emails: string[]): string[] {
+	return emails.flatMap((email) => {
+		const [name = '', domain = ''] = email.toLowerCase().split('@');
+		return ['icloud.com', 'me.com', 'mac.com'].includes(domain)
+			? ['icloud.com', 'me.com', 'mac.com'].map((d) => `${name}@${d}`)
+			: [`${name}@${domain}`];
+	});
+}
+
+type Given = {
+	to?: string | string[];
+	cc?: string | string[];
+	bcc?: string | string[];
+	replyTo?: string | string[];
+	attachments?: Parameters<typeof resolveAttachments>[0];
+	from?: string;
+	fromName?: string;
+};
+
+export type People = Pick<Letter, 'to' | 'cc' | 'bcc' | 'replyTo'> & {
+	from?: Address;
+};
+
+/** Reads the addresses a call gives, before anything is opened or sent. */
+export async function people(input: Given): Promise<People> {
+	const [from, ...more] = await parseAddresses(input.from, 'from');
+	if (more.length > 0)
+		throw new ICloudMailError('from takes one address.', 'invalid');
+	return {
+		to: await parseAddresses(input.to, 'to'),
+		cc: await parseAddresses(input.cc, 'cc'),
+		bcc: await parseAddresses(input.bcc, 'bcc'),
+		...(input.replyTo
+			? { replyTo: await parseAddresses(input.replyTo, 'replyTo') }
+			: {}),
+		...(from ? { from } : {}),
+	};
+}
+
+export const pathFor = (boxes: ListResponse[], role: keyof typeof SPECIAL) =>
+	boxes.find((box) => box.specialUse === SPECIAL[role])?.path;
+
+export async function senderOf(
+	client: ImapFlow,
+	key: string,
+	boxes: ListResponse[],
+	{ from, fromName }: { from?: Address; fromName?: string },
+): Promise<Letter['from']> {
+	const { email } = readLogin(key);
+	const address = from?.email ?? email;
+	const name =
+		fromName ??
+		from?.name ??
+		(await ownerName(client, pathFor(boxes, 'sent'), address.toLowerCase())) ??
+		(await ownerName(client, pathFor(boxes, 'sent'), email));
+	return { address, ...(name ? { name } : {}) };
+}
+
+/** Saves a message in a mailbox and gives its id there. */
+export async function save(
+	client: ImapFlow,
+	path: string,
+	raw: Buffer,
+	internetMessageId: string,
+	flags: string[],
+): Promise<string | undefined> {
+	const saved = await client.append(path, raw, flags);
+	if (!saved) return undefined;
+	if (saved.uid && saved.uidValidity)
+		return messageId({
+			mailbox: path,
+			uidValidity: String(saved.uidValidity),
+			uid: saved.uid,
+		});
+	const box = await client.mailboxOpen(path, { readOnly: true });
+	const found = await client.search(
+		{ header: { 'message-id': internetMessageId } },
+		{ uid: true },
+	);
+	const uid = found ? found.at(-1) : undefined;
+	return uid
+		? messageId({
+				mailbox: path,
+				uidValidity: String(box.uidValidity),
+				uid,
+			})
+		: undefined;
+}
+
+/**
+ * Sends a finished message and files the owner's copy in Sent, which iCloud
+ * leaves to the mail app. A failed copy is reported, not thrown: the message
+ * has gone out by then, and an error would have it sent twice.
+ */
+export async function deliver(
+	client: ImapFlow,
+	key: string,
+	op: string,
+	boxes: ListResponse[],
+	{ raw, own, envelope, messageId: internetMessageId }: Written,
+) {
+	if (envelope.to.length === 0)
+		throw new ICloudMailError(
+			'The message has nobody to go to. Give at least one address.',
+			'invalid',
+		);
+	const { rejected } = await sendRaw(key, op, envelope, raw);
+	const sent = pathFor(boxes, 'sent');
+	let copy: string | undefined;
+	let savedToSent = false;
+	if (sent) {
+		try {
+			copy = await save(client, sent, own, internetMessageId, ['\\Seen']);
+			savedToSent = copy !== undefined;
+		} catch {
+			// Reported as savedToSent: false.
+		}
+	}
+	return {
+		...(copy ? { messageId: copy } : {}),
+		internetMessageId,
+		to: envelope.to.filter((address) => !rejected.includes(address)),
+		...(rejected.length > 0 ? { rejected } : {}),
+		savedToSent,
+	};
+}
+
+/** What Apple's own mail apps note on a draft, and what sending it renews or hides. */
+const DRAFT_ONLY = [
+	'bcc',
+	'date',
+	'x-apple-auto-saved',
+	'x-apple-base-url',
+	'x-apple-mail-remote-attachments',
+	'x-apple-windows-friendly',
+	'x-uniform-type-identifier',
+	'x-universally-unique-identifier',
+];
+
+/** A stored draft, ready to send as it is: only the headers a draft carries change. */
+export async function fromDraft(source: Buffer): Promise<Written> {
+	const draft = await parseMessage(source);
+	const id = draft.messageId ?? `<${crypto.randomUUID()}@icloud.com>`;
+	const add = {
+		...(draft.messageId ? {} : { 'Message-ID': id }),
+		Date: new Date().toUTCString().replace('GMT', '+0000'),
+	};
+	const everyone = [...draft.to, ...draft.cc, ...draft.bcc];
+	return {
+		raw: withoutHeaders(source, DRAFT_ONLY, add),
+		own: withoutHeaders(
+			source,
+			DRAFT_ONLY.filter((name) => name !== 'bcc'),
+			add,
+		),
+		envelope: {
+			from: draft.from.address,
+			to: [...new Set(everyone.map((a) => a.email))],
+		},
+		messageId: id,
+	};
+}
+
+/** A stored message taken apart, so that some of it can change. */
+export async function parseMessage(
+	source: Buffer,
+): Promise<Letter & { messageId?: string }> {
+	const { default: PostalMime } = await import('postal-mime');
+	const mail = await PostalMime.parse(source, {
+		attachmentEncoding: 'arraybuffer',
+	});
+	const list = (
+		found: { name?: string; address?: string; group?: unknown }[] | undefined,
+	): Address[] =>
+		(found ?? []).flatMap(({ name, address }) =>
+			address ? [{ ...(name ? { name } : {}), email: address }] : [],
+		);
+	return {
+		from: {
+			address: mail.from?.address ?? '',
+			...(mail.from?.name ? { name: mail.from.name } : {}),
+		},
+		to: list(mail.to),
+		cc: list(mail.cc),
+		bcc: list(mail.bcc),
+		...(mail.replyTo?.length ? { replyTo: list(mail.replyTo) } : {}),
+		subject: mail.subject ?? '',
+		...(mail.text ? { text: mail.text } : {}),
+		...(mail.html ? { html: mail.html } : {}),
+		attachments: mail.attachments.map((file, i) => ({
+			filename: file.filename ?? `attachment-${i + 1}`,
+			contentType: file.mimeType,
+			content: Buffer.from(file.content as ArrayBuffer),
+			...(file.contentId ? { cid: file.contentId.replace(/^<|>$/g, '') } : {}),
+		})),
+		...(mail.inReplyTo ? { inReplyTo: mail.inReplyTo } : {}),
+		...(mail.references
+			? { references: mail.references.match(/<[^<>\s]+>/g) ?? [] }
+			: {}),
+		...(mail.messageId ? { messageId: mail.messageId } : {}),
+	};
+}
+
+export { resolveAttachments, tooBig, write };
