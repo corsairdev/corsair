@@ -358,7 +358,10 @@ type Kind = {
 };
 /** A web or email address or number has no commas to escape; only a line break would do harm. */
 const plain = (value: string) =>
-	value.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
+	value
+		.replace(/[\u0000-\u001f\u007f]+/g, ' ')
+		.trim()
+		.replaceAll('\\', '\\\\');
 
 const EMAIL: Kind = {
 	name: 'EMAIL',
@@ -785,9 +788,17 @@ export function applyFields(before: Card, fields: Fields): Card {
 		'prefix',
 		'suffix',
 	] as const;
-	const named = NAMES.some((field) => fields[field] !== undefined);
+	const differs = (sent: string | null | undefined, stored = '') =>
+		sent !== undefined && (sent?.trim() ?? '') !== stored;
+	const storedNames = partsOf(before, 'N');
+	// A contact sent back as it was read carries its empty names along. Those are no change.
+	const named = NAMES.some((field, i) =>
+		differs(fields[field], storedNames[i]),
+	);
 	const card =
-		named || fields.company !== undefined ? withNameParts(before) : before;
+		named || differs(fields.company, partsOf(before, 'ORG')[0])
+			? withNameParts(before)
+			: before;
 	let next = card;
 	if (named) {
 		const old = partsOf(card, 'N');

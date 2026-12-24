@@ -31,7 +31,7 @@ await corsair.icloudcontacts.api.contacts.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `firstName` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | There is no single name field: send firstName and lastName. |
 | `lastName` | `string \| null` | No | — |
 | `middleName` | `string \| null` | No | — |
 | `prefix` | `string \| null` | No | Like Dr. |
@@ -75,6 +75,7 @@ await corsair.icloudcontacts.api.contacts.create({
 
 ```text
 {
+  poBox?: string | null,
   street?: string | null,
   city?: string | null,
   state?: string | null,
@@ -152,6 +153,7 @@ await corsair.icloudcontacts.api.contacts.create({
     label: string | null
   }[],
   addresses: {
+    poBox: string | null,
     street: string | null,
     city: string | null,
     state: string | null,
@@ -193,7 +195,7 @@ await corsair.icloudcontacts.api.contacts.create({
 
 `contacts.delete`
 
-Delete a contact from iCloud and all the owner's devices
+Delete a contact from iCloud, its groups and all the owner's devices
 
 **Risk:** `destructive`
 
@@ -276,6 +278,7 @@ await corsair.icloudcontacts.api.contacts.deletePhoto({ contactId: '5EE84432-9B5
     label: string | null
   }[],
   addresses: {
+    poBox: string | null,
     street: string | null,
     city: string | null,
     state: string | null,
@@ -317,7 +320,7 @@ await corsair.icloudcontacts.api.contacts.deletePhoto({ contactId: '5EE84432-9B5
 
 `contacts.export`
 
-Get contacts as one .vcf file, to hand to another app
+Get contacts as one .vcf file, to hand to another app. Photos are in it for up to 25 contacts at a time
 
 **Risk:** `read`
 
@@ -407,6 +410,7 @@ await corsair.icloudcontacts.api.contacts.get({ contactId: '5EE84432-9B5A-47B3.v
     label: string | null
   }[],
   addresses: {
+    poBox: string | null,
     street: string | null,
     city: string | null,
     state: string | null,
@@ -486,7 +490,7 @@ await corsair.icloudcontacts.api.contacts.getPhoto({ contactId: '5EE84432-9B5A-4
 
 `contacts.import`
 
-Add the contacts of a .vcf file. Each becomes a new contact, even when the person is there already
+Add the contacts of a .vcf file. Each becomes a new contact, even when the person is there already. leftOut names what could not come along
 
 **Risk:** `write`
 
@@ -532,7 +536,8 @@ string | {
 ```text
 {
   contactId: string,
-  name: string
+  name: string,
+  leftOut: string[]
 }[]
 ```
 </Accordion>
@@ -609,6 +614,7 @@ await corsair.icloudcontacts.api.contacts.list({ limit: 100 });
     label: string | null
   }[],
   addresses: {
+    poBox: string | null,
     street: string | null,
     city: string | null,
     state: string | null,
@@ -650,7 +656,7 @@ await corsair.icloudcontacts.api.contacts.list({ limit: 100 });
 
 `contacts.search`
 
-Find contacts by name, email, phone number, company, place or note. Accents, case and phone formats do not matter
+Find contacts by name, email, phone number, company, place or note. Accents, case and phone formats do not matter. A full email or phone number finds only who has it. Check the name before you write to or call someone
 
 **Risk:** `read`
 
@@ -662,7 +668,7 @@ await corsair.icloudcontacts.api.contacts.search({ query: '415 555 0100' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `query` | `string` | Yes | A name, email, phone number, company, place or word from the notes. Every word has to match. |
+| `query` | `string` | Yes | A name, email, phone number, company, place or word from the notes. Every word has to match the start of a word on the card. |
 | `limit` | `number` | No | Defaults to 20. |
 
 
@@ -702,6 +708,7 @@ await corsair.icloudcontacts.api.contacts.search({ query: '415 555 0100' });
     label: string | null
   }[],
   addresses: {
+    poBox: string | null,
     street: string | null,
     city: string | null,
     state: string | null,
@@ -757,7 +764,7 @@ await corsair.icloudcontacts.api.contacts.update({ contactId: '5EE84432-9B5A-47B
 |------|------|----------|-------------|
 | `contactId` | `string` | Yes | Contact id from contacts.search or contacts.list, as it is. |
 | `etag` | `string` | No | The etag you read with it. When it changed since, nothing is saved. |
-| `firstName` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | There is no single name field: send firstName and lastName. |
 | `lastName` | `string \| null` | No | — |
 | `middleName` | `string \| null` | No | — |
 | `prefix` | `string \| null` | No | Like Dr. |
@@ -800,6 +807,7 @@ await corsair.icloudcontacts.api.contacts.update({ contactId: '5EE84432-9B5A-47B
 
 ```text
 {
+  poBox?: string | null,
   street?: string | null,
   city?: string | null,
   state?: string | null,
@@ -877,6 +885,7 @@ await corsair.icloudcontacts.api.contacts.update({ contactId: '5EE84432-9B5A-47B
     label: string | null
   }[],
   addresses: {
+    poBox: string | null,
     street: string | null,
     city: string | null,
     state: string | null,
@@ -987,6 +996,7 @@ string | {
     label: string | null
   }[],
   addresses: {
+    poBox: string | null,
     street: string | null,
     city: string | null,
     state: string | null,

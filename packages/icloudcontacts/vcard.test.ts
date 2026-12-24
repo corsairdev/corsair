@@ -420,6 +420,22 @@ describe('what a review found', () => {
 		});
 	});
 
+	it('changes nothing about a name when a contact is sent back as it was read', () => {
+		const { firstName, lastName, company, prefix } = read(NAMED_ONLY);
+		expect(
+			read(
+				change(
+					{ firstName, lastName, company, prefix, note: 'Met in Lisbon' },
+					NAMED_ONLY,
+				),
+			).name,
+		).toBe('Jane van Doe');
+		for (const url of ['https://x.com/a\\b?q=c\\nd', '\\\\server\\share'])
+			expect(read(change({ urls: [{ url }] }, NAMED_ONLY)).urls[0]?.url).toBe(
+				url,
+			);
+	});
+
 	it('lets the shown name follow what it was made of, and only that', () => {
 		const phoneOnly = vcf(
 			'N:;;;;',
