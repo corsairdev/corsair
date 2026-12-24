@@ -1,0 +1,255 @@
+---
+title: "OnePageCRM API: Predefined Actions"
+sidebarTitle: "Predefined Actions"
+description: "OnePageCRM API reference for Predefined Actions: 5 `onepagecrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OnePageCRM API reference](/plugins/onepagecrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`predefinedActions.create`
+
+Creates a predefined action template. text (max 140 characters) and days are required; text can embed placeholders like [first name] that are substituted when the action is applied to a contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.predefinedActions.create({
+	body: { text: '#1 Email [firstname] introducing our organization', days: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  days: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  predefined_action?: {
+    id?: number | string | null,
+    text?: string | null,
+    days?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`predefinedActions.delete`
+
+Deletes a predefined action template. Actions already created from it on contacts are untouched. If this leaves its group with fewer than two members, the group is dissolved automatically.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onepagecrm.api.predefinedActions.delete({ predefined_action_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `predefined_action_id` | `string \| number` | Yes | Predefined Action ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`predefinedActions.get`
+
+Returns one predefined action template, including its text, days offset and the action_group_id of the group it belongs to. Passing a group's ID here returns not-found — use the predefined action groups endpoint for those.
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.predefinedActions.get({ predefined_action_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `predefined_action_id` | `string \| number` | Yes | Predefined Action ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  predefined_action?: {
+    id?: number | string | null,
+    text?: string | null,
+    days?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`predefinedActions.list`
+
+Returns the account's predefined actions — reusable next-action templates, each with the text to apply and a days offset used to calculate the due date. Actions that belong to a group are included, and carry that group's action_group_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.predefinedActions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  predefined_actions?: {
+    predefined_action?: {
+      id?: number | string | null,
+      text?: string | null,
+      days?: number | string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`predefinedActions.update`
+
+Updates a predefined action template's text (max 140 characters), days offset or position — but not its group membership, which is silently ignored if you send action_group_id. Use the groups endpoint to move an action between groups.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.predefinedActions.update({
+	predefined_action_id: '1201',
+	body: { text: '#1 Email [firstname] introducing our organization', days: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `predefined_action_id` | `string \| number` | Yes | Predefined Action ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  days: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  predefined_action?: {
+    id?: number | string | null,
+    text?: string | null,
+    days?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

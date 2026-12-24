@@ -1,0 +1,866 @@
+---
+title: "OnePageCRM API: Action Stream"
+sidebarTitle: "Action Stream"
+description: "OnePageCRM API reference for Action Stream: 2 `onepagecrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OnePageCRM API reference](/plugins/onepagecrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`actionStream.list`
+
+Returns your contacts in the order their next action is due.
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.actionStream.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `boolean` | No | Include contacts owned by other users |
+| `search` | `string` | No | Search contacts by contact name, company name or phone number |
+| `phone` | `string` | No | Search contacts by phone number |
+| `url` | `string` | No | Search contacts by web address |
+| `action_stream` | `boolean` | No | Only return results that are also in action stream |
+| `has_actions` | `boolean` | No | Only return contacts who are owned by the logged user, and have actions for any user (can not query by has_actions and has_actions_for_me at the same time) |
+| `has_actions_for_me` | `boolean` | No | Only return contacts who are owned by, and have actions for, the logged user (can not query by has_actions and has_actions_for_me at the same time) |
+| `pending_deal` | `boolean` | No | Only return contacts who have a pending deal |
+| `starred` | `boolean` | No | Only return contacts who are starred |
+| `waiting` | `boolean` | No | Only return contacts, for whom I have a next action, of status waiting |
+| `email` | `string` | No | Return contacts whose email matches that provided with this query param |
+| `letter` | `string` | No | Return contacts whose last name begins with specified letter (or company name, if last name not present) |
+| `custom_field_id` | `string \| number` | No | Filter contacts by custom field value (combine with custom_field_value) |
+| `custom_field_value` | `string` | No | Filter contacts by custom field value (combine with custom_field_id) |
+| `lead_source` | `string` | No | Return contacts of a specific lead source (only use one of lead_source and lead_source_id at a time) |
+| `lead_source_id` | `string \| number` | No | Return contacts of a specific lead source (only use one of lead_source and lead_source_id at a time) |
+| `status_id` | `string \| number` | No | Return contacts of a particular status |
+| `owner_id` | `string \| number` | No | Return contacts owned by a specific user |
+| `company_id` | `string \| number` | No | Return contacts from a specific company (only use one of company_id, tag or filter_id at a time) |
+| `tag` | `string` | No | Filter contacts by tag (only use one of company_id, tag or filter_id at a time) |
+| `filter_id` | `string \| number` | No | Apply filter to contact listing (only use one of company_id, tag or filter_id at a time) |
+| `date_filter` | `created_at \| modified_at \| updated_at` | No | Signals which date field to be used for only returning resources, added or edited, in a specified date range (only to be used with since and/or until, not with... |
+| `since` | `string` | No | Specifies the start of the date range to filter resources, which have been added or edited (use with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `until` | `string` | No | Specifies the end of the date range to filter resources, which have been added or edited (use with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `modified_since` | `string` | No | Return only resources that were modified since specified time (cannot be used with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `unmodified_since` | `string` | No | Return only resources that were unmodified since specified time (cannot be used with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `sort_by` | `created_at \| modified_at \| first_name \| last_name \| company_name \| name` | No | Specify field by which to order the results (use in conjunction with order) |
+| `order` | `asc \| desc` | No | Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by) |
+| `page` | `number` | No | Page number. Starts from 1. |
+| `per_page` | `number` | No | Number of records to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contacts?: {
+    contact?: {
+      id?: number | string | null,
+      title?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      job_title?: string | null,
+      starred?: boolean | null,
+      photo_url?: string | null,
+      company_id?: number | string | null,
+      company_name?: string | null,
+      urls?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null,
+      phones?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null,
+      emails?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null,
+      address_list?: {
+        address?: string | null,
+        city?: string | null,
+        state?: string | null,
+        zip_code?: string | null,
+        country_code?: string | null,
+        type?: string | null
+      }[] | null,
+      status?: string | null,
+      status_id?: number | string | null,
+      tags?: string[] | null,
+      lead_source_id?: number | string | null,
+      lead_source?: string | null,
+      background?: string | null,
+      owner_id?: number | string | null,
+      custom_fields?: {
+        custom_field?: {
+          id?: number | string | null,
+          name?: string | null,
+          type?: string | null,
+          position?: number | string | null,
+          choices?: string[] | null
+        } | null,
+        value?: string | null
+      }[] | null,
+      letter?: string | null,
+      pending_deal?: boolean | null,
+      total_pendings?: number | string | null,
+      total_deals_count?: number | string | null,
+      company_size?: number | string | null,
+      sales_closed_for?: string[] | null,
+      closed_sales?: {
+        user_id?: number | string | null,
+        closed_at?: number | string | null,
+        comment?: string | null
+      }[] | null,
+      google_contacts_data?: {
+        account_email?: string | null,
+        id?: number | string | null,
+        saved_at?: number | string | null
+      } | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    } | null,
+    next_actions?: {
+      id?: number | string | null,
+      assignee_id?: number | string | null,
+      contact_id?: number | string | null,
+      text?: string | null,
+      status?: string | null,
+      date?: string | null,
+      exact_time?: number | string | null,
+      position?: number | string | null,
+      done?: boolean | null,
+      done_at?: string | null,
+      externally_controlled?: boolean | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    }[] | null,
+    next_action?: {
+      id?: number | string | null,
+      assignee_id?: number | string | null,
+      contact_id?: number | string | null,
+      text?: string | null,
+      status?: string | null,
+      date?: string | null,
+      exact_time?: number | string | null,
+      position?: number | string | null,
+      done?: boolean | null,
+      done_at?: string | null,
+      externally_controlled?: boolean | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    } | null,
+    queued_actions?: {
+      id?: number | string | null,
+      assignee_id?: number | string | null,
+      contact_id?: number | string | null,
+      text?: string | null,
+      status?: string | null,
+      date?: string | null,
+      exact_time?: number | string | null,
+      position?: number | string | null,
+      done?: boolean | null,
+      done_at?: string | null,
+      externally_controlled?: boolean | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    }[] | null,
+    next_action_conflicts?: any[] | null,
+    company?: {
+      id?: number | string | null,
+      image?: string | null,
+      name?: string | null,
+      description?: string | null,
+      phone?: string | null,
+      photo_url?: string | null,
+      url?: string | null,
+      address?: {
+        address?: string | null,
+        city?: string | null,
+        state?: string | null,
+        zip_code?: string | null,
+        country_code?: string | null
+      } | null,
+      company_fields?: {
+        company_field?: {
+          id?: number | string | null,
+          name?: string | null,
+          type?: string | null,
+          position?: number | string | null,
+          choices?: string[] | null
+        } | null,
+        value?: string | null
+      }[] | null,
+      syncing_status?: boolean | null,
+      synced_status_id?: number | string | null,
+      syncing_tags?: boolean | null,
+      synced_tags?: string[] | null,
+      contacts_count?: number | string | null,
+      won_deals_count?: number | string | null,
+      total_won_amount?: number | string | null,
+      pending_deals_count?: number | string | null,
+      total_pending_amount?: number | string | null,
+      contacts?: {
+        contact?: {
+          id?: number | string | null,
+          title?: string | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          job_title?: string | null,
+          starred?: boolean | null,
+          photo_url?: string | null,
+          company_id?: number | string | null,
+          company_name?: string | null,
+          urls?: {
+            type?: string | null,
+            value?: string | null
+          }[] | null,
+          phones?: {
+            type?: string | null,
+            value?: string | null
+          }[] | null,
+          emails?: {
+            type?: string | null,
+            value?: string | null
+          }[] | null,
+          address_list?: {
+            address?: string | null,
+            city?: string | null,
+            state?: string | null,
+            zip_code?: string | null,
+            country_code?: string | null,
+            type?: string | null
+          }[] | null,
+          status?: string | null,
+          status_id?: number | string | null,
+          tags?: string[] | null,
+          lead_source_id?: number | string | null,
+          lead_source?: string | null,
+          background?: string | null,
+          owner_id?: number | string | null,
+          custom_fields?: {
+            custom_field?: {
+              id?: number | string | null,
+              name?: string | null,
+              type?: string | null,
+              position?: number | string | null,
+              choices?: string[] | null
+            } | null,
+            value?: string | null
+          }[] | null,
+          letter?: string | null,
+          pending_deal?: boolean | null,
+          total_pendings?: number | string | null,
+          total_deals_count?: number | string | null,
+          company_size?: number | string | null,
+          sales_closed_for?: string[] | null,
+          closed_sales?: {
+            user_id?: number | string | null,
+            closed_at?: number | string | null,
+            comment?: string | null
+          }[] | null,
+          google_contacts_data?: {
+            account_email?: string | null,
+            id?: number | string | null,
+            saved_at?: number | string | null
+          } | null,
+          created_at?: string | null,
+          modified_at?: string | null
+        } | null,
+        next_actions?: {
+          id?: number | string | null,
+          assignee_id?: number | string | null,
+          contact_id?: number | string | null,
+          text?: string | null,
+          status?: string | null,
+          date?: string | null,
+          exact_time?: number | string | null,
+          position?: number | string | null,
+          done?: boolean | null,
+          done_at?: string | null,
+          externally_controlled?: boolean | null,
+          created_at?: string | null,
+          modified_at?: string | null
+        }[] | null,
+        next_action?: {
+          id?: number | string | null,
+          assignee_id?: number | string | null,
+          contact_id?: number | string | null,
+          text?: string | null,
+          status?: string | null,
+          date?: string | null,
+          exact_time?: number | string | null,
+          position?: number | string | null,
+          done?: boolean | null,
+          done_at?: string | null,
+          externally_controlled?: boolean | null,
+          created_at?: string | null,
+          modified_at?: string | null
+        } | null,
+        queued_actions?: {
+          id?: number | string | null,
+          assignee_id?: number | string | null,
+          contact_id?: number | string | null,
+          text?: string | null,
+          status?: string | null,
+          date?: string | null,
+          exact_time?: number | string | null,
+          position?: number | string | null,
+          done?: boolean | null,
+          done_at?: string | null,
+          externally_controlled?: boolean | null,
+          created_at?: string | null,
+          modified_at?: string | null
+        }[] | null,
+        next_action_conflicts?: any[] | null
+      }[] | null,
+      pending_deals?: {
+        deal?: {
+          id?: number | string | null,
+          contact_id?: number | string | null,
+          owner_id?: number | string | null,
+          pipeline_id?: number | string | null,
+          sales_pipeline_id?: number | string | null,
+          name?: string | null,
+          text?: string | null,
+          stage?: number | string | null,
+          status?: string | null,
+          expected_close_date?: string | null,
+          close_date?: string | null,
+          date?: string | null,
+          amount?: number | string | null,
+          months?: number | string | null,
+          cost?: number | string | null,
+          margin?: number | string | null,
+          total_amount?: number | string | null,
+          total_cost?: number | string | null,
+          commission_base?: string | null,
+          commission_type?: string | null,
+          commission?: number | string | null,
+          commission_percentage?: number | string | null,
+          reason_lost_id?: number | string | null,
+          deal_fields?: {
+            deal_field?: {
+              id?: number | string | null,
+              name?: string | null,
+              type?: string | null,
+              position?: number | string | null,
+              choices?: string[] | null
+            } | null,
+            value?: string | null
+          }[] | null,
+          has_deal_items?: boolean | null,
+          deal_items?: {
+            id?: number | string | null,
+            name?: string | null,
+            description?: string | null,
+            cost?: number | string | null,
+            price?: number | string | null,
+            amount?: number | string | null,
+            qty?: number | string | null,
+            deal_id?: number | string | null,
+            predefined_item_id?: number | string | null,
+            position?: number | string | null,
+            created_at?: string | null,
+            modified_at?: string | null
+          }[] | null,
+          author?: string | null,
+          has_related_notes?: boolean | null,
+          attachments?: {
+            id?: number | string | null,
+            filename?: string | null,
+            custom_filename?: string | null,
+            pinned?: boolean | null,
+            pinned_at?: string | null,
+            size?: number | string | null,
+            storage_provider?: string | null,
+            url?: string | null,
+            url_expires_at?: string | null,
+            thumbnail?: {
+              url?: string | null
+            } | null
+          }[] | null,
+          contact_info?: {
+            contact_name?: string | null,
+            company?: string | null
+          } | null,
+          owner?: {
+            id?: number | string | null,
+            name?: string | null,
+            email?: string | null
+          } | null,
+          previous_pipeline_stages?: Record<string, any> | null,
+          created_at?: string | null,
+          modified_at?: string | null,
+          linked_contacts?: {
+            id?: number | string | null,
+            contact_name?: string | null,
+            company?: string | null,
+            photo_url?: string | null
+          }[] | null
+        } | null
+      }[] | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    } | null
+  }[] | null,
+  total_count?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  max_page?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForTeam
+
+`actionStream.listForTeam`
+
+Returns the contacts of the whole team, or of one user, in the order their next action is due.
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.actionStream.listForTeam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | No | Get the action stream of another user (leave blank for entire account in a single list) |
+| `team` | `boolean` | No | Include contacts owned by other users |
+| `search` | `string` | No | Search contacts by contact name, company name or phone number |
+| `phone` | `string` | No | Search contacts by phone number |
+| `url` | `string` | No | Search contacts by web address |
+| `action_stream` | `boolean` | No | Only return results that are also in action stream |
+| `has_actions` | `boolean` | No | Only return contacts who are owned by the logged user, and have actions for any user (can not query by has_actions and has_actions_for_me at the same time) |
+| `has_actions_for_me` | `boolean` | No | Only return contacts who are owned by, and have actions for, the logged user (can not query by has_actions and has_actions_for_me at the same time) |
+| `pending_deal` | `boolean` | No | Only return contacts who have a pending deal |
+| `starred` | `boolean` | No | Only return contacts who are starred |
+| `waiting` | `boolean` | No | Only return contacts, for whom I have a next action, of status waiting |
+| `email` | `string` | No | Return contacts whose email matches that provided with this query param |
+| `letter` | `string` | No | Return contacts whose last name begins with specified letter (or company name, if last name not present) |
+| `custom_field_id` | `string \| number` | No | Filter contacts by custom field value (combine with custom_field_value) |
+| `custom_field_value` | `string` | No | Filter contacts by custom field value (combine with custom_field_id) |
+| `lead_source` | `string` | No | Return contacts of a specific lead source (only use one of lead_source and lead_source_id at a time) |
+| `lead_source_id` | `string \| number` | No | Return contacts of a specific lead source (only use one of lead_source and lead_source_id at a time) |
+| `status_id` | `string \| number` | No | Return contacts of a particular status |
+| `owner_id` | `string \| number` | No | Return contacts owned by a specific user |
+| `company_id` | `string \| number` | No | Return contacts from a specific company (only use one of company_id, tag or filter_id at a time) |
+| `tag` | `string` | No | Filter contacts by tag (only use one of company_id, tag or filter_id at a time) |
+| `filter_id` | `string \| number` | No | Apply filter to contact listing (only use one of company_id, tag or filter_id at a time) |
+| `date_filter` | `created_at \| modified_at \| updated_at` | No | Signals which date field to be used for only returning resources, added or edited, in a specified date range (only to be used with since and/or until, not with... |
+| `since` | `string` | No | Specifies the start of the date range to filter resources, which have been added or edited (use with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `until` | `string` | No | Specifies the end of the date range to filter resources, which have been added or edited (use with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `modified_since` | `string` | No | Return only resources that were modified since specified time (cannot be used with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `unmodified_since` | `string` | No | Return only resources that were unmodified since specified time (cannot be used with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `sort_by` | `created_at \| modified_at \| first_name \| last_name \| company_name \| name` | No | Specify field by which to order the results (use in conjunction with order) |
+| `order` | `asc \| desc` | No | Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by) |
+| `page` | `number` | No | Page number. Starts from 1. |
+| `per_page` | `number` | No | Number of records to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contacts?: {
+    contact?: {
+      id?: number | string | null,
+      title?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      job_title?: string | null,
+      starred?: boolean | null,
+      photo_url?: string | null,
+      company_id?: number | string | null,
+      company_name?: string | null,
+      urls?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null,
+      phones?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null,
+      emails?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null,
+      address_list?: {
+        address?: string | null,
+        city?: string | null,
+        state?: string | null,
+        zip_code?: string | null,
+        country_code?: string | null,
+        type?: string | null
+      }[] | null,
+      status?: string | null,
+      status_id?: number | string | null,
+      tags?: string[] | null,
+      lead_source_id?: number | string | null,
+      lead_source?: string | null,
+      background?: string | null,
+      owner_id?: number | string | null,
+      custom_fields?: {
+        custom_field?: {
+          id?: number | string | null,
+          name?: string | null,
+          type?: string | null,
+          position?: number | string | null,
+          choices?: string[] | null
+        } | null,
+        value?: string | null
+      }[] | null,
+      letter?: string | null,
+      pending_deal?: boolean | null,
+      total_pendings?: number | string | null,
+      total_deals_count?: number | string | null,
+      company_size?: number | string | null,
+      sales_closed_for?: string[] | null,
+      closed_sales?: {
+        user_id?: number | string | null,
+        closed_at?: number | string | null,
+        comment?: string | null
+      }[] | null,
+      google_contacts_data?: {
+        account_email?: string | null,
+        id?: number | string | null,
+        saved_at?: number | string | null
+      } | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    } | null,
+    next_actions?: {
+      id?: number | string | null,
+      assignee_id?: number | string | null,
+      contact_id?: number | string | null,
+      text?: string | null,
+      status?: string | null,
+      date?: string | null,
+      exact_time?: number | string | null,
+      position?: number | string | null,
+      done?: boolean | null,
+      done_at?: string | null,
+      externally_controlled?: boolean | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    }[] | null,
+    next_action?: {
+      id?: number | string | null,
+      assignee_id?: number | string | null,
+      contact_id?: number | string | null,
+      text?: string | null,
+      status?: string | null,
+      date?: string | null,
+      exact_time?: number | string | null,
+      position?: number | string | null,
+      done?: boolean | null,
+      done_at?: string | null,
+      externally_controlled?: boolean | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    } | null,
+    queued_actions?: {
+      id?: number | string | null,
+      assignee_id?: number | string | null,
+      contact_id?: number | string | null,
+      text?: string | null,
+      status?: string | null,
+      date?: string | null,
+      exact_time?: number | string | null,
+      position?: number | string | null,
+      done?: boolean | null,
+      done_at?: string | null,
+      externally_controlled?: boolean | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    }[] | null,
+    next_action_conflicts?: any[] | null,
+    company?: {
+      id?: number | string | null,
+      image?: string | null,
+      name?: string | null,
+      description?: string | null,
+      phone?: string | null,
+      photo_url?: string | null,
+      url?: string | null,
+      address?: {
+        address?: string | null,
+        city?: string | null,
+        state?: string | null,
+        zip_code?: string | null,
+        country_code?: string | null
+      } | null,
+      company_fields?: {
+        company_field?: {
+          id?: number | string | null,
+          name?: string | null,
+          type?: string | null,
+          position?: number | string | null,
+          choices?: string[] | null
+        } | null,
+        value?: string | null
+      }[] | null,
+      syncing_status?: boolean | null,
+      synced_status_id?: number | string | null,
+      syncing_tags?: boolean | null,
+      synced_tags?: string[] | null,
+      contacts_count?: number | string | null,
+      won_deals_count?: number | string | null,
+      total_won_amount?: number | string | null,
+      pending_deals_count?: number | string | null,
+      total_pending_amount?: number | string | null,
+      contacts?: {
+        contact?: {
+          id?: number | string | null,
+          title?: string | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          job_title?: string | null,
+          starred?: boolean | null,
+          photo_url?: string | null,
+          company_id?: number | string | null,
+          company_name?: string | null,
+          urls?: {
+            type?: string | null,
+            value?: string | null
+          }[] | null,
+          phones?: {
+            type?: string | null,
+            value?: string | null
+          }[] | null,
+          emails?: {
+            type?: string | null,
+            value?: string | null
+          }[] | null,
+          address_list?: {
+            address?: string | null,
+            city?: string | null,
+            state?: string | null,
+            zip_code?: string | null,
+            country_code?: string | null,
+            type?: string | null
+          }[] | null,
+          status?: string | null,
+          status_id?: number | string | null,
+          tags?: string[] | null,
+          lead_source_id?: number | string | null,
+          lead_source?: string | null,
+          background?: string | null,
+          owner_id?: number | string | null,
+          custom_fields?: {
+            custom_field?: {
+              id?: number | string | null,
+              name?: string | null,
+              type?: string | null,
+              position?: number | string | null,
+              choices?: string[] | null
+            } | null,
+            value?: string | null
+          }[] | null,
+          letter?: string | null,
+          pending_deal?: boolean | null,
+          total_pendings?: number | string | null,
+          total_deals_count?: number | string | null,
+          company_size?: number | string | null,
+          sales_closed_for?: string[] | null,
+          closed_sales?: {
+            user_id?: number | string | null,
+            closed_at?: number | string | null,
+            comment?: string | null
+          }[] | null,
+          google_contacts_data?: {
+            account_email?: string | null,
+            id?: number | string | null,
+            saved_at?: number | string | null
+          } | null,
+          created_at?: string | null,
+          modified_at?: string | null
+        } | null,
+        next_actions?: {
+          id?: number | string | null,
+          assignee_id?: number | string | null,
+          contact_id?: number | string | null,
+          text?: string | null,
+          status?: string | null,
+          date?: string | null,
+          exact_time?: number | string | null,
+          position?: number | string | null,
+          done?: boolean | null,
+          done_at?: string | null,
+          externally_controlled?: boolean | null,
+          created_at?: string | null,
+          modified_at?: string | null
+        }[] | null,
+        next_action?: {
+          id?: number | string | null,
+          assignee_id?: number | string | null,
+          contact_id?: number | string | null,
+          text?: string | null,
+          status?: string | null,
+          date?: string | null,
+          exact_time?: number | string | null,
+          position?: number | string | null,
+          done?: boolean | null,
+          done_at?: string | null,
+          externally_controlled?: boolean | null,
+          created_at?: string | null,
+          modified_at?: string | null
+        } | null,
+        queued_actions?: {
+          id?: number | string | null,
+          assignee_id?: number | string | null,
+          contact_id?: number | string | null,
+          text?: string | null,
+          status?: string | null,
+          date?: string | null,
+          exact_time?: number | string | null,
+          position?: number | string | null,
+          done?: boolean | null,
+          done_at?: string | null,
+          externally_controlled?: boolean | null,
+          created_at?: string | null,
+          modified_at?: string | null
+        }[] | null,
+        next_action_conflicts?: any[] | null
+      }[] | null,
+      pending_deals?: {
+        deal?: {
+          id?: number | string | null,
+          contact_id?: number | string | null,
+          owner_id?: number | string | null,
+          pipeline_id?: number | string | null,
+          sales_pipeline_id?: number | string | null,
+          name?: string | null,
+          text?: string | null,
+          stage?: number | string | null,
+          status?: string | null,
+          expected_close_date?: string | null,
+          close_date?: string | null,
+          date?: string | null,
+          amount?: number | string | null,
+          months?: number | string | null,
+          cost?: number | string | null,
+          margin?: number | string | null,
+          total_amount?: number | string | null,
+          total_cost?: number | string | null,
+          commission_base?: string | null,
+          commission_type?: string | null,
+          commission?: number | string | null,
+          commission_percentage?: number | string | null,
+          reason_lost_id?: number | string | null,
+          deal_fields?: {
+            deal_field?: {
+              id?: number | string | null,
+              name?: string | null,
+              type?: string | null,
+              position?: number | string | null,
+              choices?: string[] | null
+            } | null,
+            value?: string | null
+          }[] | null,
+          has_deal_items?: boolean | null,
+          deal_items?: {
+            id?: number | string | null,
+            name?: string | null,
+            description?: string | null,
+            cost?: number | string | null,
+            price?: number | string | null,
+            amount?: number | string | null,
+            qty?: number | string | null,
+            deal_id?: number | string | null,
+            predefined_item_id?: number | string | null,
+            position?: number | string | null,
+            created_at?: string | null,
+            modified_at?: string | null
+          }[] | null,
+          author?: string | null,
+          has_related_notes?: boolean | null,
+          attachments?: {
+            id?: number | string | null,
+            filename?: string | null,
+            custom_filename?: string | null,
+            pinned?: boolean | null,
+            pinned_at?: string | null,
+            size?: number | string | null,
+            storage_provider?: string | null,
+            url?: string | null,
+            url_expires_at?: string | null,
+            thumbnail?: {
+              url?: string | null
+            } | null
+          }[] | null,
+          contact_info?: {
+            contact_name?: string | null,
+            company?: string | null
+          } | null,
+          owner?: {
+            id?: number | string | null,
+            name?: string | null,
+            email?: string | null
+          } | null,
+          previous_pipeline_stages?: Record<string, any> | null,
+          created_at?: string | null,
+          modified_at?: string | null,
+          linked_contacts?: {
+            id?: number | string | null,
+            contact_name?: string | null,
+            company?: string | null,
+            photo_url?: string | null
+          }[] | null
+        } | null
+      }[] | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    } | null
+  }[] | null,
+  total_count?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  max_page?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

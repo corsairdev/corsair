@@ -1,0 +1,303 @@
+---
+title: "OnePageCRM API: Relationship Types"
+sidebarTitle: "Relationship Types"
+description: "OnePageCRM API reference for Relationship Types: 5 `onepagecrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OnePageCRM API reference](/plugins/onepagecrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`relationshipTypes.create`
+
+Creates a relationship type from a variants list: one variant name makes a symmetrical type (Partner/Partner), two make a directional one (Manager/Reports to). Whether a type is symmetrical is derived from that count, not set directly.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.relationshipTypes.create({
+	body: {
+		variants: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  variants?: {
+    name?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  relationship_types?: {
+    relationship_type?: {
+      id?: number | string | null,
+      symmetrical?: boolean | null,
+      relationship_variants?: {
+        id?: number | string | null,
+        name?: string | null
+      }[] | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`relationshipTypes.delete`
+
+Deletes a relationship type and every relationship that uses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onepagecrm.api.relationshipTypes.delete({ relationship_type_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `relationship_type_id` | `string \| number` | Yes | Relationship type ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`relationshipTypes.get`
+
+Returns one relationship type with its variants. A single variant means the type is symmetrical and both contacts get the same label; two variants mean each end of the relationship gets a different one.
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.relationshipTypes.get({ relationship_type_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `relationship_type_id` | `string \| number` | Yes | Relationship type ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  relationship_type?: {
+    id?: number | string | null,
+    symmetrical?: boolean | null,
+    relationship_variants?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    created_at?: string | null,
+    modified_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`relationshipTypes.list`
+
+Returns the relationship types defined on your account, each with its variants — the labels used for the two ends of a relationship. A type with one variant is symmetrical (Partner/Partner); one with two is directional (Manager/Reports to).
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.relationshipTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search relationship types by relationship variants |
+| `symmetrical` | `boolean` | No | Filter only symmetrical/non-symmetrical relationship types |
+| `date_filter` | `created_at \| modified_at \| updated_at` | No | Signals which date field to be used for only returning resources, added or edited, in a specified date range (only to be used with since and/or until, not with... |
+| `since` | `string` | No | Specifies the start of the date range to filter resources, which have been added or edited (use with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `until` | `string` | No | Specifies the end of the date range to filter resources, which have been added or edited (use with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `modified_since` | `string` | No | Return only resources that were modified since specified time (cannot be used with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `unmodified_since` | `string` | No | Return only resources that were unmodified since specified time (cannot be used with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `sort_by` | `created_at \| modified_at` | No | Specify field by which to order the results (use in conjunction with order) |
+| `order` | `asc \| desc` | No | Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by) |
+| `page` | `number` | No | Page number. Starts from 1. |
+| `per_page` | `number` | No | Number of records to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  relationship_types?: {
+    relationship_type?: {
+      id?: number | string | null,
+      symmetrical?: boolean | null,
+      relationship_variants?: {
+        id?: number | string | null,
+        name?: string | null
+      }[] | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    } | null
+  }[] | null,
+  total_count?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  max_page?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`relationshipTypes.rename`
+
+Renames a relationship type's variants: send the full set of existing variant ids with new names. Variants cannot be added or removed, and a type cannot switch between symmetrical and directional.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.relationshipTypes.rename({
+	relationship_type_id: '1201',
+	body: {
+		variants: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `relationship_type_id` | `string \| number` | Yes | Relationship type ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  variants?: {
+    id?: string | number,
+    name?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  relationship_type?: {
+    id?: number | string | null,
+    symmetrical?: boolean | null,
+    relationship_variants?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null,
+    created_at?: string | null,
+    modified_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

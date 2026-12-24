@@ -1,0 +1,281 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { endpointMeta } from './endpoints';
+import { errorHandlers } from './error-handlers';
+import type { onepagecrmEndpointSchemas } from './index';
+import { onepagecrm } from './index';
+
+// The independent request snapshots cover heterogeneous JSON bodies and replies.
+type Case = {
+	id: keyof typeof onepagecrmEndpointSchemas;
+	args: object;
+	response: unknown;
+	url: string;
+	method: string;
+	headers: Record<string, string>;
+	risk: string;
+	// The request body depends on the operation.
+	body: unknown;
+	status?: number;
+};
+const wire: Case[] = JSON.parse(
+	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
+);
+const options = { key: 'fixture', userId: '5417f8291da41712270a0042' };
+const plugin = onepagecrm({ ...options, permissions: { mode: 'open' } });
+const app = createCorsair({ plugins: [plugin] });
+// Each operation has its own signature. The table invokes them by group and verb.
+const api = app.onepagecrm.api as unknown as Record<
+	string,
+	Record<string, (args: object) => Promise<unknown>>
+>;
+function call(id: string, args: object) {
+	const [g, v] = id.split('.');
+	return api[g!]![v!]!(args);
+}
+const mock = jest
+	.spyOn(globalThis, 'fetch')
+	.mockRejectedValue(new Error('offline'));
+afterEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+it.each(wire)('$id $method', async (c) => {
+	mock.mockResolvedValueOnce(
+		new Response(c.response === null ? null : JSON.stringify(c.response), {
+			status: c.status ?? 200,
+			headers: { 'Content-Type': 'application/json' },
+		}),
+	);
+	expect(await call(c.id, c.args)).toBeDefined();
+	expect(mock).toHaveBeenCalledTimes(1);
+	const [url, init] = mock.mock.calls[0]!;
+	expect(String(url)).toBe(c.url);
+	expect(init?.redirect).toBe('error');
+	expect(init?.method).toBe(c.method);
+	const h = new Headers(init?.headers);
+	for (const [k, v] of Object.entries(c.headers)) expect(h.get(k)).toBe(v);
+	expect(h.get('content-type')).toBe(c.headers['Content-Type'] ?? null);
+	expect(init?.body ? JSON.parse(String(init.body)) : null).toEqual(c.body);
+	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+});
+it('covers every published operation', () =>
+	expect(
+		[
+			...wire.map((c) => c.id),
+			'contacts.setPhoto',
+			'companies.setLogo',
+			'attachments.upload',
+		].sort(),
+	).toEqual(Object.keys(endpointMeta).sort()));
+const readCase = wire.find((c) => c.risk === 'read')!;
+const change = wire.find((c) => c.risk !== 'read')!;
+it('rejects malformed replies and never replays an ambiguous change', async () => {
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(readCase.id, readCase.args)).rejects.toThrow();
+	await expect(call(change.id, change.args)).rejects.toThrow(
+		/check the outcome/i,
+	);
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+it.each([readCase, change])(
+	'keeps status and Retry-After on $id without exposing request data',
+	async (c) => {
+		mock.mockResolvedValueOnce(
+			new Response('private details', {
+				status: 429,
+				headers: { 'Retry-After': '61' },
+			}),
+		);
+		const e = await call(c.id, c.args).catch((error: Error) => error);
+		expect(e).toBeInstanceOf(ApiError);
+		expect(e).toMatchObject({ status: 429, retryAfter: 61000 });
+		expect(JSON.stringify(e)).not.toContain('private details');
+		expect(await errorHandlers.RATE_LIMIT.handler(e as Error)).toMatchObject({
+			maxRetries: 0,
+		});
+	},
+);
+it('refuses credentials for other accounts, tenants and older SDKs', async () => {
+	for (const ctx of [
+		{ tenantId: 'other', hasExplicitAccount: false },
+		{ tenantId: 'default', hasExplicitAccount: true },
+		{ tenantId: 'default' },
+	])
+		await expect(
+			plugin.keyBuilder!(ctx as never, 'endpoint'),
+		).rejects.toThrow();
+	const broken = onepagecrm({ ...options, key: 'bad\nkey' });
+	await expect(
+		broken.keyBuilder!(
+			{ tenantId: 'default', hasExplicitAccount: false } as never,
+			'endpoint',
+		),
+	).rejects.toThrow();
+});
+it('only changes the fields that were sent', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			status: 0,
+			message: 'OK',
+			timestamp: 1,
+			data: { contact: { id: '1' } },
+		}),
+	);
+	await call('contacts.update', {
+		contact_id: '1',
+		body: { job_title: 'Head of Partnerships' },
+	});
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://app.onepagecrm.com/api/v3/contacts/1?partial=true',
+	);
+	expect(mock.mock.calls[0]![1]!.body).toBe(
+		'{"job_title":"Head of Partnerships"}',
+	);
+});
+it('tells a rate limit from a missing permission, both sent as 403', async () => {
+	mock.mockResolvedValueOnce(
+		new Response('Rate Limit Exceeded', {
+			status: 403,
+			headers: { 'Content-Type': 'text/plain' },
+		}),
+	);
+	expect(
+		await call('contacts.create', { body: { last_name: 'Lovelace' } }).catch(
+			(x: Error) => x,
+		),
+	).toMatchObject({ status: 429 });
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				status: 403,
+				message: 'private words',
+				error_name: 'no_permission_to_complete_action',
+				error_message: 'Insufficient OAuth scope. Required: crm',
+				errors: {},
+			},
+			{ status: 403 },
+		),
+	);
+	const e = await call('contacts.create', {
+		body: { last_name: 'Lovelace' },
+	}).catch((x: Error) => x);
+	expect(e).toMatchObject({ status: 403 });
+	expect(String(e)).toMatch(/may not do that/);
+	expect(String(e)).not.toContain('private words');
+});
+it('removes the API key and webhook secrets from replies', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			status: 0,
+			data: {
+				user_id: '1',
+				auth_key: 'k3y',
+				user: { user: { id: '1', auth_key: 'k3y', first_name: 'Ana' } },
+			},
+		}),
+	);
+	const settings = await call('account.getSettings', {});
+	expect(JSON.stringify(settings)).not.toContain('k3y');
+	expect(settings).toMatchObject({
+		data: { user: { user: { first_name: 'Ana' } } },
+	});
+	mock.mockResolvedValueOnce(
+		Response.json({
+			status: 0,
+			data: {
+				webhooks: [
+					{ webhook: { id: '1', secretkey: 's3cret' } },
+					{ id: '2', secretkey: 's3cret' },
+				],
+			},
+		}),
+	);
+	expect(
+		JSON.stringify(await call('webhookSubscriptions.list', {})),
+	).not.toContain('s3cret');
+});
+it('stores a file, then attaches it, and keeps the API key away from storage', async () => {
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				status: 0,
+				data: {
+					url: 'https://s3-us-west-1.amazonaws.com/bucket/',
+					fields: {
+						key: '',
+						acl: 'private',
+						'x-ignore-pattern': 'x',
+						policy: 'p',
+					},
+				},
+			}),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 201 }))
+		.mockResolvedValueOnce(
+			Response.json(
+				{ status: 0, data: { attachment: { id: '9' } } },
+				{ status: 201 },
+			),
+		);
+	await call('attachments.upload', {
+		contact_id: 'c1',
+		reference_type: 'note',
+		reference_id: 'n1',
+		file: { url: 'data:text/plain;base64,aGVsbG8=', filename: 'a.txt' },
+	});
+	const form = mock.mock.calls[1]![1]!.body as FormData;
+	expect(mock.mock.calls[1]![1]!.headers).toBeUndefined();
+	expect([
+		form.get('acl'),
+		form.get('policy'),
+		form.get('x-ignore-pattern'),
+		form.get('filename'),
+	]).toEqual(['private', 'p', null, 'a.txt']);
+	expect(String(form.get('key'))).toMatch(/^c1\/\d+\/a\.txt$/);
+	expect(JSON.parse(String(mock.mock.calls[2]![1]!.body))).toEqual({
+		reference_type: 'note',
+		reference_id: 'n1',
+		contact_id: 'c1',
+		name: 'a.txt',
+		key: form.get('key'),
+		size: 5,
+	});
+	mock.mockResolvedValueOnce(
+		Response.json({
+			status: 0,
+			data: { url: 'https://example.org/bucket/', fields: {} },
+		}),
+	);
+	await expect(
+		call('attachments.upload', {
+			contact_id: 'c1',
+			reference_type: 'note',
+			reference_id: 'n1',
+			file: { url: 'data:text/plain;base64,aGVsbG8=', filename: 'a.txt' },
+		}),
+	).rejects.toThrow();
+	expect(mock).toHaveBeenCalledTimes(4);
+});
+it('sends a photo as base64', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ status: 0, data: { contact: { id: '1' } } }),
+	);
+	await call('contacts.setPhoto', {
+		contact_id: '1',
+		file: { url: 'data:image/png;base64,aGVsbG8=', filename: 'a.png' },
+	});
+	expect(mock.mock.calls[0]![1]!.body).toBe('{"image":"aGVsbG8="}');
+});
+it('needs the user ID with a key, and not with a sign-in', async () => {
+	await expect(
+		onepagecrm({ key: 'k' }).keyBuilder!(
+			{ tenantId: 'default', hasExplicitAccount: false } as never,
+			'endpoint',
+		),
+	).rejects.toThrow(/user_id/);
+});
