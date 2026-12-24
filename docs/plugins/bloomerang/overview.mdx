@@ -1,0 +1,170 @@
+---
+title: "Bloomerang plugin"
+sidebarTitle: "Overview"
+description: "Find constituents and households, record donations, update fundraising campaigns and manage follow-up tasks."
+---
+
+Use **Bloomerang** through Corsair: one client, typed API calls.
+
+Recording gifts requires OAuth. API keys can only read gifts. Copy your private API key from the CRM user settings. Verify the connection with users.current. For OAuth register your application and callback with Bloomerang by email. Use the StandardEditFinancialData grant for the transaction, soft credit and refund mutations.
+
+Use skip and take for pages where available. Use constituents.search to find an account ID. Confirm the account before a merge. Check the transaction record before repeating a financial change. The plugin does not retrieve API keys or receive unsigned events.
+
+[API reference](https://bloomerang.com/api/rest-api)
+
+**What you get:**
+
+- 113 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/bloomerang better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/bloomerang better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/bloomerang better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/bloomerang better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { bloomerang } from '@corsair-dev/bloomerang';
+
+export const corsair = createCorsair({
+	plugins: [
+		bloomerang({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Bloomerang credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+bloomerang({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a registered Corsair app. Until registration is complete, use your own OAuth app or API key.
+
+```ts
+bloomerang({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Bloomerang OAuth app.
+
+```ts
+bloomerang({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'bloomerang',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Gets the user corresponding to the private API key used.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bloomerang.api.users.current({});
+```
+
+
+**`addresses.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bloomerang.api.addresses.create({
+	body: {
+		AccountId: 12,
+		Type: 'Home',
+		Country: 'United States',
+		Street: '100 Example Street',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/bloomerang/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/bloomerang/api">
+    Every `bloomerang.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

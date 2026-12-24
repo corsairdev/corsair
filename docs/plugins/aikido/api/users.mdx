@@ -1,0 +1,261 @@
+---
+title: "Aikido Security API: Users"
+sidebarTitle: "Users"
+description: "Aikido Security API reference for Users: 7 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## disableUser
+
+`users.disableUser`
+
+Disable (remove from the workspace) the specified user Requires users:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.users.disableUser({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`users.get`
+
+Returns the specified user details Requires users:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.users.get({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## list
+
+`users.list`
+
+Returns a list of all the users Requires users:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_team_id` | `number \| string` | No | — |
+| `include_inactive` | `number` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listIdeAdoption
+
+`users.listIdeAdoption`
+
+Returns a list of all the users that have an active IDE token Requires users:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.users.listIdeAdoption({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ide` | `string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listPendingInvites
+
+`users.listPendingInvites`
+
+Returns unused user invites that have not been accepted yet. Includes email invites and shareable link invites. Requires users:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.users.listPendingInvites({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listUserLoginHistory
+
+`users.listUserLoginHistory`
+
+Returns a paginated list of user login events in your workspace, newest first. Requires users:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.users.listUserLoginHistory({ page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `filter_user_id` | `number \| string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## updateUserRights
+
+`users.updateUserRights`
+
+Update the specified user rights Requires users:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.users.updateUserRights({
+	user_id: 1,
+	body: {
+		role: 'default',
+		read_only: 0,
+		permissions: {
+			can_ignore_issues: 1,
+			can_snooze_issues: 1,
+			can_change_issue_severity: 1,
+			can_manage_teams: 1,
+			can_manage_clouds: 1,
+			can_manage_containers: 1,
+			can_manage_domains: 1,
+			can_manage_repos: 1,
+			can_manage_code_quality: 1,
+			can_export_data: 1,
+			can_manage_endpoint_protection: 1,
+			can_manage_pentests: 1,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role: string,
+  read_only?: number,
+  permissions?: {
+    can_ignore_issues?: number,
+    can_snooze_issues?: number,
+    can_change_issue_severity?: number,
+    can_manage_teams?: number,
+    can_manage_clouds?: number,
+    can_manage_containers?: number,
+    can_manage_domains?: number,
+    can_manage_repos?: number,
+    can_manage_pentests?: number,
+    can_manage_code_quality?: number,
+    can_export_data?: number,
+    can_manage_endpoint_protection?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

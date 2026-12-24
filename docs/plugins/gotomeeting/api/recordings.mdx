@@ -1,0 +1,236 @@
+---
+title: "GoTo Meeting API: Recordings"
+sidebarTitle: "Recordings"
+description: "GoTo Meeting API reference for Recordings: 3 `gotomeeting.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoTo Meeting API reference](/plugins/gotomeeting/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`recordings.list`
+
+Get all the recording assets associated with online recordings of the webinarKey.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.recordings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarKey` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  recordingAssetKey?: string | number | null,
+  productName?: string | null,
+  createTime?: string | null,
+  creatorKey?: string | number | null,
+  accountKey?: string | number | null,
+  totalReferenceCount?: number | null,
+  mp4DownloadUrl?: string | null,
+  transcriptDownloadUrl?: string | null,
+  recordingShareUrl?: string | null,
+  webinarKey?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`recordings.search`
+
+Search completed recordings for the signed-in organizer. Recordings and transcripts come back as download links. Optional includes adds sharing links or webinar keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.recordings.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `includes` | `(recordingShareUrl \| webinarKey)[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accountKey: string | number,
+  name?: string,
+  sortField?: string,
+  sortOrder?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  recordingAssets: {
+    name?: string | null,
+    recordingAssetKey?: string | number | null,
+    productName?: string | null,
+    createTime?: string | null,
+    creatorKey?: string | number | null,
+    accountKey?: string | number | null,
+    totalReferenceCount?: number | null,
+    mp4DownloadUrl?: string | null,
+    transcriptDownloadUrl?: string | null,
+    recordingShareUrl?: string | null,
+    webinarKey?: string | number | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number | null,
+  totalElements?: number | null,
+  totalPages?: number | null,
+  number?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchForAccount
+
+`recordings.searchForAccount`
+
+Search recordings across an account with administrator access.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.recordings.searchForAccount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountKey` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `includes` | `(recordingShareUrl \| webinarKey)[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organizerKey: string | number,
+  name?: string,
+  sortField?: string,
+  sortOrder?: string,
+  fromTime?: string,
+  toTime?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  recordingAssets: {
+    name?: string | null,
+    recordingAssetKey?: string | number | null,
+    productName?: string | null,
+    createTime?: string | null,
+    creatorKey?: string | number | null,
+    accountKey?: string | number | null,
+    totalReferenceCount?: number | null,
+    mp4DownloadUrl?: string | null,
+    transcriptDownloadUrl?: string | null,
+    recordingShareUrl?: string | null,
+    webinarKey?: string | number | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number | null,
+  totalElements?: number | null,
+  totalPages?: number | null,
+  number?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
