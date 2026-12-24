@@ -14,7 +14,7 @@ export const routes = {
 	'accounts.create': {
 		method: 'POST',
 		path: '/accounts',
-		description: 'Create an account without sending the system email.',
+		description: 'Create an account without sending an email or a text opt-in.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -104,7 +104,8 @@ export const routes = {
 	'accounts.update': {
 		method: 'PATCH',
 		path: '/accounts/{id}',
-		description: 'Patch an account. sendSystemEmail can email the constituent.',
+		description:
+			'Patch an account. sendSystemEmail can email the constituent, and sendTextOptIn can text them.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -3042,7 +3043,7 @@ export const routes = {
 		method: 'POST',
 		path: '/accounts',
 		description:
-			'Creates an account. sendSystemEmail can email the constituent.',
+			'Creates an account. sendSystemEmail can email the constituent, and sendTextOptIn can text them.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',

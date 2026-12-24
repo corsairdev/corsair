@@ -1,53 +1,71 @@
-import { endpointMeta, sendsMail } from './endpoints';
+import {
+	endpointMeta,
+	endpointSchemas,
+	endpoints,
+	messages,
+} from './endpoints';
 
-it('finds an email request anywhere in a calculation', () => {
-	expect(sendsMail({ body: { sendSystemEmail: true } })).toBe(true);
-	expect(
-		sendsMail({
-			body: { items: [{ membership: { sendAcknowledgeEmail: 'true' } }] },
-		}),
-	).toBe(true);
-	expect(
-		sendsMail({
-			body: { sendSystemEmail: false, sendAcknowledgeLetter: null, note: 'x' },
-		}),
-	).toBe(false);
-});
-it('refuses to email a constituent from a read, before any request', async () => {
-	const { endpoints } = await import('./endpoints');
-	const fetch = jest.spyOn(globalThis, 'fetch');
-	// Only the key is read before the refusal.
-	const ctx = { key: 'k' } as unknown as Parameters<
-		typeof endpoints.memberships.calculateFee
-	>[0];
-	const wire = require('./wire.json') as {
-		id: string;
-		args: { body: object };
-	}[];
-	for (const id of [
-		'eventRegistrations.calculateEventRegistration',
-		'memberships.calculateDates',
+type Id = keyof typeof endpointMeta;
+// The ID picks one of several endpoint types, so the call is untyped.
+const run = (id: Id, args: object) => {
+	const [group, name] = id.split('.') as [string, string];
+	const call = Reflect.get(Reflect.get(endpoints, group), name) as (
+		ctx: { key: string },
+		args: object,
+	) => Promise<unknown>;
+	return call({ key: 'k' }, args);
+};
+const account = {
+	individualAccount: {
+		primaryContact: { firstName: 'Ada', lastName: 'Lovelace' },
+	},
+};
+afterEach(() => jest.restoreAllMocks());
+
+it.each<[Id, object]>([
+	[
+		'accounts.create',
+		{
+			individualAccount: { ...account.individualAccount, sendTextOptIn: true },
+		},
+	],
+	['memberships.calculateDates', { sendAutoRenewalEnabledEmail: true }],
+	[
 		'memberships.calculateFee',
+		{ subMembers: [{ sendAcknowledgeEmail: true }] },
+	],
+	[
 		'orders.calculate',
+		{
+			id: '12',
+			orderDate: '2027-01-01',
+			accountId: '12',
+			donations: [{ id: '1', amount: 5, sendAcknowledgeEmail: true }],
+		},
+	],
+	[
 		'orders.listShippingMethod',
-	] as const) {
-		const [group, name] = id.split('.') as [string, string];
-		// The ID picks one of several endpoint types, so call it untyped.
-		const run = Reflect.get(Reflect.get(endpoints, group), name) as (
-			c: typeof ctx,
-			args: unknown,
-		) => Promise<unknown>;
-		const { args } = wire.find((c) => c.id === id)!;
-		const flag = id.startsWith('event')
-			? 'sendSystemEmail'
-			: 'sendAcknowledgeEmail';
-		await expect(
-			run(ctx, { ...args, body: { ...args.body, [flag]: true } }),
-		).rejects.toThrow(
-			// Orders take the options only inside their items.
-			id.startsWith('orders') ? /email|input at body/ : /email/,
-		);
-		expect(endpointMeta[id].description).not.toMatch(/can email/);
-	}
+		{
+			countryId: '12',
+			zipCode: '10001',
+			products: [{ productId: '3', sendAcknowledgeEmail: true }],
+		},
+	],
+])('%s refuses to message a person, before any request', async (id, body) => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	// The schema takes the option, so only the check stops it.
+	const parsed = endpointSchemas[id].input.safeParse({ body });
+	expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
+	await expect(run(id, { body })).rejects.toThrow(/text or write to a person/);
 	expect(fetch).not.toHaveBeenCalled();
+	expect(endpointMeta[id].description).not.toMatch(/can (email|text)/);
+});
+it('reads only real send options', () => {
+	expect(
+		messages({ sendSystemEmail: false, sendAcknowledgeLetter: null }),
+	).toBe(false);
+	expect(messages({ sendTo: 'a@example.org', note: 'sendSystemEmail' })).toBe(
+		false,
+	);
+	expect(messages({ items: [{ sendMatchedDonorEmail: 'true' }] })).toBe(true);
 });
