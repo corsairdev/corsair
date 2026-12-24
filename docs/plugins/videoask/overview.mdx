@@ -1,0 +1,159 @@
+---
+title: "VideoAsk plugin"
+sidebarTitle: "Overview"
+description: "Build and update videoasks, read responses, transcripts and metrics, and manage contacts, tags, brands and webhooks in VideoAsk."
+---
+
+Use **VideoAsk** through Corsair: one client, typed API calls.
+
+Register an app in VideoAsk under **Organization Settings &gt; Developer Apps**, with the callback URL Corsair shows you. Save its client ID and client secret, then sign in. The `offline_access` scope lets Corsair renew the sign-in.
+
+Start with `forms.list` or `forms.search`, then `responses.list` with a `form_id` and `responses.get` with a `contact_id` for the answers and transcripts. If you belong to several organizations, take an ID from `organizations.list` and pass it as `organization_id`.
+
+VideoAsk limits two reads: `responses.get` to 50 calls in 5 minutes and `questions.listAnswers` to 10 calls an hour.
+
+`questions.createFromFile`, `questions.replaceMedia` and `brands.uploadImage` take a public file link or base64 and do VideoAsk's two-step upload for you.
+
+VideoAsk does not sign its webhooks, so Corsair does not accept them as verified events. `webhooks.save` can still point one at your own server.
+
+**What you get:**
+
+- 61 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/videoask better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/videoask better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/videoask better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/videoask better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { videoask } from '@corsair-dev/videoask';
+
+export const corsair = createCorsair({
+	plugins: [
+		videoask({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+In VideoAsk, open Organization Settings, then Developer Apps, and register an app with the callback URL shown here. Copy its client ID and client secret.
+
+```ts
+videoask({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+One-click sign-in needs a Corsair app registered with VideoAsk. Use your own app until Hub offers it.
+
+```ts
+videoask({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'videoask',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List videoasks, newest first**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.videoask.api.forms.list({ limit: 20, offset: 0, organization_id: '5209e520-0abd-488e-85c9-5383456e1aee' });
+```
+
+
+**Set the brand, language, colors and font that new videoasks start with**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.videoask.api.organizations.updateDefaults({
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+	body: {
+		form_settings: { primary_color: '#379CFB', locale: 'es-ES' },
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/videoask/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/videoask/api">
+    Every `videoask.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

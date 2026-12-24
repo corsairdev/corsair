@@ -1676,6 +1676,7 @@ export const BaseProviders = [
 	'verifiemail',
 	'veriphone',
 	'vestaboard',
+	'videoask',
 	'vidyard',
 	'vimeo',
 	'vincere',
@@ -3460,6 +3461,7 @@ export const ProviderDisplayNames = {
 	verifiemail: 'VerifiEmail',
 	veriphone: 'Veriphone',
 	vestaboard: 'Vestaboard',
+	videoask: 'VideoAsk',
 	vidyard: 'Vidyard',
 	vimeo: 'Vimeo',
 	vincere: 'Vincere',
@@ -5251,6 +5253,7 @@ export type AllProviders =
 	| 'verifiemail'
 	| 'veriphone'
 	| 'vestaboard'
+	| 'videoask'
 	| 'vidyard'
 	| 'vimeo'
 	| 'vincere'
