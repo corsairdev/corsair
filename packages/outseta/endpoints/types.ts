@@ -1340,7 +1340,11 @@ export const outsetaEndpointInputSchemas = {
 	}),
 	'tickets.addCustomerResponse': z.strictObject({
 		caseUid: segment,
-		comment: segment,
+		comment: z
+			.string()
+			.min(1)
+			.refine((v) => v !== '.' && v !== '..')
+			.describe('The message.'),
 	}),
 	'articles.list': z.strictObject({
 		q: z

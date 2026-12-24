@@ -532,8 +532,8 @@ export const routes = {
 		path: '/api/v1/email/campaigns/broadcasts/{broadcastCampaignUid}',
 		query: [],
 		description:
-			'Edit the subject, text or sender of a broadcast. If it is already scheduled, the new version goes out. Leave Design out when you change the Body.',
-		riskLevel: 'write',
+			'Edit the subject, text or sender of a broadcast. If it is already scheduled, the new version goes out without another check. Leave Design out when you change the Body.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'broadcasts.update': {
@@ -977,7 +977,7 @@ export const routes = {
 		query: [],
 		description:
 			'Record your own event on an account, person or deal. A drip campaign can start or stop when Title matches its trigger, and that emails people.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		empty: true,
 	},
 	'subscriptions.list': {
