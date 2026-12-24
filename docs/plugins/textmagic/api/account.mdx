@@ -1,0 +1,358 @@
+---
+title: "Textmagic API: Account"
+sidebarTitle: "Account"
+description: "Textmagic API reference for Account: 8 `textmagic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Textmagic API reference](/plugins/textmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`account.get`
+
+Read your account, with its balance and time zone.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `displayTimeFormat` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `balance` | `number \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `currency` | `object \| null` | No | — |
+| `country` | `object \| null` | No | — |
+| `timezone` | `object \| null` | No | — |
+| `subaccountType` | `string \| null` | No | — |
+| `emailAccepted` | `boolean \| null` | No | — |
+| `phoneAccepted` | `boolean \| null` | No | — |
+| `avatar` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  id?: string | null,
+  unicodeSymbol?: string | null,
+  htmlSymbol?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="country full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timezone full type">
+
+```text
+{
+  id?: number | null,
+  area?: string | null,
+  dst?: number | null,
+  offset?: number | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="avatar full type">
+
+```text
+{
+  href?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCountries
+
+`account.listCountries`
+
+List countries with their codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.account.listCountries({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInvoices
+
+`account.listInvoices`
+
+List invoices. Only parent and administrator accounts can.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.account.listInvoices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  id?: number | null,
+  bundle?: number | null,
+  currency?: string | null,
+  vat?: number | null,
+  paymentMethod?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimezones
+
+`account.listTimezones`
+
+List time zones with their IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.account.listTimezones({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full` | `boolean` | No | Return each zone with its name and offset |
+
+
+
+**Output:** `object[] \| Record<string, JsonValue>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  offset?: number | null,
+  timezone?: string | null
+}[] | Record<string, JsonValue>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## ping
+
+`account.ping`
+
+Check that the username and key work.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.account.ping({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| null` | No | — |
+| `ping` | `string \| null` | No | — |
+| `utcDateTime` | `string \| null` | No | — |
+
+
+
+---
+
+## removeAvatar
+
+`account.removeAvatar`
+
+Delete your account picture.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.account.removeAvatar({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null \| null`
+
+
+---
+
+## setAvatar
+
+`account.setAvatar`
+
+Set your account picture, a PNG or JPG of up to 10 MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.textmagic.api.account.setAvatar({
+	file: { url: 'https://example.com/photo.jpg' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`account.update`
+
+Change your account's name, username, email, phone, company or time zone. The username is part of the API sign-in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.account.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | — |
+| `firstName` | `string` | No | Account first name. |
+| `lastName` | `string` | No | Account last name. |
+| `email` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `company` | `string` | No | Account company name. |
+| `timezone` | `number` | No | The timezome internal ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `timezone` | `number \| null` | No | — |
+
+
+
+---
+

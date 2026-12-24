@@ -1,0 +1,340 @@
+---
+title: "Textmagic API: Distribution Lists"
+sidebarTitle: "Distribution Lists"
+description: "Textmagic API reference for Distribution Lists: 5 `textmagic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Textmagic API reference](/plugins/textmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`distributionLists.create`
+
+Create an email address that texts its recipients every mail it gets. Anyone who knows the address can use it, and you pay for the texts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.distributionLists.create({
+	name: 'Support alerts',
+	recipients: {},
+	includeOptions: 'both',
+	maxLength: 6,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Distribution list name. |
+| `recipients` | `object` | Yes | Recipients of the distribution list. At least one recipient must be provided across contactIds, groupIds, segmentIds, folderIds and numbers. |
+| `includeOptions` | `body \| subject \| both` | Yes | Which part of the incoming email to include in the outgoing SMS. |
+| `maxLength` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | Yes | Maximum number of SMS parts per message (1-6). |
+| `sender` | `string \| null` | No | Phone number or sender ID the forwarded messages are sent from (reply-to). Leave empty to use the account default. |
+| `sourceType` | `string \| null` | No | Sender source type for the sender field (see Sender settings). |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  contactIds?: (string | number)[],
+  groupIds?: (string | number)[],
+  segmentIds?: (string | number)[],
+  folderIds?: (string | number)[],
+  numbers?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `membersCount` | `number \| null` | No | — |
+| `includeOptions` | `string \| null` | No | — |
+| `maxLength` | `number \| null` | No | — |
+| `recipients` | `object \| null` | No | — |
+| `senderSource` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  contactIds?: number[] | null,
+  groupIds?: number[] | null,
+  segmentIds?: number[] | null,
+  folderIds?: number[] | null,
+  numbers?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="senderSource full type">
+
+```text
+{
+  id?: number | null,
+  phone?: string | null,
+  type?: string | null,
+  countryId?: string | null,
+  label?: string | null,
+  status?: string | null,
+  carrierStatus?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`distributionLists.get`
+
+Read one distribution list with its recipients.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.distributionLists.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `membersCount` | `number \| null` | No | — |
+| `includeOptions` | `string \| null` | No | — |
+| `maxLength` | `number \| null` | No | — |
+| `recipients` | `object \| null` | No | — |
+| `senderSource` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  contactIds?: number[] | null,
+  groupIds?: number[] | null,
+  segmentIds?: number[] | null,
+  folderIds?: number[] | null,
+  numbers?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="senderSource full type">
+
+```text
+{
+  id?: number | null,
+  phone?: string | null,
+  type?: string | null,
+  countryId?: string | null,
+  label?: string | null,
+  status?: string | null,
+  carrierStatus?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`distributionLists.list`
+
+List distribution lists. Each has an email address, and mail sent there goes out as texts.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.distributionLists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `query` | `string` | No | Find distribution lists by name or email. |
+| `orderBy` | `email \| name \| membersCount` | No | Order results by some field. Default is email. |
+| `direction` | `asc \| desc` | No | Order direction. Default is desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  email?: string | null,
+  membersCount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`distributionLists.remove`
+
+Delete a distribution list. Its email address stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.distributionLists.remove({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## update
+
+`distributionLists.update`
+
+Replace a distribution list's settings and all its recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.distributionLists.update({
+	id: 7,
+	name: 'Support alerts',
+	recipients: {},
+	includeOptions: 'both',
+	maxLength: 6,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | Distribution list name. |
+| `recipients` | `object` | Yes | Recipients of the distribution list. At least one recipient must be provided across contactIds, groupIds, segmentIds, folderIds and numbers. |
+| `includeOptions` | `body \| subject \| both` | Yes | Which part of the incoming email to include in the outgoing SMS. |
+| `maxLength` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | Yes | Maximum number of SMS parts per message (1-6). |
+| `sender` | `string \| null` | No | Phone number or sender ID the forwarded messages are sent from (reply-to). Leave empty to use the account default. |
+| `sourceType` | `string \| null` | No | Sender source type for the sender field (see Sender settings). |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  contactIds?: (string | number)[],
+  groupIds?: (string | number)[],
+  segmentIds?: (string | number)[],
+  folderIds?: (string | number)[],
+  numbers?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `membersCount` | `number \| null` | No | — |
+| `includeOptions` | `string \| null` | No | — |
+| `maxLength` | `number \| null` | No | — |
+| `recipients` | `object \| null` | No | — |
+| `senderSource` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  contactIds?: number[] | null,
+  groupIds?: number[] | null,
+  segmentIds?: number[] | null,
+  folderIds?: number[] | null,
+  numbers?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="senderSource full type">
+
+```text
+{
+  id?: number | null,
+  phone?: string | null,
+  type?: string | null,
+  countryId?: string | null,
+  label?: string | null,
+  status?: string | null,
+  carrierStatus?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

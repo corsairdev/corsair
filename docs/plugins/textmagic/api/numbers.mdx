@@ -1,0 +1,281 @@
+---
+title: "Textmagic API: Numbers"
+sidebarTitle: "Numbers"
+description: "Textmagic API reference for Numbers: 5 `textmagic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Textmagic API reference](/plugins/textmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buy
+
+`numbers.buy`
+
+Buy a dedicated number. It costs money every month.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.numbers.buy({ phone: '447860021130', country: 'GB', userId: 5501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | Yes | Dedicated phone number. |
+| `country` | `string` | Yes | Two-letter country code, such as GB |
+| `userId` | `string \| number` | Yes | Assigned dedicated number. This number will be available for this account only. You cannot transfer numbers between sub-accounts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`numbers.get`
+
+Read one dedicated number.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.numbers.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `displayTimeFormat` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `purchasedAt` | `string \| null` | No | — |
+| `expireAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `country` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  displayTimeFormat?: string | null,
+  username?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  status?: string | null,
+  balance?: number | null,
+  phone?: string | null,
+  company?: string | null,
+  currency?: {
+    id?: string | null,
+    unicodeSymbol?: string | null,
+    htmlSymbol?: string | null
+  } | null,
+  country?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  timezone?: {
+    id?: number | null,
+    area?: string | null,
+    dst?: number | null,
+    offset?: number | null,
+    timezone?: string | null
+  } | null,
+  subaccountType?: string | null,
+  emailAccepted?: boolean | null,
+  phoneAccepted?: boolean | null,
+  avatar?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="country full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`numbers.list`
+
+List your dedicated numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.numbers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `surveyId` | `string \| number` | No | Fetch only those numbers that are ready for the survey. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  id?: number | null,
+  displayTimeFormat?: string | null,
+  phone?: string | null,
+  user?: {
+    id?: number | null,
+    displayTimeFormat?: string | null,
+    username?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    status?: string | null,
+    balance?: number | null,
+    phone?: string | null,
+    company?: string | null,
+    currency?: {
+      id?: string | null,
+      unicodeSymbol?: string | null,
+      htmlSymbol?: string | null
+    } | null,
+    country?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    timezone?: {
+      id?: number | null,
+      area?: string | null,
+      dst?: number | null,
+      offset?: number | null,
+      timezone?: string | null
+    } | null,
+    subaccountType?: string | null,
+    emailAccepted?: boolean | null,
+    phoneAccepted?: boolean | null,
+    avatar?: {
+      href?: string | null
+    } | null
+  } | null,
+  purchasedAt?: string | null,
+  expireAt?: string | null,
+  status?: string | null,
+  country?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailable
+
+`numbers.listAvailable`
+
+List numbers you can buy in a country, with the monthly price.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.numbers.listAvailable({ country: 'US', tollfree: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `number` | No | Desired number prefix. Should include the country code (i.e. 447 for UK phone number format). Leave blank to get all the available numbers for the specified country. |
+| `tollfree` | `boolean` | No | Should we show only tollfree numbers (tollfree available only for US). |
+| `country` | `string` | Yes | Two-letter country code, such as GB |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numbers` | `(string \| number)[]` | Yes | — |
+| `price` | `number \| null` | No | — |
+| `giftType` | `string \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`numbers.remove`
+
+Give up a dedicated number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.numbers.remove({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+

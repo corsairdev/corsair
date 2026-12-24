@@ -1,0 +1,343 @@
+displayName: Textmagic
+domain: textmagic.com
+category: chat
+description: "Send, schedule and read text messages, and manage contacts, lists, templates, chats, numbers and email campaigns in Textmagic."
+recommendedAuth: api_key
+connect:
+  fields:
+    username: { label: "Username", required: true, placeholder: "charles.conway" }
+    api_key: { label: "API v2 key", required: true, placeholder: "Your API key" }
+  check:
+    op: account.ping
+overviewNote: |
+  Create an API key in Textmagic under [Services > API > REST API keys](https://my.textmagic.com/online/api/rest-api/keys) and copy it together with your username. A key can do what its user can. Only parent and administrator accounts see invoices and sub-accounts.
+
+  `messages.send` sends to `phones`, `contacts` or `lists`, now or at `sendingDateTime`. It costs money for each person and each part of the message, so it asks for approval. `messages.getPrice` and `messages.preview` show the cost and the text first, without sending. Write numbers with the country code, such as 447860021130. Textmagic allows 50 calls a second.
+
+  The reply to a send names a `type`. A `message` went to one person, a `session` to several, a `schedule` waits, and a `bulk` of more than 1,000 people is still being worked through. Read it with `bulks.get`.
+
+  To add a picture, call `messages.uploadMms` and pass the returned `resource` as `resources` with `destination: "mms"`. To link a file, use `messages.uploadAttachment`.
+
+  Many calls with `ids` also take `all: true`, which covers the whole account.
+
+  Textmagic doesn't sign its callbacks, so this plugin has no events. Read new messages with `replies.list`, or set your own address with `callbacks.update`.
+
+  [API reference](https://docs.textmagic.com/)
+examples:
+  read:
+    path: messages.getPrice
+    title: "See what a message costs"
+    args: {"text": "Your order is ready to collect.", "phones": "447860021130,447860021131", "local": false}
+  write:
+    path: contacts.create
+    title: "Add a contact"
+    args: {"phone": "447860021130", "firstName": "Charles", "lastName": "Conway", "email": "charles@example.com", "lists": "10541", "local": false, "tags": [12], "customFieldValues": [{"id": 554, "value": "Gold"}]}
+apiExamples:
+  account.ping:
+    args: {}
+  account.get:
+    args: {}
+  account.update:
+    args: {}
+  account.setAvatar:
+    args: {"file": {"url": "https://example.com/photo.jpg"}}
+  account.removeAvatar:
+    args: {}
+  account.listTimezones:
+    args: {}
+  account.listCountries:
+    args: {}
+  account.listInvoices:
+    args: {}
+  alerts.listBalanceOptions:
+    args: {}
+  alerts.getBalance:
+    args: {}
+  alerts.updateBalance:
+    args: {"alertBalance": "50"}
+  alerts.getInbound:
+    args: {}
+  alerts.updateInbound:
+    args: {"inboundMessageNotification": true, "includeSmsHistory": true, "sendInHtmlFormat": true}
+  alerts.updateDesktop:
+    args: {"playSound": false, "showNotifications": false}
+  callbacks.get:
+    args: {}
+  callbacks.update:
+    args: {"outUrl": "https://example.com/delivery", "inUrl": "https://example.com/replies", "format": "j"}
+  lookups.phone:
+    args: {"phone": "447860021130"}
+  lookups.email:
+    args: {"email": "sam@example.com"}
+  messages.send:
+    args: {"text": "Your order is ready to collect.", "phones": "447860021130", "referenceId": 42}
+  messages.getPrice:
+    args: {"text": "Your order is ready to collect.", "phones": "447860021130,447860021131", "local": false}
+  messages.preview:
+    args: {"templateId": 10541, "lists": "55313"}
+  messages.list:
+    args: {"limit": 50}
+  messages.search:
+    args: {"query": "order", "statuses": "d", "includeDeleted": true, "limit": 50}
+  messages.listHistory:
+    args: {"limit": 50}
+  messages.get:
+    args: {"id": 7}
+  messages.remove:
+    args: {"id": 7}
+  messages.removeMany:
+    args: {"all": true}
+  messages.removeAll:
+    args: {}
+  messages.uploadAttachment:
+    args: {"file": {"url": "https://example.com/menu.pdf"}}
+  messages.uploadMms:
+    args: {"file": {"url": "https://example.com/menu.pdf"}}
+  bulks.list:
+    args: {}
+  bulks.get:
+    args: {"id": 7}
+  sessions.list:
+    args: {}
+  sessions.get:
+    args: {"id": 7}
+  sessions.getStats:
+    args: {"id": 7}
+  sessions.listMessages:
+    args: {"id": 7}
+  sessions.remove:
+    args: {"id": 7}
+  sessions.removeMany:
+    args: {}
+  schedules.list:
+    args: {}
+  schedules.search:
+    args: {}
+  schedules.get:
+    args: {"id": 7}
+  schedules.remove:
+    args: {"id": 7}
+  schedules.removeMany:
+    args: {"ids": "55,56"}
+  replies.list:
+    args: {}
+  replies.search:
+    args: {}
+  replies.get:
+    args: {"id": 7}
+  replies.remove:
+    args: {"id": 7}
+  replies.removeMany:
+    args: {}
+  chats.list:
+    args: {}
+  chats.search:
+    args: {}
+  chats.searchByIds:
+    args: {}
+  chats.searchByRecipient:
+    args: {}
+  chats.get:
+    args: {"id": 7}
+  chats.getByPhone:
+    args: {"phone": "447860021130"}
+  chats.listMessages:
+    args: {"id": 7}
+  chats.countUnread:
+    args: {}
+  chats.setStatus:
+    args: {"id": 43328, "status": "c"}
+  chats.setPinned:
+    args: {"id": 43328, "pinned": true}
+  chats.setMuted:
+    args: {"id": 43328, "mute": true, "for": 8}
+  chats.muteMany:
+    args: {}
+  chats.unmuteMany:
+    args: {}
+  chats.markUnread:
+    args: {}
+  chats.markRead:
+    args: {"ids": "43328,43329"}
+  chats.closeMany:
+    args: {}
+  chats.closeRead:
+    args: {}
+  chats.reopenMany:
+    args: {}
+  chats.removeMany:
+    args: {}
+  chats.removeMessages:
+    args: {"id": 43328, "inbound_ids": "1782832", "sent_ids": "4991"}
+  contacts.list:
+    args: {}
+  contacts.search:
+    args: {"query": "conway", "exactMatch": false, "shared": true, "limit": 20}
+  contacts.suggest:
+    args: {"query": "con", "lists": true}
+  contacts.listFavorites:
+    args: {}
+  contacts.get:
+    args: {"id": 7}
+  contacts.getByPhone:
+    args: {"phone": "447860021130"}
+  contacts.listLists:
+    args: {"id": 7}
+  contacts.create:
+    args: {"phone": "447860021130", "firstName": "Charles", "lastName": "Conway", "email": "charles@example.com", "lists": "10541", "local": false, "tags": [12], "customFieldValues": [{"id": 554, "value": "Gold"}]}
+  contacts.update:
+    args: {"id": 1, "phone": "447860021130", "firstName": "Charles", "lists": "10541,10542"}
+  contacts.remove:
+    args: {"id": 7}
+  contacts.removeMany:
+    args: {"ids": "150,151"}
+  contacts.removeAll:
+    args: {}
+  contacts.setAvatar:
+    args: {"id": 1, "file": {"url": "https://example.com/photo.jpg"}}
+  contacts.removeAvatar:
+    args: {"id": 7}
+  contacts.import:
+    args: {"file": {"url": "https://example.com/contacts.csv"}, "column": "0:firstName;1:lastName;3:phone", "listId": 10541}
+  contacts.getImport:
+    args: {"id": 7}
+  blocks.list:
+    args: {}
+  blocks.get:
+    args: {"phone": "447860021130"}
+  blocks.create:
+    args: {}
+  blocks.remove:
+    args: {}
+  blocks.removeMany:
+    args: {}
+  unsubscribers.list:
+    args: {}
+  unsubscribers.get:
+    args: {"id": 7}
+  unsubscribers.create:
+    args: {}
+  notes.list:
+    args: {"id": 7}
+  notes.get:
+    args: {"id": 7}
+  notes.create:
+    args: {"id": 7}
+  notes.update:
+    args: {"id": 7, "note": "My new note"}
+  notes.remove:
+    args: {"id": 7}
+  notes.removeMany:
+    args: {"id": 7}
+  customFields.list:
+    args: {}
+  customFields.get:
+    args: {"id": 7}
+  customFields.create:
+    args: {"name": "DOB"}
+  customFields.update:
+    args: {"id": 7, "name": "DOB"}
+  customFields.setValue:
+    args: {"id": 7}
+  customFields.remove:
+    args: {"id": 7}
+  lists.list:
+    args: {"onlyMine": true, "orderBy": "id", "direction": "desc"}
+  lists.search:
+    args: {}
+  lists.get:
+    args: {"id": 7}
+  lists.create:
+    args: {"name": "Private list"}
+  lists.update:
+    args: {"id": 7, "name": "Private list"}
+  lists.remove:
+    args: {"id": 7}
+  lists.removeMany:
+    args: {}
+  lists.listContacts:
+    args: {"id": 7}
+  lists.listContactIds:
+    args: {"id": 7}
+  lists.addContacts:
+    args: {"id": 7, "contacts": "150,151"}
+  lists.replaceContacts:
+    args: {"id": 10541, "contacts": "150,151"}
+  lists.removeContacts:
+    args: {"id": 7, "contacts": "150,151"}
+  lists.removeManyContacts:
+    args: {"id": 7}
+  lists.setAvatar:
+    args: {"id": 1, "file": {"url": "https://example.com/photo.jpg"}}
+  lists.removeAvatar:
+    args: {"id": 7}
+  distributionLists.list:
+    args: {}
+  distributionLists.get:
+    args: {"id": 7}
+  distributionLists.create:
+    args: {"name": "Support alerts", "recipients": {}, "includeOptions": "both", "maxLength": 6}
+  distributionLists.update:
+    args: {"id": 7, "name": "Support alerts", "recipients": {}, "includeOptions": "both", "maxLength": 6}
+  distributionLists.remove:
+    args: {"id": 7}
+  tags.create:
+    args: {"title": "Favorites"}
+  templates.list:
+    args: {}
+  templates.search:
+    args: {}
+  templates.get:
+    args: {"id": 7}
+  templates.create:
+    args: {"name": "New template name", "content": "New template content"}
+  templates.update:
+    args: {"id": 7, "name": "New template name", "content": "New template content"}
+  templates.remove:
+    args: {"id": 7}
+  templates.removeMany:
+    args: {}
+  senders.list:
+    args: {}
+  senders.getSettings:
+    args: {}
+  senders.update:
+    args: {"value": "447624800500", "country": "GB"}
+  senderIds.list:
+    args: {}
+  senderIds.get:
+    args: {"id": 7}
+  senderIds.create:
+    args: {"senderId": "HotRod", "explanation": "Because it equals to my company name."}
+  senderIds.remove:
+    args: {"id": 7}
+  numbers.list:
+    args: {}
+  numbers.get:
+    args: {"id": 7}
+  numbers.listAvailable:
+    args: {"country": "US", "tollfree": true}
+  numbers.buy:
+    args: {"phone": "447860021130", "country": "GB", "userId": 5501}
+  numbers.remove:
+    args: {"id": 7}
+  subaccounts.list:
+    args: {}
+  subaccounts.get:
+    args: {"id": 7}
+  subaccounts.invite:
+    args: {"email": "john@example.com", "role": "U"}
+  subaccounts.close:
+    args: {"id": 7}
+  emailCampaigns.send:
+    args: {"emailSenderId": 7, "subject": "We moved", "message": "<p>Find us at our new shop.</p>", "recipients": {"contactIds": [150], "emails": ["sam@example.com"], "groupIds": []}}
+  emailCampaigns.schedule:
+    args: {"emailSenderId": 7, "subject": "Weekly news", "message": "<p>Hello</p>", "recipients": {"contactIds": [], "emails": [], "groupIds": [10541]}, "scheduleParams": {"startDateTime": "2026-12-01T09:00:00Z", "timezone": "America/New_York", "rrule": "FREQ=WEEKLY;COUNT=10"}}
+  emailCampaigns.listSenders:
+    args: {}
+  stats.getMessaging:
+    args: {"by": "day", "start": 1700000000, "end": 1700600000}
+  stats.listSpending:
+    args: {}
+  stats.getTotals:
+    args: {}

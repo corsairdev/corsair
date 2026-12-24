@@ -1,0 +1,865 @@
+---
+title: "Textmagic API: Lists"
+sidebarTitle: "Lists"
+description: "Textmagic API reference for Lists: 15 `textmagic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Textmagic API reference](/plugins/textmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContacts
+
+`lists.addContacts`
+
+Add contacts to a list. The others stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.textmagic.api.lists.addContacts({ id: 7, contacts: '150,151' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contacts` | `string` | Yes | Contact IDs, separated by commas |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`lists.create`
+
+Create a contact list.
+
+**Risk:** `write`
+
+```ts
+await corsair.textmagic.api.lists.create({ name: 'Private list' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | List name. |
+| `shared` | `boolean` | No | Include contacts shared by other users of the account |
+| `favorited` | `boolean` | No | Is the list favorited? Default is false. |
+| `isDefault` | `boolean` | No | Is the list default for new contacts (web only)? |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`lists.get`
+
+Read one list.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.lists.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `favorited` | `boolean \| null` | No | — |
+| `membersCount` | `number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `service` | `boolean \| null` | No | — |
+| `shared` | `boolean \| null` | No | — |
+| `avatar` | `object \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  displayTimeFormat?: string | null,
+  username?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  status?: string | null,
+  balance?: number | null,
+  phone?: string | null,
+  company?: string | null,
+  currency?: {
+    id?: string | null,
+    unicodeSymbol?: string | null,
+    htmlSymbol?: string | null
+  } | null,
+  country?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  timezone?: {
+    id?: number | null,
+    area?: string | null,
+    dst?: number | null,
+    offset?: number | null,
+    timezone?: string | null
+  } | null,
+  subaccountType?: string | null,
+  emailAccepted?: boolean | null,
+  phoneAccepted?: boolean | null,
+  avatar?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="avatar full type">
+
+```text
+{
+  href?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lists.list`
+
+List contact lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.lists.list({ onlyMine: true, orderBy: 'id', direction: 'desc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `orderBy` | `id \| firstName \| lastName` | No | Order results by some field. Default is id. |
+| `direction` | `asc \| desc` | No | Order direction. Default is desc. |
+| `favoriteOnly` | `boolean` | No | Return only favorited lists. |
+| `onlyMine` | `boolean` | No | Return only current user lists. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  favorited?: boolean | null,
+  membersCount?: number | null,
+  user?: {
+    id?: number | null,
+    displayTimeFormat?: string | null,
+    username?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    status?: string | null,
+    balance?: number | null,
+    phone?: string | null,
+    company?: string | null,
+    currency?: {
+      id?: string | null,
+      unicodeSymbol?: string | null,
+      htmlSymbol?: string | null
+    } | null,
+    country?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    timezone?: {
+      id?: number | null,
+      area?: string | null,
+      dst?: number | null,
+      offset?: number | null,
+      timezone?: string | null
+    } | null,
+    subaccountType?: string | null,
+    emailAccepted?: boolean | null,
+    phoneAccepted?: boolean | null,
+    avatar?: {
+      href?: string | null
+    } | null
+  } | null,
+  service?: boolean | null,
+  shared?: boolean | null,
+  avatar?: {
+    href?: string | null
+  } | null,
+  isDefault?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContactIds
+
+`lists.listContactIds`
+
+List the IDs of the contacts on a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.lists.listContactIds({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `number[]`
+
+
+---
+
+## listContacts
+
+`lists.listContacts`
+
+List the contacts on a list.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.lists.listContacts({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `orderBy` | `id \| firstName \| lastName` | No | Order results by some field. Default is id. |
+| `direction` | `asc \| desc` | No | Order direction. Default is desc. |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+(
+  {
+    id?: number | null,
+    favorited?: boolean | null,
+    blocked?: boolean | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    companyName?: string | null,
+    phone?: string | number | null,
+    email?: string | null,
+    country?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    customFields?: {
+      id?: number | null,
+      userCustomFieldId?: number | null,
+      name?: string | null,
+      value?: string | null,
+      createdAt?: string | null
+    }[] | null,
+    customFieldValues?: {
+      fieldId?: number | null,
+      fieldTitle?: string | null,
+      fieldType?: string | null,
+      value?: JsonValue | null
+    }[] | null,
+    user?: {
+      id?: number | null,
+      displayTimeFormat?: string | null,
+      username?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null,
+      status?: string | null,
+      balance?: number | null,
+      phone?: string | null,
+      company?: string | null,
+      currency?: {
+        id?: string | null,
+        unicodeSymbol?: string | null,
+        htmlSymbol?: string | null
+      } | null,
+      country?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      timezone?: {
+        id?: number | null,
+        area?: string | null,
+        dst?: number | null,
+        offset?: number | null,
+        timezone?: string | null
+      } | null,
+      subaccountType?: string | null,
+      emailAccepted?: boolean | null,
+      phoneAccepted?: boolean | null,
+      avatar?: {
+        href?: string | null
+      } | null
+    } | null,
+    lists?: {
+      id?: number | null,
+      name?: string | null,
+      description?: string | null,
+      favorited?: boolean | null,
+      membersCount?: number | null,
+      user?: {
+        id?: number | null,
+        displayTimeFormat?: string | null,
+        username?: string | null,
+        firstName?: string | null,
+        lastName?: string | null,
+        email?: string | null,
+        status?: string | null,
+        balance?: number | null,
+        phone?: string | null,
+        company?: string | null,
+        currency?: {
+          id?: string | null,
+          unicodeSymbol?: string | null,
+          htmlSymbol?: string | null
+        } | null,
+        country?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        timezone?: {
+          id?: number | null,
+          area?: string | null,
+          dst?: number | null,
+          offset?: number | null,
+          timezone?: string | null
+        } | null,
+        subaccountType?: string | null,
+        emailAccepted?: boolean | null,
+        phoneAccepted?: boolean | null,
+        avatar?: {
+          href?: string | null
+        } | null
+      } | null,
+      service?: boolean | null,
+      shared?: boolean | null,
+      avatar?: {
+        href?: string | null
+      } | null,
+      isDefault?: boolean | null
+    }[] | null,
+    owner?: {
+      id?: number | null,
+      displayTimeFormat?: string | null,
+      username?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null,
+      status?: string | null,
+      balance?: number | null,
+      phone?: string | null,
+      company?: string | null,
+      currency?: {
+        id?: string | null,
+        unicodeSymbol?: string | null,
+        htmlSymbol?: string | null
+      } | null,
+      country?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      timezone?: {
+        id?: number | null,
+        area?: string | null,
+        dst?: number | null,
+        offset?: number | null,
+        timezone?: string | null
+      } | null,
+      subaccountType?: string | null,
+      emailAccepted?: boolean | null,
+      phoneAccepted?: boolean | null,
+      avatar?: {
+        href?: string | null
+      } | null
+    } | null,
+    tags?: {
+      id?: number | null,
+      title?: string | null
+    }[] | null,
+    phoneType?: string | null,
+    avatar?: {
+      href?: string | null
+    } | null,
+    notes?: {
+      id?: number | null,
+      createdAt?: string | null,
+      note?: string | null,
+      user?: {
+        id?: number | null,
+        displayTimeFormat?: string | null,
+        username?: string | null,
+        firstName?: string | null,
+        lastName?: string | null,
+        email?: string | null,
+        status?: string | null,
+        balance?: number | null,
+        phone?: string | null,
+        company?: string | null,
+        currency?: {
+          id?: string | null,
+          unicodeSymbol?: string | null,
+          htmlSymbol?: string | null
+        } | null,
+        country?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        timezone?: {
+          id?: number | null,
+          area?: string | null,
+          dst?: number | null,
+          offset?: number | null,
+          timezone?: string | null
+        } | null,
+        subaccountType?: string | null,
+        emailAccepted?: boolean | null,
+        phoneAccepted?: boolean | null,
+        avatar?: {
+          href?: string | null
+        } | null
+      } | null
+    }[] | null,
+    whatsappPhone?: string | number | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`lists.remove`
+
+Delete a list. Contacts that are on no other list are deleted too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.lists.remove({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## removeAvatar
+
+`lists.removeAvatar`
+
+Delete a list's picture.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.lists.removeAvatar({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## removeContacts
+
+`lists.removeContacts`
+
+Take contacts off a list. Those on no other list are deleted for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.lists.removeContacts({ id: 7, contacts: '150,151' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contacts` | `string` | Yes | Contact IDs, separated by commas |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## removeMany
+
+`lists.removeMany`
+
+Delete lists by ID, or every one with all. Contacts that are on no other list are deleted too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.lists.removeMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | IDs, separated by commas |
+| `all` | `boolean` | No | Every one this call covers. Leave ids out then. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## removeManyContacts
+
+`lists.removeManyContacts`
+
+Take contacts off a list by ID, or every one with all. Those on no other list are deleted for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.lists.removeManyContacts({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ids` | `string` | No | IDs, separated by commas |
+| `all` | `boolean` | No | Every one this call covers. Leave ids out then. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## replaceContacts
+
+`lists.replaceContacts`
+
+Empty a list, then add the given contacts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.lists.replaceContacts({ id: 10541, contacts: '150,151' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contacts` | `string` | Yes | Contact IDs, separated by commas |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## search
+
+`lists.search`
+
+Find lists by name or ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.lists.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `ids` | `string` | No | IDs, separated by commas |
+| `query` | `string` | No | Find lists by specified search query. |
+| `onlyMine` | `boolean` | No | Return only current user lists. |
+| `onlyDefault` | `boolean` | No | Return only default lists. |
+| `orderBy` | `id \| firstName \| lastName` | No | Order results by some field. Default is id. |
+| `direction` | `asc \| desc` | No | Order direction. Default is desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  favorited?: boolean | null,
+  membersCount?: number | null,
+  user?: {
+    id?: number | null,
+    displayTimeFormat?: string | null,
+    username?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    status?: string | null,
+    balance?: number | null,
+    phone?: string | null,
+    company?: string | null,
+    currency?: {
+      id?: string | null,
+      unicodeSymbol?: string | null,
+      htmlSymbol?: string | null
+    } | null,
+    country?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    timezone?: {
+      id?: number | null,
+      area?: string | null,
+      dst?: number | null,
+      offset?: number | null,
+      timezone?: string | null
+    } | null,
+    subaccountType?: string | null,
+    emailAccepted?: boolean | null,
+    phoneAccepted?: boolean | null,
+    avatar?: {
+      href?: string | null
+    } | null
+  } | null,
+  service?: boolean | null,
+  shared?: boolean | null,
+  avatar?: {
+    href?: string | null
+  } | null,
+  isDefault?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAvatar
+
+`lists.setAvatar`
+
+Set a list's picture, a PNG or JPG of up to 10 MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.textmagic.api.lists.setAvatar({
+	id: 1,
+	file: { url: 'https://example.com/photo.jpg' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`lists.update`
+
+Change a list's name and settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.textmagic.api.lists.update({ id: 7, name: 'Private list' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | List name. |
+| `shared` | `boolean` | No | Include contacts shared by other users of the account |
+| `favorited` | `boolean` | No | Is list favorited. |
+| `isDefault` | `boolean` | No | Is list default for new contacts (web only). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+

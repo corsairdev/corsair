@@ -1,0 +1,283 @@
+---
+title: "Textmagic API: Sessions"
+sidebarTitle: "Sessions"
+description: "Textmagic API reference for Sessions: 6 `textmagic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Textmagic API reference](/plugins/textmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sessions.get`
+
+Read one message session.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.sessions.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `startTime` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `referenceId` | `string \| null` | No | — |
+| `price` | `number \| null` | No | — |
+| `numbersCount` | `number \| null` | No | — |
+| `destination` | `string \| null` | No | — |
+| `initiatorId` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+## getStats
+
+`sessions.getStats`
+
+Count the messages of a session by delivery status.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.sessions.getStats({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeDeleted` | `boolean` | No | Search also in deleted messages. |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failed` | `number \| null` | No | — |
+| `delivered` | `number \| null` | No | — |
+| `accepted` | `number \| null` | No | — |
+| `rejected` | `number \| null` | No | — |
+| `scheduled` | `number \| null` | No | — |
+| `all` | `number` | Yes | — |
+| `sent` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`sessions.list`
+
+List message sessions. A session is one message sent to several people.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.sessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+(
+  {
+    id?: number | null,
+    startTime?: string | null,
+    text?: string | null,
+    source?: string | null,
+    referenceId?: string | null,
+    price?: number | null,
+    numbersCount?: number | null,
+    destination?: string | null,
+    initiatorId?: number | null,
+    title?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`sessions.listMessages`
+
+List the messages of a session.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.sessions.listMessages({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `statuses` | `q \| s \| e \| r \| a \| d \| b \| f \| u \| j \| i \| p \| h` | No | Delivery status, such as d for delivered, f for failed or q for queued |
+| `includeDeleted` | `boolean` | No | Search also in deleted messages. |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  id?: number | null,
+  sender?: string | number | null,
+  receiver?: string | number | null,
+  text?: string | null,
+  status?: string | null,
+  rejectReason?: string | null,
+  contactId?: number | null,
+  sessionId?: number | null,
+  messageTime?: string | null,
+  avatar?: string | null,
+  deleted?: boolean | null,
+  deliveredAt?: string | null,
+  charset?: string | null,
+  charsetLabel?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  price?: number | null,
+  partsCount?: number | null,
+  fromEmail?: string | null,
+  fromNumber?: string | null,
+  senderSource?: {
+    id?: number | null,
+    phone?: string | null,
+    type?: string | null,
+    countryId?: string | null,
+    label?: string | null,
+    status?: string | null,
+    carrierStatus?: string | null
+  } | null,
+  session?: {
+    id?: number | null,
+    startTime?: string | null,
+    text?: string | null,
+    price?: number | null,
+    numbersCount?: number | null,
+    destination?: string | null,
+    source?: string | null,
+    referenceId?: string | null,
+    initiatorId?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`sessions.remove`
+
+Delete a session with all its messages. There is no refund.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.sessions.remove({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## removeMany
+
+`sessions.removeMany`
+
+Delete sessions with all their messages, by ID or every one with all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.sessions.removeMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | IDs, separated by commas |
+| `all` | `boolean` | No | Every one this call covers. Leave ids out then. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
