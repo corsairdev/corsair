@@ -1,0 +1,799 @@
+---
+title: "Outseta API: Tickets"
+sidebarTitle: "Tickets"
+description: "Outseta API reference for Tickets: 9 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCustomerResponse
+
+`tickets.addCustomerResponse`
+
+Add a message to a ticket as the person who opened it. It reopens the conversation for your team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.tickets.addCustomerResponse({ caseUid: 'wQXAbcmQ', comment: 'Thanks, got it.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caseUid` | `string \| number` | Yes | — |
+| `comment` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `HistoryDateTime` | `string \| null` | No | — |
+| `Case` | `object \| null` | No | — |
+| `AgentName` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `Type` | `number \| string \| null` | No | — |
+| `SeenDateTime` | `string \| null` | No | — |
+| `ClickDateTime` | `string \| null` | No | — |
+| `UniqueIdentifier` | `string \| null` | No | — |
+| `PersonEmail` | `string \| null` | No | — |
+| `NewUvi` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Case full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tickets.create`
+
+Open a ticket for a person without emailing them. Name the person by Uid or Email.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.tickets.create({
+	sendautoresponder: 'false',
+	body: {
+		FromPerson: { Uid: 'dQGN1EmE' },
+		Subject: 'Invoice question',
+		Body: '<p>Where is it?</p>',
+		Status: 1,
+		Source: 2,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sendautoresponder` | `false` | No | Defaults to "false". |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FromPerson: {
+    Uid: string
+  } | {
+    Email: string,
+    FirstName?: string,
+    LastName?: string
+  },
+  Subject: string,
+  Body: string,
+  AssignedToPersonClientIdentifier?: string | null,
+  Status: 1 | 2 | 3,
+  Source: 1 | 2 | 3 | 4 | 5
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `SubmittedDateTime` | `string \| null` | No | — |
+| `LastActivity` | `string \| null` | No | — |
+| `FromPerson` | `object \| null` | No | — |
+| `AssignedToPersonClientIdentifier` | `string \| null` | No | — |
+| `Subject` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `UserAgent` | `string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `Source` | `number \| string \| null` | No | — |
+| `CaseHistories` | `object[] \| null` | No | — |
+| `CaseTags` | `object[] \| null` | No | — |
+| `HasUnread` | `boolean \| null` | No | — |
+| `IsOnline` | `boolean \| null` | No | — |
+| `LastCaseHistory` | `object \| null` | No | — |
+| `Participants` | `string \| null` | No | — |
+| `Score` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="FromPerson full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="CaseHistories full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="CaseTags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="LastCaseHistory full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndNotify
+
+`tickets.createAndNotify`
+
+Open a ticket and let Outseta email the person that it was received.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.tickets.createAndNotify({
+	sendautoresponder: 'true',
+	body: {
+		FromPerson: { Uid: 'dQGN1EmE' },
+		Subject: 'Invoice question',
+		Body: '<p>Where is it?</p>',
+		Status: 1,
+		Source: 2,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sendautoresponder` | `true` | No | Defaults to "true". |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FromPerson: {
+    Uid: string
+  } | {
+    Email: string,
+    FirstName?: string,
+    LastName?: string
+  },
+  Subject: string,
+  Body: string,
+  AssignedToPersonClientIdentifier?: string | null,
+  Status: 1 | 2 | 3,
+  Source: 1 | 2 | 3 | 4 | 5
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `SubmittedDateTime` | `string \| null` | No | — |
+| `LastActivity` | `string \| null` | No | — |
+| `FromPerson` | `object \| null` | No | — |
+| `AssignedToPersonClientIdentifier` | `string \| null` | No | — |
+| `Subject` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `UserAgent` | `string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `Source` | `number \| string \| null` | No | — |
+| `CaseHistories` | `object[] \| null` | No | — |
+| `CaseTags` | `object[] \| null` | No | — |
+| `HasUnread` | `boolean \| null` | No | — |
+| `IsOnline` | `boolean \| null` | No | — |
+| `LastCaseHistory` | `object \| null` | No | — |
+| `Participants` | `string \| null` | No | — |
+| `Score` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="FromPerson full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="CaseHistories full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="CaseTags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="LastCaseHistory full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tickets.get`
+
+Get one ticket. Set fields to *,CaseHistories.* to read the whole conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.tickets.get({ caseUid: 'wQXAbcmQ', fields: '*,CaseHistories.*' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caseUid` | `string \| number` | Yes | — |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `SubmittedDateTime` | `string \| null` | No | — |
+| `LastActivity` | `string \| null` | No | — |
+| `FromPerson` | `object \| null` | No | — |
+| `AssignedToPersonClientIdentifier` | `string \| null` | No | — |
+| `Subject` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `UserAgent` | `string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `Source` | `number \| string \| null` | No | — |
+| `CaseHistories` | `object[] \| null` | No | — |
+| `CaseTags` | `object[] \| null` | No | — |
+| `HasUnread` | `boolean \| null` | No | — |
+| `IsOnline` | `boolean \| null` | No | — |
+| `LastCaseHistory` | `object \| null` | No | — |
+| `Participants` | `string \| null` | No | — |
+| `Score` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="FromPerson full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="CaseHistories full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="CaseTags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="LastCaseHistory full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tickets.list`
+
+List support tickets. Search with q, or filter by Status: 1 open, 2 closed, 3 spam.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.tickets.list({
+	q: 'invoice',
+	tagUid: 'dQGN1EmE',
+	limit: 25,
+	filter: { Status: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Search string |
+| `tagUid` | `string` | No | Uid of tag that is on the case |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  SubmittedDateTime?: string | null,
+  LastActivity?: string | null,
+  FromPerson?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  AssignedToPersonClientIdentifier?: string | null,
+  Subject?: string | null,
+  Body?: string | null,
+  UserAgent?: string | null,
+  Status?: number | string | null,
+  Source?: number | string | null,
+  CaseHistories?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  CaseTags?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  HasUnread?: boolean | null,
+  IsOnline?: boolean | null,
+  LastCaseHistory?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  Participants?: string | null,
+  Score?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`tickets.remove`
+
+Delete a ticket with its replies, notes and attachments. Outseta cannot bring it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.tickets.remove({ caseUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caseUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## replaceTags
+
+`tickets.replaceTags`
+
+Set the full list of tags on a ticket. Keep a tag by sending its entry with the CaseTag Uid, add one with only Tag, and leave one out to remove it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.tickets.replaceTags({
+	caseUid: 'wQXAbcmQ',
+	body: {
+		CaseTags: [{
+			Uid: 'PWabc4QP',
+			Tag: { Uid: 'wQXAbcmQ' },
+		}, {
+			Tag: { Uid: 'dQGN1EmE' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caseUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  CaseTags: {
+    Uid?: string,
+    Tag: {
+      Uid: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `SubmittedDateTime` | `string \| null` | No | — |
+| `LastActivity` | `string \| null` | No | — |
+| `FromPerson` | `object \| null` | No | — |
+| `AssignedToPersonClientIdentifier` | `string \| null` | No | — |
+| `Subject` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `UserAgent` | `string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `Source` | `number \| string \| null` | No | — |
+| `CaseHistories` | `object[] \| null` | No | — |
+| `CaseTags` | `object[] \| null` | No | — |
+| `HasUnread` | `boolean \| null` | No | — |
+| `IsOnline` | `boolean \| null` | No | — |
+| `LastCaseHistory` | `object \| null` | No | — |
+| `Participants` | `string \| null` | No | — |
+| `Score` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="FromPerson full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="CaseHistories full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="CaseTags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="LastCaseHistory full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reply
+
+`tickets.reply`
+
+Send the customer a reply on a ticket. Case names the same ticket as caseUid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.tickets.reply({
+	caseUid: 'wQXAbcmQ',
+	body: {
+		AgentName: 'Ann',
+		Case: { Uid: 'wQXAbcmQ' },
+		Comment: '<p>Sent again.</p>',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caseUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AgentName: string,
+  Case: {
+    Uid: string
+  },
+  Comment: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## update
+
+`tickets.update`
+
+Close, reopen, assign or rename a ticket. Fields you leave out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.tickets.update({
+	caseUid: 'wQXAbcmQ',
+	body: { Status: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caseUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Subject?: string | null,
+  Status?: 1 | 2 | 3 | null,
+  AssignedToPersonClientIdentifier?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `SubmittedDateTime` | `string \| null` | No | — |
+| `LastActivity` | `string \| null` | No | — |
+| `FromPerson` | `object \| null` | No | — |
+| `AssignedToPersonClientIdentifier` | `string \| null` | No | — |
+| `Subject` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `UserAgent` | `string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `Source` | `number \| string \| null` | No | — |
+| `CaseHistories` | `object[] \| null` | No | — |
+| `CaseTags` | `object[] \| null` | No | — |
+| `HasUnread` | `boolean \| null` | No | — |
+| `IsOnline` | `boolean \| null` | No | — |
+| `LastCaseHistory` | `object \| null` | No | — |
+| `Participants` | `string \| null` | No | — |
+| `Score` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="FromPerson full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="CaseHistories full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="CaseTags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="LastCaseHistory full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

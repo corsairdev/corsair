@@ -1,0 +1,411 @@
+---
+title: "Outseta API: Stripe Coupons"
+sidebarTitle: "Stripe Coupons"
+description: "Outseta API reference for Stripe Coupons: 7 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`stripeCoupons.create`
+
+Create a coupon, in Stripe too. Set PercentOff or CurrencyAmountOff, not both. People redeem it through a promotion code. Stripe Billing only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.stripeCoupons.create({
+	body: { Name: 'Welcome', Duration: 'once', PercentOff: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Duration: forever | once | repeating,
+  PercentOff?: number | null,
+  CurrencyAmountOff?: number | null,
+  Currency?: string | null,
+  DurationInMonths?: number | null,
+  MaxRedemptions?: number | null,
+  RedeemBy?: string | null,
+  AppliesToProducts?: {
+    Uid: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `StripeId` | `string \| null` | No | — |
+| `IsLivemode` | `boolean \| null` | No | — |
+| `AmountOff` | `number \| string \| null` | No | — |
+| `AppliesToProducts` | `object[] \| null` | No | — |
+| `Currency` | `string \| null` | No | — |
+| `Duration` | `string \| null` | No | — |
+| `DurationInMonths` | `number \| string \| null` | No | — |
+| `MaxRedemptions` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `PercentOff` | `number \| string \| null` | No | — |
+| `RedeemBy` | `string \| null` | No | — |
+| `TimesRedeemed` | `number \| string \| null` | No | — |
+| `Valid` | `boolean \| null` | No | — |
+| `AppliesToProductIds` | `JsonValue[] \| null` | No | — |
+| `CanDelete` | `boolean \| null` | No | — |
+| `CurrencySymbol` | `string \| null` | No | — |
+| `CurrencyAmountOff` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AppliesToProducts full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`stripeCoupons.get`
+
+Get one Stripe coupon.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.stripeCoupons.get({ couponUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `couponUid` | `string \| number` | Yes | — |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `StripeId` | `string \| null` | No | — |
+| `IsLivemode` | `boolean \| null` | No | — |
+| `AmountOff` | `number \| string \| null` | No | — |
+| `AppliesToProducts` | `object[] \| null` | No | — |
+| `Currency` | `string \| null` | No | — |
+| `Duration` | `string \| null` | No | — |
+| `DurationInMonths` | `number \| string \| null` | No | — |
+| `MaxRedemptions` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `PercentOff` | `number \| string \| null` | No | — |
+| `RedeemBy` | `string \| null` | No | — |
+| `TimesRedeemed` | `number \| string \| null` | No | — |
+| `Valid` | `boolean \| null` | No | — |
+| `AppliesToProductIds` | `JsonValue[] \| null` | No | — |
+| `CanDelete` | `boolean \| null` | No | — |
+| `CurrencySymbol` | `string \| null` | No | — |
+| `CurrencyAmountOff` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AppliesToProducts full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stripeCoupons.list`
+
+List Stripe coupons.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.stripeCoupons.list({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  StripeId?: string | null,
+  IsLivemode?: boolean | null,
+  AmountOff?: number | string | null,
+  AppliesToProducts?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  Currency?: string | null,
+  Duration?: string | null,
+  DurationInMonths?: number | string | null,
+  MaxRedemptions?: number | string | null,
+  Name?: string | null,
+  PercentOff?: number | string | null,
+  RedeemBy?: string | null,
+  TimesRedeemed?: number | string | null,
+  Valid?: boolean | null,
+  AppliesToProductIds?: JsonValue[] | null,
+  CanDelete?: boolean | null,
+  CurrencySymbol?: string | null,
+  CurrencyAmountOff?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRedemptions
+
+`stripeCoupons.listRedemptions`
+
+List the discounts a coupon gave.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.stripeCoupons.listRedemptions({ couponUid: 'wQXAbcmQ', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `couponUid` | `string \| number` | Yes | — |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  StripeId?: string | null,
+  IsLivemode?: boolean | null,
+  Account?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  CheckoutSessionId?: string | null,
+  End?: string | null,
+  InvoiceId?: string | null,
+  InvoiceItemId?: string | null,
+  IsDeleted?: boolean | null,
+  Start?: string | null,
+  StripeCoupon?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  StripePromotionCode?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  SubscriptionId?: string | null,
+  SubscriptionItemId?: string | null,
+  CouponId?: string | null,
+  CustomerId?: string | null,
+  StripeInvoice?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  StripeSubscription?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  PromotionCodeId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`stripeCoupons.remove`
+
+Delete a coupon, in Stripe too. Outseta refuses one that was ever used.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.stripeCoupons.remove({ couponUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `couponUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## sync
+
+`stripeCoupons.sync`
+
+Import one coupon from Stripe. Stripe Billing only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.stripeCoupons.sync({ uid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## syncAll
+
+`stripeCoupons.syncAll`
+
+Import all coupons and promotion codes from Stripe. Stripe Billing only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.stripeCoupons.syncAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CountImported` | `number \| string \| null` | No | — |
+| `CountError` | `number \| string \| null` | No | — |
+| `CountTotal` | `number \| string \| null` | No | — |
+| `ErrorMessages` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

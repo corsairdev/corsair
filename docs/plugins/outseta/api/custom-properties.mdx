@@ -1,0 +1,250 @@
+---
+title: "Outseta API: Custom Properties"
+sidebarTitle: "Custom Properties"
+description: "Outseta API reference for Custom Properties: 4 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customProperties.create`
+
+Add a custom property to accounts, people or deals. ControlParams is JSON text, such as &#123;"Options":["Small","Large"]&#125; for a Select. UserAccess decides what your users can do with their own value: 0 change it, 1 read it, 2 neither.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.customProperties.create({
+	entityType: 'Person',
+	body: {
+		Label: 'T-shirt size',
+		ControlType: 'Select',
+		ControlParams: '{"Options":["Small","Medium","Large"]}',
+		UserAccess: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Label: string,
+  SystemName?: string | null,
+  ControlType?: string | null,
+  ControlParams?: string | null,
+  UserAccess?: 0 | 1 | 2 | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `ControlType` | `string \| null` | No | — |
+| `ControlParams` | `string \| null` | No | — |
+| `Label` | `string \| null` | No | — |
+| `SystemName` | `string \| null` | No | — |
+| `EntityType` | `number \| string \| null` | No | — |
+| `UserAccess` | `number \| string \| null` | No | — |
+| `Position` | `number \| string \| null` | No | — |
+| `Hidden` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`customProperties.get`
+
+Get one custom property.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.customProperties.get({ entityType: 'Person', definitionUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `string \| number` | Yes | — |
+| `definitionUid` | `string \| number` | Yes | — |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `ControlType` | `string \| null` | No | — |
+| `ControlParams` | `string \| null` | No | — |
+| `Label` | `string \| null` | No | — |
+| `SystemName` | `string \| null` | No | — |
+| `EntityType` | `number \| string \| null` | No | — |
+| `UserAccess` | `number \| string \| null` | No | — |
+| `Position` | `number \| string \| null` | No | — |
+| `Hidden` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`customProperties.list`
+
+List the custom properties of accounts, people or deals. SystemName is the name to use in custom.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.customProperties.list({ entityType: 'Person', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `string \| number` | Yes | — |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  ControlType?: string | null,
+  ControlParams?: string | null,
+  Label?: string | null,
+  SystemName?: string | null,
+  EntityType?: number | string | null,
+  UserAccess?: number | string | null,
+  Position?: number | string | null,
+  Hidden?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customProperties.update`
+
+Change a custom property. A new SystemName breaks anything that uses the old one, UserAccess can show a value to your users, and ControlParams replaces the whole option list. Fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.customProperties.update({
+	entityType: 'Person',
+	definitionUid: 'wQXAbcmQ',
+	body: { ControlParams: '{"Options":["Small","Medium","Large","X-Large"]}' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `string \| number` | Yes | — |
+| `definitionUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Label?: string | null,
+  SystemName?: string | null,
+  ControlType?: string | null,
+  ControlParams?: string | null,
+  UserAccess?: 0 | 1 | 2 | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `ControlType` | `string \| null` | No | — |
+| `ControlParams` | `string \| null` | No | — |
+| `Label` | `string \| null` | No | — |
+| `SystemName` | `string \| null` | No | — |
+| `EntityType` | `number \| string \| null` | No | — |
+| `UserAccess` | `number \| string \| null` | No | — |
+| `Position` | `number \| string \| null` | No | — |
+| `Hidden` | `boolean \| null` | No | — |
+
+
+
+---
+

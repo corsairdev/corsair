@@ -1,0 +1,896 @@
+---
+title: "Outseta API: Broadcasts"
+sidebarTitle: "Broadcasts"
+description: "Outseta API reference for Broadcasts: 14 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTags
+
+`broadcasts.addTags`
+
+Add tags to a broadcast. The tags already there stay, and a Uid that names no tag is skipped.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.broadcasts.addTags({
+	entityUid: 'wQXAbcmQ',
+	body: {
+		TagUids: ['wQXAbcmQ', 'dQGN1EmE'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TagUids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## archive
+
+`broadcasts.archive`
+
+Hide a finished broadcast from the list.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.broadcasts.archive({ broadcastCampaignUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastCampaignUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## create
+
+`broadcasts.create`
+
+Write a broadcast as a draft for the lists and segments you name. Nothing is sent until broadcasts.update gives it a send time.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.broadcasts.create({
+	body: {
+		Campaign: { Name: 'Product launch', FromName: 'Acme', FromEmail: 'hello@acme.com' },
+		EmailListUids: ['dQGN1EmE'],
+		Message: { Subject: '{{ Person.FirstName }}, see what\'s new', PreviewText: 'A quick look at what\'s new', Body: '<p>Hi {{ Person.FirstName }},</p>' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Campaign: {
+    Name: string,
+    FromName?: string | null,
+    FromEmail?: string | null
+  },
+  Message?: {
+    Name?: string | null,
+    Subject?: string | null,
+    PreviewText?: string | null,
+    Body?: string | null,
+    Design?: string | null
+  } | null,
+  EmailListUids?: string[] | null,
+  SegmentUids?: string[] | null,
+  TemplateUid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `SendDateTime` | `string \| null` | No | — |
+| `NextRunDateTime` | `string \| null` | No | — |
+| `Campaign` | `object \| null` | No | — |
+| `Message` | `object \| null` | No | — |
+| `RecipientData` | `string \| null` | No | — |
+| `EmailListUids` | `JsonValue[] \| null` | No | — |
+| `SegmentUids` | `JsonValue[] \| null` | No | — |
+| `TemplateUid` | `string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `ErrorMessage` | `string \| null` | No | — |
+| `Tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Campaign full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Message full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`broadcasts.get`
+
+Get one broadcast with its message.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.broadcasts.get({ broadcastCampaignUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastCampaignUid` | `string \| number` | Yes | — |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `SendDateTime` | `string \| null` | No | — |
+| `NextRunDateTime` | `string \| null` | No | — |
+| `Campaign` | `object \| null` | No | — |
+| `Message` | `object \| null` | No | — |
+| `RecipientData` | `string \| null` | No | — |
+| `EmailListUids` | `JsonValue[] \| null` | No | — |
+| `SegmentUids` | `JsonValue[] \| null` | No | — |
+| `TemplateUid` | `string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `ErrorMessage` | `string \| null` | No | — |
+| `Tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Campaign full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Message full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`broadcasts.list`
+
+List broadcasts with their status and send counts. Archived ones are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.broadcasts.list({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagUid` | `string` | No | Keep only the records that carry one of these tags. Separate several tag uids with commas. The value none keeps the records that carry no tag at all. |
+| `withoutTagUid` | `string` | No | Keep only the records that carry none of these tags. Separate several tag uids with commas. Combined with tagUid, the two widen the result instead of narrowing it: a record is kept when it matches either one. |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  SendDateTime?: string | null,
+  NextRunDateTime?: string | null,
+  Campaign?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  Message?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  RecipientData?: string | null,
+  EmailListUids?: JsonValue[] | null,
+  SegmentUids?: JsonValue[] | null,
+  TemplateUid?: string | null,
+  Status?: number | string | null,
+  ErrorMessage?: string | null,
+  Tags?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`broadcasts.listTags`
+
+List the tags on a broadcast.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.broadcasts.listTags({ entityUid: 'wQXAbcmQ', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  Name?: string | null,
+  SystemName?: string | null,
+  SystemDescription?: string | null,
+  TagColor?: number | string | null,
+  EntityType?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`broadcasts.remove`
+
+Delete a draft or scheduled broadcast. Archive one that was already sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.broadcasts.remove({ broadcastCampaignUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastCampaignUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## removeTag
+
+`broadcasts.removeTag`
+
+Take one tag off a broadcast. The tag itself stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.broadcasts.removeTag({ entityUid: 'wQXAbcmQ', tagUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `tagUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## replaceTags
+
+`broadcasts.replaceTags`
+
+Set the full list of tags on a broadcast. Any tag you leave out comes off, and an empty list removes them all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.broadcasts.replaceTags({
+	entityUid: 'wQXAbcmQ',
+	body: {
+		TagUids: ['wQXAbcmQ'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TagUids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## sendTest
+
+`broadcasts.sendTest`
+
+Send a test of a broadcast to yourself, and to team members you name by person Uid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.broadcasts.sendTest({
+	body: {
+		BroadcastCampaign: { Uid: 'wQXAbcmQ' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  BroadcastCampaign: {
+    Uid: string
+  },
+  AdditionalRecipients?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## unarchive
+
+`broadcasts.unarchive`
+
+Bring a broadcast back from the archive. It never starts sending again.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.broadcasts.unarchive({ broadcastCampaignUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastCampaignUid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `SendDateTime` | `string \| null` | No | — |
+| `NextRunDateTime` | `string \| null` | No | — |
+| `Campaign` | `object \| null` | No | — |
+| `Message` | `object \| null` | No | — |
+| `RecipientData` | `string \| null` | No | — |
+| `EmailListUids` | `JsonValue[] \| null` | No | — |
+| `SegmentUids` | `JsonValue[] \| null` | No | — |
+| `TemplateUid` | `string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `ErrorMessage` | `string \| null` | No | — |
+| `Tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Campaign full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Message full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unschedule
+
+`broadcasts.unschedule`
+
+Stop a scheduled broadcast from going out and turn it back into a draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.broadcasts.unschedule({ broadcastCampaignUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastCampaignUid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `SendDateTime` | `string \| null` | No | — |
+| `NextRunDateTime` | `string \| null` | No | — |
+| `Campaign` | `object \| null` | No | — |
+| `Message` | `object \| null` | No | — |
+| `RecipientData` | `string \| null` | No | — |
+| `EmailListUids` | `JsonValue[] \| null` | No | — |
+| `SegmentUids` | `JsonValue[] \| null` | No | — |
+| `TemplateUid` | `string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `ErrorMessage` | `string \| null` | No | — |
+| `Tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Campaign full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Message full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`broadcasts.update`
+
+Schedule a broadcast by setting SendDateTime, or add people to it. Lists and segments you name are added to the ones already there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.broadcasts.update({
+	broadcastCampaignUid: 'wQXAbcmQ',
+	body: { SendDateTime: '2027-01-10T15:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastCampaignUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SendDateTime?: string | null,
+  EmailListUids?: string[] | null,
+  SegmentUids?: string[] | null,
+  RecipientData?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `SendDateTime` | `string \| null` | No | — |
+| `NextRunDateTime` | `string \| null` | No | — |
+| `Campaign` | `object \| null` | No | — |
+| `Message` | `object \| null` | No | — |
+| `RecipientData` | `string \| null` | No | — |
+| `EmailListUids` | `JsonValue[] \| null` | No | — |
+| `SegmentUids` | `JsonValue[] \| null` | No | — |
+| `TemplateUid` | `string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `ErrorMessage` | `string \| null` | No | — |
+| `Tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Campaign full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Message full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContent
+
+`broadcasts.updateContent`
+
+Edit the subject, text or sender of a broadcast. If it is already scheduled, the new version goes out. Leave Design out when you change the Body.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.broadcasts.updateContent({
+	broadcastCampaignUid: 'wQXAbcmQ',
+	body: {
+		Message: { Subject: 'See what\'s new' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastCampaignUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Campaign?: {
+    Name?: string,
+    FromName?: string | null,
+    FromEmail?: string | null
+  } | null,
+  Message?: {
+    Name?: string | null,
+    Subject?: string | null,
+    PreviewText?: string | null,
+    Body?: string | null,
+    Design?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `SendDateTime` | `string \| null` | No | — |
+| `NextRunDateTime` | `string \| null` | No | — |
+| `Campaign` | `object \| null` | No | — |
+| `Message` | `object \| null` | No | — |
+| `RecipientData` | `string \| null` | No | — |
+| `EmailListUids` | `JsonValue[] \| null` | No | — |
+| `SegmentUids` | `JsonValue[] \| null` | No | — |
+| `TemplateUid` | `string \| null` | No | — |
+| `Status` | `number \| string \| null` | No | — |
+| `ErrorMessage` | `string \| null` | No | — |
+| `Tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Campaign full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Message full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,891 @@
+---
+title: "Outseta API: Templates"
+sidebarTitle: "Templates"
+description: "Outseta API reference for Templates: 14 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTags
+
+`templates.addTags`
+
+Add tags to a template. The tags already there stay, and a Uid that names no tag is skipped.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.templates.addTags({
+	entityUid: 'wQXAbcmQ',
+	body: {
+		TagUids: ['wQXAbcmQ', 'dQGN1EmE'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TagUids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## create
+
+`templates.create`
+
+Create an email template, layout or saved reply. Subject and Body are Liquid. Set Tag to template for one that templates.send can use.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.templates.create({
+	body: {
+		Name: 'Welcome',
+		Subject: 'Welcome to {{ CompanyName }}',
+		Body: '<p>Hi {{ Person.FirstName }}</p>',
+		Tag: 'template',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Body: string,
+  Subject?: string | null,
+  Description?: string | null,
+  Tag?: string | null,
+  Design?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Subject` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `Design` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `SystemName` | `string \| null` | No | — |
+| `IsInternal` | `boolean \| null` | No | — |
+| `AvailableTokens` | `string \| null` | No | — |
+| `RequiredTokens` | `string \| null` | No | — |
+| `Tag` | `string \| null` | No | — |
+| `Tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`templates.get`
+
+Get one template with its body and design.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.templates.get({ templateUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateUid` | `string \| number` | Yes | — |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Subject` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `Design` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `SystemName` | `string \| null` | No | — |
+| `IsInternal` | `boolean \| null` | No | — |
+| `AvailableTokens` | `string \| null` | No | — |
+| `RequiredTokens` | `string \| null` | No | — |
+| `Tag` | `string \| null` | No | — |
+| `Tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+List email templates, layouts, saved replies and system emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.templates.list({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagUid` | `string` | No | Keep only the records that carry one of these tags. Separate several tag uids with commas. The value none keeps the records that carry no tag at all. |
+| `withoutTagUid` | `string` | No | Keep only the records that carry none of these tags. Separate several tag uids with commas. Combined with tagUid, the two widen the result instead of narrowing it: a record is kept when it matches either one. |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  Name?: string | null,
+  Subject?: string | null,
+  Body?: string | null,
+  Design?: string | null,
+  Description?: string | null,
+  SystemName?: string | null,
+  IsInternal?: boolean | null,
+  AvailableTokens?: string | null,
+  RequiredTokens?: string | null,
+  Tag?: string | null,
+  Tags?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSentEmails
+
+`templates.listSentEmails`
+
+List the one-off emails sent from any template, with opens and clicks.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.templates.listSentEmails({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  Template?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  Recipient?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  UniqueMessageId?: string | null,
+  Subject?: string | null,
+  FromEmail?: string | null,
+  FromName?: string | null,
+  SendDateTime?: string | null,
+  ProcessDateTime?: string | null,
+  DeliverDateTime?: string | null,
+  BounceDateTime?: string | null,
+  SpamDateTime?: string | null,
+  OpenDateTime?: string | null,
+  ClickDateTime?: string | null,
+  UnsubscribeDateTime?: string | null,
+  SendError?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSentEmailsByTemplate
+
+`templates.listSentEmailsByTemplate`
+
+List the one-off emails sent from one template, with opens and clicks.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.templates.listSentEmailsByTemplate({ templateUid: 'wQXAbcmQ', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateUid` | `string \| number` | Yes | — |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  Template?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  Recipient?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  UniqueMessageId?: string | null,
+  Subject?: string | null,
+  FromEmail?: string | null,
+  FromName?: string | null,
+  SendDateTime?: string | null,
+  ProcessDateTime?: string | null,
+  DeliverDateTime?: string | null,
+  BounceDateTime?: string | null,
+  SpamDateTime?: string | null,
+  OpenDateTime?: string | null,
+  ClickDateTime?: string | null,
+  UnsubscribeDateTime?: string | null,
+  SendError?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`templates.listTags`
+
+List the tags on a template.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.templates.listTags({ entityUid: 'wQXAbcmQ', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  Name?: string | null,
+  SystemName?: string | null,
+  SystemDescription?: string | null,
+  TagColor?: number | string | null,
+  EntityType?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactionalSettings
+
+`templates.listTransactionalSettings`
+
+See which automatic emails to your customers are on.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.templates.listTransactionalSettings({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Key?: string | null,
+  Name?: string | null,
+  SentWhen?: string | null,
+  TemplateSystemNames?: JsonValue[] | null,
+  IsEnabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`templates.remove`
+
+Delete a template. Outseta refuses system emails and any template already used in an email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.templates.remove({ templateUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## removeTag
+
+`templates.removeTag`
+
+Take one tag off a template. The tag itself stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.templates.removeTag({ entityUid: 'wQXAbcmQ', tagUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `tagUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## replaceTags
+
+`templates.replaceTags`
+
+Set the full list of tags on a template. Any tag you leave out comes off, and an empty list removes them all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.templates.replaceTags({
+	entityUid: 'wQXAbcmQ',
+	body: {
+		TagUids: ['wQXAbcmQ'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TagUids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## send
+
+`templates.send`
+
+Email a template to one person now. People who bounced, unsubscribed or reported spam are skipped.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.templates.send({
+	templateUid: 'wQXAbcmQ',
+	body: { PersonUid: 'dQGN1EmE', FromName: 'Acme' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  PersonUid: string,
+  FromName?: string | null,
+  FromEmail?: string | null,
+  Subject?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Template` | `object \| null` | No | — |
+| `Recipient` | `object \| null` | No | — |
+| `UniqueMessageId` | `string \| null` | No | — |
+| `Subject` | `string \| null` | No | — |
+| `FromEmail` | `string \| null` | No | — |
+| `FromName` | `string \| null` | No | — |
+| `SendDateTime` | `string \| null` | No | — |
+| `ProcessDateTime` | `string \| null` | No | — |
+| `DeliverDateTime` | `string \| null` | No | — |
+| `BounceDateTime` | `string \| null` | No | — |
+| `SpamDateTime` | `string \| null` | No | — |
+| `OpenDateTime` | `string \| null` | No | — |
+| `ClickDateTime` | `string \| null` | No | — |
+| `UnsubscribeDateTime` | `string \| null` | No | — |
+| `SendError` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Template full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Recipient full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`templates.update`
+
+Edit a template or a system email. Later emails use the new text. Fields you leave out stay, and null clears one. When you change the Body of a template that has a Design, send Design as null too.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.templates.update({
+	templateUid: 'wQXAbcmQ',
+	body: { Subject: 'Welcome to {{ CompanyName }}' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name?: string | null,
+  Subject?: string | null,
+  Body?: string | null,
+  Description?: string | null,
+  Design?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Subject` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `Design` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `SystemName` | `string \| null` | No | — |
+| `IsInternal` | `boolean \| null` | No | — |
+| `AvailableTokens` | `string \| null` | No | — |
+| `RequiredTokens` | `string \| null` | No | — |
+| `Tag` | `string \| null` | No | — |
+| `Tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTransactionalSettings
+
+`templates.updateTransactionalSettings`
+
+Turn automatic emails to your customers on or off. Settings you leave out stay as they are.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.templates.updateTransactionalSettings({
+	limit: 25,
+	body: {
+		Settings: [{ Key: 'RegistrationConfirmation', IsEnabled: false }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Settings: {
+    Key: string,
+    IsEnabled: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Key?: string | null,
+  Name?: string | null,
+  SentWhen?: string | null,
+  TemplateSystemNames?: JsonValue[] | null,
+  IsEnabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

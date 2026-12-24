@@ -1,0 +1,1108 @@
+displayName: Outseta
+domain: outseta.com
+description: 'Run Outseta''s CRM, billing, email and help desk: people, accounts, subscriptions, invoices, campaigns and tickets.'
+category: crm
+readmeAuthLine: In Outseta, open Settings → Integrations → API Keys and create a key. Copy the secret then, because Outseta
+  shows it once. The address is the one ending in .outseta.com.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+    api_secret:
+      label: API secret
+      required: true
+    subdomain:
+      label: Outseta address
+      required: true
+      example: https://acme.outseta.com
+      host_of:
+      - .outseta.com
+  check:
+    op: emailLists.list
+overviewNote: 'In Outseta, open Settings → Integrations → API Keys and create a key. Copy the secret then, because Outseta
+  shows it once. The address is the one ending in .outseta.com.
+
+
+  A person signs in, and an account pays. A person can belong to several accounts. Start with people.list or accounts.list
+  and `q` to find someone, then pass the `Uid` on.
+
+
+  Outseta runs one of two billing systems. With Outseta billing, use plans, subscriptions, subscriptionAddOns, invoices and
+  discounts. With Stripe Billing, use the operations that start with `stripe`. Outseta refuses calls to the other one.
+
+
+  Lists take `limit` (100 at most, 25 when `fields` reaches into linked records) and `offset`, which counts pages from 0,
+  not records. Use `fields` for linked records, such as `*,PersonAccount.Account.Name`. Use `filter` for anything else, such
+  as `{"Email": "*@example.com", "Created__gt": "2026-01-01"}`. Outseta ignores a field name it doesn''t know, so check that
+  what you asked for came back.
+
+
+  Your own custom properties go in `custom` on people, accounts and deals, by the names customProperties.list returns. A key
+  can make 7 requests in 5 seconds.
+
+
+  For events, open Settings → Notifications, add a webhook, and set a Webhook Signature Key under the gear icon. Save that
+  same key as `webhook_signature`.
+
+
+  [API reference](https://docs.outseta.com/api-reference/overview)'
+examples:
+  read:
+    path: emailLists.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  tags.list:
+    args:
+      entityType: Case
+      limit: 25
+  tags.get:
+    args:
+      tagUid: wQXAbcmQ
+  tags.create:
+    args:
+      body:
+        Name: Billing
+        TagColor: 6
+        EntityType: 4
+  tags.update:
+    args:
+      tagUid: wQXAbcmQ
+      body:
+        Name: Billing and payments
+        TagColor: 8
+  tags.remove:
+    args:
+      tagUid: wQXAbcmQ
+  customProperties.list:
+    args:
+      entityType: Person
+      limit: 25
+  customProperties.get:
+    args:
+      entityType: Person
+      definitionUid: wQXAbcmQ
+  customProperties.create:
+    args:
+      entityType: Person
+      body:
+        Label: T-shirt size
+        ControlType: Select
+        ControlParams: '{"Options":["Small","Medium","Large"]}'
+        UserAccess: 1
+  customProperties.update:
+    args:
+      entityType: Person
+      definitionUid: wQXAbcmQ
+      body:
+        ControlParams: '{"Options":["Small","Medium","Large","X-Large"]}'
+  tickets.list:
+    args:
+      q: invoice
+      tagUid: dQGN1EmE
+      limit: 25
+      filter:
+        Status: 1
+  tickets.get:
+    args:
+      caseUid: wQXAbcmQ
+      fields: '*,CaseHistories.*'
+  tickets.create:
+    args:
+      sendautoresponder: 'false'
+      body:
+        FromPerson:
+          Uid: dQGN1EmE
+        Subject: Invoice question
+        Body: <p>Where is it?</p>
+        Status: 1
+        Source: 2
+  tickets.createAndNotify:
+    args:
+      sendautoresponder: 'true'
+      body:
+        FromPerson:
+          Uid: dQGN1EmE
+        Subject: Invoice question
+        Body: <p>Where is it?</p>
+        Status: 1
+        Source: 2
+  tickets.update:
+    args:
+      caseUid: wQXAbcmQ
+      body:
+        Status: 2
+  tickets.replaceTags:
+    args:
+      caseUid: wQXAbcmQ
+      body:
+        CaseTags:
+        - Uid: PWabc4QP
+          Tag:
+            Uid: wQXAbcmQ
+        - Tag:
+            Uid: dQGN1EmE
+  tickets.remove:
+    args:
+      caseUid: wQXAbcmQ
+  tickets.reply:
+    args:
+      caseUid: wQXAbcmQ
+      body:
+        AgentName: Ann
+        Case:
+          Uid: wQXAbcmQ
+        Comment: <p>Sent again.</p>
+  tickets.addCustomerResponse:
+    args:
+      caseUid: wQXAbcmQ
+      comment: Thanks, got it.
+  articles.list:
+    args:
+      q: password
+      limit: 25
+  articles.get:
+    args:
+      articleUid: wQXAbcmQ
+  articles.createDraft:
+    args:
+      body:
+        Title: Reset your password
+        Body: <p>Open the link.</p>
+        Category:
+          Uid: dQGN1EmE
+        SupportArticleStatus: 1
+  articles.publish:
+    args:
+      body:
+        Title: Reset your password
+        Body: <p>Open the link.</p>
+        Category:
+          Uid: dQGN1EmE
+        SupportArticleStatus: 3
+  articles.listCategories:
+    args:
+      limit: 25
+  articles.listTags:
+    args:
+      entityUid: wQXAbcmQ
+      limit: 25
+  articles.addTags:
+    args:
+      entityUid: wQXAbcmQ
+      body:
+        TagUids:
+        - wQXAbcmQ
+        - dQGN1EmE
+  articles.replaceTags:
+    args:
+      entityUid: wQXAbcmQ
+      body:
+        TagUids:
+        - wQXAbcmQ
+  articles.removeTag:
+    args:
+      entityUid: wQXAbcmQ
+      tagUid: wQXAbcmQ
+  segments.listTags:
+    args:
+      entityUid: wQXAbcmQ
+      limit: 25
+  segments.addTags:
+    args:
+      entityUid: wQXAbcmQ
+      body:
+        TagUids:
+        - wQXAbcmQ
+        - dQGN1EmE
+  segments.replaceTags:
+    args:
+      entityUid: wQXAbcmQ
+      body:
+        TagUids:
+        - wQXAbcmQ
+  segments.removeTag:
+    args:
+      entityUid: wQXAbcmQ
+      tagUid: wQXAbcmQ
+  templates.list:
+    args:
+      limit: 25
+  templates.get:
+    args:
+      templateUid: wQXAbcmQ
+  templates.create:
+    args:
+      body:
+        Name: Welcome
+        Subject: Welcome to {{ CompanyName }}
+        Body: <p>Hi {{ Person.FirstName }}</p>
+        Tag: template
+  templates.update:
+    args:
+      templateUid: wQXAbcmQ
+      body:
+        Subject: Welcome to {{ CompanyName }}
+  templates.remove:
+    args:
+      templateUid: wQXAbcmQ
+  templates.send:
+    args:
+      templateUid: wQXAbcmQ
+      body:
+        PersonUid: dQGN1EmE
+        FromName: Acme
+  templates.listSentEmails:
+    args:
+      limit: 25
+  templates.listSentEmailsByTemplate:
+    args:
+      templateUid: wQXAbcmQ
+      limit: 25
+  templates.listTransactionalSettings:
+    args:
+      limit: 25
+  templates.updateTransactionalSettings:
+    args:
+      limit: 25
+      body:
+        Settings:
+        - Key: RegistrationConfirmation
+          IsEnabled: false
+  templates.listTags:
+    args:
+      entityUid: wQXAbcmQ
+      limit: 25
+  templates.addTags:
+    args:
+      entityUid: wQXAbcmQ
+      body:
+        TagUids:
+        - wQXAbcmQ
+        - dQGN1EmE
+  templates.replaceTags:
+    args:
+      entityUid: wQXAbcmQ
+      body:
+        TagUids:
+        - wQXAbcmQ
+  templates.removeTag:
+    args:
+      entityUid: wQXAbcmQ
+      tagUid: wQXAbcmQ
+  drips.list:
+    args:
+      limit: 25
+  drips.get:
+    args:
+      dripCampaignUid: wQXAbcmQ
+  drips.create:
+    args:
+      body:
+        IsActive: false
+        Campaign:
+          Name: Onboarding
+          FromName: Acme
+          FromEmail: hello@example.org
+        TriggerId: 1
+        DripCampaignMessages:
+        - Message:
+            Subject: Hello
+            Body: <p>Hi</p>
+          DelayInHours: 24
+  drips.update:
+    args:
+      dripCampaignUid: wQXAbcmQ
+      body:
+        IsActive: true
+        StartDripToExistingMembers: false
+  drips.remove:
+    args:
+      dripCampaignUid: wQXAbcmQ
+  drips.getMessage:
+    args:
+      dripCampaignUid: wQXAbcmQ
+      dripCampaignMessageUid: wQXAbcmQ
+  drips.addMessage:
+    args:
+      dripCampaignUid: wQXAbcmQ
+      body:
+        Message:
+          Subject: Day two
+          Body: <p>Hi</p>
+        DelayInHours: 48
+  drips.updateMessage:
+    args:
+      dripCampaignUid: wQXAbcmQ
+      dripCampaignMessageUid: wQXAbcmQ
+      body:
+        DelayInHours: 72
+  drips.removeMessage:
+    args:
+      dripCampaignUid: wQXAbcmQ
+      dripCampaignMessageUid: wQXAbcmQ
+  drips.sendTest:
+    args:
+      body:
+        DripCampaign:
+          Uid: wQXAbcmQ
+        AdditionalRecipients:
+        - dQGN1EmE
+  broadcasts.list:
+    args:
+      limit: 25
+  broadcasts.get:
+    args:
+      broadcastCampaignUid: wQXAbcmQ
+  broadcasts.create:
+    args:
+      body:
+        Campaign:
+          Name: Product launch
+          FromName: Acme
+          FromEmail: hello@acme.com
+        EmailListUids:
+        - dQGN1EmE
+        Message:
+          Subject: '{{ Person.FirstName }}, see what''s new'
+          PreviewText: A quick look at what's new
+          Body: <p>Hi {{ Person.FirstName }},</p>
+  broadcasts.updateContent:
+    args:
+      broadcastCampaignUid: wQXAbcmQ
+      body:
+        Message:
+          Subject: See what's new
+  broadcasts.update:
+    args:
+      broadcastCampaignUid: wQXAbcmQ
+      body:
+        SendDateTime: '2027-01-10T15:00:00Z'
+  broadcasts.unschedule:
+    args:
+      broadcastCampaignUid: wQXAbcmQ
+  broadcasts.archive:
+    args:
+      broadcastCampaignUid: wQXAbcmQ
+  broadcasts.unarchive:
+    args:
+      broadcastCampaignUid: wQXAbcmQ
+  broadcasts.remove:
+    args:
+      broadcastCampaignUid: wQXAbcmQ
+  broadcasts.sendTest:
+    args:
+      body:
+        BroadcastCampaign:
+          Uid: wQXAbcmQ
+  broadcasts.listTags:
+    args:
+      entityUid: wQXAbcmQ
+      limit: 25
+  broadcasts.addTags:
+    args:
+      entityUid: wQXAbcmQ
+      body:
+        TagUids:
+        - wQXAbcmQ
+        - dQGN1EmE
+  broadcasts.replaceTags:
+    args:
+      entityUid: wQXAbcmQ
+      body:
+        TagUids:
+        - wQXAbcmQ
+  broadcasts.removeTag:
+    args:
+      entityUid: wQXAbcmQ
+      tagUid: wQXAbcmQ
+  emailLists.list:
+    args:
+      limit: 25
+  emailLists.get:
+    args:
+      emailListUid: wQXAbcmQ
+  emailLists.create:
+    args:
+      body:
+        Name: Product updates
+        Description: Product news and announcements
+        RequiresDoubleOptIn: true
+  emailLists.update:
+    args:
+      emailListUid: wQXAbcmQ
+      body:
+        Name: Product updates
+        Description: Monthly product news and announcements
+        RequiresDoubleOptIn: true
+  emailLists.remove:
+    args:
+      emailListUid: wQXAbcmQ
+  emailLists.listSubscribers:
+    args:
+      emailListUid: wQXAbcmQ
+      q: sam
+      limit: 25
+  emailLists.addSubscriber:
+    args:
+      emailListUid: wQXAbcmQ
+      body:
+        Person:
+          Email: sam@example.org
+          FirstName: Sam
+        SendWelcomeEmail: false
+  emailLists.removeSubscriber:
+    args:
+      emailListUid: wQXAbcmQ
+      subscriptionUid: wQXAbcmQ
+  deals.list:
+    args:
+      ownerUid: '-1'
+      q: acme
+      limit: 25
+  deals.get:
+    args:
+      dealUid: wQXAbcmQ
+  deals.create:
+    args:
+      body:
+        Name: Acme renewal
+        Amount: 1200.5
+        DealPipelineStage:
+          Uid: dQGN1EmE
+        Account:
+          Uid: wQXAbcmQ
+  deals.update:
+    args:
+      dealUid: wQXAbcmQ
+      body:
+        Name: Acme renewal
+        Amount: 1500
+        DealPipelineStage:
+          Uid: dQGN1EmE
+  deals.remove:
+    args:
+      dealUid: wQXAbcmQ
+  registrations.create:
+    args:
+      body:
+        Name: ACME, LLC
+        PersonAccount:
+        - IsPrimary: true
+          Person:
+            Email: jdoe@domain.com
+        Subscriptions:
+        - BillingRenewalTerm: 2
+          Plan:
+            Uid: amRXjE9J
+  accounts.list:
+    args:
+      q: acme
+      limit: 25
+      filter:
+        AccountStage: 3
+        Created__gt: '2026-01-01'
+      orderBy: Created DESC
+      fields: Uid,Name,CurrentSubscription.Plan.*
+  accounts.get:
+    args:
+      accountUid: wQXAbcmQ
+      fields: '*,PersonAccount.*,PersonAccount.Person.*'
+  accounts.create:
+    args:
+      body:
+        Name: Acme
+        PersonAccount:
+        - Person:
+            Uid: dQGN1EmE
+          IsPrimary: true
+  accounts.update:
+    args:
+      accountUid: wQXAbcmQ
+      body:
+        InvoiceNotes: PO 77
+        BillingAddress:
+          City: Oslo
+          Country: 'NO'
+  accounts.remove:
+    args:
+      accountUid: wQXAbcmQ
+  accounts.addPerson:
+    args:
+      accountUid: wQXAbcmQ
+      sendWelcomeEmail: false
+      body:
+        Person:
+          Email: sam@example.org
+        IsPrimary: false
+        Role: 2
+  accounts.updatePerson:
+    args:
+      accountUid: wQXAbcmQ
+      membershipUid: wQXAbcmQ
+      body:
+        IsPrimary: true
+  accounts.removePerson:
+    args:
+      accountUid: wQXAbcmQ
+      membershipUid: wQXAbcmQ
+  accounts.cancel:
+    args:
+      accountUid: wQXAbcmQ
+      body:
+        CancelationReason: Too expensive
+        Comment: Moving on
+  accounts.removeCancellation:
+    args:
+      accountUid: wQXAbcmQ
+  accounts.extendTrial:
+    args:
+      accountUid: wQXAbcmQ
+      body:
+        ToDate: '2027-02-01T00:00:00Z'
+  accounts.extendRenewal:
+    args:
+      accountUid: wQXAbcmQ
+      body:
+        ToDate: '2027-02-01T00:00:00Z'
+  accounts.sendConfirmationEmail:
+    args:
+      accountUid: wQXAbcmQ
+      personUid: '*'
+  accounts.expireSubscription:
+    args:
+      accountUid: wQXAbcmQ
+      body:
+        CancelationReason: Fraud
+  people.list:
+    args:
+      q: sam
+      limit: 25
+      filter:
+        Email: '*@example.org'
+  people.get:
+    args:
+      personUid: wQXAbcmQ
+      fields: '*,PersonAccount.Account.Name'
+  people.create:
+    args:
+      body:
+        Email: sam@example.org
+        FirstName: Sam
+        LastName: Lee
+  people.update:
+    args:
+      personUid: wQXAbcmQ
+      body:
+        Title: Baker
+        PhoneWork: null
+  people.updateEmail:
+    args:
+      personUid: wQXAbcmQ
+      body:
+        Email: sam.lee@example.org
+  people.remove:
+    args:
+      personUid: wQXAbcmQ
+  people.setTemporaryPassword:
+    args:
+      personUid: wQXAbcmQ
+      body:
+        temporaryPassword: correct horse battery
+  people.sendPasswordReset:
+    args:
+      body:
+        Email: sam@example.org
+  people.sendMagicLink:
+    args:
+      body:
+        Email: sam@example.org
+  activities.list:
+    args:
+      ActivityType: '100'
+      EntityUid: wQXAbcmQ
+      limit: 25
+      filter:
+        ActivityDateTime__gt: '2026-01-01'
+  activities.create:
+    args:
+      body:
+        Title: Exported a report
+        EntityType: 2
+        EntityUid: dQGN1EmE
+  subscriptions.list:
+    args:
+      status: current
+      limit: 25
+      filter:
+        EndDate__isnull: true
+  subscriptions.get:
+    args:
+      subscriptionUid: wQXAbcmQ
+  subscriptions.createFirst:
+    args:
+      body:
+        Plan:
+          Uid: amRXjE9J
+        BillingRenewalTerm: 1
+        Account:
+          Uid: wQXAbcmQ
+        DiscountCouponSubscriptions:
+        - DiscountCoupon:
+            UniqueIdentifier: WELCOME10
+  subscriptions.previewCharge:
+    args:
+      asOf: renewal
+      body:
+        Plan:
+          Uid: amRXjE9J
+        BillingRenewalTerm: 1
+        Account:
+          Uid: wQXAbcmQ
+        DiscountCouponSubscriptions:
+        - DiscountCoupon:
+            UniqueIdentifier: WELCOME10
+  subscriptions.previewChange:
+    args:
+      subscriptionUid: wQXAbcmQ
+      startImmediately: true
+      body:
+        Plan:
+          Uid: amRXjE9J
+        BillingRenewalTerm: 2
+        Account:
+          Uid: wQXAbcmQ
+        DiscountCouponSubscriptions:
+        - DiscountCoupon:
+            UniqueIdentifier: WELCOME10
+  subscriptions.change:
+    args:
+      subscriptionUid: wQXAbcmQ
+      startImmediately: false
+      body:
+        Plan:
+          Uid: amRXjE9J
+        BillingRenewalTerm: 2
+        Account:
+          Uid: wQXAbcmQ
+        DiscountCouponSubscriptions:
+        - DiscountCoupon:
+            UniqueIdentifier: WELCOME10
+  subscriptions.remove:
+    args:
+      subscriptionUid: wQXAbcmQ
+  subscriptions.addDiscount:
+    args:
+      subscriptionUid: wQXAbcmQ
+      discountUid: wQXAbcmQ
+  subscriptions.removeDiscount:
+    args:
+      subscriptionUid: wQXAbcmQ
+      discountUid: wQXAbcmQ
+  subscriptions.requireUpgrade:
+    args:
+      subscriptionUid: wQXAbcmQ
+      body:
+        IsPlanUpgradeRequired: true
+        PlanUpgradeRequiredMessage: Your plan is retired.
+  subscriptionAddOns.list:
+    args:
+      status: current
+      limit: 25
+  subscriptionAddOns.get:
+    args:
+      subscriptionAddOnUid: wQXAbcmQ
+  subscriptionAddOns.preview:
+    args:
+      body:
+        Subscription:
+          Uid: wQXAbcmQ
+        AddOn:
+          Uid: dQGN1EmE
+        BillingRenewalTerm: 1
+        Quantity: 2
+  subscriptionAddOns.create:
+    args:
+      body:
+        Subscription:
+          Uid: wQXAbcmQ
+        AddOn:
+          Uid: dQGN1EmE
+        BillingRenewalTerm: 1
+        Quantity: 2
+  subscriptionAddOns.requireUpgrade:
+    args:
+      subscriptionAddOnUid: wQXAbcmQ
+      body:
+        NewRequiredQuantity: 5
+  subscriptionAddOns.end:
+    args:
+      subscriptionAddOnUid: wQXAbcmQ
+  subscriptionAddOns.expire:
+    args:
+      subscriptionAddOnUid: wQXAbcmQ
+  usage.create:
+    args:
+      body:
+        UsageDate: '2026-12-01T00:00:00Z'
+        SubscriptionAddOn:
+          Uid: wQXAbcmQ
+        Amount: 12.5
+  invoices.list:
+    args:
+      limit: 25
+      filter:
+        BillingInvoiceStatus: 1
+  invoices.get:
+    args:
+      invoiceUid: wQXAbcmQ
+  invoices.create:
+    args:
+      body:
+        Subscription:
+          Uid: wQXAbcmQ
+        InvoiceDate: '2027-01-05T00:00:00Z'
+        InvoiceLineItems:
+        - Description: Setup
+          Amount: 250
+  invoices.update:
+    args:
+      invoiceUid: wQXAbcmQ
+      body:
+        InvoiceLineItems:
+        - Description: Setup
+          Amount: 200
+  invoices.remove:
+    args:
+      invoiceUid: wQXAbcmQ
+  invoices.getPdf:
+    args:
+      invoiceUid: wQXAbcmQ
+  invoices.send:
+    args:
+      invoiceUid: wQXAbcmQ
+      note: Thank you
+      bcc: ann@example.org
+  invoices.sendReceipt:
+    args:
+      invoiceUid: wQXAbcmQ
+  invoices.charge:
+    args:
+      invoiceUid: wQXAbcmQ
+  payments.list:
+    args:
+      accountUid: wQXAbcmQ
+      limit: 25
+  payments.record:
+    args:
+      body:
+        Invoice:
+          Uid: wQXAbcmQ
+        Account:
+          Uid: dQGN1EmE
+        Amount: 250
+        TransactionDate: '2026-12-01T00:00:00Z'
+  plans.list:
+    args:
+      limit: 25
+  plans.get:
+    args:
+      planUid: wQXAbcmQ
+  plans.create:
+    args:
+      body:
+        Name: Pro
+        PlanFamily:
+          Uid: dQGN1EmE
+        IsQuantityEditable: false
+        IsTaxable: true
+        IsActive: false
+        MonthlyRate: 49
+        AnnualRate: 490
+  plans.update:
+    args:
+      planUid: wQXAbcmQ
+      body:
+        Name: Pro
+        PlanFamily:
+          Uid: dQGN1EmE
+        IsQuantityEditable: false
+        IsTaxable: true
+        IsActive: false
+        MonthlyRate: 59
+        AnnualRate: 490
+  plans.remove:
+    args:
+      planUid: wQXAbcmQ
+  plans.listAddOns:
+    args:
+      limit: 25
+      filter:
+        Plan.Uid: wQXAbcmQ
+  planFamilies.list:
+    args:
+      limit: 25
+  planFamilies.get:
+    args:
+      planFamilyUid: wQXAbcmQ
+  planFamilies.create:
+    args:
+      body:
+        Name: 2027 plans
+        IsActive: false
+        IsDefault: false
+  planFamilies.update:
+    args:
+      planFamilyUid: wQXAbcmQ
+      body:
+        Name: 2027 plans
+        IsActive: true
+        IsDefault: true
+  planFamilies.remove:
+    args:
+      planFamilyUid: wQXAbcmQ
+  discounts.list:
+    args:
+      canRedeem: true
+      planUid: wQXAbcmQ
+      limit: 25
+  discounts.get:
+    args:
+      discountCouponUid: wQXAbcmQ
+  discounts.check:
+    args:
+      code: WELCOME10
+      planUid: wQXAbcmQ
+  discounts.create:
+    args:
+      body:
+        UniqueIdentifier: WELCOME10
+        Name: Welcome
+        IsActive: true
+        PercentOff: 10
+        Duration: 2
+  discounts.update:
+    args:
+      discountCouponUid: wQXAbcmQ
+      body:
+        UniqueIdentifier: WELCOME10
+        Name: Welcome
+        IsActive: false
+        PercentOff: 10
+        Duration: 2
+  discounts.remove:
+    args:
+      discountCouponUid: wQXAbcmQ
+  discounts.listRedemptions:
+    args:
+      discountCouponUid: wQXAbcmQ
+      isActive: true
+      limit: 25
+  stripeSubscriptions.list:
+    args:
+      limit: 25
+      filter:
+        Status: active
+  stripeSubscriptions.create:
+    args:
+      body:
+        Account:
+          Uid: wQXAbcmQ
+        StripeSubscriptionItems:
+        - StripePrice:
+            StripeId: price_123
+          Quantity: 1
+  stripeSubscriptions.previewChange:
+    args:
+      subscriptionUid: wQXAbcmQ
+      body:
+        StripeSubscriptionItems:
+        - StripePrice:
+            StripeId: price_123
+          Quantity: 1
+  stripeSubscriptions.change:
+    args:
+      subscriptionUid: wQXAbcmQ
+      body:
+        StripeSubscriptionItems:
+        - StripePrice:
+            StripeId: price_123
+          Quantity: 1
+  stripeSubscriptions.cancel:
+    args:
+      subscriptionUid: wQXAbcmQ
+      cancelImmediately: false
+  stripeSubscriptions.uncancel:
+    args:
+      subscriptionUid: wQXAbcmQ
+  stripeSubscriptions.pause:
+    args:
+      subscriptionUid: wQXAbcmQ
+      body:
+        Behavior: void
+        ResumesAt: '2027-03-01T00:00:00Z'
+  stripeSubscriptions.resume:
+    args:
+      subscriptionUid: wQXAbcmQ
+  stripeSubscriptions.start:
+    args:
+      subscriptionUid: wQXAbcmQ
+  stripeSubscriptions.extend:
+    args:
+      subscriptionUid: wQXAbcmQ
+      body:
+        ToDate: '2027-02-01T00:00:00Z'
+  stripeSubscriptions.releaseSchedule:
+    args:
+      subscriptionUid: wQXAbcmQ
+  stripeSubscriptions.sync:
+    args:
+      productUid: wQXAbcmQ
+  stripeInvoices.list:
+    args:
+      limit: 25
+      filter:
+        Status: open
+  stripeInvoices.get:
+    args:
+      invoiceUid: wQXAbcmQ
+  stripeInvoices.create:
+    args:
+      body:
+        Account:
+          Uid: wQXAbcmQ
+        Currency: usd
+        StripeInvoiceLineItems:
+        - Description: Setup
+          CurrencyAmount: 250
+  stripeInvoices.getPdfLink:
+    args:
+      invoiceUid: wQXAbcmQ
+  stripeInvoices.changeStatus:
+    args:
+      invoiceUid: wQXAbcmQ
+      body:
+        NewStatus: paid
+  stripeInvoices.issueCredit:
+    args:
+      invoiceUid: wQXAbcmQ
+      body:
+        CreditAmount: 20
+        CreditType: account_balance
+  stripeInvoices.send:
+    args:
+      invoiceUid: wQXAbcmQ
+  stripeInvoices.sync:
+    args: {}
+  stripeInvoices.listLineItems:
+    args:
+      accountUid: wQXAbcmQ
+      limit: 25
+  stripeInvoices.endLineItemAccess:
+    args:
+      lineItemUid: wQXAbcmQ
+  stripePaymentMethods.list:
+    args:
+      limit: 25
+  stripePaymentMethods.get:
+    args:
+      uid: wQXAbcmQ
+  stripePrices.list:
+    args:
+      limit: 25
+  stripePrices.get:
+    args:
+      uid: wQXAbcmQ
+  stripeProducts.list:
+    args:
+      limit: 25
+  stripeProducts.get:
+    args:
+      uid: wQXAbcmQ
+  stripeProducts.create:
+    args:
+      body:
+        Name: Pro
+        IsActive: false
+        StripePrices:
+        - CurrencyUnitAmount: 49
+          Currency: usd
+          Recurring_Interval: month
+  stripeProducts.update:
+    args:
+      uid: wQXAbcmQ
+      body:
+        Description: For teams
+  stripeProducts.sync:
+    args:
+      uid: wQXAbcmQ
+  stripeProducts.syncAll:
+    args: {}
+  stripeProductFamilies.list:
+    args:
+      limit: 25
+  stripeProductFamilies.get:
+    args:
+      uid: wQXAbcmQ
+  stripeProductFamilies.create:
+    args:
+      body:
+        Name: '2027'
+        StripeProducts:
+        - Uid: wQXAbcmQ
+  stripeProductFamilies.update:
+    args:
+      productFamilyUid: wQXAbcmQ
+      body:
+        Name: '2027'
+        IsDefault: true
+  stripeProductFamilies.remove:
+    args:
+      productFamilyUid: wQXAbcmQ
+  stripeCoupons.list:
+    args:
+      limit: 25
+  stripeCoupons.get:
+    args:
+      couponUid: wQXAbcmQ
+  stripeCoupons.create:
+    args:
+      body:
+        Name: Welcome
+        Duration: once
+        PercentOff: 10
+  stripeCoupons.remove:
+    args:
+      couponUid: wQXAbcmQ
+  stripeCoupons.listRedemptions:
+    args:
+      couponUid: wQXAbcmQ
+      limit: 25
+  stripeCoupons.sync:
+    args:
+      uid: wQXAbcmQ
+  stripeCoupons.syncAll:
+    args: {}
+  stripePromotionCodes.list:
+    args:
+      limit: 25
+  stripePromotionCodes.get:
+    args:
+      promotionCodeUid: wQXAbcmQ
+  stripePromotionCodes.find:
+    args:
+      promotionCode: WELCOME10
+  stripePromotionCodes.create:
+    args:
+      body:
+        Code: WELCOME10
+        StripeCoupon:
+          Uid: wQXAbcmQ
+        MaxRedemptions: 100
+  stripePromotionCodes.end:
+    args:
+      promotionCodeUid: wQXAbcmQ
+      body:
+        Uid: wQXAbcmQ

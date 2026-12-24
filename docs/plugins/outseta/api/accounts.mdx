@@ -1,0 +1,1204 @@
+---
+title: "Outseta API: Accounts"
+sidebarTitle: "Accounts"
+description: "Outseta API reference for Accounts: 14 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPerson
+
+`accounts.addPerson`
+
+Give a person access to an account, by Uid or Email. Role is 1 admin, 2 member, 3 operator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.accounts.addPerson({
+	accountUid: 'wQXAbcmQ',
+	sendWelcomeEmail: false,
+	body: {
+		Person: { Email: 'sam@example.org' },
+		IsPrimary: false,
+		Role: 2,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string \| number` | Yes | — |
+| `sendWelcomeEmail` | `boolean` | No | true emails them a welcome. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Person: {
+    Uid: string
+  } | {
+    Email: string,
+    FirstName?: string | null,
+    LastName?: string | null,
+    PhoneMobile?: string | null
+  },
+  IsPrimary?: boolean | null,
+  ReceiveInvoices?: boolean | null,
+  Role?: 1 | 2 | 3 | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Person` | `object \| null` | No | — |
+| `Account` | `object \| null` | No | — |
+| `IsPrimary` | `boolean \| null` | No | — |
+| `ReceiveInvoices` | `boolean \| null` | No | — |
+| `Role` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Person full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Account full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`accounts.cancel`
+
+Ask to cancel an account. Its subscription ends at the next renewal. The account must be subscribing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.accounts.cancel({
+	accountUid: 'wQXAbcmQ',
+	body: { CancelationReason: 'Too expensive', Comment: 'Moving on' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  CancelationReason?: string | null,
+  Comment?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## create
+
+`accounts.create`
+
+Add an account to the CRM with no plan and no email. Link people by Uid or Email. Use registrations.create for a real sign-up.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.accounts.create({
+	body: {
+		Name: 'Acme',
+		PersonAccount: [{
+			Person: { Uid: 'dQGN1EmE' },
+			IsPrimary: true,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isImported` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+| `custom` | `Record<string, JsonValue>` | No | Your own custom properties, by system name. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  ClientIdentifier?: string | null,
+  Currency?: string | null,
+  InvoiceNotes?: string | null,
+  BillingAddress?: {
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    AddressLine3?: string | null,
+    City?: string | null,
+    State?: string | null,
+    PostalCode?: string | null,
+    Country?: string | null
+  } | null,
+  MailingAddress?: {
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    AddressLine3?: string | null,
+    City?: string | null,
+    State?: string | null,
+    PostalCode?: string | null,
+    Country?: string | null
+  } | null,
+  PersonAccount?: {
+    Person: {
+      Uid: string
+    } | {
+      Email: string,
+      FirstName?: string | null,
+      LastName?: string | null,
+      PhoneMobile?: string | null
+    },
+    IsPrimary?: boolean
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## expireSubscription
+
+`accounts.expireSubscription`
+
+End the current subscription and its add-ons now, and drop any scheduled plan change. Unpaid invoices become uncollectible. Outseta billing only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.accounts.expireSubscription({
+	accountUid: 'wQXAbcmQ',
+	body: { CancelationReason: 'Fraud' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  CancelationReason?: string | null,
+  Comment?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## extendRenewal
+
+`accounts.extendRenewal`
+
+Set when the current subscription renews (ToDate) or ends for good (ExpirationDate). An earlier renewal gives no credit for the time left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.accounts.extendRenewal({
+	accountUid: 'wQXAbcmQ',
+	body: { ToDate: '2027-02-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ToDate?: string | null,
+  ExpirationDate?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## extendTrial
+
+`accounts.extendTrial`
+
+Move the end of a trial.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.accounts.extendTrial({
+	accountUid: 'wQXAbcmQ',
+	body: { ToDate: '2027-02-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ToDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## get
+
+`accounts.get`
+
+Get one account with its people and current subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.accounts.get({ accountUid: 'wQXAbcmQ', fields: '*,PersonAccount.*,PersonAccount.Person.*' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string \| number` | Yes | — |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `StripeId` | `string \| null` | No | — |
+| `IsLivemode` | `boolean \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `ClientIdentifier` | `string \| null` | No | — |
+| `Currency` | `string \| null` | No | — |
+| `InvoiceNotes` | `string \| null` | No | — |
+| `IsDemo` | `boolean \| null` | No | — |
+| `BillingAddress` | `object \| null` | No | — |
+| `MailingAddress` | `object \| null` | No | — |
+| `AccountStage` | `number \| string \| null` | No | — |
+| `PaymentInformation` | `object \| null` | No | — |
+| `PersonAccount` | `object[] \| null` | No | — |
+| `StripeDefaultPaymentMethodId` | `string \| null` | No | — |
+| `StripeInvoices` | `object[] \| null` | No | — |
+| `StripePaymentMethods` | `object[] \| null` | No | — |
+| `StripeSubscriptions` | `object[] \| null` | No | — |
+| `Subscriptions` | `object[] \| null` | No | — |
+| `Deals` | `object[] \| null` | No | — |
+| `LastLoginDateTime` | `string \| null` | No | — |
+| `AccountSpecificPageUrl1` | `string \| null` | No | — |
+| `AccountSpecificPageUrl2` | `string \| null` | No | — |
+| `AccountSpecificPageUrl3` | `string \| null` | No | — |
+| `AccountSpecificPageUrl4` | `string \| null` | No | — |
+| `AccountSpecificPageUrl5` | `string \| null` | No | — |
+| `AccountSpecificPageUrl6` | `string \| null` | No | — |
+| `AccountSpecificPageUrl7` | `string \| null` | No | — |
+| `AccountSpecificPageUrl8` | `string \| null` | No | — |
+| `AccountSpecificPageUrl9` | `string \| null` | No | — |
+| `AccountSpecificPageUrl10` | `string \| null` | No | — |
+| `RewardFulReferralId` | `string \| null` | No | — |
+| `ToltReferralId` | `string \| null` | No | — |
+| `TaxIds` | `object[] \| null` | No | — |
+| `TaxStatus` | `string \| null` | No | — |
+| `AccountStageLabel` | `string \| null` | No | — |
+| `CurrentStripeProducts` | `string \| null` | No | — |
+| `CurrentStripeProductInstances` | `object[] \| null` | No | — |
+| `CurrentSubscription` | `object \| null` | No | — |
+| `DomainName` | `string \| null` | No | — |
+| `TenantBillingSystem` | `number \| string \| null` | No | — |
+| `HasLoggedIn` | `boolean \| null` | No | — |
+| `LatestSubscription` | `object \| null` | No | — |
+| `LifetimeRevenue` | `number \| string \| null` | No | — |
+| `NextStripeInvoiceDate` | `string \| null` | No | — |
+| `PrimaryContact` | `object \| null` | No | — |
+| `PrimarySubscription` | `object \| null` | No | — |
+| `PrimaryStripeSubscription` | `object \| null` | No | — |
+| `EngagementMetrics` | `JsonValue \| null` | No | — |
+| `StripeCheckoutMetadata` | `JsonValue \| null` | No | — |
+| `StripeNextInvoiceSequence` | `number \| string \| null` | No | — |
+| `StripePrice` | `JsonValue[] \| null` | No | — |
+| `StripePriceIds` | `string \| null` | No | — |
+| `StripePromotionCode` | `string \| null` | No | — |
+| `TaxId` | `string \| null` | No | — |
+| `TaxIdIsInvalid` | `boolean \| null` | No | — |
+| `TaxIdType` | `string \| null` | No | — |
+| `WebflowSlug` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="BillingAddress full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="MailingAddress full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PaymentInformation full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PersonAccount full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="StripeInvoices full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="StripePaymentMethods full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="StripeSubscriptions full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Subscriptions full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Deals full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="TaxIds full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="CurrentStripeProductInstances full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="CurrentSubscription full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="LatestSubscription full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PrimaryContact full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PrimarySubscription full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PrimaryStripeSubscription full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List accounts. Search with q by name, or filter by AccountStage: 2 trialing, 3 subscribing, 4 cancelling, 5 expired, 6 trial expired, 7 past due.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.accounts.list({
+	q: 'acme',
+	limit: 25,
+	filter: { AccountStage: 3, Created__gt: '2026-01-01' },
+	orderBy: 'Created DESC',
+	fields: 'Uid,Name,CurrentSubscription.Plan.*',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentUid` | `string` | No | Accounts are filtered based on whether they are associated with the segment |
+| `q` | `string` | No | Partial match on account name or exact account Uid |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  StripeId?: string | null,
+  IsLivemode?: boolean | null,
+  Name?: string | null,
+  ClientIdentifier?: string | null,
+  Currency?: string | null,
+  InvoiceNotes?: string | null,
+  IsDemo?: boolean | null,
+  BillingAddress?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  MailingAddress?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  AccountStage?: number | string | null,
+  PaymentInformation?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  PersonAccount?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  StripeDefaultPaymentMethodId?: string | null,
+  StripeInvoices?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  StripePaymentMethods?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  StripeSubscriptions?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  Subscriptions?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  Deals?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  LastLoginDateTime?: string | null,
+  AccountSpecificPageUrl1?: string | null,
+  AccountSpecificPageUrl2?: string | null,
+  AccountSpecificPageUrl3?: string | null,
+  AccountSpecificPageUrl4?: string | null,
+  AccountSpecificPageUrl5?: string | null,
+  AccountSpecificPageUrl6?: string | null,
+  AccountSpecificPageUrl7?: string | null,
+  AccountSpecificPageUrl8?: string | null,
+  AccountSpecificPageUrl9?: string | null,
+  AccountSpecificPageUrl10?: string | null,
+  RewardFulReferralId?: string | null,
+  ToltReferralId?: string | null,
+  TaxIds?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  TaxStatus?: string | null,
+  AccountStageLabel?: string | null,
+  CurrentStripeProducts?: string | null,
+  CurrentStripeProductInstances?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  CurrentSubscription?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  DomainName?: string | null,
+  TenantBillingSystem?: number | string | null,
+  HasLoggedIn?: boolean | null,
+  LatestSubscription?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  LifetimeRevenue?: number | string | null,
+  NextStripeInvoiceDate?: string | null,
+  PrimaryContact?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  PrimarySubscription?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  PrimaryStripeSubscription?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  EngagementMetrics?: JsonValue | null,
+  StripeCheckoutMetadata?: JsonValue | null,
+  StripeNextInvoiceSequence?: number | string | null,
+  StripePrice?: JsonValue[] | null,
+  StripePriceIds?: string | null,
+  StripePromotionCode?: string | null,
+  TaxId?: string | null,
+  TaxIdIsInvalid?: boolean | null,
+  TaxIdType?: string | null,
+  WebflowSlug?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`accounts.remove`
+
+Delete an account and its history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.accounts.remove({ accountUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## removeCancellation
+
+`accounts.removeCancellation`
+
+Take back a cancellation, so the account renews and pays again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.accounts.removeCancellation({ accountUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## removePerson
+
+`accounts.removePerson`
+
+Take a person off an account so they lose access through it. Outseta refuses the primary contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.accounts.removePerson({ accountUid: 'wQXAbcmQ', membershipUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string \| number` | Yes | — |
+| `membershipUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## sendConfirmationEmail
+
+`accounts.sendConfirmationEmail`
+
+Email the sign-up confirmation to the primary contact, to one person, or to everyone on the account with personUid set to *.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.accounts.sendConfirmationEmail({ accountUid: 'wQXAbcmQ', personUid: '*' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string \| number` | Yes | — |
+| `personUid` | `string` | No | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## update
+
+`accounts.update`
+
+Edit the name, addresses, invoice notes or custom properties of an account. Only the fields you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.accounts.update({
+	accountUid: 'wQXAbcmQ',
+	body: {
+		InvoiceNotes: 'PO 77',
+		BillingAddress: { City: 'Oslo', Country: 'NO' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+| `custom` | `Record<string, JsonValue>` | No | Your own custom properties, by system name. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name?: string | null,
+  ClientIdentifier?: string | null,
+  Currency?: string | null,
+  InvoiceNotes?: string | null,
+  BillingAddress?: {
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    AddressLine3?: string | null,
+    City?: string | null,
+    State?: string | null,
+    PostalCode?: string | null,
+    Country?: string | null
+  } | null,
+  MailingAddress?: {
+    AddressLine1?: string | null,
+    AddressLine2?: string | null,
+    AddressLine3?: string | null,
+    City?: string | null,
+    State?: string | null,
+    PostalCode?: string | null,
+    Country?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `StripeId` | `string \| null` | No | — |
+| `IsLivemode` | `boolean \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `ClientIdentifier` | `string \| null` | No | — |
+| `Currency` | `string \| null` | No | — |
+| `InvoiceNotes` | `string \| null` | No | — |
+| `IsDemo` | `boolean \| null` | No | — |
+| `BillingAddress` | `object \| null` | No | — |
+| `MailingAddress` | `object \| null` | No | — |
+| `AccountStage` | `number \| string \| null` | No | — |
+| `PaymentInformation` | `object \| null` | No | — |
+| `PersonAccount` | `object[] \| null` | No | — |
+| `StripeDefaultPaymentMethodId` | `string \| null` | No | — |
+| `StripeInvoices` | `object[] \| null` | No | — |
+| `StripePaymentMethods` | `object[] \| null` | No | — |
+| `StripeSubscriptions` | `object[] \| null` | No | — |
+| `Subscriptions` | `object[] \| null` | No | — |
+| `Deals` | `object[] \| null` | No | — |
+| `LastLoginDateTime` | `string \| null` | No | — |
+| `AccountSpecificPageUrl1` | `string \| null` | No | — |
+| `AccountSpecificPageUrl2` | `string \| null` | No | — |
+| `AccountSpecificPageUrl3` | `string \| null` | No | — |
+| `AccountSpecificPageUrl4` | `string \| null` | No | — |
+| `AccountSpecificPageUrl5` | `string \| null` | No | — |
+| `AccountSpecificPageUrl6` | `string \| null` | No | — |
+| `AccountSpecificPageUrl7` | `string \| null` | No | — |
+| `AccountSpecificPageUrl8` | `string \| null` | No | — |
+| `AccountSpecificPageUrl9` | `string \| null` | No | — |
+| `AccountSpecificPageUrl10` | `string \| null` | No | — |
+| `RewardFulReferralId` | `string \| null` | No | — |
+| `ToltReferralId` | `string \| null` | No | — |
+| `TaxIds` | `object[] \| null` | No | — |
+| `TaxStatus` | `string \| null` | No | — |
+| `AccountStageLabel` | `string \| null` | No | — |
+| `CurrentStripeProducts` | `string \| null` | No | — |
+| `CurrentStripeProductInstances` | `object[] \| null` | No | — |
+| `CurrentSubscription` | `object \| null` | No | — |
+| `DomainName` | `string \| null` | No | — |
+| `TenantBillingSystem` | `number \| string \| null` | No | — |
+| `HasLoggedIn` | `boolean \| null` | No | — |
+| `LatestSubscription` | `object \| null` | No | — |
+| `LifetimeRevenue` | `number \| string \| null` | No | — |
+| `NextStripeInvoiceDate` | `string \| null` | No | — |
+| `PrimaryContact` | `object \| null` | No | — |
+| `PrimarySubscription` | `object \| null` | No | — |
+| `PrimaryStripeSubscription` | `object \| null` | No | — |
+| `EngagementMetrics` | `JsonValue \| null` | No | — |
+| `StripeCheckoutMetadata` | `JsonValue \| null` | No | — |
+| `StripeNextInvoiceSequence` | `number \| string \| null` | No | — |
+| `StripePrice` | `JsonValue[] \| null` | No | — |
+| `StripePriceIds` | `string \| null` | No | — |
+| `StripePromotionCode` | `string \| null` | No | — |
+| `TaxId` | `string \| null` | No | — |
+| `TaxIdIsInvalid` | `boolean \| null` | No | — |
+| `TaxIdType` | `string \| null` | No | — |
+| `WebflowSlug` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="BillingAddress full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="MailingAddress full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PaymentInformation full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PersonAccount full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="StripeInvoices full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="StripePaymentMethods full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="StripeSubscriptions full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Subscriptions full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Deals full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="TaxIds full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="CurrentStripeProductInstances full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="CurrentSubscription full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="LatestSubscription full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PrimaryContact full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PrimarySubscription full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PrimaryStripeSubscription full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePerson
+
+`accounts.updatePerson`
+
+Change a person's role on an account, who gets invoices, or make them the primary contact. membershipUid is the Uid of the PersonAccount entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.accounts.updatePerson({
+	accountUid: 'wQXAbcmQ',
+	membershipUid: 'wQXAbcmQ',
+	body: { IsPrimary: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string \| number` | Yes | — |
+| `membershipUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  IsPrimary?: boolean | null,
+  ReceiveInvoices?: boolean | null,
+  Role?: 1 | 2 | 3 | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+

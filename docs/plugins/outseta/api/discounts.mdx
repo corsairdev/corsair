@@ -1,0 +1,496 @@
+---
+title: "Outseta API: Discounts"
+sidebarTitle: "Discounts"
+description: "Outseta API reference for Discounts: 7 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`discounts.check`
+
+Check that a coupon code still works for a plan. Outseta answers 404 for a code it does not know.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.discounts.check({ code: 'WELCOME10', planUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| number` | Yes | — |
+| `planUid` | `string` | Yes | The unique identifier of the plan to validate the coupon against |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `UniqueIdentifier` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `IsActive` | `boolean \| null` | No | — |
+| `AmountOff` | `number \| string \| null` | No | — |
+| `PercentOff` | `number \| string \| null` | No | — |
+| `RedeemBy` | `string \| null` | No | — |
+| `Duration` | `number \| string \| null` | No | — |
+| `DurationInMonths` | `number \| string \| null` | No | — |
+| `TimesRedeemed` | `number \| string \| null` | No | — |
+| `MaxRedemptions` | `number \| string \| null` | No | — |
+| `DiscountCouponPlans` | `object[] \| null` | No | — |
+| `ApplyToAddOns` | `boolean \| null` | No | — |
+| `IsInUse` | `boolean \| null` | No | — |
+| `PlanUids` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DiscountCouponPlans full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`discounts.create`
+
+Create a discount code. Set AmountOff or PercentOff, not both. Outseta billing only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.discounts.create({
+	body: {
+		UniqueIdentifier: 'WELCOME10',
+		Name: 'Welcome',
+		IsActive: true,
+		PercentOff: 10,
+		Duration: 2,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  UniqueIdentifier: string,
+  Name: string,
+  IsActive?: boolean | null,
+  AmountOff?: number | null,
+  PercentOff?: number | null,
+  Duration: 1 | 2 | 3,
+  DurationInMonths?: number | null,
+  RedeemBy?: string | null,
+  MaxRedemptions?: number | null,
+  ApplyToAddOns?: boolean | null,
+  DiscountCouponPlans?: {
+    Plan: {
+      Uid: string
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `UniqueIdentifier` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `IsActive` | `boolean \| null` | No | — |
+| `AmountOff` | `number \| string \| null` | No | — |
+| `PercentOff` | `number \| string \| null` | No | — |
+| `RedeemBy` | `string \| null` | No | — |
+| `Duration` | `number \| string \| null` | No | — |
+| `DurationInMonths` | `number \| string \| null` | No | — |
+| `TimesRedeemed` | `number \| string \| null` | No | — |
+| `MaxRedemptions` | `number \| string \| null` | No | — |
+| `DiscountCouponPlans` | `object[] \| null` | No | — |
+| `ApplyToAddOns` | `boolean \| null` | No | — |
+| `IsInUse` | `boolean \| null` | No | — |
+| `PlanUids` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DiscountCouponPlans full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`discounts.get`
+
+Get one discount coupon.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.discounts.get({ discountCouponUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountCouponUid` | `string \| number` | Yes | — |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `UniqueIdentifier` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `IsActive` | `boolean \| null` | No | — |
+| `AmountOff` | `number \| string \| null` | No | — |
+| `PercentOff` | `number \| string \| null` | No | — |
+| `RedeemBy` | `string \| null` | No | — |
+| `Duration` | `number \| string \| null` | No | — |
+| `DurationInMonths` | `number \| string \| null` | No | — |
+| `TimesRedeemed` | `number \| string \| null` | No | — |
+| `MaxRedemptions` | `number \| string \| null` | No | — |
+| `DiscountCouponPlans` | `object[] \| null` | No | — |
+| `ApplyToAddOns` | `boolean \| null` | No | — |
+| `IsInUse` | `boolean \| null` | No | — |
+| `PlanUids` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DiscountCouponPlans full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`discounts.list`
+
+List discount coupons from Outseta billing. canRedeem leaves out used-up ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.discounts.list({ canRedeem: true, planUid: 'wQXAbcmQ', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canRedeem` | `boolean` | No | When true, returns only coupons that can still be redeemed |
+| `q` | `string` | No | Searches coupons by name or code |
+| `planUid` | `string` | No | Returns only coupons that apply to the plan with this unique identifier |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  UniqueIdentifier?: string | null,
+  Name?: string | null,
+  IsActive?: boolean | null,
+  AmountOff?: number | string | null,
+  PercentOff?: number | string | null,
+  RedeemBy?: string | null,
+  Duration?: number | string | null,
+  DurationInMonths?: number | string | null,
+  TimesRedeemed?: number | string | null,
+  MaxRedemptions?: number | string | null,
+  DiscountCouponPlans?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  ApplyToAddOns?: boolean | null,
+  IsInUse?: boolean | null,
+  PlanUids?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRedemptions
+
+`discounts.listRedemptions`
+
+List the accounts that used a discount coupon.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.discounts.listRedemptions({ discountCouponUid: 'wQXAbcmQ', isActive: true, limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountCouponUid` | `string \| number` | Yes | — |
+| `q` | `string` | No | Searches redemptions by account or plan name |
+| `isActive` | `boolean` | No | When set, filters by whether the redemption is still active |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  RedeemedDate?: string | null,
+  ExpireDate?: string | null,
+  Subscription?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  DiscountCoupon?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`discounts.remove`
+
+Delete a discount coupon.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.discounts.remove({ discountCouponUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountCouponUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## update
+
+`discounts.update`
+
+Change a discount code. Read it first and send everything back. Outseta billing only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.discounts.update({
+	discountCouponUid: 'wQXAbcmQ',
+	body: {
+		UniqueIdentifier: 'WELCOME10',
+		Name: 'Welcome',
+		IsActive: false,
+		PercentOff: 10,
+		Duration: 2,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountCouponUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  UniqueIdentifier: string,
+  Name: string,
+  IsActive?: boolean | null,
+  AmountOff?: number | null,
+  PercentOff?: number | null,
+  Duration: 1 | 2 | 3,
+  DurationInMonths?: number | null,
+  RedeemBy?: string | null,
+  MaxRedemptions?: number | null,
+  ApplyToAddOns?: boolean | null,
+  DiscountCouponPlans?: {
+    Plan: {
+      Uid: string
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `UniqueIdentifier` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `IsActive` | `boolean \| null` | No | — |
+| `AmountOff` | `number \| string \| null` | No | — |
+| `PercentOff` | `number \| string \| null` | No | — |
+| `RedeemBy` | `string \| null` | No | — |
+| `Duration` | `number \| string \| null` | No | — |
+| `DurationInMonths` | `number \| string \| null` | No | — |
+| `TimesRedeemed` | `number \| string \| null` | No | — |
+| `MaxRedemptions` | `number \| string \| null` | No | — |
+| `DiscountCouponPlans` | `object[] \| null` | No | — |
+| `ApplyToAddOns` | `boolean \| null` | No | — |
+| `IsInUse` | `boolean \| null` | No | — |
+| `PlanUids` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DiscountCouponPlans full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

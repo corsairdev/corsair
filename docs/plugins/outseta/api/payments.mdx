@@ -1,0 +1,173 @@
+---
+title: "Outseta API: Payments"
+sidebarTitle: "Payments"
+description: "Outseta API reference for Payments: 2 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`payments.list`
+
+List the invoices, payments, credits, refunds and chargebacks of an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.payments.list({ accountUid: 'wQXAbcmQ', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string \| number` | Yes | — |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  TransactionDate?: string | null,
+  BillingTransactionType?: number | string | null,
+  Account?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  Invoice?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  Amount?: number | string | null,
+  IsCaptured?: boolean | null,
+  IsElectronicTransaction?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## record
+
+`payments.record`
+
+Record a payment you took outside Outseta. If it covers what is owed, the invoice becomes paid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.payments.record({
+	body: {
+		Invoice: { Uid: 'wQXAbcmQ' },
+		Account: { Uid: 'dQGN1EmE' },
+		Amount: 250,
+		TransactionDate: '2026-12-01T00:00:00Z',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Invoice: {
+    Uid: string
+  },
+  Account?: {
+    Uid: string
+  } | null,
+  Amount: number,
+  TransactionDate?: string | null,
+  IsElectronicTransaction?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `TransactionDate` | `string \| null` | No | — |
+| `BillingTransactionType` | `number \| string \| null` | No | — |
+| `Account` | `object \| null` | No | — |
+| `Invoice` | `object \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `IsCaptured` | `boolean \| null` | No | — |
+| `IsElectronicTransaction` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Account full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Invoice full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
