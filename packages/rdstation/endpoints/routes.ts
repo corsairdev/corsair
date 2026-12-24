@@ -65,9 +65,18 @@ export const routes = {
 		path: '/platform/contacts/{identifier}:{value}',
 		query: [],
 		csv: [],
+		riskLevel: 'write',
+		description:
+			'Edit a contact, or create it when the email, phone or UUID is new. Fields left out keep their values, and changes can start automations. Omit email when addressing by email. Use contacts.addTags or contacts.replaceTags for tags.',
+	},
+	'contacts.replaceTags': {
+		method: 'PATCH',
+		path: '/platform/contacts/{identifier}:{value}',
+		query: [],
+		csv: [],
 		riskLevel: 'destructive',
 		description:
-			'Create or update a contact. Supplying tags replaces all existing tags and can start automations. Omit email when addressing by email.',
+			'Replace every tag on a contact with the supplied list. Tags left out are removed, and changes can start automations.',
 	},
 	'contacts.delete': {
 		method: 'DELETE',

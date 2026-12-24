@@ -138,7 +138,6 @@ export const rdstationEndpointInputSchemas = {
 				twitter: z.string().optional(),
 				facebook: z.string().optional(),
 				linkedin: z.string().optional(),
-				tags: z.array(z.string()).optional(),
 				legal_bases: z
 					.array(
 						z.strictObject({
@@ -170,11 +169,15 @@ export const rdstationEndpointInputSchemas = {
 								twitter: 1,
 								facebook: 1,
 								linkedin: 1,
-								tags: 1,
 								legal_bases: 1,
 							} || k.startsWith('cf_'),
 				),
 			),
+	}),
+	'contacts.replaceTags': z.strictObject({
+		identifier: contactRef,
+		value: segment,
+		body: z.strictObject({ tags: z.array(z.string()) }),
 	}),
 	'contacts.delete': z.strictObject({ identifier: contactRef, value: segment }),
 	'contacts.addTags': z.strictObject({
@@ -1854,6 +1857,45 @@ export const rdstationEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'contacts.update': z.looseObject({
+		uuid: identifier.nullish(),
+		name: z.string().nullish(),
+		email: z.string().nullish(),
+		phone: z.string().nullish(),
+		job_title: z.string().nullish(),
+		birthdate: z.string().nullish(),
+		bio: z.string().nullish(),
+		website: z.string().nullish(),
+		personal_phone: z.string().nullish(),
+		mobile_phone: z.string().nullish(),
+		city: z.string().nullish(),
+		state: z.string().nullish(),
+		country: z.string().nullish(),
+		twitter: z.string().nullish(),
+		facebook: z.string().nullish(),
+		linkedin: z.string().nullish(),
+		tags: z.array(z.string()).nullish(),
+		extra_emails: z.array(z.string()).nullish(),
+		legal_bases: z
+			.array(
+				z.looseObject({
+					category: z.string().nullish(),
+					type: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		links: z
+			.array(
+				z.looseObject({
+					rel: z.string().nullish(),
+					href: z.string().nullish(),
+					media: z.string().nullish(),
+					type: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'contacts.replaceTags': z.looseObject({
 		uuid: identifier.nullish(),
 		name: z.string().nullish(),
 		email: z.string().nullish(),

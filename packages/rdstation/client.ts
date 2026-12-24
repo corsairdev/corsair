@@ -66,7 +66,7 @@ export async function send(
 			signal: AbortSignal.timeout(60000),
 		});
 	} catch {
-		throw new Error('Rdstation ' + id + ' connection failed.' + warning);
+		throw new Error('RD Station ' + id + ' connection failed.' + warning);
 	}
 
 	if (!response.ok) {
@@ -111,7 +111,7 @@ export async function send(
 		throw new ApiError(
 			{ method, url: id },
 			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
-			'Rdstation ' +
+			'RD Station ' +
 				id +
 				' failed (' +
 				status +
@@ -129,7 +129,7 @@ export async function send(
 		value = text.trim() ? JSON.parse(text) : null;
 	} catch {
 		throw new Error(
-			'Rdstation ' + id + ' returned an invalid response.' + warning,
+			'RD Station ' + id + ' returned an invalid response.' + warning,
 		);
 	}
 	// Only webhook records and feed definitions can contain stored destination credentials.

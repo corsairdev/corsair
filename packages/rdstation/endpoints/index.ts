@@ -20,7 +20,7 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args);
 		if (!input.success)
 			throw new Error(
-				'Invalid Rdstation ' +
+				'Invalid RD Station ' +
 					id +
 					' input at ' +
 					(input.error.issues[0]?.path.join('.') || 'request'),
@@ -35,7 +35,7 @@ function operation<K extends Id>(
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(
-				'Invalid or empty Rdstation ' +
+				'Invalid or empty RD Station ' +
 					id +
 					' response.' +
 					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
@@ -69,6 +69,7 @@ export const endpoints = {
 		get: operation('contacts.get'),
 		create: operation('contacts.create'),
 		update: operation('contacts.update'),
+		replaceTags: operation('contacts.replaceTags'),
 		delete: operation('contacts.delete'),
 		addTags: operation('contacts.addTags'),
 		listEvents: operation('contacts.listEvents'),

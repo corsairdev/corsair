@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { endpointSchemas, endpoints } from './endpoints';
+import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 
 type Case = {
 	id: string;
@@ -90,6 +90,19 @@ it('keeps user text and custom fields intact when editing a contact', async () =
 		bio,
 		cf_data,
 	});
+});
+it('keeps a tag replacement out of the ordinary contact edit', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		endpoints.contacts.update({ key } as never, {
+			identifier: 'email',
+			value: 'contact@example.org',
+			body: { name: 'Jamie', tags: ['newsletter'] },
+		}),
+	).rejects.toThrow('Invalid RD Station contacts.update input');
+	expect(spy).not.toHaveBeenCalled();
+	expect(endpointMeta['contacts.update'].riskLevel).toBe('write');
+	expect(endpointMeta['contacts.replaceTags'].riskLevel).toBe('destructive');
 });
 it('removes only destination credentials', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
