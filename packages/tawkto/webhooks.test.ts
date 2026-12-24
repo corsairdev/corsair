@@ -2,7 +2,7 @@ import { createHash, createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { tawkto } from './index';
-import { webhookContract as contract } from './webhooks';
+import { webhookContract as contract, webhookSchemas } from './webhooks';
 
 const secret = 'fixture-secret';
 // Payloads from https://developer.tawk.to/webhooks/
@@ -132,12 +132,13 @@ const headersFor = (rawBody: string) => ({
 
 it.each(deliveries)('verifies and reads %s', async (name, payload, data) => {
 	const [group, action] = name.split('.');
+	const before = jest.fn((ctx, args) => ({ ctx, args, continue: true }));
 	const after = jest.fn();
 	const app = createCorsair({
 		plugins: [
 			tawkto({
 				webhookSecret: secret,
-				webhookHooks: { [group!]: { [action!]: { after } } },
+				webhookHooks: { [group!]: { [action!]: { before, after } } },
 			}),
 		],
 	});
@@ -151,6 +152,9 @@ it.each(deliveries)('verifies and reads %s', async (name, payload, data) => {
 	).toBe(false);
 	expect(await contract.verify(request, 'other')).toBe(false);
 	const result = await processWebhook(app, headers, rawBody);
+	// The published schema describes exactly what a before hook gets.
+	const { payload: got } = before.mock.calls[0]![1];
+	expect(webhookSchemas[name!]!.payload.strict().parse(got)).toEqual(got);
 	expect(result.response).toMatchObject({ success: true });
 	expect(after.mock.calls[0]?.[1]).toMatchObject({
 		data: { ...data, deliveryId: 'evt-1' },
@@ -246,15 +250,30 @@ describe('webhook setup', () => {
 		).rejects.toMatchObject({ code: 'missing_scope' });
 	});
 
-	it('removes only its own webhook', async () => {
-		reply({ hooks: [other] });
-		await contract.unsubscribe!({ key }, { vendorId: 'p1:h9', resource: '' });
-		expect(calls()).toEqual(['webhooks.list']);
-		reply({ hooks: [mine] });
+	it('keeps the new webhook when the old one cannot be removed', async () => {
+		reply({ hooks: [{ ...mine, hookId: 'h0', secretKey: null }, mine] });
+		mock.mockResolvedValueOnce(new Response(null, { status: 503 }));
+		expect(
+			await contract.subscribe!({ key }, { ...request, resource: 'p1' }),
+		).toEqual({ vendorId: 'p1:h1', secret });
+	});
+
+	it('takes a new webhook away again when its secret cannot be read', async () => {
+		reply({ hooks: [] });
+		reply({ hookId: 'h1' });
+		mock.mockResolvedValueOnce(new Response(null, { status: 503 }));
+		reply({});
+		await expect(
+			contract.subscribe!({ key }, { ...request, resource: 'p1' }),
+		).rejects.toMatchObject({ status: 503 });
+		expect(calls().at(-1)).toBe('webhooks.delete');
+	});
+
+	it('removes its webhook by ID, and one that is gone counts as removed', async () => {
 		mock.mockResolvedValueOnce(
 			Response.json({ ok: false, error: 'not_found' }, { status: 404 }),
 		);
 		await contract.unsubscribe!({ key }, { vendorId: 'p1:h1', resource: '' });
-		expect(calls().at(-1)).toBe('webhooks.delete');
+		expect(calls()).toEqual(['webhooks.delete']);
 	});
 });

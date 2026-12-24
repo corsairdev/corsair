@@ -229,12 +229,13 @@ export const webhooks = {
 	},
 };
 
+// A before hook receives the event as this plugin reads it, not the raw delivery.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: incoming,
-			response: normalized,
+			payload: normalized.extend({ kind: z.literal(event as Event) }),
+			response: normalized.extend({ kind: z.literal(event as Event) }),
 			description: descriptions[event as Event],
 		},
 	]),
@@ -325,14 +326,18 @@ export const webhookContract: PluginWebhookContract = {
 					}),
 				);
 				// Creating returns only the ID. The secret comes from a second read.
-				kept = (await own(ctx.key, propertyId)).find(
-					(h) => h.hookId === made.data.hookId,
-				);
-				if (!kept?.secretKey) {
-					await drop(ctx.key, propertyId, made.data.hookId);
-					throw new Error(
-						'tawk.to returned no signing secret for the webhook.',
+				try {
+					kept = (await own(ctx.key, propertyId)).find(
+						(h) => h.hookId === made.data.hookId,
 					);
+					if (!kept?.secretKey)
+						throw new Error(
+							'tawk.to returned no signing secret for the webhook.',
+						);
+				} catch (error) {
+					// Without its secret the new webhook is of no use. The first fault is the one to report.
+					await drop(ctx.key, propertyId, made.data.hookId).catch(() => {});
+					throw error;
 				}
 			}
 			for (const old of mine)
@@ -341,7 +346,8 @@ export const webhookContract: PluginWebhookContract = {
 					(old.url === target ||
 						propertyId + ':' + old.hookId === current?.vendorId)
 				)
-					await drop(ctx.key, propertyId, old.hookId);
+					// The new webhook works, so a failed cleanup must not lose its secret.
+					await drop(ctx.key, propertyId, old.hookId).catch(() => {});
 			return {
 				vendorId: propertyId + ':' + kept.hookId,
 				secret: kept.secretKey ?? undefined,
@@ -352,12 +358,8 @@ export const webhookContract: PluginWebhookContract = {
 		return allowed(async () => {
 			const [propertyId, hookId] = vendorId.split(':');
 			if (!propertyId || !hookId) throw new Error('Invalid tawk.to webhook ID');
-			try {
-				if ((await own(ctx.key, propertyId)).some((h) => h.hookId === hookId))
-					await drop(ctx.key, propertyId, hookId);
-			} catch (error) {
-				if (!(error instanceof ApiError && error.status === 404)) throw error;
-			}
+			// By ID, so a webhook someone renamed in tawk.to stops too.
+			await drop(ctx.key, propertyId, hookId);
 		});
 	},
 };

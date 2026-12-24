@@ -691,14 +691,16 @@ export const routes = {
 	'categories.moveArticle': {
 		method: 'POST',
 		path: '/v1/knowledge-base.category.order-article',
-		description: "Change an article's place within its category.",
+		description:
+			"Change an article's place within its category. Visitors of a published knowledge base see the change.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
 	'categories.create': {
 		method: 'POST',
 		path: '/v1/knowledge-base.category.create',
-		description: 'Create an article category.',
+		description:
+			'Create an article category. Visitors of a published knowledge base can see it.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -734,7 +736,8 @@ export const routes = {
 	'categories.update': {
 		method: 'POST',
 		path: '/v1/knowledge-base.category.update',
-		description: 'Change a category.',
+		description:
+			'Change a category. Visitors of a published knowledge base see the change.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},

@@ -2898,11 +2898,13 @@ export const tawktoEndpointInputSchemas = {
 						.string()
 						.describe('Content will be the path where it was uploaded.'),
 				})
+				.nullable()
 				.optional()
 				.describe(
 					'When updating, this property can be set to null to remove the image.',
 				),
 			favicon: kbSettingsImageInput
+				.nullable()
 				.optional()
 				.describe(
 					'When updating, this property can be set to null to remove the image.',
@@ -2918,11 +2920,13 @@ export const tawktoEndpointInputSchemas = {
 							'For predefined type, the content will hold the reference to the image',
 						),
 				})
+				.nullable()
 				.optional()
 				.describe(
 					'When updating, this property can be set to null to remove the image.',
 				),
 			socialMediaBanner: kbSettingsImageInput
+				.nullable()
 				.optional()
 				.describe(
 					'When updating, this property can be set to null to remove the image.',
@@ -3806,19 +3810,23 @@ export const tawktoEndpointOutputSchemas = {
 	}),
 	'notes.listForPerson': z.looseObject({
 		ok: z.boolean().nullish(),
-		data: z.looseObject({ notes: z.array(noteRecord) }),
-		next: z.string().nullish(),
-		previous: z.string().nullish(),
-		hasNext: z.boolean().nullish(),
-		hasPrevious: z.boolean().nullish(),
+		data: z.looseObject({
+			notes: z.array(noteRecord),
+			next: z.string().nullish(),
+			previous: z.string().nullish(),
+			hasNext: z.boolean().nullish(),
+			hasPrevious: z.boolean().nullish(),
+		}),
 	}),
 	'notes.listForOrganization': z.looseObject({
 		ok: z.boolean().nullish(),
-		data: z.looseObject({ notes: z.array(noteRecord) }),
-		next: z.string().nullish(),
-		previous: z.string().nullish(),
-		hasNext: z.boolean().nullish(),
-		hasPrevious: z.boolean().nullish(),
+		data: z.looseObject({
+			notes: z.array(noteRecord),
+			next: z.string().nullish(),
+			previous: z.string().nullish(),
+			hasNext: z.boolean().nullish(),
+			hasPrevious: z.boolean().nullish(),
+		}),
 	}),
 	'notes.update': z.looseObject({ ok: z.boolean().nullish() }),
 	'notes.remove': z.looseObject({ ok: z.boolean().nullish() }),
@@ -3855,11 +3863,11 @@ export const tawktoEndpointOutputSchemas = {
 					createdOn: z.string().nullish(),
 				}),
 			),
+			next: z.string().nullish(),
+			previous: z.string().nullish(),
+			hasNext: z.boolean().nullish(),
+			hasPrevious: z.boolean().nullish(),
 		}),
-		next: z.string().nullish(),
-		previous: z.string().nullish(),
-		hasNext: z.boolean().nullish(),
-		hasPrevious: z.boolean().nullish(),
 	}),
 	'chats.get': z.looseObject({
 		ok: z.boolean().nullish(),
