@@ -1046,6 +1046,15 @@ export const onepagecrmEndpointInputSchemas = {
 				)
 				.optional()
 				.describe('Extra user-configurable data fields for Contacts.'),
+			next_action_name: z
+				.string()
+				.max(140)
+				.optional()
+				.describe('The first next action of the contact.'),
+			next_action_date: z
+				.string()
+				.optional()
+				.describe('asap, waiting or a date such as 2026-12-28.'),
 		}),
 	}),
 	'contacts.update': z.strictObject({
@@ -1233,6 +1242,12 @@ export const onepagecrmEndpointInputSchemas = {
 	}),
 	'contacts.listPinnedFiles': z.strictObject({
 		contact_id: id.describe('Contact ID'),
+		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		per_page: z
+			.number()
+			.int()
+			.optional()
+			.describe('Number of records to return.'),
 	}),
 	'actionStream.list': z.strictObject({
 		team: z
@@ -1940,6 +1955,12 @@ export const onepagecrmEndpointInputSchemas = {
 	}),
 	'companies.listPinnedFiles': z.strictObject({
 		company_id: id.describe('Company ID'),
+		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		per_page: z
+			.number()
+			.int()
+			.optional()
+			.describe('Number of records to return.'),
 	}),
 	'companies.deleteLogo': z.strictObject({
 		company_id: id.describe('Company ID'),
@@ -1953,7 +1974,9 @@ export const onepagecrmEndpointInputSchemas = {
 		status: z
 			.string()
 			.optional()
-			.describe('Return deals of a particular status (i.e.'),
+			.describe(
+				'Return deals of a particular status (i.e. pending, won, lost, or closed)',
+			),
 		stage: z
 			.number()
 			.int()
@@ -2033,7 +2056,9 @@ export const onepagecrmEndpointInputSchemas = {
 		include_history: z
 			.boolean()
 			.optional()
-			.describe('Returns deal stages history, i.e.'),
+			.describe(
+				"Returns deal stages history, i.e. the most recent stages for each pipeline for the deal This field is returned only when 'include_history=true' param is...",
+			),
 		sort_by: z
 			.enum([
 				'created_at',
@@ -2064,7 +2089,9 @@ export const onepagecrmEndpointInputSchemas = {
 		include_history: z
 			.boolean()
 			.optional()
-			.describe('Returns deal stages history, i.e.'),
+			.describe(
+				"Returns deal stages history, i.e. the most recent stages for each pipeline for the deal This field is returned only when 'include_history=true' param is...",
+			),
 	}),
 	'deals.create': z.strictObject({
 		body: z.strictObject({
@@ -2303,11 +2330,15 @@ export const onepagecrmEndpointInputSchemas = {
 		done: z
 			.boolean()
 			.optional()
-			.describe('Should only return completed actions (i.e.'),
+			.describe(
+				'Should only return completed actions (i.e. have status done)?',
+			),
 		status: z
 			.string()
 			.optional()
-			.describe('Return actions of a particular status (i.e.'),
+			.describe(
+				'Return actions of a particular status (i.e. asap, date, date_time, waiting, queued, queued_with_date, or done)',
+			),
 		assignee_id: id
 			.optional()
 			.describe('Return actions assigned to a specific user'),
@@ -2900,7 +2931,30 @@ export const onepagecrmEndpointInputSchemas = {
 	'statuses.create': z.strictObject({ body: statusInput }),
 	'statuses.update': z.strictObject({
 		status_id: id.describe('Status ID'),
-		body: statusInput,
+		body: z.strictObject({
+			text: z
+				.string()
+				.max(20)
+				.optional()
+				.describe('Display text of the status'),
+			description: z
+				.string()
+				.max(33)
+				.optional()
+				.describe('Longer description of what the status is for'),
+			color: z
+				.enum([
+					'666666',
+					'3399ff',
+					'cc0000',
+					'f96600',
+					'000000',
+					'ff00ff',
+					'009900',
+				])
+				.optional()
+				.describe('The color of the status (six character hex value)'),
+		}),
 	}),
 	'statuses.delete': z.strictObject({ status_id: id.describe('Status ID') }),
 	'leadSources.list': z.strictObject({}),
@@ -3073,7 +3127,14 @@ export const onepagecrmEndpointInputSchemas = {
 	'predefinedActions.create': z.strictObject({ body: predefined_actionInput }),
 	'predefinedActions.update': z.strictObject({
 		predefined_action_id: id.describe('Predefined Action ID'),
-		body: predefined_actionInput,
+		body: z.strictObject({
+			text: z.string().describe('Description text of the predefined action'),
+			days: z
+				.number()
+				.int()
+				.describe('Suggested number of days until the action becomes due'),
+			position: z.number().int().optional().describe('Place in the list.'),
+		}),
 	}),
 	'predefinedActions.delete': z.strictObject({
 		predefined_action_id: id.describe('Predefined Action ID'),
@@ -3128,7 +3189,14 @@ export const onepagecrmEndpointInputSchemas = {
 	'predefinedActionGroups.delete': z.strictObject({
 		predefined_action_group_id: id.describe('Predefined Action Group ID'),
 	}),
-	'predefinedItems.list': z.strictObject({}),
+	'predefinedItems.list': z.strictObject({
+		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		per_page: z
+			.number()
+			.int()
+			.optional()
+			.describe('Number of records to return.'),
+	}),
 	'predefinedItems.get': z.strictObject({
 		predefined_item_id: id.describe('Predefined Item ID'),
 	}),
@@ -3164,7 +3232,12 @@ export const onepagecrmEndpointInputSchemas = {
 	'predefinedItems.delete': z.strictObject({
 		predefined_item_id: id.describe('Predefined Item ID'),
 	}),
-	'predefinedItemGroups.list': z.strictObject({}),
+	'predefinedItemGroups.list': z.strictObject({
+		include_items: z
+			.boolean()
+			.optional()
+			.describe('Include the items of each group.'),
+	}),
 	'predefinedItemGroups.get': z.strictObject({
 		predefined_item_group_id: id.describe('Predefined Item Group ID'),
 	}),
@@ -3177,6 +3250,11 @@ export const onepagecrmEndpointInputSchemas = {
 				.describe(
 					'List of IDs of the predefined/deal items in the predefined item group',
 				),
+			items_ids: z
+				.array(id)
+				.max(200)
+				.optional()
+				.describe('Ids of the predefined items in the group.'),
 		}),
 	}),
 	'predefinedItemGroups.delete': z.strictObject({

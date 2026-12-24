@@ -230,7 +230,7 @@ export const routes = {
 	'contacts.listPinnedFiles': {
 		method: 'GET',
 		path: '/contacts/{contact_id}/pinned_attachments',
-		query: [],
+		query: ['page', 'per_page'],
 		riskLevel: 'read',
 		description:
 			'The list of pinned attachments is sorted based on "pinned_at" field, i.e. most recent attachments come first, the list of attachments is paginated.',
@@ -365,10 +365,10 @@ export const routes = {
 		method: 'DELETE',
 		path: '/contacts/{contact_id}/relationships/{relationship_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
-			'Deletes a relationship between two contacts. Repeat the same request with undo=true to restore it.',
+			'Deletes a relationship between two contacts. relationships.restore brings it back for a limited time.',
 	},
 	'relationshipTypes.list': {
 		method: 'GET',
@@ -420,7 +420,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/relationship_types/{relationship_type_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes a relationship type and every relationship that uses it.',
@@ -487,7 +487,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/companies/{company_id}/linked_contacts/{contact_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'write',
 		description: 'Unlinks a contact who works elsewhere from a company.',
 	},
@@ -511,7 +511,7 @@ export const routes = {
 	'companies.listPinnedFiles': {
 		method: 'GET',
 		path: '/companies/{company_id}/pinned_attachments',
-		query: [],
+		query: ['page', 'per_page'],
 		riskLevel: 'read',
 		description:
 			'The list of attachments is collected from the attachments pinned to all the contacts in this company. The list of attachments is sorted based on "pinned_at" field, i.e. most recent attachments come first, the list of attachments is paginated.',
@@ -585,7 +585,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/deals/{deal_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description: 'Deletes a deal. It can only be brought back in the app.',
 	},
@@ -659,7 +659,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/actions/{action_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes an action. actions.restore brings it back for a limited time.',
@@ -758,7 +758,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/notes/{note_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			"Deletes a note permanently — the API has no undo, unlike deleting from the web app. Its attachments are removed with it and the note disappears from the contact's timeline. Any user who can see the contact can delete it.",
@@ -813,7 +813,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/calls/{call_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			"Deletes a logged call permanently — the API has no undo, unlike the web app. Its attachments go with it, it leaves the contact's timeline, and the author's call targets are recalculated.",
@@ -874,7 +874,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/meetings/{meeting_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			"Deletes a meeting permanently — the API has no undo, unlike the web app. Its attachments go with it, it leaves the contact's timeline, and the author's meeting targets are recalculated.",
@@ -916,7 +916,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/attachments/{attachment_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes an attachment from the note, call, meeting or deal it was uploaded to. The file stops being returned by the API immediately; the stored copy is retained rather than purged straight away.',
@@ -1000,13 +1000,13 @@ export const routes = {
 		fixed: { partial: 'true' },
 		riskLevel: 'write',
 		description:
-			'Updates a contact status. Admin only. text and color are required on every request unless you pass partial=true, and description is cleared if you omit it on a non-partial update.',
+			'Updates a contact status. Only the fields you send change. Only admins can.',
 	},
 	'statuses.delete': {
 		method: 'DELETE',
 		path: '/statuses/{status_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes a contact status. Contacts that had it go back to lead.',
@@ -1044,13 +1044,13 @@ export const routes = {
 		fixed: { partial: 'true' },
 		riskLevel: 'write',
 		description:
-			"Updates a lead source's text (max 40 characters). Admin only. text is the only field; it is required unless you pass partial=true, which leaves the current value unchanged when omitted. The list is re-sorted alphabetically afterwards.",
+			'Renames a lead source, in up to 40 characters. Only admins can.',
 	},
 	'leadSources.delete': {
 		method: 'DELETE',
 		path: '/lead_sources/{lead_source_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes a lead source. Contacts that had it are left without one.',
@@ -1061,7 +1061,7 @@ export const routes = {
 		query: ['sort_by', 'order', 'page', 'per_page'],
 		riskLevel: 'read',
 		description:
-			'Returns the custom fields defined for contacts on your account — id, name, type, position and, for select_box and multiple_choice fields, their choices. Filter by type, and sort by position (the default), created_at or modified_at.',
+			'Returns the custom fields for contacts with their type, and their choices where they have them.',
 	},
 	'contactFields.get': {
 		method: 'GET',
@@ -1093,7 +1093,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/custom_fields/{custom_field_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes a custom field for contacts with the values stored in it. Only admins can.',
@@ -1136,7 +1136,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/company_fields/{company_field_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes a custom field for companies with the values stored in it. Only admins can.',
@@ -1179,7 +1179,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/deal_fields/{deal_field_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes a custom field for deals with the values stored in it. Only admins can.',
@@ -1223,7 +1223,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/predefined_actions/{predefined_action_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes a predefined action template. Actions already created from it on contacts are untouched. If this leaves its group with fewer than two members, the group is dissolved automatically.',
@@ -1267,7 +1267,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/predefined_action_groups/{predefined_action_group_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes a predefined action group. The action templates it contained are kept and simply become ungrouped — deleting a group never deletes its actions.',
@@ -1275,10 +1275,10 @@ export const routes = {
 	'predefinedItems.list': {
 		method: 'GET',
 		path: '/predefined_items',
-		query: [],
+		query: ['page', 'per_page'],
 		riskLevel: 'read',
 		description:
-			"Returns the account's predefined items — reusable products or services with a name, description, cost and price that can be dropped onto a deal as line items. Search by name, and page through with page and per_page.",
+			'Returns the products and services that can be added to a deal, with their cost and price.',
 	},
 	'predefinedItems.get': {
 		method: 'GET',
@@ -1305,13 +1305,13 @@ export const routes = {
 		fixed: { partial: 'true' },
 		riskLevel: 'write',
 		description:
-			'Updates a predefined item. Requires the deal items permission. Pass partial=true to leave omitted fields untouched; without it, an omitted description, cost or price is reset to its default.',
+			'Updates a predefined item. Only the fields you send change. You need the deal items permission.',
 	},
 	'predefinedItems.delete': {
 		method: 'DELETE',
 		path: '/predefined_items/{predefined_item_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes a predefined item. Requires the deal items permission. Line items already added to deals keep their own copy of the name, cost and price, so existing deals are unaffected.',
@@ -1319,10 +1319,10 @@ export const routes = {
 	'predefinedItemGroups.list': {
 		method: 'GET',
 		path: '/predefined_item_groups',
-		query: [],
+		query: ['include_items'],
 		riskLevel: 'read',
 		description:
-			"Returns the account's predefined item groups. A group bundles predefined items under one name, and its cost and price are the sums of its members. Pass include_items to embed the items themselves.",
+			'Returns the groups of predefined items. include_items adds the items of each group.',
 	},
 	'predefinedItemGroups.get': {
 		method: 'GET',
@@ -1345,7 +1345,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/predefined_item_groups/{predefined_item_group_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes a predefined item group. The predefined items it bundled are not deleted — only the grouping is removed.',
@@ -1369,7 +1369,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/webhooks/{webhook_id}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes a webhook subscription. OnePageCRM stops posting events to its endpoint.',
@@ -1422,7 +1422,7 @@ export const routes = {
 		path: '/actions/{action_id}',
 		query: [],
 		fixed: { undo: 'true' },
-		empty: true,
+		none: true,
 		riskLevel: 'write',
 		description:
 			'Brings back a deleted action. It works for 1 to 60 days, depending on the plan.',
@@ -1432,7 +1432,7 @@ export const routes = {
 		path: '/contacts/{contact_id}/relationships/{relationship_id}',
 		query: [],
 		fixed: { undo: 'true' },
-		empty: true,
+		none: true,
 		riskLevel: 'write',
 		description:
 			'Brings back a deleted relationship. It works for 1 to 60 days, depending on the plan.',

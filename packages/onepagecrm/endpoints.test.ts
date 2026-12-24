@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { parse } from './client';
 import { endpointMeta } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import type { onepagecrmEndpointSchemas } from './index';
@@ -261,15 +262,52 @@ it('stores a file, then attaches it, and keeps the API key away from storage', a
 	).rejects.toThrow();
 	expect(mock).toHaveBeenCalledTimes(4);
 });
-it('sends a photo as base64', async () => {
+it.each([
+	[
+		'contacts.setPhoto',
+		'contact_id',
+		'PUT',
+		'contacts/1/contact_photo',
+		'contact',
+	],
+	['companies.setLogo', 'company_id', 'PATCH', 'companies/1/logo', 'company'],
+])('sends the image of %s as base64', async (id, key, method, path, record) => {
 	mock.mockResolvedValueOnce(
-		Response.json({ status: 0, data: { contact: { id: '1' } } }),
+		Response.json({ status: 0, data: { [record]: { id: '1' } } }),
 	);
-	await call('contacts.setPhoto', {
-		contact_id: '1',
+	await call(id, {
+		[key]: '1',
 		file: { url: 'data:image/png;base64,aGVsbG8=', filename: 'a.png' },
 	});
-	expect(mock.mock.calls[0]![1]!.body).toBe('{"image":"aGVsbG8="}');
+	const [url, init] = mock.mock.calls[0]!;
+	expect([String(url), init!.method, init!.body]).toEqual([
+		'https://app.onepagecrm.com/api/v3/' + path,
+		method,
+		'{"image":"aGVsbG8="}',
+	]);
+});
+it('pages through pinned files and changes one field of a status', async () => {
+	for (const [id, key] of [
+		['contacts.listPinnedFiles', 'contact_id'],
+		['companies.listPinnedFiles', 'company_id'],
+	] as const) {
+		mock
+			.mockReset()
+			.mockResolvedValueOnce(
+				Response.json(wire.find((w) => w.id === id)!.response),
+			);
+		await call(id, { [key]: '1', page: 2, per_page: 50 });
+		expect(new URL(String(mock.mock.calls[0]![0])).search).toBe(
+			'?page=2&per_page=50',
+		);
+	}
+	mock
+		.mockReset()
+		.mockResolvedValueOnce(
+			Response.json(wire.find((w) => w.id === 'statuses.update')!.response),
+		);
+	await call('statuses.update', { status_id: '1', body: { text: 'Customer' } });
+	expect(mock.mock.calls[0]![1]!.body).toBe('{"text":"Customer"}');
 });
 it('needs the user ID with a key, and not with a sign-in', async () => {
 	await expect(
@@ -278,4 +316,26 @@ it('needs the user ID with a key, and not with a sign-in', async () => {
 			'endpoint',
 		),
 	).rejects.toThrow(/user_id/);
+});
+it('reads long decimals and long ids in one reply', () => {
+	const note = 'a "9007199254740993" \\ 1';
+	expect(
+		parse(
+			'{"lat":0.123456789012345678,"far":-1.5e300,"id":9007199254740993,"note":' +
+				JSON.stringify(note) +
+				'}',
+		),
+	).toEqual({
+		lat: 0.123456789012345678,
+		far: -1.5e300,
+		id: '9007199254740993',
+		note,
+	});
+});
+it('does not turn a finished change into an error when no reply is documented', async () => {
+	const c = wire.find((w) => w.id === 'relationships.delete')!;
+	for (const body of ['{"status":0,"message":"OK"}', 'OK', '']) {
+		mock.mockResolvedValueOnce(new Response(body));
+		expect(await call(c.id, c.args)).toBeNull();
+	}
 });
