@@ -1,5 +1,6 @@
 import type { FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
+import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Problem, Target } from './transport';
 import { run } from './transport';
@@ -24,7 +25,25 @@ function problem(_status: number, body: unknown): Problem {
 	return { code, text: WORDS[code] };
 }
 
+/** Sends one operation, and hides the values in the addresses of webhooks. */
 export async function send(
+	resolved: string,
+	id: keyof typeof routes,
+	args: Loose,
+) {
+	if (!id.startsWith('webhooks.')) return request(resolved, id, args);
+	refuseHidden(args);
+	const reply = Object(await request(resolved, id, args));
+	const shown = (hook: Loose) => ({ ...hook, url: hidden(hook.url) });
+	return {
+		...reply,
+		...(Array.isArray(reply.data) && { data: reply.data.map(shown) }),
+		...(reply.webhook && { webhook: shown(reply.webhook) }),
+	};
+}
+
+/** The same with the whole addresses, to find a webhook by its own. */
+export async function request(
 	resolved: string,
 	id: keyof typeof routes,
 	args: Loose,
@@ -55,6 +74,7 @@ async function upload(
 	// The input schema of this operation is FileInputSchema.
 	const { file, bytes } = await resolveFileInput(input as FileInput, {
 		maxBytes: 100 * 1024 * 1024,
+		httpsOnly: true,
 	});
 	const made = Object(
 		await ask('files.upload', { filename: filename ?? file.name }),

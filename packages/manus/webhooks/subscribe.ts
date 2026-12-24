@@ -5,7 +5,7 @@ import type {
 import { WebhookSubscribeError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
-import { send } from '../client';
+import { request } from '../client';
 import { manusEndpointOutputSchemas as outputs } from '../endpoints/types';
 
 type Context = { key: string };
@@ -21,7 +21,7 @@ async function call<K extends Operation>(
 	args: Record<string, string> = {},
 ): Promise<z.output<(typeof outputs)[K]>> {
 	try {
-		const reply = outputs[id].safeParse(await send(ctx.key, id, args));
+		const reply = outputs[id].safeParse(await request(ctx.key, id, args));
 		if (!reply.success)
 			throw new Error(
 				`Manus ${id} answered in an unknown shape. Check webhooks.list before retrying.`,

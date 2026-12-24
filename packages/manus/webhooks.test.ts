@@ -1,5 +1,6 @@
 import { createHash, createSign, generateKeyPairSync } from 'node:crypto';
 import { WebhookSubscribeError } from 'corsair/core';
+import { send } from './client';
 import { manus } from './index';
 import { webhookSchemas } from './webhooks';
 
@@ -300,6 +301,23 @@ describe('registering the webhook', () => {
 			}),
 		).toEqual({ vendorId: 'kept', secret: publicKey });
 		expect(mock).toHaveBeenCalledTimes(2);
+	});
+
+	it('tells addresses apart by their query, and shows none of its values', async () => {
+		const open = 'https://hooks.example.org/manus?connection=';
+		const target = `${open}a`;
+		const other = hook('other', `${open}b`);
+		keyed();
+		answer({ data: [other, hook('ours', target)] });
+		expect(await contract.subscribe!(ctx, { ...request, target })).toEqual({
+			vendorId: 'ours',
+			secret: publicKey,
+		});
+		expect(mock).toHaveBeenCalledTimes(2);
+		answer({ data: [other] });
+		expect(await send(ctx.key, 'webhooks.list', {})).toMatchObject({
+			data: [{ url: `${open}[set]` }],
+		});
 	});
 
 	it('says when a sign-in cannot set up webhooks', async () => {

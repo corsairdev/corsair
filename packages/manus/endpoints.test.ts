@@ -4,7 +4,9 @@ import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { manus, manusEndpointSchemas } from './index';
+import type { Route } from './transport';
 
 type Id = keyof typeof manusEndpointSchemas;
 type Case = {
@@ -196,6 +198,25 @@ it('says what went wrong without repeating the reply', async () => {
 		expect(error).toMatchObject({ status, body: undefined });
 		expect(error!.message).toContain(words);
 		expect(error!.message).not.toContain('private');
+	}
+});
+
+it('takes no refusal inside a good status for a result', async () => {
+	for (const c of wire) {
+		const route: Route = routes[c.id];
+		for (const body of [
+			{ success: false },
+			{ ok: false },
+			...(route.mixed ? [] : [{ error: 'private' }, { errors: ['private'] }]),
+		]) {
+			mock.mockResolvedValueOnce(Response.json(body));
+			const error: Error = await call(c.id, c.args).then(
+				() => new Error('no failure'),
+				(e) => e,
+			);
+			expect(error.message).toContain('the answer reports an error');
+			expect(error.message).not.toContain('private');
+		}
 	}
 });
 
