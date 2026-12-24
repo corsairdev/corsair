@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { ApiError } from 'corsair/http';
+import type { z } from 'zod';
 import {
 	endpointMeta,
 	endpointSchemas,
@@ -10,14 +11,15 @@ import { routes } from './endpoints/routes';
 import { errorHandlers } from './error-handlers';
 
 // Requests and replies differ by operation. Each one goes through its own schema.
-type Json = Record<string, unknown>;
+type Value = z.infer<ReturnType<typeof z.json>>;
+type Json = Record<string, Value>;
 type Case = {
 	id: string;
 	path: string;
 	args: Json;
 	form: Record<string, string>;
-	response: unknown;
-	result: unknown;
+	response: Value;
+	result: Value;
 };
 const cases: Case[] = JSON.parse(
 	readFileSync(__dirname + '/wire.json', 'utf8'),
@@ -25,12 +27,12 @@ const cases: Case[] = JSON.parse(
 const key = 'mock-access';
 const byId: Record<string, Route> = routes;
 const mock = () => jest.spyOn(globalThis, 'fetch');
-function call(id: string, args: Json, ctx: object = { key }): Promise<unknown> {
+function call(id: string, args: Json, ctx: object = { key }): Promise<Value> {
 	const [group, action] = id.split('.') as [string, string];
 	// The fixture names the operation, so its input type is only known at run time.
 	const tree = endpointTree as unknown as Record<
 		string,
-		Record<string, (ctx: object, args: Json) => Promise<unknown>>
+		Record<string, (ctx: object, args: Json) => Promise<Value>>
 	>;
 	return tree[group]![action]!(ctx, args);
 }
@@ -41,10 +43,8 @@ const refusal = (id: string, args: Json, ctx?: object): Promise<ApiError> =>
 		},
 		(error: ApiError) => error,
 	);
-const sent = (call?: unknown[]) =>
-	Object.fromEntries(
-		new URLSearchParams(String((call?.[1] as RequestInit).body)),
-	);
+const sent = (call?: Parameters<typeof fetch>) =>
+	Object.fromEntries(new URLSearchParams(String(call?.[1]?.body)));
 // The order of names inside a JSON field does not matter.
 const records = (form: Record<string, string>) =>
 	Object.fromEntries(
@@ -210,6 +210,26 @@ it('leaves other limits to the caller', async () => {
 	expect(refresh).not.toHaveBeenCalled();
 	expect(spy).toHaveBeenCalledTimes(1);
 	expect(await errorHandlers.RATE_LIMIT.handler()).toEqual({ maxRetries: 0 });
+});
+it('never reports a finished change as failed', async () => {
+	for (const [body, text] of [
+		['"text"', 'but its reply was unexpected'],
+		['{"deleted":', "but its reply couldn't be read"],
+		['<html>', "but its reply couldn't be read"],
+	] as const) {
+		mock().mockResolvedValueOnce(new Response(body));
+		const { message } = await refusal('folders.delete', { id: 5 });
+		expect(message).toContain('Toodledo accepted folders.delete');
+		expect(message).toContain(text);
+	}
+});
+it('says who sees a new record', () => {
+	for (const id of [
+		'folders.create',
+		'contexts.create',
+		'goals.create',
+	] as const)
+		expect(endpointMeta[id].description).toContain('Set private to hide it');
 });
 it('does not call an empty answer a success', async () => {
 	mock().mockResolvedValueOnce(Response.json([]));

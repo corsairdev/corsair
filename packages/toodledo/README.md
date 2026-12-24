@@ -13,17 +13,17 @@ pnpm add @corsair-dev/toodledo
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `account.get` | `toodledo.api.account.get` | `read` | Read your account, with the time each section last changed. Check these times before you read a section again. |
-| `contexts.create` | `toodledo.api.contexts.create` | `write` | Add a context. Its name must be new. |
+| `contexts.create` | `toodledo.api.contexts.create` | `write` | Add a context. Its name must be new. Set private to hide it from people you share with. |
 | `contexts.delete` | `toodledo.api.contexts.delete` | `destructive` | Delete a context for good. What was in it stays, without a context. |
 | `contexts.list` | `toodledo.api.contexts.list` | `read` | List contexts. |
 | `contexts.setPrivate` | `toodledo.api.contexts.setPrivate` | `destructive` | Choose whether a context stays private. When it is not, the people you share with can see it. |
 | `contexts.update` | `toodledo.api.contexts.update` | `write` | Edit a context. Fields left out keep their values. Sending the values it already has is refused. |
-| `folders.create` | `toodledo.api.folders.create` | `write` | Add a folder. Its name must be new. |
+| `folders.create` | `toodledo.api.folders.create` | `write` | Add a folder. Its name must be new. Set private to hide it from people you share with. |
 | `folders.delete` | `toodledo.api.folders.delete` | `destructive` | Delete a folder for good. What was in it stays, without a folder. |
 | `folders.list` | `toodledo.api.folders.list` | `read` | List folders. |
 | `folders.setPrivate` | `toodledo.api.folders.setPrivate` | `destructive` | Choose whether a folder stays private. When it is not, the people you share with can see it. |
 | `folders.update` | `toodledo.api.folders.update` | `write` | Edit a folder. Fields left out keep their values. Sending the values it already has is refused. |
-| `goals.create` | `toodledo.api.goals.create` | `write` | Add a goal. Its name must be new. |
+| `goals.create` | `toodledo.api.goals.create` | `write` | Add a goal. Its name must be new. Set private to hide it from people you share with. |
 | `goals.delete` | `toodledo.api.goals.delete` | `destructive` | Delete a goal for good. What was in it stays, without a goal. |
 | `goals.list` | `toodledo.api.goals.list` | `read` | List goals. |
 | `goals.setPrivate` | `toodledo.api.goals.setPrivate` | `destructive` | Choose whether a goal stays private. When it is not, the people you share with can see it. |

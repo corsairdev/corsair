@@ -35,12 +35,20 @@ function operation<K extends Id>(
 			input.data as Record<string, unknown>,
 		);
 		const output = outputs[id].safeParse(raw);
-		if (!output.success)
+		// Fields can be missing from a record, but a read that returns none has failed.
+		const empty =
+			routes[id].riskLevel === 'read' &&
+			raw !== null &&
+			typeof raw === 'object' &&
+			!Array.isArray(raw) &&
+			!Object.keys(raw).length;
+		if (!output.success || empty)
 			throw new Error(
-				'Invalid or empty Toodledo ' +
-					id +
-					' response at ' +
-					place(output.error.issues[0]) +
+				(routes[id].riskLevel === 'read'
+					? 'Invalid or empty Toodledo ' + id + ' response at '
+					: // The change is made by now. Only the reply is not what the reference shows.
+						'Toodledo accepted ' + id + ', but its reply was unexpected at ') +
+					place(output.error?.issues[0]) +
 					'.' +
 					(routes[id].riskLevel === 'read'
 						? ''

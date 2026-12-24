@@ -68,7 +68,8 @@ export const routes = {
 		path: '/folders/add.php',
 		shape: 'one',
 		riskLevel: 'write',
-		description: 'Add a folder. Its name must be new.',
+		description:
+			'Add a folder. Its name must be new. Set private to hide it from people you share with.',
 	},
 	'folders.update': {
 		path: '/folders/edit.php',
@@ -101,7 +102,8 @@ export const routes = {
 		path: '/contexts/add.php',
 		shape: 'one',
 		riskLevel: 'write',
-		description: 'Add a context. Its name must be new.',
+		description:
+			'Add a context. Its name must be new. Set private to hide it from people you share with.',
 	},
 	'contexts.update': {
 		path: '/contexts/edit.php',
@@ -134,7 +136,8 @@ export const routes = {
 		path: '/goals/add.php',
 		shape: 'one',
 		riskLevel: 'write',
-		description: 'Add a goal. Its name must be new.',
+		description:
+			'Add a goal. Its name must be new. Set private to hide it from people you share with.',
 	},
 	'goals.update': {
 		path: '/goals/edit.php',

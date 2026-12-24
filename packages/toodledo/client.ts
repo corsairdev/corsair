@@ -4,17 +4,19 @@ import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
 import { reasons } from './reasons';
 
+// What a caller or the vendor sent, before a schema has checked it.
+export type Unchecked = unknown;
 type Id = keyof typeof routes;
 // Each operation has its own input, checked by its schema before it gets here.
-type Fields = Record<string, unknown>;
+type Fields = Record<string, Unchecked>;
 type Failure = { index?: number; code: number; reason: string; ref?: string };
 const MAX_REPLY = 32 * 1024 * 1024;
 
-const isRecord = (value: unknown): value is Fields =>
+const isRecord = (value: Unchecked): value is Fields =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** Toodledo reports trouble as {"errorCode":605,"errorDesc":"…"}, alone or inside a list. */
-function failure(value: unknown): Failure | undefined {
+function failure(value: Unchecked): Failure | undefined {
 	if (!isRecord(value) || !Number.isInteger(Number(value.errorCode ?? NaN)))
 		return;
 	const code = Number(value.errorCode);
@@ -28,7 +30,7 @@ function failure(value: unknown): Failure | undefined {
 
 // Dates count as noon GMT in Toodledo.
 const DATE = /^\d{4}-\d\d-\d\d$/;
-function plain(value: unknown): unknown {
+function plain(value: Unchecked): Unchecked {
 	if (typeof value === 'boolean') return value ? 1 : 0;
 	if (typeof value === 'string' && DATE.test(value))
 		return Date.parse(value + 'T12:00:00Z') / 1000;
@@ -76,7 +78,7 @@ export async function send(
 	id: Id,
 	args: Fields,
 	// The reply's shape depends on the operation, which checks it.
-): Promise<unknown> {
+): Promise<Unchecked> {
 	if (!key || /[^!-~]/.test(key))
 		throw new AuthMissingError('toodledo', 'access_token');
 	const route: Route = routes[id];
@@ -116,7 +118,7 @@ export async function send(
 				' reply is over 32 MB.' +
 				(warning || ' Ask for fewer with num.'),
 		);
-	let value: unknown = null;
+	let value: Unchecked = null;
 	let malformed = false;
 	try {
 		if (text.trim()) value = JSON.parse(text);
@@ -155,7 +157,12 @@ export async function send(
 	}
 	if (malformed)
 		throw new Error(
-			'Toodledo ' + id + ' returned an unreadable reply.' + warning,
+			warning
+				? 'Toodledo accepted ' +
+						id +
+						", but its reply couldn't be read." +
+						warning
+				: 'Toodledo ' + id + ' returned an unreadable reply.',
 		);
 	if (!Array.isArray(value)) return value;
 	if (route.shape === 'page') {
@@ -179,7 +186,9 @@ export async function send(
 			return found ? [{ ...(placed ? { index } : {}), ...found }] : [];
 		});
 		if (!value.length)
-			throw new Error('Toodledo ' + id + ' returned an empty reply.' + warning);
+			throw new Error(
+				'Toodledo answered ' + id + ' without saying what was saved.' + warning,
+			);
 		const done = value.filter((v) => !failure(v));
 		// Report what worked together with what did not. Only a batch in which
 		// nothing worked is an error.
