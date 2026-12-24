@@ -404,6 +404,7 @@ export const routes = {
 		path: '/_matrix/client/v1/delayed_events/{delayId}',
 		description: 'Read a scheduled event and whether it was sent.',
 		riskLevel: 'read',
+		hide: ['finalised.error.error'],
 	},
 	'delayedEvents.send': {
 		method: 'POST',

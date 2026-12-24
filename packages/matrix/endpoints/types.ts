@@ -271,7 +271,7 @@ export const matrixEndpointInputSchemas = {
 				}),
 			)
 			.optional()
-			.describe('Settings to start with, such as m.room.join_rules'),
+			.describe('Settings to start with, such as m.room.avatar'),
 		preset: z
 			.enum(['private_chat', 'trusted_private_chat'])
 			.optional()
@@ -697,7 +697,12 @@ export const matrixEndpointInputSchemas = {
 			.strictObject({
 				rel_type: z.literal('m.annotation').describe('Always m.annotation'),
 				event_id: z.string().min(1).describe('Event ID of the message'),
-				key: z.string().min(1).describe('The emoji, such as 👍'),
+				key: z
+					.string()
+					.regex(/^\P{L}{1,32}$/u)
+					.describe(
+						'The emoji, such as 👍. No letters: everyone on the server can read it, also in encrypted rooms.',
+					),
 			})
 			.describe('The reaction'),
 	}),
@@ -1737,12 +1742,7 @@ export const matrixEndpointOutputSchemas = {
 		content: map.nullish(),
 		finalised: z
 			.looseObject({
-				error: z
-					.looseObject({
-						errcode: z.string().nullish(),
-						error: z.string().nullish(),
-					})
-					.nullish(),
+				error: z.looseObject({ errcode: z.string().nullish() }).nullish(),
 				event_id: z.string().nullish(),
 				finalised_ts: z.number().nullish(),
 			})

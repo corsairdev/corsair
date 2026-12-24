@@ -160,6 +160,25 @@ it('sends other events, and schedules messages and room settings', async () => {
 	expect(mock).toHaveBeenCalledTimes(5);
 });
 
+it('takes only emoji as reactions, and hides the text of a failed scheduled event', async () => {
+	const about = { rel_type: 'm.annotation' as const, event_id: '$a' };
+	for (const key of ['call me', 'Straße', ''])
+		await expect(
+			api.messages.react({ roomId, 'm.relates_to': { ...about, key } }),
+		).rejects.toThrow('key');
+	expect(mock).not.toHaveBeenCalled();
+	for (const key of ['👍🏽', '👨‍👩‍👧', '🇩🇪', '1️⃣']) {
+		reply({ event_id: '$1' });
+		await api.messages.react({ roomId, 'm.relates_to': { ...about, key } });
+	}
+	const error = { errcode: 'M_FORBIDDEN', error: 'private' };
+	reply({ delay_id: 'd1', finalised: { error, finalised_ts: 1 } });
+	expect(await api.delayedEvents.get({ delayId: 'd1' })).toEqual({
+		delay_id: 'd1',
+		finalised: { error: { errcode: 'M_FORBIDDEN' }, finalised_ts: 1 },
+	});
+});
+
 it('makes a new request ID for each call that has none', async () => {
 	reply({ event_id: '$1' });
 	reply({ event_id: '$2' });

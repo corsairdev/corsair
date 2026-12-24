@@ -167,6 +167,10 @@ function hideSecrets(places: readonly string[] | undefined, data: unknown) {
 		else if (Array.isArray(items))
 			for (const item of items) if (isRecord(item)) delete item[field];
 	}
+	// Why a scheduled event failed is a server's own text. Its code stays.
+	const { finalised } = data;
+	if (isRecord(finalised) && isRecord(finalised.error))
+		finalised.error.error = undefined;
 	const own = data.account_data;
 	if (isRecord(own) && Array.isArray(own.events))
 		own.events = own.events.filter(
