@@ -119,7 +119,7 @@ describe('ApiError message carries the provider reason', () => {
 		const error = await failure();
 
 		expect(error.message).toBe(
-			'Bad Request: Arguments Caused Error: Assignee cannot be empty; Service is disabled',
+			'Bad Request: Arguments Caused Error; Assignee cannot be empty; Service is disabled',
 		);
 		expect(error.body).toEqual(body);
 	});
@@ -396,13 +396,23 @@ describe('providerReason', () => {
 			{
 				error: { message: 'Bad input', code: 'bad_input', errors: ['a', 'b'] },
 			},
-			'Bad input: a; b (bad_input)',
+			'Bad input; a; b (bad_input)',
 		],
 		[
 			{ error: { message: 'No user', errors: ['jo@example.com not found'] } },
-			'No user: [email] not found',
+			'No user; [email] not found',
 		],
 		[{ error: { message: 'Not Found', errors: ['Not Found'] } }, 'Not Found'],
+		[
+			{
+				error: { message: 'Invalid API key', errors: ['token: opaque-value'] },
+			},
+			'Invalid API key; token [redacted]',
+		],
+		[
+			{ error: { message: 'Invalid API key', errors: ['Expired in May'] } },
+			'Invalid API key; Expired in May',
+		],
 		[{ error: { message: 'Not Found', errors: [] } }, 'Not Found'],
 		[
 			{ error: { message: 'Not Found', errors: ['Not Found', 'Not Found'] } },
@@ -410,7 +420,7 @@ describe('providerReason', () => {
 		],
 		[
 			{ error: { message: 'Bad input', errors: ['Bad input', 'a', 'a', 'b'] } },
-			'Bad input: a; b',
+			'Bad input; a; b',
 		],
 		[
 			{ error: { message: 'Quota', errors: [{ reason: 'dailyLimit' }] } },

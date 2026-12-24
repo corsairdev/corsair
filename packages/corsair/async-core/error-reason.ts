@@ -98,7 +98,9 @@ const withDetails = (message: unknown, errors: unknown): string | undefined => {
 			errors.filter((item) => typeof item === 'string' && item.trim() !== text),
 		),
 	]);
-	return details ? `${text}: ${details}` : text;
+	// Not a colon: redaction would read "Invalid API key: token: abc" as a key
+	// whose value is "token:", and leave abc.
+	return details ? `${text}; ${details}` : text;
 };
 
 /**
