@@ -559,6 +559,21 @@ describe('what CodeRabbit found', () => {
 		).toBeNull();
 	});
 
+	it('a delete finds the groups when iCloud cut its answer short', async () => {
+		icloud.queue.push(({ body }) =>
+			body.includes('KIND')
+				? new Response(
+						'<multistatus xmlns="DAV:"><response><href>/1234567/carddavhome/card/</href><status>HTTP/1.1 507 Insufficient Storage</status></response></multistatus>',
+						{ status: 207 },
+					)
+				: null,
+		);
+		expect(
+			(await api.contacts.delete({ contactId: 'a.vcf' })).stillInGroups,
+		).toEqual([]);
+		expect(icloud.vcf('g.vcf')).not.toContain('urn:uuid:a');
+	});
+
 	it('a delete also names the groups it could not read', async () => {
 		icloud.put('broken.vcf', 'KIND:group garbage');
 		expect(

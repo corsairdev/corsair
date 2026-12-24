@@ -12,7 +12,7 @@ import {
 	segment,
 } from './dav';
 import type { Card } from './vcard';
-import { readCard, sameCard, writeCard } from './vcard';
+import { isGroup, readCard, sameCard, writeCard } from './vcard';
 
 const NS = 'xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:carddav"';
 const PROPS = '<d:prop><d:getetag/><c:address-data/></d:prop>';
@@ -103,36 +103,40 @@ export async function readMany(
 	return ids.flatMap((id) => found.get(id) ?? []);
 }
 
-/** Every card in one request. When iCloud says it left some out, in several. */
-export async function readAll(
+/** The cards a filter leaves, in one request. When iCloud says it left some out, every card in several. */
+async function query(
 	key: string,
 	op: string,
+	filter: string,
 	unreadable?: string[],
 ): Promise<Stored[]> {
 	const items = await report(
 		key,
 		op,
-		`<c:addressbook-query ${NS}>${PROPS}<c:filter/></c:addressbook-query>`,
+		`<c:addressbook-query ${NS}>${PROPS}${filter}</c:addressbook-query>`,
 	);
 	if (items.some(({ status }) => status === 507))
 		return readMany(key, op, await listIds(key, op), unreadable);
 	return readItems(items, unreadable);
 }
 
-/** The cards that are groups, without reading the people. */
+export const readAll = (key: string, op: string, unreadable?: string[]) =>
+	query(key, op, '<c:filter/>', unreadable);
+
+/** The cards that are groups, mostly without reading the people. */
 export const readGroups = async (
 	key: string,
 	op: string,
 	unreadable: string[],
 ) =>
-	readItems(
-		await report(
+	(
+		await query(
 			key,
 			op,
-			`<c:addressbook-query ${NS}>${PROPS}<c:filter><c:prop-filter name="X-ADDRESSBOOKSERVER-KIND"><c:text-match match-type="equals">group</c:text-match></c:prop-filter></c:filter></c:addressbook-query>`,
-		),
-		unreadable,
-	);
+			'<c:filter><c:prop-filter name="X-ADDRESSBOOKSERVER-KIND"><c:text-match match-type="equals">group</c:text-match></c:prop-filter></c:filter>',
+			unreadable,
+		)
+	).filter(({ card }) => isGroup(card));
 
 export async function readOne(
 	key: string,

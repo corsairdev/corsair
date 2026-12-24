@@ -56,7 +56,6 @@ export const groups = {
 			const unreadable: string[] = [];
 			return {
 				groups: (await readGroups(key, 'groups.list', unreadable))
-					.filter(({ card }) => isGroup(card))
 					.map(read)
 					.sort((a, b) => a.name.localeCompare(b.name)),
 				unreadable,
