@@ -40,7 +40,7 @@ pnpm add @corsair-dev/fundraiseup
 | `donations.create` | `fundraiseup.api.donations.create` | `destructive` | Charge a donation, or start a recurring plan when you pass recurring_plan. The payment method is a Stripe PaymentMethod ID from the same Stripe account. Fundraise Up emails a receipt unless skip_thank_you_email is true. |
 | `donations.get` | `fundraiseup.api.donations.get` | `read` | Get one donation in full. |
 | `donations.getFee` | `fundraiseup.api.donations.getFee` | `read` | Work out the processing fee for an amount before charging it. Needs the Donations write permission. |
-| `donations.list` | `fundraiseup.api.donations.list` | `read` | List donations with their supporter, campaign, designation, payment, fees and answers. Set include to upgrade_link for the link that turns a one-time gift into a plan. Pass the last ID as starting_after for the next page. |
+| `donations.list` | `fundraiseup.api.donations.list` | `read` | List donations with their supporter, campaign, designation, payment, fees and answers. Pass the last ID as starting_after for the next page. |
 | `donations.update` | `fundraiseup.api.donations.update` | `destructive` | Change a donation made through the API within the last 24 hours. Its receipt changes too, and on a recurring plan so do all future installments. No email is sent. |
 | `donorLinks.createForPlan` | `fundraiseup.api.donorLinks.createForPlan` | `destructive` | Create a link that lets a supporter change one recurring plan without a login. Anyone with the link gets in, so send it only to that supporter. Live data only. |
 | `donorLinks.createForSupporter` | `fundraiseup.api.donorLinks.createForSupporter` | `destructive` | Create a link that opens a supporter's Donor Portal without a login. Anyone with the link gets in, so send it only to that supporter. Live data only. |
@@ -62,11 +62,11 @@ pnpm add @corsair-dev/fundraiseup
 
 ## Auth
 
-As an Organization Administrator, open Settings → API keys in the Fundraise Up dashboard, click Create API key and tick the live or test permissions you need. Fundraise Up shows the key once.
+As an Organization Administrator, open Settings → API keys in the Fundraise Up dashboard, click Create API key and tick the live or test permissions you need. Always include Campaigns — Read for live data, because Corsair checks the key with it. Fundraise Up shows the key once.
 
 ## Webhooks
 
-Handles 14 webhook events. See the reference for payloads and `webhookHooks`.
+Handles 15 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 
