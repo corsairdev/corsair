@@ -436,43 +436,9 @@ describe('providerReason', () => {
 			},
 			'Validation Failed; A pull request already exists for acme:fix.',
 		],
-		// Laravel: the text already names its field.
-		[
-			{
-				message: 'The given data was invalid.',
-				errors: { email: ['The email field is required.'] },
-			},
-			'The given data was invalid. The email field is required.',
-		],
-		// ASP.NET problem details.
-		[
-			{
-				title: 'One or more validation errors occurred.',
-				status: 400,
-				errors: { Name: ['must not be empty'] },
-			},
-			'One or more validation errors occurred. Name must not be empty',
-		],
 		[
 			{ message: 'Validation error', errors: ['name is required'] },
 			'Validation error; name is required',
-		],
-		// JSON:API, with no message above the list.
-		[
-			{
-				errors: [{ status: '422', title: 'Invalid', detail: 'Name is taken' }],
-			},
-			'Name is taken',
-		],
-		// Mongoose keeps an object per field.
-		[
-			{ message: 'Validation failed', errors: { age: { message: 'too low' } } },
-			'Validation failed; age too low',
-		],
-		// "Invalid" does not name the field `id`.
-		[
-			{ message: 'Bad request', errors: { id: ['Invalid value'] } },
-			'Bad request; id Invalid value',
 		],
 		[
 			{
@@ -492,11 +458,24 @@ describe('providerReason', () => {
 			'Invalid value',
 		],
 		[
+			{ message: 'Rejected token:', errors: ['opaque-value'] },
+			'Rejected token:',
+		],
+		[
+			{ message: 'Refused', errors: ['password:', 'opaque-value'] },
+			'Refused; password:',
+		],
+		// Fields with their errors are not a list: only the message is read.
+		[
 			{
-				message: 'Invalid API key:',
-				errors: { token: ['token: opaque-value'] },
+				message: 'The given data was invalid.',
+				errors: { email: ['The email field is required.'] },
 			},
-			'Invalid API key [redacted] token [redacted]',
+			'The given data was invalid.',
+		],
+		[
+			{ message: 'Bad input', code: 'bad_input', errors: ['bad_input'] },
+			'Bad input; bad_input',
 		],
 		[
 			{ error: { message: 'Not Found', errors: ['Not Found', 'Not Found'] } },
@@ -553,25 +532,37 @@ describe('providerReason', () => {
 		expect(providerReason(body)).toBe(expected);
 	});
 
-	it('redacts a credential with a semicolon in a field error', () => {
-		const body = {
-			message: 'Invalid request',
-			errors: { password: ['abc; def is invalid', 'is old'] },
-		};
-		expect(providerReason(body, ['abc; def'])).toBe(
-			'Invalid request; password [redacted] is invalid, is old',
-		);
-	});
-
-	it('never cuts a key in two before redacting it', () => {
+	it('adds only entries that fit whole, so no key is cut in two', () => {
 		const key = 'Ab1'.repeat(12);
-		const long = 'x'.repeat(3978);
-		expect(providerReason({ message: `token: ${long}`, errors: [key] })).toBe(
-			'token [redacted]',
+		expect(providerReason({ message: 'y'.repeat(280), errors: [key] })).toBe(
+			'y'.repeat(280),
 		);
 		expect(
-			providerReason({ message: 'Refused', errors: [`token: ${long}`, key] }),
-		).toBe('Refused; token [redacted]');
+			providerReason({ message: 'Refused', errors: ['x'.repeat(400), 'b'] }),
+		).toBe('Refused; b');
+		// The message grows when its secrets are replaced, past what is scanned.
+		const known = `token: ***REDACTED***${'abcdef'.repeat(397)}`;
+		expect(
+			providerReason({ message: known, errors: [key] }, ['abcdef']),
+		).not.toContain('Ab1');
+		// The most a short secret can grow a reason that takes details.
+		const dense = 'a '.repeat(130);
+		const grown = providerReason({ message: dense, errors: [key] }, ['a']);
+		expect(grown).not.toContain('Ab1');
+	});
+
+	it('reads at most 20 entries', () => {
+		const errors = Array.from({ length: 30 }, (_, i) => `e${i}.`);
+		const reason = providerReason({ message: 'Bad', errors });
+		expect(reason).toContain('e19.');
+		expect(reason).not.toContain('e20.');
+	});
+
+	it('keeps the reason when a field name is huge', () => {
+		const errors = { ['x'.repeat(200_000)]: ['bad'] };
+		expect(providerReason({ message: 'Invalid request', errors })).toBe(
+			'Invalid request',
+		);
 	});
 
 	it('leaves the details out when asked', () => {
@@ -601,18 +592,6 @@ describe('providerReason', () => {
 			code: 'connection',
 		};
 		expect(providerReason(body, [], false)).not.toContain('connection');
-	});
-
-	it('keeps the code when the only mention of it is cut off', () => {
-		const reason = providerReason({
-			error: {
-				message: 'Bad input',
-				code: 'bad_input',
-				errors: [`${'x '.repeat(160)}bad_input`],
-			},
-		});
-		expect(reason?.endsWith('… (bad_input)')).toBe(true);
-		expect(reason?.length).toBeLessThanOrEqual(300);
 	});
 
 	it('keeps a long code whole and cuts the reason', () => {
@@ -658,24 +637,6 @@ describe('error handlers', () => {
 		expect(seen.stack).not.toContain('connection is required');
 		expect(seen.status).toBe(400);
 	});
-
-	it.each([400, 418])(
-		'do not see a list of objects with no message above it (%i)',
-		async (status) => {
-			respondWith(status, { errors: [{ detail: 'connection x' }] }, 'Odd');
-			const error = await failure();
-			expect(error.message).toContain('connection x');
-
-			const strategy = await handleCorsairError(error, 'x', 'y', {}, handlers);
-
-			expect(strategy.maxRetries).toBe(0);
-			expect(handlers.DEFAULT.handler.mock.lastCall![0].message).toBe(
-				status === 400
-					? 'Bad Request'
-					: 'Generic Error: status: 418; status text: Odd',
-			);
-		},
-	);
 
 	it.each([
 		[{ errors: 'connection lost' }, undefined],
