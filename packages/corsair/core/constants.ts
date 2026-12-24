@@ -744,6 +744,7 @@ export const BaseProviders = [
 	'ovhcloud',
 	'signoz',
 	'strapi',
+	'systemeio',
 	'unifi',
 	'hevy',
 	'heypocket',
@@ -2528,6 +2529,7 @@ export const ProviderDisplayNames = {
 	ovhcloud: 'OVHcloud',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
+	systemeio: 'systeme.io',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -4319,6 +4321,7 @@ export type AllProviders =
 	| 'ovhcloud'
 	| 'signoz'
 	| 'strapi'
+	| 'systemeio'
 	| 'unifi'
 	| 'hevy'
 	| 'hex'

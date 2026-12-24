@@ -1,0 +1,905 @@
+displayName: systeme.io
+domain: systeme.io
+description: Manage systeme.io contacts, sales, newsletters, courses and workflows.
+category: marketing
+readmeAuthLine: In profile settings, open Public API keys and generate a key. Use it only on the server.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Public API key
+  check:
+    op: tags.list
+overviewNote: 'In profile settings, open Public API keys and generate a key. Use it only on the server.
+
+
+  Start with contacts.list and tags.list. Pass the last item’s id as startingAfter when hasMore is true and keep the same order. Use contacts.addTag
+  with id and body.tagId. Contact and tag changes can trigger automations that send messages. For a cancellation, pass the subscription item ID from
+  subscriptions.list.
+
+
+  Connect a receiver under Settings → Webhooks or use automatic setup. Store its signing secret as webhook_signature. Keep the original request body
+  and deduplicate by messageId. The HMAC covers only the body, so verify account state before acting on event headers.
+
+
+  [API reference](https://developer.systeme.io/reference/api)'
+apiExamples:
+  rules.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  rules.create:
+    args:
+      body:
+        triggers:
+        - type: tag_added
+          details:
+            tagId: 1
+        actions:
+        - type: add_tag
+          details:
+            tagId: 1
+  rules.get:
+    args:
+      id: '12'
+  rules.delete:
+    args:
+      id: '12'
+  rules.update:
+    args:
+      id: '12'
+      body:
+        triggers:
+        - type: tag_added
+          details:
+            tagId: 1
+  bookings.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  events.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  events.create:
+    args:
+      body:
+        dateRangeMode: INDEFINITE
+  events.get:
+    args:
+      eventId: '12'
+  events.delete:
+    args:
+      eventId: '12'
+  events.update:
+    args:
+      eventId: '12'
+      body:
+        hosts:
+        - hostName: example
+          locations:
+          - locationType: PERSONAL
+  events.editDetails:
+    args:
+      eventId: '12'
+      body:
+        name: Autumn
+  availability.get:
+    args: {}
+  availability.create:
+    args:
+      body:
+        weeklyDailySettings:
+        - startTime: 1
+          endTime: 1
+  availability.update:
+    args:
+      body:
+        weeklyDailySettings:
+        - startTime: 1
+          endTime: 1
+  communities.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  communities.create:
+    args:
+      body:
+        name: Autumn
+        path: example
+        domainId: 1
+        private: true
+        autoPostsApproval: true
+  memberships.create:
+    args:
+      communityId: 1
+      body:
+        contactId: 1
+  memberships.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  memberships.delete:
+    args:
+      id: '12'
+  communities.get:
+    args:
+      id: 1
+  communities.delete:
+    args:
+      id: 1
+  communities.update:
+    args:
+      id: 1
+      body:
+        name: Autumn
+  communities.editDetails:
+    args:
+      id: 1
+      body:
+        name: Autumn
+  topics.list:
+    args:
+      communityId: 1
+      limit: 10
+      startingAfter: 1
+  topics.create:
+    args:
+      communityId: 1
+      body:
+        name: Autumn
+        path: example
+  topics.get:
+    args:
+      topicId: 1
+  topics.delete:
+    args:
+      topicId: 1
+  topics.update:
+    args:
+      topicId: 1
+      body: {}
+  posts.list:
+    args:
+      communityId: 1
+      limit: 10
+      startingAfter: 1
+  posts.create:
+    args:
+      communityId: 1
+      body:
+        requests:
+        - topicId: 1
+          title: Autumn
+          path: example
+          content: example
+  posts.get:
+    args:
+      postId: 1
+  posts.delete:
+    args:
+      postId: 1
+  posts.update:
+    args:
+      postId: 1
+      body: {}
+  posts.pin:
+    args:
+      postId: 1
+      source: community
+  posts.unpin:
+    args:
+      postId: 1
+      source: community
+  posts.publish:
+    args:
+      postId: 1
+  attachments.create:
+    args:
+      body:
+        requests:
+        - type: image_upload
+          dataFileId: 1
+  attachments.delete:
+    args:
+      attachmentId: 1
+  attachments.update:
+    args:
+      attachmentId: 1
+      body:
+        position: 1
+  attachments.list:
+    args:
+      postId: 1
+  contacts.list:
+    args:
+      tags: 1,2,3
+      limit: 10
+      startingAfter: 1
+  contacts.create:
+    args:
+      body:
+        email: alex@example.org
+  contacts.get:
+    args:
+      id: '12'
+  contacts.delete:
+    args:
+      id: '12'
+  contacts.update:
+    args:
+      id: '12'
+      body:
+        locale: en
+        fields:
+        - slug: country
+          value: US
+        - slug: phone_number
+          value: null
+  contacts.addTag:
+    args:
+      id: '12'
+      body:
+        tagId: 1
+  contacts.removeTag:
+    args:
+      id: 1
+      tagId: 1
+  contactFields.list:
+    args: {}
+  contactFields.create:
+    args:
+      body:
+        fieldName: example
+        slug: example
+  contactFields.delete:
+    args:
+      slug: example
+  contactFields.update:
+    args:
+      slug: example
+      body:
+        fieldName: example
+  domains.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  files.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  funnelSteps.get:
+    args:
+      id: '12'
+  funnels.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  funnels.create:
+    args:
+      body:
+        name: Autumn
+  funnelSteps.list:
+    args:
+      funnelId: 1
+      limit: 10
+      startingAfter: 1
+  funnelSteps.create:
+    args:
+      funnelId: 1
+      body:
+        name: Autumn
+        type: squeeze
+  funnels.get:
+    args:
+      id: '12'
+  funnelSteps.listAll:
+    args:
+      limit: 10
+      startingAfter: 1
+  funnelSteps.move:
+    args:
+      id: 1
+      body:
+        position: 1
+  guides.funnels:
+    args: {}
+  newsletters.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  newsletters.create:
+    args:
+      body:
+        content:
+          subject: Autumn
+          editorType: classic
+          bodyHtml: <p>Welcome</p>
+  newsletters.get:
+    args:
+      id: '12'
+  newsletters.update:
+    args:
+      id: '12'
+      body:
+        content:
+          subject: Autumn
+  newsletters.delete:
+    args:
+      id: 1
+  campaignSteps.get:
+    args:
+      id: 1
+  campaignSteps.delete:
+    args:
+      id: 1
+  campaignSteps.update:
+    args:
+      id: 1
+      body:
+        comment: example
+  campaignSteps.editDetails:
+    args:
+      id: 1
+      body:
+        comment: Autumn
+  campaigns.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  campaigns.create:
+    args:
+      body:
+        name: Autumn
+  campaignSteps.list:
+    args:
+      campaignId: 1
+  campaignSteps.create:
+    args:
+      campaignId: 1
+      body:
+        content:
+          subject: Autumn
+          editorType: classic
+  campaigns.get:
+    args:
+      id: '12'
+  campaigns.delete:
+    args:
+      id: '12'
+  campaigns.update:
+    args:
+      id: '12'
+      body:
+        name: Autumn
+  newsletters.getExcludedTags:
+    args:
+      id: 1
+      limit: 10
+      startingAfter: 1
+  newsletters.replaceExcludedTags:
+    args:
+      id: 1
+      body:
+        tagIds:
+        - 1
+  newsletters.getIncludedTags:
+    args:
+      id: 1
+      limit: 10
+      startingAfter: 1
+  newsletters.replaceIncludedTags:
+    args:
+      id: 1
+      body:
+        tagIds:
+        - 1
+  newsletters.getSchedule:
+    args:
+      id: 1
+  newsletters.schedule:
+    args:
+      id: 1
+      body:
+        scheduledAt: '2026-11-04T12:00:00Z'
+  newsletters.send:
+    args:
+      id: 1
+  newsletters.sendTest:
+    args:
+      id: 1
+      body:
+        testRecipientEmail: alex@example.org
+  campaignSteps.sendTest:
+    args:
+      id: 1
+      body:
+        testRecipientEmail: alex@example.org
+  automationEmails.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  automationEmails.create:
+    args:
+      body:
+        content:
+          subject: Autumn
+          editorType: classic
+  addressedEmails.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  addressedEmails.create:
+    args:
+      body:
+        recipientAddress: example
+        content:
+          subject: Autumn
+          editorType: classic
+  addressedEmails.get:
+    args:
+      id: 1
+  addressedEmails.update:
+    args:
+      id: 1
+      body:
+        recipientAddress: example
+  automationEmails.get:
+    args:
+      id: 1
+  automationEmails.update:
+    args:
+      id: 1
+      body:
+        content:
+          subject: Autumn
+  automationEmails.statistics:
+    args:
+      id: 1
+  campaignSteps.statistics:
+    args:
+      id: 1
+  newsletters.statistics:
+    args:
+      id: 1
+  automationEmails.listStatistics:
+    args:
+      dateFrom: '2026-11-04'
+      dateTo: '2026-11-04'
+      limit: 10
+      startingAfter: 1
+  automationEmails.summary:
+    args:
+      dateFrom: '2026-11-04'
+      dateTo: '2026-11-04'
+  campaignSteps.listStatistics:
+    args:
+      dateFrom: '2026-11-04'
+      dateTo: '2026-11-04'
+      limit: 10
+      startingAfter: 1
+  campaignSteps.summary:
+    args:
+      dateFrom: '2026-11-04'
+      dateTo: '2026-11-04'
+  newsletters.listStatistics:
+    args:
+      dateFrom: '2026-11-04'
+      dateTo: '2026-11-04'
+      limit: 10
+      startingAfter: 1
+  newsletters.summary:
+    args:
+      dateFrom: '2026-11-04'
+      dateTo: '2026-11-04'
+  automationEmails.recipients:
+    args:
+      id: 1
+      limit: 10
+      startingAfter: '12'
+      contactIds[]:
+      - 1
+  campaignSteps.recipients:
+    args:
+      id: 1
+      limit: 10
+      startingAfter: '12'
+      contactIds[]:
+      - 1
+  newsletters.recipients:
+    args:
+      id: 1
+      limit: 10
+      startingAfter: '12'
+      contactIds[]:
+      - 1
+  guides.emailTemplate:
+    args: {}
+  guides.emailHtml:
+    args: {}
+  guides.emailSchema:
+    args: {}
+  pages.replaceContent:
+    args:
+      id: '12'
+      body:
+        aiContentSchema: {}
+  pages.previewTemplate:
+    args:
+      body:
+        type: squeeze
+  pages.applyTemplate:
+    args:
+      pageId: 1
+      body:
+        templateId: '12'
+        placeholders: {}
+  guides.themeSchema:
+    args:
+      type: squeeze
+  guides.pageContent:
+    args:
+      type: squeeze
+  guides.pageEditing:
+    args: {}
+  guides.pageSchema:
+    args:
+      type: squeeze
+  guides.pageTemplate:
+    args:
+      funnelStepType: squeeze
+  coupons.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  coupons.create:
+    args:
+      body:
+        innerName: example
+        code: example
+        discountAmount: 1
+        discountType: fixed
+        currency: aud
+  coupons.get:
+    args:
+      id: '12'
+  coupons.delete:
+    args:
+      id: '12'
+  coupons.update:
+    args:
+      id: '12'
+      body:
+        innerName: example
+  coupons.editDetails:
+    args:
+      id: '12'
+      body:
+        innerName: Autumn
+  pricePlans.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  pricePlans.create:
+    args:
+      body:
+        name: Autumn
+        innerName: example
+        statementDescriptor: example
+        type: one_shot
+        amount: 1
+        currency: aud
+        category: digital
+        taxBehavior: exclusive
+  pricePlans.get:
+    args:
+      id: '12'
+  pricePlans.delete:
+    args:
+      id: '12'
+  pricePlans.update:
+    args:
+      id: '12'
+      body:
+        name: Autumn
+  digitalProducts.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  digitalProducts.create:
+    args:
+      body:
+        name: Autumn
+        source: digital-store
+  digitalProducts.get:
+    args:
+      id: '12'
+  digitalProducts.delete:
+    args:
+      id: '12'
+  digitalProducts.update:
+    args:
+      id: '12'
+      body:
+        name: Autumn
+  digitalProducts.editDetails:
+    args:
+      id: '12'
+      body:
+        name: Autumn
+  offers.create:
+    args:
+      body:
+        affiliateCommission: 1
+        payoutDelay: 1
+        bumps:
+        - digitalProductId: 1
+          physicalProductId: 1
+        digitalProductId: 1
+        physicalProductId: 1
+        coupons:
+        - 1
+        saleLimit: 1
+        saleLimitFunnelStepRedirectId: 1
+  offers.get:
+    args:
+      id: '12'
+  offers.update:
+    args:
+      id: '12'
+      body:
+        affiliateCommission: 1
+  physicalProducts.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  physicalProducts.create:
+    args:
+      body:
+        name: Autumn
+        tax: 1
+        sku: example
+        currency: aud
+        price: 1
+        weight: 1
+        taxBehavior: exclusive
+  physicalProducts.get:
+    args:
+      id: '12'
+  physicalProducts.delete:
+    args:
+      id: '12'
+  physicalProducts.update:
+    args:
+      id: '12'
+      body:
+        name: Autumn
+  physicalProducts.editDetails:
+    args:
+      id: '12'
+      body:
+        name: Autumn
+  saleSettings.listMethods:
+    args:
+      currency: aud
+  saleSettings.get:
+    args:
+      externalId: '12'
+  saleSettings.update:
+    args:
+      externalId: '12'
+      body:
+        currency: aud
+  guides.payment:
+    args: {}
+  smsTemplates.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  smsTemplates.create:
+    args:
+      body:
+        phoneNumber: example
+  sms.listServices:
+    args: {}
+  sms.listNumbers:
+    args: {}
+  smsTemplates.get:
+    args:
+      templateId: 1
+  smsTemplates.delete:
+    args:
+      templateId: 1
+  smsTemplates.update:
+    args:
+      templateId: 1
+      body:
+        name: Autumn
+  sms.getAccount:
+    args: {}
+  courses.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  enrollments.create:
+    args:
+      courseId: 1
+      body:
+        contactId: 1
+        accessType: partial_access
+  enrollments.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  enrollments.delete:
+    args:
+      id: '12'
+  courses.listThemes:
+    args:
+      limit: 10
+      startingAfter: 1
+  courses.get:
+    args:
+      id: '12'
+  courses.delete:
+    args:
+      id: 1
+  courses.update:
+    args:
+      id: '12'
+      body:
+        domainId: 1
+  courses.editDetails:
+    args:
+      id: '12'
+      body:
+        name: Autumn
+  modules.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  modules.get:
+    args:
+      moduleId: 1
+  modules.delete:
+    args:
+      moduleId: 1
+  modules.update:
+    args:
+      moduleId: 1
+      body:
+        name: Autumn
+  courses.createClassic:
+    args:
+      body:
+        domainId: 1
+        name: Autumn
+        path: example
+        themeId: 1
+  modules.create:
+    args:
+      courseId: 1
+      body:
+        name: Autumn
+  courses.listModulesWithLectures:
+    args:
+      courseId: 1
+      limit: 10
+      startingAfter: 1
+  courses.activate:
+    args:
+      id: 1
+  courses.deactivate:
+    args:
+      id: 1
+  lectures.get:
+    args:
+      lectureId: 1
+  lectures.delete:
+    args:
+      lectureId: 1
+  lectures.update:
+    args:
+      lectureId: 1
+      body:
+        name: Autumn
+  lectures.editDetails:
+    args:
+      lectureId: 1
+      body:
+        name: Autumn
+  lectures.activate:
+    args:
+      lectureId: 1
+  lectures.deactivate:
+    args:
+      lectureId: 1
+  lectures.createClassic:
+    args:
+      moduleId: 1
+      body:
+        name: Autumn
+        delayBeforePreviousLecture: 1
+  guides.courses:
+    args: {}
+  subscriptions.list:
+    args:
+      contact: 1
+      limit: 10
+      startingAfter: 1
+  subscriptions.cancel:
+    args:
+      id: '12'
+      body:
+        cancel: Now
+  tags.list:
+    args:
+      limit: 10
+      startingAfter: 1
+  tags.create:
+    args:
+      body:
+        name: NewTagName
+  tags.get:
+    args:
+      id: '12'
+  tags.rename:
+    args:
+      id: '12'
+      body:
+        name: Autumn
+  tags.delete:
+    args:
+      id: '12'
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      body:
+        name: Autumn
+        secret: replace-with-your-signing-secret
+        url: https://example.org/inbox
+        subscriptions:
+        - event: CONTACT_CREATED
+          schemaVersion: 1
+  webhooks.get:
+    args:
+      id: '12'
+  webhooks.delete:
+    args:
+      id: '12'
+  webhooks.update:
+    args:
+      id: '12'
+      body:
+        name: Autumn
+  workflowSteps.replace:
+    args:
+      id: '12'
+      body:
+        tagId: 1
+        type: add_tag
+  workflowSteps.delete:
+    args:
+      id: '12'
+  workflowSteps.list:
+    args:
+      workflowId: 1
+      limit: 10
+      startingAfter: 1
+  workflowSteps.create:
+    args:
+      workflowId: 1
+      body:
+        type: action
+        payload:
+          tagId: 1
+          type: add_tag
+  workspace.listMembers:
+    args: {}
+examples:
+  read:
+    path: tags.list
+    title: List tag records.
+    args: {}
