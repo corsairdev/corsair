@@ -1,0 +1,129 @@
+import { createCorsair } from 'corsair/core';
+import { chatbase } from './index';
+
+const api = createCorsair({
+	plugins: [chatbase({ key: 'secret', permissions: { mode: 'open' } })],
+}).chatbase.api;
+const mock = jest.spyOn(globalThis, 'fetch');
+beforeEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+const sent = (n = 0) => {
+	const [url, init] = mock.mock.calls[n]!;
+	return { url: String(url), init, body: init?.body };
+};
+const agentId = 'agent-1';
+const file = {
+	base64: Buffer.from('We are open from 9 to 5.').toString('base64'),
+	filename: 'hours.txt',
+	contentType: 'text/plain',
+};
+const source = {
+	id: 's1',
+	type: 'file',
+	name: 'Hours',
+	size: 24,
+	createdAt: '2026-12-01T09:00:00Z',
+	status: 'untrained',
+	metadata: null,
+};
+
+it('sends files to the upload host as a form', async () => {
+	mock.mockImplementation(async () => Response.json(source, { status: 201 }));
+	await api.sources.createFile({ agentId, name: 'Hours', file });
+	expect(sent().url).toBe(
+		'https://files.chatbase.co/api/v2/agents/agent-1/sources',
+	);
+	const form = sent().body as FormData;
+	expect(form.get('name')).toBe('Hours');
+	expect(await (form.get('file') as File).text()).toBe(
+		'We are open from 9 to 5.',
+	);
+	expect(new Headers(sent().init?.headers).has('Content-Type')).toBe(false);
+	await api.sources.updateFile({ agentId, sourceId: 's1', name: 'Times' });
+	expect(sent(1).init?.method).toBe('PUT');
+	expect([...(sent(1).body as FormData).keys()]).toEqual(['name']);
+});
+
+it('sends an icon and a picture under the names the older API uses', async () => {
+	mock.mockImplementation(async () => Response.json({ message: 'ok' }));
+	await api.agents.setIcon({ agentId, file });
+	await api.agents.setProfilePicture({ agentId, file });
+	expect(sent().url).toBe('https://www.chatbase.co/api/v1/upload-chatbot-icon');
+	expect([...(sent().body as FormData).keys()]).toEqual([
+		'chatbotId',
+		'chatbotIconFile',
+	]);
+	expect((sent(1).body as FormData).get('chatbotId')).toBe(agentId);
+	expect((sent(1).body as FormData).has('profilePictureFile')).toBe(true);
+});
+
+it('puts the files of a ticket reply in the body', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ id: 'm1', type: 'reply' }, { status: 201 }),
+	);
+	await api.tickets.reply({
+		agentId,
+		ticketNumber: 7,
+		content: 'See the file.',
+		authorEmail: 'sam@example.com',
+		attachments: [file],
+	});
+	expect(JSON.parse(String(sent().body))).toEqual({
+		type: 'reply',
+		content: 'See the file.',
+		authorEmail: 'sam@example.com',
+		attachments: [{ name: 'hours.txt', type: 'text/plain', data: file.base64 }],
+	});
+});
+
+it('has no way to stream, post an answer elsewhere or change a status by the side', async () => {
+	const chat = { agentId, message: 'Hi', webhookUrl: 'https://example.org' };
+	await expect(api.agents.chat(chat)).rejects.toThrow('webhookUrl');
+	const create = { name: 'Bot', visibility: 'public' };
+	await expect(api.agents.create(create)).rejects.toThrow('visibility');
+	const update = { agentId, ticketNumber: 7, statusCategory: 'closed' };
+	await expect(api.tickets.update(update)).rejects.toThrow('statusCategory');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('goes on after a tool call without a message', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: {
+				id: 'm1',
+				role: 'assistant',
+				parts: [
+					{
+						type: 'tool-call',
+						toolCallId: 'c1',
+						toolName: 'lookup',
+						input: {},
+					},
+				],
+				metadata: { conversationId: 'c', finishReason: 'tool-calls' },
+			},
+		}),
+	);
+	const { data } = await api.agents.chat({ agentId, conversationId: 'c' });
+	expect(data.parts?.[0]).toMatchObject({ toolCallId: 'c1' });
+	expect(JSON.parse(String(sent().body))).toEqual({
+		stream: false,
+		conversationId: 'c',
+	});
+});
+
+it('pages with the cursor from the reply', async () => {
+	mock.mockImplementation(async () =>
+		Response.json({
+			data: [],
+			pagination: { cursor: 'eyJ0Ijo9fQ==', hasMore: true },
+		}),
+	);
+	const first = await api.leads.list({ agentId });
+	await api.leads.list({ agentId, cursor: first.pagination!.cursor! });
+	expect(new URL(sent(1).url).searchParams.get('cursor')).toBe('eyJ0Ijo9fQ==');
+});

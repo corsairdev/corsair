@@ -1,0 +1,870 @@
+---
+title: "Chatbase API: Tickets"
+sidebarTitle: "Tickets"
+description: "Chatbase API reference for Tickets: 10 `chatbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatbase API reference](/plugins/chatbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`tickets.addNote`
+
+Add a note only your team sees to a ticket.
+
+**Risk:** `write`
+
+```ts
+await corsair.chatbase.api.tickets.addNote({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	ticketNumber: 1042,
+	content: 'Checked with the warehouse.',
+	authorEmail: 'sam@example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `ticketNumber` | `number` | Yes | Ticket number |
+| `content` | `string` | Yes | Text, with Markdown. It may be empty when there are attachments. |
+| `attachments` | `object[]` | No | Up to 5 files of 3 MB each, about 4 MB together |
+| `authorId` | `string` | No | ID of the team member it comes from. Give this or authorEmail. |
+| `authorEmail` | `string` | No | Email address of the team member it comes from. Give this or authorId. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `sender` | `object \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `contentText` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tickets.create`
+
+Open a ticket for a customer. A Help Desk trigger you set up can then email people.
+
+**Risk:** `write`
+
+```ts
+await corsair.chatbase.api.tickets.create({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	subject: 'Refund for order 1042',
+	description: 'My order arrived broken.',
+	customer: { email: 'jane@example.com', name: 'Jane' },
+	priority: 'high',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `subject` | `string` | Yes | Ticket subject (1-500 characters) |
+| `description` | `string` | Yes | The first message body (1-10,000 characters): the customer's reply, or an internal note when descriptionType is note. |
+| `descriptionType` | `reply \| note` | No | reply (default): the description is the customer's first message. note: an internal note by the team member in descriptionAuthorId / descriptionAuthorEmail, never sent to the customer. |
+| `descriptionAuthorId` | `string` | No | Platform user id of the team member who wrote the note. With descriptionType: note, provide exactly one of descriptionAuthorId / descriptionAuthorEmail. |
+| `descriptionAuthorEmail` | `string` | No | Email of the team member who wrote the note (case-insensitive). With descriptionType: note, provide exactly one of descriptionAuthorId / descriptionAuthorEmail. |
+| `customer` | `object` | Yes | — |
+| `statusId` | `string` | No | ID of an existing status for this agent. Provide at most one of statusId / statusCategory. |
+| `statusCategory` | `new \| on_you \| on_customer \| on_hold \| closed \| cancelled \| resolved` | No | Status category; resolves to that category's default status. Provide at most one of statusId / statusCategory. Defaults to the "new" category default when neither is provided. |
+| `assigneeId` | `string \| null` | No | Platform user id of the agent to assign. Provide at most one of assigneeId / assigneeEmail. null creates the ticket unassigned, with no auto-assignment. |
+| `assigneeEmail` | `string` | No | Email of the agent to assign (case-insensitive). Provide at most one of assigneeId / assigneeEmail. |
+| `teamId` | `string` | No | ID of a team for this agent. Without an assignee field, an agent in this team is picked by the team's assignment strategy and routing rules are skipped. With assigneeId/assigneeEmail, null included, the team is written as given. |
+| `priority` | `none \| low \| normal \| high \| urgent` | No | Ticket priority. Defaults to none (untriaged) when omitted. |
+| `tags` | `string[]` | No | Names of existing tags to add to the ticket. |
+| `customFields` | `Record<string, JsonValue>` | No | Values keyed by field id or name. A select takes an option id or name; a list field, an array. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  email: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketNumber` | `number` | Yes | — |
+| `subject` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `statusCategory` | `string \| null` | No | — |
+| `statusId` | `string \| null` | No | — |
+| `assigneeId` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `conversationId` | `string \| null` | No | — |
+| `teamId` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `lastMessageAt` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `customFields` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tickets.get`
+
+Read one ticket by its number.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.tickets.get({ agentId: '5QHA6VB-DIAbBhxwqxfdi', ticketNumber: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `ticketNumber` | `number` | Yes | Ticket number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketNumber` | `number` | Yes | — |
+| `subject` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `statusCategory` | `string \| null` | No | — |
+| `statusId` | `string \| null` | No | — |
+| `assigneeId` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `conversationId` | `string \| null` | No | — |
+| `teamId` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `lastMessageAt` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `customFields` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tickets.list`
+
+List Help Desk tickets, with filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.tickets.list({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	status: 'new,on_you',
+	assigneeId: 'none',
+	includeTotal: true,
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of items per page (1 to 100, default 20) |
+| `status` | `string` | No | Comma-separated status categories (is-any-of). Categories: new, on_you, on_customer, on_hold, resolved, closed, cancelled. |
+| `channel` | `string` | No | Comma-separated channels (is-any-of). |
+| `assigneeId` | `none \| string` | No | Filter by assigned agent user id. Pass none for unassigned tickets. |
+| `teamId` | `none \| string` | No | Filter by team id. Pass none for tickets with no team. |
+| `priority` | `string` | No | Comma-separated priorities (is-any-of). Priorities: none, low, normal, high, urgent. Pass none for untriaged tickets. |
+| `customerId` | `string` | No | Only this customer's tickets: customer.id on a ticket. |
+| `createdAfter` | `string` | No | Only tickets created at or after this ISO 8601 timestamp. |
+| `createdBefore` | `string` | No | Only tickets created at or before this ISO 8601 timestamp. |
+| `sortBy` | `createdAt \| updatedAt \| lastMessageAt` | No | Sort field. updatedAt and lastMessageAt fall back to createdAt when unset. Sorting by a mutable field means a page window is not a snapshot. Pollers should use sortBy=updatedAt&order=asc with a high-water mark. |
+| `order` | `asc \| desc` | No | Sort direction. Defaults to desc, newest first. A cursor is only valid for the sortBy/order it was issued with; changing either mid-walk is a 400. |
+| `includeTotal` | `boolean` | No | When true, the response includes pagination.total (costs an extra count query). |
+| `includeMessages` | `boolean` | No | When true, each ticket includes messages: its first 25 messages, oldest first, shaped like List ticket messages. |
+| `messageTypes` | `string` | No | Message types for messages, as in List ticket messages. Ignored unless includeMessages=true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ticketNumber?: number | null,
+  subject?: string | null,
+  statusCategory?: string | null,
+  statusId?: string | null,
+  assigneeId?: string | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phoneNumber?: string | null
+  } | null,
+  channel?: string | null,
+  conversationId?: string | null,
+  teamId?: string | null,
+  priority?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  lastMessageAt?: string | null,
+  messages?: {
+    data?: {
+      id?: string | null,
+      type?: string | null,
+      sender?: {
+        type?: string | null,
+        id?: string | null,
+        name?: string | null,
+        email?: string | null
+      } | null,
+      content?: string | null,
+      contentText?: string | null,
+      attachments?: {
+        name?: string | null,
+        url?: string | null,
+        type?: string | null,
+        size?: number | null
+      }[] | null,
+      createdAt?: string | null,
+      sendError?: string | null,
+      metadata?: {
+        eventType?: string | null,
+        doneBy?: {
+          id?: string | null,
+          name?: string | null,
+          email?: string | null,
+          type?: string | null
+        } | null,
+        triggerId?: string | null,
+        triggerName?: string | null,
+        runId?: string | null,
+        statusFrom?: string | null,
+        statusTo?: string | null,
+        assignedTo?: {
+          id?: string | null,
+          name?: string | null,
+          email?: string | null,
+          type?: string | null
+        } | null,
+        assignedFrom?: {
+          id?: string | null,
+          name?: string | null,
+          email?: string | null,
+          type?: string | null
+        } | null,
+        fieldId?: string | null,
+        fieldLabel?: string | null,
+        valueFrom?: string | null,
+        valueTo?: string | null,
+        priorityFrom?: string | null,
+        priorityTo?: string | null,
+        teamFrom?: string | null,
+        teamTo?: string | null,
+        teamFromName?: string | null,
+        teamToName?: string | null,
+        tagId?: string | null,
+        tagName?: string | null,
+        emailTo?: string | null,
+        emailSubject?: string | null,
+        webhookId?: string | null,
+        deliveryStatus?: string | null,
+        statusCode?: number | null,
+        slackChannels?: string[] | null
+      } | null
+    }[] | null,
+    pagination?: {
+      cursor?: string | null,
+      hasMore?: boolean | null,
+      total?: number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`tickets.listMessages`
+
+List the replies and notes of a ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.tickets.listMessages({ agentId: '5QHA6VB-DIAbBhxwqxfdi', ticketNumber: 1042, types: 'reply,note,event' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `ticketNumber` | `number` | Yes | Ticket number |
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of items per page (1 to 100, default 20) |
+| `types` | `string` | No | Comma-separated message types. Defaults to reply,note; system event messages are opt-in. |
+| `order` | `asc \| desc` | No | Chronological direction. Defaults to asc, so a thread reads oldest-first. A cursor is only valid for the direction it was issued with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  sender?: {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  content?: string | null,
+  contentText?: string | null,
+  attachments?: {
+    name?: string | null,
+    url?: string | null,
+    type?: string | null,
+    size?: number | null
+  }[] | null,
+  createdAt?: string | null,
+  sendError?: string | null,
+  metadata?: {
+    eventType?: string | null,
+    doneBy?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      type?: string | null
+    } | null,
+    triggerId?: string | null,
+    triggerName?: string | null,
+    runId?: string | null,
+    statusFrom?: string | null,
+    statusTo?: string | null,
+    assignedTo?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      type?: string | null
+    } | null,
+    assignedFrom?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      type?: string | null
+    } | null,
+    fieldId?: string | null,
+    fieldLabel?: string | null,
+    valueFrom?: string | null,
+    valueTo?: string | null,
+    priorityFrom?: string | null,
+    priorityTo?: string | null,
+    teamFrom?: string | null,
+    teamTo?: string | null,
+    teamFromName?: string | null,
+    teamToName?: string | null,
+    tagId?: string | null,
+    tagName?: string | null,
+    emailTo?: string | null,
+    emailSubject?: string | null,
+    webhookId?: string | null,
+    deliveryStatus?: string | null,
+    statusCode?: number | null,
+    slackChannels?: string[] | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`tickets.merge`
+
+Close a ticket and merge it into another of the same customer. It can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.tickets.merge({ agentId: '5QHA6VB-DIAbBhxwqxfdi', ticketNumber: 1042, targetTicketNumber: 1040 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `ticketNumber` | `number` | Yes | Ticket number |
+| `targetTicketNumber` | `number` | Yes | The ticket to merge into. It must be open and belong to the same customer. |
+| `agentEmail` | `string` | No | Attribute the merge to the account member with this email. If omitted or not a member, it is recorded as a system change. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketNumber` | `number` | Yes | — |
+| `subject` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `statusCategory` | `string \| null` | No | — |
+| `statusId` | `string \| null` | No | — |
+| `assigneeId` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `conversationId` | `string \| null` | No | — |
+| `teamId` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `lastMessageAt` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `customFields` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reply
+
+`tickets.reply`
+
+Send a reply to the customer of a ticket, as a member of your team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.tickets.reply({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	ticketNumber: 1042,
+	content: 'A new one is on its way.',
+	authorEmail: 'sam@example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `ticketNumber` | `number` | Yes | Ticket number |
+| `content` | `string` | Yes | Text, with Markdown. It may be empty when there are attachments. |
+| `attachments` | `object[]` | No | Up to 5 files of 3 MB each, about 4 MB together |
+| `authorId` | `string` | No | ID of the team member it comes from. Give this or authorEmail. |
+| `authorEmail` | `string` | No | Email address of the team member it comes from. Give this or authorId. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `sender` | `object \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `contentText` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`tickets.search`
+
+Search the messages of tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.tickets.search({ agentId: '5QHA6VB-DIAbBhxwqxfdi', query: 'refund', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `query` | `string` | Yes | Free-text search terms, matched against ticket messages. |
+| `limit` | `number` | No | Number of results to return (1 to 50, default 20) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ticketNumber?: number | null,
+  subject?: string | null,
+  statusCategory?: string | null,
+  statusId?: string | null,
+  assigneeId?: string | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phoneNumber?: string | null
+  } | null,
+  channel?: string | null,
+  conversationId?: string | null,
+  teamId?: string | null,
+  priority?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  lastMessageAt?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`tickets.setStatus`
+
+Change the status of a ticket. The customer sees it, and closing one can send them a survey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.tickets.setStatus({ agentId: '5QHA6VB-DIAbBhxwqxfdi', ticketNumber: 1042, statusCategory: 'resolved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `ticketNumber` | `number` | Yes | Ticket number |
+| `statusId` | `string` | No | ID of an existing status for this agent. Provide at most one of statusId / statusCategory. |
+| `statusCategory` | `new \| on_you \| on_customer \| on_hold \| closed \| cancelled \| resolved` | No | Status category; resolves to that category's default status. Provide at most one of statusId / statusCategory. |
+| `agentEmail` | `string` | No | Attribute the change to the account member with this email (case-insensitive). If omitted or not a member, it is recorded as a system change. Not a change by itself. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketNumber` | `number` | Yes | — |
+| `subject` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `statusCategory` | `string \| null` | No | — |
+| `statusId` | `string \| null` | No | — |
+| `assigneeId` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `conversationId` | `string \| null` | No | — |
+| `teamId` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `lastMessageAt` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `customFields` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tickets.update`
+
+Change who handles a ticket, its priority, tags or custom fields. For the status use tickets.setStatus.
+
+**Risk:** `write`
+
+```ts
+await corsair.chatbase.api.tickets.update({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	ticketNumber: 1042,
+	assigneeId: null,
+	priority: 'urgent',
+	addTags: ['refund'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `ticketNumber` | `number` | Yes | Ticket number |
+| `assigneeId` | `string \| null` | No | Platform user id of the agent to assign. Provide at most one of assigneeId / assigneeEmail. Pass null to unassign the ticket. |
+| `assigneeEmail` | `string` | No | Email of the agent to assign (case-insensitive). Provide at most one of assigneeId / assigneeEmail. Does not accept null; unassign via assigneeId: null. |
+| `teamId` | `string \| null` | No | ID of an existing team for this agent. Pass null to clear the team. |
+| `priority` | `none \| low \| normal \| high \| urgent` | No | New ticket priority. Pass none to clear it. |
+| `addTags` | `string[]` | No | Tag names to add. |
+| `removeTags` | `string[]` | No | Tag names to remove. |
+| `customFields` | `Record<string, JsonValue>` | No | Values keyed by field id or name, as on create. null clears a field. |
+| `agentEmail` | `string` | No | Attribute the change to the account member with this email (case-insensitive). If omitted or not a member, it is recorded as a system change. Not a change by itself. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketNumber` | `number` | Yes | — |
+| `subject` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `statusCategory` | `string \| null` | No | — |
+| `statusId` | `string \| null` | No | — |
+| `assigneeId` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `conversationId` | `string \| null` | No | — |
+| `teamId` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `lastMessageAt` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `customFields` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

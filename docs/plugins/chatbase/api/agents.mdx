@@ -1,0 +1,1543 @@
+---
+title: "Chatbase API: Agents"
+sidebarTitle: "Agents"
+description: "Chatbase API reference for Agents: 14 `chatbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatbase API reference](/plugins/chatbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## chat
+
+`agents.chat`
+
+Send a message to an agent and read its answer. It uses message credits, and the agent can run its actions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.agents.chat({ agentId: '5QHA6VB-DIAbBhxwqxfdi', message: 'Hello! How can you help me?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `message` | `string` | No | The user message to send to the agent. Omit to continue the conversation after submitting a tool result. |
+| `conversationId` | `string` | No | Optional conversation ID to continue an existing conversation. If omitted, a new conversation will be started. |
+| `userId` | `string` | No | Optional user ID to associate with a new conversation. Only applied when creating a new conversation (no conversationId). Once set, a conversation's userId is immutable — this field is ignored for existing conversations. |
+| `session_id` | `string` | No | Optional session ID. |
+| `turn_id` | `string` | No | Optional turn ID. Does not affect the reply. |
+| `seller_id` | `string` | No | Optional seller ID. Does not affect the reply. |
+| `buyer_id` | `string` | No | Optional buyer ID. Does not affect the reply. |
+| `source_id` | `string` | No | Optional ID of where the message came from. Does not affect the reply. |
+| `page_url` | `string` | No | Optional URL of the page the user is on. Does not affect the reply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  parts?: (
+    {
+      type?: string | null,
+      text?: string | null
+    } | {
+      type?: string | null,
+      toolCallId?: string | null,
+      toolName?: string | null,
+      input?: JsonValue | null
+    } | {
+      type?: string | null,
+      toolCallId?: string | null,
+      toolName?: string | null,
+      output?: JsonValue | null
+    }
+  )[] | null,
+  metadata?: {
+    userMessageId?: string | null,
+    conversationId?: string | null,
+    userId?: string | null,
+    finishReason?: string | null,
+    usage?: {
+      credits?: number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clone
+
+`agents.clone`
+
+Copy an agent with its sources. The copy is a new agent.
+
+**Risk:** `write`
+
+```ts
+await corsair.chatbase.api.agents.clone({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `pendingSteps` | `string[] \| null` | No | — |
+
+
+
+---
+
+## create
+
+`agents.create`
+
+Create a private agent. With url, it learns that website. Look at pendingSteps for anything that did not finish.
+
+**Risk:** `write`
+
+```ts
+await corsair.chatbase.api.agents.create({ name: 'Support', url: 'https://example.com', instructions: 'Answer in a friendly tone.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Agent name |
+| `url` | `string` | No | Homepage URL of the product. The agent is pre-configured to answer questions about this website. |
+| `instructions` | `string` | No | System prompt / instructions for the agent (max 30,000 characters) |
+| `model` | `string` | No | AI model, such as claude-sonnet-5-6 or gpt-6.1-terra |
+| `temp` | `number` | No | Model temperature (0–1) |
+| `brandFromUrl` | `boolean` | No | Brands the agent from url: the site's favicon becomes the avatar and its brand color colors user messages, the launcher and the neutral surfaces. Needs url. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `pendingSteps` | `string[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`agents.get`
+
+Read one agent with its instructions, settings and training status.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.agents.get({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `channelInstructions` | `object \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `autoRetrain` | `boolean \| null` | No | — |
+| `temp` | `number \| null` | No | — |
+| `modelFallbackEnabled` | `boolean \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `allowedDomains` | `string[] \| null` | No | — |
+| `isDirectIframeAccessBlocked` | `boolean \| null` | No | — |
+| `profilePictureUrl` | `string \| null` | No | — |
+| `suggestedMessages` | `object[] \| null` | No | — |
+| `initialMessages` | `string[] \| null` | No | — |
+| `creditLimit` | `number \| null` | No | — |
+| `conversationRetentionDays` | `number \| null` | No | — |
+| `creditsUsed` | `number \| null` | No | — |
+| `notificationsSettings` | `object \| null` | No | — |
+| `ipRateLimits` | `object \| null` | No | — |
+| `spamSettings` | `object \| null` | No | — |
+| `blockedCountries` | `string[] \| null` | No | — |
+| `voiceSettings` | `object \| null` | No | — |
+| `styles` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `lastMessageAt` | `string \| null` | No | — |
+| `lastTrainedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channelInstructions full type">
+
+```text
+{
+  chat_widget?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  help_page?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  center_stage?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  side_panel?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  slack?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  msteams?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  whatsapp?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  messenger?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  instagram?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  salesforce?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  zendesk?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  zendesk_messaging?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  api?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  email?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  android_sdk?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  ios_sdk?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  phone?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  sms?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null,
+  search?: string | {
+    chat?: string | null,
+    voice?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="suggestedMessages full type">
+
+```text
+(
+  {
+    text?: string | null,
+    type?: string | null,
+    order?: number | null,
+    icon?: string | null
+  } | {
+    name?: string | null,
+    type?: string | null,
+    order?: number | null,
+    icon?: string | null,
+    items?: {
+      text?: string | null,
+      order?: number | null,
+      icon?: string | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="notificationsSettings full type">
+
+```text
+{
+  dailyLeadsCollected?: {
+    active?: boolean | null,
+    emails?: string[] | null
+  } | null,
+  dailyConversations?: {
+    active?: boolean | null,
+    emails?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ipRateLimits full type">
+
+```text
+{
+  limit?: number | null,
+  timeframe?: number | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spamSettings full type">
+
+```text
+{
+  enabled?: boolean | null,
+  prompt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voiceSettings full type">
+
+```text
+{
+  voice?: {
+    voiceName?: string | null,
+    speed?: number | null,
+    stability?: number | null,
+    similarity?: number | null,
+    instructions?: string | null
+  } | null,
+  transcriber?: {
+    model?: string | null,
+    language?: string | null,
+    minSilenceDuration?: number | null,
+    activationThreshold?: number | null
+  } | null,
+  recordings?: {
+    enabled?: boolean | null,
+    retentionDays?: number | null
+  } | null,
+  maxConcurrentSessions?: number | null,
+  maxCallDurationSeconds?: number | null,
+  maxDailyCallsPerUser?: number | null,
+  model?: string | null,
+  temperature?: number | null,
+  allowInterruptions?: boolean | null,
+  allowTextInput?: boolean | null,
+  endConversationAfterSilenceSeconds?: number | null,
+  initialMessage?: string | null,
+  errorMessage?: string | null,
+  visualization?: {
+    style?: string | null,
+    color?: string | null,
+    contrast?: number | null,
+    flow?: number | null,
+    swirl?: number | null
+  } | null,
+  mode?: string | null,
+  liveVoice?: string | null,
+  liveInstructions?: string | null,
+  liveSpeechEagerness?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="styles full type">
+
+```text
+{
+  chat?: {
+    theme?: string | null,
+    buttonColor?: string | null,
+    headerColor?: string | null,
+    userMessageColor?: string | null,
+    tintedGrayscale?: {
+      enabled?: boolean | null,
+      hue?: number | null,
+      tint?: number | null,
+      shade?: number | null
+    } | null,
+    accentColorEnabled?: boolean | null,
+    displayName?: string | null,
+    autoOpenChatWindowAfter?: number | null,
+    mobile?: {
+      initialMessages?: {
+        enabled?: boolean | null,
+        value?: string[] | null
+      } | null,
+      autoOpenChatWindowAfter?: {
+        enabled?: boolean | null,
+        value?: number | null
+      } | null,
+      showAutoOpen?: boolean | null
+    } | null,
+    alignChatButton?: string | null,
+    messagePlaceholder?: string | null,
+    footer?: string | null,
+    showFeedback?: boolean | null,
+    showCopyButton?: boolean | null,
+    dismissableNotice?: string | null,
+    showDictation?: boolean | null,
+    showAttachments?: boolean | null,
+    showVoiceMode?: boolean | null
+  } | null,
+  centerStage?: {
+    enabled?: boolean | null,
+    theme?: string | null,
+    displayName?: string | null,
+    welcomeMessage?: string | null,
+    messagePlaceholder?: string | null,
+    footer?: string | null,
+    dismissableNotice?: string | null,
+    suggestedMessages?: (
+      {
+        text?: string | null,
+        type?: string | null,
+        order?: number | null,
+        icon?: string | null
+      } | {
+        name?: string | null,
+        type?: string | null,
+        order?: number | null,
+        icon?: string | null,
+        items?: {
+          text?: string | null,
+          order?: number | null,
+          icon?: string | null
+        }[] | null
+      }
+    )[] | null,
+    showChatBubble?: boolean | null,
+    showAttachments?: boolean | null,
+    showDictation?: boolean | null,
+    showVoiceMode?: boolean | null,
+    showCopyButton?: boolean | null,
+    showFeedback?: boolean | null,
+    showDataSource?: boolean | null,
+    headerColor?: string | null,
+    userMessageColor?: string | null,
+    tintedGrayscale?: {
+      enabled?: boolean | null,
+      hue?: number | null,
+      tint?: number | null,
+      shade?: number | null
+    } | null,
+    accentColorEnabled?: boolean | null,
+    accentSyncWithIcon?: boolean | null,
+    typography?: {
+      fontFamily?: string | null,
+      fontSize?: string | null
+    } | null,
+    closeOnOutsideClick?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAnalytics
+
+`agents.getAnalytics`
+
+Read an agent's conversations, ratings, escalations, tickets and credits over a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.agents.getAnalytics({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `startDate` | `string` | No | Range start (YYYY-MM-DD or ISO 8601). Defaults to 7 days before endDate. |
+| `endDate` | `string` | No | Range end (YYYY-MM-DD, inclusive, or ISO 8601). Defaults to now; a later end is capped to now. |
+| `timeZone` | `string` | No | IANA time zone for conversationsByHour, e.g. America/New_York. Defaults to UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `object[]` | Yes | — |
+| `sources` | `object[] \| null` | No | — |
+| `toolsUsed` | `object[] \| null` | No | — |
+| `countries` | `object[] \| null` | No | — |
+| `confidence` | `number[] \| null` | No | — |
+| `conversationsByHour` | `number[] \| null` | No | — |
+| `creditsByDay` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  start?: number | null,
+  end?: number | null,
+  conversations?: number | null,
+  messages?: number | null,
+  positive?: number | null,
+  neutral?: number | null,
+  negative?: number | null,
+  escalated?: number | null,
+  thumbsUp?: number | null,
+  thumbsDown?: number | null,
+  ticketsByStatus?: {
+    value?: string | null,
+    count?: number | null
+  }[] | null,
+  procedures?: {
+    value?: string | null,
+    count?: number | null
+  }[] | null,
+  tools?: {
+    value?: string | null,
+    count?: number | null
+  }[] | null,
+  actionTypes?: {
+    value?: string | null,
+    count?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+{
+  value?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="toolsUsed full type">
+
+```text
+{
+  value?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="countries full type">
+
+```text
+{
+  value?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="creditsByDay full type">
+
+```text
+{
+  date?: string | null,
+  credits?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agents.list`
+
+List your agents with their settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.agents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of items per page (1 to 100, default 20) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  instructions?: string | null,
+  channelInstructions?: {
+    chat_widget?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    help_page?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    center_stage?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    side_panel?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    slack?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    msteams?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    whatsapp?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    messenger?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    instagram?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    salesforce?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    zendesk?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    zendesk_messaging?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    api?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    email?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    android_sdk?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    ios_sdk?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    phone?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    sms?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null,
+    search?: string | {
+      chat?: string | null,
+      voice?: string | null
+    } | null
+  } | null,
+  model?: string | null,
+  autoRetrain?: boolean | null,
+  temp?: number | null,
+  modelFallbackEnabled?: boolean | null,
+  visibility?: string | null,
+  allowedDomains?: string[] | null,
+  isDirectIframeAccessBlocked?: boolean | null,
+  profilePictureUrl?: string | null,
+  suggestedMessages?: (
+    {
+      text?: string | null,
+      type?: string | null,
+      order?: number | null,
+      icon?: string | null
+    } | {
+      name?: string | null,
+      type?: string | null,
+      order?: number | null,
+      icon?: string | null,
+      items?: {
+        text?: string | null,
+        order?: number | null,
+        icon?: string | null
+      }[] | null
+    }
+  )[] | null,
+  initialMessages?: string[] | null,
+  creditLimit?: number | null,
+  conversationRetentionDays?: number | null,
+  creditsUsed?: number | null,
+  notificationsSettings?: {
+    dailyLeadsCollected?: {
+      active?: boolean | null,
+      emails?: string[] | null
+    } | null,
+    dailyConversations?: {
+      active?: boolean | null,
+      emails?: string[] | null
+    } | null
+  } | null,
+  ipRateLimits?: {
+    limit?: number | null,
+    timeframe?: number | null,
+    message?: string | null
+  } | null,
+  spamSettings?: {
+    enabled?: boolean | null,
+    prompt?: string | null
+  } | null,
+  blockedCountries?: string[] | null,
+  voiceSettings?: {
+    voice?: {
+      voiceName?: string | null,
+      speed?: number | null,
+      stability?: number | null,
+      similarity?: number | null,
+      instructions?: string | null
+    } | null,
+    transcriber?: {
+      model?: string | null,
+      language?: string | null,
+      minSilenceDuration?: number | null,
+      activationThreshold?: number | null
+    } | null,
+    recordings?: {
+      enabled?: boolean | null,
+      retentionDays?: number | null
+    } | null,
+    maxConcurrentSessions?: number | null,
+    maxCallDurationSeconds?: number | null,
+    maxDailyCallsPerUser?: number | null,
+    model?: string | null,
+    temperature?: number | null,
+    allowInterruptions?: boolean | null,
+    allowTextInput?: boolean | null,
+    endConversationAfterSilenceSeconds?: number | null,
+    initialMessage?: string | null,
+    errorMessage?: string | null,
+    visualization?: {
+      style?: string | null,
+      color?: string | null,
+      contrast?: number | null,
+      flow?: number | null,
+      swirl?: number | null
+    } | null,
+    mode?: string | null,
+    liveVoice?: string | null,
+    liveInstructions?: string | null,
+    liveSpeechEagerness?: string | null
+  } | null,
+  styles?: {
+    chat?: {
+      theme?: string | null,
+      buttonColor?: string | null,
+      headerColor?: string | null,
+      userMessageColor?: string | null,
+      tintedGrayscale?: {
+        enabled?: boolean | null,
+        hue?: number | null,
+        tint?: number | null,
+        shade?: number | null
+      } | null,
+      accentColorEnabled?: boolean | null,
+      displayName?: string | null,
+      autoOpenChatWindowAfter?: number | null,
+      mobile?: {
+        initialMessages?: {
+          enabled?: boolean | null,
+          value?: string[] | null
+        } | null,
+        autoOpenChatWindowAfter?: {
+          enabled?: boolean | null,
+          value?: number | null
+        } | null,
+        showAutoOpen?: boolean | null
+      } | null,
+      alignChatButton?: string | null,
+      messagePlaceholder?: string | null,
+      footer?: string | null,
+      showFeedback?: boolean | null,
+      showCopyButton?: boolean | null,
+      dismissableNotice?: string | null,
+      showDictation?: boolean | null,
+      showAttachments?: boolean | null,
+      showVoiceMode?: boolean | null
+    } | null,
+    centerStage?: {
+      enabled?: boolean | null,
+      theme?: string | null,
+      displayName?: string | null,
+      welcomeMessage?: string | null,
+      messagePlaceholder?: string | null,
+      footer?: string | null,
+      dismissableNotice?: string | null,
+      suggestedMessages?: (
+        {
+          text?: string | null,
+          type?: string | null,
+          order?: number | null,
+          icon?: string | null
+        } | {
+          name?: string | null,
+          type?: string | null,
+          order?: number | null,
+          icon?: string | null,
+          items?: {
+            text?: string | null,
+            order?: number | null,
+            icon?: string | null
+          }[] | null
+        }
+      )[] | null,
+      showChatBubble?: boolean | null,
+      showAttachments?: boolean | null,
+      showDictation?: boolean | null,
+      showVoiceMode?: boolean | null,
+      showCopyButton?: boolean | null,
+      showFeedback?: boolean | null,
+      showDataSource?: boolean | null,
+      headerColor?: string | null,
+      userMessageColor?: string | null,
+      tintedGrayscale?: {
+        enabled?: boolean | null,
+        hue?: number | null,
+        tint?: number | null,
+        shade?: number | null
+      } | null,
+      accentColorEnabled?: boolean | null,
+      accentSyncWithIcon?: boolean | null,
+      typography?: {
+        fontFamily?: string | null,
+        fontSize?: string | null
+      } | null,
+      closeOnOutsideClick?: boolean | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  lastMessageAt?: string | null,
+  lastTrainedAt?: string | null,
+  status?: string | null,
+  size?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`agents.remove`
+
+Delete an agent for good, with its sources. Its Slack, WhatsApp and other connections stop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.agents.remove({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## removeIcon
+
+`agents.removeIcon`
+
+Remove the icon of an agent's chat button.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.agents.removeIcon({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## removeProfilePicture
+
+`agents.removeProfilePicture`
+
+Remove an agent's profile picture.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.agents.removeProfilePicture({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## setAutoRetrain
+
+`agents.setAutoRetrain`
+
+Turn the weekly refresh of an agent's websites, Notion pages and tickets on or off. It needs at least one trained source.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.agents.setAutoRetrain({ agentId: '5QHA6VB-DIAbBhxwqxfdi', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `enabled` | `boolean` | Yes | true = retrain every 7 days, false = never |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setIcon
+
+`agents.setIcon`
+
+Upload the icon visitors see on the chat button.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.agents.setIcon({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	file: { url: 'https://example.com/icon.png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## setProfilePicture
+
+`agents.setProfilePicture`
+
+Upload the picture visitors see next to an agent's messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.agents.setProfilePicture({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	file: { url: 'https://example.com/sam.png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`agents.update`
+
+Change the live agent. Only the fields you send change. It can make the agent public, mail reports to addresses and delete old conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.agents.update({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	instructions: 'Answer in a friendly tone.',
+	temp: 0.2,
+	voiceSettings: null,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `name` | `string` | No | Agent name |
+| `instructions` | `string` | No | System prompt (max 30,000 characters) |
+| `channelInstructions` | `object \| null` | No | Per-channel instruction overrides (max 30,000 characters each) |
+| `model` | `string` | No | AI model, such as claude-sonnet-5-6 or gpt-6.1-terra |
+| `temp` | `number` | No | Temperature (0–1) |
+| `modelFallbackEnabled` | `boolean` | No | Whether a backup model replies when the agent's model provider is down |
+| `visibility` | `public \| private` | No | Visibility |
+| `allowedDomains` | `string[] \| null` | No | Allowed embed domains |
+| `isDirectIframeAccessBlocked` | `boolean` | No | Block opening the agent's iframe link directly in a browser, so the agent only loads on the websites it's embedded on |
+| `suggestedMessages` | `object[] \| null` | No | Suggested messages |
+| `initialMessages` | `string[]` | No | Initial messages |
+| `creditLimit` | `number \| null` | No | Per-agent credit limit (null = no limit) |
+| `conversationRetentionDays` | `number \| null` | No | Delete conversations this many days after their last message (null = keep them). Needs chatlogs:delete. Free plans and conversation-billed accounts can only send null. |
+| `notificationsSettings` | `object \| null` | No | Email notification settings (null = disable all notifications) |
+| `ipRateLimits` | `object \| null` | No | IP-based rate limit settings (partial update; null = reset to defaults) |
+| `spamSettings` | `object \| null` | No | Spam detection settings (null = disable spam detection) |
+| `voiceSettings` | `object \| null` | No | Voice mode configuration (null = disable voice mode) |
+| `blockedCountries` | `string[] \| null` | No | ISO 3166-1 alpha-2 country codes to block (null = remove all blocking) |
+
+<AccordionGroup>
+<Accordion title="channelInstructions full type">
+
+```text
+{
+  chat_widget?: string | {
+    chat?: string,
+    voice?: string
+  },
+  help_page?: string | {
+    chat?: string,
+    voice?: string
+  },
+  center_stage?: string | {
+    chat?: string,
+    voice?: string
+  },
+  side_panel?: string | {
+    chat?: string,
+    voice?: string
+  },
+  slack?: string | {
+    chat?: string,
+    voice?: string
+  },
+  msteams?: string | {
+    chat?: string,
+    voice?: string
+  },
+  whatsapp?: string | {
+    chat?: string,
+    voice?: string
+  },
+  messenger?: string | {
+    chat?: string,
+    voice?: string
+  },
+  instagram?: string | {
+    chat?: string,
+    voice?: string
+  },
+  salesforce?: string | {
+    chat?: string,
+    voice?: string
+  },
+  zendesk?: string | {
+    chat?: string,
+    voice?: string
+  },
+  zendesk_messaging?: string | {
+    chat?: string,
+    voice?: string
+  },
+  api?: string | {
+    chat?: string,
+    voice?: string
+  },
+  email?: string | {
+    chat?: string,
+    voice?: string
+  },
+  android_sdk?: string | {
+    chat?: string,
+    voice?: string
+  },
+  ios_sdk?: string | {
+    chat?: string,
+    voice?: string
+  },
+  phone?: string | {
+    chat?: string,
+    voice?: string
+  },
+  sms?: string | {
+    chat?: string,
+    voice?: string
+  },
+  search?: string | {
+    chat?: string,
+    voice?: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="suggestedMessages full type">
+
+```text
+(
+  {
+    text: string,
+    type: single,
+    order: number,
+    icon?: string | null
+  } | {
+    name: string,
+    type: nested,
+    order: number,
+    icon?: string | null,
+    items: {
+      text: string,
+      order: number,
+      icon?: string | null
+    }[]
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="notificationsSettings full type">
+
+```text
+{
+  dailyLeadsCollected?: {
+    active: boolean,
+    emails: string[]
+  },
+  dailyConversations?: {
+    active: boolean,
+    emails: string[]
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="ipRateLimits full type">
+
+```text
+{
+  limit?: number,
+  timeframe?: number,
+  message?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="spamSettings full type">
+
+```text
+{
+  enabled: boolean,
+  prompt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="voiceSettings full type">
+
+```text
+{
+  mode?: live | classic,
+  liveVoice?: marin | aabha | bailin | beacon | bossa | brise | calandria | cinder | compas | delta | destello | flitz | gleam | halo | harema | hornero | juni | lino | luciernaga | meridian | nader | nira | noeul | nuri | orkun | pearl | quartz | ripple | sandeul | senda | shida | sillage | stone | tanyang | tempo | vesper | willow | yaz | yomna,
+  liveInstructions?: string,
+  liveSpeechEagerness?: low | medium | high,
+  voice?: {
+    voiceName: string,
+    speed?: number,
+    stability?: number,
+    similarity?: number,
+    instructions?: string
+  },
+  transcriber?: {
+    model: elevenlabs/scribe_v2_realtime | cartesia/ink-2 | cartesia/ink-whisper | deepgram/nova-3 | deepgram/nova-2 | deepgram/flux-general-multi | soniox/stt-rt-v6 | soniox/stt-rt-v5 | soniox/stt-rt-v4 | google/gemini-3.5-transcribe-live | hamsa/hamsa-ar,
+    language: string,
+    minSilenceDuration: number,
+    activationThreshold: number
+  },
+  recordings?: {
+    enabled: boolean,
+    retentionDays: number
+  },
+  maxConcurrentSessions?: number | null,
+  maxCallDurationSeconds?: number | null,
+  maxDailyCallsPerUser?: number | null,
+  model?: string,
+  temperature?: number,
+  allowInterruptions?: boolean,
+  allowTextInput?: boolean,
+  endConversationAfterSilenceSeconds?: number | null,
+  initialMessage?: string,
+  errorMessage?: string,
+  visualization?: {
+    style?: basic | orb,
+    color?: string,
+    contrast?: number,
+    flow?: number,
+    swirl?: number
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## updateStyles
+
+`agents.updateStyles`
+
+Change how the chat widget looks to visitors. Only the fields you send change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.agents.updateStyles({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	styles: {
+		chat: { brandColor: '#1a2b3c', displayName: 'Support', alignChatButton: 'right' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `styles` | `object` | Yes | The styles to change, per surface |
+
+<AccordionGroup>
+<Accordion title="styles full type">
+
+```text
+{
+  chat?: {
+    theme?: light | dark,
+    headerColor?: string,
+    userMessageColor?: string,
+    buttonColor?: string | transparent,
+    brandColor?: string,
+    tintedGrayscale?: {
+      enabled: boolean,
+      hue: number,
+      tint: number,
+      shade: number
+    },
+    profilePictureUrl?: string,
+    displayName?: string | null,
+    autoOpenChatWindowAfter?: number | null,
+    mobile?: {
+      initialMessages?: {
+        enabled: boolean,
+        value: string[]
+      } | null,
+      autoOpenChatWindowAfter?: {
+        enabled: boolean,
+        value: number
+      } | null,
+      showAutoOpen?: boolean | null
+    },
+    alignChatButton?: left | right,
+    messagePlaceholder?: string | null,
+    footer?: string | null,
+    showFeedback?: boolean,
+    showCopyButton?: boolean,
+    dismissableNotice?: string | null,
+    showDictation?: boolean,
+    showAttachments?: boolean,
+    showVoiceMode?: boolean
+  },
+  centerStage?: {
+    enabled?: boolean,
+    displayName?: string | null,
+    welcomeMessage?: string | null,
+    messagePlaceholder?: string | null,
+    dismissableNotice?: string | null,
+    footer?: string | null,
+    suggestedMessages?: (
+      {
+        text: string,
+        type: single,
+        order: number,
+        icon?: string | null
+      } | {
+        name: string,
+        type: nested,
+        order: number,
+        icon?: string | null,
+        items: {
+          text: string,
+          order: number,
+          icon?: string | null
+        }[]
+      }
+    )[] | null,
+    showChatBubble?: boolean,
+    showAttachments?: boolean,
+    showDictation?: boolean,
+    showVoiceMode?: boolean,
+    showCopyButton?: boolean,
+    showFeedback?: boolean,
+    showDataSource?: boolean,
+    theme?: light | dark,
+    buttonColor?: string,
+    headerColor?: string,
+    userMessageColor?: string,
+    tintedGrayscale?: {
+      enabled: boolean,
+      hue: number,
+      tint: number,
+      shade: number
+    },
+    accentColor?: {
+      enabled: boolean,
+      color: string
+    },
+    customSurfaceColors?: {
+      enabled: boolean,
+      background: string,
+      foreground: string
+    },
+    typography?: {
+      fontFamily: Inter | System | Arial | Helvetica | Georgia | Geist,
+      fontSize: 12px | 14px | 16px | 18px | 20px
+    },
+    width?: small | medium | large,
+    closeOnOutsideClick?: boolean,
+    notificationIndicator?: {
+      enabled: boolean,
+      number: number
+    },
+    notificationMessage?: {
+      enabled: boolean,
+      text: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

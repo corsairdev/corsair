@@ -1,0 +1,33 @@
+# Chatbase for Corsair
+
+Run Chatbase AI support agents: chat with them, teach them, read conversations and leads, and handle Help Desk tickets.
+
+## Connect
+
+In Chatbase, open **Workspace settings > API keys** and choose **Create API Key**. The API needs a paid plan.
+
+Install `@corsair-dev/chatbase` and `corsair`. Keep credentials on your server.
+
+```ts
+import { createCorsair } from 'corsair';
+import { chatbase } from '@corsair-dev/chatbase';
+
+const app = createCorsair({
+  plugins: [chatbase({ key: process.env.CHATBASE_API_KEY })],
+});
+const { data } = await app.chatbase.api.agents.list({ limit: 20 });
+```
+
+In Chatbase, open **Workspace settings > API keys**, choose **Create API Key** and copy it. The API needs a paid plan. A key can be limited to some permissions, and then the other operations are refused.
+
+Almost every operation takes an `agentId`. `agents.list` shows yours.
+
+`agents.chat` talks to an agent. Pass `conversationId` from the reply to go on. Each answer uses message credits, and the agent can run its actions, so it asks for approval.
+
+Texts, links and files you add teach the live agent within seconds. That is why adding one asks for approval, as changes to the agent, its look, actions and procedures do. Replies to customers, WhatsApp templates and mission events ask too. Notes, contacts and ticket details don't.
+
+`conversations.list` and `conversations.get` only know conversations made through the API. Use `conversations.search` and `conversations.export` for the website, WhatsApp, Slack and the rest.
+
+Events come from webhooks you add in Chatbase: under **Destinations** in a Collect Leads or Collect Data action, in **Settings > Webhooks** for custom forms, and in **Phone > Connections** for call summaries. Paste the Corsair webhook address there and store the webhook's secret as `webhook_signature`. With several webhooks, store all their secrets there, separated by spaces.
+
+[API reference](https://www.chatbase.com/docs/api-reference/v2/overview)
