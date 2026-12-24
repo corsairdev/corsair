@@ -206,32 +206,26 @@ const WixFilterSchema: z.ZodType<WixFilter> = z.lazy(() =>
 	}),
 ) as z.ZodType<WixFilter>; // z.lazy cannot infer the recursive filter type
 
-// Whether a filter leaves any record out. `{ $and: [{}] }` and `{ name: {} }`
-// have keys and still match everything, which a change by filter must never do.
-// Runs after isWixFilter, on the same unvalidated json.
-function leavesSomeOut(filter: unknown): boolean {
-	if (isWixFilterScalar(filter)) return true;
-	return Object.entries(filter as Record<string, unknown>).some(
-		([key, operand]) => {
-			if (key === '$and' || key === '$matchItems') {
-				return (operand as unknown[]).some(leavesSomeOut);
-			}
-			if (key === '$or') return (operand as unknown[]).every(leavesSomeOut);
-			// Any other operator compares a value; `$not` and a field hold a filter.
-			return (key.startsWith('$') && key !== '$not') || leavesSomeOut(operand);
-		},
-	);
+// Whether part of a filter is empty: `{}`, `{ $and: [{}] }`, `{ name: {} }`.
+// An empty part matches every record, and usually means a value went missing on
+// the way here. It says nothing about what a complete filter matches. Runs
+// after isWixFilter, on the same unvalidated json.
+function hasEmptyPart(filter: unknown): boolean {
+	if (typeof filter !== 'object' || filter === null) return false;
+	const parts = Object.values(filter);
+	return parts.length === 0 || parts.some(hasEmptyPart);
 }
 
 function isNonEmptyWixFilter(value: unknown): boolean {
 	return (
-		isWixFilter(value) && !isWixFilterScalar(value) && leavesSomeOut(value)
+		isWixFilter(value) && !isWixFilterScalar(value) && !hasEmptyPart(value)
 	);
 }
 
 const NonEmptyWixFilterSchema: z.ZodType<WixFilter> = z.lazy(() =>
 	z.record(z.string(), WixJsonValueSchema).refine(isNonEmptyWixFilter, {
-		message: 'Filter must include at least one predicate',
+		message:
+			'A change by filter needs a predicate in every part of its filter. An empty part matches every record',
 	}),
 ) as z.ZodType<WixFilter>; // z.lazy cannot infer the recursive filter type
 

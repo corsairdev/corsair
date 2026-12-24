@@ -51,7 +51,8 @@ function messageIncludes(error: Error, ...fragments: string[]): boolean {
 	return fragments.some((fragment) => message.includes(fragment));
 }
 
-const SAFE_RETRY_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'DELETE']);
+// A delete is left out: see makeWixRequest.
+const SAFE_RETRY_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 function getMethod(error: Error): string | undefined {
 	if (error instanceof WixAPIError) {
@@ -65,7 +66,6 @@ function getMethod(error: Error): string | undefined {
 }
 
 function isSafeRetryMethod(error: Error): boolean {
-	if (error instanceof WixAPIError && error.once) return false;
 	const method = getMethod(error);
 	return method !== undefined && SAFE_RETRY_METHODS.has(method);
 }

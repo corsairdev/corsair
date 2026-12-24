@@ -40,13 +40,10 @@ describe('makeWixRequest plumbing', () => {
 		mockRequest.mockResolvedValue({ ok: true });
 	});
 
-	it('sends a delete marked once a single time, and says so on its error', async () => {
-		mockRequest.mockRejectedValue(apiError(429));
-		const failed = makeWixRequest('/events/v1/schedule/draft', 'tok', {
+	it('sends a delete a single time', async () => {
+		await makeWixRequest('/events/v1/schedule/draft', 'tok', {
 			method: 'DELETE',
-			once: true,
 		});
-		await expect(failed).rejects.toMatchObject({ status: 429, once: true });
 		expect(mockRequest.mock.calls[0]?.[2]).toMatchObject({
 			rateLimitConfig: { enabled: false, maxRetries: 0 },
 		});

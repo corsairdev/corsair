@@ -288,6 +288,12 @@ describe('Wix endpoints', () => {
 			expect(sent().query).toEqual({ 'paging.limit': 5, 'paging.offset': 10 });
 		});
 
+		it('sends paging before a bare limit, as a query body does', async () => {
+			const input = { paging: { limit: 5 }, limit: 9, offset: 10 };
+			await endpointFn('contacts', 'list')(mockCtx, input);
+			expect(sent().query).toEqual({ 'paging.limit': 5 });
+		});
+
 		it('sends an object of a GET as dotted names', async () => {
 			await endpointFn('contacts', 'list')(mockCtx, {
 				paging: { limit: 5 },
@@ -954,42 +960,26 @@ describe('Wix endpoints', () => {
 
 	it.each([
 		{ $and: [{}] },
+		{ $and: [{}, { id: '1' }] },
 		{ $or: [{ id: '1' }, {}] },
 		{ $not: {} },
 		{ name: {} },
-		{ $and: [{ $or: [{}] }] },
 		{ tags: { $matchItems: [{}] } },
-	])(
-		'refuses a delete by a filter that matches everything: %j',
-		async (filter) => {
-			const rsvps = endpointFn('events', 'bulkDeleteRsvpsByFilter');
-			await expect(rsvps(mockCtx, { filter })).rejects.toThrow('predicate');
-			expect(mockMakeWixRequest).not.toHaveBeenCalled();
-		},
-	);
+	])('refuses a delete by a filter with an empty part: %j', async (filter) => {
+		const rsvps = endpointFn('events', 'bulkDeleteRsvpsByFilter');
+		await expect(rsvps(mockCtx, { filter })).rejects.toThrow('predicate');
+		expect(mockMakeWixRequest).not.toHaveBeenCalled();
+	});
 
 	it.each([
 		{ id: '1' },
-		{ $and: [{}, { id: '1' }] },
 		{ $or: [{ id: '1' }, { id: { $in: ['2'] } }] },
 		{ $not: { id: '1' } },
 		{ status: null },
-	])('takes a filter that leaves something out: %j', async (filter) => {
+	])('takes a filter that is complete: %j', async (filter) => {
 		await endpointFn('events', 'bulkDeleteRsvpsByFilter')(mockCtx, { filter });
 		expect(mockMakeWixRequest).toHaveBeenCalledTimes(1);
 	});
-
-	it.each(['discardDraft', 'deleteTicketCheckIn'])(
-		'events.%s is sent once, so that it undoes nothing newer',
-		async (name) => {
-			const input = { eventId: 'e1', ticketNumber: 't1' };
-			await endpointFn('events', name)(mockCtx, input);
-			expect(mockMakeWixRequest.mock.calls[0]?.[2]).toMatchObject({
-				method: 'DELETE',
-				once: true,
-			});
-		},
-	);
 
 	it('rejects siteId and accountId together before transport', async () => {
 		const fn = endpointFn('contacts', 'list');

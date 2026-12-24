@@ -127,7 +127,8 @@ function buildQuery(route: WixRoute, input: WixEndpointInput) {
 		addToQuery(query, key, input[key] ?? input[camelToSnake(key)]);
 	}
 	// `limit` and `offset` alone would be ignored: page 2 would be page 1 again.
-	if (route.queryParams?.includes('paging')) {
+	// As in a query body, `paging` wins over them.
+	if (route.queryParams?.includes('paging') && input.paging === undefined) {
 		addToQuery(query, 'paging', { limit: input.limit, offset: input.offset });
 	}
 	return Object.keys(query).length > 0 ? query : undefined;
@@ -345,7 +346,6 @@ export async function requestWixOperation(
 		siteId,
 		accountId,
 		authType: ctx.options?.authType,
-		once: route.once,
 	});
 }
 
