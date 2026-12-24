@@ -37,5 +37,9 @@ describe('appOfPostSlug', () => {
 			appOfPostSlug('twitterapi-io-alternatives', apps)?.id,
 			'corsairx',
 		);
+		assert.equal(
+			appOfPostSlug('apollo-alternatives', apps)?.id,
+			'corsairpeople',
+		);
 	});
 });
