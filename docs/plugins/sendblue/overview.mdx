@@ -1,0 +1,167 @@
+---
+title: "Sendblue plugin"
+sidebarTitle: "Overview"
+description: "Send and read iMessage, SMS and RCS messages, and manage contacts, groups, lines and phone checks in Sendblue."
+---
+
+Use **Sendblue** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Copy the API key ID and the secret from your Sendblue dashboard, or run `sendblue show-keys` in Sendblue's command line tool. A free account comes with a shared line. On it, a person has to text your number before you can text them. A line of your own is a paid plan.
+
+`lines.listStates` returns your numbers. Use one as `from_number`. Write phone numbers with a plus sign and the country code. Sending, tapbacks, typing dots, read receipts and group changes all show up for the other person, so they ask for approval.
+
+Sendblue refuses links, phone numbers, email addresses and media in a message to someone who has not replied yet, and stops after six such messages. The error then carries a code such as `PRE_REPLY_CONTENT_BLOCKED`. Text only people who agreed to it, and say so when an AI writes the messages: Sendblue's terms ask for both. Pass `idempotency_key` when you send, so a repeat cannot send twice.
+
+To send a file, call `media.upload` and pass `media_url` to `messages.send`. To read new messages, use the webhook or `messages.list` with `is_outbound: "false"`.
+
+`lines.add` buys a line and `lines.remove` gives one up. Each needs a token from its preview call. Cloud sandboxes cost $0.33 an hour while awake.
+
+Corsair adds the webhook itself and checks seven signed events: a message received, a sent message changed status, typing, a call from the dashboard, a call that came in, and a name and photo update that worked or failed. Sendblue can send one twice, so skip a `deliveryId` you have handled.
+
+[API reference](https://docs.sendblue.com/api-v2/)
+
+**What you get:**
+
+- 79 typed API operations
+- 7 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/sendblue better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/sendblue better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/sendblue better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/sendblue better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { sendblue } from '@corsair-dev/sendblue';
+
+export const corsair = createCorsair({
+	plugins: [
+		sendblue({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Sendblue credentials for the selected tenant and account. Supply `api_key`, `key_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+sendblue({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'sendblue',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the newest incoming messages**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sendblue.api.messages.list({
+	is_outbound: 'false',
+	sendblue_number: '+15551234567',
+	order_by: 'createdAt',
+	order_direction: 'desc',
+	limit: 50,
+});
+```
+
+
+**Add a contact**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sendblue.api.contacts.create({
+	number: '+14155551234',
+	first_name: 'John',
+	last_name: 'Doe',
+	tags: ['VIP', 'Customer'],
+	custom_variables: { 'Lead Source': 'Website', Plan: 'Enterprise' },
+});
+```
+
+
+See the full list on the [API](/plugins/sendblue/api) page.
+
+## Webhooks
+
+This plugin registers **7** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/sendblue/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/sendblue/api">
+    Every `sendblue.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/sendblue/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,193 @@
+displayName: Sendblue
+domain: sendblue.com
+category: chat
+description: "Send and read iMessage, SMS and RCS messages, and manage contacts, groups, lines and phone checks in Sendblue."
+recommendedAuth: api_key
+connect:
+  fields:
+    key_id: { label: "API key ID", required: true, placeholder: "Your key ID" }
+    api_key: { label: "API secret key", required: true, placeholder: "Your secret key" }
+  check:
+    op: contacts.count
+overviewNote: |
+  Copy the API key ID and the secret from your Sendblue dashboard, or run `sendblue show-keys` in Sendblue's command line tool. A free account comes with a shared line. On it, a person has to text your number before you can text them. A line of your own is a paid plan.
+
+  `lines.listStates` returns your numbers. Use one as `from_number`. Write phone numbers with a plus sign and the country code. Sending, tapbacks, typing dots, read receipts and group changes all show up for the other person, so they ask for approval.
+
+  Sendblue refuses links, phone numbers, email addresses and media in a message to someone who has not replied yet, and stops after six such messages. The error then carries a code such as `PRE_REPLY_CONTENT_BLOCKED`. Text only people who agreed to it, and say so when an AI writes the messages: Sendblue's terms ask for both. Pass `idempotency_key` when you send, so a repeat cannot send twice.
+
+  To send a file, call `media.upload` and pass `media_url` to `messages.send`. To read new messages, use the webhook or `messages.list` with `is_outbound: "false"`.
+
+  `lines.add` buys a line and `lines.remove` gives one up. Each needs a token from its preview call. Cloud sandboxes cost $0.33 an hour while awake.
+
+  Corsair adds the webhook itself and checks seven signed events: a message received, a sent message changed status, typing, a call from the dashboard, a call that came in, and a name and photo update that worked or failed. Sendblue can send one twice, so skip a `deliveryId` you have handled.
+
+  [API reference](https://docs.sendblue.com/api-v2/)
+examples:
+  read:
+    path: messages.list
+    title: "Read the newest incoming messages"
+    args: {"is_outbound": "false", "sendblue_number": "+15551234567", "order_by": "createdAt", "order_direction": "desc", "limit": 50}
+  write:
+    path: contacts.create
+    title: "Add a contact"
+    args: {"number": "+14155551234", "first_name": "John", "last_name": "Doe", "tags": ["VIP", "Customer"], "custom_variables": {"Lead Source": "Website", "Plan": "Enterprise"}}
+apiExamples:
+  messages.send:
+    args: {"number": "+19998887777", "from_number": "+15122164639", "content": "Hello world!", "send_style": "gentle", "idempotency_key": "7d669aab-48fd-4fad-b964-8ed7d4c82966"}
+  messages.sendCarousel:
+    args: {"number": "+19175551234", "from_number": "+14155559876", "media_urls": ["https://example.com/image1.jpg", "https://example.com/image2.jpg"]}
+  messages.updateAppCard:
+    args: {"message_handle": "5a17319e-cbcf-443e-897e-d8b0c04b1b09", "url": "https://example.com/orders/42", "layout": {"caption": "Order shipped"}}
+  messages.list:
+    args: {"is_outbound": "false", "sendblue_number": "+15551234567", "order_by": "createdAt", "order_direction": "desc", "limit": 50}
+  messages.get:
+    args: {"message_id": "5a17319e-cbcf-443e-897e-d8b0c04b1b09"}
+  messages.getStatus:
+    args: {"handle": "5a17319e-cbcf-443e-897e-d8b0c04b1b09"}
+  messages.remove:
+    args: {"message_handle": "5a17319e-cbcf-443e-897e-d8b0c04b1b09"}
+  messages.react:
+    args: {"from_number": "+19175551234", "message_handle": "E8F2C3D1-A5B7-4E9F-8C1D-2A3B4C5D6E7F", "reaction": "🔥"}
+  messages.markRead:
+    args: {"number": "+14155559876", "from_number": "+14155551234"}
+  messages.setTyping:
+    args: {"number": "+14155551234", "from_number": "+19175551234", "state": "start", "max_duration_ms": 120000}
+  messages.requestLocation:
+    args: {"from_number": "+14155551234", "number": "+14155559876"}
+  groups.sendMessage:
+    args: {"group_id": "group_123456", "from_number": "+14155550199", "content": "Following up in this thread.", "reply_to": {"message_handle": "2F172CD8-C082-4A54-B9B3-D5B78CF4D0C3"}}
+  groups.get:
+    args: {"group_id": "group_123456"}
+  groups.addMember:
+    args: {"group_id": "group_123456", "number": "+19998887777", "from_number": "+15550001111"}
+  groups.removeMember:
+    args: {"group_id": "group_123456", "number": "+19998887777", "from_number": "+15550001111"}
+  groups.rename:
+    args: {"group_id": "sb_group_xxxxxxxx", "group_name": "Project Falcon"}
+  groups.setPhoto:
+    args: {"group_id": "sb_group_xxxxxxxx", "photo_url": "https://example.com/team.png"}
+  contacts.list:
+    args: {"created_at_gte": "2026-01-01T00:00:00Z", "limit": 100}
+  contacts.get:
+    args: {"phone_number": "+14155559876"}
+  contacts.count:
+    args: {}
+  contacts.lookup:
+    args: {"phone_numbers": ["+12025550100", "+12025550101", "+12025550102"]}
+  contacts.create:
+    args: {"number": "+14155551234", "first_name": "John", "last_name": "Doe", "tags": ["VIP", "Customer"], "custom_variables": {"Lead Source": "Website", "Plan": "Enterprise"}}
+  contacts.createMany:
+    args: {"contacts": [{"first_name": "John", "last_name": "Doe", "phone": "+14155551234", "tags": ["VIP"], "custom_variables": {"Lead Source": "Website"}}, {"phone": "+14155555678"}]}
+  contacts.update:
+    args: {"phone_number": "+14155551234", "tags": ["VIP", "Enterprise"], "email": null}
+  contacts.remove:
+    args: {"phone_number": "+14155559876"}
+  contacts.removeMany:
+    args: {"contact_ids": ["44444444-4444-4444-8444-000000000001"]}
+  contacts.setOptOut:
+    args: {"number": "+14155551234", "opted_out": true}
+  contacts.sendVerification:
+    args: {"number": "+14155559876"}
+  verifiedContacts.list:
+    args: {}
+  verifiedContacts.get:
+    args: {"phone_number": "+14155559876"}
+  verifiedContacts.create:
+    args: {"phone_number": "+14155559876"}
+  lookups.checkImessage:
+    args: {"number": "+14155550100"}
+  lookups.checkCapabilities:
+    args: {"number": "+14155550100", "from_number": "+14155550123"}
+  lookups.checkRcs:
+    args: {"number": "+14155550100", "from_number": "+14155550123"}
+  locations.list:
+    args: {"from_number": "+14155551234"}
+  locations.get:
+    args: {"number": "+14155559876", "from_number": "+14155551234"}
+  media.upload:
+    args: {"file": {"url": "https://example.com/menu.pdf"}}
+  media.uploadFromUrl:
+    args: {"media_url": "https://example.com/image.jpg"}
+  lines.listStates:
+    args: {}
+  lines.getUsage:
+    args: {}
+  lines.getContactStatus:
+    args: {"number": "+14155559876", "sendblue_number": "+14155551234"}
+  lines.listAreaCodes:
+    args: {}
+  lines.previewAdd:
+    args: {}
+  lines.add:
+    args: {"preview_token": "lpv_abc123"}
+  lines.previewRemove:
+    args: {"phone_number": "+14155559876"}
+  lines.remove:
+    args: {"preview_token": "lpv_abc123"}
+  lines.getCallForwarding:
+    args: {"sendblue_number": "+14155551234"}
+  lines.setCallForwarding:
+    args: {"sendblue_number": "+14155551234", "forwarding_number": "+12125550123"}
+  lines.clearCallForwarding:
+    args: {"sendblue_number": "+14155551234"}
+  profiles.get:
+    args: {"fromNumber": "+14155551234"}
+  profiles.set:
+    args: {"fromNumber": "+14155551234", "firstName": "Jane", "lastName": "Smith", "photoUrl": "https://example.com/team/jane-smith.jpg"}
+  profiles.remove:
+    args: {"fromNumber": "+14155551234"}
+  profiles.share:
+    args: {"fromNumber": "+14155551234", "toNumber": "+14155559876"}
+  seats.list:
+    args: {"email": "rep@example.com"}
+  seats.get:
+    args: {"seat_id": "550e8400-e29b-41d4-a716-446655440000"}
+  seats.count:
+    args: {}
+  seats.create:
+    args: {"email": "rep@example.com", "send_invitation": true, "forwarding_number": "+12125550123", "idempotency_key": "7d669aab-48fd-4fad-b964-8ed7d4c82966"}
+  seats.setForwarding:
+    args: {"seat_id": "550e8400-e29b-41d4-a716-446655440000", "forwarding_number": "+12125550124", "idempotency_key": "cf394962-4fd1-45e0-aecb-937bbed2d934"}
+  settings.setAutoMarkRead:
+    args: {"auto_mark_read": true}
+  settings.setAutoTyping:
+    args: {"auto_typing_indicator": true}
+  verifyServices.list:
+    args: {}
+  verifyServices.get:
+    args: {"service_sid": "SV7a634393b19c141ac07520602f0e38b6"}
+  verifyServices.create:
+    args: {"friendly_name": "Production login verify", "code_length": 6, "ttl_seconds": 300}
+  verifyServices.update:
+    args: {"service_sid": "SV7a634393b19c141ac07520602f0e38b6", "ttl_seconds": 600, "use_customer_lines": true}
+  verifyServices.remove:
+    args: {"service_sid": "SV7a634393b19c141ac07520602f0e38b6"}
+  verifications.create:
+    args: {"service_sid": "SV7a634393b19c141ac07520602f0e38b6", "to": "+14155551212"}
+  verifications.get:
+    args: {"service_sid": "SV7a634393b19c141ac07520602f0e38b6", "verification_sid": "VR51d9c7dee89c6d7627c318a773bef7e9"}
+  verifications.list:
+    args: {}
+  authenticators.list:
+    args: {}
+  authenticators.remove:
+    args: {"secret_id": "550e8400-e29b-41d4-a716-446655440000"}
+  sandboxes.list:
+    args: {}
+  sandboxes.create:
+    args: {}
+  sandboxes.runCommand:
+    args: {"sandbox_id": "sbx_a9c7253d-8567-4fff-bf81-08a25076e50f", "command": "npm test", "cwd": "/root/repo", "env": {"CI": "1"}}
+  sandboxes.writeFile:
+    args: {"sandbox_id": "sbx_a9c7253d-8567-4fff-bf81-08a25076e50f", "path": "/root/script.py", "content": "print(\"hello\")"}
+  sandboxes.readFile:
+    args: {"sandbox_id": "sbx_a9c7253d-8567-4fff-bf81-08a25076e50f", "path": "/root/script.py"}
+  sandboxes.remove:
+    args: {"sandbox_id": "sbx_a9c7253d-8567-4fff-bf81-08a25076e50f"}
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args: {"webhooks": [{"url": "https://example.com/webhook-with-secret", "secret": "my-webhook-secret"}], "type": "receive"}
+  webhooks.remove:
+    args: {"webhooks": ["https://example.com/webhook-to-delete"], "type": "receive"}

@@ -1,0 +1,180 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCorsair } from 'corsair/core';
+import { endpointMeta } from './endpoints';
+import { sendblue, sendblueEndpointSchemas } from './index';
+
+type Id = keyof typeof sendblueEndpointSchemas;
+// Requests and replies copied from the vendor's API reference, independent of routes.ts.
+// Bodies and replies differ per operation, so they stay unknown here.
+const wire: {
+	id: Id;
+	args: Record<string, unknown>;
+	method: string;
+	host?: string;
+	path: string;
+	query: string[][];
+	body: unknown;
+	response: unknown;
+	status: number;
+	risk: string;
+	accept: string;
+	contentType: string;
+}[] = JSON.parse(readFileSync(join(__dirname, 'wire.json'), 'utf8'));
+
+const options = { keyId: 'id-fixture', key: 'secret-fixture' };
+const plugin = sendblue({ ...options, permissions: { mode: 'open' } });
+const app = createCorsair({ plugins: [plugin] });
+// Operations are called by name, so their argument types are open here.
+const api = app.sendblue.api as unknown as Record<
+	string,
+	Record<string, (args: unknown) => Promise<unknown>>
+>;
+const call = (id: string, args: unknown) => {
+	const [group, verb] = id.split('.');
+	return api[group!]![verb!]!(args);
+};
+
+const mock = jest.spyOn(globalThis, 'fetch');
+beforeEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+
+it.each(wire)('$id $method $path', async (c) => {
+	mock.mockResolvedValueOnce(
+		new Response(c.response === null ? null : JSON.stringify(c.response), {
+			status: c.status,
+			headers: { 'Content-Type': c.accept },
+		}),
+	);
+	const reply = await call(c.id, c.args);
+	expect(reply).toBeDefined();
+	expect(mock).toHaveBeenCalledTimes(1);
+	const [target, init] = mock.mock.calls[0]!;
+	const url = new URL(String(target));
+	expect(url.origin + url.pathname).toBe(
+		(c.host ?? 'https://api.sendblue.com') + c.path,
+	);
+	expect([...url.searchParams].sort()).toEqual([...c.query].sort());
+	expect(init?.redirect).toBe('error');
+	expect(init?.method).toBe(c.method);
+	const headers = new Headers(init?.headers);
+	for (const [name, value] of Object.entries({
+		'sb-api-key-id': 'id-fixture',
+		'sb-api-secret-key': 'secret-fixture',
+	}))
+		expect(headers.get(name)).toBe(value);
+	expect(headers.get('Accept')).toBe(c.accept);
+	expect(headers.get('Content-Type') ?? '').toBe(c.contentType);
+	expect(init?.body ? JSON.parse(String(init.body)) : null).toEqual(c.body);
+	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+});
+
+it('covers every operation', () => {
+	expect(new Set([...wire.map((c) => c.id), 'media.upload'])).toEqual(
+		new Set(Object.keys(endpointMeta)),
+	);
+});
+
+it('accepts the other request and reply examples in the vendor reference', () => {
+	const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
+		readFileSync(join(__dirname, 'examples.json'), 'utf8'),
+	);
+	for (const example of examples) {
+		const side = 'input' in example ? 'input' : 'output';
+		const parsed = sendblueEndpointSchemas[example.id][side].safeParse(
+			example[side],
+		);
+		expect([example.id, side, parsed.error?.issues]).toEqual([
+			example.id,
+			side,
+			undefined,
+		]);
+	}
+});
+
+const build = async (ctx: object) =>
+	plugin.keyBuilder!(
+		// Only the fields the key builder reads are given.
+		{ tenantId: 'default', authType: 'api_key', ...ctx } as never,
+		'endpoint',
+	);
+
+it('prefers stored credentials and keeps options to the default connection', async () => {
+	const saved = await build({
+		hasExplicitAccount: false,
+		keys: { get_api_key: async () => 'stored' },
+	});
+	expect(JSON.parse(saved)).toMatchObject({ ...options, key: 'stored' });
+	for (const scope of [
+		{},
+		{ hasExplicitAccount: true },
+		{ hasExplicitAccount: false, tenantId: 'other' },
+	])
+		await expect(build(scope)).rejects.toThrow();
+	const broken = build({
+		hasExplicitAccount: false,
+		keys: { get_api_key: async () => 'bad\nkey' },
+	});
+	await expect(broken).rejects.toThrow();
+	await expect(broken).rejects.not.toThrow('bad');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+const reading = wire.find((c) => c.risk === 'read')!;
+const changing = wire.find((c) => c.id === 'messages.send')!;
+
+it('says what went wrong with the status and short code, without vendor text', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				status: 'ERROR',
+				message: 'private text',
+				error_code: 'NO_SENDING_LINE',
+			},
+			{ status: 403 },
+		),
+	);
+	const refused = call(reading.id, reading.args);
+	await expect(refused).rejects.toMatchObject({ status: 403 });
+	await expect(refused).rejects.toThrow(
+		'not allowed to do that (403, NO_SENDING_LINE)',
+	);
+	await expect(refused).rejects.not.toThrow('private');
+});
+
+it('asks to check the outcome only when a change may have gone through', async () => {
+	mock.mockRejectedValueOnce(new Error('private socket text'));
+	await expect(call(changing.id, changing.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+	mock.mockResolvedValueOnce(new Response('private', { status: 502 }));
+	await expect(call(changing.id, changing.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+	mock.mockResolvedValueOnce(new Response(null, { status: 422 }));
+	await expect(call(changing.id, changing.args)).rejects.not.toThrow(
+		'Check the outcome',
+	);
+	mock.mockRejectedValueOnce(new Error('private socket text'));
+	await expect(call(reading.id, reading.args)).rejects.not.toThrow(
+		'Check the outcome',
+	);
+});
+
+it('refuses an empty object where the vendor always sends a result', async () => {
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(
+		call('contacts.list', wire.find((c) => c.id === 'contacts.list')!.args),
+	).rejects.toThrow('unexpected form');
+});
+
+it('names the field of a bad input, never its value', async () => {
+	const bad = call(reading.id, { ...reading.args, extra_field: 'private' });
+	await expect(bad).rejects.toThrow('extra_field');
+	await expect(bad).rejects.not.toThrow('private');
+	expect(mock).not.toHaveBeenCalled();
+});

@@ -1,0 +1,95 @@
+---
+title: "Sendblue API: Media"
+sidebarTitle: "Media"
+description: "Sendblue API reference for Media: 2 `sendblue.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendblue API reference](/plugins/sendblue/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## upload
+
+`media.upload`
+
+Upload a file of up to 100 MB to send. Returns a media_url for messages.send. Anyone with that address can open the file.
+
+**Risk:** `write`
+
+```ts
+await corsair.sendblue.api.media.upload({
+	file: { url: 'https://example.com/menu.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `media_url` | `string` | Yes | — |
+| `mediaObjectId` | `string \| null` | No | — |
+
+
+
+---
+
+## uploadFromUrl
+
+`media.uploadFromUrl`
+
+Copy a file from a public address to Sendblue's storage, for use in a message.
+
+**Risk:** `write`
+
+```ts
+await corsair.sendblue.api.media.uploadFromUrl({ media_url: 'https://example.com/image.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_url` | `string` | Yes | URL of the media file to upload |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaObjectId` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,428 @@
+---
+title: "Sendblue API: Groups"
+sidebarTitle: "Groups"
+description: "Sendblue API reference for Groups: 6 `sendblue.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendblue API reference](/plugins/sendblue/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`groups.addMember`
+
+Add a person to an iMessage group. Everyone in the group sees it. If the result is unclear, read the group before trying again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.groups.addMember({ group_id: 'group_123456', number: '+19998887777', from_number: '+15550001111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group identifier |
+| `number` | `string` | Yes | External participant to add or remove, in E.164 format (or an iMessage email address). An account may also add a different active dedicated Sendblue line currently assigned to that same account, with explicit from_number. |
+| `from_number` | `string` | No | The Sendblue line to act from. It must belong to the account and already be a participant of the group. Free API accounts must provide it. It is also required for every account-owned line addition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string \| null` | No | — |
+| `error_message` | `string \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `modify_type` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Read a group with its members, name and photo.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.groups.get({ group_id: 'group_123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  group_id?: string | null,
+  group_name?: string | null,
+  group_photo?: {
+    photo_guid?: string | null,
+    url?: string | null
+  } | null,
+  latest_comm_at?: string | null,
+  latest_message_id?: string | null,
+  participant_numbers?: string[] | null,
+  participants?: {
+    contact_id?: string | null,
+    handle?: string | null,
+    name?: string | null,
+    participant_id?: string | null,
+    phone?: string | null,
+    seat_id?: string | null,
+    type?: string | null
+  }[] | null,
+  updated_at?: string | null,
+  worker_group_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`groups.removeMember`
+
+Remove a person from an iMessage group of at least four. If the result is unclear, read the group before trying again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.groups.removeMember({ group_id: 'group_123456', number: '+19998887777', from_number: '+15550001111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group identifier |
+| `number` | `string` | Yes | External participant to add or remove, in E.164 format (or an iMessage email address). An account may also add a different active dedicated Sendblue line currently assigned to that same account, with explicit from_number. |
+| `from_number` | `string` | No | The Sendblue line to act from. It must belong to the account and already be a participant of the group. Free API accounts must provide it. It is also required for every account-owned line addition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string \| null` | No | — |
+| `error_message` | `string \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `modify_type` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## rename
+
+`groups.rename`
+
+Change the name of an iMessage group for everyone in it. Null clears it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.groups.rename({ group_id: 'sb_group_xxxxxxxx', group_name: 'Project Falcon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `group_name` | `string \| null` | Yes | New group name; whitespace-only values are rejected, while null or an empty string clears it |
+| `from_number` | `string \| null` | No | Sendblue line that must perform the change; it must have an iMessage mapping for this group, and no other line is used if it cannot act. Omit or pass null for automatic selection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from_number?: string | null,
+  group_id?: string | null,
+  group_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMessage
+
+`groups.sendMessage`
+
+Send a message to a group. Pass group_id for a group you have, or numbers to start a new one with those people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.groups.sendMessage({
+	group_id: 'group_123456',
+	from_number: '+14155550199',
+	content: 'Following up in this thread.',
+	reply_to: { message_handle: '2F172CD8-C082-4A54-B9B3-D5B78CF4D0C3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Your own key for this one send, such as a UUID. Sending the same request again with it returns the first message instead of a second one. |
+| `from_number` | `string` | Yes | The phone number to send from. Must be one of your registered Sendblue phone numbers in E.164 format. Without this parameter, the message will fail to send. |
+| `content` | `string` | No | Message text content |
+| `group_id` | `string` | No | Unique identifier for an existing group |
+| `media_url` | `string` | No | URL of a single media file to send (mutually exclusive with media_urls) |
+| `media_urls` | `string[]` | No | Array of 2–20 HTTPS media URLs to send as a single swipeable iMessage group carousel (requires a V3 Mac line; mutually exclusive with media_url) |
+| `numbers` | `string[]` | No | Array of recipient phone numbers in E.164 format |
+| `reply_to` | `object` | No | Immediate parent of an iMessage inline reply. The target must belong to the same account, conversation, and sending line. |
+| `seat_id` | `string` | No | Optional. Identifies the seat (user) sending the group message so it is attributed to a specific rep. Accepts either the seat UUID or the Firebase Auth subject. |
+| `text_formatting` | `object[]` | No | Optional additive native text styles indexed in UTF-16 code units of the exact submitted content. Empty array retains the ordinary plain-text path. Ranges cannot split surrogate pairs. |
+
+<AccordionGroup>
+<Accordion title="reply_to full type">
+
+```text
+{
+  message_handle: string,
+  part_index?: number
+}
+```
+</Accordion>
+
+<Accordion title="text_formatting full type">
+
+```text
+{
+  length: number,
+  start: number,
+  styles: (bold | italic | underline | strikethrough)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_email` | `string \| null` | No | — |
+| `app_card` | `object \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_updated` | `string \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+| `error_key` | `string \| null` | No | — |
+| `error_message` | `string \| null` | No | — |
+| `from_number` | `string \| null` | No | — |
+| `is_outbound` | `boolean \| null` | No | — |
+| `is_reaction` | `boolean \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `media_url` | `string \| null` | No | — |
+| `message_handle` | `string` | Yes | — |
+| `message_type` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `processing` | `object \| null` | No | — |
+| `reaction_removed` | `boolean \| null` | No | — |
+| `reaction_target_guid` | `string \| null` | No | — |
+| `reaction_target_message_handle` | `string \| null` | No | — |
+| `reaction_target_part` | `number \| null` | No | — |
+| `reaction_type` | `string \| null` | No | — |
+| `reply_to` | `object \| null` | No | — |
+| `seat_id` | `string \| null` | No | — |
+| `send_style` | `string \| null` | No | — |
+| `sender_email` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `thread_originator` | `object \| null` | No | — |
+| `voice_memo_transcription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app_card full type">
+
+```text
+{
+  appName?: string | null,
+  extensionBundleId?: string | null,
+  layout?: {
+    caption?: string | null,
+    imageSubtitle?: string | null,
+    imageTitle?: string | null,
+    imageUrl?: string | null,
+    subcaption?: string | null,
+    summary?: string | null,
+    trailingCaption?: string | null,
+    trailingSubcaption?: string | null
+  } | null,
+  teamId?: string | null,
+  url?: string | null,
+  appStoreId?: number | null,
+  fallbackText?: string | null,
+  interactive?: boolean | null,
+  sessionIdentifier?: string | null,
+  updateMessageHandle?: string | null
+} | {
+  balloonBundleId?: string | null,
+  extensionBundleId?: string | null,
+  revision?: number | null,
+  sessionIdentifier?: string | null,
+  teamId?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null,
+  accuracy?: number | null,
+  altitude?: number | null,
+  duration?: string | null,
+  timestamp?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="processing full type">
+
+```text
+{
+  state?: string | null,
+  retry_pending?: boolean | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  message_handle?: string | null,
+  part_index?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thread_originator full type">
+
+```text
+{
+  message_handle?: string | null,
+  part?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voice_memo_transcription full type">
+
+```text
+{
+  status?: string | null,
+  text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPhoto
+
+`groups.setPhoto`
+
+Change the photo of an iMessage group for everyone in it. Null clears it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.groups.setPhoto({ group_id: 'sb_group_xxxxxxxx', photo_url: 'https://example.com/team.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `photo_url` | `string \| null` | Yes | Direct, publicly resolvable https URL of the image to set (JPEG, PNG, or GIF, at most 5 MB and 25 million aggregate decoded pixels; redirects are not followed); null clears the group photo |
+| `from_number` | `string \| null` | No | Sendblue line that must perform the change; it must have an iMessage mapping for this group, and no other line is used if it cannot act. Omit or pass null for automatic selection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from_number?: string | null,
+  group_id?: string | null,
+  group_photo?: {
+    photo_guid?: string | null,
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

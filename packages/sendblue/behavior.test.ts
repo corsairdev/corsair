@@ -1,0 +1,164 @@
+import { createCorsair } from 'corsair/core';
+import { sendblue } from './index';
+
+const api = createCorsair({
+	plugins: [
+		sendblue({ keyId: 'id', key: 'secret', permissions: { mode: 'open' } }),
+	],
+}).sendblue.api;
+const mock = jest.spyOn(globalThis, 'fetch');
+beforeEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+const sent = (n = 0) => {
+	const [url, init] = mock.mock.calls[n]!;
+	return {
+		url: new URL(String(url)),
+		headers: new Headers(init?.headers),
+		body: init?.body,
+	};
+};
+const line = '+14155551234';
+const person = '+14155559876';
+
+it('sends the idempotency key as a header, never in the message', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ status: 'QUEUED', message_handle: 'm1' }),
+	);
+	await api.messages.send({
+		number: person,
+		from_number: line,
+		content: 'Hello',
+		idempotency_key: 'order-42',
+	});
+	expect(sent().headers.get('Idempotency-Key')).toBe('order-42');
+	expect(JSON.parse(String(sent().body))).toEqual({
+		number: person,
+		from_number: line,
+		content: 'Hello',
+	});
+});
+
+it('names the rule that stopped a message, also when the refusal comes with HTTP 200', async () => {
+	const declined = {
+		status: 'DECLINED',
+		message_handle: 'm1',
+		error_code: 4007,
+		error_key: 'PRE_REPLY_CONTENT_BLOCKED',
+		error_reason: 'private',
+	};
+	for (const status of [400, 200]) {
+		mock.mockResolvedValueOnce(Response.json(declined, { status }));
+		const refused = api.messages.send({ number: person, content: 'x.com' });
+		await expect(refused).rejects.toThrow('(400, PRE_REPLY_CONTENT_BLOCKED)');
+		await expect(refused).rejects.not.toThrow('private');
+	}
+	mock.mockResolvedValueOnce(
+		Response.json({
+			status: 'ERROR',
+			status_code: 503,
+			error_message: 'private',
+		}),
+	);
+	const typing = api.messages.setTyping({ number: person, from_number: line });
+	await expect(typing).rejects.toMatchObject({ status: 503 });
+});
+
+it('still reads a message that failed to arrive', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ status: 'ERROR', error_code: 5000, message_handle: 'm1' }),
+	);
+	expect(await api.messages.getStatus({ handle: 'm1' })).toMatchObject({
+		status: 'ERROR',
+		error_code: 5000,
+	});
+});
+
+it('pages through contacts with the cursor unchanged', async () => {
+	const cursor = 'eyJhIjoxfQ+/==';
+	mock.mockResolvedValueOnce(
+		Response.json({ status: 'OK', contacts: [], next_cursor: cursor }),
+	);
+	mock.mockResolvedValueOnce(
+		Response.json({ status: 'OK', contacts: [], next_cursor: null }),
+	);
+	const first = await api.contacts.list({ limit: 2 });
+	await api.contacts.list({ limit: 2, cursor: first.next_cursor ?? undefined });
+	expect(Object.fromEntries(sent(1).url.searchParams)).toEqual({
+		pagination: 'cursor',
+		limit: '2',
+		cursor,
+	});
+});
+
+it('keeps consent out of a contact update', async () => {
+	await expect(
+		api.contacts.update({
+			phone_number: person,
+			// @ts-expect-error consent has its own operation
+			opt_out: false,
+		}),
+	).rejects.toThrow('opt_out');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('hides signing secrets when it lists or adds webhooks', async () => {
+	const reply = {
+		status: 'OK',
+		webhooks: {
+			receive: [
+				'https://a.example',
+				{ url: 'https://b.example', secret: 'hush' },
+			],
+			globalSecret: 'hush',
+			secret: 'hush',
+			signingMode: 'raw_body_sha256',
+		},
+	};
+	mock.mockImplementation(async () => Response.json(reply));
+	const shown = await api.webhooks.list({});
+	expect(shown.webhooks).toEqual({
+		receive: ['https://a.example', { url: 'https://b.example' }],
+		signingMode: 'raw_body_sha256',
+	});
+	const made = await api.webhooks.create({
+		type: 'receive',
+		webhooks: [{ url: 'https://b.example', secret: 'hush' }],
+	});
+	expect(JSON.stringify(made)).not.toContain('hush');
+});
+
+it('uploads a file as form data', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ status: 'OK', media_url: 'https://cdn.example/a.txt' },
+			{ status: 201 },
+		),
+	);
+	const made = await api.media.upload({
+		file: {
+			filename: 'a.txt',
+			contentType: 'text/plain',
+			base64: 'aGk=',
+		},
+	});
+	expect(made.media_url).toBe('https://cdn.example/a.txt');
+	const { url, headers, body } = sent();
+	expect(url.pathname).toBe('/api/upload-file');
+	expect(headers.get('Content-Type')).toBeNull();
+	const file = (body as FormData).get('file') as File;
+	expect([file.name, await file.text()]).toEqual(['a.txt', 'hi']);
+});
+
+it('stops a sandbox command before the request itself gives up', async () => {
+	await expect(
+		api.sandboxes.runCommand({
+			sandbox_id: 'sbx_1',
+			command: 'sleep 90',
+			timeout_ms: 90_000,
+		}),
+	).rejects.toThrow('timeout_ms');
+});

@@ -742,6 +742,7 @@ export const BaseProviders = [
 	'confluent',
 	'meraki',
 	'ovhcloud',
+	'sendblue',
 	'signoz',
 	'strapi',
 	'unifi',
@@ -2526,6 +2527,7 @@ export const ProviderDisplayNames = {
 	confluent: 'Confluent Cloud',
 	meraki: 'Cisco Meraki',
 	ovhcloud: 'OVHcloud',
+	sendblue: 'Sendblue',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
 	unifi: 'UniFi',
@@ -4317,6 +4319,7 @@ export type AllProviders =
 	| 'confluent'
 	| 'meraki'
 	| 'ovhcloud'
+	| 'sendblue'
 	| 'signoz'
 	| 'strapi'
 	| 'unifi'

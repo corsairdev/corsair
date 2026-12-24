@@ -1,0 +1,579 @@
+---
+title: "Sendblue API: Contacts"
+sidebarTitle: "Contacts"
+description: "Sendblue API reference for Contacts: 11 `sendblue.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendblue API reference](/plugins/sendblue/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`contacts.count`
+
+Count the contacts in the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.contacts.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Add a contact. With update_if_exists an existing one is changed instead. New custom variables are created on the way.
+
+**Risk:** `write`
+
+```ts
+await corsair.sendblue.api.contacts.create({
+	number: '+14155551234',
+	first_name: 'John',
+	last_name: 'Doe',
+	tags: ['VIP', 'Customer'],
+	custom_variables: { 'Lead Source': 'Website', Plan: 'Enterprise' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | Contact's phone number in E.164 format (preferred) |
+| `assigned_to_email` | `string` | No | Email of assigned user (preferred) |
+| `custom_variables` | `Record<string, string>` | No | Custom key-value pairs. Keys are human-readable labels; new labels are auto-created. |
+| `email` | `string \| null` | No | Contact's own email address. Enabled accounts may send a valid address or null. Surrounding whitespace is trimmed. With update_if_exists, null clears the saved email and omission preserves it. |
+| `first_name` | `string` | No | Contact's first name (preferred) |
+| `last_name` | `string` | No | Contact's last name (preferred) |
+| `sendblue_number` | `string` | No | Associated Sendblue phone number to send with (preferred) |
+| `tags` | `string[]` | No | Tags for the contact |
+| `update_if_exists` | `boolean` | No | If true, updates the contact if it already exists |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  companyName?: string | null,
+  sendblueNumber?: string | null,
+  assignedToEmail?: string | null,
+  customVariables?: Record<string, JsonValue> | null,
+  assigned_to_email?: string | null,
+  company_name?: string | null,
+  contact_id?: string | null,
+  created_at?: string | null,
+  custom_variables?: Record<string, string | null> | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  opt_out?: boolean | null,
+  phone?: string | null,
+  sendblue_number?: string | null,
+  tags?: string[] | null,
+  verified?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`contacts.createMany`
+
+Add several contacts. The call can succeed while some fail, so read failures.
+
+**Risk:** `write`
+
+```ts
+await corsair.sendblue.api.contacts.createMany({
+	contacts: [{
+		first_name: 'John',
+		last_name: 'Doe',
+		phone: '+14155551234',
+		tags: ['VIP'],
+		custom_variables: { 'Lead Source': 'Website' },
+	}, { phone: '+14155555678' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  phone: string,
+  company_name?: string,
+  custom_variables?: Record<string, string>,
+  email?: string | null,
+  first_name?: string,
+  last_name?: string,
+  tags?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+| `numberOfContactsCreated` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  companyName?: string | null,
+  sendblueNumber?: string | null,
+  assignedToEmail?: string | null,
+  customVariables?: Record<string, JsonValue> | null,
+  assigned_to_email?: string | null,
+  company_name?: string | null,
+  contact_id?: string | null,
+  created_at?: string | null,
+  custom_variables?: Record<string, string | null> | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  opt_out?: boolean | null,
+  phone?: string | null,
+  sendblue_number?: string | null,
+  tags?: string[] | null,
+  verified?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+{
+  contact?: Record<string, JsonValue> | null,
+  error?: string | null,
+  code?: string | null,
+  error_code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Read one contact by phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.contacts.get({ phone_number: '+14155559876' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | Phone number, such as +14155551234 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  companyName?: string | null,
+  sendblueNumber?: string | null,
+  assignedToEmail?: string | null,
+  customVariables?: Record<string, JsonValue> | null,
+  assigned_to_email?: string | null,
+  company_name?: string | null,
+  contact_id?: string | null,
+  created_at?: string | null,
+  custom_variables?: Record<string, string | null> | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  opt_out?: boolean | null,
+  phone?: string | null,
+  sendblue_number?: string | null,
+  tags?: string[] | null,
+  verified?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts, newest first. Pass next_cursor back as cursor, with the same filters, until it is null.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.contacts.list({ created_at_gte: '2026-01-01T00:00:00Z', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cid` | `string` | No | Only the contact with this ID |
+| `created_at_gte` | `string` | No | Filter contacts created at or after this ISO 8601 timestamp (event recovery) |
+| `cursor` | `string` | No | next_cursor from the previous page |
+| `limit` | `number` | No | Contacts per page. Default 100. |
+| `phone_number` | `string` | No | Filter by phone number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  companyName?: string | null,
+  sendblueNumber?: string | null,
+  assignedToEmail?: string | null,
+  customVariables?: Record<string, JsonValue> | null,
+  assigned_to_email?: string | null,
+  company_name?: string | null,
+  contact_id?: string | null,
+  created_at?: string | null,
+  custom_variables?: Record<string, string | null> | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  opt_out?: boolean | null,
+  phone?: string | null,
+  sendblue_number?: string | null,
+  tags?: string[] | null,
+  verified?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookup
+
+`contacts.lookup`
+
+Look up 1 to 100 phone numbers. Returns the ID and tags of those you have, and the numbers you don't.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.contacts.lookup({
+	phone_numbers: ['+12025550100', '+12025550101', '+12025550102'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_numbers` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+| `not_found` | `string[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  contact_id?: string | null,
+  phone?: string | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`contacts.remove`
+
+Delete a contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.contacts.remove({ phone_number: '+14155559876' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | Phone number, such as +14155551234 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## removeMany
+
+`contacts.removeMany`
+
+Delete several contacts by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.contacts.removeMany({
+	contact_ids: ['44444444-4444-4444-8444-000000000001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_ids` | `string[]` | Yes | Array of phone numbers in E.164 format to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## sendVerification
+
+`contacts.sendVerification`
+
+Send a verification message to a contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.contacts.sendVerification({ number: '+14155559876' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | Phone number to verify |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## setOptOut
+
+`contacts.setOptOut`
+
+Stop messages to a person, or allow them again with opted_out false. Only allow them again when the person asked for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.contacts.setOptOut({ number: '+14155551234', opted_out: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | Phone number in E.164 format |
+| `opted_out` | `boolean` | No | Set to false to opt the contact back in (defaults to true) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| null` | No | — |
+| `opted_out` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change a contact. Only the fields given change, and custom variables are merged.
+
+**Risk:** `write`
+
+```ts
+await corsair.sendblue.api.contacts.update({
+	phone_number: '+14155551234',
+	tags: ['VIP', 'Enterprise'],
+	email: null,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | Phone number, such as +14155551234 |
+| `assigned_to_email` | `string` | No | Email of assigned user (preferred) |
+| `company_name` | `string` | No | Company name (preferred) |
+| `custom_variables` | `Record<string, string>` | No | Custom key-value pairs. Merged with existing variables (not replaced). |
+| `email` | `string \| null` | No | Contact's own email address. For enabled accounts, send a valid address to set it or null to clear it. Omit the field to preserve its value. Blank strings and unknown.com addresses are invalid. |
+| `first_name` | `string` | No | Contact's first name (preferred) |
+| `last_name` | `string` | No | Contact's last name (preferred) |
+| `sendblue_number` | `string` | No | Associated Sendblue phone number (preferred) |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  companyName?: string | null,
+  sendblueNumber?: string | null,
+  assignedToEmail?: string | null,
+  customVariables?: Record<string, JsonValue> | null,
+  assigned_to_email?: string | null,
+  company_name?: string | null,
+  contact_id?: string | null,
+  created_at?: string | null,
+  custom_variables?: Record<string, string | null> | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  opt_out?: boolean | null,
+  phone?: string | null,
+  sendblue_number?: string | null,
+  tags?: string[] | null,
+  verified?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
