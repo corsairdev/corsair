@@ -124,16 +124,20 @@ describe('gemini on managed pricing', () => {
 				() =>
 					api.videos.generateVideos({ prompt, videoUri: 'https://g/files/x' }),
 				() => api.videos.generateVideos({ prompt, resolution: '4k' }),
-				() =>
-					api.decisions.create({
-						input: [
-							{
-								type: 'document',
-								uri: 'https://generativelanguage.googleapis.com/v1beta/files/x',
-							},
-						],
-						questions: { a: { type: 'noul', instructions: 'Is it?' } },
-					}),
+				...[
+					'https://generativelanguage.googleapis.com/v1beta/files/x',
+					'https://generativelanguage.mtls.googleapis.com/v1beta/files/x',
+					'https://%67enerativelanguage.googleapis.com/v1beta/files/x',
+					'https://GENERATIVELANGUAGE.googleapis.com./v1beta/files/x',
+					'files/x',
+					'x',
+				].map(
+					(uri) => () =>
+						api.decisions.create({
+							input: [{ type: 'document', uri }],
+							questions: { a: { type: 'noul', instructions: 'Is it?' } },
+						}),
+				),
 				() => api.interactions.create({ model: 'm', input: 'x' }),
 				() => api.interactions.get({ id: 'v1_x' }),
 				() => api.interactions.delete({ id: 'v1_x' }),
