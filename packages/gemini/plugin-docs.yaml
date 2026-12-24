@@ -1,5 +1,32 @@
 displayName: Gemini
-description: Google multimodal AI API for text, image, and code generation with Gemini models.
+description: Google's Gemini API for text, images, speech, video, decisions, embeddings and agents.
 connect:
   check:
     op: models.listModels
+overviewNote: |
+  Create a key in [Google AI Studio](https://aistudio.google.com/apikey). On a prepaid project with no balance, everything that runs a model or uploads a file answers HTTP 402.
+
+  Google shut Veo down on the Gemini API, so `videos.generateVideos` now uses Gemini Omni. It returns an `interactionId`, which `videos.waitForVideo` turns into the file and `previousInteractionId` turns into an edit of the same video.
+  With `authType: 'managed_pricing'`, `decisions.create`, `images.generateImage` and new videos run on Corsair's Gemini key and are billed in Corsair credits. Do not pass `key` with it. That project is shared, so uploaded files, `interactions`, 4K video, `gemini-3-pro-image` and editing an earlier video need your own key.
+
+  `decisions.create` answers yes/no, multiple-choice and rating questions with a probability for each answer instead of written text.
+examples:
+  read:
+    path: content.generateContent
+    title: Ask a question
+    args: {"contents": [{"role": "user", "parts": [{"text": "What changed in TypeScript 5.9?"}]}], "tools": [{"googleSearch": {}}]}
+  write:
+    path: videos.generateVideos
+    title: Start a video
+    args: {"prompt": "A marble rolling along a wooden track", "durationSeconds": 5}
+apiExamples:
+  decisions.create:
+    args: {"input": "The blue mug I ordered arrived cracked.", "questions": {"damaged": {"type": "noul", "instructions": "Did the item arrive damaged?"}, "team": {"type": "choice", "instructions": "Which team handles it?", "criteria": {"returns": "Broken or wrong items", "billing": "Payments and refunds"}}}}
+  interactions.create:
+    args: {"model": "gemini-3.8-flash", "input": "Summarize this week in space news", "tools": [{"type": "google_search"}]}
+  audio.generateSpeech:
+    args: {"text": "Have a wonderful day!", "style": "cheerful and friendly"}
+  content.embedContent:
+    args: {"content": {"parts": [{"text": "hello"}]}, "outputDimensionality": 768}
+  images.generateImage:
+    args: {"prompt": "A red bicycle against a white wall", "generationConfig": {"imageConfig": {"aspectRatio": "16:9"}}}
