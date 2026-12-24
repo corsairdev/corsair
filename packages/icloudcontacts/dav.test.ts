@@ -19,6 +19,8 @@ beforeEach(() => {
 	forgetAccounts();
 	icloud = new FakeICloud();
 	jest.spyOn(globalThis, 'fetch').mockImplementation(icloud.fetch);
+	// unknown: setTimeout's type also carries Node's promisify variant, which nothing here
+	// calls. Typing the stand-in for it would mean writing that variant too.
 	jest.spyOn(globalThis, 'setTimeout').mockImplementation(((
 		run: () => void,
 	) => {

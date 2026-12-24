@@ -166,6 +166,11 @@ export function readCards(text: string): Card[] {
 			}
 		while (/^[ \t]/.test(lines[i + 1] ?? ''))
 			pieces.push((lines[++i] ?? '').slice(1));
+		// Version 2.1 also writes a photo as bare rows of base64, not indented, up to a
+		// blank line. No property looks like that: each has a colon.
+		if (/^[^:]*;(?:ENCODING=)?(?:BASE64|B)[;:]/i.test(start))
+			while (/^[A-Za-z\d+/]+={0,2}\s*$/.test(lines[i + 1] ?? ''))
+				pieces.push((lines[++i] ?? '').trim());
 		const line = pieces
 			.join('')
 			// XML and vCard have no way to hold these, and iCloud refuses them.
@@ -489,6 +494,14 @@ function place(card: Card, name: string, lines: Line[]): Card {
 	return [...kept.slice(0, index), ...lines, ...kept.slice(index)];
 }
 
+/** What a line says beside its label, such as the mark for a date without a year. True as long as the value is. */
+const otherParams = ({ head }: Line) =>
+	splitOutsideQuotes(head, ';')
+		.slice(1)
+		.filter((param) => param.includes('=') && !/^type=/i.test(param))
+		.map((param) => `;${param}`)
+		.join('');
+
 type Entry = {
 	value: string;
 	label?: string | null;
@@ -579,7 +592,7 @@ function setLabeled(card: Card, kind: Kind, entries: Entry[]): Card {
 			...(preferred ? ['pref'] : []),
 		]
 			.map((type) => `;type=${type}`)
-			.join('')}${entry.params ?? ''}`;
+			.join('')}${old ? otherParams(old) : (entry.params ?? '')}`;
 		// A new label for an old value: what else its group says about it stays true.
 		let group = '';
 		if (old?.group && alone(old.group)) {

@@ -128,7 +128,10 @@ async function readBytes(request: DavRequest, response: Response) {
 	return Buffer.concat(chunks);
 }
 
-/** A write that ended without a clear answer: iCloud may have saved it all the same. */
+/**
+ * A write that ended without a clear answer: iCloud may have saved it all the same.
+ * unknown: callers pass what they caught, which JavaScript lets be anything.
+ */
 export const mayHaveLanded = (error: unknown) =>
 	(error instanceof ICloudContactsError && error.code === 'network') ||
 	(error instanceof ApiError && (error.status >= 500 || error.status < 400));

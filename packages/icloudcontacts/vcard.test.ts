@@ -371,6 +371,7 @@ describe('search', () => {
 		expect(score(card('TEL:+91 20 2555 0100'), '+1 202 555 0100')).toBe(0);
 		expect(score(card('TEL:+91 20 2555 0100'), '20 2555 0100')).toBe(90);
 		expect(score(card('TEL:9912345678901'), '12345678')).toBe(0);
+		expect(score(card('TEL:+49 30 4155550199'), '4155550199')).toBe(0);
 		expect(score(card('EMAIL:ana@localhost.example'), 'ana@localhost')).toBe(0);
 		expect(score(card('EMAIL:ana@localhost'), 'ana@localhost')).toBe(100);
 	});
@@ -581,6 +582,58 @@ describe('what a review found', () => {
 				change({ addresses: sent.map((a) => ({ ...a, poBox: null })) }, two),
 			).addresses.map(({ poBox }) => poBox),
 		).toEqual([null, null]);
+	});
+
+	it('reads a 2.1 photo written as bare rows', () => {
+		const jpeg = Buffer.concat([
+			Buffer.from([0xff, 0xd8, 0xff]),
+			Buffer.alloc(200, 7),
+		]);
+		const rows = jpeg.toString('base64').match(/.{1,60}/g) ?? [];
+		for (const head of [
+			'PHOTO;ENCODING=BASE64;TYPE=JPEG:',
+			'PHOTO;JPEG;BASE64:',
+			`PHOTO;TYPE=JPEG;ENCODING=b:${rows.shift()}`,
+		]) {
+			const body = head.endsWith(':')
+				? (jpeg.toString('base64').match(/.{1,60}/g) ?? [])
+				: rows;
+			const [card] = readCards(
+				[
+					'BEGIN:VCARD',
+					'VERSION:2.1',
+					'N:Li;Bo',
+					head,
+					...body,
+					'',
+					'TEL;CELL:+1 555 0100',
+					'END:VCARD',
+				].join('\r\n'),
+			);
+			const { card: made, leftOut } = adoptCard(card!, 'N');
+			expect(photoOf(made)).toEqual({ bytes: jpeg });
+			expect(leftOut).toEqual([]);
+			expect(describeCard(made, place).phones).toEqual([
+				{ phone: '+1 555 0100', label: 'mobile' },
+			]);
+		}
+	});
+
+	it('keeps a date without a year that way under a new label', () => {
+		const old = vcf(
+			'N:X;;;;',
+			'FN:X',
+			'item1.X-ABDATE;X-APPLE-OMIT-YEAR=1604;type=pref:1604-09-12',
+			'item1.X-ABLabel:_$!<Anniversary>!$_',
+		);
+		const text = change(
+			{ dates: [{ date: '--09-12', label: 'Moved in' }] },
+			old,
+		);
+		expect(text).toMatch(
+			/X-ABDATE;type=pref;X-APPLE-OMIT-YEAR=1604:1604-09-12\r\nitem\d+\.X-ABLabel:Moved in/,
+		);
+		expect(text).not.toContain('Anniversary');
 	});
 
 	it('keeps both kinds of related name on import', () => {

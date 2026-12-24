@@ -378,7 +378,7 @@ export const contacts = {
 				reason: string;
 				contactId: string | null;
 			}[] = [];
-			let refusal: unknown;
+			let refusal: ApiError | ICloudContactsError | undefined;
 			const add = async (card: Card) => {
 				const uid = randomUUID().toUpperCase();
 				const contactId = `${uid}.vcf`;
