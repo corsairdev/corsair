@@ -1,0 +1,266 @@
+---
+title: "Ontraport API: Inboxes"
+sidebarTitle: "Inboxes"
+description: "Ontraport API reference for Inboxes: 6 `ontraport.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ontraport API reference](/plugins/ontraport/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`inboxes.create`
+
+Create an inbox and say who gets its conversations.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.inboxes.create({ name: 'My Inbox', default_assignee: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `default_assignee` | `string \| number` | Yes | User ID |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | boolean | null,
+  default_assignee?: string | number | boolean | null,
+  id?: string | number | null,
+  is_default?: string | number | boolean | null,
+  date?: string | number | boolean | null,
+  dlm?: string | number | boolean | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`inboxes.delete`
+
+Delete an inbox. Its conversations move to the default inbox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.inboxes.delete({ id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`inboxes.deleteMany`
+
+Delete several inboxes. Their conversations move to the default inbox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.inboxes.deleteMany({
+	ids: [2, 3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `performAll` | `1` | No | 1 applies the change to every record the group, condition or search finds |
+| `group_id` | `string \| number` | No | Saved group of the records |
+| `condition` | `string \| any[]` | No | Conditions, as a list or JSON text, such as [&#123;"field":&#123;"field":"email"&#125;,"op":"=","value":&#123;"value":"alex@example.org"&#125;&#125;] |
+| `search` | `string` | No | Text the records must contain |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Most records to change |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`inboxes.get`
+
+Get an inbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.inboxes.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `default_assignee` | `string \| number \| boolean \| null` | No | — |
+| `is_default` | `string \| number \| boolean \| null` | No | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+| `dlm` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`inboxes.list`
+
+List inboxes.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.inboxes.list({ range: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Records to return, 50 at most |
+| `sort` | `string` | No | Field to sort by |
+| `sortDir` | `asc \| desc` | No | — |
+| `condition` | `string \| any[]` | No | Conditions, as a list or JSON text, such as [&#123;"field":&#123;"field":"email"&#125;,"op":"=","value":&#123;"value":"alex@example.org"&#125;&#125;] |
+| `search` | `string` | No | Text to look for |
+| `searchNotes` | `boolean` | No | Also search notes. Only with search |
+| `group_id` | `string \| number` | No | Only records of this saved group |
+| `externs` | `string` | No | Related fields to add, such as owner//firstname |
+| `listFields` | `string` | No | Fields to return, separated by commas |
+| `user_readable` | `CSV \| RAW` | No | CSV returns names in place of IDs |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  default_assignee?: string | number | boolean | null,
+  is_default?: string | number | boolean | null,
+  date?: string | number | boolean | null,
+  dlm?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`inboxes.update`
+
+Rename an inbox or change who gets its conversations.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.inboxes.update({ id: 2, name: 'New Inbox', default_assignee: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `default_assignee` | `string \| number` | No | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attrs` | `object \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attrs full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,869 @@
+displayName: Ontraport
+domain: ontraport.com
+category: marketing
+description: Manage Ontraport contacts, tags, tasks, conversations and calendar events. Look up orders and transactions, take payments and refund them.
+readmeAuthLine: Create an API key under **Administration > Integrations > Ontraport API Instructions and Key Manager**, and copy its App ID too.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+    app_id:
+      required: true
+      label: App ID
+      placeholder: 2_12345_AbCdEfGhI
+      example: 2_12345_AbCdEfGhI
+  check:
+    op: tags.list
+    args:
+      range: 1
+overviewNote: |-
+  1. In Ontraport, open **Administration > Integrations > Ontraport API Instructions and Key Manager** and create a key with the permissions the agent needs. Some accounts have to apply for API access first, which Ontraport answers in one or two working days.
+  2. Copy the **API Key** and the **App ID** here. The App ID looks like `2_12345_AbCdEfGhI`.
+
+  Contacts have object type 0, and your own custom objects start at 10000. `objects.getFields` lists the fields of any type by their real name, such as `f1500`, and `objects.count` counts records. Send fields that have no input of their own in `custom_fields` (contacts) or `fields` (other objects). A list field takes option IDs written like `*/*1*/*2*/*`.
+
+  Lists return 50 records at most. Raise `start` by 50 for the next page. Filter with `condition`, for example `[{"field":{"field":"email"},"op":"=","value":{"value":"alex@example.org"}}]`.
+
+  Saving a contact, adding a tag or finishing a task can start your automations, which may send messages. Bulk calls need `ids`, or `performAll: 1` with a group, condition or search, so a forgotten filter can't touch every record. Consent to bulk email and texts has its own operation, `contacts.setConsent`, which asks for approval.
+
+  Card numbers are never accepted. Charge a saved card with `cc_id`, or a card token made by Ontraport's own form. Ontraport allows 180 requests a minute.
+
+  Ontraport doesn't sign its webhooks, so this plugin can list and create them but doesn't receive them.
+
+  [API reference](https://api.ontraport.com/doc/) · [Get a key](https://ontraport.com/support/Integrations/obtain-ontraport-api-key-and-app-id)
+examples:
+  read:
+    path: contacts.list
+    title: Find contacts by last name
+    args:
+      condition:
+      - field:
+          field: lastname
+        op: '='
+        value:
+          value: Smith
+      listFields: id,firstname,email
+  write:
+    path: contacts.saveOrUpdate
+    title: Save a contact without a duplicate
+    args:
+      email: alex@example.org
+      firstname: Alex
+apiExamples:
+  objects.list:
+    args:
+      objectID: 0
+      sort: lastname
+      sortDir: desc
+      condition:
+      - field:
+          field: lastname
+        op: '='
+        value:
+          value: Smith
+  objects.get:
+    args:
+      objectID: 14
+      id: 1
+  objects.listByTag:
+    args:
+      objectID: 0
+      tag_id: 1
+      listFields: id,owner,firstname,lastname,email
+  objects.findByEmail:
+    args:
+      objectID: 0
+      email: tester@ontraport.com
+      all: 0
+  objects.getByUniqueId:
+    args:
+      objectID: 0
+      unique_id: DQRO001
+  objects.getFields:
+    args:
+      objectID: 0
+      sections: true
+  objects.count:
+    args:
+      objectID: 0
+  objects.listSections:
+    args:
+      objectID: 0
+      section: Contact Information
+  objects.create:
+    args:
+      objectID: 0
+      fields:
+        firstname: Mary
+        email: msmith@ontraport.com
+  objects.update:
+    args:
+      objectID: 0
+      id: 7
+      fields:
+        lastname: Smyth
+  objects.saveOrUpdate:
+    args:
+      objectID: 0
+      fields:
+        firstname: Marie
+        email: msmith@ontraport.com
+  customObjects.create:
+    args:
+      objectID: 10003
+      fields:
+        firstname: Mary
+        email: msmith@ontraport.com
+  customObjects.update:
+    args:
+      objectID: 10003
+      id: 7
+      fields:
+        lastname: Smyth
+  customObjects.saveOrUpdate:
+    args:
+      objectID: 10003
+      fields:
+        firstname: Marie
+        email: msmith@ontraport.com
+  objects.delete:
+    args:
+      objectID: 0
+      id: 4
+  objects.deleteMany:
+    args:
+      objectID: 14
+      ids:
+      - 1
+      - 2
+  objects.addFields:
+    args:
+      objectID: 0
+      name: Contact Information
+      fields:
+      - - alias: My New Field
+          type: text
+      - []
+      - - alias: My New Dropdown
+          type: drop
+          options:
+            add:
+            - first
+            - second
+  objects.updateFields:
+    args:
+      objectID: 0
+      name: Contact Information
+      fields:
+      - - field: f1558
+          alias: Changed New Field
+          type: longtext
+  objects.deleteField:
+    args:
+      objectID: 0
+      field: f1234
+  objects.addTags:
+    args:
+      objectID: 0
+      add_list:
+      - 2
+      ids:
+      - 6
+  objects.addTagsInBulk:
+    args:
+      objectID: 0
+      add_list:
+      - 2
+      performAll: 1
+      group_id: 5
+  objects.addTagsByName:
+    args:
+      objectID: 0
+      ids:
+      - 2
+      add_names:
+      - Blue
+      - Yellow
+  objects.subscribe:
+    args:
+      objectID: 0
+      add_list:
+      - 3
+      ids:
+      - 2
+      sub_type: Campaign
+  objects.addToSequences:
+    args:
+      objectID: 0
+      add_list:
+      - 1
+      ids:
+      - 6
+  objects.removeTags:
+    args:
+      objectID: 0
+      remove_list:
+      - 2
+      ids:
+      - 6
+  objects.removeTagsInBulk:
+    args:
+      objectID: 0
+      remove_list:
+      - 2
+      performAll: 1
+      group_id: 5
+  objects.removeTagsByName:
+    args:
+      objectID: 0
+      ids:
+      - 2
+      remove_names:
+      - Blue
+      - Yellow
+  objects.unsubscribe:
+    args:
+      objectID: 0
+      remove_list:
+      - 3
+      ids:
+      - 2
+      sub_type: Campaign
+  objects.removeFromSequences:
+    args:
+      objectID: 0
+      remove_list:
+      - 1
+      ids:
+      - 6
+  objects.pause:
+    args:
+      objectID: 5
+      ids:
+      - 1
+  objects.unpause:
+    args:
+      objectID: 5
+      ids:
+      - 1
+  calendarEvents.list:
+    args:
+      start_time: 1625248800
+  calendarEvents.get:
+    args:
+      id: '6_1625248800'
+  calendarTemplates.list:
+    args:
+      range: 10
+  calendarTemplates.get:
+    args:
+      id: 1
+  calendarEventTypes.list:
+    args:
+      range: 10
+  calendarEventTypes.get:
+    args:
+      id: 1
+  automations.list:
+    args:
+      range: 10
+  automations.get:
+    args:
+      id: 1
+  contacts.list:
+    args:
+      range: 10
+  contacts.get:
+    args:
+      id: 1
+  commissions.list:
+    args:
+      range: 10
+  commissions.get:
+    args:
+      id: 1
+  creditCards.list:
+    args:
+      range: 10
+  creditCards.get:
+    args:
+      id: 1
+  forms.list:
+    args:
+      range: 10
+  forms.get:
+    args:
+      id: 1
+  groups.list:
+    args:
+      range: 10
+  groups.get:
+    args:
+      id: 1
+  inboxes.list:
+    args:
+      range: 10
+  inboxes.get:
+    args:
+      id: 1
+  channels.list:
+    args:
+      range: 10
+  channels.get:
+    args:
+      id: 1
+  conversations.list:
+    args:
+      range: 10
+  conversations.get:
+    args:
+      id: 1
+  spamConversations.list:
+    args:
+      range: 10
+  spamConversations.get:
+    args:
+      id: 1
+  landingPages.list:
+    args:
+      range: 10
+  landingPages.get:
+    args:
+      id: 1
+  messages.list:
+    args:
+      range: 10
+  messages.get:
+    args:
+      id: 1
+  offers.list:
+    args:
+      range: 10
+  offers.get:
+    args:
+      id: 1
+  openOrders.list:
+    args:
+      range: 10
+  openOrders.get:
+    args:
+      id: 1
+  orders.list:
+    args:
+      range: 10
+  orders.get:
+    args:
+      id: 1
+  products.list:
+    args:
+      range: 10
+  products.get:
+    args:
+      id: 1
+  purchaseLogs.list:
+    args:
+      range: 10
+  purchaseLogs.get:
+    args:
+      id: 1
+  purchases.list:
+    args:
+      range: 10
+  purchases.get:
+    args:
+      id: 1
+  rules.list:
+    args:
+      range: 10
+  rules.get:
+    args:
+      id: 1
+  sites.list:
+    args:
+      range: 10
+  sites.get:
+    args:
+      id: 1
+  siteMembers.list:
+    args:
+      range: 10
+  siteMembers.get:
+    args:
+      id: 1
+  transactions.list:
+    args:
+      range: 10
+  transactions.get:
+    args:
+      id: 1
+  tags.list:
+    args:
+      range: 1
+  tags.get:
+    args:
+      id: 1
+  tagSubscribers.list:
+    args:
+      range: 10
+  tagSubscribers.get:
+    args:
+      id: 1
+  tasks.list:
+    args:
+      range: 10
+  tasks.get:
+    args:
+      id: 1
+  webhooks.list:
+    args:
+      range: 10
+  webhooks.get:
+    args:
+      id: 1
+  webhookLogs.list:
+    args:
+      range: 10
+  webhookLogs.get:
+    args:
+      id: 1
+  contacts.create:
+    args:
+      firstname: Angie
+      lastname: Lopez
+      email: alopez@ontraport.com
+      custom_fields:
+        f1500: '*/*1*/*'
+  contacts.update:
+    args:
+      id: 29
+      firstname: Bob
+      email: bob@ontraport.com
+  contacts.saveOrUpdate:
+    args:
+      firstname: John
+      lastname: Doe
+      email: user@ontraport.com
+  contacts.setConsent:
+    args:
+      id: 29
+      bulk_mail: 1
+  contacts.delete:
+    args:
+      id: 2
+  contacts.deleteMany:
+    args:
+      ids:
+      - 2
+      - 3
+  calendarEvents.create:
+    args:
+      title: Planning
+      start_time: 1625248800
+      duration: 1800
+      location: My House
+      staff_id: 1
+  calendarEvents.update:
+    args:
+      id: '6_1625248800'
+      title: Edited
+      guestInfo:
+        removedList:
+        - '0_1'
+  calendarEvents.setGuestStatus:
+    args:
+      guest_id: '0_1'
+      ids:
+      - '3_1625358600'
+      status: 1
+  calendarEvents.removeGuest:
+    args:
+      guest_id: '0_1'
+      ids:
+      - '3_1625445000'
+  calendarEvents.delete:
+    args:
+      id: '2_1625335200'
+      edit_scope: 2
+  calendarEvents.listGuests:
+    args:
+      event_id: '6_1625248800'
+  calendarEvents.listPotentialGuests:
+    args:
+      search: Mary
+  calendarTemplates.create:
+    args:
+      name: New Template
+      title: Template for Events
+      staff_id: 1
+  calendarTemplates.update:
+    args:
+      id: 2
+      title: New Title
+  calendarTemplates.delete:
+    args:
+      id: 1
+  calendarEventTypes.create:
+    args:
+      name: Check-in
+  calendarEventTypes.delete:
+    args:
+      id: 6
+  creditCards.setDefault:
+    args:
+      id: 11
+  forms.getHtml:
+    args:
+      id: 4
+  forms.listBlocks:
+    args:
+      page: 0
+  forms.listBlocksByName:
+    args:
+      name: myLandingPage
+  forms.save:
+    args:
+      name: Newsletter Signup
+      object_type_id: 0
+      fields:
+      - name: email
+        required: true
+      settings:
+        tags:
+        - 3
+  landingPages.getHostedUrl:
+    args:
+      id: 1
+  groups.delete:
+    args:
+      id: 2
+  inboxes.create:
+    args:
+      name: My Inbox
+      default_assignee: 1
+  inboxes.update:
+    args:
+      id: 2
+      name: New Inbox
+      default_assignee: 1
+  inboxes.delete:
+    args:
+      id: 2
+  inboxes.deleteMany:
+    args:
+      ids:
+      - 2
+      - 3
+  channels.create:
+    args:
+      name: My Channel
+      sms_number: 1
+      default_routing: 1
+      channel_type: sms
+  channels.update:
+    args:
+      id: 1
+      name: New
+  channels.delete:
+    args:
+      id: 2
+  channels.deleteMany:
+    args:
+      ids:
+      - 2
+      - 3
+  conversations.create:
+    args:
+      contact_id: 103
+      channel_id: 11
+  conversations.listMessages:
+    args:
+      id: 105
+      include_logs: 0
+  conversations.getCounts:
+    args:
+      inboxID: 1
+  conversations.open:
+    args:
+      id: 102
+  conversations.close:
+    args:
+      id: 102
+  conversations.markRead:
+    args:
+      id: 102
+  conversations.markUnread:
+    args:
+      id: 102
+  conversations.markSpam:
+    args:
+      id: 102
+  conversations.unmarkSpam:
+    args:
+      id: 102
+  conversations.delete:
+    args:
+      id: 2
+  conversations.deleteMany:
+    args:
+      ids:
+      - 2
+      - 3
+  conversations.saveDraft:
+    args:
+      id: 102
+      base_version: ''
+      body: |-
+        Hi Mary,
+
+        Monday at 10am works for us.
+  conversations.send:
+    args:
+      id: 102
+      draft_version: 99f559d2e1bd7b1790b965c9633da72c
+      review_token: 5d0b1f2e6c3a49f8b7e1a2c4d6f80913
+  spamConversations.restore:
+    args:
+      ids:
+      - 2
+  messages.create:
+    args:
+      alias: Test Email
+      subject: Hi, [First Name]
+      type: e-mail
+      object_type_id: 0
+      message_body: Sample message body
+  messages.update:
+    args:
+      id: 4
+      alias: New Name
+  messages.send:
+    args:
+      objectID: 0
+      criteria:
+        ids:
+        - 1
+        - 2
+      message:
+        id: 39
+        type: e-mail
+  offers.create:
+    args:
+      name: Bundle
+      public: 1
+      data:
+        products:
+        - quantity: 2
+          price:
+          - price: '2.99'
+            payment_count: 1
+            unit: month
+          type: single
+          name: product
+          id: '6'
+        hasTaxes: false
+  offers.update:
+    args:
+      id: 1
+      name: Low Offer
+  products.create:
+    args:
+      name: product
+      price: 2.99
+  products.update:
+    args:
+      id: 1
+      name: product
+      price: 5
+  products.delete:
+    args:
+      id: 2
+  products.deleteMany:
+    args:
+      ids:
+      - 2
+      - 3
+  orders.delete:
+    args:
+      id: 2
+  orders.deleteMany:
+    args:
+      ids:
+      - 2
+      - 3
+  rules.create:
+    args:
+      name: Welcome
+      events: Contact_added_to_campaign(1)
+      actions: Add_contact_to_category(1)
+      object_type_id: 0
+  rules.update:
+    args:
+      id: 1
+      actions: Add_contact_to_category(2)
+      object_type_id: 0
+  rules.delete:
+    args:
+      id: 2
+  rules.deleteMany:
+    args:
+      ids:
+      - 2
+      - 3
+  tags.create:
+    args:
+      tag_name: api_tag
+      object_type_id: 0
+  tags.rename:
+    args:
+      id: 1
+      tag_name: updated_tag
+  tags.delete:
+    args:
+      id: 2
+  tags.deleteMany:
+    args:
+      ids:
+      - 2
+      - 3
+  tasks.update:
+    args:
+      id: 1
+      status: 2
+  tasks.assign:
+    args:
+      object_type_id: 0
+      ids:
+      - 31
+      message:
+        id: 6
+        type: Task
+        due_date: 7
+        task_owner: 1
+  tasks.cancel:
+    args:
+      objectID: 0
+      ids:
+      - 1
+  tasks.complete:
+    args:
+      object_type_id: 0
+      ids:
+      - 3
+      data:
+        outcome: :=success
+        task_form_lastname: Green
+  tasks.reschedule:
+    args:
+      id: 2
+      newtime: 1713628490
+  webhooks.subscribe:
+    args:
+      url: https://testme.com
+      event: object_create(0)
+      data:
+        format: notify
+  webhooks.unsubscribe:
+    args:
+      id: 2
+  transactions.charge:
+    args:
+      contact_id: 1
+      gateway_id: 1
+      invoice_template: 1
+      cc_id: 3
+      offer:
+        products:
+        - id: 5
+          quantity: 1
+          price:
+          - price: 10
+            payment_count: 1
+            unit: month
+          type: one_time
+  transactions.log:
+    args:
+      contact_id: 1
+      invoice_template: -1
+      log_method: 4
+      log_details: 'Paid via Stripe (ref #ch_1234)'
+      offer:
+        products:
+        - id: 5
+          quantity: 1
+          price:
+          - price: 10
+            payment_count: 1
+            unit: month
+          type: one_time
+  transactions.createInvoice:
+    args:
+      contact_id: 1
+      gateway_id: 1
+      send_invoice: true
+      due_on: 15
+      offer:
+        products:
+        - id: 5
+          quantity: 1
+          price:
+          - price: 10
+            payment_count: 1
+            unit: month
+          type: one_time
+  transactions.payInvoice:
+    args:
+      invoice_id: 1
+      cc_id: 1
+  transactions.refund:
+    args:
+      ids:
+      - 2
+  transactions.rerun:
+    args:
+      ids:
+      - 2
+  transactions.rerunCommissions:
+    args:
+      ids:
+      - 2
+  transactions.resendInvoice:
+    args:
+      ids:
+      - 2
+  transactions.void:
+    args:
+      ids:
+      - 2
+  transactions.writeOff:
+    args:
+      ids:
+      - 2
+  transactions.sendToCollections:
+    args:
+      id: 1
+  transactions.markDeclined:
+    args:
+      id: 1
+  transactions.markPaid:
+    args:
+      id: 4
+      type: 3
+  transactions.listInvoicePayments:
+    args:
+      invoice_id: 27
+  openOrders.getDetails:
+    args:
+      id: 2
+  openOrders.update:
+    args:
+      offer:
+        products:
+        - id: 1
+          price:
+          - price: 10
+            id: 1
+        offer_id: 8
+        order_id: 1
+        cc_id: 2

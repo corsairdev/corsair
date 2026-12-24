@@ -1,0 +1,307 @@
+---
+title: "Ontraport API: Messages"
+sidebarTitle: "Messages"
+description: "Ontraport API reference for Messages: 5 `ontraport.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ontraport API reference](/plugins/ontraport/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`messages.create`
+
+Save an email, SMS or task template. It sends nothing. type is e-mail (HTML), template (ONTRAmail), sms or task.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.messages.create({
+	alias: 'Test Email',
+	subject: 'Hi, [First Name]',
+	type: 'e-mail',
+	object_type_id: 0,
+	message_body: 'Sample message body',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string` | No | The message name. |
+| `type` | `string` | Yes | The message type. Types names map as follows: e-mail =&gt; legacy email template =&gt; ONTRAmail sms =&gt; text message task =&gt; task messages Postcard messages can be retrieved but not created through the API. |
+| `transactional_email` | `number` | No | A binary integer flag indicating whether or not this message is transactional email. Values are mapped as follows: 0 =&gt; false 1 =&gt; true Transactional email is NOT marketing email. |
+| `subject` | `string` | No | The email subject line. |
+| `object_type_id` | `string \| number` | No | The ID of the object type associated with the message. The default is 0 for contact objects. This field should only be changed if you are using custom objects. |
+| `from` | `string` | No | Who the message will be sent from. Options are owner , custom , or the desired user ID. |
+| `send_out_name` | `string` | No | If the from field is set to custom , the name the message should come from. |
+| `reply_to_email` | `string` | No | The "reply to" email address. |
+| `plaintext` | `string` | No | For email messages, the plain text version of your email. For SMS messages, the content to be sent. |
+| `send_from` | `string` | No | Emails are automatically sent from your default email address. If you would like to send from another email address, this field can contain any validated email address. |
+| `send_to` | `string` | No | Used only with custom objects and SMS messages. In custom objects, you can use this field to send to another email in a parent/child relationship. |
+| `message_body` | `string` | No | For legacy emails only; the HTML content of the message. |
+| `resource` | `string` | No | For ONTRAmail messages only; the content of the message. Note that this can be extremely complex, so you should start by inspecting the resource that is sent when saving a message from inside the app. |
+| `task_data` | `string` | No | For task messages only; the content of the message. |
+| `due_date` | `string` | No | For task messages only; the number of days after assignment the task will be due. |
+| `task_owner` | `number` | No | The ID of the staff user having ownership of the task. |
+| `task_form` | `number` | No | The ID of the form to be filled out upon task completion. The form must already exist and cannot be created with this endpoint. |
+| `utm_tracking` | `number` | No | A binary flag indicating whether or not the message contains UTM tracking information. |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  date?: string | number | boolean | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`messages.get`
+
+Get a message template.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.messages.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `alias` | `string \| number \| boolean \| null` | No | — |
+| `type` | `string \| number \| boolean \| null` | No | — |
+| `last_save` | `string \| number \| boolean \| null` | No | — |
+| `last_auto` | `string \| number \| boolean \| null` | No | — |
+| `autosave` | `string \| number \| boolean \| null` | No | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+| `mcsent` | `string \| number \| boolean \| null` | No | — |
+| `mcopened` | `string \| number \| boolean \| null` | No | — |
+| `mcclicked` | `string \| number \| boolean \| null` | No | — |
+| `mcabuse` | `string \| number \| boolean \| null` | No | — |
+| `mcunsub` | `string \| number \| boolean \| null` | No | — |
+| `spam_score` | `string \| number \| boolean \| null` | No | — |
+| `subject` | `string \| number \| boolean \| null` | No | — |
+| `object_type_id` | `string \| number \| null` | No | — |
+| `dlm` | `string \| number \| boolean \| null` | No | — |
+| `owner` | `string \| number \| boolean \| null` | No | — |
+| `topic` | `string \| number \| boolean \| null` | No | — |
+| `due_date` | `string \| number \| boolean \| null` | No | — |
+| `task_data` | `string \| number \| boolean \| null` | No | — |
+| `task_notification` | `string \| number \| boolean \| null` | No | — |
+| `task_form` | `string \| number \| boolean \| null` | No | — |
+| `task_owner` | `string \| number \| boolean \| null` | No | — |
+| `task_notification_checkbox` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`messages.list`
+
+List message templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.messages.list({ range: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Records to return, 50 at most |
+| `sort` | `string` | No | Field to sort by |
+| `sortDir` | `asc \| desc` | No | — |
+| `condition` | `string \| any[]` | No | Conditions, as a list or JSON text, such as [&#123;"field":&#123;"field":"email"&#125;,"op":"=","value":&#123;"value":"alex@example.org"&#125;&#125;] |
+| `search` | `string` | No | Text to look for |
+| `searchNotes` | `boolean` | No | Also search notes. Only with search |
+| `group_id` | `string \| number` | No | Only records of this saved group |
+| `externs` | `string` | No | Related fields to add, such as owner//firstname |
+| `listFields` | `string` | No | Fields to return, separated by commas |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  alias?: string | number | boolean | null,
+  type?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`messages.send`
+
+Send a saved message or your own text by email or SMS to these records. It goes out right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.messages.send({
+	objectID: 0,
+	criteria: {
+		ids: [1, 2],
+	},
+	message: { id: 39, type: 'e-mail' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `criteria` | `object` | Yes | Who gets it: ids, or group_id with performAll 1. group_id 0 is everyone |
+| `message` | `object` | Yes | A saved message by id, or the content itself |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  ids: (string | number)[]
+} | {
+  group_id: string | number,
+  performAll: 1
+}
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | number,
+  type?: e-mail | sms,
+  number?: string | number,
+  subject?: string,
+  from?: string,
+  send_from?: string,
+  send_out_name?: string,
+  reply_to_email?: string,
+  message_body?: string,
+  plaintext?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`messages.update`
+
+Change a message template. Automations that use it send the new version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.messages.update({ id: 4, alias: 'New Name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `alias` | `string` | No | The message name. |
+| `type` | `string` | No | The message type. Types names map as follows: e-mail =&gt; legacy email template =&gt; ONTRAmail sms =&gt; text message task =&gt; task messages Postcard messages can be retrieved but not created through the API. |
+| `transactional_email` | `number` | No | A binary integer flag indicating whether or not this message is transactional email. Values are mapped as follows: 0 =&gt; false 1 =&gt; true Transactional email is NOT marketing email. |
+| `subject` | `string` | No | The email subject line. |
+| `object_type_id` | `string \| number` | No | The ID of the object type associated with the message. The default is 0 for contact objects. This field should only be changed if you are using custom objects. |
+| `from` | `string` | No | Who the message will be sent from. Options are owner , custom , or the desired user ID. |
+| `send_out_name` | `string` | No | If the from field is set to custom , the name the message should come from. |
+| `reply_to_email` | `string` | No | The "reply to" email address. |
+| `plaintext` | `string` | No | For email messages, the plain text version of your email. For SMS messages, the content to be sent. |
+| `send_from` | `string` | No | Emails are automatically sent from your default email address. If you would like to send from another email address, this field can contain any validated email address. |
+| `send_to` | `string` | No | Used only with custom objects and SMS messages. In custom objects, you can use this field to send to another email in a parent/child relationship. |
+| `message_body` | `string` | No | For legacy emails only; the HTML content of the message. |
+| `resource` | `string` | No | For ONTRAmail messages only; the content of the message. Note that this can be extremely complex, so you should start by inspecting the resource that is sent when saving a message from inside the app. |
+| `task_data` | `string` | No | For task messages only; the content of the message. |
+| `due_date` | `string` | No | For task messages only; the number of days after assignment the task will be due. |
+| `task_owner` | `number` | No | The ID of the staff user having ownership of the task. |
+| `task_form` | `number` | No | The ID of the form to be filled out upon task completion. The form must already exist and cannot be created with this endpoint. |
+| `utm_tracking` | `number` | No | A binary flag indicating whether or not the message contains UTM tracking information. |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  date?: string | number | boolean | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

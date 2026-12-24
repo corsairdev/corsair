@@ -1,0 +1,153 @@
+---
+title: "Ontraport plugin"
+sidebarTitle: "Overview"
+description: "Manage Ontraport contacts, tags, tasks, conversations and calendar events. Look up orders and transactions, take payments and refund them."
+---
+
+Use **Ontraport** through Corsair: one client, typed API calls.
+
+1. In Ontraport, open **Administration &gt; Integrations &gt; Ontraport API Instructions and Key Manager** and create a key with the permissions the agent needs. Some accounts have to apply for API access first, which Ontraport answers in one or two working days.
+2. Copy the **API Key** and the **App ID** here. The App ID looks like `2_12345_AbCdEfGhI`.
+
+Contacts have object type 0, and your own custom objects start at 10000. `objects.getFields` lists the fields of any type by their real name, such as `f1500`, and `objects.count` counts records. Send fields that have no input of their own in `custom_fields` (contacts) or `fields` (other objects). A list field takes option IDs written like `*/*1*/*2*/*`.
+
+Lists return 50 records at most. Raise `start` by 50 for the next page. Filter with `condition`, for example `[{"field":{"field":"email"},"op":"=","value":{"value":"alex@example.org"}}]`.
+
+Saving a contact, adding a tag or finishing a task can start your automations, which may send messages. Bulk calls need `ids`, or `performAll: 1` with a group, condition or search, so a forgotten filter can't touch every record. Consent to bulk email and texts has its own operation, `contacts.setConsent`, which asks for approval.
+
+Card numbers are never accepted. Charge a saved card with `cc_id`, or a card token made by Ontraport's own form. Ontraport allows 180 requests a minute.
+
+Ontraport doesn't sign its webhooks, so this plugin can list and create them but doesn't receive them.
+
+[API reference](https://api.ontraport.com/doc/) · [Get a key](https://ontraport.com/support/Integrations/obtain-ontraport-api-key-and-app-id)
+
+**What you get:**
+
+- 180 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ontraport better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ontraport better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ontraport better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ontraport better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ontraport } from '@corsair-dev/ontraport';
+
+export const corsair = createCorsair({
+	plugins: [
+		ontraport({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Ontraport credentials for the selected tenant and account. Supply `api_key`, `app_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+ontraport({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ontraport',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find contacts by last name**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ontraport.api.contacts.list({
+	condition: [{
+		field: { field: 'lastname' },
+		op: '=',
+		value: { value: 'Smith' },
+	}],
+	listFields: 'id,firstname,email',
+});
+```
+
+
+**Save a contact without a duplicate**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ontraport.api.contacts.saveOrUpdate({ email: 'alex@example.org', firstname: 'Alex' });
+```
+
+
+See the full list on the [API](/plugins/ontraport/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ontraport/api">
+    Every `ontraport.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

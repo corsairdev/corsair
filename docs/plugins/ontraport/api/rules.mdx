@@ -1,0 +1,288 @@
+---
+title: "Ontraport API: Rules"
+sidebarTitle: "Rules"
+description: "Ontraport API reference for Rules: 6 `ontraport.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ontraport API reference](/plugins/ontraport/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rules.create`
+
+Create a rule that is live right away. events, conditions and actions use Ontraport's own names, such as Contact_added_to_campaign(1).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.rules.create({
+	name: 'Welcome',
+	events: 'Contact_added_to_campaign(1)',
+	actions: 'Add_contact_to_category(1)',
+	object_type_id: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | The rule ID.. |
+| `tags` | `string` | No | The rule tags. |
+| `name` | `string` | Yes | The rule's name. |
+| `events` | `string` | Yes | The rule's triggers, events that set the rule to act. |
+| `conditions` | `string` | No | The criteria that must be met for the rule to act after it is triggered. |
+| `actions` | `string` | Yes | The action to perform when rule is triggered. |
+| `object_type_id` | `string \| number` | Yes | Object ID of object rule is related to. |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | boolean | null,
+  events?: string | number | boolean | null,
+  actions?: string | number | boolean | null,
+  object_type_id?: string | number | null,
+  id?: string | number | null,
+  drip_id?: any | null,
+  conditions?: string | number | boolean | null,
+  pause?: string | number | boolean | null,
+  last_action?: string | number | boolean | null,
+  date?: string | number | boolean | null,
+  dlm?: string | number | boolean | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`rules.delete`
+
+Delete a rule for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.rules.delete({ id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`rules.deleteMany`
+
+Delete several rules for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.rules.deleteMany({
+	ids: [2, 3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `performAll` | `1` | No | 1 applies the change to every record the group, condition or search finds |
+| `group_id` | `string \| number` | No | Saved group of the records |
+| `condition` | `string \| any[]` | No | Conditions, as a list or JSON text, such as [&#123;"field":&#123;"field":"email"&#125;,"op":"=","value":&#123;"value":"alex@example.org"&#125;&#125;] |
+| `search` | `string` | No | Text the records must contain |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Most records to change |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`rules.get`
+
+Get an automation rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.rules.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `drip_id` | `any \| null` | No | — |
+| `events` | `string \| number \| boolean \| null` | No | — |
+| `conditions` | `string \| number \| boolean \| null` | No | — |
+| `actions` | `string \| number \| boolean \| null` | No | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `pause` | `string \| number \| boolean \| null` | No | — |
+| `last_action` | `string \| number \| boolean \| null` | No | — |
+| `object_type_id` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+| `dlm` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`rules.list`
+
+List automation rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.rules.list({ range: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Records to return, 50 at most |
+| `sort` | `string` | No | Field to sort by |
+| `sortDir` | `asc \| desc` | No | — |
+| `condition` | `string \| any[]` | No | Conditions, as a list or JSON text, such as [&#123;"field":&#123;"field":"email"&#125;,"op":"=","value":&#123;"value":"alex@example.org"&#125;&#125;] |
+| `search` | `string` | No | Text to look for |
+| `searchNotes` | `boolean` | No | Also search notes. Only with search |
+| `group_id` | `string \| number` | No | Only records of this saved group |
+| `externs` | `string` | No | Related fields to add, such as owner//firstname |
+| `listFields` | `string` | No | Fields to return, separated by commas |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  events?: string | number | boolean | null,
+  object_type_id?: string | number | null,
+  name?: string | number | boolean | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`rules.update`
+
+Change a rule, or pause it with pause 1. Each value you send replaces the old one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.rules.update({ id: 1, actions: 'Add_contact_to_category(2)', object_type_id: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `pause` | `number` | No | A binary integer flag indicating whether or not the rule is paused. Marked as follows: 0 =&gt; Live 1 =&gt; Paused |
+| `tags` | `string` | No | The rule tags. |
+| `name` | `string` | No | The rule's name. |
+| `events` | `string` | No | The rule's triggers, events that set the rule to act. |
+| `conditions` | `string` | No | The criteria that must be met for the rule to act after it is triggered. |
+| `actions` | `string` | No | The action to perform when rule is triggered. |
+| `object_type_id` | `string \| number` | No | Object ID of object rule is related to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attrs` | `object \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attrs full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
