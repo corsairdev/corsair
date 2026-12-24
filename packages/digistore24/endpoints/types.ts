@@ -2628,13 +2628,13 @@ export const digistore24EndpointInputSchemas = {
 		force: z
 			.boolean()
 			.describe(
-				'If possible, a rebilling is canceled immediately. If a minimum duration is specified, this will be adhered to by default (for force=false), meaning that it will be canceled at the end of the minimum duration.',
+				'If possible, a rebilling is canceled immediately. If a minimum duration is specified, this will be adhered to by default (for force=false), meaning that it will be canceled at the end of the minimum duration. If force=true, it will be canceled immediately.',
 			)
 			.optional(),
 		ignore_refund_possibility: z
 			.boolean()
 			.describe(
-				'If false (default), the purchase is cancelled effective immediately if a refund is possible. If true, the cancellation becomes effective at the end of the regular cancellation period.',
+				'If false (default), the purchase is cancelled effective immediately if a refund is possible. If true, the cancellation becomes effective at the end of the regular cancellation period. The parameter is ignored if force=true.',
 			)
 			.optional(),
 	}),
