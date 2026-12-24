@@ -320,6 +320,19 @@ it('says how to finish when a stored file is not attached', async () => {
 			file: { url: 'data:text/plain;base64,aGVsbG8=', filename: 'a.txt' },
 		}).catch((x: Error) => x);
 		expect(String(e)).toMatch(/files\.create with uploadRequestId u1/);
+		// The query in the message works as it stands.
+		const query = JSON.parse(/the query (.*?)\. If it/.exec(String(e))![1]!);
+		expect(query).toEqual({
+			job: {
+				$: { id: 'j' },
+				id: {},
+				files: { $: { size: 100 }, nodes: { id: {}, name: {} } },
+			},
+		});
+		mock.mockResolvedValueOnce(
+			Response.json({ job: { id: 'j', files: { nodes: [] } } }),
+		);
+		await call('queries.read', { query });
 		expect(String(e)).not.toContain('private words');
 	}
 });

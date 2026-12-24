@@ -988,8 +988,19 @@ async function upload(key: string, id: keyof typeof routes, args: Json) {
 		);
 	} catch (e) {
 		// The bytes are stored, so say how to finish without sending them again.
+		const type =
+			typeof target.targetType === 'string' ? target.targetType : 'job';
+		const look = JSON.stringify({
+			[type]: {
+				$: { id: target.targetId },
+				id: {},
+				files: { $: { size: 100 }, nodes: { id: {}, name: {} } },
+			},
+		});
 		const next =
-			'The file is stored, but JobTread did not confirm that it is attached. Look for it with files.list. If it is missing, call files.create with uploadRequestId ' +
+			'The file is stored, but JobTread did not confirm that it is attached. Look for it first with queries.read and the query ' +
+			look +
+			'. If it is missing, call files.create with uploadRequestId ' +
 			(typeof uploadRequestId === 'string' &&
 			/^[\w-]{1,64}$/.test(uploadRequestId)
 				? uploadRequestId
