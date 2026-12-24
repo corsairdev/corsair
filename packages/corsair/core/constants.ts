@@ -877,6 +877,7 @@ export const BaseProviders = [
 	'landbot',
 	'langfuse',
 	'langsmith',
+	'languagetool',
 	'laposta',
 	'lark',
 	'launchdarkly',
@@ -2626,6 +2627,7 @@ export const ProviderDisplayNames = {
 	landbot: 'Landbot',
 	langfuse: 'Langfuse',
 	langsmith: 'LangSmith',
+	languagetool: 'LanguageTool',
 	laposta: 'Laposta',
 	lark: 'Lark',
 	launchdarkly: 'LaunchDarkly',
@@ -4382,6 +4384,7 @@ export type AllProviders =
 	| 'landbot'
 	| 'langfuse'
 	| 'langsmith'
+	| 'languagetool'
 	| 'laposta'
 	| 'lark'
 	| 'launchdarkly'

@@ -1,0 +1,268 @@
+---
+title: "LanguageTool API reference"
+sidebarTitle: "API"
+description: "API reference for the LanguageTool plugin in Corsair: every `languagetool.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Dictionary
+
+### add
+
+`dictionary.add`
+
+Save a word. Returns added=false if already present.
+
+**Risk:** `write`
+
+```ts
+await corsair.languagetool.api.dictionary.add({ word: 'Corsair', dict: 'technical' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `word` | `string` | Yes | — |
+| `dict` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added` | `boolean` | Yes | — |
+
+
+
+---
+
+### list
+
+`dictionary.list`
+
+List saved words. Page with offset and limit. Use comma-separated dictionary names for dicts.
+
+**Risk:** `read`
+
+```ts
+await corsair.languagetool.api.dictionary.list({ limit: 10, offset: 0, dicts: 'writing,technical' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `dicts` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `words` | `string[]` | Yes | — |
+
+
+
+---
+
+### remove
+
+`dictionary.remove`
+
+Remove a word. Returns deleted=false if already absent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.languagetool.api.dictionary.remove({ word: 'Corsair', dict: 'technical' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `word` | `string` | Yes | — |
+| `dict` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+## Languages
+
+### list
+
+`languages.list`
+
+List supported language codes and regional variants.
+
+**Risk:** `read`
+
+```ts
+await corsair.languagetool.api.languages.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  code: string,
+  longCode: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Text
+
+### check
+
+`text.check`
+
+Check plain text or annotated data for grammar, spelling and style. Uses API quota. Choose a language code or auto. Offsets refer to the original text.
+
+**Risk:** `read`
+
+```ts
+await corsair.languagetool.api.text.check({
+	text: 'This iss text.',
+	language: 'en-US',
+	enabledOnly: false,
+	level: 'picky',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | Yes | — |
+| `text` | `string` | No | — |
+| `data` | `object` | No | — |
+| `dicts` | `string` | No | — |
+| `motherTongue` | `string` | No | — |
+| `preferredVariants` | `string` | No | — |
+| `enabledRules` | `string` | No | — |
+| `disabledRules` | `string` | No | — |
+| `enabledCategories` | `string` | No | — |
+| `disabledCategories` | `string` | No | — |
+| `enabledOnly` | `boolean` | No | — |
+| `level` | `default \| picky` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  annotation: (
+    {
+      text: string
+    } | {
+      markup: string,
+      interpretAs?: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `software` | `object \| null` | No | — |
+| `language` | `object \| null` | No | — |
+| `matches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="software full type">
+
+```text
+{
+  name: string,
+  version: string,
+  buildDate?: string | null,
+  apiVersion?: number | null,
+  premium?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="language full type">
+
+```text
+{
+  name: string,
+  code: string,
+  detectedLanguage?: {
+    name: string,
+    code: string
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="matches full type">
+
+```text
+{
+  message: string,
+  shortMessage?: string | null,
+  offset: number,
+  length: number,
+  replacements?: {
+    value: string
+  }[] | null,
+  context?: {
+    text: string,
+    offset: number,
+    length: number
+  } | null,
+  sentence?: string | null,
+  rule?: {
+    id: string,
+    description?: string | null,
+    category?: {
+      id: string,
+      name: string
+    } | null,
+    issueType?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
