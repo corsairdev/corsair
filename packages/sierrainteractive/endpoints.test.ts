@@ -5,8 +5,7 @@ import { ApiError } from 'corsair/http';
 import { parse } from './client';
 import { endpointMeta } from './endpoints';
 import { errorHandlers } from './error-handlers';
-import type { sierrainteractiveEndpointSchemas } from './index';
-import { sierrainteractive } from './index';
+import { sierrainteractive, sierrainteractiveEndpointSchemas } from './index';
 
 // The independent request snapshots cover heterogeneous JSON bodies and replies.
 type Case = {
@@ -20,6 +19,8 @@ type Case = {
 	// The request body depends on the operation.
 	body: unknown;
 	status?: number;
+	// What the caller gets, where it differs from the raw reply. Its shape depends on the operation too.
+	result?: unknown;
 };
 const wire: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -52,7 +53,9 @@ it.each(wire)('$id $method', async (c) => {
 			headers: { 'Content-Type': 'application/json' },
 		}),
 	);
-	expect(await call(c.id, c.args)).toBeDefined();
+	expect(await call(c.id, c.args)).toEqual(
+		Object.hasOwn(c, 'result') ? c.result : c.response,
+	);
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [url, init] = mock.mock.calls[0]!;
 	expect(String(url)).toBe(c.url);
@@ -78,6 +81,19 @@ it('rejects malformed replies and never replays an ambiguous change', async () =
 	);
 	expect(mock).toHaveBeenCalledTimes(2);
 });
+it.each(['<html>Gateway</html>', '{"id":'])(
+	'says that a change went through when only its reply %j is unreadable',
+	async (body) => {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(call(change.id, change.args)).rejects.toThrow(
+			/accepted the change, but its reply couldn't be read\. Check the outcome/,
+		);
+		mock.mockResolvedValueOnce(new Response(body));
+		const e = await call(readCase.id, readCase.args).catch((x: Error) => x);
+		expect(e).toBeInstanceOf(Error);
+		expect(String(e)).not.toContain('accepted the change');
+	},
+);
 it.each([readCase, change])(
 	'keeps status and Retry-After on $id without exposing request data',
 	async (c) => {
@@ -266,6 +282,39 @@ it('warns about automations on every call that adds or changes a lead', () => {
 		'leads.requestShowing',
 	] as const)
 		expect(endpointMeta[id].description).toMatch(/may then message the lead/);
+});
+it('types the action plans of a lead, whatever their ids', () => {
+	const lead = sierrainteractiveEndpointSchemas['leads.get'].output.parse({
+		success: true,
+		data: {
+			id: 1,
+			activeActionPlans: { '987': { planId: 987, state: 'InProgress' } },
+		},
+	});
+	expect(lead.data?.activeActionPlans?.['987']?.planId).toBe(987);
+});
+it('reads a refusal in any of the forms Sierra uses', async () => {
+	for (const reply of [
+		{ success: false },
+		{ success: 'false' },
+		{ errorMessage: 'private words' },
+	]) {
+		mock.mockResolvedValueOnce(Response.json(reply));
+		const e = await call(
+			'leads.update',
+			wire.find((w) => w.id === 'leads.update')!.args,
+		).catch((x: Error) => x);
+		expect(e).toMatchObject({ status: 400 });
+		expect(String(e)).not.toContain('private words');
+	}
+});
+it('says that a change went through when its reply has another shape', async () => {
+	mock.mockResolvedValueOnce(Response.json({ data: {} }));
+	await expect(
+		call('leads.update', wire.find((w) => w.id === 'leads.update')!.args),
+	).rejects.toThrow(
+		/accepted the change, but its reply was not the documented one\. Check the outcome/,
+	);
 });
 it('reads long decimals and long ids in one reply', () => {
 	const note = 'a "9007199254740993" \\ 1';
