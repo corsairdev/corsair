@@ -1445,6 +1445,7 @@ export const BaseProviders = [
 	'spoki',
 	'spotlightr',
 	'spotify',
+	'spreaker',
 	'sproutsocial',
 	'square',
 	'squarespace',
@@ -3173,6 +3174,7 @@ export const ProviderDisplayNames = {
 	spoki: 'Spoki',
 	spotlightr: 'Spotlightr',
 	spotify: 'Spotify',
+	spreaker: 'Spreaker',
 	sproutsocial: 'Sprout Social',
 	square: 'Square',
 	squarespace: 'Squarespace',
@@ -4908,6 +4910,7 @@ export type AllProviders =
 	| 'spoki'
 	| 'spotlightr'
 	| 'spotify'
+	| 'spreaker'
 	| 'sproutsocial'
 	| 'square'
 	| 'squarespace'

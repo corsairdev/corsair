@@ -1,0 +1,692 @@
+displayName: Spreaker
+domain: spreaker.com
+category: entertainment
+description: Manage Spreaker shows, upload or schedule podcast episodes, respond to listeners and review audience
+  and advertising statistics.
+recommendedAuth: oauth_2
+connect:
+  fields: {}
+  check:
+    op: users.me
+    args: &id001 {}
+overviewNote: 'Enable Developer Tools from the Spreaker authentication guide and register your own application with
+  its exact callback URL. Store the client ID and secret on the integration. Choose OAuth authorization code with
+  basic, the only documented scope. It covers profile, podcast, social and campaign calls within the permissions
+  of the connected account. Start with users.me for your user_id and organization_id. Use shows.byUser with filter
+  editable and episodes.byShow to find IDs. For another page, repeat the same operation and identifiers with the
+  returned next_url. Omit it on the first page.
+
+
+  For a private work in progress, create a draft with episodes.createDraft. Supply media_file as a Corsair file
+  or URL. Use episodes.update to change media or chapters. Pass published_at in UTC to episodes.publish for the
+  existing ID, or auto_published_at to episodes.schedule. episodes.upload creates a separate recorded episode and
+  can publish immediately. Track processing with episodes.get. Statistics use inclusive dates. Audio reads may count
+  toward metrics. Never automate listening.
+
+
+  Campaign management requires an eligible organization. New line items can deliver paid ads. Use the account dashboard
+  for tracking URLs and billing settings. No verified webhook receiver is available. Use only data and media you
+  have permission to process. Set SPREAKER_LIVE=1 and SPREAKER_ACCESS_TOKEN, SPREAKER_CLIENT_ID and SPREAKER_CLIENT_SECRET for the optional profile smoke test.'
+examples:
+  read:
+    path: shows.byUser
+    title: Find editable shows
+    args: &id002
+      user_id: 8114541
+      limit: 3
+      filter: editable
+  write:
+    path: episodes.createDraft
+    title: Prepare a private episode
+    args: &id003
+      title: Daily News
+      show_id: 64
+apiExamples:
+  users.get:
+    args:
+      user_id: 8114541
+  users.me:
+    args: *id001
+  users.update:
+    args:
+      user_id: 8114541
+      fullname: John Smith
+      description: My biography
+  users.followers:
+    args:
+      user_id: 8114541
+      limit: 3
+  users.following:
+    args:
+      user_id: 8114541
+      limit: 3
+  users.follow:
+    args:
+      user_id: 8114541
+      followed_id: 1
+  users.unfollow:
+    args:
+      user_id: 8114541
+      followed_id: 1
+  users.blocked:
+    args:
+      user_id: 8114541
+      limit: 3
+  users.block:
+    args:
+      user_id: 8114541
+      blocked_id: 1
+  users.unblock:
+    args:
+      user_id: 8114541
+      blocked_id: 1
+  organizations.get:
+    args:
+      organization_id: 42
+  shows.get:
+    args:
+      show_id: 1433865
+  shows.update:
+    args:
+      show_id: 1433865
+      title: Daily News
+      language: en
+  shows.rotatePrivateKey:
+    args:
+      show_id: 1433865
+      revoke_previous_key: true
+  shows.delete:
+    args:
+      show_id: 1433865
+  shows.create:
+    args:
+      title: Daily News
+      language: en
+  shows.byOrganization:
+    args:
+      organization_id: 42
+      limit: 3
+      filter: editable
+  shows.byUser:
+    args: *id002
+  shows.favorite:
+    args:
+      user_id: 8114541
+      show_id: 1433865
+      notifications_enabled: true
+  shows.unfavorite:
+    args:
+      user_id: 8114541
+      show_id: 1433865
+  shows.favorites:
+    args:
+      user_id: 8114541
+      limit: 3
+  rss.get:
+    args:
+      show_id: 1433865
+  rss.update:
+    args:
+      show_id: 1433865
+      mode: AUTO
+      rss_locked: true
+  episodes.get:
+    args:
+      episode_id: 7760317
+  episodes.update:
+    args:
+      episode_id: 7760317
+      title: Daily News
+  episodes.delete:
+    args:
+      episode_id: 7760317
+  episodes.download:
+    args:
+      episode_id: 7760317
+  episodes.play:
+    args:
+      episode_id: 7760317
+  episodes.upload:
+    args:
+      show_id: 1433865
+      title: Daily News
+      media_file: &id004
+        filename: episode.mp3
+        contentType: audio/mpeg
+        base64: SUQz
+  episodes.createDraft:
+    args: *id003
+  episodes.byUser:
+    args:
+      user_id: 8114541
+      limit: 3
+      filter: editable
+  episodes.byShow:
+    args:
+      show_id: 1433865
+      limit: 3
+      filter: editable
+  episodes.like:
+    args:
+      user_id: 8114541
+      episode_id: 7760317
+  episodes.unlike:
+    args:
+      user_id: 8114541
+      episode_id: 7760317
+  episodes.checkLike:
+    args:
+      user_id: 8114541
+      episode_id: 7760317
+  episodes.liked:
+    args:
+      user_id: 8114541
+      limit: 3
+  episodes.likes:
+    args:
+      episode_id: 7760317
+      limit: 3
+  episodes.bookmark:
+    args:
+      user_id: 8114541
+      episode_id: 7760317
+  episodes.unbookmark:
+    args:
+      user_id: 8114541
+      episode_id: 7760317
+  messages.list:
+    args:
+      episode_id: 7760317
+      limit: 3
+  messages.send:
+    args:
+      episode_id: 7760317
+      text: Hello world!
+  messages.delete:
+    args:
+      episode_id: 7760317
+      message_id: 1
+  messages.reportAbuse:
+    args:
+      episode_id: 7760317
+      message_id: 1
+  chapters.list:
+    args:
+      episode_id: 7760317
+      limit: 3
+  chapters.create:
+    args:
+      episode_id: 7760317
+      title: More about me
+      starts_at: 0
+  chapters.update:
+    args:
+      episode_id: 7760317
+      chapter_id: 1
+      title: More about me
+      starts_at: 0
+  chapters.delete:
+    args:
+      episode_id: 7760317
+      chapter_id: 1
+  chapters.deleteAll:
+    args:
+      episode_id: 7760317
+  cuepoints.list:
+    args:
+      episode_id: 7760317
+  cuepoints.replace:
+    args:
+      episode_id: 7760317
+      cuepoints:
+      - timecode: '1000'
+        ads_max_count: 1
+      - timecode: '2000'
+        ads_max_count: 2
+  cuepoints.deleteAll:
+    args:
+      episode_id: 7760317
+  search.findShows:
+    args:
+      limit: 3
+      q: rock
+  search.userShows:
+    args:
+      user_id: 8114541
+      limit: 3
+      filter: editable
+      q: rock
+  search.findEpisodes:
+    args:
+      limit: 3
+      q: rock
+  search.userEpisodes:
+    args:
+      user_id: 8114541
+      limit: 3
+      filter: editable
+      q: rock
+  search.showEpisodes:
+    args:
+      show_id: 1433865
+      limit: 3
+      filter: editable
+      q: rock
+  explore.list:
+    args:
+      category_id: 1
+      limit: 3
+  tags.episodes:
+    args:
+      tag_name: rock
+      limit: 3
+  categories.list:
+    args:
+      c: en_US
+  categories.googlePlay:
+    args: {}
+  languages.list:
+    args: {}
+  widgets.embed:
+    args:
+      url: https://www.spreaker.com/show/jamie-lees-show
+  advertisers.list:
+    args:
+      limit: 3
+  advertisers.get:
+    args:
+      advertiser_id: 1
+  advertisers.create:
+    args:
+      name: Another Advertiser
+      iab_categories: IAB22-11
+  advertisers.update:
+    args:
+      advertiser_id: 1
+      name: Another Advertiser
+      iab_categories: IAB22-11
+  advertisers.delete:
+    args:
+      advertiser_id: 1
+  campaigns.list:
+    args:
+      limit: 3
+  campaigns.get:
+    args:
+      campaign_id: 1
+  campaigns.create:
+    args:
+      name: Summer
+      advertiser_id: 4978
+  campaigns.update:
+    args:
+      campaign_id: 1
+      name: Summer
+  campaigns.delete:
+    args:
+      campaign_id: 1
+  lineItems.list:
+    args:
+      limit: 3
+      campaign_id: 9036
+  lineItems.get:
+    args:
+      lineitem_id: 1
+  lineItems.create:
+    args:
+      campaign_id: 9036
+      name: Lineitem
+      active: false
+      audio_ad_file: *id004
+      start_date: '2026-05-25 14:00:00'
+      end_date: '2026-06-30 14:00:00'
+      goal_impressions: 1000
+      goal_pacing: PACED
+      price_amount: 10
+      priority_id: 50
+      frequency_cap:
+      - type: IMPS_PER_DOWNLOAD
+        value: 1
+      target_ads_type:
+      - type: INCLUDE
+        matcher: ONE_OF
+        value:
+        - preroll
+        - midroll
+      target_geo:
+      - type: INCLUDE
+        matcher: EQUAL
+        value:
+          country: US
+          region: NY
+  lineItems.update:
+    args:
+      lineitem_id: 1
+      name: New Lineitem Name
+      goal_pacing: ASAP
+      goal_impressions: 1000
+      price_amount: 8
+  lineItems.clone:
+    args:
+      lineitem_id: 1
+  lineItems.delete:
+    args:
+      lineitem_id: 1
+  lineItems.countries:
+    args: {}
+  adStats.organization:
+    args:
+      organization_id: 42
+  adStats.campaignTotals:
+    args:
+      organization_id: 42
+      limit: 3
+      from: '2026-06-01'
+      to: '2026-06-07'
+  adStats.organizationImpressions:
+    args:
+      organization_id: 42
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  adStats.campaign:
+    args:
+      campaign_id: 1
+  adStats.lineItemTotals:
+    args:
+      campaign_id: 1
+      limit: 3
+      from: '2026-06-01'
+      to: '2026-06-07'
+  adStats.campaignImpressionTotals:
+    args:
+      campaign_id: 1
+      from: '2026-06-01'
+      to: '2026-06-07'
+  adStats.campaignImpressions:
+    args:
+      campaign_id: 1
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  adStats.lineItem:
+    args:
+      lineitem_id: 1
+  adStats.lineItemImpressionTotals:
+    args:
+      lineitem_id: 1
+      from: '2026-06-01'
+      to: '2026-06-07'
+  adStats.lineItemImpressions:
+    args:
+      lineitem_id: 1
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.organization:
+    args:
+      organization_id: 42
+  statistics.show:
+    args:
+      show_id: 1433865
+  statistics.episode:
+    args:
+      episode_id: 7760317
+  statistics.organizationPlays:
+    args:
+      organization_id: 42
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.organizationPlaysCsv:
+    args:
+      organization_id: 42
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.showPlays:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.showPlaysCsv:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.userTotals:
+    args:
+      organization_id: 42
+      limit: 3
+      from: '2026-06-01'
+      to: '2026-06-07'
+  statistics.episodeTotals:
+    args:
+      show_id: 1433865
+      limit: 3
+      from: '2026-06-01'
+      to: '2026-06-07'
+  statistics.episodePlays:
+    args:
+      episode_id: 7760317
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.episodePlaysCsv:
+    args:
+      episode_id: 7760317
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.showLikes:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.showLikesCsv:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.episodeLikes:
+    args:
+      episode_id: 7760317
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.episodeLikesCsv:
+    args:
+      episode_id: 7760317
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.userFollowers:
+    args:
+      user_id: 8114541
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.userFollowersCsv:
+    args:
+      user_id: 8114541
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.organizationSources:
+    args:
+      organization_id: 42
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+      precision: 2
+  statistics.organizationSourcesCsv:
+    args:
+      organization_id: 42
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+      precision: 2
+  statistics.showSources:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+      precision: 2
+  statistics.showSourcesCsv:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+      precision: 2
+  statistics.episodeSources:
+    args:
+      episode_id: 7760317
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+      precision: 2
+  statistics.episodeSourcesCsv:
+    args:
+      episode_id: 7760317
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+      precision: 2
+  statistics.organizationDevices:
+    args:
+      organization_id: 42
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.organizationDevicesCsv:
+    args:
+      organization_id: 42
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.showDevices:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.showDevicesCsv:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.episodeDevices:
+    args:
+      episode_id: 7760317
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.episodeDevicesCsv:
+    args:
+      episode_id: 7760317
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.organizationSystems:
+    args:
+      organization_id: 42
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.organizationSystemsCsv:
+    args:
+      organization_id: 42
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.showSystems:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.showSystemsCsv:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.episodeSystems:
+    args:
+      episode_id: 7760317
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.episodeSystemsCsv:
+    args:
+      episode_id: 7760317
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.organizationGeography:
+    args:
+      organization_id: 42
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.organizationGeographyCsv:
+    args:
+      organization_id: 42
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.showGeography:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.showGeographyCsv:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      precision: 2
+  statistics.showListeners:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  statistics.showListenersCsv:
+    args:
+      show_id: 1433865
+      from: '2026-06-01'
+      to: '2026-06-07'
+      group: day
+  users.editProfile:
+    args:
+      user_id: 8114541
+      fullname: John Smith
+      description: My biography
+  episodes.editDetails:
+    args:
+      episode_id: 7760317
+      title: Daily News
+      tags:
+      - daily
+      - news
+  episodes.publish:
+    args:
+      episode_id: 7760317
+      published_at: '2027-05-27 12:00:00'
+  episodes.schedule:
+    args:
+      episode_id: 7760317
+      auto_published_at: '2027-05-27 12:00:00'
+  lineItems.rename:
+    args:
+      lineitem_id: 1
+      name: Summer radio
