@@ -1,0 +1,1238 @@
+{
+  "id": "word",
+  "displayName": "Word",
+  "description": "Create, read and edit Word documents in OneDrive through Microsoft Graph, with formatting kept.",
+  "npmPackageName": "@corsair-dev/word",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 16,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "word.api.comments.add",
+      "shortPath": "comments.add",
+      "description": "Add a comment on a paragraph or on some text in it",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The document's drive item id, as documents.list or documents.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Reports/Q3.docx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "block",
+            "optional": false,
+            "type": "number",
+            "description": "The paragraph to comment on, from documents.read."
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "anchorText",
+            "optional": true,
+            "type": "string",
+            "description": "Attach the comment to this text in the paragraph instead of the whole paragraph."
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string",
+            "description": "Name shown on the comment (default: the signed-in user's name)."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The document after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when there was nothing to change, so the file was not saved."
+          },
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "List comments with the text they are attached to, replies and resolved state",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The document's drive item id, as documents.list or documents.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Reports/Q3.docx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }"
+          },
+          {
+            "key": "comments",
+            "optional": false,
+            "type": "{ id: string, author: string, initials?: string, date?: string, text: string, anchorText?: string, parentId?: string, resolved?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.documents.create",
+      "shortPath": "documents.create",
+      "description": "Create a Word document from Markdown (headings, lists, tables, links)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Where to save it, from the root of the drive, e.g. \"Reports/Q3 summary.docx\". \".docx\" is added when missing."
+          },
+          {
+            "key": "markdown",
+            "optional": true,
+            "type": "string",
+            "description": "The content as Markdown: # headings, paragraphs, **bold**, *italic*, `code`, [links](https://...), - and 1. lists (nested too), tables, > quotes and code blocks. Leave out for an empty document."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "The document title in its properties."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "conflictBehavior",
+            "optional": true,
+            "type": "fail | rename | replace",
+            "description": "When a file with that name exists: fail (default), rename the new one, or replace the old one (OneDrive keeps its earlier versions)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "Pass it to an edit to make sure nobody changed the document in between."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastModifiedDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.documents.deleteBlocks",
+      "shortPath": "documents.deleteBlocks",
+      "description": "Delete paragraphs or tables (OneDrive keeps the earlier version)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The document's drive item id, as documents.list or documents.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Reports/Q3.docx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "fromBlock",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "toBlock",
+            "optional": true,
+            "type": "number",
+            "description": "Last block to delete (default fromBlock)."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The document after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when there was nothing to change, so the file was not saved."
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.documents.download",
+      "shortPath": "documents.download",
+      "description": "Get the .docx file itself, to hand to another app",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The document's drive item id, as documents.list or documents.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Reports/Q3.docx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.documents.exportPdf",
+      "shortPath": "documents.exportPdf",
+      "description": "Convert a document to PDF",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The document's drive item id, as documents.list or documents.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Reports/Q3.docx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.documents.fillTemplate",
+      "shortPath": "documents.fillTemplate",
+      "description": "Fill {{placeholders}} in a template, in place or as a new copy",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The document's drive item id, as documents.list or documents.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Reports/Q3.docx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "Record<string, string>",
+            "description": "Placeholder name to text: { \"name\": \"Ana\" } fills {{name}} everywhere, headers and footers included."
+          },
+          {
+            "key": "saveAs",
+            "optional": true,
+            "type": "{ path: string, conflictBehavior?: fail | rename | replace }",
+            "description": "Save the filled copy as a new document and leave the template as it is. Without it, the document itself is filled."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The document after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when there was nothing to change, so the file was not saved."
+          },
+          {
+            "key": "filled",
+            "optional": false,
+            "type": "Record<string, number>",
+            "description": "How many times each placeholder was filled."
+          },
+          {
+            "key": "notFound",
+            "optional": false,
+            "type": "string[]",
+            "description": "Values given whose placeholder is not in the document."
+          },
+          {
+            "key": "unfilled",
+            "optional": false,
+            "type": "string[]",
+            "description": "Placeholders still in the document."
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.documents.insertContent",
+      "shortPath": "documents.insertContent",
+      "description": "Insert Markdown content at the start, end, or before or after a block",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The document's drive item id, as documents.list or documents.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Reports/Q3.docx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "markdown",
+            "optional": false,
+            "type": "string",
+            "description": "The content as Markdown: headings, paragraphs, lists, tables, links, quotes. Headings use the document's own heading styles."
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "start | end | after | before",
+            "description": "Where to put it (default end). after and before need block."
+          },
+          {
+            "key": "block",
+            "optional": true,
+            "type": "number",
+            "description": "The block index for after or before, from documents.read."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The document after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when there was nothing to change, so the file was not saved."
+          },
+          {
+            "key": "inserted",
+            "optional": false,
+            "type": "number",
+            "description": "How many blocks were added."
+          },
+          {
+            "key": "firstBlock",
+            "optional": false,
+            "type": "number",
+            "description": "Index of the first added block."
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.documents.list",
+      "shortPath": "documents.list",
+      "description": "List the .docx documents and subfolders of a folder, or search the drive by words",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Words in the name or text of the documents, through OneDrive search. Search covers the files OneDrive has indexed, so a new file can take a while to appear; list its folder to see it at once."
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string",
+            "description": "Without query: the folder to list, from the root of the drive, e.g. \"Reports/2026\" (default: the root). Its subfolders come back too."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "Most items to look at in one page (default 25). Only .docx files and folders are returned."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }[]"
+          },
+          {
+            "key": "folders",
+            "optional": true,
+            "type": "{ name: string, path: string }[]",
+            "description": "Subfolders of the folder listed: pass a path as folder to look inside."
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.documents.read",
+      "shortPath": "documents.read",
+      "description": "Read a document as numbered paragraphs and tables, with its eTag, comment count and {{placeholders}}",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The document's drive item id, as documents.list or documents.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Reports/Q3.docx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "fromBlock",
+            "optional": true,
+            "type": "number",
+            "description": "First block to return (default 0)."
+          },
+          {
+            "key": "maxBlocks",
+            "optional": true,
+            "type": "number",
+            "description": "Most blocks to return (default 200). A long document comes in pages: pass nextBlock as fromBlock."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }"
+          },
+          {
+            "key": "totalBlocks",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "blocks",
+            "optional": false,
+            "type": "({ index: number, type: paragraph, text: string, style?: string, list?: { level: number, ordered: boolean }, holds?: (image | sectionBreak | pageBreak | field | footnote | contentControl)[] } | { index: number, type: table, rows: string[][] })[]",
+            "description": "Paragraphs and tables in reading order. Edits address them by index."
+          },
+          {
+            "key": "nextBlock",
+            "optional": true,
+            "type": "number",
+            "description": "Where the next page starts, when there is more."
+          },
+          {
+            "key": "comments",
+            "optional": false,
+            "type": "number",
+            "description": "How many comments the document has: comments.list reads them."
+          },
+          {
+            "key": "placeholders",
+            "optional": false,
+            "type": "string[]",
+            "description": "{{placeholder}} names found, for documents.fillTemplate."
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.documents.replaceText",
+      "shortPath": "documents.replaceText",
+      "description": "Find and replace text everywhere in a document, keeping its formatting",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The document's drive item id, as documents.list or documents.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Reports/Q3.docx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "find",
+            "optional": false,
+            "type": "string",
+            "description": "The exact text to find. It may span formatting changes."
+          },
+          {
+            "key": "replace",
+            "optional": false,
+            "type": "string",
+            "description": "The new text. It takes the formatting of the text it replaces. \\n starts a new line."
+          },
+          {
+            "key": "matchCase",
+            "optional": true,
+            "type": "boolean",
+            "description": "Default true."
+          },
+          {
+            "key": "wholeWord",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only whole words (default false)."
+          },
+          {
+            "key": "headersAndFooters",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also replace in headers and footers (default true)."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The document after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when there was nothing to change, so the file was not saved."
+          },
+          {
+            "key": "replaced",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.documents.updateParagraph",
+      "shortPath": "documents.updateParagraph",
+      "description": "Rewrite one paragraph's text, keeping its style",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The document's drive item id, as documents.list or documents.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Reports/Q3.docx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "block",
+            "optional": false,
+            "type": "number",
+            "description": "The paragraph's block index, from documents.read."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The new text. **bold**, *italic*, `code` and [links](https://...) are applied; the paragraph keeps its style."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The document after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when there was nothing to change, so the file was not saved."
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.documents.upload",
+      "shortPath": "documents.upload",
+      "description": "Save a .docx file (a fileId or link) to the drive",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The .docx file: a fileId or a link."
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Where to save it, from the root of the drive, e.g. \"Contracts/NDA.docx\"."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "conflictBehavior",
+            "optional": true,
+            "type": "fail | rename | replace",
+            "description": "When a file with that name exists: fail (default), rename the new one, or replace the old one (OneDrive keeps its earlier versions)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "Pass it to an edit to make sure nobody changed the document in between."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastModifiedDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModifiedBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.tables.addRows",
+      "shortPath": "tables.addRows",
+      "description": "Add rows to a table, copying a row's formatting",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The document's drive item id, as documents.list or documents.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Reports/Q3.docx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "number",
+            "description": "The table's block index, from documents.read."
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "string[][]",
+            "description": "Cell text for each new row."
+          },
+          {
+            "key": "afterRow",
+            "optional": true,
+            "type": "number",
+            "description": "Add below this row (default: after the last). New rows copy its formatting."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The document after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when there was nothing to change, so the file was not saved."
+          },
+          {
+            "key": "added",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.tables.deleteRows",
+      "shortPath": "tables.deleteRows",
+      "description": "Delete rows from a table",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The document's drive item id, as documents.list or documents.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Reports/Q3.docx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "number",
+            "description": "The table's block index, from documents.read."
+          },
+          {
+            "key": "fromRow",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "toRow",
+            "optional": true,
+            "type": "number",
+            "description": "Last row to delete (default fromRow)."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The document after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when there was nothing to change, so the file was not saved."
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "word.api.tables.updateCell",
+      "shortPath": "tables.updateCell",
+      "description": "Set one table cell's text",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string",
+            "description": "The document's drive item id, as documents.list or documents.create return it."
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string",
+            "description": "Path from the root of the drive, e.g. \"Reports/Q3.docx\"."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files."
+          },
+          {
+            "key": "driveId",
+            "optional": true,
+            "type": "string",
+            "description": "The drive holding itemId or path. Defaults to the signed-in user's own OneDrive."
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "number",
+            "description": "The table's block index, from documents.read."
+          },
+          {
+            "key": "row",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "column",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The cell's new text. \\n starts a new paragraph in the cell."
+          },
+          {
+            "key": "eTag",
+            "optional": true,
+            "type": "string",
+            "description": "The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ id: string, driveId?: string, name: string, webUrl?: string, eTag?: string, size?: number, lastModifiedDateTime?: string, lastModifiedBy?: string }",
+            "description": "The document after the edit, with its new eTag."
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when there was nothing to change, so the file was not saved."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
