@@ -19,6 +19,7 @@ export const create: GoogleSheetsEndpoints['spreadsheetsCreate'] = async (
 		method: 'POST',
 		body: {
 			properties: input.properties,
+			...(input.sheets ? { sheets: input.sheets } : {}),
 		},
 	});
 
@@ -105,6 +106,32 @@ export const listSpreadsheets: GoogleSheetsEndpoints['spreadsheetsList'] =
 			ctx,
 			'googlesheets.spreadsheets.list',
 			{ ...input },
+			'completed',
+		);
+		return result;
+	};
+
+export const batchUpdate: GoogleSheetsEndpoints['spreadsheetsBatchUpdate'] =
+	async (ctx, input) => {
+		const result = await makeAuthenticatedSheetsRequest<
+			GoogleSheetsEndpointOutputs['spreadsheetsBatchUpdate']
+		>(`/spreadsheets/${input.spreadsheetId}:batchUpdate`, ctx, {
+			method: 'POST',
+			body: {
+				requests: input.requests,
+				...(input.includeSpreadsheetInResponse !== undefined
+					? { includeSpreadsheetInResponse: input.includeSpreadsheetInResponse }
+					: {}),
+			},
+		});
+
+		await logEventFromContext(
+			ctx,
+			'googlesheets.spreadsheets.batchUpdate',
+			{
+				spreadsheetId: input.spreadsheetId,
+				kinds: input.requests.map((request) => Object.keys(request)[0]),
+			},
 			'completed',
 		);
 		return result;

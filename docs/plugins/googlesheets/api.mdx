@@ -462,11 +462,63 @@ await corsair.googlesheets.api.sheets.updateRow({});
 
 ## Spreadsheets
 
+### batchUpdate
+
+`spreadsheets.batchUpdate`
+
+Format or restructure a spreadsheet with Google Sheets batchUpdate requests, each an object with one key: repeatCell (fill, font, wrap, number format), updateBorders, updateDimensionProperties (column width, row height), autoResizeDimensions, updateSheetProperties (frozen rows, tab color), mergeCells, setBasicFilter, addConditionalFormatRule, setDataValidation (dropdowns), addBanding. Ranges take a numeric sheetId from sheets.listSheetsInSpreadsheet. Delete requests are refused
+
+**Risk:** `write`
+
+```ts
+await corsair.googlesheets.api.spreadsheets.batchUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `string` | Yes | — |
+| `requests` | `Record<string, any>[]` | Yes | — |
+| `includeSpreadsheetInResponse` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `string` | No | — |
+| `replies` | `any[]` | No | — |
+| `updatedSpreadsheet` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="updatedSpreadsheet full type">
+
+```text
+{
+  spreadsheetId?: string,
+  properties?: {
+    title?: string,
+    locale?: string,
+    autoRecalc?: ON_CHANGE | ON_UPDATE | HOUR | MINUTE,
+    timeZone?: string
+  },
+  spreadsheetUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### create
 
 `spreadsheets.create`
 
-Create a new spreadsheet
+Create a new spreadsheet. Pass sheets: [&#123; properties: &#123; title &#125; &#125;] to name its tabs; otherwise it has one tab, "Sheet1"
 
 **Risk:** `write`
 
@@ -479,6 +531,7 @@ await corsair.googlesheets.api.spreadsheets.create({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `properties` | `object` | No | — |
+| `sheets` | `object[]` | No | — |
 
 <AccordionGroup>
 <Accordion title="properties full type">
@@ -489,6 +542,18 @@ await corsair.googlesheets.api.spreadsheets.create({});
   locale?: string,
   timeZone?: string
 }
+```
+</Accordion>
+
+<Accordion title="sheets full type">
+
+```text
+{
+  properties: {
+    title: string,
+    index?: number
+  }
+}[]
 ```
 </Accordion>
 </AccordionGroup>

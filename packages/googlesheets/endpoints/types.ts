@@ -19,6 +19,42 @@ const SpreadsheetsCreateInputSchema = z.object({
 			timeZone: z.string().optional(),
 		})
 		.optional(),
+	// Tabs to create with the spreadsheet; without them Google makes one "Sheet1".
+	sheets: z
+		.array(
+			z.object({
+				properties: z.object({
+					title: z.string(),
+					index: z.number().int().optional(),
+				}),
+			}),
+		)
+		.optional(),
+});
+
+// One Google Sheets API Request: an object with a single key naming its kind
+// (repeatCell, updateDimensionProperties, addConditionalFormatRule…), passed through as sent.
+// Deletes are refused here; sheets.deleteSheet and sheets.deleteRowsOrColumns keep them
+// behind the destructive risk level.
+const SpreadsheetRequestSchema = z
+	.record(z.string(), z.unknown())
+	.refine((request) => Object.keys(request).length === 1, {
+		message:
+			'Each request names one kind, e.g. { repeatCell: { … } } or { updateSheetProperties: { … } }.',
+	})
+	.refine(
+		(request) =>
+			!Object.keys(request).some((kind) => kind.startsWith('delete')),
+		{
+			message:
+				'Deletes are not taken here: use sheets.deleteSheet or sheets.deleteRowsOrColumns.',
+		},
+	);
+
+const SpreadsheetsBatchUpdateInputSchema = z.object({
+	spreadsheetId: z.string(),
+	requests: z.array(SpreadsheetRequestSchema).min(1).max(100),
+	includeSpreadsheetInResponse: z.boolean().optional(),
 });
 
 const SpreadsheetsDeleteInputSchema = z.object({
@@ -219,6 +255,7 @@ export const GoogleSheetsEndpointInputSchemas = {
 	spreadsheetsCreate: SpreadsheetsCreateInputSchema,
 	spreadsheetsDelete: SpreadsheetsDeleteInputSchema,
 	spreadsheetsList: SpreadsheetsListInputSchema,
+	spreadsheetsBatchUpdate: SpreadsheetsBatchUpdateInputSchema,
 	sheetsAppendRow: SheetsAppendRowInputSchema,
 	sheetsAppendOrUpdateRow: SheetsAppendOrUpdateRowInputSchema,
 	sheetsGetRows: SheetsGetRowsInputSchema,
@@ -345,6 +382,7 @@ export const GoogleSheetsEndpointOutputSchemas = {
 	spreadsheetsCreate: SpreadsheetSchema,
 	spreadsheetsDelete: z.void(),
 	spreadsheetsList: ListSpreadsheetsResponseSchema,
+	spreadsheetsBatchUpdate: BatchUpdateSpreadsheetResponseSchema,
 	sheetsAppendRow: AppendValuesResponseSchema,
 	sheetsAppendOrUpdateRow: BatchUpdateValuesResponseSchema,
 	sheetsGetRows: GetRowsResponseSchema,
@@ -384,6 +422,7 @@ export type GoogleSheetsEndpointOutputs = {
 	spreadsheetsCreate: Spreadsheet;
 	spreadsheetsDelete: void;
 	spreadsheetsList: ListSpreadsheetsResponse;
+	spreadsheetsBatchUpdate: BatchUpdateSpreadsheetResponse;
 	sheetsAppendRow: AppendValuesResponse;
 	sheetsAppendOrUpdateRow: UpdateValuesResponse | AppendValuesResponse;
 	sheetsGetRows: ValueRange & { sheetNames?: string[] };
