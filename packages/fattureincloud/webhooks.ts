@@ -5,6 +5,7 @@ import type {
 	RawWebhookRequest,
 } from 'corsair/core';
 import { z } from 'zod';
+import type { Unchecked } from './client';
 import type {
 	FattureincloudContext,
 	FattureincloudPluginOptions,
@@ -23,7 +24,7 @@ function header(headers: Headers, name: string) {
 	return found.length === 1 && typeof value === 'string' ? value : undefined;
 }
 // The body is untrusted until the signature is checked.
-function json(body: unknown): unknown {
+function json(body: Unchecked): Unchecked {
 	if (typeof body !== 'string') return body;
 	try {
 		return JSON.parse(body);
@@ -157,25 +158,25 @@ const response = z.object({
 
 type Field = 'id' | 'type' | 'subject' | 'time';
 // Structured mode puts these in the body, binary mode in headers.
-function field(headers: Headers, body: unknown, name: Field) {
+function field(headers: Headers, body: Unchecked, name: Field) {
 	const inBody =
 		body && typeof body === 'object' && 'specversion' in body
-			? (body as Partial<Record<Field, unknown>>)[name]
+			? (body as Partial<Record<Field, Unchecked>>)[name]
 			: undefined;
 	const value = inBody ?? header(headers, 'ce-' + name);
 	return typeof value === 'string' ? value : undefined;
 }
-const typeOf = (headers: Headers, body: unknown) => {
+const typeOf = (headers: Headers, body: Unchecked) => {
 	const type = field(headers, body, 'type');
 	return type?.startsWith(PREFIX) ? type.slice(PREFIX.length) : undefined;
 };
-const dataOf = (headers: Headers, body: unknown) => ({
+const dataOf = (headers: Headers, body: Unchecked) => ({
 	id: field(headers, body, 'id'),
 	companyId: /^company:(\d+)$/.exec(field(headers, body, 'subject') ?? '')?.[1],
 	time: field(headers, body, 'time'),
 	ids:
 		body && typeof body === 'object' && 'data' in body
-			? (body.data as { ids?: unknown } | null)?.ids
+			? (body.data as { ids?: Unchecked } | null)?.ids
 			: undefined,
 });
 const fromVendor = (headers: Headers) =>
@@ -245,7 +246,7 @@ function verify(delivery: Delivery, secret: string) {
 type Event = keyof typeof events;
 type Data = z.infer<typeof response>;
 
-function eventOf(headers: Headers, body: unknown): Event | undefined {
+function eventOf(headers: Headers, body: Unchecked): Event | undefined {
 	const type = typeOf(headers, json(body));
 	return (Object.keys(events) as Event[]).find((name) => events[name] === type);
 }

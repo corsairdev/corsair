@@ -123,9 +123,9 @@ function uploader(name: Place): Upload {
 		const output = uploadOutput.safeParse(raw);
 		if (!output.success)
 			throw new Error(
-				'Invalid or empty Fatture in Cloud ' +
+				'Fatture in Cloud accepted ' +
 					name +
-					' response. Check the outcome before retrying.',
+					', but its reply was unexpected. Check the outcome before retrying.',
 			);
 		return output.data;
 	};

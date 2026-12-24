@@ -5,17 +5,20 @@ category: finance
 docsUrl: https://developers.fattureincloud.it/
 recommendedAuth: oauth_2
 authInstructions:
-  oauth_2: Create a public app at developers.fattureincloud.it with the redirect URL shown here. Copy its client ID and client secret.
+  oauth_2: Create an app at developers.fattureincloud.it with the redirect URL shown here and leave it private. Add the email of everyone who will sign in to its users whitelist.
+    Copy its client ID and client secret.
   managed: Managed sign-in requires a Corsair app registration and a Hub provider for fattureincloud. Until both are enabled, use your own OAuth app.
-overviewNote: 'Create a **public** app in the [Fatture in Cloud developer area](https://developers.fattureincloud.it/docs/basics/create-an-app) with the redirect URL Corsair
-  shows you, then save its client ID and client secret and sign in. API access must be active on the company you connect.
+overviewNote: 'Create an app in the [Fatture in Cloud developer area](https://developers.fattureincloud.it/docs/basics/create-an-app) with the redirect URL Corsair shows you.
+  Leave it private, and add the email of everyone who will sign in to its users whitelist, up to 20. A private app works at once. Save its client ID and client secret, then
+  sign in. API access must be active on the company you connect.
 
 
   Start with `user.listCompanies`: almost every operation needs a `company_id`. Lists return 5 rows a page unless you set `per_page` (up to 100). Raise `page` until `last_page`.
 
 
   To issue an e-invoice, call `issuedDocuments.previewTotals`, then `issuedDocuments.create` with `e_invoice: true`, `eInvoices.verifyXml` and `eInvoices.send`. Creating a
-  document never sends it. To turn a quote into an invoice, pass the full reply of `issuedDocuments.previewTransform` to `issuedDocuments.create`, `options` included.
+  document never sends it. To turn a quote into an invoice and keep the quote, call `issuedDocuments.previewTransform` with `transform_keep_copy: 1` and pass the full reply
+  to `issuedDocuments.create`, `options` included. Without that flag the quote can go, so the reply belongs in `issuedDocuments.transform`.
 
 
   Upload a file first with `uploadAttachment`, then pass its `attachment_token` when you create or edit the record.
@@ -365,6 +368,72 @@ apiExamples:
           payment_method:
             id: 4
           price_list_id: '10'
+  issuedDocuments.transform:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          type: receipt
+          numeration: rec123
+          subject: ''
+          visible_subject: ''
+          amount_net: 68.18
+          amount_vat: 6.82
+          amount_due_discount: 0
+          entity:
+            id: 54321
+            name: Mary Red S.r.L.
+            vat_number: IT05432181211
+            tax_code: IT05432181211
+            address_street: Via Italia, 66
+            address_postal_code: '20900'
+            address_city: Milano
+            address_province: MI
+            address_extra: ''
+            country: Italia
+            certified_email: mary@pec.red.com
+            ei_code: ABCXCR1
+          date: '2021-08-20'
+          number: 1
+          next_due_date: '2021-12-31'
+          attachment_token: ypbqqe4u8w8bdabcd5fd5b1a
+          items_list:
+          - product_id: 333
+            code: SG3
+            name: Soggiorno
+            measure: ''
+            net_price: 68.18182
+            category: ''
+            id: 277875565
+            gross_price: 75
+            apply_withholding_taxes: true
+            discount: 0
+            discount_highlight: false
+            in_dn: false
+            qty: 1
+            vat:
+              id: 3
+              value: 10
+              description: ''
+            stock: true
+            description: ''
+            not_taxable: false
+          payments_list:
+          - amount: 75
+            due_date: '2020-08-23'
+            id: 444
+            payment_terms:
+              days: 0
+              type: standard
+            status: not_paid
+          payment_method:
+            id: 4
+          price_list_id: '10'
+        options:
+          transform: true
+          keep_copy: false
+          create_from:
+          - '82112399'
   issuedDocuments.update:
     args:
       company_id: '12345'
@@ -448,6 +517,7 @@ apiExamples:
       company_id: '12345'
       original_document_id: 1
       new_type: New type
+      transform_keep_copy: 1
   issuedDocuments.previewJoin:
     args:
       company_id: '12345'

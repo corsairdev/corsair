@@ -6,11 +6,11 @@ description: "Manage invoices, e-invoices, expenses, receipts, clients, supplier
 
 Use **Fatture in Cloud** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Create a **public** app in the [Fatture in Cloud developer area](https://developers.fattureincloud.it/docs/basics/create-an-app) with the redirect URL Corsair shows you, then save its client ID and client secret and sign in. API access must be active on the company you connect.
+Create an app in the [Fatture in Cloud developer area](https://developers.fattureincloud.it/docs/basics/create-an-app) with the redirect URL Corsair shows you. Leave it private, and add the email of everyone who will sign in to its users whitelist, up to 20. A private app works at once. Save its client ID and client secret, then sign in. API access must be active on the company you connect.
 
 Start with `user.listCompanies`: almost every operation needs a `company_id`. Lists return 5 rows a page unless you set `per_page` (up to 100). Raise `page` until `last_page`.
 
-To issue an e-invoice, call `issuedDocuments.previewTotals`, then `issuedDocuments.create` with `e_invoice: true`, `eInvoices.verifyXml` and `eInvoices.send`. Creating a document never sends it. To turn a quote into an invoice, pass the full reply of `issuedDocuments.previewTransform` to `issuedDocuments.create`, `options` included.
+To issue an e-invoice, call `issuedDocuments.previewTotals`, then `issuedDocuments.create` with `e_invoice: true`, `eInvoices.verifyXml` and `eInvoices.send`. Creating a document never sends it. To turn a quote into an invoice and keep the quote, call `issuedDocuments.previewTransform` with `transform_keep_copy: 1` and pass the full reply to `issuedDocuments.create`, `options` included. Without that flag the quote can go, so the reply belongs in `issuedDocuments.transform`.
 
 Upload a file first with `uploadAttachment`, then pass its `attachment_token` when you create or edit the record.
 
@@ -20,7 +20,7 @@ Fatture in Cloud allows 1,000 calls an hour and 40,000 a month for each company 
 
 **What you get:**
 
-- 123 typed API operations
+- 124 typed API operations
 - 78 incoming webhook event types
 
 ## Setup
@@ -77,7 +77,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="OAuth 2.0 (Recommended)">
 
-Create a public app at developers.fattureincloud.it with the redirect URL shown here. Copy its client ID and client secret.
+Create an app at developers.fattureincloud.it with the redirect URL shown here and leave it private. Add the email of everyone who will sign in to its users whitelist. Copy its client ID and client secret.
 
 ```ts
 fattureincloud()

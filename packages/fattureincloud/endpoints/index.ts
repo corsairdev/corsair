@@ -45,9 +45,12 @@ function operation<K extends Id>(
 			!Object.keys(raw).length;
 		if (!output.success || empty)
 			throw new Error(
-				'Invalid or empty Fatture in Cloud ' +
-					id +
-					' response at ' +
+				(routes[id].riskLevel === 'read'
+					? 'Invalid or empty Fatture in Cloud ' + id + ' response at '
+					: // The change is made by now. Only the reply is not what the reference shows.
+						'Fatture in Cloud accepted ' +
+						id +
+						', but its reply was unexpected at ') +
 					place(output.error?.issues[0]) +
 					'.' +
 					(routes[id].riskLevel === 'read'
@@ -109,6 +112,7 @@ export const endpoints = {
 		list: operation('issuedDocuments.list'),
 		get: operation('issuedDocuments.get'),
 		create: operation('issuedDocuments.create'),
+		transform: operation('issuedDocuments.transform'),
 		update: operation('issuedDocuments.update'),
 		delete: operation('issuedDocuments.delete'),
 		previewTotals: operation('issuedDocuments.previewTotals'),

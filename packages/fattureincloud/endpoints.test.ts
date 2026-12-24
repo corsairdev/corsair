@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { ApiError } from 'corsair/http';
+import type { z } from 'zod';
 import {
 	endpointMeta,
 	endpointSchemas,
@@ -10,36 +11,37 @@ import { routes } from './endpoints/routes';
 import { errorHandlers } from './error-handlers';
 
 // Requests and replies differ by operation. Each one goes through its own schema.
-type Json = Record<string, unknown>;
+type Value = z.infer<ReturnType<typeof z.json>>;
+type Json = Record<string, Value>;
 type Case = {
 	id: string;
 	method: string;
 	url: string;
 	args: Json;
-	response: unknown;
+	response: Value;
 	/** Set when the plugin leaves a credential out of the reply. */
-	result?: unknown;
+	result?: Value;
 	status?: number;
 	headers?: Record<string, string>;
-	body?: unknown;
+	body?: Value;
 };
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
 const cases: Case[] = load('wire.json');
-const examples: { requests: [string, Json][]; replies: [string, unknown][] } =
+const examples: { requests: [string, Json][]; replies: [string, Value][] } =
 	load('examples.json');
 const key = 'mock-access';
-const reply = (body: unknown, init?: ResponseInit) =>
+const reply = (body: Value, init?: ResponseInit) =>
 	body === null
 		? new Response(null, { status: 204, ...init })
 		: Response.json(body, init);
 
-function call(id: string, args: Json, ctx: object = { key }): Promise<unknown> {
+function call(id: string, args: Json, ctx: object = { key }): Promise<Value> {
 	const [group, action] = id.split('.') as [string, string];
 	// The fixture names the operation, so its input type is only known at run time.
 	const tree = endpointTree as unknown as Record<
 		string,
-		Record<string, (ctx: object, args: Json) => Promise<unknown>>
+		Record<string, (ctx: object, args: Json) => Promise<Value>>
 	>;
 	return tree[group]![action]!(ctx, args);
 }
@@ -67,7 +69,9 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	const spy = mock().mockResolvedValueOnce(
 		reply(c.response, c.status ? { status: c.status } : undefined),
 	);
-	expect(await call(c.id, c.args)).toEqual(c.result ?? c.response);
+	expect(await call(c.id, c.args)).toEqual(
+		byId[c.id]!.empty ? null : (c.result ?? c.response),
+	);
 	expect(spy).toHaveBeenCalledTimes(1);
 	const [url, init] = spy.mock.calls[0]!;
 	expect(String(url)).toBe(c.url);
@@ -172,6 +176,89 @@ it('does not take an empty answer or a refused token for a working sign-in', asy
 		);
 	expect(await refusal(check)).toMatchObject({ status: 401 });
 });
+it('never reports a finished change as failed', async () => {
+	const change = cases.find(
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty,
+	)!;
+	// One reply is not what the reference shows, the others can't be read at all.
+	const replies: [string, string][] = [
+		['"text"', 'but its reply was unexpected'],
+		['{"id":', "but its reply couldn't be read"],
+		['<html>', "but its reply couldn't be read"],
+	];
+	for (const [body, text] of replies) {
+		mock().mockResolvedValueOnce(new Response(body));
+		const { message } = await refusal(change);
+		expect(message).toContain('Fatture in Cloud accepted ' + change.id);
+		expect(message).toContain(text);
+		expect(message).toContain('Check the outcome before retrying');
+	}
+});
+// Each of these publishes, shares, or replaces or removes something saved.
+it.each([
+	'issuedDocuments.transform',
+	'issuedDocuments.update',
+	'receivedDocuments.update',
+	'receipts.update',
+] as const)('%s needs approval', (id) => {
+	expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
+it.each<[string, Json, string]>([
+	[
+		'issuedDocuments.create',
+		{
+			company_id: 1,
+			body: {
+				data: { type: 'invoice' },
+				options: { create_from: ['82112399'], transform: true },
+			},
+		},
+		'body.options.keep_copy',
+	],
+	[
+		'issuedDocuments.create',
+		{
+			company_id: 1,
+			body: {
+				data: { type: 'invoice' },
+				options: {
+					create_from: ['82112399'],
+					transform: true,
+					keep_copy: false,
+				},
+			},
+		},
+		'body.options.keep_copy',
+	],
+	[
+		'issuedDocuments.transform',
+		{ company_id: 1, body: { data: { type: 'invoice' } } },
+		'body.options.transform',
+	],
+])('%s refuses %j', async (id, args, place) => {
+	const spy = mock();
+	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
+	expect(spy).not.toHaveBeenCalled();
+});
+
+it('takes any readable answer where the reply says nothing', async () => {
+	const change = cases.find((c) => byId[c.id]!.empty)!;
+	for (const body of ['', ' ', '{}', 'true', '{"id":1}']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect(await call(change.id, change.args)).toBeNull();
+	}
+	for (const body of ['<html>', '{"id":']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			'accepted ' + change.id + ", but its reply couldn't be read",
+		);
+	}
+	mock().mockResolvedValueOnce(Response.json({ error: 'private' }));
+	const { message } = await refusal(change);
+	expect(message).toContain('refused ' + change.id);
+	expect(message).not.toContain('private');
+});
+
 it.each([
 	[
 		{

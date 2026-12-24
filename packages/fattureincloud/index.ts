@@ -99,7 +99,6 @@ export function fattureincloud<const T extends FattureincloudPluginOptions>(
 				'cashbook:a',
 				'settings:a',
 				'emails:r',
-				'situation:r',
 			],
 			requiresRegisteredRedirect: true,
 			tokenAuthMethod: 'body',

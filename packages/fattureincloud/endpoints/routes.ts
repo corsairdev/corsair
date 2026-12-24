@@ -15,6 +15,8 @@ export type Route = {
 	host?: string;
 	/** Media type of a reply that is not JSON. It comes back as text. */
 	accept?: string;
+	/** The reply says nothing beyond success. The operation returns null. */
+	empty?: true;
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -95,6 +97,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a client.',
+		empty: true,
 	},
 	'suppliers.list': {
 		method: 'GET',
@@ -132,6 +135,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a supplier.',
+		empty: true,
 	},
 	'clients.getCreateInfo': {
 		method: 'GET',
@@ -177,6 +181,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a product.',
+		empty: true,
 	},
 	'issuedDocuments.list': {
 		method: 'GET',
@@ -209,7 +214,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create an invoice, quote, order, credit note or other document in the account. It is not emailed or sent to the tax authority. To turn or join documents, pass the full reply of issuedDocuments.previewTransform or previewJoin.',
+			'Create an invoice, quote, order, credit note or other document in the account. It is not emailed or sent to the tax authority. To turn a document into another and keep the original, or to join documents, pass the full reply of issuedDocuments.previewTransform or previewJoin. Without keep_copy the original can go, so that needs issuedDocuments.transform.',
+	},
+	'issuedDocuments.transform': {
+		method: 'POST',
+		path: '/c/{company_id}/issued_documents',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Turn a document into another without keeping a copy of the original, such as a quote into an invoice. Pass the full reply of issuedDocuments.previewTransform. Fatture in Cloud does not say whether the original goes to the bin or for good.',
 	},
 	'issuedDocuments.update': {
 		method: 'PUT',
@@ -226,6 +239,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Move an issued document to the bin. bin.recoverIssuedDocument can bring it back.',
+		empty: true,
 	},
 	'issuedDocuments.previewTotals': {
 		method: 'POST',
@@ -249,6 +263,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete the file attached to an issued document.',
+		empty: true,
 	},
 	'issuedDocuments.getCreateInfo': {
 		method: 'GET',
@@ -270,7 +285,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Prepare a new document from an existing one, such as an invoice from a quote. Nothing is saved: pass the reply unchanged to issuedDocuments.create.',
+			'Prepare a new document from an existing one, such as an invoice from a quote. Nothing is saved. Set transform_keep_copy to 1 to keep the original, and pass the full reply to issuedDocuments.create. Otherwise pass it to issuedDocuments.transform.',
 	},
 	'issuedDocuments.previewJoin': {
 		method: 'GET',
@@ -295,6 +310,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Email a document to the recipients. Take the sender and text from issuedDocuments.getEmail.',
+		empty: true,
 	},
 	'eInvoices.send': {
 		method: 'POST',
@@ -359,6 +375,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Move a received document to the bin. bin.recoverReceivedDocument can bring it back.',
+		empty: true,
 	},
 	'receivedDocuments.listPending': {
 		method: 'GET',
@@ -397,6 +414,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete the file attached to a received document.',
+		empty: true,
 	},
 	'receivedDocuments.getCreateInfo': {
 		method: 'GET',
@@ -431,9 +449,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/c/{company_id}/receipts/{document_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Edit a receipt. Read it first and send the whole record: Fatture in Cloud does not say what happens to fields you leave out.',
+			'Change a receipt. The items you send replace the saved ones. Read it first and send the whole record: Fatture in Cloud does not say what happens to fields you leave out.',
 	},
 	'receipts.delete': {
 		method: 'DELETE',
@@ -441,6 +459,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a receipt.',
+		empty: true,
 	},
 	'receipts.getCreateInfo': {
 		method: 'GET',
@@ -492,6 +511,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete an F24 tax payment.',
+		empty: true,
 	},
 	'f24.deleteAttachment': {
 		method: 'DELETE',
@@ -499,6 +519,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete the file attached to an F24 tax payment.',
+		empty: true,
 	},
 	'archive.list': {
 		method: 'GET',
@@ -536,6 +557,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete an archive document and its file.',
+		empty: true,
 	},
 	'cashbook.list': {
 		method: 'GET',
@@ -572,6 +594,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a cashbook entry.',
+		empty: true,
 	},
 	'info.listCountries': {
 		method: 'GET',
@@ -699,6 +722,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a payment method.',
+		empty: true,
 	},
 	'paymentAccounts.list': {
 		method: 'GET',
@@ -735,6 +759,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a payment account.',
+		empty: true,
 	},
 	'vatTypes.list': {
 		method: 'GET',
@@ -771,6 +796,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete a VAT type.',
+		empty: true,
 	},
 	'templates.list': {
 		method: 'GET',
@@ -845,6 +871,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Delete a webhook subscription, so its address stops getting notices.',
+		empty: true,
 	},
 	'subscriptions.verify': {
 		method: 'POST',
@@ -853,6 +880,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Ask Fatture in Cloud to send the challenge again, so an unverified webhook subscription can start.',
+		empty: true,
 	},
 	'bin.listIssuedDocuments': {
 		method: 'GET',
@@ -875,6 +903,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Delete a document from the bin for good. It cannot be recovered.',
+		empty: true,
 	},
 	'bin.recoverIssuedDocument': {
 		method: 'POST',
@@ -882,6 +911,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Move an issued document out of the bin.',
+		empty: true,
 	},
 	'bin.listReceivedDocuments': {
 		method: 'GET',
@@ -904,6 +934,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Delete a document from the bin for good. It cannot be recovered.',
+		empty: true,
 	},
 	'bin.recoverReceivedDocument': {
 		method: 'POST',
@@ -911,5 +942,6 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Move a received document out of the bin.',
+		empty: true,
 	},
 } as const satisfies Record<string, Route>;

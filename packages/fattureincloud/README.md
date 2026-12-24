@@ -65,7 +65,7 @@ pnpm add @corsair-dev/fattureincloud
 | `info.listMeasures` | `fattureincloud.api.info.listMeasures` | `read` | List the units of measure you can put on an item. |
 | `info.listProductCategories` | `fattureincloud.api.info.listProductCategories` | `read` | List the product categories of a company. |
 | `info.listRevenueCenters` | `fattureincloud.api.info.listRevenueCenters` | `read` | List the revenue centers of a company. |
-| `issuedDocuments.create` | `fattureincloud.api.issuedDocuments.create` | `write` | Create an invoice, quote, order, credit note or other document in the account. It is not emailed or sent to the tax authority. To turn or join documents, pass the full reply of issuedDocuments.previewTransform or previewJoin. |
+| `issuedDocuments.create` | `fattureincloud.api.issuedDocuments.create` | `write` | Create an invoice, quote, order, credit note or other document in the account. It is not emailed or sent to the tax authority. To turn a document into another and keep the original, or to join documents, pass the full reply of issuedDocuments.previewTransform or previewJoin. Without keep_copy the original can go, so that needs issuedDocuments.transform. |
 | `issuedDocuments.delete` | `fattureincloud.api.issuedDocuments.delete` | `destructive` | Move an issued document to the bin. bin.recoverIssuedDocument can bring it back. |
 | `issuedDocuments.deleteAttachment` | `fattureincloud.api.issuedDocuments.deleteAttachment` | `destructive` | Delete the file attached to an issued document. |
 | `issuedDocuments.get` | `fattureincloud.api.issuedDocuments.get` | `read` | Read one issued document. Set fieldset to detailed for items and payments. |
@@ -74,9 +74,10 @@ pnpm add @corsair-dev/fattureincloud
 | `issuedDocuments.list` | `fattureincloud.api.issuedDocuments.list` | `read` | List documents of one type, such as invoices, quotes, orders or credit notes. Filter with q, for example "date > '2026-01-01'". Raise page up to last_page. |
 | `issuedDocuments.previewJoin` | `fattureincloud.api.issuedDocuments.previewJoin` | `read` | Prepare one invoice from several quotes, orders, work reports or delivery notes. Nothing is saved: pass the reply unchanged to issuedDocuments.create. |
 | `issuedDocuments.previewTotals` | `fattureincloud.api.issuedDocuments.previewTotals` | `read` | Work out the totals of a document you have not saved. Use it before issuedDocuments.create so the payments match. |
-| `issuedDocuments.previewTransform` | `fattureincloud.api.issuedDocuments.previewTransform` | `read` | Prepare a new document from an existing one, such as an invoice from a quote. Nothing is saved: pass the reply unchanged to issuedDocuments.create. |
+| `issuedDocuments.previewTransform` | `fattureincloud.api.issuedDocuments.previewTransform` | `read` | Prepare a new document from an existing one, such as an invoice from a quote. Nothing is saved. Set transform_keep_copy to 1 to keep the original, and pass the full reply to issuedDocuments.create. Otherwise pass it to issuedDocuments.transform. |
 | `issuedDocuments.previewUpdatedTotals` | `fattureincloud.api.issuedDocuments.previewUpdatedTotals` | `read` | Work out the totals a saved document would have with your changes. Nothing is saved. |
 | `issuedDocuments.sendEmail` | `fattureincloud.api.issuedDocuments.sendEmail` | `destructive` | Email a document to the recipients. Take the sender and text from issuedDocuments.getEmail. |
+| `issuedDocuments.transform` | `fattureincloud.api.issuedDocuments.transform` | `destructive` | Turn a document into another without keeping a copy of the original, such as a quote into an invoice. Pass the full reply of issuedDocuments.previewTransform. Fatture in Cloud does not say whether the original goes to the bin or for good. |
 | `issuedDocuments.update` | `fattureincloud.api.issuedDocuments.update` | `destructive` | Change an issued document. The items and payments you send replace the saved ones. Read it first and send the whole record: Fatture in Cloud does not say what happens to fields you leave out. |
 | `issuedDocuments.uploadAttachment` | `fattureincloud.api.issuedDocuments.uploadAttachment` | `write` | Upload a file up to 25 MB (PNG, JPG, GIF, PDF, ZIP, XLS, XLSX, DOC or DOCX). It is attached once you pass the returned attachment_token to issuedDocuments.create or issuedDocuments.update. |
 | `paymentAccounts.create` | `fattureincloud.api.paymentAccounts.create` | `write` | Add a payment account. |
@@ -102,7 +103,7 @@ pnpm add @corsair-dev/fattureincloud
 | `receipts.getCreateInfo` | `fattureincloud.api.receipts.getCreateInfo` | `read` | Read the numbering, categories and accounts you need before you record a receipt. |
 | `receipts.getMonthlyTotals` | `fattureincloud.api.receipts.getMonthlyTotals` | `read` | Read the receipt totals of each month of a year. |
 | `receipts.list` | `fattureincloud.api.receipts.list` | `read` | List receipts and till totals. Raise page up to last_page. |
-| `receipts.update` | `fattureincloud.api.receipts.update` | `write` | Edit a receipt. Read it first and send the whole record: Fatture in Cloud does not say what happens to fields you leave out. |
+| `receipts.update` | `fattureincloud.api.receipts.update` | `destructive` | Change a receipt. The items you send replace the saved ones. Read it first and send the whole record: Fatture in Cloud does not say what happens to fields you leave out. |
 | `receivedDocuments.create` | `fattureincloud.api.receivedDocuments.create` | `write` | Record an expense, supplier credit note or delivery note you received. |
 | `receivedDocuments.delete` | `fattureincloud.api.receivedDocuments.delete` | `destructive` | Move a received document to the bin. bin.recoverReceivedDocument can bring it back. |
 | `receivedDocuments.deleteAttachment` | `fattureincloud.api.receivedDocuments.deleteAttachment` | `destructive` | Delete the file attached to a received document. |
