@@ -1,6 +1,7 @@
 import { luluEndpointSchemas } from './index';
 
 type Operation = keyof typeof luluEndpointSchemas;
+// The YAML is unchecked, and its args differ per operation, until the input schema runs below.
 type Example = { args: Record<string, unknown> };
 const docs = require('./plugin-docs.yaml') as {
 	apiExamples: Record<Operation, Example>;

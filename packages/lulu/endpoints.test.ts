@@ -12,6 +12,7 @@ import { lulu } from './index';
 
 // Requests and replies are the examples of Lulu's OpenAPI file and developer
 // home page. List pages and shipping options have none, so those follow its schemas.
+// Bodies and replies differ per operation, so they stay unknown and are compared whole.
 type Case = {
 	id: RouteId;
 	args: object;
@@ -58,6 +59,7 @@ const api = createCorsair({
 		}),
 	],
 }).lulu.api;
+// The operation is picked by name at run time, so its reply type isn't known here.
 function call(id: RouteId, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	return Reflect.get(Reflect.get(api, group!), action!)(args);
@@ -243,6 +245,7 @@ describe('input', () => {
 });
 
 describe('replies', () => {
+	// Lulu's refusals have several shapes, which these tests cover.
 	const refuse = (body: unknown, status = 400) => {
 		mock
 			.mockResolvedValueOnce(grant('t'))

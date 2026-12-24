@@ -389,6 +389,7 @@ const status = z.looseObject({
 			z.looseObject({
 				line_item_id: id.nullish(),
 				name: text,
+				// An open map, as on the line items above.
 				messages: z.record(z.string(), z.unknown()).nullish(),
 			}),
 		)

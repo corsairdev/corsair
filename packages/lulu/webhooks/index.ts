@@ -80,6 +80,7 @@ export const webhookContract: PluginWebhookContract = {
 
 const received: CorsairWebhook<
 	LuluContext,
+	// The incoming payload is checked by the schema in parse, not by its type.
 	unknown,
 	z.output<typeof statusChanged>
 > = {
