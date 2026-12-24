@@ -132,6 +132,47 @@ it('reports the status, code and wait of a throttled read', async () => {
 		headersRetryAfterMs: 4000,
 	});
 });
+it('names the refused fields and keeps their messages out', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{ error: { fields: { 'items.4.name': ['private'], 'a b': [] } } },
+			{ status: 422 },
+		),
+	);
+	const { message } = await refusal(byRisk('destructive'));
+	expect(message).toContain('Fields: items.4.name.');
+	expect(message).not.toContain('private');
+});
+it.each([
+	[
+		{
+			code: 'provider_header_missing',
+			message: 'private',
+			type: 'invalid_request_error',
+		},
+		'Pass provider_id from businesses.list',
+	],
+	[
+		{
+			code: 'provider_header_invalid',
+			message: 'private',
+			type: 'invalid_request_error',
+		},
+		'provider_id is not a business this account manages',
+	],
+	[
+		{
+			code: 'customer_invalid',
+			message: 'private',
+			type: 'invalid_request_error',
+		},
+		'This customer does not exist or belongs to another business',
+	],
+])('explains %j', async (body, text) => {
+	mock().mockResolvedValueOnce(Response.json(body, { status: 403 }));
+	const { message } = await refusal(byRisk('destructive'));
+	expect(message).toContain(text);
+});
 it('never retries a throttled write and warns after an uncertain one', async () => {
 	const c = byRisk('destructive');
 	mock()

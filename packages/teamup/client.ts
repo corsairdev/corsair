@@ -47,6 +47,39 @@ function errorCode(value: unknown): unknown {
 	return 'code' in value ? value.code : undefined;
 }
 
+// Which fields were refused. Their names come from the reference. The messages
+// beside them can repeat customer data, so they stay out.
+function refusedFields(value: unknown) {
+	if (!value || typeof value !== 'object') return '';
+	const inner = 'error' in value ? value.error : undefined;
+	const all: Record<string, unknown> = {
+		...value,
+		...(inner && typeof inner === 'object' ? inner : {}),
+	};
+	const names = ['field_errors', 'fields', 'validation_result', 'errors']
+		.map((name) => all[name])
+		.filter(
+			(group) => group && typeof group === 'object' && !Array.isArray(group),
+		)
+		.flatMap((group) => Object.keys(group as object))
+		.filter((name) => /^[\w.]{1,80}$/.test(name));
+	return names.length ? '. Fields: ' + names.slice(0, 8).join(', ') : '';
+}
+// The vendor's code or sentence picks one of these. It is never passed on itself.
+const hints: [RegExp, string][] = [
+	[/provider_header_missing/, 'Pass provider_id from businesses.list'],
+	[
+		/provider_(header_)?invalid/,
+		'provider_id is not a business this account manages',
+	],
+	[
+		/customer_invalid/,
+		'This customer does not exist or belongs to another business',
+	],
+];
+const hint = (value: unknown) =>
+	hints.find(([pattern]) => pattern.test(JSON.stringify(value) ?? ''))?.[1];
+
 async function readBody(response: Response) {
 	const reader = response.body?.getReader();
 	if (!reader) return Buffer.alloc(0);
@@ -158,9 +191,11 @@ export async function send(
 				' failed with ' +
 				status +
 				'. ' +
-				(reasons[status] ??
+				(hint(value) ??
+					reasons[status] ??
 					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
 				shortCode(errorCode(value), key) +
+				refusedFields(value) +
 				'.' +
 				(status >= 500 || status === 408 ? warning : ''),
 			{ retryAfter: retryAfter(response.headers) },
