@@ -237,7 +237,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/v1/chatbots/{agentId}/contacts/{contactId}',
 		description:
-			"Change a contact's details. The account's automations may message the customer.",
+			"Change a contact's details. The account's automations may message the customer. The reference does not say if custom attributes and Stripe accounts you leave out are kept, so send the ones you want to keep.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},

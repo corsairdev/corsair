@@ -15,8 +15,6 @@ export type Route = {
 	type?: string;
 	/** Response format when it isn't JSON. */
 	accept?: string;
-	/** The API can answer with an empty body. */
-	empty?: true;
 	/** The whole request body is the input field "body". */
 	whole?: true;
 	/** Body values this operation always sends. */
@@ -245,8 +243,14 @@ export async function deliver(
 	const data = parse(text);
 	if (!response.ok)
 		throw refuse(response.status, errorCode(data), retryAfter(response));
-	if (!text.trim() && route.empty) return null;
 	if (data === undefined)
-		throw new Error(label + ': the answer was not valid JSON.' + doubt);
+		throw new Error(
+			route.riskLevel === 'read'
+				? label + ': the answer was not valid JSON.'
+				: 'Chatbase accepted ' +
+						id +
+						', but its reply could not be read.' +
+						doubt,
+		);
 	return data;
 }
