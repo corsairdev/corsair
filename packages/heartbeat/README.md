@@ -43,7 +43,7 @@ pnpm add @corsair-dev/heartbeat
 | `events.update` | `heartbeat.api.events.update` | `destructive` | Change the time, place, invitations or reminders of an event. The change applies to every instance of a recurring event, and a list you send replaces the old one. |
 | `events.updateDetails` | `heartbeat.api.events.updateDetails` | `write` | Rename an event or edit its description, for every instance of a recurring one. |
 | `groups.addUsers` | `heartbeat.api.groups.addUsers` | `destructive` | Add members to a group by email, which opens its channels and courses to them. shouldRemoveFromSiblingGroups also takes them out of related groups. |
-| `groups.create` | `heartbeat.api.groups.create` | `write` | Create an empty group. The reply has no ID, so find it with groups.list, then use groups.addUsers. |
+| `groups.create` | `heartbeat.api.groups.create` | `write` | Create an empty group that people cannot join by themselves. groups.update can open it. The reply has no ID, so find it with groups.list, then use groups.addUsers. |
 | `groups.get` | `heartbeat.api.groups.get` | `read` | Get one group with its members. |
 | `groups.list` | `heartbeat.api.groups.list` | `read` | List groups with their members. |
 | `groups.remove` | `heartbeat.api.groups.remove` | `destructive` | Delete a group. Members lose what only that group could see. |
@@ -52,7 +52,7 @@ pnpm add @corsair-dev/heartbeat
 | `groups.updateDetails` | `heartbeat.api.groups.updateDetails` | `write` | Rename a group or edit its description. |
 | `invitations.addUsers` | `heartbeat.api.invitations.addUsers` | `destructive` | Let these emails join through an invitation link. shouldSendEmail also emails them the invitation. |
 | `invitations.create` | `heartbeat.api.invitations.create` | `destructive` | Make an invitation link. Anyone who has it can join with the role and groups you set. |
-| `invitations.list` | `heartbeat.api.invitations.list` | `read` | List invitation links with the role and groups each one gives. |
+| `invitations.list` | `heartbeat.api.invitations.list` | `read` | List invitations with the role and groups each one gives. The codes are left out, because anyone with a code can join. |
 | `leads.save` | `heartbeat.api.leads.save` | `write` | Create a lead, or update the one with this email. A lead is someone outside the community, such as a newsletter signup. Nothing changes when the email belongs to a member, and result says so. |
 | `lessons.create` | `heartbeat.api.lessons.create` | `destructive` | Add a lesson and choose when members see it: now, on a date, some days after they start, or free for all. |
 | `lessons.createDraft` | `heartbeat.api.lessons.createDraft` | `write` | Add a lesson to a course module as a draft. Members see it only after lessons.update publishes it. |
