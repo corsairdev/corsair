@@ -1,0 +1,347 @@
+---
+title: "Fourthwall API: Members"
+sidebarTitle: "Members"
+description: "Fourthwall API reference for Members: 3 `fourthwall.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fourthwall API reference](/plugins/fourthwall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`members.get`
+
+Read one member with their membership.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.members.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `avatarUrl` | `string \| null` | No | — |
+| `tier` | `object \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `joinedAt` | `string \| null` | No | — |
+| `accountOrigin` | `string \| null` | No | — |
+| `shadowBanned` | `boolean \| null` | No | — |
+| `conversationId` | `number \| string \| null` | No | — |
+| `cancelRequest` | `object \| null` | No | — |
+| `badges` | `object[] \| null` | No | — |
+| `wantsToReceiveBenefits` | `boolean \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `creatorNotes` | `object \| null` | No | — |
+| `analyticsTags` | `string[] \| null` | No | — |
+| `fakeSubscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tier full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  billingCycle?: string | null,
+  askForShippingAddress?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  type?: string | null,
+  subscribedAt?: string | null,
+  freeTrialEndsAt?: string | null
+} | {
+  type?: string | null,
+  subscribedAt?: string | null,
+  expiresAt?: string | null,
+  freeTrialEndsAt?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null,
+  subscribedAt?: string | null,
+  previousPeriodEnd?: string | null
+} | {
+  type?: string | null,
+  subscribedAt?: string | null,
+  expiredAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cancelRequest full type">
+
+```text
+{
+  type?: string | null,
+  subscriptionCurrentPeriodEnd?: string | null
+} | {
+  type?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="badges full type">
+
+```text
+{
+  id?: number | string | null,
+  emojiIcon?: string | null,
+  icon?: {
+    type?: string | null,
+    emojiIcon?: string | null
+  } | {
+    type?: string | null,
+    url?: string | null
+  } | null,
+  text?: string | null,
+  textColor?: string | null,
+  backgroundColor?: string | null,
+  borderColor?: string | null,
+  assignedAt?: string | null,
+  minimal?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  name?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  vatId?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creatorNotes full type">
+
+```text
+{
+  note?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fakeSubscription full type">
+
+```text
+{
+  since?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+List members, filtered by tier, interval or state. Raise page to read more.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.members.list({ page: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `search_query` | `string` | No | — |
+| `tier_ids` | `(number \| null)[]` | No | — |
+| `intervals` | `(Month \| Year \| null)[]` | No | — |
+| `states` | `(Active \| Expiring \| Former \| PastDue \| None \| FreeTrial \| null)[]` | No | — |
+| `member_ids` | `(number \| null)[]` | No | — |
+| `gifted_by_others` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: number | string | null,
+  nickname?: string | null,
+  email?: string | null,
+  avatarUrl?: string | null,
+  tier?: {
+    id?: number | string | null,
+    name?: string | null,
+    billingCycle?: string | null,
+    askForShippingAddress?: boolean | null
+  } | null,
+  state?: {
+    type?: string | null,
+    subscribedAt?: string | null,
+    freeTrialEndsAt?: string | null
+  } | {
+    type?: string | null,
+    subscribedAt?: string | null,
+    expiresAt?: string | null,
+    freeTrialEndsAt?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    subscribedAt?: string | null,
+    previousPeriodEnd?: string | null
+  } | {
+    type?: string | null,
+    subscribedAt?: string | null,
+    expiredAt?: string | null
+  } | null,
+  joinedAt?: string | null,
+  accountOrigin?: string | null,
+  shadowBanned?: boolean | null,
+  conversationId?: number | string | null,
+  cancelRequest?: {
+    type?: string | null,
+    subscriptionCurrentPeriodEnd?: string | null
+  } | {
+    type?: string | null,
+    reason?: string | null
+  } | null,
+  badges?: {
+    id?: number | string | null,
+    emojiIcon?: string | null,
+    icon?: {
+      type?: string | null,
+      emojiIcon?: string | null
+    } | {
+      type?: string | null,
+      url?: string | null
+    } | null,
+    text?: string | null,
+    textColor?: string | null,
+    backgroundColor?: string | null,
+    borderColor?: string | null,
+    assignedAt?: string | null,
+    minimal?: boolean | null
+  }[] | null,
+  wantsToReceiveBenefits?: boolean | null,
+  shippingAddress?: {
+    name?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    phone?: string | null,
+    vatId?: number | string | null
+  } | null,
+  creatorNotes?: {
+    note?: string | null
+  } | null,
+  analyticsTags?: string[] | null,
+  fakeSubscription?: {
+    since?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pages?: number | string | null,
+  limit?: number | string | null,
+  page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAnalyticsTags
+
+`members.setAnalyticsTags`
+
+Set the analytics tags of a member.
+
+**Risk:** `write`
+
+```ts
+await corsair.fourthwall.api.members.setAnalyticsTags({
+	member_id: 1,
+	body: {
+		tags: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

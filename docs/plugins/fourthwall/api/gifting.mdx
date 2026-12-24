@@ -1,0 +1,646 @@
+---
+title: "Fourthwall API: Gifting"
+sidebarTitle: "Gifting"
+description: "Fourthwall API reference for Gifting: 6 `fourthwall.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fourthwall API reference](/plugins/fourthwall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCheckout
+
+`gifting.createCheckout`
+
+Create a checkout link for gifting a product to a live chat. Nothing is charged until someone pays.
+
+**Risk:** `write`
+
+```ts
+await corsair.fourthwall.api.gifting.createCheckout({
+	body: { offerId: '00aa4abd-5778-4199-8161-0b49b2f212e5', quantity: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  offerId: number | string,
+  quantity: number,
+  currency?: USD | EUR | CAD | GBP | AUD | NZD | SEK | NOK | DKK | PLN | INR | JPY | MYR | SGD | MXN | BRL | CHF
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `number \| string \| null` | No | — |
+| `checkoutUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## finishDraw
+
+`gifting.finishDraw`
+
+End a gift draw and pick the winners from the participants. The winners get their gifts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.gifting.finishDraw({
+	id: 'a1b2c3',
+	body: {
+		participants: [{ service: 'sample', userId: 'sample', userName: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  participants: {
+    service: string,
+    userId: number | string,
+    userName: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `giveawayId` | `number \| string \| null` | No | — |
+| `giveawayFriendlyId` | `number \| string \| null` | No | — |
+| `shopId` | `number \| string \| null` | No | — |
+| `offer` | `object \| null` | No | — |
+| `amounts` | `object \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `gifts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `durationSeconds` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offer full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  primaryImage?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amounts full type">
+
+```text
+{
+  subtotal?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  total?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gifts full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    status?: string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null,
+      redeemUri?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    status?: string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null,
+      redeemUri?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    status?: string | null,
+    giftCardId?: number | string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null,
+      redeemUri?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    status?: string | null,
+    promotionId?: number | string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null,
+      redeemUri?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    status?: string | null,
+    orderId?: number | string | null,
+    orderFriendlyId?: number | string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null,
+      redeemUri?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfig
+
+`gifting.getConfig`
+
+Read the rules for gifting products to a live chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.gifting.getConfig({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `entryTimeLimitSeconds` | `number \| string \| null` | No | — |
+| `shipping` | `object \| null` | No | — |
+| `products` | `object \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipping full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null,
+  max?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  offerIds?: string[] | null
+} | {
+  type?: string | null,
+  offerIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDraw
+
+`gifting.getDraw`
+
+Read a gift draw with its winners.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.gifting.getDraw({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `giveawayId` | `number \| string \| null` | No | — |
+| `giveawayFriendlyId` | `number \| string \| null` | No | — |
+| `shopId` | `number \| string \| null` | No | — |
+| `offer` | `object \| null` | No | — |
+| `amounts` | `object \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `gifts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `durationSeconds` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offer full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  primaryImage?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amounts full type">
+
+```text
+{
+  subtotal?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  total?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gifts full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    status?: string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null,
+      redeemUri?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    status?: string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null,
+      redeemUri?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    status?: string | null,
+    giftCardId?: number | string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null,
+      redeemUri?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    status?: string | null,
+    promotionId?: number | string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null,
+      redeemUri?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    status?: string | null,
+    orderId?: number | string | null,
+    orderFriendlyId?: number | string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null,
+      redeemUri?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPurchase
+
+`gifting.getPurchase`
+
+Read one gift purchase. Fourthwall allows this only with an API user, not with a sign-in.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.gifting.getPurchase({ giftPurchaseId: 'giv_EdJvIXu3SEiXe_QkPavHSA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `giftPurchaseId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `friendlyId` | `number \| string \| null` | No | — |
+| `shopId` | `number \| string \| null` | No | — |
+| `offer` | `object \| null` | No | — |
+| `amounts` | `object \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `gifts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offer full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  primaryImage?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amounts full type">
+
+```text
+{
+  subtotal?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  total?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  profit?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  prepaidShipping?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gifts full type">
+
+```text
+(
+  {
+    status?: string | null,
+    id?: number | string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null
+    } | null
+  } | {
+    status?: string | null,
+    id?: number | string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null
+    } | null
+  } | {
+    status?: string | null,
+    id?: number | string | null,
+    promotionId?: number | string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null
+    } | null
+  } | {
+    status?: string | null,
+    id?: number | string | null,
+    orderId?: number | string | null,
+    orderFriendlyId?: number | string | null,
+    winner?: {
+      email?: string | null,
+      username?: string | null,
+      selectedAt?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setConfig
+
+`gifting.setConfig`
+
+Replace the rules for gifting products to a live chat: on or off, entry time, shipping and products. Viewers see the change right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.gifting.setConfig({
+	body: {
+		enabled: true,
+		entryTimeLimitSeconds: 1,
+		shipping: { type: 'ALL_CREATOR' },
+		products: { type: 'ALL' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean,
+  entryTimeLimitSeconds: number,
+  shipping: {
+    type: ALL_CREATOR
+  } | {
+    type: ALL_WINNER
+  } | {
+    type: MAX_CREATOR,
+    max: number
+  },
+  products: {
+    type: ALL
+  } | {
+    type: EXCLUDED,
+    offerIds: string[]
+  } | {
+    type: SELECTED,
+    offerIds: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `entryTimeLimitSeconds` | `number \| string \| null` | No | — |
+| `shipping` | `object \| null` | No | — |
+| `products` | `object \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipping full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null,
+  max?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  offerIds?: string[] | null
+} | {
+  type?: string | null,
+  offerIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

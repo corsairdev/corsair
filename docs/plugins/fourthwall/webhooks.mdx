@@ -1,0 +1,2091 @@
+---
+title: "Fourthwall webhooks"
+sidebarTitle: "Webhooks"
+description: "Fourthwall incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Fourthwall plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/fourthwall/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `app`
+  - `disconnected` (`app.disconnected`)
+- `carts`
+  - `abandoned1h` (`carts.abandoned1h`)
+  - `abandoned24h` (`carts.abandoned24h`)
+  - `abandoned72h` (`carts.abandoned72h`)
+- `collections`
+  - `updated` (`collections.updated`)
+- `donations`
+  - `received` (`donations.received`)
+- `gifts`
+  - `drawEnded` (`gifts.drawEnded`)
+  - `drawStarted` (`gifts.drawStarted`)
+  - `purchased` (`gifts.purchased`)
+- `memberships`
+  - `changed` (`memberships.changed`)
+  - `expired` (`memberships.expired`)
+  - `purchased` (`memberships.purchased`)
+- `newsletter`
+  - `subscribed` (`newsletter.subscribed`)
+- `orders`
+  - `placed` (`orders.placed`)
+  - `updated` (`orders.updated`)
+- `posts`
+  - `saved` (`posts.saved`)
+- `postTags`
+  - `created` (`postTags.created`)
+  - `deleted` (`postTags.deleted`)
+  - `updated` (`postTags.updated`)
+- `products`
+  - `created` (`products.created`)
+  - `updated` (`products.updated`)
+- `promotions`
+  - `created` (`promotions.created`)
+  - `statusChanged` (`promotions.statusChanged`)
+  - `updated` (`promotions.updated`)
+- `series`
+  - `deleted` (`series.deleted`)
+  - `saved` (`series.saved`)
+- `thankYous`
+  - `sent` (`thankYous.sent`)
+- `tiers`
+  - `deleted` (`tiers.deleted`)
+  - `saved` (`tiers.saved`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## App
+
+### Disconnected
+
+`app.disconnected`
+
+The app was removed from a shop. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        app: {
+            disconnected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Carts
+
+### Abandoned1h
+
+`carts.abandoned1h`
+
+A cart was left for 1 hour. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        carts: {
+            abandoned1h: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Abandoned24h
+
+`carts.abandoned24h`
+
+A cart was left for 24 hours. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        carts: {
+            abandoned24h: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Abandoned72h
+
+`carts.abandoned72h`
+
+A cart was left for 72 hours. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        carts: {
+            abandoned72h: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Collections
+
+### Updated
+
+`collections.updated`
+
+A collection was created or changed. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        collections: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Donations
+
+### Received
+
+`donations.received`
+
+A donation came in. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        donations: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Gifts
+
+### Draw Ended
+
+`gifts.drawEnded`
+
+A gift draw ended. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        gifts: {
+            drawEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Draw Started
+
+`gifts.drawStarted`
+
+A gift draw started. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        gifts: {
+            drawStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Purchased
+
+`gifts.purchased`
+
+A supporter bought a gift, or a giveaway started. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        gifts: {
+            purchased: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Memberships
+
+### Changed
+
+`memberships.changed`
+
+A membership changed, for example to another tier. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        memberships: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`memberships.expired`
+
+A membership ended. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        memberships: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Purchased
+
+`memberships.purchased`
+
+Someone bought a membership. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        memberships: {
+            purchased: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Newsletter
+
+### Subscribed
+
+`newsletter.subscribed`
+
+Someone joined the mailing list. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        newsletter: {
+            subscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Orders
+
+### Placed
+
+`orders.placed`
+
+An order was placed and paid. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        orders: {
+            placed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`orders.updated`
+
+The status, address or email of an order changed. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        orders: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Posts
+
+### Saved
+
+`posts.saved`
+
+A membership post was created or changed. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        posts: {
+            saved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Post Tags
+
+### Created
+
+`postTags.created`
+
+A post tag was created. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        postTags: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`postTags.deleted`
+
+A post tag was deleted. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        postTags: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`postTags.updated`
+
+A post tag changed. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        postTags: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Products
+
+### Created
+
+`products.created`
+
+A product was created. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        products: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`products.updated`
+
+A product changed. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        products: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Promotions
+
+### Created
+
+`promotions.created`
+
+A promotion was created. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        promotions: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`promotions.statusChanged`
+
+A promotion started, ended or expired. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        promotions: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`promotions.updated`
+
+A promotion changed. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        promotions: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Series
+
+### Deleted
+
+`series.deleted`
+
+A series was deleted. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        series: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Saved
+
+`series.saved`
+
+A series was created or changed. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        series: {
+            saved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Thank Yous
+
+### Sent
+
+`thankYous.sent`
+
+A thank-you was sent to a supporter. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        thankYous: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Tiers
+
+### Deleted
+
+`tiers.deleted`
+
+A membership tier was deleted. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        tiers: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Saved
+
+`tiers.saved`
+
+A membership tier was created or changed. Read the record with its ID for the details.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `webhookId` | `string` | No | — |
+| `shopId` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `testMode` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  webhookId?: string,
+  shopId: string,
+  type: string,
+  testMode?: boolean,
+  createdAt?: string,
+  resourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fourthwall({
+    webhookHooks: {
+        tiers: {
+            saved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

@@ -1,0 +1,1770 @@
+---
+title: "Fourthwall API: Products"
+sidebarTitle: "Products"
+description: "Fourthwall API reference for Products: 12 `fourthwall.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fourthwall API reference](/plugins/fourthwall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addDigitalFile
+
+`products.addDigitalFile`
+
+Add a file of up to 25 MB to a digital product. Buyers can download it.
+
+**Risk:** `write`
+
+```ts
+await corsair.fourthwall.api.products.addDigitalFile({ productId: '02f7c4de-3f8e-4b5a-9d0e-6a1c2b3d4e5f', file: 'https://example.org/my-ebook.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileUrl` | `string` | Yes | — |
+| `fileName` | `string` | Yes | — |
+
+
+
+---
+
+## addImages
+
+`products.addImages`
+
+Add images from the media library to a product. Upload them first with media.uploadImage.
+
+**Risk:** `write`
+
+```ts
+await corsair.fourthwall.api.products.addImages({
+	productId: '00aa4abd-5778-4199-8161-0b49b2f212e5',
+	body: {
+		images: [{ url: 'https://fourthwall.com/image.png', width: 800, height: 600 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  images: {
+    url: string,
+    width: number,
+    height: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `access` | `object \| null` | No | — |
+| `thumbnailImage` | `object \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `additionalInformation` | `object \| null` | No | — |
+| `sizeGuide` | `object \| null` | No | — |
+| `digitalFiles` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thumbnailImage full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  transformedUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  transformedUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  sku?: string | null,
+  unitPrice?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  compareAtPrice?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  unitCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  attributes?: {
+    description?: string | null,
+    color?: {
+      name?: string | null,
+      swatch?: string | null
+    } | null,
+    size?: {
+      name?: string | null
+    } | null
+  } | null,
+  creatorDeclaredCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  stock?: {
+    type?: string | null,
+    inStock?: number | string | null
+  } | {
+    type?: string | null
+  } | null,
+  weight?: {
+    value?: number | string | null,
+    unit?: string | null
+  } | null,
+  dimensions?: {
+    length?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    unit?: string | null
+  } | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  }[] | null,
+  thumbnailImage?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additionalInformation full type">
+
+```text
+{
+  sizeAndFit?: string | null,
+  guaranteeAndReturns?: string | null,
+  moreDetails?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sizeGuide full type">
+
+```text
+{
+  previewUrl?: string | null,
+  fileUrl?: string | null,
+  description?: string | null,
+  fitGuideDescription?: string | null,
+  fitGuideUrls?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="digitalFiles full type">
+
+```text
+{
+  uri?: string | null,
+  name?: string | null,
+  fileSize?: string | null,
+  mediaType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archive
+
+`products.archive`
+
+Archive a product. It leaves the shop and cannot be brought back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.products.archive({ productId: '00aa4abd-5778-4199-8161-0b49b2f212e5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`products.create`
+
+Create a hidden product. A design product prints your artwork on a template, a digital product sells files, and a customization product uses a sketch from customizations.create. Fourthwall allows 5 of these a minute. Publish it with products.setState.
+
+**Risk:** `write`
+
+```ts
+await corsair.fourthwall.api.products.create({
+	body: {
+		type: 'digital',
+		name: 'My Digital Product',
+		description: 'A detailed description of my digital product',
+		price: 19.99,
+		publishOnCreate: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: design,
+  productTemplateId: number | string,
+  regions: {
+    region: string,
+    imageId: number | string,
+    placementId?: number | string,
+    placementStrategy?: AUTO | FILL_ALL | FULL_REGION | PLACEMENT_ID
+  }[],
+  colors?: string[],
+  sizes?: string[],
+  name: string,
+  description?: string,
+  profitMargin?: number,
+  publishOnCreate: false
+} | {
+  type: digital,
+  name: string,
+  description: string,
+  price: number,
+  publishOnCreate: false
+} | {
+  type: customization,
+  customizationId: number | string,
+  name?: string,
+  description?: string,
+  profitMargin?: number,
+  publishOnCreate: false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string \| null` | No | — |
+| `customizationId` | `number \| string \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  style?: string | null,
+  color?: string | null,
+  size?: string | null,
+  region?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndPublish
+
+`products.createAndPublish`
+
+Create a product and put it on sale in the shop right away. A design product prints your artwork on a template, a digital product sells files, and a customization product uses a sketch from customizations.create. Fourthwall allows 5 of these a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.products.createAndPublish({
+	body: {
+		type: 'digital',
+		name: 'My Digital Product',
+		description: 'A detailed description of my digital product',
+		price: 19.99,
+		publishOnCreate: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: design,
+  productTemplateId: number | string,
+  regions: {
+    region: string,
+    imageId: number | string,
+    placementId?: number | string,
+    placementStrategy?: AUTO | FILL_ALL | FULL_REGION | PLACEMENT_ID
+  }[],
+  colors?: string[],
+  sizes?: string[],
+  name: string,
+  description?: string,
+  profitMargin?: number,
+  publishOnCreate: true
+} | {
+  type: digital,
+  name: string,
+  description: string,
+  price: number,
+  publishOnCreate: true
+} | {
+  type: customization,
+  customizationId: number | string,
+  name?: string,
+  description?: string,
+  profitMargin?: number,
+  publishOnCreate: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string \| null` | No | — |
+| `customizationId` | `number \| string \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  style?: string | null,
+  color?: string | null,
+  size?: string | null,
+  region?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`products.get`
+
+Read one product with its variants, images and prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.products.get({ productId: '00aa4abd-5778-4199-8161-0b49b2f212e5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `access` | `object \| null` | No | — |
+| `thumbnailImage` | `object \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `additionalInformation` | `object \| null` | No | — |
+| `sizeGuide` | `object \| null` | No | — |
+| `digitalFiles` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thumbnailImage full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  transformedUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  transformedUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  sku?: string | null,
+  unitPrice?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  compareAtPrice?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  unitCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  attributes?: {
+    description?: string | null,
+    color?: {
+      name?: string | null,
+      swatch?: string | null
+    } | null,
+    size?: {
+      name?: string | null
+    } | null
+  } | null,
+  creatorDeclaredCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  stock?: {
+    type?: string | null,
+    inStock?: number | string | null
+  } | {
+    type?: string | null
+  } | null,
+  weight?: {
+    value?: number | string | null,
+    unit?: string | null
+  } | null,
+  dimensions?: {
+    length?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    unit?: string | null
+  } | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  }[] | null,
+  thumbnailImage?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additionalInformation full type">
+
+```text
+{
+  sizeAndFit?: string | null,
+  guaranteeAndReturns?: string | null,
+  moreDetails?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sizeGuide full type">
+
+```text
+{
+  previewUrl?: string | null,
+  fileUrl?: string | null,
+  description?: string | null,
+  fitGuideDescription?: string | null,
+  fitGuideUrls?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="digitalFiles full type">
+
+```text
+{
+  uri?: string | null,
+  name?: string | null,
+  fileSize?: string | null,
+  mediaType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInventory
+
+`products.getInventory`
+
+Read the stock of each variant of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.products.getInventory({ productId: '00aa4abd-5778-4199-8161-0b49b2f212e5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  variantId?: number | string | null,
+  quantity?: number | string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+List products, with their variants and prices. The first page is 0. Raise page until it reaches totalPages.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.products.list({ page: 0, size: 5, search: 'search_phrase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  type?: string | null,
+  state?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  access?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  thumbnailImage?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  } | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  }[] | null,
+  variants?: {
+    id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    unitPrice?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    compareAtPrice?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    unitCost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    attributes?: {
+      description?: string | null,
+      color?: {
+        name?: string | null,
+        swatch?: string | null
+      } | null,
+      size?: {
+        name?: string | null
+      } | null
+    } | null,
+    creatorDeclaredCost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    stock?: {
+      type?: string | null,
+      inStock?: number | string | null
+    } | {
+      type?: string | null
+    } | null,
+    weight?: {
+      value?: number | string | null,
+      unit?: string | null
+    } | null,
+    dimensions?: {
+      length?: number | string | null,
+      width?: number | string | null,
+      height?: number | string | null,
+      unit?: string | null
+    } | null,
+    images?: {
+      id?: number | string | null,
+      url?: string | null,
+      width?: number | string | null,
+      height?: number | string | null,
+      transformedUrl?: string | null
+    }[] | null,
+    thumbnailImage?: {
+      id?: number | string | null,
+      url?: string | null,
+      width?: number | string | null,
+      height?: number | string | null,
+      transformedUrl?: string | null
+    } | null
+  }[] | null,
+  additionalInformation?: {
+    sizeAndFit?: string | null,
+    guaranteeAndReturns?: string | null,
+    moreDetails?: string | null
+  } | null,
+  sizeGuide?: {
+    previewUrl?: string | null,
+    fileUrl?: string | null,
+    description?: string | null,
+    fitGuideDescription?: string | null,
+    fitGuideUrls?: string[] | null
+  } | null,
+  digitalFiles?: {
+    uri?: string | null,
+    name?: string | null,
+    fileSize?: string | null,
+    mediaType?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeDigitalFile
+
+`products.removeDigitalFile`
+
+Remove a file from a digital product, so buyers can no longer download it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.products.removeDigitalFile({
+	productId: '00aa4abd-5778-4199-8161-0b49b2f212e5',
+	body: { fileUrl: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fileUrl: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `access` | `object \| null` | No | — |
+| `thumbnailImage` | `object \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `additionalInformation` | `object \| null` | No | — |
+| `sizeGuide` | `object \| null` | No | — |
+| `digitalFiles` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thumbnailImage full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  transformedUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  transformedUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  sku?: string | null,
+  unitPrice?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  compareAtPrice?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  unitCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  attributes?: {
+    description?: string | null,
+    color?: {
+      name?: string | null,
+      swatch?: string | null
+    } | null,
+    size?: {
+      name?: string | null
+    } | null
+  } | null,
+  creatorDeclaredCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  stock?: {
+    type?: string | null,
+    inStock?: number | string | null
+  } | {
+    type?: string | null
+  } | null,
+  weight?: {
+    value?: number | string | null,
+    unit?: string | null
+  } | null,
+  dimensions?: {
+    length?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    unit?: string | null
+  } | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  }[] | null,
+  thumbnailImage?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additionalInformation full type">
+
+```text
+{
+  sizeAndFit?: string | null,
+  guaranteeAndReturns?: string | null,
+  moreDetails?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sizeGuide full type">
+
+```text
+{
+  previewUrl?: string | null,
+  fileUrl?: string | null,
+  description?: string | null,
+  fitGuideDescription?: string | null,
+  fitGuideUrls?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="digitalFiles full type">
+
+```text
+{
+  uri?: string | null,
+  name?: string | null,
+  fileSize?: string | null,
+  mediaType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeImages
+
+`products.removeImages`
+
+Remove images from a product by their URLs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.products.removeImages({
+	productId: '00aa4abd-5778-4199-8161-0b49b2f212e5',
+	body: {
+		imageUrls: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  imageUrls: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `access` | `object \| null` | No | — |
+| `thumbnailImage` | `object \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `additionalInformation` | `object \| null` | No | — |
+| `sizeGuide` | `object \| null` | No | — |
+| `digitalFiles` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thumbnailImage full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  transformedUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  transformedUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  sku?: string | null,
+  unitPrice?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  compareAtPrice?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  unitCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  attributes?: {
+    description?: string | null,
+    color?: {
+      name?: string | null,
+      swatch?: string | null
+    } | null,
+    size?: {
+      name?: string | null
+    } | null
+  } | null,
+  creatorDeclaredCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  stock?: {
+    type?: string | null,
+    inStock?: number | string | null
+  } | {
+    type?: string | null
+  } | null,
+  weight?: {
+    value?: number | string | null,
+    unit?: string | null
+  } | null,
+  dimensions?: {
+    length?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    unit?: string | null
+  } | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  }[] | null,
+  thumbnailImage?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additionalInformation full type">
+
+```text
+{
+  sizeAndFit?: string | null,
+  guaranteeAndReturns?: string | null,
+  moreDetails?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sizeGuide full type">
+
+```text
+{
+  previewUrl?: string | null,
+  fileUrl?: string | null,
+  description?: string | null,
+  fitGuideDescription?: string | null,
+  fitGuideUrls?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="digitalFiles full type">
+
+```text
+{
+  uri?: string | null,
+  name?: string | null,
+  fileSize?: string | null,
+  mediaType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAvailability
+
+`products.setAvailability`
+
+Mark a product as available or sold out. Buyers see this right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.products.setAvailability({
+	productId: '00aa4abd-5778-4199-8161-0b49b2f212e5',
+	body: { available: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  available: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `access` | `object \| null` | No | — |
+| `thumbnailImage` | `object \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `additionalInformation` | `object \| null` | No | — |
+| `sizeGuide` | `object \| null` | No | — |
+| `digitalFiles` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thumbnailImage full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  transformedUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  transformedUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  sku?: string | null,
+  unitPrice?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  compareAtPrice?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  unitCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  attributes?: {
+    description?: string | null,
+    color?: {
+      name?: string | null,
+      swatch?: string | null
+    } | null,
+    size?: {
+      name?: string | null
+    } | null
+  } | null,
+  creatorDeclaredCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  stock?: {
+    type?: string | null,
+    inStock?: number | string | null
+  } | {
+    type?: string | null
+  } | null,
+  weight?: {
+    value?: number | string | null,
+    unit?: string | null
+  } | null,
+  dimensions?: {
+    length?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    unit?: string | null
+  } | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  }[] | null,
+  thumbnailImage?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additionalInformation full type">
+
+```text
+{
+  sizeAndFit?: string | null,
+  guaranteeAndReturns?: string | null,
+  moreDetails?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sizeGuide full type">
+
+```text
+{
+  previewUrl?: string | null,
+  fileUrl?: string | null,
+  description?: string | null,
+  fitGuideDescription?: string | null,
+  fitGuideUrls?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="digitalFiles full type">
+
+```text
+{
+  uri?: string | null,
+  name?: string | null,
+  fileSize?: string | null,
+  mediaType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setState
+
+`products.setState`
+
+Put a product on sale in the shop with PUBLIC, or take it off with HIDDEN.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.products.setState({
+	productId: '00aa4abd-5778-4199-8161-0b49b2f212e5',
+	body: { state: 'PUBLIC' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state: PUBLIC | HIDDEN
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `access` | `object \| null` | No | — |
+| `thumbnailImage` | `object \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `additionalInformation` | `object \| null` | No | — |
+| `sizeGuide` | `object \| null` | No | — |
+| `digitalFiles` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thumbnailImage full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  transformedUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  transformedUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  sku?: string | null,
+  unitPrice?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  compareAtPrice?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  unitCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  attributes?: {
+    description?: string | null,
+    color?: {
+      name?: string | null,
+      swatch?: string | null
+    } | null,
+    size?: {
+      name?: string | null
+    } | null
+  } | null,
+  creatorDeclaredCost?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  stock?: {
+    type?: string | null,
+    inStock?: number | string | null
+  } | {
+    type?: string | null
+  } | null,
+  weight?: {
+    value?: number | string | null,
+    unit?: string | null
+  } | null,
+  dimensions?: {
+    length?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    unit?: string | null
+  } | null,
+  images?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  }[] | null,
+  thumbnailImage?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additionalInformation full type">
+
+```text
+{
+  sizeAndFit?: string | null,
+  guaranteeAndReturns?: string | null,
+  moreDetails?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sizeGuide full type">
+
+```text
+{
+  previewUrl?: string | null,
+  fileUrl?: string | null,
+  description?: string | null,
+  fitGuideDescription?: string | null,
+  fitGuideUrls?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="digitalFiles full type">
+
+```text
+{
+  uri?: string | null,
+  name?: string | null,
+  fileSize?: string | null,
+  mediaType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
