@@ -126,7 +126,9 @@ export async function send(
 			redirect: 'error',
 			signal: AbortSignal.timeout(60_000),
 		});
-		const text = await readText(response);
+		const read = readText(response);
+		// An error keeps its status even when its text can't be read.
+		const text = await (response.ok ? read : read.catch(() => ''));
 		if (!response.ok)
 			throw new ApiError(
 				{ method: route.method, url: id },

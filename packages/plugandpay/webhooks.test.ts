@@ -62,7 +62,6 @@ it('runs hooks with the ID to look up, only for signed deliveries', async () => 
 			}),
 		],
 	});
-	// processWebhook passes a parsed body on as compact JSON.
 	const body = JSON.stringify(JSON.parse(rawBody));
 	const sign = createHmac('sha256', key).update(body).digest('hex');
 	await processWebhook(app, request(body, 'f'.repeat(64)).headers, body);

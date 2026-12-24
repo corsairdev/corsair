@@ -200,7 +200,7 @@ export const routes = {
 		path: '/orders/{id}',
 		riskLevel: 'write',
 		description:
-			"Replace an order's tags or your own stored values (meta), or hide it in the admin. The customer sees none of this.",
+			"Replace an order's tags or your own stored values, or hide it in the admin. meta replaces all stored values. The customer sees none of this.",
 		query: [],
 	},
 	'orders.delete': {

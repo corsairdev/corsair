@@ -12,8 +12,6 @@ const value = z.union([z.string(), z.number()]);
 // Plug&Pay can send amounts as numbers or as text.
 const numeric = z.union([z.number(), z.string()]);
 const text = z.union([z.string(), z.number(), z.boolean()]);
-// An empty object arrives as an empty list.
-const none = z.array(z.unknown()).max(0);
 
 // Fields typed `unknown` hold data whose shape Plug&Pay or its customer decides, so nothing stricter would be true.
 const Stock = z.looseObject({
@@ -946,6 +944,7 @@ export const plugandpayEndpointInputSchemas = {
 									amount: z.string().optional(),
 									amount_with_tax: z.string().optional(),
 								})
+								.nullable()
 								.describe(
 									'This determined the price of the first order. Only possible if product type is `subscription`. Set to `null` to stop using `first`.',
 								)
@@ -971,6 +970,7 @@ export const plugandpayEndpointInputSchemas = {
 									amount: z.string().optional(),
 									amount_with_tax: z.string().optional(),
 								})
+								.nullable()
 								.describe(
 									'This is the price that will indicate what the original amount would be without the discount. This value has no effect or calculations and will usually be shown small and crossed out.',
 								)
@@ -1121,6 +1121,7 @@ export const plugandpayEndpointInputSchemas = {
 									amount: z.string().optional(),
 									amount_with_tax: z.string().optional(),
 								})
+								.nullable()
 								.describe(
 									'This determined the price of the first order. Only possible if product type is `subscription`. Set to `null` to stop using `first`.',
 								)
@@ -1146,6 +1147,7 @@ export const plugandpayEndpointInputSchemas = {
 									amount: z.string().optional(),
 									amount_with_tax: z.string().optional(),
 								})
+								.nullable()
 								.describe(
 									'This is the price that will indicate what the original amount would be without the discount. This value has no effect or calculations and will usually be shown small and crossed out.',
 								)
@@ -1260,6 +1262,7 @@ export const plugandpayEndpointInputSchemas = {
 				amount: z.string().optional(),
 				amount_with_tax: z.string().optional(),
 			})
+			.nullable()
 			.describe(
 				'This determined the price of the first order. Only possible if product type is `subscription`. Set to `null` to stop using `first`.',
 			)
@@ -1285,6 +1288,7 @@ export const plugandpayEndpointInputSchemas = {
 				amount: z.string().optional(),
 				amount_with_tax: z.string().optional(),
 			})
+			.nullable()
 			.describe(
 				'This is the price that will indicate what the original amount would be without the discount. This value has no effect or calculations and will usually be shown small and crossed out.',
 			)
@@ -1322,6 +1326,7 @@ export const plugandpayEndpointInputSchemas = {
 				amount: z.string().optional(),
 				amount_with_tax: z.string().optional(),
 			})
+			.nullable()
 			.describe(
 				'This determined the price of the first order. Only possible if product type is `subscription`. Set to `null` to stop using `first`.',
 			)
@@ -1347,6 +1352,7 @@ export const plugandpayEndpointInputSchemas = {
 				amount: z.string().optional(),
 				amount_with_tax: z.string().optional(),
 			})
+			.nullable()
 			.describe(
 				'This is the price that will indicate what the original amount would be without the discount. This value has no effect or calculations and will usually be shown small and crossed out.',
 			)
@@ -2874,6 +2880,7 @@ export const plugandpayEndpointInputSchemas = {
 									amount: z.string().optional(),
 									amount_with_tax: z.string().optional(),
 								})
+								.nullable()
 								.describe(
 									'This determined the price of the first order. Only possible if product type is `subscription`. Set to `null` to stop using `first`.',
 								)
@@ -2899,6 +2906,7 @@ export const plugandpayEndpointInputSchemas = {
 									amount: z.string().optional(),
 									amount_with_tax: z.string().optional(),
 								})
+								.nullable()
 								.describe(
 									'This is the price that will indicate what the original amount would be without the discount. This value has no effect or calculations and will usually be shown small and crossed out.',
 								)
@@ -3064,6 +3072,7 @@ export const plugandpayEndpointInputSchemas = {
 									amount: z.string().optional(),
 									amount_with_tax: z.string().optional(),
 								})
+								.nullable()
 								.describe(
 									'This determined the price of the first order. Only possible if product type is `subscription`. Set to `null` to stop using `first`.',
 								)
@@ -3089,6 +3098,7 @@ export const plugandpayEndpointInputSchemas = {
 									amount: z.string().optional(),
 									amount_with_tax: z.string().optional(),
 								})
+								.nullable()
 								.describe(
 									'This is the price that will indicate what the original amount would be without the discount. This value has no effect or calculations and will usually be shown small and crossed out.',
 								)
@@ -3225,6 +3235,7 @@ export const plugandpayEndpointInputSchemas = {
 				amount: z.string().optional(),
 				amount_with_tax: z.string().optional(),
 			})
+			.nullable()
 			.describe(
 				'This determined the price of the first order. Only possible if product type is `subscription`. Set to `null` to stop using `first`.',
 			)
@@ -3250,6 +3261,7 @@ export const plugandpayEndpointInputSchemas = {
 				amount: z.string().optional(),
 				amount_with_tax: z.string().optional(),
 			})
+			.nullable()
 			.describe(
 				'This is the price that will indicate what the original amount would be without the discount. This value has no effect or calculations and will usually be shown small and crossed out.',
 			)
@@ -3289,6 +3301,7 @@ export const plugandpayEndpointInputSchemas = {
 				amount: z.string().optional(),
 				amount_with_tax: z.string().optional(),
 			})
+			.nullable()
 			.describe(
 				'This determined the price of the first order. Only possible if product type is `subscription`. Set to `null` to stop using `first`.',
 			)
@@ -3314,6 +3327,7 @@ export const plugandpayEndpointInputSchemas = {
 				amount: z.string().optional(),
 				amount_with_tax: z.string().optional(),
 			})
+			.nullable()
 			.describe(
 				'This is the price that will indicate what the original amount would be without the discount. This value has no effect or calculations and will usually be shown small and crossed out.',
 			)

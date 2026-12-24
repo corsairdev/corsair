@@ -109,6 +109,12 @@ function parse(body: unknown, headers: RawWebhookRequest['headers']) {
 	}
 }
 
+/** Compares bytes, since an odd character can make equal texts differ in length. */
+function sameText(sent: string, expected: string) {
+	const [a, b] = [Buffer.from(sent), Buffer.from(expected)];
+	return a.length === b.length && timingSafeEqual(a, b);
+}
+
 function verify(
 	request: { headers: RawWebhookRequest['headers']; rawBody?: string },
 	secret: string,
@@ -118,10 +124,7 @@ function verify(
 	const expected = createHmac('sha256', secret)
 		.update(request.rawBody)
 		.digest('hex');
-	return (
-		sent.length === expected.length &&
-		timingSafeEqual(Buffer.from(sent.toLowerCase()), Buffer.from(expected))
-	);
+	return sameText(sent.toLowerCase(), expected);
 }
 
 export function match(request: RawWebhookRequest) {
@@ -194,7 +197,8 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([name, path]) => [
 		path,
 		{
-			payload: incoming,
+			// What a before hook receives. The vendor's own shape is `incoming`.
+			payload: delivery,
 			response: delivery,
 			description: descriptions[name as Event],
 		},
