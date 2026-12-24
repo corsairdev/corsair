@@ -64,7 +64,9 @@ pnpm add @corsair-dev/sumup
 
 ## Auth
 
-Auth: API key, OAuth 2.0, Managed OAuth (default API key). Set `authType` on the plugin factory to pick one.
+Use a [secret API key](https://me.sumup.com/settings/api-keys) for your own account. For other merchants, choose `authType: 'oauth_2'` and [register a web app](https://me.sumup.com/settings/oauth2-applications) with an exact redirect URL. Save its client ID and secret. Managed OAuth needs a configured Hub provider.
+
+Start with `memberships.list` to find a merchant code. The default scopes cover transaction history and read-only profile access. Add `sales.read` for point-of-sale reports. SumUp must verify applications requesting `payments` or `payment_instruments`. Use major currency units online and minor units on readers. Confirm the outcome before retrying a payment or refund.
 
 ## Webhooks
 

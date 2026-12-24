@@ -182,6 +182,10 @@ it('keeps payment and refund approvals separate from reversible edits', () => {
 	).toBe(false);
 });
 it('preserves a 202 challenge and a documented empty refund', async () => {
+	const schema = endpointSchemas['checkouts.process'].output;
+	expect(schema.safeParse({ next_step: { url: 123 } }).success).toBe(false);
+	const challenge = { next_step: { url: null, extra: 'kept' }, pending: true };
+	expect(schema.parse(challenge)).toEqual(challenge);
 	const mock = jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(

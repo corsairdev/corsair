@@ -849,6 +849,15 @@ export const sumupEndpointOutputSchemas = {
 		.nullable(),
 	'checkouts.process': z
 		.looseObject({
+			next_step: z
+				.looseObject({
+					url: z.string().nullish(),
+					method: z.string().nullish(),
+					redirect_url: z.string().nullish(),
+					mechanism: z.array(z.string()).nullish(),
+					payload: z.record(z.string(), z.string()).nullish(),
+				})
+				.nullish(),
 			transaction_code: z.string().nullish(),
 			transaction_id: identifier.nullish(),
 			merchant_name: z.string().nullish(),
@@ -896,21 +905,6 @@ export const sumupEndpointOutputSchemas = {
 				.nullish(),
 		})
 		.refine((value) => Object.keys(value).length > 0)
-		.or(
-			z
-				.looseObject({
-					next_step: z
-						.looseObject({
-							url: z.string().nullish(),
-							method: z.string().nullish(),
-							redirect_url: z.string().nullish(),
-							mechanism: z.array(z.string()).nullish(),
-							payload: z.record(z.string(), z.string()).nullish(),
-						})
-						.nullish(),
-				})
-				.refine((value) => Object.keys(value).length > 0),
-		)
 		.nullable(),
 	'checkouts.deactivate': z
 		.looseObject({
