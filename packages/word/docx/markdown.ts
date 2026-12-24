@@ -191,8 +191,7 @@ export class MarkdownWriter {
 
 	private list(token: Tokens.List, level: number, numId?: string): Element[] {
 		const id =
-			numId ??
-			this.newNumbering(token.ordered, Number(token.start) || 1, level);
+			numId ?? this.newNumbering(token.ordered, listStart(token), level);
 		const out: Element[] = [];
 		for (const item of token.items) {
 			let first = true;
@@ -209,7 +208,7 @@ export class MarkdownWriter {
 							// A same-kind list continues the parent's numbering, unless it
 							// asks for its own start number.
 							nested.ordered === token.ordered &&
-								(!nested.ordered || (Number(nested.start) || 1) === 1)
+								(!nested.ordered || listStart(nested) === 1)
 								? id
 								: undefined,
 						),
@@ -618,6 +617,14 @@ function addRunProperty(
 		r.insertBefore(rPr, r.firstChild);
 	}
 	setProperty(doc, rPr, name, attrs);
+}
+
+/** A list's first number as written: marked gives '' for a bullet list, and 0 is a valid start. */
+function listStart(token: Tokens.List): number {
+	const start = Number(token.start);
+	return token.start === '' || !Number.isInteger(start) || start < 0
+		? 1
+		: start;
 }
 
 function textToken(text: string): Tokens.Text {

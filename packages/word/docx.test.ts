@@ -920,3 +920,16 @@ describe('fifth review fixes', () => {
 		expect(() => doc.save()).toThrow(/unpack to .* more than/);
 	});
 });
+
+describe('sixth review fix', () => {
+	it('keeps a list that starts at 0, top level and nested', () => {
+		expect(
+			partOf(createDocument('0. zero\n1. one'), 'word/numbering.xml'),
+		).toMatch(/<w:lvl w:ilvl="0"><w:start w:val="0"\/>/);
+		const nested = partOf(
+			createDocument('1. parent\n\n   0. child'),
+			'word/numbering.xml',
+		);
+		expect(nested).toMatch(/<w:lvl w:ilvl="1"><w:start w:val="0"\/>/);
+	});
+});
