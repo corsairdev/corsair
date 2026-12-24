@@ -28,6 +28,7 @@ export const fourthwallAuthConfig = {
 	managed: {},
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://api.fourthwall.com/open-api/v1.0/platform/token';
+const defaultAuthType = 'api_key' as const;
 const signInUrl = (clientId = '{client_id}') =>
 	'https://my-shop.fourthwall.com/admin/platform-apps/' + clientId + '/connect';
 export type FourthwallPluginOptions = {
@@ -61,7 +62,7 @@ export type FourthwallPlugin<T extends FourthwallPluginOptions> = CorsairPlugin<
 	typeof endpoints,
 	typeof webhooks,
 	T,
-	'api_key',
+	typeof defaultAuthType,
 	typeof fourthwallAuthConfig
 >;
 
@@ -72,7 +73,7 @@ export function fourthwall<const T extends FourthwallPluginOptions>(
 ): FourthwallPlugin<T> {
 	const options = {
 		...incoming,
-		authType: incoming.authType ?? ('api_key' as const),
+		authType: incoming.authType ?? defaultAuthType,
 	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
