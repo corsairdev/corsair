@@ -215,7 +215,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Updates a lead task. contents is required, so send it even if it stays the same.',
+			'Updates a lead task. Only the fields you send change. An Other task needs contents.',
 	},
 	'tasks.delete': {
 		method: 'DELETE',

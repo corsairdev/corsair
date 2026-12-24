@@ -427,115 +427,138 @@ export const sierrainteractiveEndpointInputSchemas = {
 			referrer: z.string().optional().describe('Visit Referrer URL.'),
 		}),
 	}),
-	'leads.logPropertyView': z.strictObject({
-		body: z.strictObject({
-			leadId: id
-				.optional()
-				.describe("Lead's Sierra Interactive unique identifier."),
-			email: z.string().optional().describe("Lead's email address."),
-			mlsNumber: z.string().describe('MLS number of the viewed property.'),
-			mlsRegion: z
-				.string()
-				.optional()
-				.describe(
-					'Abbreviation of the area in which the specified property is located.',
-				),
-			partnerLink: z
-				.string()
-				.optional()
-				.describe('Override the link to the viewed property detail page.'),
+	'leads.logPropertyView': z
+		.strictObject({
+			body: z.strictObject({
+				leadId: id
+					.optional()
+					.describe("Lead's Sierra Interactive unique identifier."),
+				email: z.string().optional().describe("Lead's email address."),
+				mlsNumber: z.string().describe('MLS number of the viewed property.'),
+				mlsRegion: z
+					.string()
+					.optional()
+					.describe(
+						'Abbreviation of the area in which the specified property is located.',
+					),
+				partnerLink: z
+					.string()
+					.optional()
+					.describe('Override the link to the viewed property detail page.'),
+			}),
+		})
+		.refine((v) => Boolean(v.body.leadId !== undefined || v.body.email), {
+			message: 'Give a leadId or an email',
+			path: ['body'],
 		}),
-	}),
-	'leads.requestInfo': z.strictObject({
-		body: z.strictObject({
-			leadId: id
-				.optional()
-				.describe("Lead's Sierra Interactive unique identifier."),
-			name: z.string().optional().describe("Lead's full name."),
-			email: z.string().optional().describe("Lead's email address."),
-			phone: z.string().optional().describe("Lead's phone number."),
-			mlsNumber: z
-				.string()
-				.describe(
-					'MLS number of the property for which the more info request is to be submitted.',
+	'leads.requestInfo': z
+		.strictObject({
+			body: z.strictObject({
+				leadId: id
+					.optional()
+					.describe("Lead's Sierra Interactive unique identifier."),
+				name: z.string().optional().describe("Lead's full name."),
+				email: z.string().optional().describe("Lead's email address."),
+				phone: z.string().optional().describe("Lead's phone number."),
+				mlsNumber: z
+					.string()
+					.describe(
+						'MLS number of the property for which the more info request is to be submitted.',
+					),
+				mlsRegion: z
+					.string()
+					.optional()
+					.describe(
+						'Abbreviation of the area in which the specified property is located.',
+					),
+				contactPreference: z
+					.enum(['Any', 'Email', 'Phone'])
+					.optional()
+					.describe("Lead's contact preference."),
+				preferredTimeToContact: z
+					.enum(['Any', 'Day', 'Evening'])
+					.optional()
+					.describe("Lead's preferred time to contact."),
+				comments: z
+					.string()
+					.optional()
+					.describe("Lead's additional comments / questions"),
+				assignTo: z
+					.strictObject({
+						agentSiteId: id.optional(),
+						agentUserId: id.optional(),
+						agentUserEmail: z.string().optional(),
+					})
+					.optional()
+					.describe('The agent to assign, by any one of these.'),
+			}),
+		})
+		.refine(
+			(v) =>
+				Boolean(
+					v.body.leadId !== undefined ||
+						(v.body.name && v.body.email && v.body.phone),
 				),
-			mlsRegion: z
-				.string()
-				.optional()
-				.describe(
-					'Abbreviation of the area in which the specified property is located.',
+			{ message: 'Give a leadId, or a name, email and phone', path: ['body'] },
+		),
+	'leads.requestShowing': z
+		.strictObject({
+			body: z.strictObject({
+				leadId: id
+					.optional()
+					.describe("Lead's Sierra Interactive unique identifier."),
+				name: z.string().optional().describe("Lead's full name."),
+				email: z.string().optional().describe("Lead's email address."),
+				phone: z.string().optional().describe("Lead's phone number."),
+				mlsNumber: z
+					.string()
+					.describe(
+						'MLS number of the property for which the schedule a showing request is to be submitted.',
+					),
+				mlsRegion: z
+					.string()
+					.optional()
+					.describe(
+						'Abbreviation of the area in which the specified property is located.',
+					),
+				contactPreference: z
+					.enum(['Any', 'Email', 'Phone'])
+					.optional()
+					.describe("Lead's contact preference."),
+				preferredTimeToContact: z
+					.enum(['Any', 'Day', 'Evening'])
+					.optional()
+					.describe("Lead's preferred time to contact."),
+				preferredAppointmentDay: z
+					.enum(['Any', 'Weekday', 'Weekend'])
+					.optional()
+					.describe("Lead's preferred appointment day."),
+				preferredAppointmentTime: z
+					.enum(['Any', 'Morning', 'Afternoon', 'Evening'])
+					.optional()
+					.describe("Lead's preferred appointment time."),
+				comments: z
+					.string()
+					.optional()
+					.describe("Lead's additional comments / questions"),
+				assignTo: z
+					.strictObject({
+						agentSiteId: id.optional(),
+						agentUserId: id.optional(),
+						agentUserEmail: z.string().optional(),
+					})
+					.optional()
+					.describe('The agent to assign, by any one of these.'),
+			}),
+		})
+		.refine(
+			(v) =>
+				Boolean(
+					v.body.leadId !== undefined ||
+						(v.body.name && v.body.email && v.body.phone),
 				),
-			contactPreference: z
-				.enum(['Any', 'Email', 'Phone'])
-				.optional()
-				.describe("Lead's contact preference."),
-			preferredTimeToContact: z
-				.enum(['Any', 'Day', 'Evening'])
-				.optional()
-				.describe("Lead's preferred time to contact."),
-			comments: z
-				.string()
-				.optional()
-				.describe("Lead's additional comments / questions"),
-			assignTo: z
-				.strictObject({
-					agentSiteId: id.optional(),
-					agentUserId: id.optional(),
-					agentUserEmail: z.string().optional(),
-				})
-				.optional()
-				.describe('The agent to assign, by any one of these.'),
-		}),
-	}),
-	'leads.requestShowing': z.strictObject({
-		body: z.strictObject({
-			leadId: id
-				.optional()
-				.describe("Lead's Sierra Interactive unique identifier."),
-			name: z.string().optional().describe("Lead's full name."),
-			email: z.string().optional().describe("Lead's email address."),
-			phone: z.string().optional().describe("Lead's phone number."),
-			mlsNumber: z
-				.string()
-				.describe(
-					'MLS number of the property for which the schedule a showing request is to be submitted.',
-				),
-			mlsRegion: z
-				.string()
-				.optional()
-				.describe(
-					'Abbreviation of the area in which the specified property is located.',
-				),
-			contactPreference: z
-				.enum(['Any', 'Email', 'Phone'])
-				.optional()
-				.describe("Lead's contact preference."),
-			preferredTimeToContact: z
-				.enum(['Any', 'Day', 'Evening'])
-				.optional()
-				.describe("Lead's preferred time to contact."),
-			preferredAppointmentDay: z
-				.enum(['Any', 'Weekday', 'Weekend'])
-				.optional()
-				.describe("Lead's preferred appointment day."),
-			preferredAppointmentTime: z
-				.enum(['Any', 'Morning', 'Afternoon', 'Evening'])
-				.optional()
-				.describe("Lead's preferred appointment time."),
-			comments: z
-				.string()
-				.optional()
-				.describe("Lead's additional comments / questions"),
-			assignTo: z
-				.strictObject({
-					agentSiteId: id.optional(),
-					agentUserId: id.optional(),
-					agentUserEmail: z.string().optional(),
-				})
-				.optional()
-				.describe('The agent to assign, by any one of these.'),
-		}),
-	}),
+			{ message: 'Give a leadId, or a name, email and phone', path: ['body'] },
+		),
 	'leads.listSources': z.strictObject({
 		custom: z
 			.boolean()
@@ -682,67 +705,85 @@ export const sierrainteractiveEndpointInputSchemas = {
 			.optional()
 			.describe('Specify the page number.'),
 	}),
-	'tasks.create': z.strictObject({
-		leadIdOrEmail: z
-			.string()
-			.describe(
-				"Lead's Sierra Interactive unique identifier or email address.",
-			),
-		body: z.strictObject({
-			byUserId: id
-				.optional()
-				.describe('The unique identifier for the admin user created the task.'),
-			toUserId: id.describe(
-				'The unique identifier for the admin user assigned on the task.',
-			),
-			dueOn: z
+	'tasks.create': z
+		.strictObject({
+			leadIdOrEmail: z
 				.string()
 				.describe(
-					'Task due time ( in ISO combined date and time extended format with Z designator ).',
+					"Lead's Sierra Interactive unique identifier or email address.",
 				),
-			taskType: z
-				.enum(['Other', 'Email', 'PhoneCall', 'TextMessage', 'OnSiteMessage'])
-				.optional()
-				.describe(
-					'Possible values: Other, Email, PhoneCall, TextMessage, OnSiteMessage.',
-				),
-			contents: z.string().describe('Task description'),
-			isFavorite: z
-				.boolean()
-				.optional()
-				.describe('Mark task as favorite for the user'),
-		}),
-	}),
-	'tasks.update': z.strictObject({
-		taskId: id.describe("Task's unique identifier."),
-		body: z.strictObject({
-			byUserId: id
-				.optional()
-				.describe('The unique identifier for the admin user created the task.'),
-			toUserId: id
-				.optional()
-				.describe(
+			body: z.strictObject({
+				byUserId: id
+					.optional()
+					.describe(
+						'The unique identifier for the admin user created the task.',
+					),
+				toUserId: id.describe(
 					'The unique identifier for the admin user assigned on the task.',
 				),
-			dueOn: z
-				.string()
-				.optional()
-				.describe(
-					'Task due time ( in ISO combined date and time extended format with Z designator ).',
-				),
-			taskType: z
-				.enum(['Other', 'Email', 'PhoneCall', 'TextMessage', 'OnSiteMessage'])
-				.optional()
-				.describe(
-					'Possible values: Other, Email, PhoneCall, TextMessage, OnSiteMessage.',
-				),
-			contents: z.string().describe('Task description'),
-			isFavorite: z
-				.boolean()
-				.optional()
-				.describe('Mark task as favorite for the user'),
+				dueOn: z
+					.string()
+					.describe(
+						'Task due time ( in ISO combined date and time extended format with Z designator ).',
+					),
+				taskType: z
+					.enum(['Other', 'Email', 'PhoneCall', 'TextMessage', 'OnSiteMessage'])
+					.optional()
+					.describe(
+						'Possible values: Other, Email, PhoneCall, TextMessage, OnSiteMessage.',
+					),
+				contents: z.string().optional().describe('Task description'),
+				isFavorite: z
+					.boolean()
+					.optional()
+					.describe('Mark task as favorite for the user'),
+			}),
+		})
+		.refine(
+			(v) =>
+				(v.body.taskType ?? 'Other') !== 'Other' || Boolean(v.body.contents),
+			{
+				message: 'A task of type Other needs contents',
+				path: ['body', 'contents'],
+			},
+		),
+	'tasks.update': z
+		.strictObject({
+			taskId: id.describe("Task's unique identifier."),
+			body: z.strictObject({
+				byUserId: id
+					.optional()
+					.describe(
+						'The unique identifier for the admin user created the task.',
+					),
+				toUserId: id
+					.optional()
+					.describe(
+						'The unique identifier for the admin user assigned on the task.',
+					),
+				dueOn: z
+					.string()
+					.optional()
+					.describe(
+						'Task due time ( in ISO combined date and time extended format with Z designator ).',
+					),
+				taskType: z
+					.enum(['Other', 'Email', 'PhoneCall', 'TextMessage', 'OnSiteMessage'])
+					.optional()
+					.describe(
+						'Possible values: Other, Email, PhoneCall, TextMessage, OnSiteMessage.',
+					),
+				contents: z.string().optional().describe('Task description'),
+				isFavorite: z
+					.boolean()
+					.optional()
+					.describe('Mark task as favorite for the user'),
+			}),
+		})
+		.refine((v) => v.body.taskType !== 'Other' || Boolean(v.body.contents), {
+			message: 'A task of type Other needs contents',
+			path: ['body', 'contents'],
 		}),
-	}),
 	'tasks.delete': z.strictObject({
 		taskId: id.describe("Task's unique identifier."),
 	}),
@@ -886,7 +927,7 @@ export const sierrainteractiveEndpointInputSchemas = {
 		body: z.strictObject({
 			eventTypes: z.array(z.string()).describe("System's event types."),
 			url: z
-				.string()
+				.url({ protocol: /^https$/ })
 				.describe("Subscriber's public URL (http, https schemes)."),
 			exceptSystemName: z
 				.string()
@@ -1082,96 +1123,114 @@ export const sierrainteractiveEndpointInputSchemas = {
 			message: z.string().describe('Content of the note.'),
 		}),
 	}),
-	'leads.requestInfoAndReply': z.strictObject({
-		body: z.strictObject({
-			leadId: id
-				.optional()
-				.describe("Lead's Sierra Interactive unique identifier."),
-			name: z.string().optional().describe("Lead's full name."),
-			email: z.string().optional().describe("Lead's email address."),
-			phone: z.string().optional().describe("Lead's phone number."),
-			mlsNumber: z
-				.string()
-				.describe(
-					'MLS number of the property for which the more info request is to be submitted.',
+	'leads.requestInfoAndReply': z
+		.strictObject({
+			body: z.strictObject({
+				leadId: id
+					.optional()
+					.describe("Lead's Sierra Interactive unique identifier."),
+				name: z.string().optional().describe("Lead's full name."),
+				email: z.string().optional().describe("Lead's email address."),
+				phone: z.string().optional().describe("Lead's phone number."),
+				mlsNumber: z
+					.string()
+					.describe(
+						'MLS number of the property for which the more info request is to be submitted.',
+					),
+				mlsRegion: z
+					.string()
+					.optional()
+					.describe(
+						'Abbreviation of the area in which the specified property is located.',
+					),
+				contactPreference: z
+					.enum(['Any', 'Email', 'Phone'])
+					.optional()
+					.describe("Lead's contact preference."),
+				preferredTimeToContact: z
+					.enum(['Any', 'Day', 'Evening'])
+					.optional()
+					.describe("Lead's preferred time to contact."),
+				comments: z
+					.string()
+					.optional()
+					.describe("Lead's additional comments / questions"),
+				assignTo: z
+					.strictObject({
+						agentSiteId: id.optional(),
+						agentUserId: id.optional(),
+						agentUserEmail: z.string().optional(),
+					})
+					.optional()
+					.describe('The agent to assign, by any one of these.'),
+			}),
+		})
+		.refine(
+			(v) =>
+				Boolean(
+					v.body.leadId !== undefined ||
+						(v.body.name && v.body.email && v.body.phone),
 				),
-			mlsRegion: z
-				.string()
-				.optional()
-				.describe(
-					'Abbreviation of the area in which the specified property is located.',
+			{ message: 'Give a leadId, or a name, email and phone', path: ['body'] },
+		),
+	'leads.requestShowingAndReply': z
+		.strictObject({
+			body: z.strictObject({
+				leadId: id
+					.optional()
+					.describe("Lead's Sierra Interactive unique identifier."),
+				name: z.string().optional().describe("Lead's full name."),
+				email: z.string().optional().describe("Lead's email address."),
+				phone: z.string().optional().describe("Lead's phone number."),
+				mlsNumber: z
+					.string()
+					.describe(
+						'MLS number of the property for which the schedule a showing request is to be submitted.',
+					),
+				mlsRegion: z
+					.string()
+					.optional()
+					.describe(
+						'Abbreviation of the area in which the specified property is located.',
+					),
+				contactPreference: z
+					.enum(['Any', 'Email', 'Phone'])
+					.optional()
+					.describe("Lead's contact preference."),
+				preferredTimeToContact: z
+					.enum(['Any', 'Day', 'Evening'])
+					.optional()
+					.describe("Lead's preferred time to contact."),
+				preferredAppointmentDay: z
+					.enum(['Any', 'Weekday', 'Weekend'])
+					.optional()
+					.describe("Lead's preferred appointment day."),
+				preferredAppointmentTime: z
+					.enum(['Any', 'Morning', 'Afternoon', 'Evening'])
+					.optional()
+					.describe("Lead's preferred appointment time."),
+				comments: z
+					.string()
+					.optional()
+					.describe("Lead's additional comments / questions"),
+				assignTo: z
+					.strictObject({
+						agentSiteId: id.optional(),
+						agentUserId: id.optional(),
+						agentUserEmail: z.string().optional(),
+					})
+					.optional()
+					.describe('The agent to assign, by any one of these.'),
+			}),
+		})
+		.refine(
+			(v) =>
+				Boolean(
+					v.body.leadId !== undefined ||
+						(v.body.name && v.body.email && v.body.phone),
 				),
-			contactPreference: z
-				.enum(['Any', 'Email', 'Phone'])
-				.optional()
-				.describe("Lead's contact preference."),
-			preferredTimeToContact: z
-				.enum(['Any', 'Day', 'Evening'])
-				.optional()
-				.describe("Lead's preferred time to contact."),
-			comments: z
-				.string()
-				.optional()
-				.describe("Lead's additional comments / questions"),
-			assignTo: z
-				.strictObject({
-					agentSiteId: id.optional(),
-					agentUserId: id.optional(),
-					agentUserEmail: z.string().optional(),
-				})
-				.optional()
-				.describe('The agent to assign, by any one of these.'),
-		}),
-	}),
-	'leads.requestShowingAndReply': z.strictObject({
-		body: z.strictObject({
-			leadId: id
-				.optional()
-				.describe("Lead's Sierra Interactive unique identifier."),
-			name: z.string().optional().describe("Lead's full name."),
-			email: z.string().optional().describe("Lead's email address."),
-			phone: z.string().optional().describe("Lead's phone number."),
-			mlsNumber: z
-				.string()
-				.describe(
-					'MLS number of the property for which the schedule a showing request is to be submitted.',
-				),
-			mlsRegion: z
-				.string()
-				.optional()
-				.describe(
-					'Abbreviation of the area in which the specified property is located.',
-				),
-			contactPreference: z
-				.enum(['Any', 'Email', 'Phone'])
-				.optional()
-				.describe("Lead's contact preference."),
-			preferredTimeToContact: z
-				.enum(['Any', 'Day', 'Evening'])
-				.optional()
-				.describe("Lead's preferred time to contact."),
-			preferredAppointmentDay: z
-				.enum(['Any', 'Weekday', 'Weekend'])
-				.optional()
-				.describe("Lead's preferred appointment day."),
-			preferredAppointmentTime: z
-				.enum(['Any', 'Morning', 'Afternoon', 'Evening'])
-				.optional()
-				.describe("Lead's preferred appointment time."),
-			comments: z
-				.string()
-				.optional()
-				.describe("Lead's additional comments / questions"),
-			assignTo: z
-				.strictObject({
-					agentSiteId: id.optional(),
-					agentUserId: id.optional(),
-					agentUserEmail: z.string().optional(),
-				})
-				.optional()
-				.describe('The agent to assign, by any one of these.'),
-		}),
-	}),
+			{ message: 'Give a leadId, or a name, email and phone', path: ['body'] },
+		),
 } as const;
 export const sierrainteractiveEndpointOutputSchemas = {
 	'users.list': z

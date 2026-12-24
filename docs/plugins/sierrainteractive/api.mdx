@@ -385,7 +385,7 @@ Creates a lead with an account on your website, and sends no welcome email. With
 
 ```ts
 await corsair.sierrainteractive.api.leads.create({
-	body: { password: 'Smith', email: 'ana@example.com' },
+	body: { password: 'example-Pass-1', email: 'ana@example.com' },
 });
 ```
 
@@ -472,7 +472,7 @@ Creates a lead with an account on your website and emails them a welcome message
 
 ```ts
 await corsair.sierrainteractive.api.leads.createAndWelcome({
-	body: { password: 'Smith', email: 'ana@example.com' },
+	body: { password: 'example-Pass-1', email: 'ana@example.com' },
 });
 ```
 
@@ -965,7 +965,7 @@ Records that a lead viewed a property.
 
 ```ts
 await corsair.sierrainteractive.api.leads.logPropertyView({
-	body: { mlsNumber: 'Smith' },
+	body: { leadId: 1201, mlsNumber: '21280733' },
 });
 ```
 
@@ -1059,7 +1059,7 @@ Records a request for information about a property, and sends the lead no automa
 
 ```ts
 await corsair.sierrainteractive.api.leads.requestInfo({
-	body: { mlsNumber: 'Smith' },
+	body: { leadId: 1201, mlsNumber: '21280733' },
 });
 ```
 
@@ -1127,7 +1127,12 @@ Records a request for information about a property and sends the lead your autom
 
 ```ts
 await corsair.sierrainteractive.api.leads.requestInfoAndReply({
-	body: { mlsNumber: 'Smith' },
+	body: {
+		name: 'Ana Ruiz',
+		email: 'ana@example.com',
+		phone: '+13035550123',
+		mlsNumber: '21280733',
+	},
 });
 ```
 
@@ -1195,7 +1200,7 @@ Records a request to see a property, and sends the lead no automatic reply. It c
 
 ```ts
 await corsair.sierrainteractive.api.leads.requestShowing({
-	body: { mlsNumber: 'Smith' },
+	body: { leadId: 1201, mlsNumber: '21280733' },
 });
 ```
 
@@ -1265,7 +1270,12 @@ Records a request to see a property and sends the lead your automatic reply.
 
 ```ts
 await corsair.sierrainteractive.api.leads.requestShowingAndReply({
-	body: { mlsNumber: 'Smith' },
+	body: {
+		name: 'Ana Ruiz',
+		email: 'ana@example.com',
+		phone: '+13035550123',
+		mlsNumber: '21280733',
+	},
 });
 ```
 
@@ -1366,7 +1376,7 @@ Updates a lead. Only the fields you send change, and an empty value clears a fie
 ```ts
 await corsair.sierrainteractive.api.leads.update({
 	leadIdOrEmail: 'ana@example.com',
-	body: { firstName: 'Smith' },
+	body: { firstName: 'Ana' },
 });
 ```
 
@@ -1436,7 +1446,7 @@ Returns the price changes of a listing.
 **Risk:** `read`
 
 ```ts
-await corsair.sierrainteractive.api.listings.listPriceChanges({ mlsRegionAbbreviation: 'Smith', mlsPropertyNumber: 'Smith' });
+await corsair.sierrainteractive.api.listings.listPriceChanges({ mlsRegionAbbreviation: 'IRES', mlsPropertyNumber: '21280733' });
 ```
 
 **Input**
@@ -1598,7 +1608,7 @@ Saves a property as a favorite of a lead.
 
 ```ts
 await corsair.sierrainteractive.api.savedListings.add({
-	body: { leadIdOrEmail: 'ana@example.com', mlsNumber: 'Smith' },
+	body: { leadIdOrEmail: 'ana@example.com', mlsNumber: '21280733' },
 });
 ```
 
@@ -1685,7 +1695,7 @@ Removes a property from the favorites of a lead.
 **Risk:** `write`
 
 ```ts
-await corsair.sierrainteractive.api.savedListings.remove({ leadIdOrEmail: 'ana@example.com', mlsRegionAbbreviation: 'Smith', mlsPropertyNumber: 'Smith' });
+await corsair.sierrainteractive.api.savedListings.remove({ leadIdOrEmail: 'ana@example.com', mlsRegionAbbreviation: 'IRES', mlsPropertyNumber: '21280733' });
 ```
 
 **Input**
@@ -2026,7 +2036,12 @@ Creates a task about a lead for a user.
 ```ts
 await corsair.sierrainteractive.api.tasks.create({
 	leadIdOrEmail: 'ana@example.com',
-	body: { toUserId: 1201, dueOn: 'Smith', contents: 'Tile arrives Tuesday' },
+	body: {
+		toUserId: 1201,
+		dueOn: '2026-12-28T15:00:00Z',
+		taskType: 'PhoneCall',
+		contents: 'Call about the Oak St listing',
+	},
 });
 ```
 
@@ -2046,7 +2061,7 @@ await corsair.sierrainteractive.api.tasks.create({
   toUserId: string | number,
   dueOn: string,
   taskType?: Other | Email | PhoneCall | TextMessage | OnSiteMessage,
-  contents: string,
+  contents?: string,
   isFavorite?: boolean
 }
 ```
@@ -2329,14 +2344,14 @@ await corsair.sierrainteractive.api.tasks.listForLead({ leadIdOrEmail: 'ana@exam
 
 `tasks.update`
 
-Updates a lead task. contents is required, so send it even if it stays the same.
+Updates a lead task. Only the fields you send change. An Other task needs contents.
 
 **Risk:** `write`
 
 ```ts
 await corsair.sierrainteractive.api.tasks.update({
 	taskId: '1201',
-	body: { contents: 'Tile arrives Tuesday' },
+	body: { byUserId: 1201 },
 });
 ```
 
@@ -2356,7 +2371,7 @@ await corsair.sierrainteractive.api.tasks.update({
   toUserId?: string | number,
   dueOn?: string,
   taskType?: Other | Email | PhoneCall | TextMessage | OnSiteMessage,
-  contents: string,
+  contents?: string,
   isFavorite?: boolean
 }
 ```
@@ -2524,8 +2539,8 @@ Sends lead events to a URL. Sierra Interactive does not sign them.
 ```ts
 await corsair.sierrainteractive.api.webhookSubscriptions.create({
 	body: {
-		eventTypes: ['Smith'],
-		url: 'https://example.com/a',
+		eventTypes: ['LeadCreated'],
+		url: 'https://example.com/hooks/sierra',
 	},
 });
 ```

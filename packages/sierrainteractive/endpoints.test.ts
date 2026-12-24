@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { parse } from './client';
 import { endpointMeta } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import type { sierrainteractiveEndpointSchemas } from './index';
@@ -173,5 +174,71 @@ it('emails nobody from the plain calls', async () => {
 	expect(JSON.parse(String(mock.mock.calls[0]![1]!.body))).toEqual({
 		message: 'Hi',
 		shouldNotify: false,
+	});
+});
+it('asks for the details that identify a lead', async () => {
+	const mlsNumber = '21280733';
+	for (const id of [
+		'leads.logPropertyView',
+		'leads.requestInfo',
+		'leads.requestShowing',
+		'leads.requestInfoAndReply',
+		'leads.requestShowingAndReply',
+	])
+		await expect(call(id, { body: { mlsNumber } })).rejects.toThrow(/Invalid/);
+	await expect(
+		call('leads.requestInfo', {
+			body: { mlsNumber, email: 'ana@example.com' },
+		}),
+	).rejects.toThrow(/Invalid/);
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(Response.json({ success: true }));
+	await call('leads.logPropertyView', {
+		body: { mlsNumber, email: 'ana@example.com' },
+	});
+});
+it('wants contents only for a task of type Other', async () => {
+	const c = wire.find((w) => w.id === 'tasks.create')!,
+		u = wire.find((w) => w.id === 'tasks.update')!;
+	const body = { toUserId: 1, dueOn: '2026-12-28T15:00:00Z' },
+		who = { leadIdOrEmail: '1' };
+	for (const extra of [{}, { taskType: 'Other' }])
+		await expect(
+			call('tasks.create', { ...who, body: { ...body, ...extra } }),
+		).rejects.toThrow(/Invalid/);
+	await expect(
+		call('tasks.update', { taskId: '1', body: { taskType: 'Other' } }),
+	).rejects.toThrow(/Invalid/);
+	expect(mock).not.toHaveBeenCalled();
+	mock
+		.mockResolvedValueOnce(Response.json(c.response))
+		.mockResolvedValueOnce(Response.json(u.response));
+	await call('tasks.create', {
+		...who,
+		body: { ...body, taskType: 'PhoneCall' },
+	});
+	await call('tasks.update', { taskId: '1', body: { isFavorite: true } });
+});
+it('sends lead events only to an https address', async () => {
+	await expect(
+		call('webhookSubscriptions.create', {
+			body: { eventTypes: ['LeadCreated'], url: 'http://example.com/hook' },
+		}),
+	).rejects.toThrow(/Invalid/);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('reads long decimals and long ids in one reply', () => {
+	const note = 'a "9007199254740993" \\ 1';
+	expect(
+		parse(
+			'{"lat":0.123456789012345678,"far":-1.5e300,"id":9007199254740993,"note":' +
+				JSON.stringify(note) +
+				'}',
+		),
+	).toEqual({
+		lat: 0.123456789012345678,
+		far: -1.5e300,
+		id: '9007199254740993',
+		note,
 	});
 });

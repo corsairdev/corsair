@@ -47,7 +47,7 @@ pnpm add @corsair-dev/sierrainteractive
 | `tasks.find` | `sierrainteractive.api.tasks.find` | `read` | Finds tasks of all leads by who they are for, due date or type. |
 | `tasks.get` | `sierrainteractive.api.tasks.get` | `read` | Returns a lead task by id. |
 | `tasks.listForLead` | `sierrainteractive.api.tasks.listForLead` | `read` | Returns the tasks of a lead. |
-| `tasks.update` | `sierrainteractive.api.tasks.update` | `write` | Updates a lead task. contents is required, so send it even if it stays the same. |
+| `tasks.update` | `sierrainteractive.api.tasks.update` | `write` | Updates a lead task. Only the fields you send change. An Other task needs contents. |
 | `users.get` | `sierrainteractive.api.users.get` | `read` | Returns a user by id. |
 | `users.list` | `sierrainteractive.api.users.list` | `read` | Returns the users of the account, such as agents and managers. |
 | `webhookSubscriptions.create` | `sierrainteractive.api.webhookSubscriptions.create` | `destructive` | Sends lead events to a URL. Sierra Interactive does not sign them. |
