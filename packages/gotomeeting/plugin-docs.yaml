@@ -20,7 +20,7 @@ overviewNote: |
 
   [GoTo Webinar webhooks](https://developer.goto.com/guides/GoToWebinar/08_HOW_webhooks/) work in a self-hosted SDK with your own GoTo app. They don't reach Corsair Cloud yet. Configure a unique HTTPS URL per connection that answers the empty GET probe with 200. Next to the POST handler on the Webhooks page, add `export const GET = () => new Response(null);`. Preserve the query string and the exact POST bytes. GoTo signs each event using a single application key. If your app already has a signing key, save that one as webhook_signature. Only for an app without a key, call webinarHooks.createSigningKey once and save the returned value. A new key can break the signatures of existing subscriptions.
 
-  Register the callbacks and subscribe each organizer yourself with GoTo's webhook guide. Corsair's automatic setup runs through Hub, whose address GoTo doesn't accept yet. The events are registrant.added, registrant.joined, webinar.created, webinar.changed and survey.submitted. Deduplicate by eventKey. Meeting and Training have no signed events here.
+  Register the callbacks and subscribe each organizer yourself with GoTo's webhook guide. Corsair's automatic setup runs through Hub, whose address GoTo doesn't accept yet. All organizers of one GoTo app share its signing key, so the signature doesn't say whose event it is. Give each connected account its own callback URL, with tenantId in the query, and pass that account's `accountId` with `accountRequired: true` in the processWebhook options. The events are registrant.added, registrant.joined, webinar.created, webinar.changed and survey.submitted. Deduplicate by eventKey. Meeting and Training have no signed events here.
 examples:
   read:
     path: identity.me
