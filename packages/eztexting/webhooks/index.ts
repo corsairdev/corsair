@@ -221,12 +221,13 @@ export const webhooks = {
 	},
 };
 
+// A before hook receives the event as this plugin reads it, not the raw delivery.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: incoming,
-			response: normalized,
+			payload: normalized.extend({ kind: z.literal(event as Event) }),
+			response: normalized.extend({ kind: z.literal(event as Event) }),
 			description: descriptions[event as Event],
 		},
 	]),
@@ -248,7 +249,9 @@ async function at(key: string, url: string) {
 	const mine: z.output<typeof page>['content'] = [];
 	// The totals of this list are unreliable. An empty page is the end.
 	for (let n = 0; n < 50; n++) {
-		const { content } = page.parse(await readWebhooks(key, n));
+		const { content } = page.parse(
+			await allowed('webhooks:read', () => readWebhooks(key, n)),
+		);
 		if (content.length === 0) break;
 		mine.push(...content.filter((item) => item.callbackUrl === url));
 	}
@@ -257,18 +260,18 @@ async function at(key: string, url: string) {
 
 async function drop(key: string, id: string) {
 	try {
-		await send(key, 'webhooks.remove', { id });
+		await allowed('webhooks:write', () => send(key, 'webhooks.remove', { id }));
 	} catch (error) {
 		if (!(error instanceof ApiError && error.status === 404)) throw error;
 	}
 }
 
-async function allowed<T>(run: () => Promise<T>) {
+async function allowed<T>(scope: string, run: () => Promise<T>) {
 	try {
 		return await run();
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 403)
-			throw new WebhookSubscribeError('missing_scope', 'webhooks:write');
+			throw new WebhookSubscribeError('missing_scope', scope);
 		throw error;
 	}
 }
@@ -279,33 +282,31 @@ export const webhookContract: PluginWebhookContract = {
 		const event = parse(request.rawBody, request.headers);
 		return event ? events[event.kind] : null;
 	},
-	subscribe(ctx: { key: string }, { target, secret, current }) {
-		return allowed(async () => {
-			const mine = await at(ctx.key, target);
-			const kept = new Set<string>();
-			for (const type of Object.keys(events)) {
-				const same = mine.find(
-					(item) => item.type === type && item.secret === secret,
-				);
-				if (same) kept.add(same.id);
-				else
-					await send(ctx.key, 'webhooks.create', {
+	async subscribe(ctx: { key: string }, { target, secret, current }) {
+		const mine = await at(ctx.key, target);
+		const kept = new Set<string>();
+		for (const type of Object.keys(events)) {
+			const same = mine.find(
+				(item) => item.type === type && item.secret === secret,
+			);
+			if (same) kept.add(same.id);
+			else
+				await allowed('webhooks:write', () =>
+					send(ctx.key, 'webhooks.create', {
 						type,
 						callbackUrl: target,
 						secret,
-					});
-			}
-			for (const { id } of mine) if (!kept.has(id)) await drop(ctx.key, id);
-			if (current?.vendorId && current.vendorId !== target)
-				for (const { id } of await at(ctx.key, current.vendorId))
-					await drop(ctx.key, id);
-			return { vendorId: target };
-		});
+					}),
+				);
+		}
+		for (const { id } of mine) if (!kept.has(id)) await drop(ctx.key, id);
+		if (current?.vendorId && current.vendorId !== target)
+			for (const { id } of await at(ctx.key, current.vendorId))
+				await drop(ctx.key, id);
+		return { vendorId: target };
 	},
-	unsubscribe(ctx: { key: string }, { vendorId }) {
-		return allowed(async () => {
-			for (const { id } of await at(ctx.key, vendorId)) await drop(ctx.key, id);
-		});
+	async unsubscribe(ctx: { key: string }, { vendorId }) {
+		for (const { id } of await at(ctx.key, vendorId)) await drop(ctx.key, id);
 	},
 };
 

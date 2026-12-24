@@ -209,7 +209,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/contacts',
 		description:
-			'Add a contact, or change the one with this phone number. Get their agreement before you text them. Adding it to a group or setting a date can start a workflow that texts them.',
+			"Add a contact, or change the one with this phone number. Get their agreement before you text them. Adding it to a group or setting a date can start a workflow that texts them. The account's automations may message the customer. To take someone out of a group, use groups.removeContacts.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -217,7 +217,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/contacts/batch',
 		description:
-			'Add or change several contacts by phone number. Adding them to a group or setting a date can start a workflow that texts them.',
+			"Add or change several contacts by phone number. Adding them to a group or setting a date can start a workflow that texts them. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 		empty: true,
@@ -247,7 +247,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/contact-groups',
 		description:
-			'Create a contact group, with the numbers or groups to put in it.',
+			"Create a contact group, with the numbers or groups to put in it. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -270,7 +270,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/contact-groups/{id}/contacts',
 		description:
-			'Add contacts to a group by phone number. It can start a workflow that texts them.',
+			"Add contacts to a group by phone number. It can start a workflow that texts them. The account's automations may message the customer.",
 		riskLevel: 'write',
 		query: ['phoneNumbers'],
 	},

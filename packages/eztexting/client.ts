@@ -229,7 +229,7 @@ export async function deliver(
 	if (!response.ok)
 		throw refuse(response.status, errorCode(data), retryAfter(response));
 	// Changes without a result answer with nothing or an empty object.
-	if (route.empty) return null;
+	if (route.empty && isRecord(data)) return null;
 	if (!text.trim() && route.empty) return null;
 	if (data === undefined)
 		throw new Error(label + ': the answer was not valid JSON.' + doubt);

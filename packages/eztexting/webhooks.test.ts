@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { eztexting } from './index';
-import { webhookContract as contract } from './webhooks';
+import { webhookContract as contract, webhookSchemas } from './webhooks';
 
 const secret = 'a-long-random-string';
 // Two payloads from https://developers.eztexting.com/docs/webhooks and a contact with the fields it lists.
@@ -63,12 +63,13 @@ it("accepts the vendor's own test vector", async () => {
 
 it.each(deliveries)('verifies and reads %s', async (example, name, data) => {
 	const [group, action] = name.split('.');
+	const before = jest.fn((ctx, args) => ({ ctx, args, continue: true }));
 	const after = jest.fn();
 	const app = createCorsair({
 		plugins: [
 			eztexting({
 				webhookSecret: secret,
-				webhookHooks: { [group!]: { [action!]: { after } } },
+				webhookHooks: { [group!]: { [action!]: { before, after } } },
 			}),
 		],
 	});
@@ -85,6 +86,9 @@ it.each(deliveries)('verifies and reads %s', async (example, name, data) => {
 		false,
 	);
 	const result = await processWebhook(app, headers, rawBody);
+	// The published schema describes exactly what a before hook gets.
+	const { payload: got } = before.mock.calls[0]![1];
+	expect(webhookSchemas[name!]!.payload.strict().parse(got)).toEqual(got);
 	expect(result.response).toMatchObject({ success: true });
 	expect(after.mock.calls[0]?.[1]).toMatchObject({ data });
 });
@@ -180,6 +184,16 @@ describe('webhook setup', () => {
 		mock.mockResolvedValue(Response.json({}, { status: 403 }));
 		await expect(contract.subscribe!({ key }, request)).rejects.toMatchObject({
 			code: 'missing_scope',
+			scope: 'webhooks:read',
+		});
+		mock.mockImplementation(async (_, init) =>
+			init?.method === 'GET'
+				? Response.json({ content: [] })
+				: Response.json({}, { status: 403 }),
+		);
+		await expect(contract.subscribe!({ key }, request)).rejects.toMatchObject({
+			code: 'missing_scope',
+			scope: 'webhooks:write',
 		});
 	});
 });

@@ -130,8 +130,8 @@ export const eztextingEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe('Only group sends (true) or single ones (false)'),
-		type: z.string().optional().describe('image, video or audio'),
-		optType: z.string().optional().describe('OPTIN, OPTOUT or NONE'),
+		type: z.string().optional().describe('sms or mms'),
+		optType: z.string().optional().describe('optIn, optOut or none'),
 		deliveryState: z
 			.string()
 			.optional()
@@ -273,7 +273,7 @@ export const eztextingEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe('Only archived (true) or open (false) ones'),
-		optType: z.string().optional().describe('OPTIN, OPTOUT or NONE'),
+		optType: z.string().optional().describe('optIn, optOut or none'),
 		query: z
 			.string()
 			.optional()
@@ -379,10 +379,6 @@ export const eztextingEndpointInputSchemas = {
 				'Custom fields by label without spaces, such as LastVisit. Dates as MM-dd-yyyy.',
 			),
 		groupIdsAdd: z.array(z.string()).optional().describe('Groups to add to'),
-		groupIdsRemove: z
-			.array(z.string())
-			.optional()
-			.describe('Groups to take out of'),
 	}),
 	'contacts.saveMany': z.strictObject({
 		contacts: z
@@ -415,10 +411,6 @@ export const eztextingEndpointInputSchemas = {
 			)
 			.describe('Contacts to create or update'),
 		groupIdsAdd: z.array(z.string()).optional().describe('Groups to add to'),
-		groupIdsRemove: z
-			.array(z.string())
-			.optional()
-			.describe('Groups to take out of'),
 	}),
 	'contacts.remove': z.strictObject({
 		phoneNumber: z
