@@ -219,6 +219,57 @@ it('sends pages, searches and switches in the address', async () => {
 		calculate_count: 'false',
 	});
 });
+it('knows a wrong key from a missing permission', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ message: 'Invalid API key' }, { status: 403 }),
+	);
+	await expect(call('jobs.list', {})).rejects.toMatchObject({ status: 401 });
+	mock.mockResolvedValueOnce(
+		Response.json({ message: 'Forbidden' }, { status: 403 }),
+	);
+	await expect(call('jobs.list', {})).rejects.toMatchObject({ status: 403 });
+});
+it('keeps lines, status, notices and vendor orders out of plain writes', async () => {
+	const args = (id: string) =>
+		wire.find((w) => w.id === id)!.args as { body: object };
+	for (const [id, extra] of [
+		['invoices.update', { line_items: [] }],
+		['invoices.update', { status: 6 }],
+		['estimates.update', { line_items: [] }],
+		['customers.update', { notify_self_assigned: true }],
+		[
+			'purchaseOrders.create',
+			{ vendor_type: 'integrated', vendor_name: 'reece', status: 'ordered' },
+		],
+		[
+			'purchaseOrders.update',
+			{ vendor_type: 'integrated', vendor_name: 'reece' },
+		],
+	] as const)
+		await expect(
+			call(id, { ...args(id), body: { ...args(id).body, ...extra } }),
+		).rejects.toThrow(/Invalid/);
+	expect(mock).not.toHaveBeenCalled();
+	for (const id of [
+		'maintenanceAgreements.create',
+		'maintenanceAgreements.update',
+		'invoices.updateLinesAndStatus',
+		'estimates.updateLinesAndStatus',
+	] as const)
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
+it('says that automatic messages can still go out', () => {
+	for (const id of [
+		'jobs.create',
+		'jobs.update',
+		'estimates.create',
+		'invoices.create',
+		'payments.create',
+	] as const)
+		expect(endpointMeta[id].description).toMatch(
+			/Automatic messages set up in FieldPulse can still go/,
+		);
+});
 it('reads long decimals and long ids in one reply', () => {
 	const note = 'a "9007199254740993" \\ 1';
 	expect(

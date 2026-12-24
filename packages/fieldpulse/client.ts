@@ -48,6 +48,14 @@ export function parse(text: string): unknown {
 
 function codeOf(data: unknown): string {
 	const c = data && typeof data === 'object' ? (data as Json).code : undefined;
+	// A missing or wrong key is answered with status 403 and exactly these words.
+	if (
+		c === undefined &&
+		data &&
+		typeof data === 'object' &&
+		(data as Json).message === 'Invalid API key'
+	)
+		return 'invalid_api_key';
 	return typeof c === 'string' ? c : '';
 }
 // A reply can say it failed while the status is 200.
@@ -59,7 +67,11 @@ function failed(data: unknown) {
 	);
 }
 function statusOf(code: string, status: number) {
-	return code === 'api_access_disabled' ? 403 : status;
+	return code === 'api_access_disabled'
+		? 403
+		: code === 'invalid_api_key'
+			? 401
+			: status;
 }
 function meaning(code: string): string | undefined {
 	return code === 'api_access_disabled'

@@ -214,7 +214,8 @@ export const routes = {
 		query: [],
 		body: true,
 		riskLevel: 'write',
-		description: 'Creates a customer.',
+		description:
+			'Creates a customer. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.',
 	},
 	'customers.list': {
 		method: 'GET',
@@ -281,7 +282,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates an estimate without emailing it. Send tax_rate and a status.',
+			'Creates an estimate. Send tax_rate and a status. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.',
 	},
 	'estimates.list': {
 		method: 'GET',
@@ -320,7 +321,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Updates an estimate without emailing it. tax_rate is required, so send it even if it stays the same.',
+			'Updates the details of an estimate. tax_rate is required, so send it even if it stays the same. Use estimates.updateLinesAndStatus for its lines and status. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.',
 	},
 	'estimates.listQuickBooksClasses': {
 		method: 'GET',
@@ -352,7 +353,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates an invoice without emailing it. Send tax_rate, a customer or job, and a status.',
+			'Creates an invoice. Send tax_rate, a customer or job, and a status. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.',
 	},
 	'invoices.list': {
 		method: 'GET',
@@ -391,7 +392,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Updates an invoice without emailing it. tax_rate is required, so send it even if it stays the same.',
+			'Updates the details of an invoice. tax_rate is required, so send it even if it stays the same. Use invoices.updateLinesAndStatus for its lines, payments and status. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.',
 	},
 	'invoices.listQuickBooksClasses': {
 		method: 'GET',
@@ -463,7 +464,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates a job for a customer. Give a status, or a status_id with its status_workflow_id. Automations you set up in FieldPulse can run.',
+			'Creates a job for a customer. Give a status, or a status_id with its status_workflow_id. generate_invoice asks FieldPulse for an invoice too. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.',
 	},
 	'jobs.delete': {
 		method: 'DELETE',
@@ -486,7 +487,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Updates a job. Automations you set up in FieldPulse can run and message the customer.',
+			'Updates a job. generate_invoice asks FieldPulse for an invoice too. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.',
 	},
 	'jobs.listQuickBooksClasses': {
 		method: 'GET',
@@ -578,9 +579,9 @@ export const routes = {
 		path: '/maintenance-agreements',
 		query: [],
 		body: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates a maintenance agreement without automatic messages to the customer.',
+			'Creates a maintenance agreement. Its routines can create jobs and invoices on a schedule from then on. It adds no automatic messages to the customer.',
 	},
 	'maintenanceAgreements.list': {
 		method: 'GET',
@@ -622,9 +623,9 @@ export const routes = {
 		path: '/maintenance-agreements/{id}',
 		query: [],
 		body: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates a maintenance agreement. Its automatic messages stay as they are.',
+			'Updates a maintenance agreement. services_routines is the full list, so a routine you leave out goes, and changed routines create jobs and invoices on the new schedule. Read the agreement first. This call takes no automatic messages. maintenanceAgreements.replaceMessages does.',
 	},
 	'maintenanceAgreements.deleteServiceRoutine': {
 		method: 'DELETE',
@@ -740,7 +741,8 @@ export const routes = {
 		query: [],
 		body: true,
 		riskLevel: 'destructive',
-		description: 'Records a payment on an invoice. No money moves.',
+		description:
+			'Records a payment on an invoice. No money moves. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.',
 	},
 	'payments.list': {
 		method: 'GET',
@@ -791,7 +793,8 @@ export const routes = {
 		query: [],
 		body: true,
 		riskLevel: 'write',
-		description: 'Creates a project.',
+		description:
+			'Creates a project. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.',
 	},
 	'projects.list': {
 		method: 'GET',
@@ -827,7 +830,8 @@ export const routes = {
 		query: [],
 		body: true,
 		riskLevel: 'write',
-		description: 'Updates a project.',
+		description:
+			'Updates a project. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.',
 	},
 	'purchaseOrders.create': {
 		method: 'POST',
@@ -835,7 +839,8 @@ export const routes = {
 		query: [],
 		body: true,
 		riskLevel: 'write',
-		description: 'Creates a purchase order. order_email is stored on it.',
+		description:
+			'Creates a purchase order. order_email is stored on it. An order from an integrated vendor can only be compose or draft here. Send it from FieldPulse.',
 	},
 	'purchaseOrders.list': {
 		method: 'GET',
@@ -864,7 +869,8 @@ export const routes = {
 		query: [],
 		body: true,
 		riskLevel: 'write',
-		description: 'Updates a purchase order.',
+		description:
+			'Updates a purchase order. order_email is stored on it. An order from an integrated vendor can only be compose or draft here. Send it from FieldPulse.',
 	},
 	'subtasks.create': {
 		method: 'POST',
@@ -1043,6 +1049,15 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'Returns the version of the FieldPulse API.',
 	},
+	'invoices.updateLinesAndStatus': {
+		method: 'PUT',
+		path: '/invoices/{invoiceId}',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description:
+			'Updates an invoice with its lines, payments and status. A list of lines replaces the ones it has. status 4 marks it paid and 6 voids it. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.',
+	},
 	'invoices.updateAndEmail': {
 		method: 'PUT',
 		path: '/invoices/{invoiceId}',
@@ -1051,6 +1066,15 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Updates an invoice and emails it to the address in emaildata.',
+	},
+	'estimates.updateLinesAndStatus': {
+		method: 'PUT',
+		path: '/estimates/{estimateId}',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description:
+			'Updates an estimate with its lines and status. A list of lines replaces the ones it has. Sends no email itself. Automatic messages set up in FieldPulse can still go to the customer.',
 	},
 	'estimates.updateAndEmail': {
 		method: 'PUT',

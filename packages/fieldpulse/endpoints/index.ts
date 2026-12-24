@@ -122,6 +122,7 @@ export const endpoints = {
 		listQuickBooksClasses: operation('estimates.listQuickBooksClasses'),
 		listStatusWorkflows: operation('estimates.listStatusWorkflows'),
 		listStatuses: operation('estimates.listStatuses'),
+		updateLinesAndStatus: operation('estimates.updateLinesAndStatus'),
 		updateAndEmail: operation('estimates.updateAndEmail'),
 	},
 	invoices: {
@@ -134,6 +135,7 @@ export const endpoints = {
 		listStatusWorkflows: operation('invoices.listStatusWorkflows'),
 		listStatuses: operation('invoices.listStatuses'),
 		updateLinePrices: operation('invoices.updateLinePrices'),
+		updateLinesAndStatus: operation('invoices.updateLinesAndStatus'),
 		updateAndEmail: operation('invoices.updateAndEmail'),
 	},
 	items: {
