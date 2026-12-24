@@ -229,8 +229,8 @@ export async function deliver(
 	const data = parse(text);
 	if (!response.ok)
 		throw refuse(response.status, errorCode(data), retryAfter(response));
-	// Some changes answer without a documented body.
-	if (route.empty && !isRecord(data)) return null;
+	// Some changes answer without a documented body. Text that isn't JSON is still a failure.
+	if (route.empty && data !== undefined && !isRecord(data)) return null;
 	if (!text.trim() && route.empty) return null;
 	if (data === undefined)
 		throw new Error(label + ': the answer was not valid JSON.' + doubt);

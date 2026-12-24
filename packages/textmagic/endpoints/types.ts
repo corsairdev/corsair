@@ -1448,7 +1448,7 @@ export const textmagicEndpointInputSchemas = {
 		shared: z
 			.boolean()
 			.optional()
-			.describe('Include contacts shared by other users of the account'),
+			.describe('Let every user of the account use this list. Default false.'),
 		favorited: z
 			.boolean()
 			.optional()
@@ -1464,7 +1464,7 @@ export const textmagicEndpointInputSchemas = {
 		shared: z
 			.boolean()
 			.optional()
-			.describe('Include contacts shared by other users of the account'),
+			.describe('Let every user of the account use this list. Default false.'),
 		favorited: z.boolean().optional().describe('Is list favorited.'),
 		isDefault: z
 			.boolean()

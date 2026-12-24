@@ -62,6 +62,35 @@ it('sends a picture and an import file under the form field each call wants', as
 	});
 });
 
+it.each([
+	['account.setAvatar', {}, '/api/v2/user/avatar', 'image'],
+	['lists.setAvatar', { id: 5 }, '/api/v2/lists/5/avatar', 'image'],
+	['messages.uploadAttachment', {}, '/api/v2/messages/attachment', 'file'],
+	['messages.uploadMms', {}, '/api/v2/messages/mms/attachment', 'file'],
+] as const)('sends the file of %s', async (id, args, path, field) => {
+	mock.mockResolvedValueOnce(Response.json(link, { status: 201 }));
+	const [group, verb] = id.split('.') as [string, string];
+	const file = {
+		base64: Buffer.from('picture').toString('base64'),
+		filename: 'menu.png',
+		contentType: 'image/png',
+	};
+	// The four calls share one shape apart from the ID.
+	const groups = api as unknown as Record<
+		string,
+		Record<string, (args: object) => Promise<unknown>>
+	>;
+	await groups[group]![verb]!({ ...args, file });
+	expect(sent().url.pathname).toBe(path);
+	const form = sent().body as FormData;
+	expect([...form.keys()]).toEqual([field]);
+	expect(form.get(field)).toMatchObject({
+		name: 'menu.png',
+		type: 'image/png',
+	});
+	expect(await (form.get(field) as File).text()).toBe('picture');
+});
+
 it('accepts a send that is taken in without an answer body', async () => {
 	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
 	expect(await api.messages.send({ text: 'Hello', lists: '55315' })).toBeNull();
@@ -70,6 +99,10 @@ it('accepts a send that is taken in without an answer body', async () => {
 	expect(
 		await api.numbers.buy({ phone: '447860021130', country: 'GB', userId: 1 }),
 	).toBeNull();
+	mock.mockResolvedValueOnce(new Response('<html>', { status: 200 }));
+	await expect(
+		api.numbers.buy({ phone: '447860021130', country: 'GB', userId: 1 }),
+	).rejects.toThrow('Check the outcome before retrying');
 });
 
 it('names the fields at fault, never the vendor text', async () => {

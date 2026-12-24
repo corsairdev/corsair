@@ -103,14 +103,22 @@ export function textmagic<const T extends TextmagicPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const username =
-				(await storedValue(() => ctx.keys?.get_username?.())) ??
-				(fallback ? options.username : undefined);
+			// Stored credentials are used together or not at all. Half of them is never completed from the options.
+			const stored = {
+				username: await storedValue(() => ctx.keys?.get_username?.()),
+				key: await storedValue(() => ctx.keys?.get_api_key?.()),
+			};
+			const given: Partial<Record<keyof typeof stored, string>> = Object.values(
+				stored,
+			).some(Boolean)
+				? stored
+				: fallback
+					? options
+					: {};
+			const { username } = given;
 			if (!username || /[^!-~]/.test(username))
 				throw new AuthMissingError('textmagic', 'username');
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			const { key } = given;
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('textmagic', 'api_key');
 			return JSON.stringify({ username, key });

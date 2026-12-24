@@ -619,7 +619,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v2/contacts/normalized',
 		description:
-			'Add a contact to one or more lists. Get their agreement before you text them.',
+			"Add a contact to one or more lists. Get their agreement before you text them. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 		flags: ['local'],
@@ -628,7 +628,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/v2/contacts/{id}/normalized',
 		description:
-			"Replace a contact's details and the lists it is on. Send the values you want to keep too, since what you leave out can be cleared.",
+			"Replace a contact's details and the lists it is on. Send the values you want to keep too, since what you leave out can be cleared. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		type: 'application/json',
 		flags: ['local'],
@@ -675,7 +675,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v2/contacts/import/normalized',
 		description:
-			'Import contacts from a CSV, XLS or XLSX file. column says which column holds what, such as 0:firstName;1:lastName;3:phone. It runs in the background.',
+			"Import contacts from a CSV, XLS or XLSX file. column says which column holds what, such as 0:firstName;1:lastName;3:phone. It runs in the background. The account's automations may message the customer.",
 		riskLevel: 'write',
 		query: ['column', 'listId', 'listName'],
 		type: 'multipart/form-data',
@@ -820,7 +820,8 @@ export const routes = {
 	'customFields.setValue': {
 		method: 'PUT',
 		path: '/api/v2/customfields/{id}/update',
-		description: "Set a contact's value for a custom field.",
+		description:
+			"Set a contact's value for a custom field. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -870,14 +871,16 @@ export const routes = {
 	'lists.create': {
 		method: 'POST',
 		path: '/api/v2/lists',
-		description: 'Create a contact list.',
+		description:
+			'Create a contact list. With shared true, every user of the account can use it.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
 	'lists.update': {
 		method: 'PUT',
 		path: '/api/v2/lists/{id}',
-		description: "Change a list's name and settings.",
+		description:
+			"Change a list's name and settings. With shared true, every user of the account can use it.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -915,14 +918,16 @@ export const routes = {
 	'lists.addContacts': {
 		method: 'PUT',
 		path: '/api/v2/lists/{id}/contacts',
-		description: 'Add contacts to a list. The others stay.',
+		description:
+			"Add contacts to a list. The others stay. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
 	'lists.replaceContacts': {
 		method: 'POST',
 		path: '/api/v2/lists/{id}/contacts',
-		description: 'Empty a list, then add the given contacts.',
+		description:
+			"Empty a list, then add the given contacts. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},

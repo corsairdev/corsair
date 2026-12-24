@@ -96,11 +96,19 @@ const build = async (ctx: object) =>
 	);
 
 it('prefers stored credentials and keeps options to the default connection', async () => {
+	const getters = Object.entries({ username: 'stored', api_key: 'stored' }).map(
+		([name, value]) => ['get_' + name, async () => value] as const,
+	);
 	const saved = await build({
 		hasExplicitAccount: false,
-		keys: { get_api_key: async () => 'stored' },
+		keys: Object.fromEntries(getters),
 	});
-	expect(JSON.parse(saved)).toMatchObject({ ...options, key: 'stored' });
+	expect(JSON.parse(saved)).toEqual({ username: 'stored', key: 'stored' });
+	// Half of a stored sign-in is never completed from the options.
+	for (const getter of getters)
+		await expect(
+			build({ hasExplicitAccount: false, keys: Object.fromEntries([getter]) }),
+		).rejects.toThrow();
 	for (const scope of [
 		{},
 		{ hasExplicitAccount: true },
@@ -136,6 +144,24 @@ it('says what went wrong with the status and short code, without vendor text', a
 		'not allowed to do that (403, check phones)',
 	);
 	await expect(refused).rejects.not.toThrow('private');
+});
+
+it('reports a refused key as a 401 and an empty answer as a failure', async () => {
+	const check = () => call('account.ping', {});
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				code: 401,
+				message: 'Invalid credentials or this token has been revoked.',
+			},
+			{ status: 401 },
+		),
+	);
+	const refused = check();
+	await expect(refused).rejects.toMatchObject({ status: 401 });
+	await expect(refused).rejects.toThrow('the sign-in was refused (401');
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(check()).rejects.toThrow('not valid JSON');
 });
 
 it('asks to check the outcome only when a change may have gone through', async () => {
