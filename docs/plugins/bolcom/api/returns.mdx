@@ -1,0 +1,293 @@
+---
+title: "bol Retailer API API: Returns"
+sidebarTitle: "Returns"
+description: "bol Retailer API API reference for Returns: 4 `bolcom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [bol Retailer API API reference](/plugins/bolcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`returns.create`
+
+Create and immediately handle a return, which can refund the customer. Accepted for processing. Check processes.get with processStatusId before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.returns.create({
+	body: { orderItemId: '2012345678', quantityReturned: 1, handlingResult: 'RETURN_RECEIVED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  orderItemId: string | number,
+  quantityReturned: number,
+  handlingResult: RETURN_RECEIVED | EXCHANGE_PRODUCT | RETURN_DOES_NOT_MEET_CONDITIONS | REPAIR_PRODUCT | CUSTOMER_KEEPS_PRODUCT_PAID
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processStatusId` | `string \| number \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `createTimestamp` | `string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  hreflang?: string | null,
+  title?: string | null,
+  type?: string | null,
+  deprecation?: string | null,
+  profile?: string | null,
+  name?: string | null,
+  templated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`returns.get`
+
+Get a return by return id.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.returns.get({ returnId: '1234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnId` | `string \| number \| null` | No | — |
+| `registrationDateTime` | `string \| null` | No | — |
+| `fulfilmentMethod` | `string \| null` | No | — |
+| `returnItems` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="returnItems full type">
+
+```text
+{
+  rmaId?: string | number | null,
+  orderId?: string | number | null,
+  ean?: string | number | null,
+  title?: string | null,
+  expectedQuantity?: number | string | null,
+  returnReason?: {
+    mainReason?: string | null,
+    detailedReason?: string | null,
+    customerComments?: string | null
+  } | null,
+  trackAndTrace?: string | null,
+  transporterName?: string | null,
+  handled?: boolean | null,
+  processingResults: {
+    quantity?: number | string | null,
+    processingResult?: string | null,
+    handlingResult?: string | null,
+    processingDateTime?: string | null
+  }[] | null,
+  customerDetails?: {
+    salutation?: string | null,
+    firstName?: string | null,
+    surname?: string | null,
+    streetName?: string | null,
+    houseNumber?: string | null,
+    houseNumberExtension?: string | null,
+    extraAddressInformation?: string | null,
+    zipCode?: string | null,
+    city?: string | null,
+    countryCode?: string | null,
+    email?: string | null,
+    deliveryPhoneNumber?: string | null,
+    company?: string | null,
+    vatNumber?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## handle
+
+`returns.handle`
+
+Set or revise a return outcome, which can refund the customer. Accepted for processing. Check processes.get with processStatusId before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.returns.handle({
+	rmaId: 1,
+	body: { handlingResult: 'RETURN_RECEIVED', quantityReturned: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rmaId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  handlingResult: RETURN_RECEIVED | EXCHANGE_PRODUCT | RETURN_DOES_NOT_MEET_CONDITIONS | REPAIR_PRODUCT | CUSTOMER_KEEPS_PRODUCT_PAID | STILL_APPROVED | null,
+  quantityReturned: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processStatusId` | `string \| number \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `createTimestamp` | `string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  hreflang?: string | null,
+  title?: string | null,
+  type?: string | null,
+  deprecation?: string | null,
+  profile?: string | null,
+  name?: string | null,
+  templated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`returns.list`
+
+Get returns.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.returns.list({ page: 1, handled: true, fulfilmentMethod: 'FBR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `handled` | `boolean` | No | — |
+| `fulfilmentMethod` | `FBR \| FBB` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returns` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="returns full type">
+
+```text
+{
+  returnId?: string | number | null,
+  registrationDateTime?: string | null,
+  fulfilmentMethod?: string | null,
+  returnItems: {
+    rmaId?: string | number | null,
+    orderId?: string | number | null,
+    ean?: string | number | null,
+    expectedQuantity?: number | string | null,
+    returnReason?: {
+      mainReason?: string | null,
+      detailedReason?: string | null,
+      customerComments?: string | null
+    } | null,
+    handled?: boolean | null,
+    processingResults: {
+      quantity?: JsonValue | null,
+      processingResult?: JsonValue | null,
+      handlingResult?: JsonValue | null,
+      processingDateTime?: JsonValue | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

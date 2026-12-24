@@ -17,6 +17,21 @@ export class PagerdutyAPIError extends Error {
 
 const PAGERDUTY_API_BASE = 'https://api.pagerduty.com';
 
+/**
+ * A record's ID for the request path. PagerDuty's are letters and digits, and
+ * anything else could reach another route: `schedules/../users` lists every
+ * user, for a caller who may only read schedules.
+ */
+export function recordId(id: string): string {
+	if (!/^[A-Za-z0-9_-]+$/.test(id)) {
+		throw new PagerdutyAPIError(
+			'That is not a PagerDuty ID. IDs are letters and digits, like PIJ90N7.',
+			'invalid_id',
+		);
+	}
+	return id;
+}
+
 const PAGERDUTY_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
 	maxRetries: 3,
