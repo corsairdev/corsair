@@ -467,7 +467,7 @@
     {
       "path": "gelato.api.orders.quote",
       "shortPath": "orders.quote",
-      "description": "Quote shipment methods and prices without submitting an order.",
+      "description": "Quote print and shipping prices without submitting an order. A shipping price of null means Gelato cannot send it there now: shipmentMethodUid says why, such as api_out_of_stock.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -490,7 +490,12 @@
           {
             "key": "quotes",
             "optional": false,
-            "type": "{ id: string, itemReferenceIds: string[], fulfillmentCountry?: string, shipmentMethods: { shipmentMethodUid: string, name: string, type?: string, isBusiness?: boolean, isPrivate?: boolean, price: number, currency: string, minDeliveryDays?: number, maxDeliveryDays?: number }[] }[]"
+            "type": "{ id: string, itemReferenceIds: string[], fulfillmentCountry?: string | null, products?: { itemReferenceId: string, productUid: string, quantity?: number | null, price?: number | null, currency?: string | null }[] | null, shipmentMethods: { shipmentMethodUid: string, name: string, type?: string | null, isBusiness?: boolean, isPrivate?: boolean, price: number | null, currency: string, minDeliveryDays?: number | null, maxDeliveryDays?: number | null }[] }[]"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{}[] | null"
           }
         ]
       }
@@ -1280,7 +1285,7 @@
           {
             "key": "shipmentMethods",
             "optional": false,
-            "type": "{ shipmentMethodUid: string, name: string, type?: string, isBusiness?: boolean, isPrivate?: boolean }[]"
+            "type": "{ shipmentMethodUid: string, name: string, type?: string | null, isBusiness?: boolean, isPrivate?: boolean }[]"
           }
         ]
       }
