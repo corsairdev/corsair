@@ -121,7 +121,7 @@ export async function send(
 					{ retryAfter: retryAfter(res) },
 				);
 			}
-			if (route.empty && data === undefined) return null;
+			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
 
 			return data;
