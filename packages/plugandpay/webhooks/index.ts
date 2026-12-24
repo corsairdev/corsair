@@ -242,14 +242,16 @@ async function each<T>(items: T[], run: (item: T) => Promise<unknown>) {
 		await Promise.all(items.slice(start, start + 4).map(run));
 }
 
+async function removeRule(key: string, ruleId: string | number) {
+	try {
+		await send(key, 'rules.delete', { id: ruleId });
+	} catch (error) {
+		if (!(error instanceof ApiError && error.status === 404)) throw error;
+	}
+}
+
 async function removeRules(key: string, mark: string) {
-	await each(await rulesWith(key, mark), async (rule) => {
-		try {
-			await send(key, 'rules.delete', { id: rule.id });
-		} catch (error) {
-			if (!(error instanceof ApiError && error.status === 404)) throw error;
-		}
-	});
+	await each(await rulesWith(key, mark), (rule) => removeRule(key, rule.id));
 }
 
 async function needsAccess<T>(run: () => Promise<T>) {
@@ -272,6 +274,7 @@ export const webhookContract: PluginWebhookContract = {
 		return needsAccess(async () => {
 			const mark = markOf(target);
 			const ours = await rulesWith(key, mark);
+			const kept = new Set<string | number>();
 			// Plug&Pay has one trigger per rule. Saving each one again also repairs its key.
 			await each(Object.keys(events), async (trigger) => {
 				const rule = {
@@ -282,10 +285,16 @@ export const webhookContract: PluginWebhookContract = {
 					trigger_type: trigger,
 					condition_data: {},
 				};
-				const known = ours.find((r) => r.trigger_type === trigger);
+				// Found by name, since someone may have changed what triggers it.
+				const known = ours.find((r) => r.name === rule.name);
+				if (known) kept.add(known.id);
 				if (known) await send(key, 'rules.update', { id: known.id, ...rule });
 				else await send(key, 'rules.create', rule);
 			});
+			await each(
+				ours.filter((rule) => !kept.has(rule.id)),
+				(rule) => removeRule(key, rule.id),
+			);
 			if (current?.vendorId && current.vendorId !== mark)
 				await removeRules(key, current.vendorId);
 			return { vendorId: mark };

@@ -137,6 +137,14 @@ describe('setting itself up', () => {
 		expect(new Set(rules.slice(1).map((r) => r.key))).toEqual(
 			new Set(['second']),
 		);
+		// A rule someone pointed at another event is set right, and a copy is removed.
+		rules[1]!.trigger_type = rules[2]!.trigger_type;
+		rules.push({ ...rules[3]!, id: 99 });
+		await webhookContract.subscribe!(ctx, { ...request, current });
+		expect(rules).toHaveLength(events + 1);
+		expect(new Set(rules.slice(1).map((r) => r.trigger_type)).size).toBe(
+			events,
+		);
 		await webhookContract.subscribe!(ctx, {
 			...request,
 			target: target + '/new',
