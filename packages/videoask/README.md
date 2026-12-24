@@ -32,16 +32,17 @@ pnpm add @corsair-dev/videoask
 | `forms.getMetrics` | `videoask.api.forms.getMetrics` | `read` | Count how many people landed on, interacted with, answered and completed a videoask. Weekly reports cover whole weeks, Monday to Sunday. |
 | `forms.list` | `videoask.api.forms.list` | `read` | List videoasks, newest first. Raise offset by limit until next is empty. Set with_count to 1 for the total. |
 | `forms.move` | `videoask.api.forms.move` | `destructive` | Move a videoask to the root folder of another organization. Only the owner of the current organization can do this, and must be a member of the other one. |
-| `forms.restore` | `videoask.api.forms.restore` | `write` | Bring back a videoask deleted in the last 30 days. Use null as folder_id for the root folder. It can be answered again. |
+| `forms.restore` | `videoask.api.forms.restore` | `destructive` | Bring back a videoask deleted in the last 30 days. Use null as folder_id for the root folder. It can be answered again. |
 | `forms.scheduleClose` | `videoask.api.forms.scheduleClose` | `destructive` | Set when a videoask stops taking answers, and the message people see after that. Use null as expired_at to keep it open. |
 | `forms.search` | `videoask.api.forms.search` | `read` | Find videoasks by words in the title, oldest first. Pass the returned id to forms.get. |
 | `forms.setNotifications` | `videoask.api.forms.setNotifications` | `destructive` | Choose whether VideoAsk emails contacts when you send them a message. |
 | `forms.setPassword` | `videoask.api.forms.setPassword` | `destructive` | Protect a videoask with a password, or remove the protection so anyone with the link can answer. |
 | `forms.setSharing` | `videoask.api.forms.setSharing` | `destructive` | Make all answers or messages of a videoask public or private. Public ones can be opened by anyone with the link. |
-| `forms.update` | `videoask.api.forms.update` | `write` | Edit the title, look, language, contact fields, end screen or variables of a videoask. Fields left out keep their values, but variables replaces the whole list. Use forms.setSharing, forms.setPassword and forms.scheduleClose for access. |
+| `forms.setVariables` | `videoask.api.forms.setVariables` | `destructive` | Replace the list of variables of a videoask. Variables left out are removed. |
+| `forms.update` | `videoask.api.forms.update` | `write` | Edit the title, look, language, contact fields or end screen of a videoask. Fields left out keep their values. Use forms.setVariables, forms.setSharing, forms.setPassword and forms.scheduleClose for access. |
 | `languages.create` | `videoask.api.languages.create` | `write` | Create your own wording for the buttons and prompts respondents see. Apply it with custom_language in forms.update. |
 | `media.get` | `videoask.api.media.get` | `read` | Read the transcript, captions and link of a recording. questions.get and responses.get return the media_id. |
-| `media.updateCaptions` | `videoask.api.media.updateCaptions` | `write` | Replace the captions of a recording with WebVTT text. |
+| `media.updateCaptions` | `videoask.api.media.updateCaptions` | `destructive` | Replace the captions of a recording with WebVTT text. |
 | `organizations.inviteMember` | `videoask.api.organizations.inviteMember` | `destructive` | Email someone an invitation to join the organization with the given role and folder access. This gives them access to its videoasks and responses. |
 | `organizations.list` | `videoask.api.organizations.list` | `read` | List the organizations the signed-in user belongs to. Pass an ID as organization_id in other operations to work in that organization. |
 | `organizations.setWorkingHours` | `videoask.api.organizations.setWorkingHours` | `destructive` | Replace your working hours and vacation dates. This decides when respondents can start a live call with you. |

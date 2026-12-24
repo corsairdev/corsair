@@ -51,9 +51,10 @@ function operation<K extends Id>(
 			!Object.keys(raw).length;
 		if (!output.success || empty)
 			throw new Error(
-				'Invalid or empty VideoAsk ' +
-					id +
-					' response at ' +
+				(routes[id].riskLevel === 'read'
+					? 'Invalid or empty VideoAsk ' + id + ' response at '
+					: // The change is made by now. Only the reply is not what the reference shows.
+						'VideoAsk accepted ' + id + ', but its reply was unexpected at ') +
 					place(output.error?.issues[0]) +
 					'.' +
 					(routes[id].riskLevel === 'read'
@@ -98,6 +99,7 @@ export const endpoints = {
 		move: operation('forms.move'),
 		restore: operation('forms.restore'),
 		update: operation('forms.update'),
+		setVariables: operation('forms.setVariables'),
 		setNotifications: operation('forms.setNotifications'),
 		setSharing: operation('forms.setSharing'),
 		setPassword: operation('forms.setPassword'),

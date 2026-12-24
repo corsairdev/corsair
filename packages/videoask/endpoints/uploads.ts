@@ -1,6 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { FileInputSchema, resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
+import type { Unchecked } from '../client';
 import { send, withRenewal } from '../client';
 import type { VideoaskContext } from '../index';
 import type { Route } from './routes';
@@ -78,7 +79,7 @@ export const uploadMeta = {
 function read<K extends UploadId>(
 	name: K,
 	// Whatever the caller passed. The schema decides.
-	args: unknown,
+	args: Unchecked,
 ): z.output<Uploads[K]['input']> {
 	const input = uploadSchemas[name].input.safeParse(args);
 	if (!input.success)
@@ -138,12 +139,12 @@ async function store(target: z.infer<typeof form>, file: File, made: string) {
 
 const badReply = (name: string) =>
 	new Error(
-		'Invalid or empty VideoAsk ' +
+		'VideoAsk accepted ' +
 			name +
-			' response. Check the outcome before retrying.',
+			', but its reply was unexpected. Check the outcome before retrying.',
 	);
 
-function uploadForm(raw: unknown) {
+function uploadForm(raw: Unchecked) {
 	const media =
 		raw && typeof raw === 'object' && 'media_upload' in raw
 			? raw.media_upload

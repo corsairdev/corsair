@@ -1,10 +1,13 @@
 import { readFileSync } from 'node:fs';
+import type { z } from 'zod';
 import { endpoints } from './endpoints';
+
+type Value = z.infer<ReturnType<typeof z.json>>;
 
 // VideoAsk's own upload replies: "Create a question uploading media" and "Upload brand logo".
 const fixture = JSON.parse(
 	readFileSync(__dirname + '/uploads.json', 'utf8'),
-) as { question: Record<string, unknown>; image: Record<string, unknown> };
+) as { question: Record<string, Value>; image: Record<string, Value> };
 // The handlers read the key alone from the bound context.
 const ctx = { key: 'mock-access' } as never;
 const file = {

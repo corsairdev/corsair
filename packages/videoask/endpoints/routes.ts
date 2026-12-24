@@ -15,6 +15,8 @@ export type Route = {
 	host?: string;
 	/** Media type of a reply that is not JSON. It comes back as text. */
 	accept?: string;
+	/** The reply says nothing beyond success. The operation returns null. */
+	empty?: true;
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -132,7 +134,7 @@ export const routes = {
 		method: 'POST',
 		path: '/forms/{form_id}/restore',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Bring back a videoask deleted in the last 30 days. Use null as folder_id for the root folder. It can be answered again.',
 		headers: { 'organization-id': 'organization_id' },
@@ -143,7 +145,16 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Edit the title, look, language, contact fields, end screen or variables of a videoask. Fields left out keep their values, but variables replaces the whole list. Use forms.setSharing, forms.setPassword and forms.scheduleClose for access.',
+			'Edit the title, look, language, contact fields or end screen of a videoask. Fields left out keep their values. Use forms.setVariables, forms.setSharing, forms.setPassword and forms.scheduleClose for access.',
+		headers: { 'organization-id': 'organization_id' },
+	},
+	'forms.setVariables': {
+		method: 'PATCH',
+		path: '/forms/{form_id}',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Replace the list of variables of a videoask. Variables left out are removed.',
 		headers: { 'organization-id': 'organization_id' },
 	},
 	'forms.setNotifications': {
@@ -190,6 +201,7 @@ export const routes = {
 		description:
 			'Delete a videoask, so its link stops working. forms.restore can bring it back for 30 days.',
 		headers: { 'organization-id': 'organization_id' },
+		empty: true,
 	},
 	'questions.get': {
 		method: 'GET',
@@ -336,6 +348,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a response with its answers and messages.',
 		headers: { 'organization-id': 'organization_id' },
+		empty: true,
 	},
 	'contacts.create': {
 		method: 'POST',
@@ -360,6 +373,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a person from your VideoAsk contacts.',
 		headers: { 'organization-id': 'organization_id' },
+		empty: true,
 	},
 	'media.get': {
 		method: 'GET',
@@ -374,7 +388,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/media/{media_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Replace the captions of a recording with WebVTT text.',
 		headers: { 'organization-id': 'organization_id' },
 	},
@@ -409,6 +423,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a tag and remove it from every response.',
 		headers: { 'organization-id': 'organization_id' },
+		empty: true,
 	},
 	'tags.addToResponse': {
 		method: 'PATCH',
@@ -453,6 +468,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a folder. Check what is in it first.',
 		headers: { 'organization-id': 'organization_id' },
+		empty: true,
 	},
 	'languages.create': {
 		method: 'POST',
@@ -538,5 +554,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a webhook, so its address stops getting responses.',
 		headers: { 'organization-id': 'organization_id' },
+		empty: true,
 	},
 } as const satisfies Record<string, Route>;
