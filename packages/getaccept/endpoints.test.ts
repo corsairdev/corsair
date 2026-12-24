@@ -147,6 +147,59 @@ it('reports the status, code and wait of a throttled read', async () => {
 		headersRetryAfterMs: 4000,
 	});
 });
+it('names the refused fields and keeps their messages out', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{ error: { fields: { 'items.4.name': ['private'], 'a b': [] } } },
+			{ status: 422 },
+		),
+	);
+	const { message } = await refusal(byRisk('destructive'));
+	expect(message).toContain('Fields: items.4.name.');
+	expect(message).not.toContain('private');
+});
+it('does not take an empty answer or a refused token for a working sign-in', async () => {
+	const check = cases.find((c) => c.id === 'account.test')!;
+	mock()
+		.mockResolvedValueOnce(new Response(''))
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					error: 'invalid_token',
+					error_description: 'The access token provided is invalid',
+				},
+				{ status: 401 },
+			),
+		);
+	for (let i = 0; i < 2; i++)
+		await expect(call(check.id, check.args)).rejects.toThrow(
+			'Invalid or empty',
+		);
+	expect(await refusal(check)).toMatchObject({ status: 401 });
+});
+it.each([
+	[
+		{
+			code: 403,
+			message: 'The entity has no active subscription',
+			errors: 'The entity has no active subscription',
+		},
+		'The company needs an active GetAccept plan with API access',
+	],
+	[
+		{
+			code: 403,
+			message: 'The authenticated user is not an admin',
+			errors: 'The authenticated user is not an admin',
+		},
+		'The signed-in person must be an admin',
+	],
+])('explains %j', async (body, text) => {
+	mock().mockResolvedValueOnce(Response.json(body, { status: 403 }));
+	const { message } = await refusal(byRisk('destructive'));
+	expect(message).toContain(text);
+});
 it('never retries a throttled write and warns after an uncertain one', async () => {
 	const c = byRisk('destructive');
 	mock()

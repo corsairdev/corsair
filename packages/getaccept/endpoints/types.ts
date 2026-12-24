@@ -14,13 +14,6 @@ const numeric = z.union([z.number(), z.string()]);
 const callback = z
 	.url()
 	.refine((v) => v.startsWith('https://'), 'Use an https address');
-const outTestResponse = z.looseObject({
-	user_id: reference.nullish(),
-	entity_id: reference.nullish(),
-	first_name: z.string().nullish(),
-	last_name: z.string().nullish(),
-	entity_name: z.string().nullish(),
-});
 const outEntityCustomEmailDomainRuleResponse = z.looseObject({
 	match: z.string().nullish(),
 	send_domain: z.string().nullish(),
@@ -4129,7 +4122,13 @@ export const getacceptEndpointInputSchemas = {
 	}),
 };
 export const getacceptEndpointOutputSchemas = {
-	'account.test': outTestResponse,
+	'account.test': z.looseObject({
+		user_id: reference,
+		entity_id: reference.nullish(),
+		first_name: z.string().nullish(),
+		last_name: z.string().nullish(),
+		entity_name: z.string().nullish(),
+	}),
 	'account.getSettings': outEntityResponse,
 	'account.listFeatures': z.looseObject({
 		features: z.array(outFeatureResponse),
