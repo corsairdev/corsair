@@ -16,12 +16,12 @@ Upload a file first with `uploadAttachment`, then pass its `attachment_token` wh
 
 Fatture in Cloud allows 1,000 calls an hour and 40,000 a month for each company and app. Over the limit it answers 403 or 429 and says how long to wait.
 
-**Webhooks.** Notices are signed with Fatture in Cloud's own key and carry record IDs only. Set `webhookSecret` to the https address you registered: Corsair refuses a notice signed for another address. Before the first notice, Fatture in Cloud sends a **GET** request with a challenge. Answer it from your own route with `webhookContract.handshake`, or call `subscriptions.verify` to have it sent again.
+**Webhooks.** Notices are signed with Fatture in Cloud's own key and carry record IDs only. Corsair refuses a notice signed for another address, so tell it yours: save the full https address you registered as the account's webhook signature (`keys.set_webhook_signature`). For the default account, the `webhookSecret` option works too. If several tenants share one path, put the tenant in the query of each address. The signature covers the notice's ID, company and address, but not its type or record IDs, so read the record before you act on it. Before the first notice, Fatture in Cloud sends a **GET** request with a challenge. Answer it from your own route with `webhookContract.handshake`, or call `subscriptions.verify` to have it sent again.
 
 **What you get:**
 
 - 123 typed API operations
-- 78 incoming webhook event types
+- 82 incoming webhook event types
 
 ## Setup
 
@@ -184,7 +184,7 @@ See the full list on the [API](/plugins/fattureincloud/api) page.
 
 ## Webhooks
 
-This plugin registers **78** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+This plugin registers **82** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
 
 See [Webhooks](/plugins/fattureincloud/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
 

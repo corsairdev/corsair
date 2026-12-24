@@ -45,6 +45,7 @@ const events = {
 	'entities.clientsCreate': 'entities.clients.create',
 	'entities.clientsDelete': 'entities.clients.delete',
 	'entities.clientsUpdate': 'entities.clients.update',
+	'entities.create': 'entities.create',
 	'entities.suppliersCreate': 'entities.suppliers.create',
 	'entities.suppliersDelete': 'entities.suppliers.delete',
 	'entities.suppliersUpdate': 'entities.suppliers.update',
@@ -52,11 +53,13 @@ const events = {
 	'issuedDocuments.allDelete': 'issued_documents.all.delete',
 	'issuedDocuments.allEmailSent': 'issued_documents.all.email_sent',
 	'issuedDocuments.allUpdate': 'issued_documents.all.update',
+	'issuedDocuments.create': 'issued_documents.create',
 	'issuedDocuments.creditNotesCreate': 'issued_documents.credit_notes.create',
 	'issuedDocuments.creditNotesDelete': 'issued_documents.credit_notes.delete',
 	'issuedDocuments.creditNotesEmailSent':
 		'issued_documents.credit_notes.email_sent',
 	'issuedDocuments.creditNotesUpdate': 'issued_documents.credit_notes.update',
+	'issuedDocuments.delete': 'issued_documents.delete',
 	'issuedDocuments.deliveryNotesCreate':
 		'issued_documents.delivery_notes.create',
 	'issuedDocuments.deliveryNotesDelete':
@@ -111,6 +114,7 @@ const events = {
 		'issued_documents.supplier_orders.email_sent',
 	'issuedDocuments.supplierOrdersUpdate':
 		'issued_documents.supplier_orders.update',
+	'issuedDocuments.update': 'issued_documents.update',
 	'issuedDocuments.workReportsCreate': 'issued_documents.work_reports.create',
 	'issuedDocuments.workReportsDelete': 'issued_documents.work_reports.delete',
 	'issuedDocuments.workReportsEmailSent':
@@ -182,6 +186,7 @@ const fromVendor = (headers: Headers) =>
 	header(headers, 'user-agent') === 'FattureInCloud/API-WEBHOOK' ||
 	header(headers, 'ce-source') === ISSUER;
 
+const CHALLENGE = 'x-fic-verification-challenge';
 const claims = z.object({
 	iss: z.literal(ISSUER),
 	exp: z.number(),
@@ -191,7 +196,14 @@ const claims = z.object({
 });
 const decode = (part = '') =>
 	JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
-const address = (url: string) => url.replace(/[?#].*$/, '').replace(/\/$/, '');
+// The rest of the address can say whose notice it is, so only the challenge that
+// Fatture in Cloud adds is left out.
+const address = (url: string) => {
+	const { origin, pathname, searchParams } = new URL(url);
+	searchParams.delete(CHALLENGE);
+	searchParams.sort();
+	return origin + pathname.replace(/\/$/, '') + '?' + searchParams;
+};
 
 /**
  * Checks the ES256 token against the vendor's published key. That key signs for
@@ -233,7 +245,6 @@ function verify(delivery: Delivery, secret: string) {
 		found.sub === field(delivery.headers, body, 'subject')
 	);
 }
-const CHALLENGE = 'x-fic-verification-challenge';
 
 type Event = keyof typeof events;
 type Data = z.infer<typeof response>;
@@ -312,6 +323,7 @@ export const webhooks = {
 		clientsCreate: hook('entities.clientsCreate'),
 		clientsDelete: hook('entities.clientsDelete'),
 		clientsUpdate: hook('entities.clientsUpdate'),
+		create: hook('entities.create'),
 		suppliersCreate: hook('entities.suppliersCreate'),
 		suppliersDelete: hook('entities.suppliersDelete'),
 		suppliersUpdate: hook('entities.suppliersUpdate'),
@@ -321,10 +333,12 @@ export const webhooks = {
 		allDelete: hook('issuedDocuments.allDelete'),
 		allEmailSent: hook('issuedDocuments.allEmailSent'),
 		allUpdate: hook('issuedDocuments.allUpdate'),
+		create: hook('issuedDocuments.create'),
 		creditNotesCreate: hook('issuedDocuments.creditNotesCreate'),
 		creditNotesDelete: hook('issuedDocuments.creditNotesDelete'),
 		creditNotesEmailSent: hook('issuedDocuments.creditNotesEmailSent'),
 		creditNotesUpdate: hook('issuedDocuments.creditNotesUpdate'),
+		delete: hook('issuedDocuments.delete'),
 		deliveryNotesCreate: hook('issuedDocuments.deliveryNotesCreate'),
 		deliveryNotesDelete: hook('issuedDocuments.deliveryNotesDelete'),
 		deliveryNotesEmailSent: hook('issuedDocuments.deliveryNotesEmailSent'),
@@ -370,6 +384,7 @@ export const webhooks = {
 		supplierOrdersDelete: hook('issuedDocuments.supplierOrdersDelete'),
 		supplierOrdersEmailSent: hook('issuedDocuments.supplierOrdersEmailSent'),
 		supplierOrdersUpdate: hook('issuedDocuments.supplierOrdersUpdate'),
+		update: hook('issuedDocuments.update'),
 		workReportsCreate: hook('issuedDocuments.workReportsCreate'),
 		workReportsDelete: hook('issuedDocuments.workReportsDelete'),
 		workReportsEmailSent: hook('issuedDocuments.workReportsEmailSent'),

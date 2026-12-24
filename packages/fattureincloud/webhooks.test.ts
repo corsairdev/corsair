@@ -77,6 +77,13 @@ const structured = (jwt = token()) => ({
 	}),
 });
 
+it('keeps two tenants that share a path apart', () => {
+	const ours = url + '?tenantId=ours';
+	const notice = { ...binary(token({ aud: [ours] })), url: '' };
+	expect(webhookContract.verify(notice, ours)).toBe(true);
+	expect(webhookContract.verify(notice, url + '?tenantId=theirs')).toBe(false);
+	expect(webhookContract.verify(notice, url)).toBe(false);
+});
 it('accepts a signed notice in both layouts', () => {
 	expect(webhookContract.verify(binary(), '')).toBe(true);
 	expect(webhookContract.verify(structured(), '')).toBe(true);

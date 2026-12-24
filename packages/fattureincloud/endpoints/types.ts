@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 // IDs appear as numbers in some replies and as text in others. Take either.
 const identifier = z.union([z.number(), z.string().min(1)]);
+// The same in replies, where an empty text means that there is none.
+const reference = z.union([z.number(), z.string()]);
 // One path segment. encodeURIComponent handles the rest.
 const segment = identifier.refine(
 	(v) =>
@@ -22,6 +24,7 @@ const eventType = z.enum([
 	'it.fattureincloud.webhooks.entities.clients.create',
 	'it.fattureincloud.webhooks.entities.clients.delete',
 	'it.fattureincloud.webhooks.entities.clients.update',
+	'it.fattureincloud.webhooks.entities.create',
 	'it.fattureincloud.webhooks.entities.suppliers.create',
 	'it.fattureincloud.webhooks.entities.suppliers.delete',
 	'it.fattureincloud.webhooks.entities.suppliers.update',
@@ -29,10 +32,12 @@ const eventType = z.enum([
 	'it.fattureincloud.webhooks.issued_documents.all.delete',
 	'it.fattureincloud.webhooks.issued_documents.all.email_sent',
 	'it.fattureincloud.webhooks.issued_documents.all.update',
+	'it.fattureincloud.webhooks.issued_documents.create',
 	'it.fattureincloud.webhooks.issued_documents.credit_notes.create',
 	'it.fattureincloud.webhooks.issued_documents.credit_notes.delete',
 	'it.fattureincloud.webhooks.issued_documents.credit_notes.email_sent',
 	'it.fattureincloud.webhooks.issued_documents.credit_notes.update',
+	'it.fattureincloud.webhooks.issued_documents.delete',
 	'it.fattureincloud.webhooks.issued_documents.delivery_notes.create',
 	'it.fattureincloud.webhooks.issued_documents.delivery_notes.delete',
 	'it.fattureincloud.webhooks.issued_documents.delivery_notes.email_sent',
@@ -70,6 +75,7 @@ const eventType = z.enum([
 	'it.fattureincloud.webhooks.issued_documents.supplier_orders.delete',
 	'it.fattureincloud.webhooks.issued_documents.supplier_orders.email_sent',
 	'it.fattureincloud.webhooks.issued_documents.supplier_orders.update',
+	'it.fattureincloud.webhooks.issued_documents.update',
 	'it.fattureincloud.webhooks.issued_documents.work_reports.create',
 	'it.fattureincloud.webhooks.issued_documents.work_reports.delete',
 	'it.fattureincloud.webhooks.issued_documents.work_reports.email_sent',
@@ -91,7 +97,7 @@ const eventType = z.enum([
 ]);
 // Records go back the way they were read, and replies carry fields the vendor does not list, so inputs keep unknown fields.
 const outUser = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	first_name: z.string().nullish(),
 	last_name: z.string().nullish(),
@@ -99,22 +105,22 @@ const outUser = z.looseObject({
 	picture: z.string().nullish(),
 });
 const outControlledCompany = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	type: z.string().nullish(),
 	fic_license_expire: z.string().nullish(),
 	fic_plan: z.string().nullish(),
-	connection_id: identifier.nullish(),
+	connection_id: reference.nullish(),
 	tax_code: z.string().nullish(),
 });
 const outCompany = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	type: z.string().nullish(),
 	controlled_companies: z.array(outControlledCompany).nullish(),
 	fic_license_expire: z.string().nullish(),
 	fic_plan: z.string().nullish(),
-	connection_id: identifier.nullish(),
+	connection_id: reference.nullish(),
 	tax_code: z.string().nullish(),
 	vat_number: z.union([z.string(), z.number()]).nullish(),
 });
@@ -160,7 +166,7 @@ const outPermissions = z.looseObject({
 });
 const outFunctionStatus = z.looseObject({ active: z.boolean().nullish() });
 const outCompanyInfo = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	email: z.string().nullish(),
 	type: z.string().nullish(),
@@ -212,7 +218,7 @@ const outCompanyInfo = z.looseObject({
 				.nullish(),
 		})
 		.nullish(),
-	accountant_id: identifier.nullish(),
+	accountant_id: reference.nullish(),
 	is_accountant: z.boolean().nullish(),
 });
 const outCompanyPlanUsage = z.looseObject({
@@ -221,7 +227,7 @@ const outCompanyPlanUsage = z.looseObject({
 });
 const outVatType = z
 	.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		value: numeric.nullish(),
 		description: z.string().nullish(),
 		notes: z.string().nullish(),
@@ -258,7 +264,7 @@ const outTaxProfile = z.looseObject({
 });
 const outPaymentAccount = z
 	.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		name: z.string().nullish(),
 		type: z.string().nullish(),
 		iban: z.string().nullish(),
@@ -273,7 +279,7 @@ const outPaymentMethodDetails = z.looseObject({
 });
 const outPaymentMethod = z
 	.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		name: z.string().nullish(),
 		type: z.string().nullish(),
 		is_default: z.boolean().nullish(),
@@ -286,7 +292,7 @@ const outPaymentMethod = z
 	})
 	.nullable();
 const outClient = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	code: z.string().nullish(),
 	name: z.string().nullish(),
 	type: z.string().nullish(),
@@ -322,7 +328,7 @@ const outClient = z.looseObject({
 	has_intent_declaration: z.boolean().nullish(),
 	intent_declaration_protocol_number: z.string().nullish(),
 	intent_declaration_protocol_date: z.string().nullish(),
-	price_list_id: identifier.nullish(),
+	price_list_id: reference.nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
@@ -413,7 +419,7 @@ const inClient = z.looseObject({
 const inCreateClientRequest = z.looseObject({ data: inClient.optional() });
 const inModifyClientRequest = z.looseObject({ data: inClient.optional() });
 const outSupplier = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	code: z.string().nullish(),
 	name: z.string().nullish(),
 	type: z.string().nullish(),
@@ -467,7 +473,7 @@ const inSupplier = z.looseObject({
 const inCreateSupplierRequest = z.looseObject({ data: inSupplier.optional() });
 const inModifySupplierRequest = z.looseObject({ data: inSupplier.optional() });
 const outPriceList = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	prices_type: z.string().nullish(),
 	is_default: z.boolean().nullish(),
@@ -485,7 +491,7 @@ const outEntityClientPreCreateInfo = z.looseObject({
 	usage: numeric.nullish(),
 });
 const outProduct = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	code: z.string().nullish(),
 	net_price: numeric.nullish(),
@@ -529,7 +535,7 @@ const inProduct = z.looseObject({
 const inCreateProductRequest = z.looseObject({ data: inProduct.optional() });
 const inModifyProductRequest = z.looseObject({ data: inProduct.optional() });
 const outEntity = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	code: z.string().nullish(),
 	name: z.string().nullish(),
 	type: z.string().nullish(),
@@ -567,7 +573,7 @@ const outEntity = z.looseObject({
 	updated_at: z.string().nullish(),
 });
 const outCurrency = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	symbol: z.string().nullish(),
 	exchange_rate: z.string().nullish(),
 	html_symbol: z.string().nullish(),
@@ -577,8 +583,8 @@ const outLanguage = z.looseObject({
 	name: z.string().nullish(),
 });
 const outIssuedDocumentItemsListItem = z.looseObject({
-	id: identifier.nullish(),
-	product_id: identifier.nullish(),
+	id: reference.nullish(),
+	product_id: reference.nullish(),
 	code: z.string().nullish(),
 	name: z.string().nullish(),
 	category: z.string().nullish(),
@@ -597,7 +603,7 @@ const outIssuedDocumentItemsListItem = z.looseObject({
 	ei_raw: z.record(z.string(), z.json()).nullish(),
 });
 const outIssuedDocumentPaymentsListItem = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	due_date: z.string().nullish(),
 	amount: numeric.nullish(),
 	status: z.string().nullish(),
@@ -609,7 +615,7 @@ const outIssuedDocumentPaymentsListItem = z.looseObject({
 		.nullish(),
 });
 const outDocumentTemplate = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	privacy: z.string().nullish(),
 	type: z.string().nullish(),
 	name: z.string().nullish(),
@@ -619,7 +625,7 @@ const outDocumentTemplate = z.looseObject({
 	supports_custom_taxable: z.boolean().nullish(),
 });
 const outIssuedDocument = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	entity: outEntity.nullish(),
 	type: z.string().nullish(),
 	number: numeric.nullish(),
@@ -715,7 +721,7 @@ const outIssuedDocument = z.looseObject({
 			ts_tipo_spesa: z.string().nullish(),
 			ts_opposizione: z.boolean().nullish(),
 			ts_status: numeric.nullish(),
-			ts_file_id: identifier.nullish(),
+			ts_file_id: reference.nullish(),
 			ts_sent_date: z.string().nullish(),
 			ts_full_amount: z.boolean().nullish(),
 			imported_by: z.string().nullish(),
@@ -731,7 +737,7 @@ const outIssuedDocument = z.looseObject({
 	attachment_url: z.string().nullish(),
 	ei_raw: z.record(z.string(), z.json()).nullish(),
 	ei_status: z.string().nullish(),
-	price_list_id: identifier.nullish(),
+	price_list_id: reference.nullish(),
 	locked: z.boolean().nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
@@ -1096,13 +1102,13 @@ const outIssuedDocumentOptions = z.looseObject({
 	join_type: z.string().nullish(),
 });
 const outSenderEmail = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	email: z.string().nullish(),
 });
 const outEmailData = z.looseObject({
 	recipient_email: z.string().nullish(),
 	default_sender_email: z
-		.looseObject({ id: identifier.nullish(), email: z.string().nullish() })
+		.looseObject({ id: reference.nullish(), email: z.string().nullish() })
 		.nullish(),
 	sender_emails_list: z.array(outSenderEmail).nullish(),
 	cc_email: z.string().nullish(),
@@ -1156,8 +1162,8 @@ const outEInvoiceRejectionReason = z.looseObject({
 	date: z.string().nullish(),
 });
 const outReceivedDocumentItemsListItem = z.looseObject({
-	id: identifier.nullish(),
-	product_id: identifier.nullish(),
+	id: reference.nullish(),
+	product_id: reference.nullish(),
 	code: z.string().nullish(),
 	name: z.string().nullish(),
 	measure: z.string().nullish(),
@@ -1169,7 +1175,7 @@ const outReceivedDocumentItemsListItem = z.looseObject({
 	deductibility_vat_percentage: numeric.nullish(),
 });
 const outReceivedDocumentPaymentsListItem = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	amount: numeric.nullish(),
 	due_date: z.string().nullish(),
 	paid_date: z.string().nullish(),
@@ -1180,7 +1186,7 @@ const outReceivedDocumentPaymentsListItem = z.looseObject({
 	payment_account: outPaymentAccount.nullish(),
 });
 const outReceivedDocument = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	type: z.string().nullish(),
 	entity: outEntity.nullish(),
 	date: z.string().nullish(),
@@ -1308,7 +1314,7 @@ const outPendingReceivedDocumentPaymentsListItem = z.looseObject({
 	payment_account: outPaymentAccount.nullish(),
 });
 const outPendingReceivedDocument = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	date: z.string().nullish(),
 	subject: z.string().nullish(),
 	filename: z.string().nullish(),
@@ -1357,14 +1363,14 @@ const outReceivedDocumentInfo = z.looseObject({
 	vat_types_list: z.array(outVatType).nullish(),
 });
 const outReceiptItemsListItem = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	amount_net: numeric.nullish(),
 	amount_gross: numeric.nullish(),
 	category: z.string().nullish(),
 	vat: outVatType.nullish(),
 });
 const outReceipt = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	date: z.string().nullish(),
 	number: numeric.nullish(),
 	numeration: z.string().nullish(),
@@ -1431,7 +1437,7 @@ const outMonthlyTotal = z.looseObject({
 	count: numeric.nullish(),
 });
 const outF24 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	due_date: z.string().nullish(),
 	status: z.string().nullish(),
 	payment_account: outPaymentAccount.nullish(),
@@ -1455,7 +1461,7 @@ const inF24 = z.looseObject({
 const inCreateF24Request = z.looseObject({ data: inF24.optional() });
 const inModifyF24Request = z.looseObject({ data: inF24.optional() });
 const outArchiveDocument = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	date: z.string().nullish(),
 	description: z.string().nullish(),
 	attachment_url: z.string().nullish(),
@@ -1476,7 +1482,7 @@ const inModifyArchiveDocumentRequest = z.looseObject({
 	data: inArchiveDocument.optional(),
 });
 const outCashbookEntry = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	date: z.string().nullish(),
 	description: z.string().nullish(),
 	kind: z.string().nullish(),
@@ -1484,7 +1490,7 @@ const outCashbookEntry = z.looseObject({
 	entity_name: z.string().nullish(),
 	document: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			type: z.string().nullish(),
 			path: z.string().nullish(),
 		})
@@ -1560,7 +1566,7 @@ const outEmailAttachment = z.looseObject({
 	url: z.string().nullish(),
 });
 const outEmail = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	status: z.string().nullish(),
 	sent_date: z.string().nullish(),
 	errors_count: numeric.nullish(),
@@ -1582,7 +1588,7 @@ const outWebhooksSubscriptionConfig = z.looseObject({
 	mapping: z.string().nullish(),
 });
 const outWebhooksSubscription = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	sink: z.string().nullish(),
 	verified: z.boolean().nullish(),
 	types: z.array(z.string()).nullish(),
@@ -2212,7 +2218,7 @@ export const fattureincloudEndpointOutputSchemas = {
 	'clients.get': z.looseObject({ data: outClient }),
 	'clients.create': z.looseObject({ data: outClient }),
 	'clients.update': z.looseObject({ data: outClient }),
-	'clients.delete': z.null(),
+	'clients.delete': z.union([z.null(), z.looseObject({})]),
 	'suppliers.list': z.looseObject({
 		current_page: numeric.nullish(),
 		first_page_url: z.string().nullish(),
@@ -2230,7 +2236,7 @@ export const fattureincloudEndpointOutputSchemas = {
 	'suppliers.get': z.looseObject({ data: outSupplier }),
 	'suppliers.create': z.looseObject({ data: outSupplier }),
 	'suppliers.update': z.looseObject({ data: outSupplier }),
-	'suppliers.delete': z.null(),
+	'suppliers.delete': z.union([z.null(), z.looseObject({})]),
 	'clients.getCreateInfo': z.looseObject({
 		data: outEntityClientPreCreateInfo,
 	}),
@@ -2251,7 +2257,7 @@ export const fattureincloudEndpointOutputSchemas = {
 	'products.get': z.looseObject({ data: outProduct }),
 	'products.create': z.looseObject({ data: outProduct }),
 	'products.update': z.looseObject({ data: outProduct }),
-	'products.delete': z.null(),
+	'products.delete': z.union([z.null(), z.looseObject({})]),
 	'issuedDocuments.list': z.looseObject({
 		current_page: numeric.nullish(),
 		first_page_url: z.string().nullish(),
@@ -2269,14 +2275,14 @@ export const fattureincloudEndpointOutputSchemas = {
 	'issuedDocuments.get': z.looseObject({ data: outIssuedDocument }),
 	'issuedDocuments.create': z.looseObject({ data: outIssuedDocument }),
 	'issuedDocuments.update': z.looseObject({ data: outIssuedDocument }),
-	'issuedDocuments.delete': z.null(),
+	'issuedDocuments.delete': z.union([z.null(), z.looseObject({})]),
 	'issuedDocuments.previewTotals': z.looseObject({
 		data: outIssuedDocumentTotals,
 	}),
 	'issuedDocuments.previewUpdatedTotals': z.looseObject({
 		data: outIssuedDocumentTotals,
 	}),
-	'issuedDocuments.deleteAttachment': z.null(),
+	'issuedDocuments.deleteAttachment': z.union([z.null(), z.looseObject({})]),
 	'issuedDocuments.getCreateInfo': z.looseObject({
 		data: outIssuedDocumentPreCreateInfo,
 	}),
@@ -2289,7 +2295,7 @@ export const fattureincloudEndpointOutputSchemas = {
 		options: outIssuedDocumentOptions.nullish(),
 	}),
 	'issuedDocuments.getEmail': z.looseObject({ data: outEmailData }),
-	'issuedDocuments.sendEmail': z.null(),
+	'issuedDocuments.sendEmail': z.union([z.null(), z.looseObject({})]),
 	'eInvoices.send': z.looseObject({
 		data: z
 			.looseObject({ name: z.string().nullish(), date: z.string().nullish() })
@@ -2318,7 +2324,7 @@ export const fattureincloudEndpointOutputSchemas = {
 	'receivedDocuments.get': z.looseObject({ data: outReceivedDocument }),
 	'receivedDocuments.create': z.looseObject({ data: outReceivedDocument }),
 	'receivedDocuments.update': z.looseObject({ data: outReceivedDocument }),
-	'receivedDocuments.delete': z.null(),
+	'receivedDocuments.delete': z.union([z.null(), z.looseObject({})]),
 	'receivedDocuments.listPending': z.looseObject({
 		current_page: numeric.nullish(),
 		first_page_url: z.string().nullish(),
@@ -2342,7 +2348,7 @@ export const fattureincloudEndpointOutputSchemas = {
 	'receivedDocuments.previewUpdatedTotals': z.looseObject({
 		data: outReceivedDocumentTotals,
 	}),
-	'receivedDocuments.deleteAttachment': z.null(),
+	'receivedDocuments.deleteAttachment': z.union([z.null(), z.looseObject({})]),
 	'receivedDocuments.getCreateInfo': z.looseObject({
 		data: outReceivedDocumentInfo,
 	}),
@@ -2363,7 +2369,7 @@ export const fattureincloudEndpointOutputSchemas = {
 	'receipts.get': z.looseObject({ data: outReceipt }),
 	'receipts.create': z.looseObject({ data: outReceipt }),
 	'receipts.update': z.looseObject({ data: outReceipt }),
-	'receipts.delete': z.null(),
+	'receipts.delete': z.union([z.null(), z.looseObject({})]),
 	'receipts.getCreateInfo': z.looseObject({ data: outReceiptPreCreateInfo }),
 	'receipts.getMonthlyTotals': z.looseObject({
 		data: z.array(outMonthlyTotal).nullable(),
@@ -2386,8 +2392,8 @@ export const fattureincloudEndpointOutputSchemas = {
 	'f24.get': z.looseObject({ data: outF24 }),
 	'f24.create': z.looseObject({ data: outF24 }),
 	'f24.update': z.looseObject({ data: outF24 }),
-	'f24.delete': z.null(),
-	'f24.deleteAttachment': z.null(),
+	'f24.delete': z.union([z.null(), z.looseObject({})]),
+	'f24.deleteAttachment': z.union([z.null(), z.looseObject({})]),
 	'archive.list': z.looseObject({
 		current_page: numeric.nullish(),
 		first_page_url: z.string().nullish(),
@@ -2405,14 +2411,14 @@ export const fattureincloudEndpointOutputSchemas = {
 	'archive.get': z.looseObject({ data: outArchiveDocument }),
 	'archive.create': z.looseObject({ data: outArchiveDocument }),
 	'archive.update': z.looseObject({ data: outArchiveDocument }),
-	'archive.delete': z.null(),
+	'archive.delete': z.union([z.null(), z.looseObject({})]),
 	'cashbook.list': z.looseObject({
 		data: z.array(outCashbookEntry).nullable(),
 	}),
 	'cashbook.get': z.looseObject({ data: outCashbookEntry }),
 	'cashbook.create': z.looseObject({ data: outCashbookEntry }),
 	'cashbook.update': z.looseObject({ data: outCashbookEntry }),
-	'cashbook.delete': z.null(),
+	'cashbook.delete': z.union([z.null(), z.looseObject({})]),
 	'info.listCountries': z.looseObject({ data: z.array(z.string()).nullable() }),
 	'info.listDetailedCountries': z.looseObject({
 		data: z.array(outDetailedCountry),
@@ -2421,9 +2427,10 @@ export const fattureincloudEndpointOutputSchemas = {
 	'info.listLanguages': z.looseObject({
 		data: z.array(outLanguage).nullable(),
 	}),
-	'info.listDefaultTemplates': z.looseObject({
-		data: z.array(outDocumentTemplate).nullable(),
-	}),
+	'info.listDefaultTemplates': z.union([
+		z.looseObject({ data: z.array(outDocumentTemplate).nullable() }),
+		z.looseObject({ data: z.record(z.string(), z.json()) }),
+	]),
 	'info.listCurrencies': z.looseObject({
 		data: z.array(outCurrency).nullable(),
 	}),
@@ -2452,7 +2459,7 @@ export const fattureincloudEndpointOutputSchemas = {
 	'paymentMethods.get': z.looseObject({ data: outPaymentMethod.nullable() }),
 	'paymentMethods.create': z.looseObject({ data: outPaymentMethod.nullable() }),
 	'paymentMethods.update': z.looseObject({ data: outPaymentMethod.nullable() }),
-	'paymentMethods.delete': z.null(),
+	'paymentMethods.delete': z.union([z.null(), z.looseObject({})]),
 	'paymentAccounts.list': z.looseObject({
 		data: z.array(outPaymentAccount.nullable()).nullable(),
 	}),
@@ -2463,12 +2470,12 @@ export const fattureincloudEndpointOutputSchemas = {
 	'paymentAccounts.update': z.looseObject({
 		data: outPaymentAccount.nullable(),
 	}),
-	'paymentAccounts.delete': z.null(),
+	'paymentAccounts.delete': z.union([z.null(), z.looseObject({})]),
 	'vatTypes.list': z.looseObject({ data: z.array(outVatType).nullable() }),
 	'vatTypes.get': z.looseObject({ data: outVatType }),
 	'vatTypes.create': z.looseObject({ data: outVatType }),
 	'vatTypes.update': z.looseObject({ data: outVatType }),
-	'vatTypes.delete': z.null(),
+	'vatTypes.delete': z.union([z.null(), z.looseObject({})]),
 	'templates.list': z.looseObject({
 		data: z.array(outDocumentTemplate).nullable(),
 	}),
@@ -2503,18 +2510,18 @@ export const fattureincloudEndpointOutputSchemas = {
 		data: outWebhooksSubscription,
 		warnings: z.union([z.array(z.string()), z.string()]).nullish(),
 	}),
-	'subscriptions.delete': z.null(),
-	'subscriptions.verify': z.null(),
+	'subscriptions.delete': z.union([z.null(), z.looseObject({})]),
+	'subscriptions.verify': z.union([z.null(), z.looseObject({})]),
 	'bin.listIssuedDocuments': z.looseObject({
 		data: z.array(outIssuedDocument),
 	}),
 	'bin.getIssuedDocument': z.looseObject({ data: outIssuedDocument }),
-	'bin.deleteIssuedDocument': z.null(),
-	'bin.recoverIssuedDocument': z.null(),
+	'bin.deleteIssuedDocument': z.union([z.null(), z.looseObject({})]),
+	'bin.recoverIssuedDocument': z.union([z.null(), z.looseObject({})]),
 	'bin.listReceivedDocuments': z.looseObject({
 		data: z.array(outReceivedDocument),
 	}),
 	'bin.getReceivedDocument': z.looseObject({ data: outReceivedDocument }),
-	'bin.deleteReceivedDocument': z.null(),
-	'bin.recoverReceivedDocument': z.null(),
+	'bin.deleteReceivedDocument': z.union([z.null(), z.looseObject({})]),
+	'bin.recoverReceivedDocument': z.union([z.null(), z.looseObject({})]),
 };

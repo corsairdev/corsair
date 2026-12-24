@@ -15,6 +15,8 @@ export type Route = {
 	host?: string;
 	/** Media type of a reply that is not JSON. It comes back as text. */
 	accept?: string;
+	/** The reply is a file. It comes back as bytes. */
+	binary?: true;
 };
 
 export const routes = {

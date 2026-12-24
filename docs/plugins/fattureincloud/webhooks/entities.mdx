@@ -1,7 +1,7 @@
 ---
 title: "Fatture in Cloud webhooks: Entities"
 sidebarTitle: "Entities"
-description: "Fatture in Cloud webhooks for Entities: 9 events with payload and response types."
+description: "Fatture in Cloud webhooks for Entities: 10 events with payload and response types."
 robots: "noindex"
 ---
 
@@ -374,6 +374,69 @@ fattureincloud({
     webhookHooks: {
         entities: {
             clientsUpdate: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Create
+
+`entities.create`
+
+Fatture in Cloud sent entities.create. Read the records with their IDs to see what changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `id` | `string` | No | — |
+| `type` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `time` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ids: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  companyId: string,
+  time?: string,
+  ids: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fattureincloud({
+    webhookHooks: {
+        entities: {
+            create: {
                 before(ctx, args) {
                     return { ctx, args };
                 },
