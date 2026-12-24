@@ -17,6 +17,8 @@ export type Route = {
 	accept?: string;
 	reply?: 'json' | 'text' | 'file';
 	empty?: boolean;
+	/** The reply has a documented place for what failed, beside what worked. */
+	mixed?: boolean;
 	riskLevel: 'read' | 'write' | 'destructive';
 	irreversible?: boolean;
 	description: string;
@@ -94,6 +96,17 @@ function parse(text: string) {
 	}
 }
 
+/** A reply can say no with a status that says yes. */
+// The reply has passed no schema yet.
+function refused(route: Route, data: unknown) {
+	const { error, errors, success, ok } = Object(data);
+	return (
+		success === false ||
+		ok === false ||
+		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
+	);
+}
+
 /** One path part. A value that would leave its place in the path is refused. */
 // Arguments are typed per operation; here they are looked up by name.
 function segment(name: string, value: unknown) {
@@ -143,6 +156,7 @@ async function encode(
 		// The input schema for a raw body is FileInputSchema.
 		const file = await resolveFileInput(whole as FileInput, {
 			maxBytes: 100 * MB,
+			httpsOnly: true,
 		});
 		headers['Content-Type'] = file.contentType;
 		return new Uint8Array(file.bytes);
@@ -167,6 +181,7 @@ async function encode(
 				(
 					await resolveFileInput(item as FileInput, {
 						maxBytes: 100 * MB,
+						httpsOnly: true,
 					})
 				).file,
 			);
@@ -226,10 +241,10 @@ export async function run(
 		// The cause can hold the address and headers, so it is not passed on.
 		throw new Error(`Immich ${id}: no answer from the server.${warning}`);
 	}
-	if (!response.ok) {
-		const text = await read(response, MB).catch(() => Buffer.alloc(0));
-		const { status } = response;
-		const found = problem(status, parse(text.toString('utf8')), id);
+	const { status } = response;
+	// The body has passed no schema; only its code and field names are repeated.
+	const explain = (body: unknown) => {
+		const found = problem(status, body, id);
 		const safe = (value: string) =>
 			/^[A-Za-z0-9_.:[\]-]{1,96}$/.test(value) &&
 			!target.secrets.some((secret) => secret.includes(value));
@@ -241,8 +256,13 @@ export async function run(
 		const fields = (Array.isArray(found.fields) ? found.fields : [])
 			.filter((name) => typeof name === 'string' && safe(name))
 			.slice(0, 12);
+		return { code, fields, text: found.text };
+	};
+	if (!response.ok) {
+		const body = await read(response, MB).catch(() => Buffer.alloc(0));
+		const { code, fields, text } = explain(parse(body.toString('utf8')));
 		const words =
-			found.text ??
+			text ??
 			WORDS[status] ??
 			(status >= 500 ? 'the server had a fault' : 'the request failed');
 		throw new ApiError(
@@ -269,17 +289,31 @@ export async function run(
 			`Immich ${id}: ${error instanceof TooLarge ? 'the answer is too large to read' : 'the answer broke off'}.${warning}`,
 		);
 	}
-	if (file) {
-		if (!bytes.length) throw new Error(`Immich ${id}: the file is empty.`);
-		return toFileOutput(
-			bytes,
-			response.headers.get('Content-Type')?.split(';')[0]?.trim() ||
-				'application/octet-stream',
-			{ filename: filename(response) },
+	const type = response.headers.get('Content-Type')?.split(';')[0]?.trim();
+	// Any reply: a refusal can come with a good status.
+	const checked = (data: unknown) => {
+		if (!refused(route, data)) return data;
+		const { code, fields, text } = explain(data);
+		throw new Error(
+			`Immich ${id}: the answer reports an error${code}${text ? `, ${text}` : ''}.` +
+				(fields.length ? ` Check ${fields.join(', ')}.` : '') +
+				warning,
 		);
+	};
+	if (file) {
+		// A file has a name; JSON without one can be a refusal.
+		if (type === 'application/json' && !filename(response))
+			checked(parse(bytes.toString('utf8')));
+		if (!bytes.length) throw new Error(`Immich ${id}: the file is empty.`);
+		return toFileOutput(bytes, type || 'application/octet-stream', {
+			filename: filename(response),
+		});
 	}
 	const text = bytes.toString('utf8');
-	if (route.reply === 'text') return text;
+	if (route.reply === 'text') {
+		checked(parse(text));
+		return text;
+	}
 	if (route.empty && !text.trim()) return null;
 	const data = parse(text);
 	if (data === undefined)
@@ -288,8 +322,5 @@ export async function run(
 				? `Immich accepted ${id}, but its reply could not be read.${warning}`
 				: `Immich ${id}: the answer was not JSON.`,
 		);
-	const { error, errors, success } = Object(data);
-	if (route.empty && (error || errors?.length || success === false))
-		throw new Error(`Immich ${id}: the answer reports an error.${warning}`);
-	return data;
+	return checked(data);
 }

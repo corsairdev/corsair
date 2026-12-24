@@ -229,6 +229,25 @@ it('says what went wrong without repeating the reply', async () => {
 	}
 });
 
+it('takes no refusal inside a good status for a result', async () => {
+	for (const c of wire) {
+		const route: Route = routes[c.id];
+		for (const body of [
+			{ success: false },
+			{ ok: false },
+			...(route.mixed ? [] : [{ error: 'private' }, { errors: ['private'] }]),
+		]) {
+			mock.mockResolvedValueOnce(Response.json(body));
+			const error: Error = await call(c.id, c.args).then(
+				() => new Error('no failure'),
+				(e) => e,
+			);
+			expect(error.message).toContain('the answer reports an error');
+			expect(error.message).not.toContain('private');
+		}
+	}
+});
+
 it('warns about an unclear write and hides the cause', async () => {
 	for (const c of wire.filter((v) => v.risk !== 'read')) {
 		mock.mockRejectedValueOnce(new Error('private address'));

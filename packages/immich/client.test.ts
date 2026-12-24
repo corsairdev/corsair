@@ -259,3 +259,35 @@ test('does not call a new key done without its secret', async () => {
 		secret: 'new',
 	});
 });
+
+test('hides the values in the addresses a workflow or Apprise uses', async () => {
+	const url = 'https://example.org/hook?token=private';
+	const shown = 'https://example.org/hook?token=[set]';
+	replies = [
+		json({ id, steps: [{ config: { url, note: 'a?b' } }] }),
+		json({ notifications: { apprise: { url } } }),
+	];
+	await expect(send(options, 'workflows.get', { id })).resolves.toEqual({
+		id,
+		steps: [{ config: { url: shown, note: 'a?b' } }],
+	});
+	await expect(send(options, 'adminConfig.get', {})).resolves.toEqual({
+		notifications: { apprise: { url: shown } },
+	});
+	await expect(
+		send(options, 'workflows.update', {
+			id,
+			steps: [{ config: { url: shown } }],
+		}),
+	).rejects.toThrow('stands for a value');
+});
+
+test.each([
+	['duplicate', 'these albums hold all of these items already'],
+	['no_permission', 'there are no such albums or items for this user'],
+])('says why no album took an item: %s', async (error, words) => {
+	replies = [json({ success: false, error })];
+	await expect(
+		send(options, 'albums.addAssetsToMany', { albumIds: [id], assetIds: [id] }),
+	).rejects.toThrow(words);
+});

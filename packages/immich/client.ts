@@ -1,4 +1,5 @@
 import { ApiError } from 'corsair/http';
+import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
@@ -30,7 +31,17 @@ const PERMISSION = /^Missing required permission: ([A-Za-z.]{1,60})$/;
 // https://github.com/immich-app/immich/blob/v4.0.1/server/src/middleware/global-exception.filter.ts
 // The body of a failed reply can be anything.
 function problem(status: number, body: unknown): Problem {
-	const { message, errors } = Object(body);
+	const { success, error, message, errors } = Object(body);
+	// albums.addAssetsToMany says this with a good status.
+	if (success === false)
+		return {
+			text:
+				error === 'duplicate'
+					? 'these albums hold all of these items already'
+					: error === 'no_permission'
+						? 'there are no such albums or items for this user'
+						: undefined,
+		};
 	const missing = PERMISSION.exec(String(message))?.[1];
 	return {
 		text: missing
@@ -58,6 +69,7 @@ export async function send(
 	args: Loose,
 ) {
 	const { baseUrl, key } = JSON.parse(resolved);
+	if (id.startsWith('workflows.')) refuseHidden(args);
 	const target = {
 		base: `${server(baseUrl)}/api`,
 		headers: { 'x-api-key': key },
@@ -129,14 +141,18 @@ function clean(id: string, reply: unknown) {
 	if (id === 'adminConfig.get') {
 		hide(oauth, 'clientSecret');
 		hide(notifications?.apprise, 'password');
+		if (notifications?.apprise)
+			notifications.apprise.url = hidden(notifications.apprise.url);
 		hide(notifications?.smtp?.transport, 'password');
 	}
 	if (id === 'adminConfig.listFields' && Array.isArray(reply))
 		for (const entry of reply) {
 			const { key, sources } = Object(entry);
-			if (!/(secret|password)$/i.test(key)) continue;
+			const address = /apprise\.url$/i.test(key);
+			if (!address && !/(secret|password)$/i.test(key)) continue;
 			for (const place of [entry, ...(Array.isArray(sources) ? sources : [])])
-				hide(place, 'value');
+				if (address) Object(place).value = hidden(Object(place).value);
+				else hide(place, 'value');
 		}
 	if (/^sharedLinks\.(list|get|create|update)$/.test(id))
 		for (const link of Array.isArray(reply) ? reply : [reply])
@@ -147,5 +163,16 @@ function clean(id: string, reply: unknown) {
 	// Addresses of notification services hold their tokens.
 	if (/^(users|adminUsers)\.(get|update)Preferences$/.test(id))
 		hide(appriseNotifications, 'urls');
-	return reply;
+	return id.startsWith('workflows.') ? steps(reply) : reply;
+}
+
+/** Settings of a workflow step can hold an address with a token. */
+function steps(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(steps);
+	if (typeof value === 'string')
+		return /^https?:\/\//.test(value) ? hidden(value) : value;
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([name, item]) => [name, steps(item)]),
+	);
 }
