@@ -185,7 +185,7 @@ it('takes a blank reply or any JSON as done, and says when it can not be read', 
 	const silent = wire.filter((c) => routes[c.id as keyof typeof routes].empty);
 	expect(silent.length).toBeGreaterThan(20);
 	for (const c of silent) {
-		for (const body of ['', '{}', 'true', '{"note":"x"}']) {
+		for (const body of ['', '{}', 'true', '{"note":"x"}', '{"items":5}']) {
 			mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
 			await call(c.id, c.args);
 		}
@@ -194,6 +194,14 @@ it('takes a blank reply or any JSON as done, and says when it can not be read', 
 			await expect(call(c.id, c.args)).rejects.toThrow(
 				/accepted the change.*Check the outcome before retrying/,
 			);
+		}
+		// Not a success, whatever the status says.
+		for (const body of [
+			'{"error":{"code":"x"}}',
+			'{"violations":[{"code":"x"}]}',
+		]) {
+			mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+			await expect(call(c.id, c.args)).rejects.toMatchObject({ status: 422 });
 		}
 	}
 });

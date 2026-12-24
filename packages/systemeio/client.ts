@@ -149,7 +149,9 @@ export async function send(
 			}
 		}
 		if (id.startsWith('rules.') || id.startsWith('workflowSteps.')) {
-			for (const row of result?.items ?? [result]) {
+			for (const row of Array.isArray(result?.items)
+				? result.items
+				: [result]) {
 				for (const setting of id.startsWith('rules.')
 					? (row?.actions ?? []).map(
 							(action: { details?: object }) => action.details,
