@@ -112,6 +112,7 @@ async function store(
 	const response = await fetch(url, {
 		method: 'PUT',
 		headers,
+		// Downloaded bytes never sit in shared memory, which is all Blob refuses.
 		body: new Blob([bytes as Uint8Array<ArrayBuffer>]),
 		redirect: 'manual',
 		signal: AbortSignal.timeout(120_000),
@@ -156,6 +157,7 @@ export const addDigitalFile: File_<'products.addDigitalFile'> = async (
 	const name = 'products.addDigitalFile';
 	const input = parse(schemas.digital, args, badInput(name));
 	const { bytes, filename, contentType } = await resolveFileInput(input.file, {
+		httpsOnly: true,
 		maxBytes: 25 * MB,
 	});
 	const path = api + 'products/{productId}/digital-files';
@@ -191,6 +193,7 @@ export const uploadMedia: File_<'media.uploadImage'> = async (ctx, args) => {
 	const name = 'media.uploadImage';
 	const input = parse(schemas.image, args, badInput(name));
 	const { bytes, filename, contentType } = await resolveFileInput(input.file, {
+		httpsOnly: true,
 		maxBytes: 25 * MB,
 	});
 	const size = imageSize(bytes);
@@ -233,7 +236,10 @@ export const uploadPostImage: File_<'posts.uploadImage'> = async (
 ) => {
 	const name = 'posts.uploadImage';
 	const input = parse(schemas.image, args, badInput(name));
-	const { bytes } = await resolveFileInput(input.file, { maxBytes: 15 * MB });
+	const { bytes } = await resolveFileInput(input.file, {
+		httpsOnly: true,
+		maxBytes: 15 * MB,
+	});
 	imageSize(bytes);
 	const path = '/open-api/v1.1/memberships/images';
 	const target = parse(
@@ -268,7 +274,10 @@ export const uploadPostImage: File_<'posts.uploadImage'> = async (
 export const sendThankYou: File_<'thankYous.send'> = async (ctx, args) => {
 	const name = 'thankYous.send';
 	const input = parse(schemas.thanks, args, badInput(name));
-	const { file } = await resolveFileInput(input.file, { maxBytes: 25 * MB });
+	const { file } = await resolveFileInput(input.file, {
+		httpsOnly: true,
+		maxBytes: 25 * MB,
+	});
 	const raw = await withRenewal(ctx, 'destructive', (key) => {
 		const body = new FormData();
 		body.append('file', file);

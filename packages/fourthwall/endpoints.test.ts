@@ -177,6 +177,25 @@ it('never reports a finished change as failed', async () => {
 		expect(message).toContain('Check the outcome before retrying');
 	}
 });
+it('does not return a refusal inside a 200 as a record', async () => {
+	const some = cases.filter((c) => !byId[c.id]!.accept && !byId[c.id]!.binary);
+	const write = some.find(
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty,
+	)!;
+	const read = some.find((c) => byId[c.id]!.riskLevel === 'read')!;
+	for (const c of [write, read])
+		for (const [body, status] of [
+			[{ status: 422, success: false, message: 'private' }, 422],
+			[{ success: false }, 400],
+			[{ error: { code: 'no_stock', message: 'private' } }, 400],
+		] as const) {
+			mock().mockResolvedValueOnce(Response.json(body));
+			const error = await refusal(c);
+			expect(error).toMatchObject({ status });
+			expect(error.message).toContain(c.id + ' failed with ' + status);
+			expect(error.message).not.toContain('private');
+		}
+});
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
 	'products.addDigitalFile',
@@ -282,9 +301,11 @@ it('takes any readable answer where the reply says nothing', async () => {
 			'accepted ' + change.id + ", but its reply couldn't be read",
 		);
 	}
-	mock().mockResolvedValueOnce(Response.json({ error: 'private' }));
+	mock().mockResolvedValueOnce(
+		Response.json({ error: { message: 'private' } }),
+	);
 	const { message } = await refusal(change);
-	expect(message).toContain('refused ' + change.id);
+	expect(message).toContain(change.id + ' failed with 400');
 	expect(message).not.toContain('private');
 });
 

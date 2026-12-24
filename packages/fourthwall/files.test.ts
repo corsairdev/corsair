@@ -279,3 +279,16 @@ it('asks for the client ID when a sign-in needs it', () => {
 	// An API user needs no app.
 	expect(signIn({})).toContain('/platform-apps/');
 });
+
+it('takes files over https only', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	const file = 'http://files.invalid/x.png';
+	for (const upload of [
+		() => endpoints.products.addDigitalFile(ctx, { productId: 'p1', file }),
+		() => endpoints.media.uploadImage(ctx, { file }),
+		() => endpoints.posts.uploadImage(ctx, { file }),
+		() => endpoints.thankYous.send(ctx, { contributionId: 'c1', file }),
+	])
+		await expect(upload()).rejects.toThrow('must stay on https');
+	expect(spy).not.toHaveBeenCalled();
+});

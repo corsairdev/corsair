@@ -69,6 +69,7 @@ export type FourthwallPlugin<T extends FourthwallPluginOptions> = CorsairPlugin<
 export { endpointSchemas as fourthwallEndpointSchemas };
 
 export function fourthwall<const T extends FourthwallPluginOptions>(
+	// Every option can be left out, so an empty object fits any T.
 	incoming: FourthwallPluginOptions & T = {} as FourthwallPluginOptions & T,
 ): FourthwallPlugin<T> {
 	const options = {

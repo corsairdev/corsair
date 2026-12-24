@@ -166,6 +166,7 @@ type Data = z.infer<typeof response>;
 
 function eventOf(headers: Headers, body: Unchecked): Event | undefined {
 	const type = typeOf(headers, json(body));
+	// Object.keys widens the names of our own constant to string.
 	return (Object.keys(events) as Event[]).find((name) => events[name] === type);
 }
 export const match = ({ headers, body }: RawWebhookRequest) =>
@@ -201,6 +202,7 @@ function hook(
 	};
 }
 
+// Built from the names in events, so each one is there. fromEntries only knows strings.
 export const webhookSchemas = Object.fromEntries(
 	(Object.keys(events) as Event[]).map((event) => [
 		event,
@@ -276,6 +278,7 @@ export function protect(hooks: Hooks): Hooks {
 	const tree: Tree = {};
 	for (const [group, entries] of Object.entries(hooks)) {
 		tree[group] = {};
+		// Every event shares one hook type. Object.entries loses which one it was.
 		for (const [name, entry] of Object.entries(entries ?? {}))
 			if (entry) tree[group][name] = guard(entry as EventHook);
 	}
