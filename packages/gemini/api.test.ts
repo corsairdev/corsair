@@ -15,9 +15,8 @@ if (!key) {
 const { api } = createCorsair({
 	plugins: [gemini({ key: key ?? 'none' })],
 }).gemini;
-const contents = [
-	{ role: 'user' as const, parts: [{ text: 'Reply with one word: pong' }] },
-];
+const ask = (text: string) => [{ role: 'user' as const, parts: [{ text }] }];
+const contents = ask('What is 2 + 2? Reply with the number only.');
 
 beforeEach(() => {
 	// No database: an operation's event is not stored, and core says so.
@@ -85,23 +84,31 @@ beforeEach(() => {
 		const out = Out.generateContent.parse(
 			await api.content.generateContent({ contents }),
 		);
-		expect(out.text?.toLowerCase()).toContain('pong');
+		expect(out.text).toContain('4');
 		const searched = await api.content.generateContent({
-			contents: [{ role: 'user', parts: [{ text: 'Who runs Corsair.dev?' }] }],
+			contents: ask('What is the newest stable TypeScript?'),
 			tools: [{ googleSearch: {} }],
 		});
 		expect(searched.candidates?.length).toBeGreaterThan(0);
 	}, 120_000);
 
 	it('embeddings from both models', async () => {
-		const one = Out.embedContent.parse(
+		// The default model ignores a setting sent in the wrong place without an
+		// error, so check what came back, not only that something did.
+		const plain = await api.content.embedContent({ content: contents[0]! });
+		const document = Out.embedContent.parse(
 			await api.content.embedContent({
 				content: contents[0]!,
-				taskType: 'RETRIEVAL_QUERY',
+				taskType: 'RETRIEVAL_DOCUMENT',
 				outputDimensionality: 768,
 			}),
 		);
-		expect(one.embedding.values).toHaveLength(768);
+		expect(plain.embedding.values).toHaveLength(3072);
+		expect(document.embedding.values).toHaveLength(768);
+		expect(document.embedding.values[0]).not.toBeCloseTo(
+			plain.embedding.values[0]!,
+			5,
+		);
 		const many = Out.batchEmbedContents.parse(
 			await api.content.batchEmbedContents({
 				model: 'gemini-embedding-2',
@@ -116,7 +123,7 @@ beforeEach(() => {
 		const started = Out.createInteraction.parse(
 			await api.interactions.create({
 				model: 'gemini-3.8-flash',
-				input: 'Reply with one word: pong',
+				input: 'What is 2 + 2? Reply with the number only.',
 				background: true,
 			}),
 		);
@@ -126,7 +133,14 @@ beforeEach(() => {
 			await new Promise((resolve) => setTimeout(resolve, 1_000));
 			now = Out.getInteraction.parse(await api.interactions.get({ id }));
 		}
-		expect(now.text?.toLowerCase()).toContain('pong');
+		expect(now.text).toContain('4');
+		const next = await api.interactions.create({
+			model: 'gemini-3.8-flash',
+			input: 'Add 3 to that. Reply with the number only.',
+			previous_interaction_id: id,
+		});
+		expect(next.text).toContain('7');
+		await api.interactions.delete({ id: next.id! });
 		await api.interactions.delete({ id });
 		await expect(api.interactions.get({ id })).rejects.toThrow();
 	}, 120_000);

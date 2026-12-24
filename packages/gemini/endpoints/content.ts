@@ -15,14 +15,17 @@ export { stripMarkdownFences } from './text-utils';
 // Core passes the caller's arguments through unparsed, so each endpoint parses
 // its own: that is what applies the default model.
 
-/** Google moved these three into embedContentConfig and deprecated them beside `content`. */
-function embedConfig(input: {
+/**
+ * Sent beside `content`, though Google's reference calls that deprecated for
+ * `embedContentConfig`: gemini-embedding-001 ignores the new place without an
+ * error and returns the plain 3072-number vector. gemini-embedding-2 reads both.
+ */
+function embedSettings(input: {
 	taskType?: string;
 	title?: string;
 	outputDimensionality?: number;
 }) {
 	const { taskType, title, outputDimensionality } = input;
-	if (!taskType && !title && !outputDimensionality) return undefined;
 	return { taskType, title, outputDimensionality };
 }
 
@@ -71,7 +74,7 @@ export const embedContent: GeminiEndpoints['embedContent'] = async (
 		ctx.key,
 		{
 			method: 'POST',
-			body: { content: input.content, embedContentConfig: embedConfig(input) },
+			body: { content: input.content, ...embedSettings(input) },
 		},
 	);
 
@@ -98,7 +101,7 @@ export const batchEmbedContents: GeminiEndpoints['batchEmbedContents'] = async (
 				requests: input.contents.map((content) => ({
 					model: modelPath(input.model).slice(1),
 					content,
-					embedContentConfig: embedConfig(input),
+					...embedSettings(input),
 				})),
 			},
 		},

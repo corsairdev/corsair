@@ -125,7 +125,7 @@ describe('content', () => {
 			requests: ['a', 'b'].map((text) => ({
 				model: 'models/gemini-embedding-2',
 				content: { parts: [{ text }] },
-				embedContentConfig: { outputDimensionality: 768 },
+				outputDimensionality: 768,
 			})),
 		});
 		expect(out.embeddings).toHaveLength(2);

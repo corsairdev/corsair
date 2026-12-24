@@ -65,7 +65,7 @@ const embedding = {
 		.string()
 		.optional()
 		.describe(
-			'Task hint for gemini-embedding-001: SEMANTIC_SIMILARITY, RETRIEVAL_QUERY, RETRIEVAL_DOCUMENT, CLASSIFICATION or CLUSTERING. gemini-embedding-2 has none: put the task in the text',
+			'Task hint for gemini-embedding-001: SEMANTIC_SIMILARITY, RETRIEVAL_QUERY, RETRIEVAL_DOCUMENT, CLASSIFICATION or CLUSTERING. gemini-embedding-2 ignores it: put the task in the text',
 		),
 	title: z
 		.string()
@@ -75,7 +75,9 @@ const embedding = {
 		.number()
 		.int()
 		.optional()
-		.describe('Length of the vector: 3072 (default), 1536 or 768'),
+		.describe(
+			'Length of the vector: 3072 (default), 1536 or 768. gemini-embedding-001 returns a shorter one unnormalized',
+		),
 };
 
 const EmbedContentInputSchema = z.object({
