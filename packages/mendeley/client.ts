@@ -129,12 +129,13 @@ async function writeBody(c: Call, args: Call['args'], headers: Headers) {
 		});
 		if (c.id !== 'files.uploadContent')
 			headers.set('content-disposition', disposition(upload.filename));
+		const type = upload.contentType.trim();
 		if (
-			!/^[\w.+-]+\/[\w.+-]+$/.test(upload.contentType.split(';')[0]!.trim()) ||
-			/^application\/vnd\.mendeley-/i.test(upload.contentType)
+			!/^[\w.+-]+\/[\w.+-]+$/.test(type.split(';')[0]!.trim()) ||
+			/^application\/vnd\.mendeley-/i.test(type)
 		)
 			throw new Error('Invalid binary file type');
-		headers.set('content-type', upload.contentType);
+		headers.set('content-type', type);
 		return upload.file;
 	}
 	if (c.id === 'files.link') {

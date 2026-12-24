@@ -611,9 +611,11 @@ it('uploads a JSON research file but not a Mendeley command body', async () => {
 	expect(new Headers(spy.mock.calls[0]![1]!.headers).get('content-type')).toBe(
 		'application/json',
 	);
-	await expect(
-		upload('application/vnd.mendeley-document.1+json'),
-	).rejects.toThrow(/file type/);
+	for (const type of [
+		'application/vnd.mendeley-document.1+json',
+		' application/vnd.mendeley-file-link.1+json',
+	])
+		await expect(upload(type)).rejects.toThrow(/file type/);
 	expect(spy).toHaveBeenCalledTimes(1);
 });
 it('passes on the errorId Mendeley returns, without its message', async () => {
