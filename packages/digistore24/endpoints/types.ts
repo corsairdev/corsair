@@ -2447,7 +2447,9 @@ export const digistore24EndpointInputSchemas = {
 			.optional(),
 	}),
 	'transactions.refund': z.strictObject({
-		transaction_id: identifier.describe('The transaction ID'),
+		transaction_id: identifier.describe(
+			'Transaction ID from transactions.list, not the order ID',
+		),
 		force: z
 			.boolean()
 			.describe(
@@ -2489,7 +2491,7 @@ export const digistore24EndpointInputSchemas = {
 	}),
 	'transactions.reportFraud': z.strictObject({
 		transaction_id: identifier.describe(
-			'The numeric ID of the fraud transaction',
+			'Transaction ID from transactions.list, not the order ID',
 		),
 		who: z
 			.enum(['buyer', 'affiliate', 'buyer,affiliate'])

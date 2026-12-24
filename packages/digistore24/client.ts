@@ -79,7 +79,6 @@ function reason(status: number) {
 		case 422:
 			return 'refused this for a business reason, which its own pages explain';
 		case 400:
-		case 422:
 			return 'rejected the request fields';
 		case 401:
 			return 'could not authenticate the account';
