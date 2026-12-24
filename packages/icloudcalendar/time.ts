@@ -193,7 +193,9 @@ export function savedAs(when: When, repeats: boolean): When {
 	if (when.allDay || !when.zone || !STAND_INS[when.zone.id]) return when;
 	const utc = when.zone.toUtc(when.wall);
 	const zone = keptZone(when.zone, utc);
-	if (zone) return onClock(utc, zone);
+	// The hour stays as it was given. On a night that skips it, only the first date
+	// of a series moves, so working it out again would move all the others too.
+	if (zone?.toUtc(when.wall) === utc) return { ...when, zone };
 	if (repeats)
 		throw new ICloudCalendarError(
 			'iCloud does not know this timeZone, and no other one had the same clock on all these dates. Start the series later, or use another timeZone.',

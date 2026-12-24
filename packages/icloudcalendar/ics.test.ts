@@ -153,6 +153,23 @@ describe('time zones', () => {
 		expect(at(juarez, '2023-07-01T09:00:00', 'FREQ=DAILY')[1]).toBe(
 			'America/Denver',
 		);
+		// Begun in the hour that night skips, every later date keeps the hour asked for.
+		const early = createFile(
+			{
+				title: 'x',
+				start: '2027-03-14T02:30:00',
+				timeZone: juarez,
+				recurrenceRule: 'FREQ=DAILY;COUNT=3',
+			},
+			'borrow-00002',
+		);
+		expect(list(early, '2027-03-14T00:00:00Z', '2027-03-20T00:00:00Z')).toEqual(
+			[
+				'2027-03-14T03:30:00-06:00',
+				'2027-03-15T02:30:00-06:00',
+				'2027-03-16T02:30:00-06:00',
+			],
+		);
 	});
 
 	it('refuses an offset no clock has', () => {
