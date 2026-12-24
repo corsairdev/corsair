@@ -375,3 +375,16 @@ it('requires a source network for copy but not an empty template', async () => {
 	).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it('changes an existing policy group only through the approved update', () => {
+	const body = { name: 'Server', category: 'network', type: 'cidr' };
+	const { input } = endpointSchemas['organizations.createPolicyObject'];
+	expect(input.safeParse({ organizationId: '1', body }).success).toBe(true);
+	expect(
+		input.safeParse({ organizationId: '1', body: { ...body, groupIds: ['8'] } })
+			.success,
+	).toBe(false);
+	expect(endpointMeta['organizations.updatePolicyObjectsGroup'].riskLevel).toBe(
+		'destructive',
+	);
+});

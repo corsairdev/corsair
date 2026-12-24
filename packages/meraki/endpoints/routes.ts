@@ -710,7 +710,7 @@ export const routes = {
 		path: '/organizations/{organizationId}/policyObjects',
 		method: 'POST',
 		description:
-			'Creates a new Policy Object. OAuth needs dashboard:general:config:write.',
+			'Creates a new Policy Object outside any group. To add it to a group, which changes the rules that use the group, use organizations.updatePolicyObjectsGroup. OAuth needs dashboard:general:config:write.',
 		riskLevel: 'write',
 		empty: false,
 	},

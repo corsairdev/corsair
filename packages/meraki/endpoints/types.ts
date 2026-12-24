@@ -1908,7 +1908,6 @@ export const merakiEndpointInputSchemas = {
 				fqdn: z.string().optional(),
 				mask: z.string().optional(),
 				ip: z.string().optional(),
-				groupIds: z.array(z.string()).optional(),
 			}),
 		}),
 	),
