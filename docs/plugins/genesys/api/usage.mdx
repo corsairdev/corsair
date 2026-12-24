@@ -1,0 +1,204 @@
+---
+title: "Genesys API: Usage"
+sidebarTitle: "Usage"
+description: "Genesys API reference for Usage: 4 `genesys.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAggregatesQueryJob
+
+`usage.getAggregatesQueryJob`
+
+Get the status and results of the usage query. HTTP 202 means accepted. Check status before retrying. Applies to usage aggregates query job. Scope: oauth.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.usage.getAggregatesQueryJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `queryStatus` | `string \| null` | No | — |
+| `errorBody` | `Record<string, JsonValue> \| null` | No | ErrorBody |
+| `nextUri` | `string \| null` | No | — |
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getClientAggregatesQueryJob
+
+`usage.getClientAggregatesQueryJob`
+
+Get the status and results of the usage query. HTTP 202 means accepted. Check status before retrying. Applies to usage client aggregates query job. Scope: oauth.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.usage.getClientAggregatesQueryJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | — |
+| `jobId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `queryStatus` | `string \| null` | No | — |
+| `errorBody` | `Record<string, JsonValue> \| null` | No | ErrorBody |
+| `nextUri` | `string \| null` | No | — |
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## queryAggregatesQueryJobs
+
+`usage.queryAggregatesQueryJobs`
+
+Query your organization's public api usage. After calling this method, you will need to save the id from the response and use it in a call to the results endpoint to get the results. HTTP 202 means accepted. Check status before retrying. Scope: oauth.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.usage.queryAggregatesQueryJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  interval: string,
+  granularity?: Day | Week | Month | null,
+  sortBy?: Record<string, JsonValue>[] | null,
+  metrics?: (Requests | Status200 | Status300 | Status400 | Status429 | Status500)[] | null,
+  templateUris?: string[] | null,
+  httpMethods?: (GET | POST | PUT | PATCH | DELETE | HEAD)[] | null,
+  platforms?: string[] | null,
+  groupBy?: (OauthClientName | OauthClientId | UserId | HttpMethod | TemplateUri | Platform)[] | null,
+  userIds?: string[] | null,
+  oauthClientIds?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  resultsUri?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryClientAggregatesQueryJobs
+
+`usage.queryClientAggregatesQueryJobs`
+
+Query your client's public api usage. After calling this method, you will need to save the id from the response and use it in a call to the results endpoint to get the results. HTTP 202 means accepted. Check status before retrying. Scope: oauth.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.usage.queryClientAggregatesQueryJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  interval: string,
+  granularity?: Day | Week | Month | null,
+  sortBy?: Record<string, JsonValue>[] | null,
+  metrics?: (Requests | Status200 | Status300 | Status400 | Status429 | Status500)[] | null,
+  templateUris?: string[] | null,
+  httpMethods?: (GET | POST | PUT | PATCH | DELETE | HEAD)[] | null,
+  platforms?: string[] | null,
+  groupBy?: (OrganizationId | HttpMethod | TemplateUri | Platform)[] | null,
+  organizationIds?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  resultsUri?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

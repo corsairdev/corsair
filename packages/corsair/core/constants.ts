@@ -629,6 +629,7 @@ export const BaseProviders = [
 	'genderapi',
 	'genderapiio',
 	'genderize',
+	'genesys',
 	'geoapify',
 	'geocodio',
 	'geokeo',
@@ -2405,6 +2406,7 @@ export const ProviderDisplayNames = {
 	genderapi: 'Gender API',
 	genderapiio: 'GenderAPI.io',
 	genderize: 'Genderize',
+	genesys: 'Genesys',
 	geoapify: 'Geoapify',
 	geocodio: 'Geocodio',
 	geokeo: 'Geokeo',
@@ -4188,6 +4190,7 @@ export type AllProviders =
 	| 'genderapi'
 	| 'genderapiio'
 	| 'genderize'
+	| 'genesys'
 	| 'geoapify'
 	| 'geocodio'
 	| 'geokeo'
