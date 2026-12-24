@@ -94,7 +94,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates a new Task and returns the created Task object. Requires the Tasks add-on.',
+			'Creates a task. Automations set up in Workiz can run and may message the customer.',
 	},
 	'tasks.get': {
 		method: 'GET',
@@ -111,7 +111,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Updates an existing Task and returns the updated Task. Requires the Tasks add-on.',
+			'Updates a task. Only the fields you send change. Use tasks.addTag and tasks.removeTag for tags. Automations set up in Workiz can run and may message the customer.',
 	},
 	'tasks.delete': {
 		method: 'DELETE',
@@ -258,7 +258,8 @@ export const routes = {
 		query: [],
 		body: true,
 		riskLevel: 'write',
-		description: 'Creates a client. Give an email or a primaryPhone.',
+		description:
+			'Creates a client. Give an email or a primaryPhone. Automations set up in Workiz can run and may message the customer.',
 	},
 	'clients.get': {
 		method: 'GET',
@@ -275,7 +276,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Updates a client. Only the fields you send change. Use clients.addTag and clients.removeTag for tags.',
+			'Updates a client. Only the fields you send change. Use clients.addTag and clients.removeTag for tags. updateOpenJobs also copies the contact details onto open jobs and leads, and onto jobs with an amount due.',
 	},
 	'clients.delete': {
 		method: 'DELETE',
@@ -293,7 +294,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			"Adds a client tag to a client and returns the updated client. Adding a tag the client already has changes nothing. The client's other tags are kept.",
+			'Adds a tag to a client. Automations set up in Workiz can run and may message the customer.',
 	},
 	'clients.removeTag': {
 		method: 'DELETE',
@@ -434,7 +435,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates a job. With clientInfo.clientId it uses that client. Without it, Workiz looks for a matching client by name, phone, email or address and creates one if there is none. Automations you set up in Workiz can run and contact the customer.',
+			'Creates a job. With clientInfo.clientId it uses that client. Without it, Workiz looks for a matching client by name, phone, email or address and creates one if there is none. Automations set up in Workiz can run and may message the customer.',
 	},
 	'jobs.get': {
 		method: 'GET',
@@ -450,7 +451,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Updates a job. Only the fields you send change. Use jobs.addTag and jobs.removeTag for tags. Automations you set up in Workiz can run and contact the customer.',
+			'Updates a job. Only the fields you send change. Use jobs.addTag and jobs.removeTag for tags. Automations set up in Workiz can run and may message the customer.',
 	},
 	'jobs.addPayment': {
 		method: 'POST',
@@ -459,7 +460,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'destructive',
 		description:
-			'Records a payment on a job. No money moves. The amount due changes.',
+			'Records a payment on a job. No money moves. The amount due changes. Automations set up in Workiz can run and may message the customer.',
 	},
 	'jobs.attachFromLinks': {
 		method: 'POST',
@@ -494,7 +495,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates a lead. Workiz uses the client you give, finds a matching one, or creates one. Needs the Leads add-on. Automations you set up in Workiz can run and contact the customer.',
+			'Creates a lead. Workiz uses the client you give, finds a matching one, or creates one. Needs the Leads add-on. Automations set up in Workiz can run and may message the customer.',
 	},
 	'leads.get': {
 		method: 'GET',
@@ -511,7 +512,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Updates a lead. Only the fields you send change. Needs the Leads add-on. Automations you set up in Workiz can run and contact the customer.',
+			'Updates a lead. Only the fields you send change. Needs the Leads add-on. Automations set up in Workiz can run and may message the customer.',
 	},
 	'leads.convertToJob': {
 		method: 'POST',
@@ -519,14 +520,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Turns a lead into a job. It needs an address, a job type and the fields your account requires. Automations you set up in Workiz can run and contact the customer.',
+			'Turns a lead into a job. It needs an address, a job type and the fields your account requires. Automations set up in Workiz can run and may message the customer.',
 	},
 	'leads.reactivate': {
 		method: 'POST',
 		path: '/v2/leads/{leadId}/activate',
 		query: [],
 		riskLevel: 'write',
-		description: 'Brings a lost lead back.',
+		description:
+			'Brings a lost lead back. Automations set up in Workiz can run and may message the customer.',
 	},
 	'leads.markLost': {
 		method: 'POST',
@@ -534,7 +536,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Marks a lead as lost. leads.reactivate brings it back. Automations you set up in Workiz can run and contact the customer.',
+			'Marks a lead as lost. leads.reactivate brings it back. Automations set up in Workiz can run and may message the customer.',
 	},
 	'leads.attachFromLinks': {
 		method: 'POST',
@@ -552,7 +554,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			"Adds a job tag to a Job, after its other tags, and returns the updated Job. Adding a tag the job already has changes nothing. The job's other tags are kept.",
+			'Adds a tag to a job. Automations set up in Workiz can run and may message the customer.',
 	},
 	'jobs.removeTag': {
 		method: 'DELETE',
@@ -570,7 +572,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			"Adds a job tag to a Lead, after its other tags, and returns the updated Lead. Leads use the same tags as jobs. Adding a tag the lead already has changes nothing. The lead's other tags are kept. Requires the Leads add-on.",
+			'Adds a tag to a lead. Automations set up in Workiz can run and may message the customer.',
 	},
 	'leads.removeTag': {
 		method: 'DELETE',
@@ -760,7 +762,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates a new Invoice. With jobId the job is invoiced (a job carries a single invoice); without it a standalone invoice is created for clientId.',
+			'Creates an invoice. Automations set up in Workiz can run and may message the customer.',
 	},
 	'invoices.get': {
 		method: 'GET',
@@ -776,7 +778,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'destructive',
 		description:
-			'Records a payment on an invoice. No money moves. The amount due changes.',
+			'Records a payment on an invoice. No money moves. The amount due changes. Automations set up in Workiz can run and may message the customer.',
 	},
 	'invoices.attachFromLinks': {
 		method: 'POST',
@@ -1490,7 +1492,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates a new Estimate for a client. When jobId is provided, the estimate is attached to that job or lead (which must belong to the client) and numbered after it; otherwise a standalone estimate is created for the client, which is refused with 403 when the account does not allow standalone estimates.',
+			'Creates an estimate. Automations set up in Workiz can run and may message the customer.',
 	},
 	'estimates.get': {
 		method: 'GET',
@@ -1523,7 +1525,8 @@ export const routes = {
 		query: [],
 		body: true,
 		riskLevel: 'destructive',
-		description: 'Records a payment on an estimate. No money moves.',
+		description:
+			'Records a payment on an estimate. No money moves. Automations set up in Workiz can run and may message the customer.',
 	},
 	'estimates.attachFromLinks': {
 		method: 'POST',
@@ -1594,7 +1597,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes the status of an estimate. Won puts any other won estimate of the job back to Pending, and Approved can decline the others. Automations you set up in Workiz can run and contact the customer.',
+			'Changes the status of an estimate. Won puts any other won estimate of the job back to Pending, and Approved can decline the others. Automations set up in Workiz can run and may message the customer.',
 	},
 	'items.updateAndClearStock': {
 		method: 'PUT',

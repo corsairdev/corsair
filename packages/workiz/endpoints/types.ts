@@ -244,7 +244,9 @@ const updateEventV2DtoInput = z.strictObject({
 	techIds: z
 		.array(id)
 		.optional()
-		.describe('Array of tech IDs assigned to the event (prefix USR-).'),
+		.describe(
+			'Array of tech IDs assigned to the event (prefix USR-). Pass an empty array to remove all technicians.',
+		),
 });
 const ResponseTimeOffV2Dto = z.looseObject({
 	id: number.nullish(),
@@ -832,19 +834,24 @@ const createJobV2DtoInput = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'The scheduled start date and time for the job (Must be before the endDate).',
+			'The scheduled start date and time for the job (Must be before the endDate). Required when isScheduled is true.',
 		),
 	endDate: z
 		.string()
 		.optional()
 		.describe(
-			'The scheduled end date and time for the job (Must be after the start date).',
+			'The scheduled end date and time for the job (Must be after the start date). Required when isScheduled is true.',
 		),
 	isAllDay: z
 		.boolean()
 		.optional()
 		.describe('Whether the job is an all-day event.'),
-	isScheduled: z.boolean().optional().describe('Whether the job is scheduled.'),
+	isScheduled: z
+		.boolean()
+		.optional()
+		.describe(
+			'Whether the job is scheduled. When false, the job is created as unscheduled and date/endDate become optional.',
+		),
 	name: z.string().optional().describe('The name of the job.'),
 	description: z.string().optional().describe('The description of the job.'),
 	timeZone: z.string().optional().describe('The timezone of the job.'),
@@ -1158,13 +1165,13 @@ const createLeadV2DtoInput = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'The scheduled start date and time for the lead (Must be before the endDate).',
+			'The scheduled start date and time for the lead (Must be before the endDate). Required when isScheduled is true.',
 		),
 	endDate: z
 		.string()
 		.optional()
 		.describe(
-			'The scheduled end date and time for the lead (Must be after the start date).',
+			'The scheduled end date and time for the lead (Must be after the start date). Required when isScheduled is true.',
 		),
 	isAllDay: z
 		.boolean()
@@ -1173,7 +1180,9 @@ const createLeadV2DtoInput = z.strictObject({
 	isScheduled: z
 		.boolean()
 		.optional()
-		.describe('Whether the lead is scheduled.'),
+		.describe(
+			'Whether the lead is scheduled. When false, the lead is created as unscheduled and date/endDate become optional.',
+		),
 	description: z.string().optional().describe('The description of the lead.'),
 	timeZone: z.string().optional().describe('The timezone of the lead.'),
 	jobTypeId: id.optional().describe('The ID of the job type (prefix JT-).'),
@@ -1198,7 +1207,9 @@ const createLeadV2DtoInput = z.strictObject({
 			primaryPhone: z
 				.string()
 				.optional()
-				.describe('The primary phone number of the client.'),
+				.describe(
+					'The primary phone number of the client. Required when clientId and email are not provided.',
+				),
 			secondaryExt: z
 				.string()
 				.optional()
@@ -1307,7 +1318,9 @@ const ResponseOneLeadV2Dto = z.looseObject({
 	attachments: z.array(ResponseGenericAttachmentV2Dto).nullish(),
 });
 const addJobLeadTagV2DtoInput = z.strictObject({
-	tagId: id.describe('The ID of the tag to add (prefix TAG-).'),
+	tagId: id.describe(
+		'The ID of the tag to add (prefix TAG-). Must be a job tag; jobs and leads share the same tags.',
+	),
 });
 const ResponseGenericJobTypeV2Dto = z.looseObject({
 	id: number.nullish(),
@@ -1384,7 +1397,9 @@ const createItemV2DtoInput = z.strictObject({
 	type: z
 		.enum(['service', 'product', 'hours', 'expense', 'equipment', 'warranty'])
 		.optional()
-		.describe('The type of the item.'),
+		.describe(
+			'The type of the item. equipment is only available on plans that include it.',
+		),
 	price: z.number().describe('The price of the item.'),
 	cost: z.number().optional().describe('The cost of the item.'),
 	description: z.string().optional().describe('The description of the item.'),
@@ -1854,7 +1869,9 @@ const createJobLineItemV2DtoInput = z.strictObject({
 	customFields: z
 		.array(lineItemCustomFieldValueV2DtoInput)
 		.optional()
-		.describe('Array of item custom field values.'),
+		.describe(
+			'Array of item custom field values. They are merged over the values of the item.',
+		),
 	inventoryId: id
 		.optional()
 		.describe('The inventory to take the stock from (prefix INV-).'),
@@ -1885,7 +1902,9 @@ const updateJobLineItemV2DtoInput = z.strictObject({
 	customFields: z
 		.array(lineItemCustomFieldValueV2DtoInput)
 		.optional()
-		.describe('Array of item custom field values.'),
+		.describe(
+			'Array of item custom field values. They are merged over the current values; fields not sent keep their value.',
+		),
 	inventoryId: id
 		.optional()
 		.describe(
@@ -2522,7 +2541,9 @@ const createEstimateLineItemV2DtoInput = z.strictObject({
 	customFields: z
 		.array(lineItemCustomFieldValueV2DtoInput)
 		.optional()
-		.describe('Array of item custom field values.'),
+		.describe(
+			'Array of item custom field values. They are merged over the values of the item.',
+		),
 	optional: z
 		.boolean()
 		.optional()
@@ -2554,7 +2575,9 @@ const updateEstimateLineItemV2DtoInput = z.strictObject({
 	customFields: z
 		.array(lineItemCustomFieldValueV2DtoInput)
 		.optional()
-		.describe('Array of item custom field values.'),
+		.describe(
+			'Array of item custom field values. They are merged over the current values; fields not sent keep their value.',
+		),
 	optional: z
 		.boolean()
 		.optional()
@@ -2665,7 +2688,9 @@ export const workizEndpointInputSchemas = {
 			techIds: z
 				.array(id)
 				.optional()
-				.describe('Array of tech IDs assigned to the task (prefix USR-).'),
+				.describe(
+					'Array of tech IDs assigned to the task (prefix USR-). Pass an empty array to remove all technicians.',
+				),
 		}),
 	}),
 	'tasks.delete': z.strictObject({ id: id }),
@@ -2771,7 +2796,12 @@ export const workizEndpointInputSchemas = {
 			.number()
 			.optional()
 			.describe('Number of records to return per page.'),
-		page: z.number().optional().describe('The page index.'),
+		page: z
+			.number()
+			.optional()
+			.describe(
+				'The page index. page pageSize must be less than 10000; use filters (e.g. a date range) to reach clients beyond that point.',
+			),
 		searchQuery: z
 			.string()
 			.optional()
@@ -2817,13 +2847,22 @@ export const workizEndpointInputSchemas = {
 			firstName: z
 				.string()
 				.optional()
-				.describe('The first name of the client.'),
+				.describe(
+					'The first name of the client. Can only be cleared when the client has a company name.',
+				),
 			lastName: z.string().optional().describe('The last name of the client.'),
 			companyName: z
 				.string()
 				.optional()
-				.describe('The company name of the client.'),
-			email: z.string().optional().describe('The email address of the client.'),
+				.describe(
+					'The company name of the client. Can only be cleared when the client has a first name.',
+				),
+			email: z
+				.string()
+				.optional()
+				.describe(
+					'The email address of the client. Send an empty string to clear it; the client must keep either an email or a primaryPhone.',
+				),
 			primaryExt: z
 				.string()
 				.optional()
@@ -2831,7 +2870,9 @@ export const workizEndpointInputSchemas = {
 			primaryPhone: z
 				.string()
 				.optional()
-				.describe('The primary phone number of the client.'),
+				.describe(
+					'The primary phone number of the client. Send an empty string to clear it; the client must keep either an email or a primaryPhone.',
+				),
 			secondaryExt: z
 				.string()
 				.optional()
@@ -2839,12 +2880,18 @@ export const workizEndpointInputSchemas = {
 			secondaryPhone: z
 				.string()
 				.optional()
-				.describe('The secondary phone number of the client.'),
+				.describe(
+					'The secondary phone number of the client. Send an empty string to clear it.',
+				),
 			description: z
 				.string()
 				.optional()
 				.describe('The description of the client, up to 160 characters.'),
-			adGroupId: id.optional().describe('The ID of the ad group (prefix AG-).'),
+			adGroupId: id
+				.optional()
+				.describe(
+					'The ID of the ad group (prefix AG-). Send an empty string or 0 to clear it.',
+				),
 			allowBilling: z
 				.boolean()
 				.optional()
@@ -2852,7 +2899,9 @@ export const workizEndpointInputSchemas = {
 			taxExempt: z
 				.boolean()
 				.optional()
-				.describe('Whether the client is tax exempt.'),
+				.describe(
+					'Whether the client is tax exempt. A tax exempt client must have a taxExemptReason; setting it to false clears the reason.',
+				),
 			taxExemptReason: z
 				.enum([
 					'1',
@@ -2882,7 +2931,9 @@ export const workizEndpointInputSchemas = {
 			parentClientId: id
 				.nullable()
 				.optional()
-				.describe('The ID of the parent client (prefix CL-).'),
+				.describe(
+					'The ID of the parent client (prefix CL-). Send null to remove the parent client.',
+				),
 			isParentClientPays: z
 				.boolean()
 				.optional()
@@ -2900,7 +2951,9 @@ export const workizEndpointInputSchemas = {
 			customFields: z
 				.array(customFieldValueV2DtoInput)
 				.optional()
-				.describe('The custom fields to change.'),
+				.describe(
+					'The custom fields to change. Fields that are not sent keep their values; send an empty value to clear one.',
+				),
 			updateOpenJobs: z
 				.boolean()
 				.optional()
@@ -3033,7 +3086,9 @@ export const workizEndpointInputSchemas = {
 		dateProperty: z
 			.enum(['date', 'endDate', 'utcUpdated', 'updated', 'created'])
 			.optional()
-			.describe('The job date field to apply the date filter to.'),
+			.describe(
+				'The job date field to apply the date filter to. When these date filter params are omitted, results default to the last 30 days by scheduled date (date).',
+			),
 		dateOperator: z
 			.enum(['prev', 'next', 'between'])
 			.optional()
@@ -3078,7 +3133,9 @@ export const workizEndpointInputSchemas = {
 			isScheduled: z
 				.boolean()
 				.optional()
-				.describe('Whether the job is scheduled.'),
+				.describe(
+					'Whether the job is scheduled. When false, the job is marked as unscheduled. When omitted, the current schedule state is left unchanged.',
+				),
 			name: z.string().optional().describe('The name of the job.'),
 			description: z
 				.string()
@@ -3088,10 +3145,16 @@ export const workizEndpointInputSchemas = {
 				.number()
 				.nullable()
 				.optional()
-				.describe('The technician expenses of the job, rounded to 2 decimals.'),
+				.describe(
+					'The technician expenses of the job, rounded to 2 decimals. Send 0 to clear it; null or leaving it out keeps the current value.',
+				),
 			timeZone: z.string().optional().describe('The timezone of the job.'),
 			jobTypeId: id.optional().describe('The ID of the job type (prefix JT-).'),
-			adGroupId: id.optional().describe('The ID of the ad group (prefix AG-).'),
+			adGroupId: id
+				.optional()
+				.describe(
+					"The ID of the ad group (prefix AG-). Send an empty string or 0 to clear it, unless the account's field validation settings require it.",
+				),
 			clientInfo: z
 				.strictObject({
 					firstName: z
@@ -3189,7 +3252,9 @@ export const workizEndpointInputSchemas = {
 		dateProperty: z
 			.enum(['date', 'endDate', 'utcUpdated', 'updated', 'created'])
 			.optional()
-			.describe('The lead date field to apply the date filter to.'),
+			.describe(
+				'The lead date field to apply the date filter to. When these date filter params are omitted, results default to the last 30 days by scheduled date (date).',
+			),
 		dateOperator: z
 			.enum(['prev', 'next', 'between'])
 			.optional()
@@ -3226,14 +3291,24 @@ export const workizEndpointInputSchemas = {
 			isScheduled: z
 				.boolean()
 				.optional()
-				.describe('Whether the lead is scheduled.'),
+				.describe(
+					'Whether the lead is scheduled. When false, the lead is marked as unscheduled. When omitted, the current schedule state is left unchanged.',
+				),
 			description: z
 				.string()
 				.optional()
 				.describe('The description of the lead.'),
 			timeZone: z.string().optional().describe('The timezone of the lead.'),
-			jobTypeId: id.optional().describe('The ID of the job type (prefix JT-).'),
-			adGroupId: id.optional().describe('The ID of the ad group (prefix AG-).'),
+			jobTypeId: id
+				.optional()
+				.describe(
+					'The ID of the job type (prefix JT-). Pass an empty value to remove the job type from the lead.',
+				),
+			adGroupId: id
+				.optional()
+				.describe(
+					'The ID of the ad group (prefix AG-). Send an empty string or 0 to clear it.',
+				),
 			clientInfo: z
 				.strictObject({
 					firstName: z
@@ -3415,7 +3490,9 @@ export const workizEndpointInputSchemas = {
 					'warranty',
 				])
 				.optional()
-				.describe('The type of the item.'),
+				.describe(
+					'The type of the item. equipment is only available on plans that include it.',
+				),
 			price: z.number().optional().describe('The price of the item.'),
 			cost: z.number().optional().describe('The cost of the item.'),
 			description: z
@@ -3953,7 +4030,7 @@ export const workizEndpointInputSchemas = {
 			.number()
 			.optional()
 			.describe(
-				'Overrides the minimum notice window in hours for this request only.',
+				'Overrides the minimum notice window in hours for this request only. Defaults to the account configured schedule offset when omitted.',
 			),
 		showHolidays: z
 			.number()
@@ -3993,7 +4070,7 @@ export const workizEndpointInputSchemas = {
 			.number()
 			.optional()
 			.describe(
-				'Overrides the minimum notice window in hours for this request only.',
+				'Overrides the minimum notice window in hours for this request only. Defaults to the account configured schedule offset when omitted.',
 			),
 		showHolidays: z
 			.number()
@@ -4101,7 +4178,9 @@ export const workizEndpointInputSchemas = {
 		filter: z
 			.enum(['all', 'unread', 'archived'])
 			.optional()
-			.describe('Which conversations to return.'),
+			.describe(
+				'Which conversations to return. all excludes archived conversations, unread includes them.',
+			),
 		search: z
 			.string()
 			.optional()
@@ -4164,12 +4243,20 @@ export const workizEndpointInputSchemas = {
 	'estimates.update': z.strictObject({
 		id: id.describe('The ID of the Estimate (prefix ES-).'),
 		body: z.strictObject({
-			name: z.string().optional().describe('The name of the estimate.'),
+			name: z
+				.string()
+				.optional()
+				.describe('The name of the estimate. An empty string clears it.'),
 			description: z
 				.string()
 				.optional()
-				.describe('The description of the estimate.'),
-			notes: z.string().optional().describe('The notes of the estimate.'),
+				.describe(
+					'The description of the estimate. An empty string clears it.',
+				),
+			notes: z
+				.string()
+				.optional()
+				.describe('The notes of the estimate. An empty string clears them.'),
 			estimateDate: z
 				.string()
 				.optional()
@@ -4279,7 +4366,9 @@ export const workizEndpointInputSchemas = {
 					'warranty',
 				])
 				.optional()
-				.describe('The type of the item.'),
+				.describe(
+					'The type of the item. equipment is only available on plans that include it.',
+				),
 			inventoryManaged: z
 				.boolean()
 				.optional()

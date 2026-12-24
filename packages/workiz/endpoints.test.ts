@@ -184,6 +184,24 @@ it('takes a lead status of your own', async () => {
 		status: 'Submitted',
 	});
 });
+it('warns about automations wherever Workiz documents an event for them', () => {
+	for (const id of [
+		'jobs.create',
+		'leads.create',
+		'leads.reactivate',
+		'invoices.create',
+		'estimates.create',
+		'tasks.create',
+		'tasks.update',
+		'jobs.addPayment',
+		'invoices.addPayment',
+		'estimates.addPayment',
+	] as const)
+		expect(endpointMeta[id].description).toMatch(/may message the customer/);
+	expect(endpointMeta['clients.update'].description).toContain(
+		'updateOpenJobs',
+	);
+});
 it('reads long decimals and long ids in one reply', () => {
 	const note = 'a "9007199254740993" \\ 1';
 	expect(

@@ -26,13 +26,13 @@ pnpm add @corsair-dev/workiz
 | `clientNotes.get` | `workiz.api.clientNotes.get` | `read` | Returns a single note belonging to the given client. |
 | `clientNotes.list` | `workiz.api.clientNotes.list` | `read` | Returns a paginated list of notes for the given client, ordered by creation date descending. |
 | `clientNotes.update` | `workiz.api.clientNotes.update` | `write` | Updates the content and/or pinned state of a note belonging to the given client. |
-| `clients.addTag` | `workiz.api.clients.addTag` | `write` | Adds a client tag to a client and returns the updated client. Adding a tag the client already has changes nothing. The client's other tags are kept. |
-| `clients.create` | `workiz.api.clients.create` | `write` | Creates a client. Give an email or a primaryPhone. |
+| `clients.addTag` | `workiz.api.clients.addTag` | `write` | Adds a tag to a client. Automations set up in Workiz can run and may message the customer. |
+| `clients.create` | `workiz.api.clients.create` | `write` | Creates a client. Give an email or a primaryPhone. Automations set up in Workiz can run and may message the customer. |
 | `clients.delete` | `workiz.api.clients.delete` | `destructive` | Deletes a client. Workiz refuses while the client still has jobs, leads, invoices, estimates or other records. |
 | `clients.get` | `workiz.api.clients.get` | `read` | Returns a single client including full contact details, service and billing addresses, tags, ad group, notes, additional contacts, and custom field values. |
 | `clients.list` | `workiz.api.clients.list` | `read` | Returns a paginated list of clients. Supports full-text search, tag filtering, due-balance filtering, sorting, and date-range filtering. Results are sourced from Elasticsearch and include basic contact and address information. |
 | `clients.removeTag` | `workiz.api.clients.removeTag` | `write` | Removes a tag from a client. Removing a tag the client does not have changes nothing. The client's other tags are kept. |
-| `clients.update` | `workiz.api.clients.update` | `write` | Updates a client. Only the fields you send change. Use clients.addTag and clients.removeTag for tags. |
+| `clients.update` | `workiz.api.clients.update` | `write` | Updates a client. Only the fields you send change. Use clients.addTag and clients.removeTag for tags. updateOpenJobs also copies the contact details onto open jobs and leads, and onto jobs with an amount due. |
 | `commissions.list` | `workiz.api.commissions.list` | `read` | Retrieves the commissions paid to users per job and Performance Pay rule, for completed jobs with a total above zero. Filter by userId to list the commissions of one user. Requires the Performance Pay add-on. |
 | `commissions.listTotals` | `workiz.api.commissions.listTotals` | `read` | Retrieves the Performance Pay totals of each user: the number of jobs, the total commission, and the total and payments of those jobs, for completed jobs with a total above zero. A job is counted once per user even when the user earned several commissions on it. Requires the Performance Pay add-on. |
 | `conversations.list` | `workiz.api.conversations.list` | `read` | Retrieves the conversations of the messaging inbox, most recent first. Each conversation is with one contact and shows its latest message. Use the contact ID to read the messages of the conversation or send a new one. Reading never marks a conversation as read. |
@@ -47,15 +47,15 @@ pnpm add @corsair-dev/workiz
 | `customFields.list` | `workiz.api.customFields.list` | `read` | Retrieves a paginated list of Custom Fields, optionally filtered by entity type. Requires the Custom Fields add-on. |
 | `customFields.update` | `workiz.api.customFields.update` | `write` | Updates an existing Custom Field and returns the updated object. Requires the Custom Fields add-on. |
 | `estimates.addItems` | `workiz.api.estimates.addItems` | `write` | Adds line items, created from inventory items, after the existing line items of an Estimate and returns the line items added, in the order sent. The Estimate totals, tax and discount are recalculated; get the Estimate to read them. |
-| `estimates.addPayment` | `workiz.api.estimates.addPayment` | `destructive` | Records a payment on an estimate. No money moves. |
+| `estimates.addPayment` | `workiz.api.estimates.addPayment` | `destructive` | Records a payment on an estimate. No money moves. Automations set up in Workiz can run and may message the customer. |
 | `estimates.attachFile` | `workiz.api.estimates.attachFile` | `write` | Uploads a file of up to 24 MB and attaches it to an estimate. |
 | `estimates.attachFromLinks` | `workiz.api.estimates.attachFromLinks` | `write` | Attaches up to 5 files from public links. If one can't be downloaded, none are added. Use estimates.attachFile for a file you have. |
-| `estimates.create` | `workiz.api.estimates.create` | `write` | Creates a new Estimate for a client. When jobId is provided, the estimate is attached to that job or lead (which must belong to the client) and numbered after it; otherwise a standalone estimate is created for the client, which is refused with 403 when the account does not allow standalone estimates. |
+| `estimates.create` | `workiz.api.estimates.create` | `write` | Creates an estimate. Automations set up in Workiz can run and may message the customer. |
 | `estimates.delete` | `workiz.api.estimates.delete` | `destructive` | Deletes an Estimate and its line items. An Estimate with payments cannot be deleted until they are deleted. |
 | `estimates.get` | `workiz.api.estimates.get` | `read` | Retrieves a single Estimate by its ID. |
 | `estimates.list` | `workiz.api.estimates.list` | `read` | Retrieves a paginated list of Estimates, optionally filtered by date range. |
 | `estimates.removeItem` | `workiz.api.estimates.removeItem` | `destructive` | Deletes the line item. The Estimate totals, tax and discount are recalculated as a side effect. |
-| `estimates.setStatus` | `workiz.api.estimates.setStatus` | `destructive` | Changes the status of an estimate. Won puts any other won estimate of the job back to Pending, and Approved can decline the others. Automations you set up in Workiz can run and contact the customer. |
+| `estimates.setStatus` | `workiz.api.estimates.setStatus` | `destructive` | Changes the status of an estimate. Won puts any other won estimate of the job back to Pending, and Approved can decline the others. Automations set up in Workiz can run and may message the customer. |
 | `estimates.update` | `workiz.api.estimates.update` | `write` | Updates the name, description, notes or date of an estimate. Use estimates.setStatus for its status. |
 | `estimates.updateItem` | `workiz.api.estimates.updateItem` | `write` | Changes the fields sent and returns the updated line item. The Estimate totals, tax and discount are recalculated; get the Estimate to read them. |
 | `events.create` | `workiz.api.events.create` | `write` | Creates a new Event and returns the created Event object. |
@@ -75,10 +75,10 @@ pnpm add @corsair-dev/workiz
 | `inventories.removeStock` | `workiz.api.inventories.removeStock` | `write` | Takes a quantity of an item out of an inventory. |
 | `inventories.update` | `workiz.api.inventories.update` | `write` | Updates the name or description of an Inventory. Only the fields sent are changed. Requires the Inventory add-on. |
 | `invoices.addItems` | `workiz.api.invoices.addItems` | `write` | Adds line items, created from inventory items, after the existing line items of an Invoice and returns the line items added, in the order sent. An invoice shares its line items with its job. The totals are recalculated; get the Invoice to read them. |
-| `invoices.addPayment` | `workiz.api.invoices.addPayment` | `destructive` | Records a payment on an invoice. No money moves. The amount due changes. |
+| `invoices.addPayment` | `workiz.api.invoices.addPayment` | `destructive` | Records a payment on an invoice. No money moves. The amount due changes. Automations set up in Workiz can run and may message the customer. |
 | `invoices.attachFile` | `workiz.api.invoices.attachFile` | `write` | Uploads a file of up to 24 MB and attaches it to an invoice. |
 | `invoices.attachFromLinks` | `workiz.api.invoices.attachFromLinks` | `write` | Attaches up to 5 files from public links. If one can't be downloaded, none are added. Use invoices.attachFile for a file you have. |
-| `invoices.create` | `workiz.api.invoices.create` | `write` | Creates a new Invoice. With jobId the job is invoiced (a job carries a single invoice); without it a standalone invoice is created for clientId. |
+| `invoices.create` | `workiz.api.invoices.create` | `write` | Creates an invoice. Automations set up in Workiz can run and may message the customer. |
 | `invoices.get` | `workiz.api.invoices.get` | `read` | Retrieves a single Invoice by its ID. |
 | `invoices.list` | `workiz.api.invoices.list` | `read` | Retrieves a paginated list of Invoices, optionally filtered by date range. |
 | `invoices.removeItem` | `workiz.api.invoices.removeItem` | `destructive` | Deletes the line item. Stock it took from an inventory goes back to that inventory, or to the primary inventory when it no longer exists. |
@@ -107,12 +107,12 @@ pnpm add @corsair-dev/workiz
 | `jobNotes.list` | `workiz.api.jobNotes.list` | `read` | Returns a paginated list of the notes of a job, newest first. |
 | `jobNotes.update` | `workiz.api.jobNotes.update` | `write` | Replaces the content of a note of a job. Its timestamp becomes the time of the update. |
 | `jobs.addItems` | `workiz.api.jobs.addItems` | `write` | Adds line items, created from inventory items, after the existing line items of a Job and returns the line items added, in the order sent. The Job totals are recalculated; get the Job to read them. For inventory managed items, the quantity is taken from an inventory. |
-| `jobs.addPayment` | `workiz.api.jobs.addPayment` | `destructive` | Records a payment on a job. No money moves. The amount due changes. |
-| `jobs.addTag` | `workiz.api.jobs.addTag` | `write` | Adds a job tag to a Job, after its other tags, and returns the updated Job. Adding a tag the job already has changes nothing. The job's other tags are kept. |
+| `jobs.addPayment` | `workiz.api.jobs.addPayment` | `destructive` | Records a payment on a job. No money moves. The amount due changes. Automations set up in Workiz can run and may message the customer. |
+| `jobs.addTag` | `workiz.api.jobs.addTag` | `write` | Adds a tag to a job. Automations set up in Workiz can run and may message the customer. |
 | `jobs.assignTechnician` | `workiz.api.jobs.assignTechnician` | `write` | Assigns a technician to a job. With replace, they take the place of the current one. |
 | `jobs.attachFile` | `workiz.api.jobs.attachFile` | `write` | Uploads a file of up to 24 MB and attaches it to a job. |
 | `jobs.attachFromLinks` | `workiz.api.jobs.attachFromLinks` | `write` | Attaches up to 5 files from public links. If one can't be downloaded, none are added. Use jobs.attachFile for a file you have. |
-| `jobs.create` | `workiz.api.jobs.create` | `write` | Creates a job. With clientInfo.clientId it uses that client. Without it, Workiz looks for a matching client by name, phone, email or address and creates one if there is none. Automations you set up in Workiz can run and contact the customer. |
+| `jobs.create` | `workiz.api.jobs.create` | `write` | Creates a job. With clientInfo.clientId it uses that client. Without it, Workiz looks for a matching client by name, phone, email or address and creates one if there is none. Automations set up in Workiz can run and may message the customer. |
 | `jobs.get` | `workiz.api.jobs.get` | `read` | Retrieves a single Job by its ID. |
 | `jobs.list` | `workiz.api.jobs.list` | `read` | Retrieves a paginated list of Jobs, optionally filtered by date range. When no date filter is provided, results default to the last 30 days by scheduled date (date). Pass dateProperty, dateOperator, and date together to override this default. |
 | `jobs.listTeam` | `workiz.api.jobs.listTeam` | `read` | Retrieves a paginated list of technicians assigned to a job. |
@@ -120,7 +120,7 @@ pnpm add @corsair-dev/workiz
 | `jobs.removeTag` | `workiz.api.jobs.removeTag` | `write` | Removes a tag from a Job. Removing a tag the job does not have changes nothing. The job's other tags are kept. |
 | `jobs.removeTechnician` | `workiz.api.jobs.removeTechnician` | `write` | Removes the specified technician from the job. |
 | `jobs.setPrimaryTechnician` | `workiz.api.jobs.setPrimaryTechnician` | `write` | Makes an assigned technician the primary one for a job. |
-| `jobs.update` | `workiz.api.jobs.update` | `write` | Updates a job. Only the fields you send change. Use jobs.addTag and jobs.removeTag for tags. Automations you set up in Workiz can run and contact the customer. |
+| `jobs.update` | `workiz.api.jobs.update` | `write` | Updates a job. Only the fields you send change. Use jobs.addTag and jobs.removeTag for tags. Automations set up in Workiz can run and may message the customer. |
 | `jobs.updateItem` | `workiz.api.jobs.updateItem` | `write` | Changes the fields sent and returns the updated line item. The Job totals are recalculated; get the Job to read them. |
 | `jobSubStatuses.create` | `workiz.api.jobSubStatuses.create` | `write` | Creates a new Job Sub Status and returns the created Job Sub Status object. |
 | `jobSubStatuses.delete` | `workiz.api.jobSubStatuses.delete` | `destructive` | Deletes a Job Sub Status by its ID. |
@@ -137,21 +137,21 @@ pnpm add @corsair-dev/workiz
 | `leadNotes.get` | `workiz.api.leadNotes.get` | `read` | Returns a single note of a lead. Requires the Leads add-on. |
 | `leadNotes.list` | `workiz.api.leadNotes.list` | `read` | Returns a paginated list of the notes of a lead, newest first. Requires the Leads add-on. |
 | `leadNotes.update` | `workiz.api.leadNotes.update` | `write` | Replaces the content of a note of a lead. Its timestamp becomes the time of the update. Requires the Leads add-on. |
-| `leads.addTag` | `workiz.api.leads.addTag` | `write` | Adds a job tag to a Lead, after its other tags, and returns the updated Lead. Leads use the same tags as jobs. Adding a tag the lead already has changes nothing. The lead's other tags are kept. Requires the Leads add-on. |
+| `leads.addTag` | `workiz.api.leads.addTag` | `write` | Adds a tag to a lead. Automations set up in Workiz can run and may message the customer. |
 | `leads.assignTechnician` | `workiz.api.leads.assignTechnician` | `write` | Assigns a technician to a lead. With replace, they take the place of the current one. Needs the Leads add-on. |
 | `leads.attachFile` | `workiz.api.leads.attachFile` | `write` | Uploads a file of up to 24 MB and attaches it to a lead. |
 | `leads.attachFromLinks` | `workiz.api.leads.attachFromLinks` | `write` | Attaches up to 5 files from public links. If one can't be downloaded, none are added. Use leads.attachFile for a file you have. |
-| `leads.convertToJob` | `workiz.api.leads.convertToJob` | `destructive` | Turns a lead into a job. It needs an address, a job type and the fields your account requires. Automations you set up in Workiz can run and contact the customer. |
-| `leads.create` | `workiz.api.leads.create` | `write` | Creates a lead. Workiz uses the client you give, finds a matching one, or creates one. Needs the Leads add-on. Automations you set up in Workiz can run and contact the customer. |
+| `leads.convertToJob` | `workiz.api.leads.convertToJob` | `destructive` | Turns a lead into a job. It needs an address, a job type and the fields your account requires. Automations set up in Workiz can run and may message the customer. |
+| `leads.create` | `workiz.api.leads.create` | `write` | Creates a lead. Workiz uses the client you give, finds a matching one, or creates one. Needs the Leads add-on. Automations set up in Workiz can run and may message the customer. |
 | `leads.get` | `workiz.api.leads.get` | `read` | Retrieves a single Lead by its ID. Requires the Leads add-on. |
 | `leads.list` | `workiz.api.leads.list` | `read` | Retrieves a paginated list of Leads, optionally filtered by date range. When no date filter is provided, results default to the last 30 days by scheduled date (date). Pass dateProperty, dateOperator, and date together to override this default. Requires the Leads add-on. |
 | `leads.listTeam` | `workiz.api.leads.listTeam` | `read` | Retrieves a paginated list of technicians assigned to a lead. Requires the Leads add-on. |
-| `leads.markLost` | `workiz.api.leads.markLost` | `write` | Marks a lead as lost. leads.reactivate brings it back. Automations you set up in Workiz can run and contact the customer. |
-| `leads.reactivate` | `workiz.api.leads.reactivate` | `write` | Brings a lost lead back. |
+| `leads.markLost` | `workiz.api.leads.markLost` | `write` | Marks a lead as lost. leads.reactivate brings it back. Automations set up in Workiz can run and may message the customer. |
+| `leads.reactivate` | `workiz.api.leads.reactivate` | `write` | Brings a lost lead back. Automations set up in Workiz can run and may message the customer. |
 | `leads.removeTag` | `workiz.api.leads.removeTag` | `write` | Removes a tag from a Lead. Removing a tag the lead does not have changes nothing. The lead's other tags are kept. Requires the Leads add-on. |
 | `leads.removeTechnician` | `workiz.api.leads.removeTechnician` | `write` | Removes the specified technician from the lead. Requires the Leads add-on. |
 | `leads.setPrimaryTechnician` | `workiz.api.leads.setPrimaryTechnician` | `write` | Makes an assigned technician the primary one for a lead. |
-| `leads.update` | `workiz.api.leads.update` | `write` | Updates a lead. Only the fields you send change. Needs the Leads add-on. Automations you set up in Workiz can run and contact the customer. |
+| `leads.update` | `workiz.api.leads.update` | `write` | Updates a lead. Only the fields you send change. Needs the Leads add-on. Automations set up in Workiz can run and may message the customer. |
 | `leadStatuses.create` | `workiz.api.leadStatuses.create` | `write` | Creates a new Lead Status and returns the created Lead Status. Requires the Leads add-on. |
 | `leadStatuses.delete` | `workiz.api.leadStatuses.delete` | `destructive` | Deletes a Lead Status by its name. Requires the Leads add-on. |
 | `leadStatuses.list` | `workiz.api.leadStatuses.list` | `read` | Retrieves a list of Lead Statuses. Requires the Leads add-on. |
@@ -166,12 +166,12 @@ pnpm add @corsair-dev/workiz
 | `tags.list` | `workiz.api.tags.list` | `read` | Retrieves a paginated list of Tags. |
 | `tags.update` | `workiz.api.tags.update` | `write` | Updates an existing Tag and returns the updated Tag. |
 | `tasks.addTag` | `workiz.api.tasks.addTag` | `write` | Adds a task tag to a Task and returns the updated Task. Adding a tag the Task already has changes nothing. Requires the Tasks add-on. |
-| `tasks.create` | `workiz.api.tasks.create` | `write` | Creates a new Task and returns the created Task object. Requires the Tasks add-on. |
+| `tasks.create` | `workiz.api.tasks.create` | `write` | Creates a task. Automations set up in Workiz can run and may message the customer. |
 | `tasks.delete` | `workiz.api.tasks.delete` | `destructive` | Deletes a Task by its ID. Requires the Tasks add-on. |
 | `tasks.get` | `workiz.api.tasks.get` | `read` | Retrieves a single Task by its ID. Requires the Tasks add-on. |
 | `tasks.list` | `workiz.api.tasks.list` | `read` | Retrieves a paginated list of Tasks. Requires the Tasks add-on. |
 | `tasks.removeTag` | `workiz.api.tasks.removeTag` | `write` | Removes a tag from a Task. Requires the Tasks add-on. |
-| `tasks.update` | `workiz.api.tasks.update` | `write` | Updates an existing Task and returns the updated Task. Requires the Tasks add-on. |
+| `tasks.update` | `workiz.api.tasks.update` | `write` | Updates a task. Only the fields you send change. Use tasks.addTag and tasks.removeTag for tags. Automations set up in Workiz can run and may message the customer. |
 | `taxes.create` | `workiz.api.taxes.create` | `write` | Creates an active tax. A tax group (isGroup) is made of other active taxes that are not groups, each optionally limited to one item type, and its rate is the sum of their rates. |
 | `taxes.disable` | `workiz.api.taxes.disable` | `destructive` | Disables a tax, so it can no longer be added to jobs or documents. |
 | `taxes.get` | `workiz.api.taxes.get` | `read` | Retrieves a single tax by its ID. |
