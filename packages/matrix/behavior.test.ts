@@ -102,6 +102,10 @@ it('never writes plain text into an encrypted room', async () => {
 		await expect(call()).rejects.toThrow('502');
 		expect(mock).toHaveBeenCalledTimes(1);
 		mock.mockReset();
+		reply({ message: 'No such route' }, 404);
+		await expect(call()).rejects.toThrow('404');
+		expect(mock).toHaveBeenCalledTimes(1);
+		mock.mockReset();
 		reply({ errcode: 'M_FORBIDDEN' }, 403);
 		await expect(call()).rejects.toThrow('403, M_FORBIDDEN');
 		expect(mock).toHaveBeenCalledTimes(1);

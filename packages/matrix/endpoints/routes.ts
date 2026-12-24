@@ -524,7 +524,7 @@ export const routes = {
 		path: '/_matrix/media/v3/upload',
 		description:
 			'Upload a file to the homeserver and get its mxc:// address, for messages.send. Matrix has no call to delete it.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/octet-stream',
 		upload: true,
 	},

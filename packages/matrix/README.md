@@ -48,6 +48,6 @@ This plugin needs version 1.11 of the Matrix API or later. Lists take `limit` an
 
 Encryption keys, passwords, sign-in calls and closing an account are left out.
 
-In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin.
+In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin. Approvals are kept in the `database` of `createCorsair`. Without one, those calls are refused.
 
 [API reference](https://spec.matrix.org/latest/client-server-api/)

@@ -218,8 +218,14 @@ async function refuseEncrypted(auth: Auth, room: unknown) {
 			headers: { Accept: 'application/json', ...authHeaders(auth) },
 		});
 	} catch (error) {
-		// Only 404 says that the room has no encryption. Any other answer stops the message.
-		if (error instanceof ApiError && error.status === 404) return;
+		// Only the homeserver's own M_NOT_FOUND says that the room has no encryption.
+		// Any other answer, such as a 404 of a proxy, stops the message.
+		if (
+			error instanceof ApiError &&
+			error.status === 404 &&
+			error.message.includes('M_NOT_FOUND')
+		)
+			return;
 		throw error;
 	}
 	throw new Error(
