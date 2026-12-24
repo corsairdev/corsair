@@ -252,15 +252,15 @@ await corsair.rocketchat.api.livechatDepartments.getMany({
   showOnOfflineForm?: boolean | null,
   requestTagBeforeClosingChat?: boolean | null,
   email?: string | null,
-  chatClosingTags?: Record<string, JsonValue>[] | null,
+  chatClosingTags?: string[] | null,
   offlineMessageChannelName?: string | null,
   abandonedRoomsCloseCustomMessage?: string | null,
   waitingQueueMessage?: string | null,
-  departmentsAllowedToForward?: string | null,
+  departmentsAllowedToForward?: string[] | string | null,
   _updatedAt?: string | null,
   numAgents?: number | null,
   ancestors?: string[] | null,
-  maxNumberSimultaneousChat?: string | null,
+  maxNumberSimultaneousChat?: JsonValue | null,
   type?: string | null,
   visitorInactivityTimeoutInSeconds?: string | null,
   parentId?: string | null
@@ -323,11 +323,11 @@ await corsair.rocketchat.api.livechatDepartments.list({});
   showOnOfflineForm?: boolean | null,
   requestTagBeforeClosingChat?: boolean | null,
   email?: string | null,
-  chatClosingTags?: Record<string, JsonValue>[] | null,
+  chatClosingTags?: string[] | null,
   offlineMessageChannelName?: string | null,
   abandonedRoomsCloseCustomMessage?: string | null,
   waitingQueueMessage?: string | null,
-  departmentsAllowedToForward?: Record<string, JsonValue>[] | null,
+  departmentsAllowedToForward?: string[] | null,
   fallbackForwardDepartment?: string | null,
   _updatedAt?: string | null,
   numAgents?: number | null,
@@ -409,7 +409,15 @@ List the archived departments.
 await corsair.rocketchat.api.livechatDepartments.listArchived({});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `text` | `string` | No | Text to search for in the name |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
 
 
 **Output**
@@ -437,8 +445,8 @@ await corsair.rocketchat.api.livechatDepartments.listArchived({});
   _updatedAt?: string | null,
   abandonedRoomsCloseCustomMessage?: string | null,
   allowReceiveForwardOffline?: boolean | null,
-  chatClosingTags?: Record<string, JsonValue>[] | null,
-  departmentsAllowedToForward?: Record<string, JsonValue>[] | null,
+  chatClosingTags?: string[] | null,
+  departmentsAllowedToForward?: string[] | null,
   description?: string | null,
   fallbackForwardDepartment?: string | null,
   offlineMessageChannelName?: string | null,
@@ -461,7 +469,7 @@ await corsair.rocketchat.api.livechatDepartments.listArchived({});
 
 `livechatDepartments.remove`
 
-Delete a department.
+Delete a department. The workspace must allow it in its livechat settings.
 
 **Risk:** `destructive`
 
@@ -546,8 +554,8 @@ await corsair.rocketchat.api.livechatDepartments.update({
 |------|------|----------|-------------|
 | `_id` | `string` | Yes | The department ID. |
 | `department` | `object` | Yes | The settings of the department |
-| `agents` | `object[]` | No | The agents of the department |
-| `departmentUnit` | `object` | No | The business unit it belongs to |
+| `agents` | `object[]` | No | Agents to add. Agents you leave out stay. |
+| `departmentUnit` | `object` | No | The business unit it belongs to. Leaving this out takes the department out of its unit. |
 
 <AccordionGroup>
 <Accordion title="department full type">
@@ -653,7 +661,7 @@ await corsair.rocketchat.api.livechatDepartments.updateAgents({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `_id` | `string` | Yes | The department ID. |
-| `upsert` | `object[]` | Yes | The object that contains the agent details. |
+| `upsert` | `object[]` | Yes | Agents to add or change. An unknown agent is skipped without an error. Leaving out count or order sets it to 0. |
 | `remove` | `Record<string, JsonValue>[]` | Yes | The object containing the details of the agent that you want to remove. |
 
 <AccordionGroup>

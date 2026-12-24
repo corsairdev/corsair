@@ -170,15 +170,14 @@ const integrationRecord = z.looseObject({
 	name: z.string().nullish(),
 	triggerWords: z.array(z.string()).nullish(),
 	urls: z.json().nullish(),
-	token: z.string().nullish(),
 	script: z.string().nullish(),
 	scriptEnabled: z.boolean().nullish(),
 	impersonateUser: z.boolean().nullish(),
 	scriptCompiled: z.string().nullish(),
-	scriptError: z.string().nullish(),
+	scriptError: z.json().nullish(),
 	type: z.string().nullish(),
 	userId: z.string().nullish(),
-	channel: z.array(map).nullish(),
+	channel: z.array(z.string()).nullish(),
 	_createdAt: z.string().nullish(),
 	_createdBy: z
 		.looseObject({ username: z.string().nullish(), _id: z.string().nullish() })
@@ -213,7 +212,7 @@ const channelRecord2 = z.looseObject({
 	_updatedAt: z.string().nullish(),
 	usernames: z.array(z.string()).nullish(),
 	joinCodeRequired: z.boolean().nullish(),
-	muted: z.array(map).nullish(),
+	muted: z.array(z.string()).nullish(),
 });
 const lastMessageRecord = z.looseObject({
 	_id: z.string().nullish(),
@@ -334,7 +333,6 @@ const subscriptionRecord = z.looseObject({
 		.nullish(),
 	_updatedAt: z.string().nullish(),
 	ls: z.string().nullish(),
-	E2EKey: z.string().nullish(),
 	draft: z.string().nullish(),
 	threadDrafts: z.record(z.string(), z.string().nullable()).nullish(),
 });
@@ -377,7 +375,7 @@ const invitesListRecord = z.looseObject({
 const updateRecord = z.looseObject({
 	_id: z.string().nullish(),
 	name: z.string().nullish(),
-	aliases: z.array(map).nullish(),
+	aliases: z.json().nullish(),
 	extension: z.string().nullish(),
 	_updatedAt: z.string().nullish(),
 });
@@ -486,47 +484,12 @@ const appsRecord = z.looseObject({
 	totalPrivateApps: z.number().nullish(),
 	totalPrivateAppsEnabled: z.number().nullish(),
 });
-const uniqueUsersOfYesterdayRecord = z.looseObject({
-	year: z.number().nullish(),
-	month: z.number().nullish(),
-	day: z.number().nullish(),
-	data: z.array(map).nullish(),
-});
 const servicesRecord = z.looseObject({
-	ldap: z
-		.looseObject({
-			users: z.number().nullish(),
-			enabled: z.boolean().nullish(),
-			loginFallback: z.boolean().nullish(),
-			encryption: z.string().nullish(),
-			mergeUsers: z.boolean().nullish(),
-			syncRoles: z.string().nullish(),
-			syncRolesAutoRemove: z.string().nullish(),
-			syncData: z.string().nullish(),
-			syncChannels: z.string().nullish(),
-			syncAvatar: z.boolean().nullish(),
-			groupFilter: z.boolean().nullish(),
-			backgroundSync: z
-				.looseObject({
-					enabled: z.string().nullish(),
-					interval: z.string().nullish(),
-					newUsers: z.string().nullish(),
-					existingUsers: z.string().nullish(),
-				})
-				.nullish(),
-			ee: z
-				.looseObject({
-					syncActiveState: z.string().nullish(),
-					syncTeams: z.string().nullish(),
-					syncRoles: z.string().nullish(),
-				})
-				.nullish(),
-		})
-		.nullish(),
+	ldap: z.json().nullish(),
 	saml: z
 		.looseObject({
-			enabled: z.string().nullish(),
-			users: z.number().nullish(),
+			enabled: z.json().nullish(),
+			users: z.json().nullish(),
 			signatureValidationType: z.string().nullish(),
 			generateUsername: z.string().nullish(),
 			updateSubscriptionsOnLogin: z.string().nullish(),
@@ -537,7 +500,7 @@ const servicesRecord = z.looseObject({
 	cas: z
 		.looseObject({
 			enabled: z.boolean().nullish(),
-			users: z.number().nullish(),
+			users: z.json().nullish(),
 			allowUserCreation: z.boolean().nullish(),
 			alwaysSyncUserData: z.boolean().nullish(),
 		})
@@ -547,31 +510,31 @@ const servicesRecord = z.looseObject({
 			apple: z
 				.looseObject({
 					enabled: z.boolean().nullish(),
-					users: z.number().nullish(),
+					users: z.json().nullish(),
 				})
 				.nullish(),
 			github: z
 				.looseObject({
 					enabled: z.boolean().nullish(),
-					users: z.number().nullish(),
+					users: z.json().nullish(),
 				})
 				.nullish(),
 			gitlab: z
 				.looseObject({
 					enabled: z.boolean().nullish(),
-					users: z.number().nullish(),
+					users: z.json().nullish(),
 				})
 				.nullish(),
 			google: z
 				.looseObject({
 					enabled: z.boolean().nullish(),
-					users: z.number().nullish(),
+					users: z.json().nullish(),
 				})
 				.nullish(),
 			nextcloud: z
 				.looseObject({
 					enabled: z.boolean().nullish(),
-					users: z.number().nullish(),
+					users: z.json().nullish(),
 				})
 				.nullish(),
 			custom: map.nullish(),
@@ -603,18 +566,18 @@ const videoConfRecord = z.looseObject({
 const contactVerificationRecord = z.looseObject({
 	totalContacts: z.number().nullish(),
 	totalUnknownContacts: z.number().nullish(),
-	totalMergedContacts: z.string().nullish(),
+	totalMergedContacts: z.json().nullish(),
 	totalConflicts: z.number().nullish(),
-	totalResolvedConflicts: z.string().nullish(),
+	totalResolvedConflicts: z.json().nullish(),
 	totalBlockedContacts: z.number().nullish(),
 	totalPartiallyBlockedContacts: z.number().nullish(),
 	totalFullyBlockedContacts: z.number().nullish(),
 	totalVerifiedContacts: z.number().nullish(),
 	avgChannelsPerContact: z.number().nullish(),
 	totalContactsWithoutChannels: z.number().nullish(),
-	totalImportedContacts: z.string().nullish(),
-	totalUpsellViews: z.string().nullish(),
-	totalUpsellClicks: z.string().nullish(),
+	totalImportedContacts: z.json().nullish(),
+	totalUpsellViews: z.json().nullish(),
+	totalUpsellClicks: z.json().nullish(),
 });
 const integrationsRecord = z.looseObject({
 	totalIntegrations: z.number().nullish(),
@@ -2070,9 +2033,9 @@ export const rocketchatEndpointInputSchemas = {
 	}),
 	'channels.setCustomFields': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
-		customFields: z
-			.strictObject({ organization: z.string().optional() })
-			.describe('Custom fields by name, as defined in the workspace settings'),
+		customFields: map.describe(
+			'Custom fields by name, as defined in the workspace settings',
+		),
 	}),
 	'channels.setAnnouncement': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
@@ -2112,10 +2075,6 @@ export const rocketchatEndpointInputSchemas = {
 	}),
 	'channels.addEveryone': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
-		activeUsersOnly: z
-			.boolean()
-			.optional()
-			.describe('Add only active users. It is false by default.'),
 	}),
 	'channels.removeMember': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
@@ -2698,7 +2657,7 @@ export const rocketchatEndpointInputSchemas = {
 		userId: z.string().min(1).describe('The user ID that you want to check.'),
 	}),
 	'rooms.nameExists': z.strictObject({
-		roomName: z.string().describe('Room name. Give this or roomId.'),
+		roomName: z.string().describe('Only rooms with this name'),
 	}),
 	'rooms.listAll': z.strictObject({
 		types: z
@@ -2930,39 +2889,35 @@ export const rocketchatEndpointInputSchemas = {
 		inclusive: z
 			.boolean()
 			.optional()
-			.describe(
-				'Whether messages which land on the latest and oldest dates should be included. By default, the value is false.',
-			),
+			.describe('Also delete messages sent exactly at latest and oldest'),
 		excludePinned: z
 			.boolean()
 			.optional()
-			.describe(
-				'Whether pinned messages should be deleted. By default, the value is false.',
-			),
+			.describe('Keep pinned messages. Leaving this out deletes them too.'),
 		filesOnly: z
 			.boolean()
 			.optional()
 			.describe(
-				'Whether to only delete files and keep messages intact. By default, the value is false.',
+				'Delete only the files and keep the messages. Leaving this out deletes both.',
 			),
 		users: z
 			.array(z.string())
 			.optional()
 			.describe(
-				'Specific set of users whose content to delete. By default, the value is [], that is, everyone.',
+				'Only messages of these usernames. Leaving this out deletes the messages of everyone.',
 			),
 		limit: z
 			.number()
 			.int()
 			.optional()
 			.describe(
-				'The amount of messages to prune. By default, the value is 0 (all).',
+				'How many messages to delete at most. 0 or leaving this out deletes all.',
 			),
 		ignoreDiscussion: z
 			.boolean()
 			.optional()
 			.describe(
-				"If true, discussions aren't pruned. By default, the value is false.",
+				'Keep discussions. Leaving this out deletes the discussions started in that time, with all their messages.',
 			),
 		ignoreDiscussionOrigin: z
 			.boolean()
@@ -2973,9 +2928,7 @@ export const rocketchatEndpointInputSchemas = {
 		ignoreThreads: z
 			.boolean()
 			.optional()
-			.describe(
-				"If true, threads aren't pruned. By default, the value is false.",
-			),
+			.describe('Keep threads. Leaving this out deletes them too.'),
 	}),
 	'rooms.remove': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
@@ -3112,6 +3065,18 @@ export const rocketchatEndpointInputSchemas = {
 			.array(z.string())
 			.optional()
 			.describe('Only members who are online, away, busy or offline'),
+		count: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('How many to return. The workspace can set a limit.'),
+		offset: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('How many to skip, from the start'),
 	}),
 	'teams.listRooms': z.strictObject({
 		teamId: z
@@ -3199,13 +3164,6 @@ export const rocketchatEndpointInputSchemas = {
 			),
 		room: z
 			.strictObject({
-				id: z
-					.string()
-					.min(1)
-					.optional()
-					.describe(
-						"The ID of an existing room to use as the team's main room.",
-					),
 				readOnly: z
 					.boolean()
 					.optional()
@@ -3688,8 +3646,7 @@ export const rocketchatEndpointInputSchemas = {
 		userId: z
 			.string()
 			.min(1)
-			.optional()
-			.describe('The user ID to be logged out.'),
+			.describe('User ID. With your own ID this connection stops working.'),
 	}),
 	'users.sendWelcomeEmail': z.strictObject({
 		email: z
@@ -3708,7 +3665,9 @@ export const rocketchatEndpointInputSchemas = {
 		confirmRelinquish: z
 			.boolean()
 			.optional()
-			.describe('Go on even if the user is the last owner of a room'),
+			.describe(
+				'Go on even if the user is the only owner of a room. Another member becomes the owner. A private room with nobody else active in it is deleted with its messages.',
+			),
 	}),
 	'roles.list': z.strictObject({}),
 	'roles.sync': z.strictObject({
@@ -3763,11 +3722,13 @@ export const rocketchatEndpointInputSchemas = {
 		description: z
 			.string()
 			.optional()
-			.describe('Updated description for the role.'),
+			.describe('Description. Leaving this out clears it.'),
 		mandatory2fa: z
 			.boolean()
 			.optional()
-			.describe('Users with this role must sign in with two factors'),
+			.describe(
+				'Users with this role must sign in with two factors. Leaving this out can turn it off.',
+			),
 	}),
 	'roles.addUser': z.strictObject({
 		roleId: z
@@ -3845,7 +3806,12 @@ export const rocketchatEndpointInputSchemas = {
 	'emoji.update': z.strictObject({
 		_id: z.string().min(1).describe('Emoji ID, from emoji.list'),
 		name: z.string().min(1).describe('Name, without colons'),
-		aliases: z.string().optional().describe('Other names, separated by commas'),
+		aliases: z
+			.string()
+			.optional()
+			.describe(
+				'Other names, separated by commas. Leaving this out clears them.',
+			),
 		image: FileInputSchema.optional(),
 	}),
 	'emoji.remove': z.strictObject({
@@ -4464,7 +4430,32 @@ export const rocketchatEndpointInputSchemas = {
 			.optional()
 			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
 	}),
-	'moderation.listUserReports': z.strictObject({}),
+	'moderation.listUserReports': z.strictObject({
+		count: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('How many to return. The workspace can set a limit.'),
+		offset: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('How many to skip, from the start'),
+		latest: z
+			.string()
+			.optional()
+			.describe('End of the time range, in ISO 8601'),
+		oldest: z
+			.string()
+			.optional()
+			.describe('Start of the time range, in ISO 8601'),
+		sort: z
+			.record(z.string(), z.union([z.literal(1), z.literal(-1)]))
+			.optional()
+			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
+	}),
 	'moderation.listReportsOfUser': z.strictObject({
 		userId: z
 			.string()
@@ -4472,6 +4463,22 @@ export const rocketchatEndpointInputSchemas = {
 			.describe(
 				'The user ID for which you want to retrieve the reports. Make sure that the user ID belongs to the user whose reports you want to retrieve.',
 			),
+		count: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('How many to return. The workspace can set a limit.'),
+		offset: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('How many to skip, from the start'),
+		sort: z
+			.record(z.string(), z.union([z.literal(1), z.literal(-1)]))
+			.optional()
+			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
 	}),
 	'moderation.listReportedMessages': z.strictObject({
 		offset: z
@@ -4675,7 +4682,7 @@ export const rocketchatEndpointInputSchemas = {
 		customFields: map
 			.optional()
 			.describe('Custom field values to match, by name'),
-		roomName: z.string().optional().describe('Room name. Give this or roomId.'),
+		roomName: z.string().optional().describe('Only rooms with this name'),
 		onhold: z
 			.boolean()
 			.optional()
@@ -4758,15 +4765,20 @@ export const rocketchatEndpointInputSchemas = {
 				phone: z.string().optional().describe('The contact of the guest.'),
 				livechatData: map.optional().describe('Custom fields information.'),
 			})
-			.optional(),
+			.describe('The visitor. The ID is always needed.'),
 		roomData: z
 			.strictObject({
 				_id: z.string().min(1).describe('The room ID.'),
-				topic: z.string().optional().describe('The topic of the room.'),
+				topic: z
+					.string()
+					.optional()
+					.describe('Topic of the conversation. An empty text clears it.'),
 				tags: z
 					.array(z.string())
 					.optional()
-					.describe('An array of tags to be associated with the room.'),
+					.describe(
+						'All tags the conversation should have. Leaving this out removes every tag.',
+					),
 				priorityId: z
 					.string()
 					.min(1)
@@ -4779,7 +4791,7 @@ export const rocketchatEndpointInputSchemas = {
 					.describe('The SLA priority ID of the room.'),
 				livechatData: map.optional().describe('Custom fields information.'),
 			})
-			.optional(),
+			.describe('The conversation. The ID is always needed.'),
 	}),
 	'livechat.setPriority': z.strictObject({
 		rid: z.string().describe('Room ID'),
@@ -4883,6 +4895,22 @@ export const rocketchatEndpointInputSchemas = {
 	}),
 	'livechatVisitors.listPages': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
+		count: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('How many to return. The workspace can set a limit.'),
+		offset: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('How many to skip, from the start'),
+		sort: z
+			.record(z.string(), z.union([z.literal(1), z.literal(-1)]))
+			.optional()
+			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
 	}),
 	'livechatVisitors.listChats': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
@@ -5122,7 +5150,10 @@ export const rocketchatEndpointInputSchemas = {
 	}),
 	'livechatContacts.update': z.strictObject({
 		contactId: z.string().min(1).describe('Contact ID'),
-		name: z.string().optional().describe('Name'),
+		name: z
+			.string()
+			.optional()
+			.describe('Name. Their conversations get it too.'),
 		phones: z.array(z.string()).optional().describe('Phone numbers'),
 		emails: z.array(z.string()).optional().describe('Email addresses'),
 		customFields: map
@@ -5131,7 +5162,9 @@ export const rocketchatEndpointInputSchemas = {
 		contactManager: z
 			.string()
 			.optional()
-			.describe('User ID of the agent who looks after the contact'),
+			.describe(
+				'User ID of the agent who looks after the contact. An empty text removes the agent.',
+			),
 		wipeConflicts: z
 			.boolean()
 			.optional()
@@ -5140,11 +5173,7 @@ export const rocketchatEndpointInputSchemas = {
 	'livechatContacts.resolveConflicts': z.strictObject({
 		contactId: z.string().min(1).describe("The contact's ID."),
 		name: z.string().optional().describe("The contact's name."),
-		customFields: z
-			.strictObject({
-				field1: z.string().optional(),
-				field2: z.string().optional(),
-			})
+		customFields: map
 			.optional()
 			.describe('Custom fields by name, as defined in the workspace settings'),
 		contactManager: z
@@ -5363,7 +5392,25 @@ export const rocketchatEndpointInputSchemas = {
 	'livechatDepartments.getMany': z.strictObject({
 		ids: z.array(z.string().min(1)).describe('Department IDs'),
 	}),
-	'livechatDepartments.listArchived': z.strictObject({}),
+	'livechatDepartments.listArchived': z.strictObject({
+		count: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('How many to return. The workspace can set a limit.'),
+		offset: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('How many to skip, from the start'),
+		text: z.string().optional().describe('Text to search for in the name'),
+		sort: z
+			.record(z.string(), z.union([z.literal(1), z.literal(-1)]))
+			.optional()
+			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
+	}),
 	'livechatDepartments.listAgents': z.strictObject({
 		_id: z.string().min(1).describe('The department ID.'),
 		offset: z
@@ -5436,7 +5483,7 @@ export const rocketchatEndpointInputSchemas = {
 				}),
 			)
 			.optional()
-			.describe('The agents of the department'),
+			.describe('Agents to add. Agents you leave out stay.'),
 		departmentUnit: z
 			.strictObject({
 				_id: z
@@ -5446,7 +5493,9 @@ export const rocketchatEndpointInputSchemas = {
 					.describe('The id of the unit to assign the department.'),
 			})
 			.optional()
-			.describe('The business unit it belongs to'),
+			.describe(
+				'The business unit it belongs to. Leaving this out takes the department out of its unit.',
+			),
 	}),
 	'livechatDepartments.updateAgents': z.strictObject({
 		_id: z.string().min(1).describe('The department ID.'),
@@ -5457,7 +5506,9 @@ export const rocketchatEndpointInputSchemas = {
 					username: z.string().describe('The user name of the agent.'),
 				}),
 			)
-			.describe('The object that contains the agent details.'),
+			.describe(
+				'Agents to add or change. An unknown agent is skipped without an error. Leaving out count or order sets it to 0.',
+			),
 		remove: z
 			.array(map)
 			.describe(
@@ -5523,7 +5574,9 @@ export const rocketchatEndpointInputSchemas = {
 		unitData: unitDataInput.describe('Name and visibility, public or private'),
 		unitMonitors: z
 			.array(unitMonitorInput)
-			.describe('The monitors of the unit'),
+			.describe(
+				'The monitors of the unit. People without the monitor role are skipped without an error.',
+			),
 		unitDepartments: z
 			.array(unitDepartmentInput)
 			.describe('The departments of the unit'),
@@ -5533,7 +5586,9 @@ export const rocketchatEndpointInputSchemas = {
 		unitData: unitDataInput.describe('Name and visibility, public or private'),
 		unitMonitors: z
 			.array(unitMonitorInput)
-			.describe('The monitors of the unit'),
+			.describe(
+				'All monitors of the unit. People without the monitor role are skipped without an error.',
+			),
 		unitDepartments: z
 			.array(
 				z.strictObject({
@@ -5585,8 +5640,9 @@ export const rocketchatEndpointInputSchemas = {
 		}),
 		tagDepartments: z
 			.array(z.string())
-			.optional()
-			.describe('The department IDs that can use this tag.'),
+			.describe(
+				'IDs of all departments that can use the tag. Leaving one out takes the tag away from it. An empty list means every department.',
+			),
 		_id: z.string().min(1).optional().describe('ID of the tag to change'),
 	}),
 	'livechatTags.remove': z.strictObject({
@@ -5810,7 +5866,7 @@ export const rocketchatEndpointInputSchemas = {
 		tags: z
 			.array(z.string())
 			.optional()
-			.describe('The tags for your canned response.'),
+			.describe('All tags of the response. Leaving this out clears them.'),
 		departmentId: z
 			.string()
 			.min(1)
@@ -5891,9 +5947,6 @@ export const rocketchatEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.describe('The business hour ID that you want to delete.'),
-		type: z
-			.string()
-			.describe('The type of the business hour. It can be default or custom.'),
 	}),
 	'livechatTriggers.list': z.strictObject({
 		offset: z
@@ -6455,46 +6508,6 @@ export const rocketchatEndpointOutputSchemas = {
 			.looseObject({
 				_id: z.string().nullish(),
 				createdAt: z.string().nullish(),
-				services: z
-					.looseObject({
-						password: z.looseObject({ bcrypt: z.string().nullish() }).nullish(),
-						email2fa: z
-							.looseObject({
-								enabled: z.boolean().nullish(),
-								changedAt: z.string().nullish(),
-							})
-							.nullish(),
-						resume: z
-							.looseObject({
-								loginTokens: z
-									.array(
-										z.looseObject({
-											when: z.string().nullish(),
-											hashedToken: z.string().nullish(),
-											twoFactorAuthorizedHash: z.string().nullish(),
-											twoFactorAuthorizedUntil: z.string().nullish(),
-										}),
-									)
-									.nullish(),
-							})
-							.nullish(),
-						email: z
-							.looseObject({
-								verificationTokens: z
-									.array(
-										z.looseObject({
-											token: z.string().nullish(),
-											address: z.string().nullish(),
-											when: z.string().nullish(),
-										}),
-									)
-									.nullish(),
-							})
-							.nullish(),
-						totp: z.looseObject({ enabled: z.boolean().nullish() }).nullish(),
-						passwordHistory: z.array(z.string()).nullish(),
-					})
-					.nullish(),
 				username: z.string().nullish(),
 				emails: z
 					.array(
@@ -6520,7 +6533,7 @@ export const rocketchatEndpointOutputSchemas = {
 						'versionUpdate-6_0_0': z
 							.looseObject({
 								id: z.string().nullish(),
-								priority: z.number().nullish(),
+								priority: z.json().nullish(),
 								title: z.string().nullish(),
 								text: z.string().nullish(),
 								textArguments: z.array(z.string()).nullish(),
@@ -6532,7 +6545,7 @@ export const rocketchatEndpointOutputSchemas = {
 						'versionUpdate-6_2_8': z
 							.looseObject({
 								id: z.string().nullish(),
-								priority: z.number().nullish(),
+								priority: z.json().nullish(),
 								title: z.string().nullish(),
 								text: z.string().nullish(),
 								textArguments: z.array(z.string()).nullish(),
@@ -6549,7 +6562,7 @@ export const rocketchatEndpointOutputSchemas = {
 				statusLivechat: z.string().nullish(),
 				livechatCount: z.number().nullish(),
 				livechat: z
-					.looseObject({ maxNumberSimultaneousChat: z.string().nullish() })
+					.looseObject({ maxNumberSimultaneousChat: z.json().nullish() })
 					.nullish(),
 				bio: z.string().nullish(),
 				nickname: z.string().nullish(),
@@ -6570,12 +6583,12 @@ export const rocketchatEndpointOutputSchemas = {
 				autoImageLoad: z.boolean().nullish(),
 				emailNotificationMode: z.string().nullish(),
 				roomsListExhibitionMode: z.string().nullish(),
-				unreadAlert: z.boolean().nullish(),
+				unreadAlert: z.json().nullish(),
 				notificationsSoundVolume: z.number().nullish(),
 				desktopNotifications: z.string().nullish(),
 				mobileNotifications: z.string().nullish(),
 				enableAutoAway: z.boolean().nullish(),
-				highlights: z.array(map).nullish(),
+				highlights: z.array(z.string()).nullish(),
 				desktopNotificationDuration: z.number().nullish(),
 				viewMode: z.number().nullish(),
 				hideUsernames: z.boolean().nullish(),
@@ -6695,7 +6708,9 @@ export const rocketchatEndpointOutputSchemas = {
 				reactions: z.json().nullish(),
 				mentions: z.json().nullish(),
 				channels: z.array(map).nullish(),
-				starred: z.looseObject({ _id: z.string().nullish() }).nullish(),
+				starred: z
+					.union([z.array(map), z.looseObject({ _id: z.string().nullish() })])
+					.nullish(),
 				t: z.string().nullish(),
 				groupable: z.boolean().nullish(),
 			})
@@ -6781,9 +6796,7 @@ export const rocketchatEndpointOutputSchemas = {
 					_updatedAt: z.string().nullish(),
 					dcount: z.number().nullish(),
 					dlm: z.string().nullish(),
-					starred: z
-						.array(z.looseObject({ _id: z.string().nullish() }))
-						.nullish(),
+					starred: z.array(map).nullish(),
 				}),
 			)
 			.nullish(),
@@ -6839,7 +6852,6 @@ export const rocketchatEndpointOutputSchemas = {
 							ts: z.string().nullish(),
 							_updatedAt: z.string().nullish(),
 							alias: z.string().nullish(),
-							token: z.string().nullish(),
 							unread: z.boolean().nullish(),
 							urls: z.json().nullish(),
 							mentions: z.json().nullish(),
@@ -7160,7 +7172,6 @@ export const rocketchatEndpointOutputSchemas = {
 					etag: z.string().nullish(),
 					path: z.string().nullish(),
 					progress: z.number().nullish(),
-					token: z.string().nullish(),
 					uploadedAt: z.string().nullish(),
 					uploading: z.boolean().nullish(),
 					url: z.string().nullish(),
@@ -7257,12 +7268,7 @@ export const rocketchatEndpointOutputSchemas = {
 								.array(
 									z.looseObject({
 										type: z.string().nullish(),
-										text: z
-											.looseObject({
-												type: z.string().nullish(),
-												text: z.string().nullish(),
-											})
-											.nullish(),
+										text: z.json().nullish(),
 										blockId: z.string().nullish(),
 										appId: z.string().nullish(),
 										elements: z
@@ -7270,7 +7276,7 @@ export const rocketchatEndpointOutputSchemas = {
 												z.looseObject({
 													type: z.string().nullish(),
 													text: z.string().nullish(),
-													emoji: z.boolean().nullish(),
+													emoji: z.json().nullish(),
 												}),
 											)
 											.nullish(),
@@ -7338,41 +7344,47 @@ export const rocketchatEndpointOutputSchemas = {
 		success: z.boolean(),
 	}),
 	'channels.getHistory': z.looseObject({
-		files: z
+		count: z.number().nullish(),
+		offset: z.number().nullish(),
+		total: z.number().nullish(),
+		success: z.boolean(),
+		messages: z
 			.array(
 				z.looseObject({
 					_id: z.string().nullish(),
-					name: z.string().nullish(),
-					size: z.number().nullish(),
-					type: z.string().nullish(),
 					rid: z.string().nullish(),
-					userId: z.string().nullish(),
-					store: z.string().nullish(),
-					_updatedAt: z.string().nullish(),
-					identify: identifyRecord.nullish(),
-					complete: z.boolean().nullish(),
-					etag: z.string().nullish(),
-					path: z.string().nullish(),
-					progress: z.number().nullish(),
-					token: z.string().nullish(),
-					uploadedAt: z.string().nullish(),
-					uploading: z.boolean().nullish(),
-					url: z.string().nullish(),
-					typeGroup: z.string().nullish(),
-					user: z
+					msg: z.string().nullish(),
+					ts: z.string().nullish(),
+					u: z
 						.looseObject({
 							_id: z.string().nullish(),
 							username: z.string().nullish(),
 							name: z.string().nullish(),
 						})
 						.nullish(),
+					_updatedAt: z.string().nullish(),
+					urls: z.json().nullish(),
+					mentions: z.json().nullish(),
+					channels: z.array(map).nullish(),
+					md: z.json().nullish(),
+					replies: z.array(z.string()).nullish(),
+					tcount: z.number().nullish(),
+					tlm: z.string().nullish(),
+					attachments: z.json().nullish(),
+					editedAt: z.string().nullish(),
+					editedBy: z
+						.looseObject({
+							_id: z.string().nullish(),
+							username: z.string().nullish(),
+						})
+						.nullish(),
+					reactions: z.json().nullish(),
+					t: z.string().nullish(),
+					_hidden: z.boolean().nullish(),
+					parent: z.string().nullish(),
 				}),
 			)
 			.nullish(),
-		count: z.number().nullish(),
-		offset: z.number().nullish(),
-		total: z.number().nullish(),
-		success: z.boolean(),
 	}),
 	'channels.listMessages': z.looseObject({
 		messages: z
@@ -7434,7 +7446,6 @@ export const rocketchatEndpointOutputSchemas = {
 					etag: z.string().nullish(),
 					path: z.string().nullish(),
 					progress: z.number().nullish(),
-					token: z.string().nullish(),
 					uploadedAt: z.string().nullish(),
 					uploading: z.boolean().nullish(),
 					url: z.string().nullish(),
@@ -7699,7 +7710,7 @@ export const rocketchatEndpointOutputSchemas = {
 						})
 						.nullish(),
 					topic: z.string().nullish(),
-					muted: z.array(map).nullish(),
+					muted: z.array(z.string()).nullish(),
 					unmuted: z.array(z.string()).nullish(),
 				}),
 			)
@@ -7765,7 +7776,7 @@ export const rocketchatEndpointOutputSchemas = {
 				_updatedAt: z.string().nullish(),
 				usernames: z.array(z.string()).nullish(),
 				joinCodeRequired: z.boolean().nullish(),
-				muted: z.array(map).nullish(),
+				muted: z.array(z.string()).nullish(),
 				default: z.boolean().nullish(),
 			})
 			.nullish(),
@@ -7875,7 +7886,9 @@ export const rocketchatEndpointOutputSchemas = {
 					reactions: z.json().nullish(),
 					mentions: z.json().nullish(),
 					channels: z.array(map).nullish(),
-					starred: z.looseObject({ _id: z.string().nullish() }).nullish(),
+					starred: z
+						.union([z.array(map), z.looseObject({ _id: z.string().nullish() })])
+						.nullish(),
 					t: z.string().nullish(),
 					groupable: z.boolean().nullish(),
 					attachments: z.json().nullish(),
@@ -7913,7 +7926,6 @@ export const rocketchatEndpointOutputSchemas = {
 					instanceId: z.string().nullish(),
 					etag: z.string().nullish(),
 					path: z.string().nullish(),
-					token: z.string().nullish(),
 					uploadedAt: z.string().nullish(),
 					url: z.string().nullish(),
 				}),
@@ -7942,37 +7954,7 @@ export const rocketchatEndpointOutputSchemas = {
 		success: z.boolean(),
 	}),
 	'groups.listIntegrations': z.looseObject({
-		integrations: z
-			.array(
-				z.looseObject({
-					_id: z.string().nullish(),
-					enabled: z.boolean().nullish(),
-					username: z.string().nullish(),
-					alias: z.string().nullish(),
-					avatar: z.string().nullish(),
-					name: z.string().nullish(),
-					triggerWords: z.array(z.string()).nullish(),
-					urls: z.json().nullish(),
-					token: z.string().nullish(),
-					script: z.string().nullish(),
-					scriptEnabled: z.boolean().nullish(),
-					impersonateUser: z.boolean().nullish(),
-					scriptCompiled: z.string().nullish(),
-					scriptError: z.string().nullish(),
-					type: z.string().nullish(),
-					userId: z.string().nullish(),
-					channel: z.array(z.string()).nullish(),
-					_createdAt: z.string().nullish(),
-					_createdBy: z
-						.looseObject({
-							username: z.string().nullish(),
-							_id: z.string().nullish(),
-						})
-						.nullish(),
-					_updatedAt: z.string().nullish(),
-				}),
-			)
-			.nullish(),
+		integrations: z.array(integrationRecord).nullish(),
 		success: z.boolean(),
 	}),
 	'groups.create': z.looseObject({
@@ -7997,7 +7979,7 @@ export const rocketchatEndpointOutputSchemas = {
 					.array(
 						z.looseObject({
 							key: z.string().nullish(),
-							values: z.array(z.string()).nullish(),
+							values: z.json().nullish(),
 						}),
 					)
 					.nullish(),
@@ -8062,7 +8044,7 @@ export const rocketchatEndpointOutputSchemas = {
 					})
 					.nullish(),
 				announcement: z.string().nullish(),
-				announcementDetails: z.string().nullish(),
+				announcementDetails: z.json().nullish(),
 				customFields: z.json().nullish(),
 			})
 			.nullish(),
@@ -8102,7 +8084,8 @@ export const rocketchatEndpointOutputSchemas = {
 		success: z.boolean(),
 	}),
 	'groups.addEveryone': z.looseObject({
-		channel: z
+		success: z.boolean(),
+		group: z
 			.looseObject({
 				_id: z.string().nullish(),
 				name: z.string().nullish(),
@@ -8118,7 +8101,6 @@ export const rocketchatEndpointOutputSchemas = {
 				ts: z.string().nullish(),
 			})
 			.nullish(),
-		success: z.boolean(),
 	}),
 	'groups.removeMember': z.looseObject({
 		group: channelRecord.nullish(),
@@ -8238,7 +8220,7 @@ export const rocketchatEndpointOutputSchemas = {
 				ts: z.string().nullish(),
 				t: z.string().nullish(),
 				name: z.string().nullish(),
-				usernames: z.array(map).nullish(),
+				usernames: z.array(z.string()).nullish(),
 				msgs: z.number().nullish(),
 				usersCount: z.number().nullish(),
 				_updatedAt: z.string().nullish(),
@@ -8326,7 +8308,6 @@ export const rocketchatEndpointOutputSchemas = {
 					etag: z.string().nullish(),
 					path: z.string().nullish(),
 					progress: z.number().nullish(),
-					token: z.string().nullish(),
 					uploadedAt: z.string().nullish(),
 					uploading: z.boolean().nullish(),
 					url: z.string().nullish(),
@@ -8533,7 +8514,11 @@ export const rocketchatEndpointOutputSchemas = {
 	'rooms.unmuteUser': z.looseObject({ success: z.boolean() }),
 	'rooms.exportToEmail': z.looseObject({ success: z.boolean() }),
 	'rooms.exportToFile': z.looseObject({ success: z.boolean() }),
-	'rooms.clearHistory': z.looseObject({ success: z.boolean() }),
+	'rooms.clearHistory': z.looseObject({
+		success: z.boolean(),
+		_id: z.json().nullish(),
+		count: z.json().nullish(),
+	}),
 	'rooms.remove': z.looseObject({ success: z.boolean() }),
 	'files.upload': z.looseObject({
 		file: z
@@ -8595,7 +8580,7 @@ export const rocketchatEndpointOutputSchemas = {
 						.nullish(),
 					_updatedAt: z.string().nullish(),
 					roomId: z.string().nullish(),
-					rooms: z.number().nullish(),
+					rooms: z.json().nullish(),
 					numberOfUsers: z.number().nullish(),
 				}),
 			)
@@ -8621,7 +8606,7 @@ export const rocketchatEndpointOutputSchemas = {
 						.nullish(),
 					_updatedAt: z.string().nullish(),
 					roomId: z.string().nullish(),
-					rooms: z.number().nullish(),
+					rooms: z.json().nullish(),
 					numberOfUsers: z.number().nullish(),
 				}),
 			)
@@ -8803,8 +8788,18 @@ export const rocketchatEndpointOutputSchemas = {
 	'teams.convertToChannel': z.looseObject({ success: z.boolean() }),
 	'teams.remove': z.looseObject({ success: z.boolean() }),
 	'invites.list': z.array(invitesListRecord),
-	'invites.create': z.array(invitesListRecord),
-	'invites.remove': z.looseObject({ success: z.boolean() }),
+	'invites.create': z.looseObject({
+		_id: z.string().nullish(),
+		days: z.number().nullish(),
+		maxUses: z.number().nullish(),
+		rid: z.string().nullish(),
+		userId: z.string().nullish(),
+		createdAt: z.string().nullish(),
+		expires: z.string().nullish(),
+		uses: z.number().nullish(),
+		_updatedAt: z.string().nullish(),
+	}),
+	'invites.remove': z.json(),
 	'directory.search': z.looseObject({
 		result: z
 			.array(
@@ -9307,7 +9302,6 @@ export const rocketchatEndpointOutputSchemas = {
 				enabled: z.boolean().nullish(),
 				scriptEngine: z.string().nullish(),
 				overrideDestinationChannelEnabled: z.boolean().nullish(),
-				token: z.string().nullish(),
 				userId: z.string().nullish(),
 				_createdAt: z.string().nullish(),
 				_createdBy: z
@@ -9332,7 +9326,6 @@ export const rocketchatEndpointOutputSchemas = {
 				enabled: z.boolean().nullish(),
 				scriptEngine: z.string().nullish(),
 				overrideDestinationChannelEnabled: z.boolean().nullish(),
-				token: z.string().nullish(),
 				userId: z.string().nullish(),
 				_createdAt: z.string().nullish(),
 				_createdBy: z
@@ -9360,7 +9353,6 @@ export const rocketchatEndpointOutputSchemas = {
 				scriptEnabled: z.boolean().nullish(),
 				script: z.string().nullish(),
 				type: z.string().nullish(),
-				token: z.string().nullish(),
 				userId: z.string().nullish(),
 				_createdAt: z.string().nullish(),
 				_createdBy: z
@@ -9387,10 +9379,10 @@ export const rocketchatEndpointOutputSchemas = {
 			.looseObject({
 				type: z.string().nullish(),
 				username: z.string().nullish(),
-				channel: z.union([z.boolean(), z.array(z.json())]).nullish(),
-				scriptEnabled: z.union([z.string(), z.boolean()]).nullish(),
+				channel: z.json().nullish(),
+				scriptEnabled: z.json().nullish(),
 				name: z.string().nullish(),
-				enabled: z.union([z.string(), z.boolean()]).nullish(),
+				enabled: z.json().nullish(),
 			})
 			.nullish(),
 	}),
@@ -9419,8 +9411,14 @@ export const rocketchatEndpointOutputSchemas = {
 			.nullish(),
 		success: z.boolean(),
 	}),
-	'commands.preview': z.looseObject({ success: z.boolean() }),
-	'commands.run': z.looseObject({ success: z.boolean() }),
+	'commands.preview': z.looseObject({
+		success: z.boolean(),
+		preview: z.json().nullish(),
+	}),
+	'commands.run': z.looseObject({
+		success: z.boolean(),
+		result: z.json().nullish(),
+	}),
 	'commands.sendPreview': z.looseObject({ success: z.boolean() }),
 	'translation.listLanguages': z.looseObject({
 		languages: z
@@ -9599,7 +9597,7 @@ export const rocketchatEndpointOutputSchemas = {
 			.looseObject({
 				mic: z.boolean().nullish(),
 				cam: z.boolean().nullish(),
-				title: z.boolean().nullish(),
+				title: z.json().nullish(),
 				persistentChat: z.boolean().nullish(),
 				embedded: z.boolean().nullish(),
 			})
@@ -9812,7 +9810,10 @@ export const rocketchatEndpointOutputSchemas = {
 		total: z.number().nullish(),
 		success: z.boolean(),
 	}),
-	'moderation.getReport': z.looseObject({ success: z.boolean() }),
+	'moderation.getReport': z.looseObject({
+		success: z.boolean(),
+		report: z.json().nullish(),
+	}),
 	'moderation.reportUser': z.looseObject({ success: z.boolean() }),
 	'moderation.dismissMessageReports': z.looseObject({ success: z.boolean() }),
 	'moderation.dismissUserReports': z.looseObject({ success: z.boolean() }),
@@ -9919,15 +9920,78 @@ export const rocketchatEndpointOutputSchemas = {
 		mongoVersion: z.string().nullish(),
 		mongoStorageEngine: z.string().nullish(),
 		apps: appsRecord.nullish(),
-		uniqueUsersOfYesterday: uniqueUsersOfYesterdayRecord.nullish(),
-		uniqueDevicesOfYesterday: uniqueUsersOfYesterdayRecord.nullish(),
-		uniqueUsersOfLastMonth: uniqueUsersOfYesterdayRecord.nullish(),
-		uniqueUsersOfLastWeek: uniqueUsersOfYesterdayRecord.nullish(),
-		uniqueOSOfYesterday: uniqueUsersOfYesterdayRecord.nullish(),
-		uniqueDevicesOfLastMonth: uniqueUsersOfYesterdayRecord.nullish(),
-		uniqueOSOfLastMonth: uniqueUsersOfYesterdayRecord.nullish(),
-		uniqueDevicesOfLastWeek: uniqueUsersOfYesterdayRecord.nullish(),
-		uniqueOSOfLastWeek: uniqueUsersOfYesterdayRecord.nullish(),
+		uniqueUsersOfYesterday: z
+			.looseObject({
+				year: z.number().nullish(),
+				month: z.number().nullish(),
+				day: z.number().nullish(),
+				data: z.json().nullish(),
+			})
+			.nullish(),
+		uniqueDevicesOfYesterday: z
+			.looseObject({
+				year: z.number().nullish(),
+				month: z.number().nullish(),
+				day: z.number().nullish(),
+				data: z.json().nullish(),
+			})
+			.nullish(),
+		uniqueUsersOfLastMonth: z
+			.looseObject({
+				year: z.number().nullish(),
+				month: z.number().nullish(),
+				day: z.number().nullish(),
+				data: z.json().nullish(),
+			})
+			.nullish(),
+		uniqueUsersOfLastWeek: z
+			.looseObject({
+				year: z.number().nullish(),
+				month: z.number().nullish(),
+				day: z.number().nullish(),
+				data: z.json().nullish(),
+			})
+			.nullish(),
+		uniqueOSOfYesterday: z
+			.looseObject({
+				year: z.number().nullish(),
+				month: z.number().nullish(),
+				day: z.number().nullish(),
+				data: z.json().nullish(),
+			})
+			.nullish(),
+		uniqueDevicesOfLastMonth: z
+			.looseObject({
+				year: z.number().nullish(),
+				month: z.number().nullish(),
+				day: z.number().nullish(),
+				data: z.json().nullish(),
+			})
+			.nullish(),
+		uniqueOSOfLastMonth: z
+			.looseObject({
+				year: z.number().nullish(),
+				month: z.number().nullish(),
+				day: z.number().nullish(),
+				data: z.json().nullish(),
+			})
+			.nullish(),
+		uniqueDevicesOfLastWeek: z
+			.looseObject({
+				year: z.number().nullish(),
+				month: z.number().nullish(),
+				day: z.number().nullish(),
+				data: z.json().nullish(),
+			})
+			.nullish(),
+		uniqueOSOfLastWeek: z
+			.looseObject({
+				year: z.number().nullish(),
+				month: z.number().nullish(),
+				day: z.number().nullish(),
+				data: z.json().nullish(),
+			})
+			.nullish(),
 		services: servicesRecord.nullish(),
 		importer: importerRecord.nullish(),
 		videoConf: videoConfRecord.nullish(),
@@ -9976,7 +10040,6 @@ export const rocketchatEndpointOutputSchemas = {
 		matrixFederation: matrixFederationRecord.nullish(),
 		createdAt: z.string().nullish(),
 		_updatedAt: z.string().nullish(),
-		statsToken: z.string().nullish(),
 		success: z.boolean(),
 	}),
 	'workspace.listStatistics': z.looseObject({
@@ -10026,9 +10089,9 @@ export const rocketchatEndpointOutputSchemas = {
 					totalLivechatPublicCustomFields: z.number().nullish(),
 					livechatAutomaticForwardingUnansweredChats: z.boolean().nullish(),
 					routingAlgorithm: z.string().nullish(),
-					onHoldEnabled: z.string().nullish(),
-					lastChattedAgentPreferred: z.string().nullish(),
-					assignNewConversationsToContactManager: z.string().nullish(),
+					onHoldEnabled: z.json().nullish(),
+					lastChattedAgentPreferred: z.json().nullish(),
+					assignNewConversationsToContactManager: z.json().nullish(),
 					visitorAbandonment: z.string().nullish(),
 					emailInboxes: z.number().nullish(),
 					BusinessHours: z
@@ -10080,15 +10143,78 @@ export const rocketchatEndpointOutputSchemas = {
 					mongoVersion: z.string().nullish(),
 					mongoStorageEngine: z.string().nullish(),
 					apps: appsRecord.nullish(),
-					uniqueUsersOfYesterday: uniqueUsersOfYesterdayRecord.nullish(),
-					uniqueDevicesOfYesterday: uniqueUsersOfYesterdayRecord.nullish(),
-					uniqueUsersOfLastMonth: uniqueUsersOfYesterdayRecord.nullish(),
-					uniqueUsersOfLastWeek: uniqueUsersOfYesterdayRecord.nullish(),
-					uniqueOSOfYesterday: uniqueUsersOfYesterdayRecord.nullish(),
-					uniqueDevicesOfLastMonth: uniqueUsersOfYesterdayRecord.nullish(),
-					uniqueOSOfLastMonth: uniqueUsersOfYesterdayRecord.nullish(),
-					uniqueDevicesOfLastWeek: uniqueUsersOfYesterdayRecord.nullish(),
-					uniqueOSOfLastWeek: uniqueUsersOfYesterdayRecord.nullish(),
+					uniqueUsersOfYesterday: z
+						.looseObject({
+							year: z.number().nullish(),
+							month: z.number().nullish(),
+							day: z.number().nullish(),
+							data: z.json().nullish(),
+						})
+						.nullish(),
+					uniqueDevicesOfYesterday: z
+						.looseObject({
+							year: z.number().nullish(),
+							month: z.number().nullish(),
+							day: z.number().nullish(),
+							data: z.json().nullish(),
+						})
+						.nullish(),
+					uniqueUsersOfLastMonth: z
+						.looseObject({
+							year: z.number().nullish(),
+							month: z.number().nullish(),
+							day: z.number().nullish(),
+							data: z.json().nullish(),
+						})
+						.nullish(),
+					uniqueUsersOfLastWeek: z
+						.looseObject({
+							year: z.number().nullish(),
+							month: z.number().nullish(),
+							day: z.number().nullish(),
+							data: z.json().nullish(),
+						})
+						.nullish(),
+					uniqueOSOfYesterday: z
+						.looseObject({
+							year: z.number().nullish(),
+							month: z.number().nullish(),
+							day: z.number().nullish(),
+							data: z.json().nullish(),
+						})
+						.nullish(),
+					uniqueDevicesOfLastMonth: z
+						.looseObject({
+							year: z.number().nullish(),
+							month: z.number().nullish(),
+							day: z.number().nullish(),
+							data: z.json().nullish(),
+						})
+						.nullish(),
+					uniqueOSOfLastMonth: z
+						.looseObject({
+							year: z.number().nullish(),
+							month: z.number().nullish(),
+							day: z.number().nullish(),
+							data: z.json().nullish(),
+						})
+						.nullish(),
+					uniqueDevicesOfLastWeek: z
+						.looseObject({
+							year: z.number().nullish(),
+							month: z.number().nullish(),
+							day: z.number().nullish(),
+							data: z.json().nullish(),
+						})
+						.nullish(),
+					uniqueOSOfLastWeek: z
+						.looseObject({
+							year: z.number().nullish(),
+							month: z.number().nullish(),
+							day: z.number().nullish(),
+							data: z.json().nullish(),
+						})
+						.nullish(),
 					services: servicesRecord.nullish(),
 					importer: importerRecord.nullish(),
 					videoConf: videoConfRecord.nullish(),
@@ -10122,7 +10248,7 @@ export const rocketchatEndpointOutputSchemas = {
 					totalSubscriptionRoles: z.number().nullish(),
 					totalUserRoles: z.number().nullish(),
 					totalCustomRoles: z.number().nullish(),
-					totalWebRTCCalls: z.string().nullish(),
+					totalWebRTCCalls: z.json().nullish(),
 					uncaughtExceptionsCount: z.number().nullish(),
 					push: z.number().nullish(),
 					pushSecured: z.boolean().nullish(),
@@ -10137,7 +10263,6 @@ export const rocketchatEndpointOutputSchemas = {
 					matrixFederation: matrixFederationRecord.nullish(),
 					createdAt: z.string().nullish(),
 					_updatedAt: z.string().nullish(),
-					statsToken: z.string().nullish(),
 				}),
 			)
 			.nullish(),
@@ -10149,10 +10274,7 @@ export const rocketchatEndpointOutputSchemas = {
 	'engagement.getNewUsers': z.looseObject({
 		days: z
 			.array(
-				z.looseObject({
-					day: z.string().nullish(),
-					users: z.number().nullish(),
-				}),
+				z.looseObject({ day: z.string().nullish(), users: z.json().nullish() }),
 			)
 			.nullish(),
 		period: z
@@ -10174,7 +10296,7 @@ export const rocketchatEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					usersList: z.array(z.string()).nullish(),
-					users: z.number().nullish(),
+					users: z.json().nullish(),
 					day: z.number().nullish(),
 					month: z.number().nullish(),
 					year: z.number().nullish(),
@@ -10187,7 +10309,7 @@ export const rocketchatEndpointOutputSchemas = {
 		week: z
 			.array(
 				z.looseObject({
-					users: z.number().nullish(),
+					users: z.json().nullish(),
 					hour: z.number().nullish(),
 					day: z.number().nullish(),
 					month: z.number().nullish(),
@@ -10201,7 +10323,7 @@ export const rocketchatEndpointOutputSchemas = {
 		hours: z
 			.array(
 				z.looseObject({
-					users: z.number().nullish(),
+					users: z.json().nullish(),
 					hour: z.number().nullish(),
 				}),
 			)
@@ -10212,7 +10334,7 @@ export const rocketchatEndpointOutputSchemas = {
 		month: z
 			.array(
 				z.looseObject({
-					users: z.number().nullish(),
+					users: z.json().nullish(),
 					day: z.number().nullish(),
 					month: z.number().nullish(),
 					year: z.number().nullish(),
@@ -10226,7 +10348,7 @@ export const rocketchatEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					day: z.string().nullish(),
-					messages: z.number().nullish(),
+					messages: z.json().nullish(),
 				}),
 			)
 			.nullish(),
@@ -10248,7 +10370,7 @@ export const rocketchatEndpointOutputSchemas = {
 		origins: z
 			.array(
 				z.looseObject({
-					messages: z.number().nullish(),
+					messages: z.json().nullish(),
 					t: z.string().nullish(),
 				}),
 			)
@@ -10259,10 +10381,10 @@ export const rocketchatEndpointOutputSchemas = {
 		channels: z
 			.array(
 				z.looseObject({
-					messages: z.number().nullish(),
+					messages: z.json().nullish(),
 					t: z.string().nullish(),
 					name: z.string().nullish(),
-					usernames: z.array(z.union([map, z.string()])).nullish(),
+					usernames: z.array(z.string()).nullish(),
 				}),
 			)
 			.nullish(),
@@ -10281,7 +10403,7 @@ export const rocketchatEndpointOutputSchemas = {
 							_updatedAt: z.string().nullish(),
 						})
 						.nullish(),
-					messages: z.number().nullish(),
+					messages: z.json().nullish(),
 					lastWeekMessages: z.number().nullish(),
 					diffFromLastWeek: z.number().nullish(),
 				}),
@@ -10307,7 +10429,6 @@ export const rocketchatEndpointOutputSchemas = {
 						.looseObject({
 							_id: z.string().nullish(),
 							username: z.string().nullish(),
-							token: z.string().nullish(),
 							status: z.string().nullish(),
 						})
 						.nullish(),
@@ -10328,7 +10449,6 @@ export const rocketchatEndpointOutputSchemas = {
 							_id: z.string().nullish(),
 							rid: z.string().nullish(),
 							msg: z.string().nullish(),
-							token: z.string().nullish(),
 							alias: z.string().nullish(),
 							ts: z.string().nullish(),
 							u: z
@@ -10385,7 +10505,6 @@ export const rocketchatEndpointOutputSchemas = {
 					mentions: z.json().nullish(),
 					channels: z.array(map).nullish(),
 					md: z.json().nullish(),
-					token: z.string().nullish(),
 					alias: z.string().nullish(),
 				}),
 			)
@@ -10529,7 +10648,6 @@ export const rocketchatEndpointOutputSchemas = {
 										.nullish(),
 								})
 								.nullish(),
-							token: z.string().nullish(),
 						})
 						.nullish(),
 					expireAt: z.number().nullish(),
@@ -10588,7 +10706,7 @@ export const rocketchatEndpointOutputSchemas = {
 						.looseObject({
 							reaction: z
 								.looseObject({
-									fd: z.string().nullish(),
+									fd: z.json().nullish(),
 									ft: z.number().nullish(),
 									tt: z.number().nullish(),
 								})
@@ -10596,7 +10714,7 @@ export const rocketchatEndpointOutputSchemas = {
 							response: z
 								.looseObject({
 									avg: z.number().nullish(),
-									fd: z.string().nullish(),
+									fd: z.json().nullish(),
 									ft: z.number().nullish(),
 									total: z.number().nullish(),
 									tt: z.number().nullish(),
@@ -10663,7 +10781,6 @@ export const rocketchatEndpointOutputSchemas = {
 						.looseObject({
 							_id: z.string().nullish(),
 							username: z.string().nullish(),
-							token: z.string().nullish(),
 							status: z.string().nullish(),
 						})
 						.nullish(),
@@ -10693,7 +10810,6 @@ export const rocketchatEndpointOutputSchemas = {
 					.looseObject({
 						_id: z.string().nullish(),
 						username: z.string().nullish(),
-						token: z.string().nullish(),
 						status: z.string().nullish(),
 						activity: z.array(z.string()).nullish(),
 					})
@@ -10735,7 +10851,10 @@ export const rocketchatEndpointOutputSchemas = {
 		total: z.number().nullish(),
 		success: z.boolean(),
 	}),
-	'livechatInquiries.take': z.looseObject({ success: z.boolean() }),
+	'livechatInquiries.take': z.looseObject({
+		success: z.boolean(),
+		inquiry: z.json().nullish(),
+	}),
 	'livechatInquiries.setSla': z.looseObject({ success: z.boolean() }),
 	'livechatInquiries.putBack': z.looseObject({
 		result: z.boolean().nullish(),
@@ -10883,14 +11002,7 @@ export const rocketchatEndpointOutputSchemas = {
 							}),
 						)
 						.nullish(),
-					livechat: z
-						.union([
-							z.string(),
-							z.looseObject({
-								maxNumberSimultaneousChat: z.string().nullish(),
-							}),
-						])
-						.nullish(),
+					livechat: z.json().nullish(),
 					departments: z.array(z.string()).nullish(),
 				}),
 			)
@@ -10908,12 +11020,12 @@ export const rocketchatEndpointOutputSchemas = {
 					.array(
 						z.looseObject({
 							address: z.string().nullish(),
-							verified: z.string().nullish(),
+							verified: z.union([z.boolean(), z.string()]).nullish(),
 						}),
 					)
 					.nullish(),
 				livechat: z
-					.looseObject({ maxNumberSimultaneousChat: z.string().nullish() })
+					.looseObject({ maxNumberSimultaneousChat: z.json().nullish() })
 					.nullish(),
 			})
 			.nullish(),
@@ -10955,14 +11067,7 @@ export const rocketchatEndpointOutputSchemas = {
 							}),
 						)
 						.nullish(),
-					livechat: z
-						.union([
-							z.string(),
-							z.looseObject({
-								maxNumberSimultaneousChat: z.string().nullish(),
-							}),
-						])
-						.nullish(),
+					livechat: z.json().nullish(),
 					departments: z.array(z.string()).nullish(),
 				}),
 			)
@@ -10980,12 +11085,12 @@ export const rocketchatEndpointOutputSchemas = {
 					.array(
 						z.looseObject({
 							address: z.string().nullish(),
-							verified: z.string().nullish(),
+							verified: z.union([z.boolean(), z.string()]).nullish(),
 						}),
 					)
 					.nullish(),
 				livechat: z
-					.looseObject({ maxNumberSimultaneousChat: z.string().nullish() })
+					.looseObject({ maxNumberSimultaneousChat: z.json().nullish() })
 					.nullish(),
 			})
 			.nullish(),
@@ -11041,7 +11146,7 @@ export const rocketchatEndpointOutputSchemas = {
 		name: z.string().nullish(),
 		statusLivechat: z.string().nullish(),
 		livechat: z
-			.looseObject({ maxNumberSimultaneousChat: z.string().nullish() })
+			.looseObject({ maxNumberSimultaneousChat: z.json().nullish() })
 			.nullish(),
 		success: z.boolean(),
 	}),
@@ -11064,11 +11169,11 @@ export const rocketchatEndpointOutputSchemas = {
 					showOnOfflineForm: z.boolean().nullish(),
 					requestTagBeforeClosingChat: z.boolean().nullish(),
 					email: z.string().nullish(),
-					chatClosingTags: z.array(map).nullish(),
+					chatClosingTags: z.array(z.string()).nullish(),
 					offlineMessageChannelName: z.string().nullish(),
 					abandonedRoomsCloseCustomMessage: z.string().nullish(),
 					waitingQueueMessage: z.string().nullish(),
-					departmentsAllowedToForward: z.array(map).nullish(),
+					departmentsAllowedToForward: z.array(z.string()).nullish(),
 					fallbackForwardDepartment: z.string().nullish(),
 					_updatedAt: z.string().nullish(),
 					numAgents: z.number().nullish(),
@@ -11121,15 +11226,17 @@ export const rocketchatEndpointOutputSchemas = {
 					showOnOfflineForm: z.boolean().nullish(),
 					requestTagBeforeClosingChat: z.boolean().nullish(),
 					email: z.string().nullish(),
-					chatClosingTags: z.array(map).nullish(),
+					chatClosingTags: z.array(z.string()).nullish(),
 					offlineMessageChannelName: z.string().nullish(),
 					abandonedRoomsCloseCustomMessage: z.string().nullish(),
 					waitingQueueMessage: z.string().nullish(),
-					departmentsAllowedToForward: z.string().nullish(),
+					departmentsAllowedToForward: z
+						.union([z.array(z.string()), z.string()])
+						.nullish(),
 					_updatedAt: z.string().nullish(),
 					numAgents: z.number().nullish(),
 					ancestors: z.array(z.string()).nullish(),
-					maxNumberSimultaneousChat: z.string().nullish(),
+					maxNumberSimultaneousChat: z.json().nullish(),
 					type: z.string().nullish(),
 					visitorInactivityTimeoutInSeconds: z.string().nullish(),
 					parentId: z.string().nullish(),
@@ -11152,8 +11259,8 @@ export const rocketchatEndpointOutputSchemas = {
 					_updatedAt: z.string().nullish(),
 					abandonedRoomsCloseCustomMessage: z.string().nullish(),
 					allowReceiveForwardOffline: z.boolean().nullish(),
-					chatClosingTags: z.array(map).nullish(),
-					departmentsAllowedToForward: z.array(map).nullish(),
+					chatClosingTags: z.array(z.string()).nullish(),
+					departmentsAllowedToForward: z.array(z.string()).nullish(),
 					description: z.string().nullish(),
 					fallbackForwardDepartment: z.string().nullish(),
 					offlineMessageChannelName: z.string().nullish(),
@@ -11288,11 +11395,13 @@ export const rocketchatEndpointOutputSchemas = {
 					email: z.string().nullish(),
 					chatClosingTags: z.array(z.string()).nullish(),
 					offlineMessageChannelName: z.string().nullish(),
-					maxNumberSimultaneousChat: z.string().nullish(),
+					maxNumberSimultaneousChat: z.json().nullish(),
 					visitorInactivityTimeoutInSeconds: z.string().nullish(),
 					abandonedRoomsCloseCustomMessage: z.string().nullish(),
 					waitingQueueMessage: z.string().nullish(),
-					departmentsAllowedToForward: z.string().nullish(),
+					departmentsAllowedToForward: z
+						.union([z.array(z.string()), z.string()])
+						.nullish(),
 					_updatedAt: z.string().nullish(),
 					numAgents: z.number().nullish(),
 					ancestors: z.array(z.string()).nullish(),
@@ -11326,7 +11435,7 @@ export const rocketchatEndpointOutputSchemas = {
 		_id: z.string().nullish(),
 		success: z.boolean(),
 	}),
-	'livechatUnits.remove': z.looseObject({ success: z.boolean() }),
+	'livechatUnits.remove': z.json(),
 	'livechatTags.list': z.looseObject({
 		tags: z
 			.array(
@@ -11577,7 +11686,7 @@ export const rocketchatEndpointOutputSchemas = {
 			.nullish(),
 		success: z.boolean(),
 	}),
-	'livechatBusinessHours.save': z.looseObject({ success: z.boolean() }),
+	'livechatBusinessHours.save': z.json(),
 	'livechatBusinessHours.remove': z.looseObject({ success: z.boolean() }),
 	'livechatTriggers.list': z.looseObject({
 		triggers: z.array(triggerRecord).nullish(),
@@ -11704,10 +11813,7 @@ export const rocketchatEndpointOutputSchemas = {
 	'livechatAnalytics.listDepartmentChats': z.looseObject({
 		departments: z
 			.array(
-				z.looseObject({
-					rooms: z.number().nullish(),
-					_id: z.string().nullish(),
-				}),
+				z.looseObject({ rooms: z.json().nullish(), _id: z.string().nullish() }),
 			)
 			.nullish(),
 		count: z.number().nullish(),
@@ -11841,21 +11947,16 @@ export const rocketchatEndpointOutputSchemas = {
 		onhold: z.number().nullish(),
 		success: z.boolean(),
 	}),
-	'livechatDashboard.getChatsPerAgent': z.looseObject({
-		'test.cat': z
-			.looseObject({ open: z.number().nullish(), closed: z.number().nullish() })
-			.nullish(),
-		success: z.boolean(),
-	}),
+	'livechatDashboard.getChatsPerAgent': z.looseObject({ success: z.boolean() }),
 	'livechatDashboard.getChatsPerDepartment': z.looseObject({
 		Test: z
-			.looseObject({ open: z.number().nullish(), closed: z.number().nullish() })
+			.looseObject({ open: z.json().nullish(), closed: z.number().nullish() })
 			.nullish(),
 		Sales: z
-			.looseObject({ open: z.number().nullish(), closed: z.number().nullish() })
+			.looseObject({ open: z.json().nullish(), closed: z.number().nullish() })
 			.nullish(),
 		Finance: z
-			.looseObject({ open: z.number().nullish(), closed: z.number().nullish() })
+			.looseObject({ open: z.json().nullish(), closed: z.number().nullish() })
 			.nullish(),
 		success: z.boolean(),
 	}),

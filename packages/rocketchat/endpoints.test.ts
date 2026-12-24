@@ -117,11 +117,25 @@ const build = async (ctx: object) =>
 	);
 
 it('prefers stored credentials and keeps options to the default connection', async () => {
+	const getters = Object.entries({
+		api_key: 'stored',
+		user_id: 'stored',
+		base_url: 'https://own.example',
+	}).map(([name, value]) => ['get_' + name, async () => value] as const);
 	const saved = await build({
 		hasExplicitAccount: false,
-		keys: { get_api_key: async () => 'stored' },
+		keys: Object.fromEntries(getters),
 	});
-	expect(JSON.parse(saved)).toMatchObject({ ...options, key: 'stored' });
+	expect(JSON.parse(saved)).toEqual({
+		key: 'stored',
+		userId: 'stored',
+		baseUrl: 'https://own.example',
+	});
+	// Half of a stored sign-in is never completed from the options.
+	for (const getter of getters)
+		await expect(
+			build({ hasExplicitAccount: false, keys: Object.fromEntries([getter]) }),
+		).rejects.toThrow();
 	for (const scope of [
 		{},
 		{ hasExplicitAccount: true },
@@ -158,6 +172,21 @@ it('says what went wrong with the status and short code, without vendor text', a
 		'not allowed to do that (403, error-not-allowed)',
 	);
 	await expect(refused).rejects.not.toThrow('private');
+});
+
+it('reports a refused key as a 401 and an empty answer as a failure', async () => {
+	const check = () => call('me.get', {});
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ success: false, error: 'You must be logged in to do this.' },
+			{ status: 401 },
+		),
+	);
+	const refused = check();
+	await expect(refused).rejects.toMatchObject({ status: 401 });
+	await expect(refused).rejects.toThrow('the sign-in was refused (401');
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(check()).rejects.toThrow('not valid JSON');
 });
 
 it('asks to check the outcome only when a change may have gone through', async () => {

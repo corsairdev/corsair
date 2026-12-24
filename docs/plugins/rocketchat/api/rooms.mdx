@@ -28,14 +28,14 @@ await corsair.rocketchat.api.rooms.clearHistory({ roomId: 'ByehQjC44FwMeiLbX', l
 | `roomId` | `string` | Yes | Room ID |
 | `latest` | `string` | Yes | End of the time range, in ISO 8601 |
 | `oldest` | `string` | Yes | Start of the time range, in ISO 8601 |
-| `inclusive` | `boolean` | No | Whether messages which land on the latest and oldest dates should be included. By default, the value is false. |
-| `excludePinned` | `boolean` | No | Whether pinned messages should be deleted. By default, the value is false. |
-| `filesOnly` | `boolean` | No | Whether to only delete files and keep messages intact. By default, the value is false. |
-| `users` | `string[]` | No | Specific set of users whose content to delete. By default, the value is [], that is, everyone. |
-| `limit` | `number` | No | The amount of messages to prune. By default, the value is 0 (all). |
-| `ignoreDiscussion` | `boolean` | No | If true, discussions aren't pruned. By default, the value is false. |
+| `inclusive` | `boolean` | No | Also delete messages sent exactly at latest and oldest |
+| `excludePinned` | `boolean` | No | Keep pinned messages. Leaving this out deletes them too. |
+| `filesOnly` | `boolean` | No | Delete only the files and keep the messages. Leaving this out deletes both. |
+| `users` | `string[]` | No | Only messages of these usernames. Leaving this out deletes the messages of everyone. |
+| `limit` | `number` | No | How many messages to delete at most. 0 or leaving this out deletes all. |
+| `ignoreDiscussion` | `boolean` | No | Keep discussions. Leaving this out deletes the discussions started in that time, with all their messages. |
 | `ignoreDiscussionOrigin` | `boolean` | No | If true, keeps the message each discussion started from, and its file. Takes effect only when ignoreDiscussion is true. Applies to discussions started after the workspace was updated; older discussions are pruned as before. |
-| `ignoreThreads` | `boolean` | No | If true, threads aren't pruned. By default, the value is false. |
+| `ignoreThreads` | `boolean` | No | Keep threads. Leaving this out deletes them too. |
 
 
 
@@ -44,6 +44,8 @@ await corsair.rocketchat.api.rooms.clearHistory({ roomId: 'ByehQjC44FwMeiLbX', l
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `success` | `boolean` | Yes | — |
+| `_id` | `JsonValue \| null` | No | — |
+| `count` | `JsonValue \| null` | No | — |
 
 
 
@@ -53,9 +55,9 @@ await corsair.rocketchat.api.rooms.clearHistory({ roomId: 'ByehQjC44FwMeiLbX', l
 
 `rooms.createDiscussion`
 
-Start a discussion in a room. A notice shows in the parent room. Add people with groups.invite.
+Start a discussion in a room. A message with its name shows in the parent room. Add people with groups.invite.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.rocketchat.api.rooms.createDiscussion({ prid: 'GENERAL', t_name: 'Discussion Name' });
@@ -226,7 +228,7 @@ await corsair.rocketchat.api.rooms.get({ roomName: 'general' });
   ts?: string | null,
   t?: string | null,
   name?: string | null,
-  usernames?: Record<string, JsonValue>[] | null,
+  usernames?: string[] | null,
   msgs?: number | null,
   usersCount?: number | null,
   _updatedAt?: string | null,
@@ -825,7 +827,6 @@ await corsair.rocketchat.api.rooms.listImages({ roomId: 'ByehQjC44FwMeiLbX' });
   etag?: string | null,
   path?: string | null,
   progress?: number | null,
-  token?: string | null,
   uploadedAt?: string | null,
   uploading?: boolean | null,
   url?: string | null,
@@ -991,7 +992,7 @@ await corsair.rocketchat.api.rooms.nameExists({ roomName: 'roomName' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `roomName` | `string` | Yes | Room name. Give this or roomId. |
+| `roomName` | `string` | Yes | Only rooms with this name |
 
 
 

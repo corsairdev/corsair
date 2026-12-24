@@ -40,4 +40,6 @@ Rocket.Chat allows about 10 calls a minute for each operation unless an admin ra
 
 End-to-end encrypted rooms are not readable here. Sign-in codes, passwords, access tokens, private workspace settings and mass emails are left out. Outgoing webhooks of Rocket.Chat carry no signature, so this plugin has no events.
 
+In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin.
+
 [API reference](https://developer.rocket.chat/apidocs)

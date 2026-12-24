@@ -78,7 +78,7 @@ const reasons: Record<number, string> = {
 
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
-	if (!header) return resetAfter(response) ?? undefined;
+	if (!header) return resetAfter(response);
 	const ms = Number.isFinite(Number(header))
 		? Number(header) * 1000
 		: Date.parse(header) - Date.now();

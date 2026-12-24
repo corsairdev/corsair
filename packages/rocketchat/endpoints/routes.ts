@@ -221,6 +221,7 @@ export const routes = {
 		description: 'List the threads of a room.',
 		riskLevel: 'read',
 		query: ['offset', 'count', 'sort', 'rid', 'type', 'text'],
+		hide: ['threads[].token'],
 	},
 	'threads.listMessages': {
 		method: 'GET',
@@ -228,6 +229,7 @@ export const routes = {
 		description: 'List the replies in a thread.',
 		riskLevel: 'read',
 		query: ['offset', 'count', 'sort', 'tmid', 'aroundId'],
+		hide: ['messages[].token'],
 	},
 	'threads.syncList': {
 		method: 'GET',
@@ -235,6 +237,7 @@ export const routes = {
 		description: 'Read which threads of a room changed since a time.',
 		riskLevel: 'read',
 		query: ['sort', 'rid', 'updatedSince'],
+		hide: ['threads.update[].token'],
 	},
 	'threads.syncMessages': {
 		method: 'GET',
@@ -242,6 +245,7 @@ export const routes = {
 		description: 'Read which replies of a thread changed since a time.',
 		riskLevel: 'read',
 		query: ['offset', 'count', 'sort', 'updatedSince', 'tmid'],
+		hide: ['messages.update[].token'],
 	},
 	'threads.markRead': {
 		method: 'POST',
@@ -546,7 +550,8 @@ export const routes = {
 	'channels.addEveryone': {
 		method: 'POST',
 		path: '/api/v1/channels.addAll',
-		description: 'Add every user of the workspace to a channel.',
+		description:
+			'Add every user of the workspace to a channel. Accounts that are turned off are added too.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -1034,8 +1039,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/rooms.createDiscussion',
 		description:
-			'Start a discussion in a room. A notice shows in the parent room. Add people with groups.invite.',
-		riskLevel: 'write',
+			'Start a discussion in a room. A message with its name shows in the parent room. Add people with groups.invite.',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'rooms.join': {
@@ -1226,7 +1231,15 @@ export const routes = {
 		path: '/api/v1/teams.members',
 		description: 'List the members of a team.',
 		riskLevel: 'read',
-		query: ['teamName', 'teamId', 'name', 'username', 'status'],
+		query: [
+			'teamName',
+			'teamId',
+			'name',
+			'username',
+			'status',
+			'count',
+			'offset',
+		],
 	},
 	'teams.listRooms': {
 		method: 'GET',
@@ -1508,14 +1521,16 @@ export const routes = {
 	'users.deactivateIdle': {
 		method: 'POST',
 		path: '/api/v1/users.deactivateIdle',
-		description: 'Turn off the accounts that nobody used for a number of days.',
+		description:
+			'Turn off the accounts that nobody used for a number of days. The reply says how many.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'users.logOut': {
 		method: 'POST',
 		path: '/api/v1/users.logout',
-		description: 'Sign a user out everywhere.',
+		description:
+			'Sign a user out everywhere. Their personal access tokens stop working too.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -1529,7 +1544,8 @@ export const routes = {
 	'users.inviteByEmail': {
 		method: 'POST',
 		path: '/api/v1/sendInvitationEmail',
-		description: 'Email people an invitation to join the workspace.',
+		description:
+			'Email people an invitation to join the workspace. Addresses that are not valid are skipped without an error.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -1537,7 +1553,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/users.delete',
 		description:
-			'Delete a user. What happens to their messages depends on the workspace settings.',
+			'Delete a user and every direct message room with them. The reply lists other rooms deleted with them. What happens to their other messages depends on the workspace settings.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -1579,7 +1595,8 @@ export const routes = {
 	'roles.update': {
 		method: 'POST',
 		path: '/api/v1/roles.update',
-		description: 'Change a role. It needs a paid plan.',
+		description:
+			'Change a role. Send every setting it should keep. It needs a paid plan.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -2008,13 +2025,14 @@ export const routes = {
 		path: '/api/v1/moderation.userReports',
 		description: 'List the users who were reported themselves.',
 		riskLevel: 'read',
+		query: ['count', 'offset', 'latest', 'oldest', 'sort'],
 	},
 	'moderation.listReportsOfUser': {
 		method: 'GET',
 		path: '/api/v1/moderation.user.reportsByUserId',
 		description: 'List the reports about one user.',
 		riskLevel: 'read',
-		query: ['userId'],
+		query: ['userId', 'count', 'offset', 'sort'],
 	},
 	'moderation.listReportedMessages': {
 		method: 'GET',
@@ -2062,7 +2080,8 @@ export const routes = {
 	'moderation.removeReportedMessages': {
 		method: 'POST',
 		path: '/api/v1/moderation.user.deleteReportedMessages',
-		description: 'Delete every reported message of a user.',
+		description:
+			'Delete the newest 50 reported messages of a user and close all reports about their messages.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -2199,8 +2218,8 @@ export const routes = {
 		method: 'GET',
 		path: '/api/v1/livechat/room.join',
 		description:
-			'Join a customer conversation as an agent. A notice shows in it.',
-		riskLevel: 'write',
+			'Join a customer conversation as an agent. The visitor can see a notice about it.',
+		riskLevel: 'destructive',
 		query: ['roomId'],
 		hide: ['room.v.token', 'room.lastMessage.token'],
 	},
@@ -2208,14 +2227,15 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/livechat/room.saveInfo',
 		description:
-			'Change the topic, tags, priority or custom fields of a conversation, or the details of its visitor.',
+			"Change the topic, tags, priority or custom fields of a conversation, or the details of its visitor. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
 	'livechat.setPriority': {
 		method: 'POST',
 		path: '/api/v1/livechat/room/{rid}/priority',
-		description: 'Set the priority of a conversation.',
+		description:
+			"Set the priority of a conversation. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -2228,14 +2248,16 @@ export const routes = {
 	'livechat.hold': {
 		method: 'POST',
 		path: '/api/v1/livechat/room.onHold',
-		description: 'Put a conversation on hold until the visitor writes again.',
+		description:
+			"Put a conversation on hold until the visitor writes again. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
 	'livechat.resume': {
 		method: 'POST',
 		path: '/api/v1/livechat/room.resumeOnHold',
-		description: 'Take a conversation off hold.',
+		description:
+			"Take a conversation off hold. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -2259,7 +2281,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/livechat/transcript/{rid}',
 		description:
-			'Email the visitor the transcript when their conversation ends.',
+			'Email the visitor the transcript when their conversation ends. Only for an open conversation, and only once.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -2312,6 +2334,7 @@ export const routes = {
 		path: '/api/v1/livechat/visitors.pagesVisited/{roomId}',
 		description: 'List the website pages a visitor opened.',
 		riskLevel: 'read',
+		query: ['count', 'offset', 'sort'],
 		hide: ['pages[].token', 'pages[].navigation.token'],
 	},
 	'livechatVisitors.listChats': {
@@ -2396,7 +2419,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/livechat/inquiries.returnAsInquiry',
 		description:
-			'Put a conversation back in the queue. Its agent stops serving it.',
+			'Put a conversation back in the queue. Its agent stops serving it. The result is false when nobody was serving it.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -2441,7 +2464,8 @@ export const routes = {
 	'livechatContacts.create': {
 		method: 'POST',
 		path: '/api/v1/omnichannel/contacts',
-		description: 'Add a customer contact.',
+		description:
+			"Add a customer contact. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -2449,7 +2473,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/omnichannel/contacts.update',
 		description:
-			'Change a customer contact. A list you send replaces the one before.',
+			"Change a customer contact. A list you send replaces the one before. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -2520,7 +2544,8 @@ export const routes = {
 	'livechatAgents.toggleAvailability': {
 		method: 'POST',
 		path: '/api/v1/livechat/agent.status',
-		description: 'Switch an agent between available and not available.',
+		description:
+			'Switch an agent between available and not available. Outside business hours another agent can keep the old status, so read the status in the reply.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -2628,6 +2653,7 @@ export const routes = {
 		path: '/api/v1/livechat/departments/archived',
 		description: 'List the archived departments.',
 		riskLevel: 'read',
+		query: ['count', 'offset', 'text', 'sort'],
 	},
 	'livechatDepartments.listAgents': {
 		method: 'GET',
@@ -2673,7 +2699,8 @@ export const routes = {
 	'livechatDepartments.remove': {
 		method: 'DELETE',
 		path: '/api/v1/livechat/department/{_id}',
-		description: 'Delete a department.',
+		description:
+			'Delete a department. The workspace must allow it in its livechat settings.',
 		riskLevel: 'destructive',
 	},
 	'livechatUnits.list': {
@@ -2742,7 +2769,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/livechat/tags.save',
 		description:
-			'Create a conversation tag, or change one with its _id. It needs a paid plan.',
+			'Create a conversation tag, or change one with its _id. An unknown ID changes nothing and gives no error. It needs a paid plan.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -2776,7 +2803,8 @@ export const routes = {
 	'livechatPriorities.reset': {
 		method: 'POST',
 		path: '/api/v1/livechat/priorities.reset',
-		description: 'Give every priority its original name again.',
+		description:
+			'Give every priority its original name again. It is refused when none was renamed.',
 		riskLevel: 'destructive',
 	},
 	'livechatSlas.list': {
@@ -2802,7 +2830,8 @@ export const routes = {
 	'livechatSlas.update': {
 		method: 'PUT',
 		path: '/api/v1/livechat/sla/{slaId}',
-		description: 'Change an SLA policy. It needs a paid plan.',
+		description:
+			'Change an SLA policy. An unknown ID changes nothing and gives no error. It needs a paid plan.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -2896,16 +2925,18 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/livechat/business-hours.save',
 		description:
-			'Create business hours, or change them with their _id. They decide when visitors can chat.',
+			'Create custom business hours, or change existing ones with their _id. An unknown ID, or the type default without an ID, changes nothing and gives no error. They decide when visitors can chat.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'livechatBusinessHours.remove': {
 		method: 'POST',
 		path: '/api/v1/livechat/business-hours.remove',
-		description: 'Delete business hours. It needs a paid plan.',
+		description:
+			'Delete custom business hours. An unknown ID gives no error. It needs a paid plan.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		fixed: { type: 'custom' },
 	},
 	'livechatTriggers.list': {
 		method: 'GET',
@@ -2924,14 +2955,14 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/livechat/triggers',
 		description:
-			'Create an automatic message for website visitors, or change one with its _id.',
+			'Create an automatic message for website visitors, or change one with its _id. Every setting is replaced. An unknown ID changes nothing and gives no error.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'livechatTriggers.remove': {
 		method: 'DELETE',
 		path: '/api/v1/livechat/triggers/{_id}',
-		description: 'Delete an automatic message.',
+		description: 'Delete an automatic message. An unknown ID gives no error.',
 		riskLevel: 'destructive',
 	},
 	'livechatSetup.getAppearance': {
@@ -2943,7 +2974,8 @@ export const routes = {
 	'livechatSetup.setAppearance': {
 		method: 'POST',
 		path: '/api/v1/livechat/appearance',
-		description: 'Change how the website chat looks to visitors.',
+		description:
+			'Change how the website chat looks to visitors. Choices a setting does not know are skipped without an error.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 		whole: true,

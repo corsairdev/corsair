@@ -134,7 +134,7 @@ await corsair.rocketchat.api.users.create({
 
 `users.deactivateIdle`
 
-Turn off the accounts that nobody used for a number of days.
+Turn off the accounts that nobody used for a number of days. The reply says how many.
 
 **Risk:** `destructive`
 
@@ -300,7 +300,7 @@ await corsair.rocketchat.api.users.getStatus({});
 
 `users.inviteByEmail`
 
-Email people an invitation to join the workspace.
+Email people an invitation to join the workspace. Addresses that are not valid are skipped without an error.
 
 **Risk:** `destructive`
 
@@ -574,19 +574,19 @@ await corsair.rocketchat.api.users.listTeams({ userId: 'BsNr28znDkG8aeo7W' });
 
 `users.logOut`
 
-Sign a user out everywhere.
+Sign a user out everywhere. Their personal access tokens stop working too.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.rocketchat.api.users.logOut({});
+await corsair.rocketchat.api.users.logOut({ userId: 'BsNr28znDkG8aeo7W' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `userId` | `string` | No | The user ID to be logged out. |
+| `userId` | `string` | Yes | User ID. With your own ID this connection stops working. |
 
 
 
@@ -605,7 +605,7 @@ await corsair.rocketchat.api.users.logOut({});
 
 `users.remove`
 
-Delete a user. What happens to their messages depends on the workspace settings.
+Delete a user and every direct message room with them. The reply lists other rooms deleted with them. What happens to their other messages depends on the workspace settings.
 
 **Risk:** `destructive`
 
@@ -618,7 +618,7 @@ await corsair.rocketchat.api.users.remove({ userId: 'BsNr28znDkG8aeo7W', confirm
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `userId` | `string` | Yes | User ID |
-| `confirmRelinquish` | `boolean` | No | Go on even if the user is the last owner of a room |
+| `confirmRelinquish` | `boolean` | No | Go on even if the user is the only owner of a room. Another member becomes the owner. A private room with nobody else active in it is deleted with its messages. |
 
 
 

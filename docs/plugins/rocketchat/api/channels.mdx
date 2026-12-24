@@ -13,12 +13,12 @@ Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists ev
 
 `channels.addEveryone`
 
-Add every user of the workspace to a channel.
+Add every user of the workspace to a channel. Accounts that are turned off are added too.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.rocketchat.api.channels.addEveryone({ roomId: 'WDuJLFkjwk6L7LdFC', activeUsersOnly: true });
+await corsair.rocketchat.api.channels.addEveryone({ roomId: 'WDuJLFkjwk6L7LdFC' });
 ```
 
 **Input**
@@ -26,7 +26,6 @@ await corsair.rocketchat.api.channels.addEveryone({ roomId: 'WDuJLFkjwk6L7LdFC',
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `roomId` | `string` | Yes | Room ID |
-| `activeUsersOnly` | `boolean` | No | Add only active users. It is false by default. |
 
 
 
@@ -492,46 +491,44 @@ await corsair.rocketchat.api.channels.getHistory({ roomName: 'general' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `files` | `object[] \| null` | No | — |
 | `count` | `number \| null` | No | — |
 | `offset` | `number \| null` | No | — |
 | `total` | `number \| null` | No | — |
 | `success` | `boolean` | Yes | — |
+| `messages` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="files full type">
+<Accordion title="messages full type">
 
 ```text
 {
   _id?: string | null,
-  name?: string | null,
-  size?: number | null,
-  type?: string | null,
   rid?: string | null,
-  userId?: string | null,
-  store?: string | null,
-  _updatedAt?: string | null,
-  identify?: {
-    format?: string | null,
-    size?: {
-      width?: number | null,
-      height?: number | null
-    } | null
-  } | null,
-  complete?: boolean | null,
-  etag?: string | null,
-  path?: string | null,
-  progress?: number | null,
-  token?: string | null,
-  uploadedAt?: string | null,
-  uploading?: boolean | null,
-  url?: string | null,
-  typeGroup?: string | null,
-  user?: {
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
     _id?: string | null,
     username?: string | null,
     name?: string | null
-  } | null
+  } | null,
+  _updatedAt?: string | null,
+  urls?: JsonValue | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  md?: JsonValue | null,
+  replies?: string[] | null,
+  tcount?: number | null,
+  tlm?: string | null,
+  attachments?: JsonValue | null,
+  editedAt?: string | null,
+  editedBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  reactions?: JsonValue | null,
+  t?: string | null,
+  _hidden?: boolean | null,
+  parent?: string | null
 }[] | null
 ```
 </Accordion>
@@ -836,16 +833,13 @@ await corsair.rocketchat.api.channels.list({});
     groupable?: boolean | null,
     blocks?: {
       type?: string | null,
-      text?: {
-        type?: string | null,
-        text?: string | null
-      } | null,
+      text?: JsonValue | null,
       blockId?: string | null,
       appId?: string | null,
       elements?: {
         type?: string | null,
         text?: string | null,
-        emoji?: boolean | null
+        emoji?: JsonValue | null
       }[] | null
     }[] | null,
     editedAt?: string | null,
@@ -926,7 +920,6 @@ await corsair.rocketchat.api.channels.listFiles({ roomName: 'general' });
   etag?: string | null,
   path?: string | null,
   progress?: number | null,
-  token?: string | null,
   uploadedAt?: string | null,
   uploading?: boolean | null,
   url?: string | null,
@@ -988,15 +981,14 @@ await corsair.rocketchat.api.channels.listIntegrations({ roomId: 'ByehQjC44FwMei
   name?: string | null,
   triggerWords?: string[] | null,
   urls?: JsonValue | null,
-  token?: string | null,
   script?: string | null,
   scriptEnabled?: boolean | null,
   impersonateUser?: boolean | null,
   scriptCompiled?: string | null,
-  scriptError?: string | null,
+  scriptError?: JsonValue | null,
   type?: string | null,
   userId?: string | null,
-  channel?: Record<string, JsonValue>[] | null,
+  channel?: string[] | null,
   _createdAt?: string | null,
   _createdBy?: {
     username?: string | null,
@@ -1095,7 +1087,7 @@ await corsair.rocketchat.api.channels.listJoined({});
     md?: JsonValue | null
   } | null,
   topic?: string | null,
-  muted?: Record<string, JsonValue>[] | null,
+  muted?: string[] | null,
   unmuted?: string[] | null
 }[] | null
 ```
@@ -1586,18 +1578,7 @@ await corsair.rocketchat.api.channels.setCustomFields({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `roomId` | `string` | Yes | Room ID |
-| `customFields` | `object` | Yes | Custom fields by name, as defined in the workspace settings |
-
-<AccordionGroup>
-<Accordion title="customFields full type">
-
-```text
-{
-  organization?: string
-}
-```
-</Accordion>
-</AccordionGroup>
+| `customFields` | `Record<string, JsonValue>` | Yes | Custom fields by name, as defined in the workspace settings |
 
 
 
@@ -1706,7 +1687,7 @@ await corsair.rocketchat.api.channels.setDefault({ roomId: 'ByehQjC44FwMeiLbX', 
   _updatedAt?: string | null,
   usernames?: string[] | null,
   joinCodeRequired?: boolean | null,
-  muted?: Record<string, JsonValue>[] | null,
+  muted?: string[] | null,
   default?: boolean | null
 } | null
 ```
@@ -1796,7 +1777,7 @@ await corsair.rocketchat.api.channels.setReadOnly({ roomId: 'ByehQjC44FwMeiLbX',
   _updatedAt?: string | null,
   usernames?: string[] | null,
   joinCodeRequired?: boolean | null,
-  muted?: Record<string, JsonValue>[] | null
+  muted?: string[] | null
 } | null
 ```
 </Accordion>
@@ -1885,7 +1866,7 @@ await corsair.rocketchat.api.channels.setType({ roomId: 'WDuJLFkjwk6L7LdFC', typ
   _updatedAt?: string | null,
   usernames?: string[] | null,
   joinCodeRequired?: boolean | null,
-  muted?: Record<string, JsonValue>[] | null
+  muted?: string[] | null
 } | null
 ```
 </Accordion>

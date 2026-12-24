@@ -243,3 +243,58 @@ it('keeps an ID from reaching another path', async () => {
 	await expect(api.livechatTags.get({ tagId: '..' })).rejects.toThrow('tagId');
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it('reads replies in the form the server sends them', async () => {
+	answer({ message: { _id: 'm1', starred: [{ _id: 'u1' }] } });
+	const { message } = await api.messages.get({ msgId: 'm1' });
+	expect(message?.starred).toEqual([{ _id: 'u1' }]);
+	answer({
+		integrations: [{ _id: 'i1', channel: ['#general'], token: 'private' }],
+	});
+	const { integrations } = await api.integrations.list({});
+	expect(integrations).toEqual([{ _id: 'i1', channel: ['#general'] }]);
+	answer({ _id: 'abc', rid: 'r1', days: 1, maxUses: 0, uses: 0 });
+	expect(
+		await api.invites.create({ rid: 'r1', days: 1, maxUses: 0 }),
+	).toMatchObject({ _id: 'abc' });
+	answer({ messages: [{ _id: 'm1', msg: 'Hello' }] });
+	const { messages } = await api.channels.getHistory({ roomId: 'r1' });
+	expect(messages?.[0]?.msg).toBe('Hello');
+	answer({
+		preferences: { highlights: ['launch'] },
+	});
+	const { preferences } = await api.me.getPreferences({});
+	expect(preferences?.highlights).toEqual(['launch']);
+	// Deleting an invite or a unit answers with a bare value.
+	mock.mockImplementation(async () => Response.json(true));
+	expect(await api.invites.remove({ _id: 'abc' })).toBe(true);
+});
+
+it('takes custom fields with any name', async () => {
+	answer({});
+	await api.channels.setCustomFields({
+		roomId: 'r1',
+		customFields: { costCenter: 'A' },
+	});
+	expect(JSON.parse(String(sent().body))).toEqual({
+		roomId: 'r1',
+		customFields: { costCenter: 'A' },
+	});
+});
+
+it('never signs out its own user or adds disabled accounts by mistake', async () => {
+	await expect(api.users.logOut({} as { userId: string })).rejects.toThrow();
+	await expect(
+		api.channels.addEveryone({
+			roomId: 'r1',
+			activeUsersOnly: true,
+		} as { roomId: string }),
+	).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('reads every page of a team', async () => {
+	answer({ members: [], count: 0, offset: 50, total: 50 });
+	await api.teams.listMembers({ teamId: 't1', count: 50, offset: 50 });
+	expect(sent().url.search).toBe('?teamId=t1&count=50&offset=50');
+});

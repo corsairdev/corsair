@@ -96,6 +96,7 @@ await corsair.rocketchat.api.moderation.getReport({ reportId: 'a1b2c3d4' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `success` | `boolean` | Yes | — |
+| `report` | `JsonValue \| null` | No | — |
 
 
 
@@ -320,6 +321,9 @@ await corsair.rocketchat.api.moderation.listReportsOfUser({ userId: 'BsNr28znDkG
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `userId` | `string` | Yes | The user ID for which you want to retrieve the reports. Make sure that the user ID belongs to the user whose reports you want to retrieve. |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
 
 
 
@@ -398,7 +402,16 @@ List the users who were reported themselves.
 await corsair.rocketchat.api.moderation.listUserReports({});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `latest` | `string` | No | End of the time range, in ISO 8601 |
+| `oldest` | `string` | No | Start of the time range, in ISO 8601 |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
 
 
 **Output**
@@ -441,7 +454,7 @@ await corsair.rocketchat.api.moderation.listUserReports({});
 
 `moderation.removeReportedMessages`
 
-Delete every reported message of a user.
+Delete the newest 50 reported messages of a user and close all reports about their messages.
 
 **Risk:** `destructive`
 

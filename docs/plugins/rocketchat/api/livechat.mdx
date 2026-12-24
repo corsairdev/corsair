@@ -163,7 +163,7 @@ await corsair.rocketchat.api.livechat.forward({ roomId: 'XFzMqgn33DcsQkpJp', use
 
 `livechat.hold`
 
-Put a conversation on hold until the visitor writes again.
+Put a conversation on hold until the visitor writes again. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -193,9 +193,9 @@ await corsair.rocketchat.api.livechat.hold({ roomId: 'Z7223PfNPwH7ihQPh' });
 
 `livechat.join`
 
-Join a customer conversation as an agent. A notice shows in it.
+Join a customer conversation as an agent. The visitor can see a notice about it.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.rocketchat.api.livechat.join({ roomId: 'ByehQjC44FwMeiLbX' });
@@ -288,7 +288,6 @@ await corsair.rocketchat.api.livechat.listMessages({ rid: 'ByehQjC44FwMeiLbX' })
   mentions?: JsonValue | null,
   channels?: Record<string, JsonValue>[] | null,
   md?: JsonValue | null,
-  token?: string | null,
   alias?: string | null
 }[] | null
 ```
@@ -327,7 +326,7 @@ await corsair.rocketchat.api.livechat.listRooms({
 | `closedAt` | `object` | No | When the conversation ended |
 | `tags` | `string[]` | No | Only conversations with these tags |
 | `customFields` | `Record<string, JsonValue>` | No | Custom field values to match, by name |
-| `roomName` | `string` | No | Room name. Give this or roomId. |
+| `roomName` | `string` | No | Only rooms with this name |
 | `onhold` | `boolean` | No | Whether you want to include rooms that are on hold or not. |
 | `queued` | `boolean` | No | Include waiting conversations |
 | `units` | `string[]` | No | The unit IDs you want to include as an array of string values. |
@@ -384,7 +383,6 @@ await corsair.rocketchat.api.livechat.listRooms({
   v?: {
     _id?: string | null,
     username?: string | null,
-    token?: string | null,
     status?: string | null
   } | null,
   servedBy?: {
@@ -401,7 +399,6 @@ await corsair.rocketchat.api.livechat.listRooms({
     _id?: string | null,
     rid?: string | null,
     msg?: string | null,
-    token?: string | null,
     alias?: string | null,
     ts?: string | null,
     u?: {
@@ -559,7 +556,7 @@ await corsair.rocketchat.api.livechat.removeAllClosed({});
 
 `livechat.requestTranscriptEmail`
 
-Email the visitor the transcript when their conversation ends.
+Email the visitor the transcript when their conversation ends. Only for an open conversation, and only once.
 
 **Risk:** `destructive`
 
@@ -621,7 +618,7 @@ await corsair.rocketchat.api.livechat.requestTranscriptPdf({ rid: 'ByehQjC44FwMe
 
 `livechat.resume`
 
-Take a conversation off hold.
+Take a conversation off hold. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -651,7 +648,7 @@ await corsair.rocketchat.api.livechat.resume({ roomId: 'dCBiZX3XPWyPsa6pt' });
 
 `livechat.setPriority`
 
-Set the priority of a conversation.
+Set the priority of a conversation. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -682,7 +679,7 @@ await corsair.rocketchat.api.livechat.setPriority({ rid: 'ByehQjC44FwMeiLbX', pr
 
 `livechat.update`
 
-Change the topic, tags, priority or custom fields of a conversation, or the details of its visitor.
+Change the topic, tags, priority or custom fields of a conversation, or the details of its visitor. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -701,8 +698,8 @@ await corsair.rocketchat.api.livechat.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `guestData` | `object` | No | — |
-| `roomData` | `object` | No | — |
+| `guestData` | `object` | Yes | The visitor. The ID is always needed. |
+| `roomData` | `object` | Yes | The conversation. The ID is always needed. |
 
 <AccordionGroup>
 <Accordion title="guestData full type">
