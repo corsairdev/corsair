@@ -62,6 +62,7 @@ const refusals: [RegExp, string][] = [
 	[/^Learner memory is turned off/i, 'Learner memory is off for this school.'],
 	[/^Turn learner memory off/i, 'Turn learner memory off for them first.'],
 ];
+// The reply is untrusted, so the sentence can be anything.
 function hint(sentence: unknown) {
 	if (typeof sentence !== 'string') return '';
 	const found = refusals.find(([pattern]) => pattern.test(sentence));
@@ -191,7 +192,9 @@ export async function send(
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
 	const body = args.body === undefined ? undefined : JSON.stringify(args.body);
+	// The reply is unknown until the schema of this operation has read it.
 	const run = async (renew: boolean = false): Promise<unknown> => {
+		let accepted = false;
 		const entry = await getToken(base, clientId, key);
 		const authorization = 'Bearer ' + entry.value;
 		const headers = new Headers({
@@ -208,6 +211,7 @@ export async function send(
 				redirect: 'error',
 				signal: AbortSignal.timeout(60000),
 			});
+			accepted = res.ok && route.riskLevel !== 'read';
 			// Error replies and successful records have different envelopes.
 			const text = await read(res).catch((error) => {
 				if (res.ok) throw error;
@@ -271,12 +275,28 @@ export async function send(
 					{ retryAfter: retryAfter(res) },
 				);
 			}
+			// Blank is fine where the vendor sends nothing back. Text that can't be read leaves the outcome open.
 			if (!text.trim() && route.empty) return null;
 			if (data === undefined) throw new Error();
+			if ('noReply' in route) {
+				// Any other JSON means it worked, because the vendor documents no reply here.
+				if (info.sentence || info.code) {
+					accepted = false;
+					throw new Error();
+				}
+				return null;
+			}
 
 			return data;
 		} catch (e) {
 			if (e instanceof ApiError) throw e;
+			if (accepted)
+				throw new Error(
+					'LearnWorlds accepted ' +
+						id +
+						", but its reply couldn't be read." +
+						warning,
+				);
 			throw new Error(
 				'LearnWorlds ' +
 					id +
@@ -305,6 +325,7 @@ function errorInfo(data: unknown) {
 					code?: string;
 					statusCode?: number;
 					success?: boolean;
+					// Any type, because hint checks it.
 					error?: unknown;
 					errors?: { context?: string; code?: number }[];
 				})

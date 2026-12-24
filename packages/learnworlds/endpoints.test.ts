@@ -110,7 +110,7 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
-	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
+	const e = await call(first.id, {}).catch((err) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
 	expect(e.message).toContain('slow_down');
@@ -205,6 +205,44 @@ it('shares one form exchange and renews once for an expired grant', async () => 
 	await expect(other.courses.list({})).rejects.toMatchObject({ status: 401 });
 	expect(mock).toHaveBeenCalledTimes(7);
 });
+it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
+	const reply = async (t: Sample, body: string) => {
+		const mock = intercept();
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		return call(t.id, t.args).finally(() => mock.mockRestore());
+	};
+	const quiet = [
+		'users.unenroll',
+		'certificates.remove',
+		'certificates.revoke',
+		'seats.removeUser',
+		'groups.removeUser',
+		'spaces.remove',
+		'notes.remove',
+	];
+	const writes = wire.filter((t) => t.risk !== 'read');
+	// Cut off or not JSON: the change may have gone through.
+	for (const t of writes)
+		for (const body of ['<html>', '{"id":'])
+			await expect(reply(t, body)).rejects.toThrow(
+				/ accepted .+, but its reply couldn't be read\. Check the outcome before retrying/,
+			);
+	// Readable, but not what the reference describes.
+	for (const t of writes.filter(
+		(t) =>
+			!schemas[t.id].output.safeParse([[]]).success && !quiet.includes(t.id),
+	))
+		await expect(reply(t, '[[]]')).rejects.toThrow(
+			/ accepted .+Check the outcome before retrying/,
+		);
+	// No documented reply: blank or any JSON is a finished change, but an error in it isn't.
+	for (const t of writes.filter((t) => quiet.includes(t.id))) {
+		for (const body of ['', '{}', 'true', '{"id":"1"}'])
+			expect(await reply(t, body)).toBeNull();
+		for (const body of ['{"error":"private"}', '{"success":false}'])
+			await expect(reply(t, body)).rejects.toThrow();
+	}
+});
 it('connects a school on mylearnworlds.com from a pasted address', async () => {
 	const other = createCorsair({
 		plugins: [
@@ -291,7 +329,7 @@ it.each([
 	const mock = intercept();
 	const t = wire.find((x) => x.id === 'bulk.addTags')!;
 	mock.mockResolvedValueOnce(Response.json({ error }, { status }));
-	const e: unknown = await call(t.id, t.args).catch((err: unknown) => err);
+	const e = await call(t.id, t.args).catch((err) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e.status).toBe(status);
 	expect(e.message).toContain(text);

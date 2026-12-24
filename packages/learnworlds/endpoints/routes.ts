@@ -288,6 +288,7 @@ export const routes = {
 			"Unenroll user from product. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'users.changeExpiry': {
 		method: 'PUT',
@@ -330,6 +331,7 @@ export const routes = {
 		description: 'Delete a certificate.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'certificates.revoke': {
 		method: 'PUT',
@@ -338,6 +340,7 @@ export const routes = {
 		description: 'Revoke a certificate.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'promotions.list': {
 		method: 'GET',
@@ -792,6 +795,7 @@ export const routes = {
 			"Remove user from a seat. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'users.listSeats': {
 		method: 'GET',
@@ -868,6 +872,7 @@ export const routes = {
 			"Remove user from a user group. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'users.listGroups': {
 		method: 'GET',
@@ -958,6 +963,7 @@ export const routes = {
 		description: 'Delete a community space.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 	'spaces.listUsers': {
 		method: 'GET',
@@ -1071,5 +1077,6 @@ export const routes = {
 		description: 'Delete an admin note.',
 		riskLevel: 'destructive',
 		empty: true,
+		noReply: true,
 	},
 } as const;
