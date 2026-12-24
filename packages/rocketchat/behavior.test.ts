@@ -144,6 +144,21 @@ it('removes keys and visitor tokens, and nothing else', async () => {
 			lastMessage: { msg: 'token' },
 		},
 	]);
+	// Deleted messages come back whole from these two calls.
+	mock.mockResolvedValueOnce(
+		Response.json({
+			success: true,
+			messages: {
+				update: [],
+				remove: [{ _id: 'm1', msg: 'token', token: 'secret' }],
+			},
+		}),
+	);
+	const changes = await api.threads.syncMessages({
+		tmid: 't1',
+		updatedSince: '2026-12-01T18:00:00.000Z',
+	});
+	expect(JSON.stringify(changes)).not.toContain('secret');
 });
 
 it('lets Rocket.Chat make the password of a new user', async () => {

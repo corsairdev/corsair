@@ -237,7 +237,7 @@ export const routes = {
 		description: 'Read which threads of a room changed since a time.',
 		riskLevel: 'read',
 		query: ['sort', 'rid', 'updatedSince'],
-		hide: ['threads.update[].token'],
+		hide: ['threads.update[].token', 'threads.remove[].token'],
 	},
 	'threads.syncMessages': {
 		method: 'GET',
@@ -245,7 +245,7 @@ export const routes = {
 		description: 'Read which replies of a thread changed since a time.',
 		riskLevel: 'read',
 		query: ['offset', 'count', 'sort', 'updatedSince', 'tmid'],
-		hide: ['messages.update[].token'],
+		hide: ['messages.update[].token', 'messages.remove[].token'],
 	},
 	'threads.markRead': {
 		method: 'POST',
