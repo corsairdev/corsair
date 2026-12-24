@@ -2517,7 +2517,7 @@ export const routes = {
 		defaults: false,
 		riskLevel: 'write',
 		description:
-			'Adds an event to a calendar without inviting anyone. Use events.createWithAttendees to invite people.',
+			'Adds an event to a calendar without inviting anyone. Use events.createWithAttendees to invite people. Give from or from_ts, and to or to_ts. section is only needed when auto_detect_section is N.',
 	},
 	'events.delete': {
 		method: 'calendar.event.delete',
@@ -3126,6 +3126,7 @@ export const routes = {
 		v3: false,
 		defaults: false,
 		riskLevel: 'destructive',
-		description: 'Adds an event and invites the people in attendees.',
+		description:
+			'Adds an event and invites the people in attendees. Give from or from_ts, and to or to_ts. section is only needed when auto_detect_section is N.',
 	},
 } as const;

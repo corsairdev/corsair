@@ -132,8 +132,8 @@ pnpm add @corsair-dev/bitrix24
 | `estimateStages.list` | `bitrix24.api.estimateStages.list` | `read` | Returns the estimate stages in order. Estimates share one set of stages. |
 | `estimateStages.replace` | `bitrix24.api.estimateStages.replace` | `destructive` | Replaces the whole set of in-progress estimate stages. Stages left out are removed. |
 | `estimateStages.update` | `bitrix24.api.estimateStages.update` | `write` | Updates an estimate stage and returns its fields. |
-| `events.create` | `bitrix24.api.events.create` | `write` | Adds an event to a calendar without inviting anyone. Use events.createWithAttendees to invite people. |
-| `events.createWithAttendees` | `bitrix24.api.events.createWithAttendees` | `destructive` | Adds an event and invites the people in attendees. |
+| `events.create` | `bitrix24.api.events.create` | `write` | Adds an event to a calendar without inviting anyone. Use events.createWithAttendees to invite people. Give from or from_ts, and to or to_ts. section is only needed when auto_detect_section is N. |
+| `events.createWithAttendees` | `bitrix24.api.events.createWithAttendees` | `destructive` | Adds an event and invites the people in attendees. Give from or from_ts, and to or to_ts. section is only needed when auto_detect_section is N. |
 | `events.delete` | `bitrix24.api.events.delete` | `destructive` | Deletes an event. |
 | `events.get` | `bitrix24.api.events.get` | `read` | Retrieves information about a calendar event by its identifier. |
 | `events.list` | `bitrix24.api.events.list` | `read` | Retrieves a list of calendar events. |

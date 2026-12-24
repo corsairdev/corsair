@@ -247,6 +247,7 @@ async function download(resolved: string, record: Record<string, unknown>) {
 	});
 	const next =
 		res.status >= 300 && res.status < 400 ? res.headers.get('location') : null;
+	if (next) await res.body?.cancel();
 	// A redirect goes to file storage. The shared download only follows public https addresses and gets none of the headers above.
 	const file = next
 		? await downloadPublicFile(new URL(next, link).toString(), {
