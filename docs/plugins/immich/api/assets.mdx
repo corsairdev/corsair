@@ -72,9 +72,9 @@ await corsair.immich.api.assets.checkUploads({
 
 `assets.copyDetails`
 
-Copy the albums, favorite mark, shared links, sidecar and stack of one asset to another. A shared link then shows the second asset too, unless sharedLinks is false.
+Copy the albums, favorite mark, shared links, sidecar and stack of one asset to another. The favorite mark and sidecar of the second asset are replaced. Shared links and shared albums that show the first asset then show the second one too, unless sharedLinks and albums are false.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.immich.api.assets.copyDetails({ sourceId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', targetId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
@@ -84,9 +84,9 @@ await corsair.immich.api.assets.copyDetails({ sourceId: '3f1b6c0e-7a52-4c8d-9b1e
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `albums` | `boolean` | No | Copy album associations |
+| `albums` | `boolean` | No | Add the second asset to the albums of the first one, shared albums included. true unless it is false. |
 | `favorite` | `boolean` | No | Copy favorite status |
-| `sharedLinks` | `boolean` | No | Copy shared links |
+| `sharedLinks` | `boolean` | No | Show the second asset through the shared links of the first one too. true unless it is false. |
 | `sidecar` | `boolean` | No | Copy sidecar file |
 | `sourceId` | `string \| number` | Yes | Source asset ID |
 | `stack` | `boolean` | No | Copy stack association |
@@ -830,7 +830,7 @@ await corsair.immich.api.assets.runJob({
 
 `assets.setMetadata`
 
-Store custom values with an asset, by key. A key that exists is overwritten.
+Store custom values with an asset, by key. The whole value of a key that exists is replaced.
 
 **Risk:** `write`
 
@@ -887,7 +887,7 @@ await corsair.immich.api.assets.setMetadata({
 
 `assets.setMetadataMany`
 
-Store custom values with several assets. A key that exists is overwritten.
+Store custom values with several assets. The whole value of a key that exists is replaced.
 
 **Risk:** `write`
 
@@ -945,7 +945,7 @@ await corsair.immich.api.assets.setMetadataMany({
 
 `assets.trash`
 
-Move photos and videos to the trash. trash.restoreAssets brings them back until the server empties it, after 30 days unless its settings differ.
+Move photos and videos to the trash. trash.restoreAssets brings them back until the server empties it, after 30 days unless its settings differ. On a server with the trash switched off they are deleted for good at the next cleanup.
 
 **Risk:** `destructive`
 
@@ -977,7 +977,7 @@ Change the date, place, description, rating, favorite mark or visibility of one 
 **Risk:** `write`
 
 ```ts
-await corsair.immich.api.assets.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+await corsair.immich.api.assets.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', isFavorite: true });
 ```
 
 **Input**
@@ -1159,6 +1159,7 @@ Change the date, place, description, rating, favorite mark or visibility of seve
 ```ts
 await corsair.immich.api.assets.updateMany({
 	ids: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+	isFavorite: true,
 });
 ```
 

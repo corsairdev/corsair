@@ -16,7 +16,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Comment on or like an album or an item in it. Members of the album can see it.',
+			'Comment on or like an album or an item in it. Members of the album can see it. A second like changes nothing, a second comment is added.',
 	},
 	'activities.getStatistics': {
 		method: 'GET',
@@ -169,7 +169,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a user. The account and all its photos go after the waiting time of the server, 7 days by default, or at once with force true.',
+			"Delete a user. They can't sign in and their albums vanish for everyone at once. The account and all its photos go after the waiting time of the server, 7 days by default, or at once with force true.",
 	},
 	'adminUsers.getCalendarHeatmap': {
 		method: 'GET',
@@ -224,7 +224,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Create an album, with items if you like. Share it with albums.addUsers.',
+			'Create an album, with items if you like. Items you may not share are left out without a message, and a second album with the same name can exist. Share it with albums.addUsers.',
 	},
 	'albums.addAssetsToMany': {
 		method: 'PUT',
@@ -232,7 +232,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Add items to several albums. Everyone those albums are shared with can see them, and the server may tell members about it.',
+			'Add items to several albums. Everyone those albums are shared with can see them, and so can anyone with a public link to them. Members may get a notification or an email. Albums and items you have no right to are left out without a message.',
 	},
 	'albums.getStatistics': {
 		method: 'GET',
@@ -269,7 +269,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Add items to an album. Everyone the album is shared with can see them, and the server may tell members about it. Each item gets its own result.',
+			'Add items to an album. Everyone the album is shared with can see them, and so can anyone with a public link to it. Members may get a notification or an email. Each item gets its own result.',
 	},
 	'albums.removeAssets': {
 		method: 'DELETE',
@@ -297,8 +297,7 @@ export const routes = {
 		body: 'json',
 		empty: true,
 		riskLevel: 'destructive',
-		description:
-			'Change what a member may do in an album. The role "owner" hands the album over.',
+		description: 'Make a member of an album a viewer or an editor.',
 	},
 	'albums.removeUser': {
 		method: 'DELETE',
@@ -314,7 +313,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Share an album with other users of the server, as viewers or editors. They are told about it.',
+			'Share an album with other users of the server, as viewers or editors. They get a notification and, unless they turned it off, an email. A user who is a member already keeps the role they have.',
 	},
 	'apiKeys.list': {
 		method: 'GET',
@@ -421,7 +420,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Move photos and videos to the trash. trash.restoreAssets brings them back until the server empties it, after 30 days unless its settings differ.',
+			'Move photos and videos to the trash. trash.restoreAssets brings them back until the server empties it, after 30 days unless its settings differ. On a server with the trash switched off they are deleted for good at the next cleanup.',
 	},
 	'assets.deletePermanently': {
 		method: 'DELETE',
@@ -446,9 +445,9 @@ export const routes = {
 		path: '/assets/copy',
 		body: 'json',
 		empty: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Copy the albums, favorite mark, shared links, sidecar and stack of one asset to another. A shared link then shows the second asset too, unless sharedLinks is false.',
+			'Copy the albums, favorite mark, shared links, sidecar and stack of one asset to another. The favorite mark and sidecar of the second asset are replaced. Shared links and shared albums that show the first asset then show the second one too, unless sharedLinks and albums are false.',
 	},
 	'assets.runJob': {
 		method: 'POST',
@@ -465,7 +464,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Store custom values with several assets. A key that exists is overwritten.',
+			'Store custom values with several assets. The whole value of a key that exists is replaced.',
 	},
 	'assets.deleteMetadataMany': {
 		method: 'DELETE',
@@ -532,7 +531,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Store custom values with an asset, by key. A key that exists is overwritten.',
+			'Store custom values with an asset, by key. The whole value of a key that exists is replaced.',
 	},
 	'assets.getMetadata': {
 		method: 'GET',
@@ -688,7 +687,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Settle groups of duplicates: keep some assets and move the others to the trash.',
+			'Settle groups of duplicates: keep some assets and move the others to the trash, or delete them for good on a server with the trash switched off. Name every asset of a group. When one asset is kept, it takes over the albums, tags, rating, description, place and visibility of the others.',
 	},
 	'duplicates.dismiss': {
 		method: 'DELETE',
@@ -722,7 +721,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Remove a face from a photo. With force true it is deleted for good.',
+			'Remove a face from a photo. With force false it is hidden and stays in the database, with force true it is deleted for good.',
 	},
 	'jobs.run': {
 		method: 'POST',
@@ -730,8 +729,9 @@ export const routes = {
 		body: 'json',
 		empty: true,
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			"Start a job of the server, such as a database backup, an integrity check or a cleanup of people and tags. Needs an administrator's key.",
+			"Start a job of the server, such as a database backup, an integrity check or a cleanup of people and tags. The names that end in delete-all delete what the integrity report lists: untracked files go from the disk, and assets with a missing or changed file go to the trash. Needs an administrator's key.",
 	},
 	'libraries.list': {
 		method: 'GET',
@@ -838,7 +838,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Create a memory for a date, with assets. One of type birthday needs personId and personName in data.',
+			'Create a memory for a date, with assets. Assets that are not yours are left out without a message. One of type birthday needs personId and personName in data.',
 	},
 	'memories.getStatistics': {
 		method: 'GET',
@@ -999,14 +999,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Create a person, to give faces to with faces.create or faces.reassign.',
+			'Create a person, to give faces to with faces.create or faces.reassign. A second person with the same name can exist, so look with search.people first.',
 	},
 	'people.updateMany': {
 		method: 'PUT',
 		path: '/people',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Change several people at once, each with its own values.',
+		description:
+			'Change several people at once, each with its own values and its own result. Name and birth date also change for users who share a person with you and let you edit it.',
 	},
 	'people.deleteMany': {
 		method: 'DELETE',
@@ -1025,7 +1026,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Merge two or more people into the first one in the list. The others are removed, and this can't be undone.",
+			"Merge two or more people into the first one in the list. The others are removed, also for users who share them with you where nothing conflicts. This can't be undone.",
 	},
 	'people.listUsers': {
 		method: 'GET',
@@ -1041,7 +1042,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Give other users access to people in your library, to see, change or manage them. Leave out personIds only with type "everyone", which shares all people.',
+			'Give other users access to people in your library, to see, change or manage them. They must be in your face recognition group, and a role they have already is replaced. Leave out personIds only with type "everyone", which shares all people.',
 	},
 	'people.removeUsers': {
 		method: 'DELETE',
@@ -1065,7 +1066,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change the name, birth date, color, face picture, favorite mark or hidden mark of a person.',
+			'Change the name, birth date, color, face picture, favorite mark or hidden mark of a person. Name and birth date also change for users who share this person with you and let you edit it.',
 	},
 	'people.delete': {
 		method: 'DELETE',
@@ -1220,7 +1221,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Find photos and videos by what they show, in plain words such as "dog on a beach". Best matches first. Needs machine learning on the server. A filter narrows it by people, place, date or album, as in search.metadata. Pass assets.nextCursor back as cursor for the next page.',
+			'Find photos and videos by what they show, in plain words such as "dog on a beach". Best matches first. Needs machine learning on the server. A filter narrows it by people, place, date or album, as in search.metadata. Pass assets.nextCursor back as cursor for the next page. Immich 3.4 gives only the first page, so ask for up to 1000 with size there.',
 	},
 	'search.count': {
 		method: 'POST',
@@ -1324,7 +1325,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Make a public link to an album (type ALBUM with albumId) or to some assets (type INDIVIDUAL with assetIds). Anyone who has it can open it, so set a password or an end date where that matters. It opens at /share/ and the key in the answer.',
+			'Make a public link to an album (type ALBUM with albumId) or to some assets (type INDIVIDUAL with assetIds). Anyone who has it can open it, so set a password or an end date where that matters. It opens at /share/ and the key in the answer. With showMetadata false downloads are off too.',
 	},
 	'sharedLinks.get': {
 		method: 'GET',
@@ -1338,7 +1339,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the password, end date, slug or rights of a shared link.',
+			'Change the password, end date, slug or rights of a shared link. Only the fields sent are changed. With password null anyone who has the link can open it, and with expiresAt null it never ends.',
 	},
 	'sharedLinks.delete': {
 		method: 'DELETE',
@@ -1375,7 +1376,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Stack photos. The first one is shown on top. Stacks these photos were in are joined into the new one.',
+			'Stack photos. The first one is shown on top. A stack whose top photo is given is joined into the new one, and other photos leave the stack they were in.',
 	},
 	'stacks.deleteMany': {
 		method: 'DELETE',
@@ -1433,7 +1434,8 @@ export const routes = {
 		path: '/tags',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Create a tag, under a parent tag if you like.',
+		description:
+			'Create a tag, under a parent tag if you like. A name that exists there is refused, and tags.upsert gives the existing one.',
 	},
 	'tags.upsert': {
 		method: 'PUT',
@@ -1476,7 +1478,8 @@ export const routes = {
 		path: '/tags/{id}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Change the color or name of a tag.',
+		description:
+			'Change the color or name of a tag. With a new name the tags under it move along.',
 	},
 	'tags.delete': {
 		method: 'DELETE',
@@ -1520,7 +1523,8 @@ export const routes = {
 		path: '/trash/restore/assets',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Bring assets back from the trash.',
+		description:
+			'Bring assets back from the trash. The count is the number of ids sent, also when some were not in the trash.',
 	},
 	'users.list': {
 		method: 'GET',
@@ -1624,7 +1628,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Create a workflow. Unless enabled is false, it starts to act on assets right away. The methods for its steps come from plugins.listMethods.',
+			'Create a workflow. Unless enabled is false, it starts to act on assets right away. The answer shows no steps, workflows.get does. The methods for its steps come from plugins.listMethods.',
 	},
 	'workflows.listTriggers': {
 		method: 'GET',

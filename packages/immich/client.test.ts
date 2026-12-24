@@ -1,4 +1,5 @@
 import { send, server } from './client';
+import { immich } from './index';
 
 const options = JSON.stringify({
 	baseUrl: 'https://photos.example.org',
@@ -151,6 +152,87 @@ test('leaves passwords out of settings and links', async () => {
 		{ id, key: 'open', password: null },
 	]);
 	expect(seen[0]).toMatchObject({ oauth: { clientId: 'a' } });
+});
+
+test('leaves passwords out of the list of settings', async () => {
+	replies = [
+		json([
+			{
+				key: 'oauth.clientSecret',
+				value: 's1',
+				sources: [
+					{ source: 'default', value: '' },
+					{ source: 'database', value: 's2' },
+				],
+			},
+			{ key: 'passwordLogin.enabled', value: true, sources: [] },
+		]),
+	];
+	await expect(send(options, 'adminConfig.listFields', {})).resolves.toEqual([
+		{
+			key: 'oauth.clientSecret',
+			value: '[set]',
+			sources: [
+				{ source: 'default', value: '' },
+				{ source: 'database', value: '[set]' },
+			],
+		},
+		{ key: 'passwordLogin.enabled', value: true, sources: [] },
+	]);
+});
+
+test('keeps the slug of a shared link that a change does not name', async () => {
+	replies = [json({ id, slug: 'italy' }), json({ id, slug: 'italy' })];
+	await send(options, 'sharedLinks.update', { id, allowDownload: false });
+	expect(calls.map(({ init }) => init.method)).toEqual(['GET', 'PATCH']);
+	expect(calls[1]?.init.body).toBe('{"allowDownload":false,"slug":"italy"}');
+	calls = [];
+	replies = [json({ id, slug: null })];
+	await send(options, 'sharedLinks.update', { id, slug: null });
+	expect(calls.map(({ init }) => init.body)).toEqual(['{"slug":null}']);
+});
+
+test('changes nothing when the shared link cannot be read first', async () => {
+	replies = [json({ message: 'Shared link not found' }, 400)];
+	await expect(
+		send(options, 'sharedLinks.update', { id, allowDownload: false }),
+	).rejects.toThrow('(400)');
+	expect(calls).toHaveLength(1);
+});
+
+test('asks for an answer with a cursor', async () => {
+	await send(options, 'search.metadata', {});
+	await send(options, 'search.smart', { query: 'dog', cursor: 'abc' });
+	expect(calls.map(({ init }) => init.body)).toEqual([
+		'{"filter":{}}',
+		'{"query":"dog","cursor":"abc"}',
+	]);
+});
+
+test('never sends a key from the options to a stored address', async () => {
+	const { keyBuilder } = immich({
+		baseUrl: 'https://photos.example.org',
+		key: 'fixture',
+	});
+	const resolve = (stored: { url?: string; key?: string }) =>
+		keyBuilder?.(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				keys: {
+					get_base_url: async () => stored.url,
+					get_api_key: async () => stored.key,
+				},
+				// The rest of the context is not read here.
+			} as never,
+			'endpoint',
+		);
+	expect(await resolve({})).toBe(options);
+	expect(await resolve({ url: 'https://a.example', key: 'k' })).toBe(
+		'{"baseUrl":"https://a.example","key":"k"}',
+	);
+	await expect(resolve({ url: 'https://a.example' })).rejects.toThrow();
+	await expect(resolve({ key: 'k' })).rejects.toThrow();
 });
 
 test('deletes for good only when asked to', async () => {

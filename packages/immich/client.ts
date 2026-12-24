@@ -65,6 +65,18 @@ export async function send(
 	};
 	const route: Route = routes[id];
 	const values = prepare(id, args);
+	// Immich drops the slug of a link when a change doesn't name one.
+	// https://github.com/immich-app/immich/blob/v4.0.1/server/src/services/shared-link.service.ts
+	if (id === 'sharedLinks.update' && values.slug === undefined) {
+		const link = await run(
+			'sharedLinks.get',
+			routes['sharedLinks.get'],
+			target,
+			{ id: values.id },
+			problem,
+		);
+		values.slug = Object(link).slug ?? null;
+	}
 	let old = false;
 	try {
 		return clean(
@@ -90,9 +102,17 @@ export async function send(
 
 function prepare(id: string, args: Loose): Loose {
 	if (id === 'assets.deletePermanently') return { ...args, force: true };
+	// A search without any of these gets an answer of the old kind, which has no cursor.
+	if (
+		/^search\.(smart|metadata)$/.test(id) &&
+		args.filter === undefined &&
+		args.cursor === undefined &&
+		args.orderBy === undefined
+	)
+		return { ...args, filter: {} };
 	if (id === 'assets.upload' && args.metadata)
 		return { ...args, metadata: JSON.stringify(args.metadata) };
-	return args;
+	return { ...args };
 }
 
 // Passwords the server sends back with its settings and links, by their exact place.
@@ -103,6 +123,7 @@ function hide(place: unknown, field: string) {
 		record[field] = Array.isArray(value) ? value.map(() => '[set]') : '[set]';
 }
 
+// Runs before the schema of the operation checks the reply, so it can be anything.
 function clean(id: string, reply: unknown) {
 	const { oauth, notifications, appriseNotifications } = Object(reply);
 	if (id === 'adminConfig.get') {
@@ -110,6 +131,13 @@ function clean(id: string, reply: unknown) {
 		hide(notifications?.apprise, 'password');
 		hide(notifications?.smtp?.transport, 'password');
 	}
+	if (id === 'adminConfig.listFields' && Array.isArray(reply))
+		for (const entry of reply) {
+			const { key, sources } = Object(entry);
+			if (!/(secret|password)$/i.test(key)) continue;
+			for (const place of [entry, ...(Array.isArray(sources) ? sources : [])])
+				hide(place, 'value');
+		}
 	if (/^sharedLinks\.(list|get|create|update)$/.test(id))
 		for (const link of Array.isArray(reply) ? reply : [reply])
 			hide(link, 'password');

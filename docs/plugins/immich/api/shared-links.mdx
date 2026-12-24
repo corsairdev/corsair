@@ -55,12 +55,15 @@ await corsair.immich.api.sharedLinks.addAssets({
 
 `sharedLinks.create`
 
-Make a public link to an album (type ALBUM with albumId) or to some assets (type INDIVIDUAL with assetIds). Anyone who has it can open it, so set a password or an end date where that matters. It opens at /share/ and the key in the answer.
+Make a public link to an album (type ALBUM with albumId) or to some assets (type INDIVIDUAL with assetIds). Anyone who has it can open it, so set a password or an end date where that matters. It opens at /share/ and the key in the answer. With showMetadata false downloads are off too.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.immich.api.sharedLinks.create({ type: 'INDIVIDUAL' });
+await corsair.immich.api.sharedLinks.create({
+	type: 'INDIVIDUAL',
+	assetIds: ['3f1b6c0e-6a55-4c1c-9d0e-5b1c6a7d8e90'],
+});
 ```
 
 **Input**
@@ -69,12 +72,12 @@ await corsair.immich.api.sharedLinks.create({ type: 'INDIVIDUAL' });
 |------|------|----------|-------------|
 | `albumId` | `string \| number` | No | Album ID (for album sharing) |
 | `allowDownload` | `boolean` | No | Allow downloads |
-| `allowUpload` | `boolean` | No | Allow uploads |
+| `allowUpload` | `boolean` | No | Let anyone who has the link add files. |
 | `assetIds` | `(string \| number)[]` | No | Asset IDs (for individual assets) |
 | `description` | `string \| null` | No | Link description |
 | `expiresAt` | `string \| null` | No | Expiration date |
 | `password` | `string \| null` | No | Link password |
-| `showMetadata` | `boolean` | No | Show metadata |
+| `showMetadata` | `boolean` | No | Show dates, places and camera data. With false, downloads are off too. |
 | `slug` | `string \| null` | No | Custom URL slug |
 | `type` | `ALBUM \| INDIVIDUAL` | Yes | Shared link type |
 
@@ -713,12 +716,12 @@ await corsair.immich.api.sharedLinks.removeAssets({
 
 `sharedLinks.update`
 
-Change the password, end date, slug or rights of a shared link.
+Change the password, end date, slug or rights of a shared link. Only the fields sent are changed. With password null anyone who has the link can open it, and with expiresAt null it never ends.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.immich.api.sharedLinks.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+await corsair.immich.api.sharedLinks.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', expiresAt: '2027-01-31T00:00:00.000Z' });
 ```
 
 **Input**
@@ -727,12 +730,12 @@ await corsair.immich.api.sharedLinks.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
 | `allowDownload` | `boolean` | No | Allow downloads |
-| `allowUpload` | `boolean` | No | Allow uploads |
+| `allowUpload` | `boolean` | No | Let anyone who has the link add files. |
 | `description` | `string \| null` | No | Link description |
-| `expiresAt` | `string \| null` | No | Expiration date |
-| `password` | `string \| null` | No | Link password |
+| `expiresAt` | `string \| null` | No | When the link stops working, or null for never. |
+| `password` | `string \| null` | No | Password visitors need, or null to open the link without one. |
 | `showMetadata` | `boolean` | No | Show metadata |
-| `slug` | `string \| null` | No | Custom URL slug |
+| `slug` | `string \| null` | No | Name at the end of the address, or null for none. |
 
 
 

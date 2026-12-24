@@ -13,7 +13,7 @@ Part of the [Immich API reference](/plugins/immich/api), which lists every opera
 
 `people.create`
 
-Create a person, to give faces to with faces.create or faces.reassign.
+Create a person, to give faces to with faces.create or faces.reassign. A second person with the same name can exist, so look with search.people first.
 
 **Risk:** `write`
 
@@ -450,7 +450,7 @@ await corsair.immich.api.people.listUsers({});
 
 `people.merge`
 
-Merge two or more people into the first one in the list. The others are removed, and this can't be undone.
+Merge two or more people into the first one in the list. The others are removed, also for users who share them with you where nothing conflicts. This can't be undone.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -615,7 +615,7 @@ await corsair.immich.api.people.removeUsers({
 
 `people.shareWithUsers`
 
-Give other users access to people in your library, to see, change or manage them. Leave out personIds only with type "everyone", which shares all people.
+Give other users access to people in your library, to see, change or manage them. They must be in your face recognition group, and a role they have already is replaced. Leave out personIds only with type "everyone", which shares all people.
 
 **Risk:** `destructive`
 
@@ -623,6 +623,7 @@ Give other users access to people in your library, to see, change or manage them
 await corsair.immich.api.people.shareWithUsers({
 	role: 'read',
 	sharedWithIds: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+	personIds: ['3f1b6c0e-6a55-4c1c-9d0e-5b1c6a7d8e90'],
 });
 ```
 
@@ -646,12 +647,12 @@ await corsair.immich.api.people.shareWithUsers({
 
 `people.update`
 
-Change the name, birth date, color, face picture, favorite mark or hidden mark of a person.
+Change the name, birth date, color, face picture, favorite mark or hidden mark of a person. Name and birth date also change for users who share this person with you and let you edit it.
 
 **Risk:** `write`
 
 ```ts
-await corsair.immich.api.people.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+await corsair.immich.api.people.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', name: 'Anna' });
 ```
 
 **Input**
@@ -737,7 +738,7 @@ await corsair.immich.api.people.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e
 
 `people.updateMany`
 
-Change several people at once, each with its own values.
+Change several people at once, each with its own values and its own result. Name and birth date also change for users who share a person with you and let you edit it.
 
 **Risk:** `write`
 

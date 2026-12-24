@@ -132,9 +132,11 @@ const tagsUpdateInput = z.looseObject({
 });
 const albumUserAddInput = z.looseObject({
 	role: z
-		.enum(['editor', 'owner', 'viewer'])
+		.enum(['viewer', 'editor'])
 		.optional()
-		.describe('Album user role'),
+		.describe(
+			'viewer sees the album, editor also adds and removes items. Without it a new member is an editor.',
+		),
 	userId: id.describe('User ID'),
 });
 const assetMetadataUpsertItemInput = z.looseObject({
@@ -1698,7 +1700,9 @@ export const immichEndpointInputSchemas = {
 	'albums.updateUser': z.strictObject({
 		id: segment.describe('Album ID'),
 		userId: segment.describe('Album user ID'),
-		role: z.enum(['editor', 'owner', 'viewer']).describe('Album user role'),
+		role: z
+			.enum(['viewer', 'editor'])
+			.describe('viewer sees the album, editor also adds and removes items.'),
 	}),
 	'albums.removeUser': z.strictObject({
 		id: segment.describe('Album ID'),
@@ -2213,9 +2217,19 @@ export const immichEndpointInputSchemas = {
 		assets: z.array(assetBulkUploadCheckItemInput).describe('Assets to check'),
 	}),
 	'assets.copyDetails': z.strictObject({
-		albums: z.boolean().optional().describe('Copy album associations'),
+		albums: z
+			.boolean()
+			.optional()
+			.describe(
+				'Add the second asset to the albums of the first one, shared albums included. true unless it is false.',
+			),
 		favorite: z.boolean().optional().describe('Copy favorite status'),
-		sharedLinks: z.boolean().optional().describe('Copy shared links'),
+		sharedLinks: z
+			.boolean()
+			.optional()
+			.describe(
+				'Show the second asset through the shared links of the first one too. true unless it is false.',
+			),
 		sidecar: z.boolean().optional().describe('Copy sidecar file'),
 		sourceId: id.describe('Source asset ID'),
 		stack: z.boolean().optional().describe('Copy stack association'),
@@ -2390,7 +2404,9 @@ export const immichEndpointInputSchemas = {
 			.describe('List of duplicate groups to resolve'),
 	}),
 	'duplicates.dismiss': z.strictObject({ id: segment }),
-	'faces.list': z.strictObject({ id: id.describe('Face ID') }),
+	'faces.list': z.strictObject({
+		id: id.describe('Id of the photo or video, from search.metadata.'),
+	}),
 	'faces.create': z.strictObject({
 		assetId: id.describe('Asset ID'),
 		height: z.number().int().describe('Face bounding box height'),
@@ -2404,7 +2420,9 @@ export const immichEndpointInputSchemas = {
 	}),
 	'faces.delete': z.strictObject({
 		id: segment,
-		force: z.boolean().describe('Force delete even if person has other faces'),
+		force: z
+			.boolean()
+			.describe('true deletes the face for good, false only hides it.'),
 	}),
 	'jobs.run': z.strictObject({
 		name: z
@@ -2599,11 +2617,7 @@ export const immichEndpointInputSchemas = {
 	}),
 	'notifications.updateMany': z.strictObject({
 		ids: z.array(id).describe('Notification IDs to update'),
-		readAt: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date when notifications were read'),
+		readAt: z.string().nullable().describe('Date when notifications were read'),
 	}),
 	'notifications.deleteMany': z.strictObject({
 		ids: z.array(id).describe('Notification IDs to delete'),
@@ -2612,11 +2626,7 @@ export const immichEndpointInputSchemas = {
 	'notifications.get': z.strictObject({ id: segment }),
 	'notifications.update': z.strictObject({
 		id: segment,
-		readAt: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Date when notification was read'),
+		readAt: z.string().nullable().describe('Date when notification was read'),
 	}),
 	'notifications.delete': z.strictObject({ id: segment }),
 	'partners.list': z.strictObject({
@@ -2803,7 +2813,7 @@ export const immichEndpointInputSchemas = {
 	'queues.get': z.strictObject({ name: segment.describe('Queue name') }),
 	'queues.update': z.strictObject({
 		name: segment.describe('Queue name'),
-		isPaused: z.boolean().optional().describe('Whether to pause the queue'),
+		isPaused: z.boolean().describe('Whether to pause the queue'),
 	}),
 	'queues.listJobs': z.strictObject({
 		name: segment.describe('Queue name'),
@@ -2923,7 +2933,10 @@ export const immichEndpointInputSchemas = {
 		.strictObject({
 			albumId: id.optional().describe('Album ID (for album sharing)'),
 			allowDownload: z.boolean().optional().describe('Allow downloads'),
-			allowUpload: z.boolean().optional().describe('Allow uploads'),
+			allowUpload: z
+				.boolean()
+				.optional()
+				.describe('Let anyone who has the link add files.'),
 			assetIds: z
 				.array(id)
 				.optional()
@@ -2935,7 +2948,12 @@ export const immichEndpointInputSchemas = {
 				.describe('Link description'),
 			expiresAt: z.string().nullable().optional().describe('Expiration date'),
 			password: z.string().nullable().optional().describe('Link password'),
-			showMetadata: z.boolean().optional().describe('Show metadata'),
+			showMetadata: z
+				.boolean()
+				.optional()
+				.describe(
+					'Show dates, places and camera data. With false, downloads are off too.',
+				),
 			slug: z.string().nullable().optional().describe('Custom URL slug'),
 			type: z.enum(['ALBUM', 'INDIVIDUAL']).describe('Shared link type'),
 		})
@@ -2950,16 +2968,33 @@ export const immichEndpointInputSchemas = {
 		.strictObject({
 			id: segment,
 			allowDownload: z.boolean().optional().describe('Allow downloads'),
-			allowUpload: z.boolean().optional().describe('Allow uploads'),
+			allowUpload: z
+				.boolean()
+				.optional()
+				.describe('Let anyone who has the link add files.'),
 			description: z
 				.string()
 				.nullable()
 				.optional()
 				.describe('Link description'),
-			expiresAt: z.string().nullable().optional().describe('Expiration date'),
-			password: z.string().nullable().optional().describe('Link password'),
+			expiresAt: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('When the link stops working, or null for never.'),
+			password: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Password visitors need, or null to open the link without one.',
+				),
 			showMetadata: z.boolean().optional().describe('Show metadata'),
-			slug: z.string().nullable().optional().describe('Custom URL slug'),
+			slug: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Name at the end of the address, or null for none.'),
 		})
 		.refine(
 			(value) =>
@@ -3455,7 +3490,7 @@ export const immichEndpointOutputSchemas = {
 		id: id,
 		name: text.nullish(),
 		permissions: z.array(text).nullish(),
-		secret: text.nullish(),
+		secret: text,
 		updatedAt: text.nullish(),
 	}),
 	'apiKeys.getCurrent': z.looseObject({
@@ -3486,7 +3521,7 @@ export const immichEndpointOutputSchemas = {
 		id: id,
 		name: text.nullish(),
 		permissions: z.array(text).nullish(),
-		secret: text.nullish(),
+		secret: text,
 		updatedAt: text.nullish(),
 	}),
 	'assetFiles.list': z.array(assetFileResponseReply),

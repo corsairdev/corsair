@@ -269,7 +269,6 @@ export async function run(
 			`Immich ${id}: ${error instanceof TooLarge ? 'the answer is too large to read' : 'the answer broke off'}.${warning}`,
 		);
 	}
-	if (!bytes.length && route.empty) return null;
 	if (file) {
 		if (!bytes.length) throw new Error(`Immich ${id}: the file is empty.`);
 		return toFileOutput(
@@ -281,8 +280,16 @@ export async function run(
 	}
 	const text = bytes.toString('utf8');
 	if (route.reply === 'text') return text;
+	if (route.empty && !text.trim()) return null;
 	const data = parse(text);
 	if (data === undefined)
-		throw new Error(`Immich ${id}: the answer was not JSON.${warning}`);
+		throw new Error(
+			warning
+				? `Immich accepted ${id}, but its reply could not be read.${warning}`
+				: `Immich ${id}: the answer was not JSON.`,
+		);
+	const { error, errors, success } = Object(data);
+	if (route.empty && (error || errors?.length || success === false))
+		throw new Error(`Immich ${id}: the answer reports an error.${warning}`);
 	return data;
 }

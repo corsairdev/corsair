@@ -13,7 +13,7 @@ Part of the [Immich API reference](/plugins/immich/api), which lists every opera
 
 `albums.addAssets`
 
-Add items to an album. Everyone the album is shared with can see them, and the server may tell members about it. Each item gets its own result.
+Add items to an album. Everyone the album is shared with can see them, and so can anyone with a public link to it. Members may get a notification or an email. Each item gets its own result.
 
 **Risk:** `write`
 
@@ -56,7 +56,7 @@ await corsair.immich.api.albums.addAssets({
 
 `albums.addAssetsToMany`
 
-Add items to several albums. Everyone those albums are shared with can see them, and the server may tell members about it.
+Add items to several albums. Everyone those albums are shared with can see them, and so can anyone with a public link to them. Members may get a notification or an email. Albums and items you have no right to are left out without a message.
 
 **Risk:** `write`
 
@@ -91,14 +91,14 @@ await corsair.immich.api.albums.addAssetsToMany({
 
 `albums.addUsers`
 
-Share an album with other users of the server, as viewers or editors. They are told about it.
+Share an album with other users of the server, as viewers or editors. They get a notification and, unless they turned it off, an email. A user who is a member already keeps the role they have.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.immich.api.albums.addUsers({
 	id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
-	albumUsers: [{ role: 'editor', userId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' }],
+	albumUsers: [{ role: 'viewer', userId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' }],
 });
 ```
 
@@ -114,7 +114,7 @@ await corsair.immich.api.albums.addUsers({
 
 ```text
 {
-  role?: editor | owner | viewer,
+  role?: viewer | editor,
   userId: string | number
 }[]
 ```
@@ -182,7 +182,7 @@ await corsair.immich.api.albums.addUsers({
 
 `albums.create`
 
-Create an album, with items if you like. Share it with albums.addUsers.
+Create an album, with items if you like. Items you may not share are left out without a message, and a second album with the same name can exist. Share it with albums.addUsers.
 
 **Risk:** `write`
 
@@ -607,7 +607,7 @@ Change the name, description, cover, order or comment setting of an album.
 **Risk:** `write`
 
 ```ts
-await corsair.immich.api.albums.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+await corsair.immich.api.albums.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', albumName: 'Italy 2026' });
 ```
 
 **Input**
@@ -683,12 +683,12 @@ await corsair.immich.api.albums.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e
 
 `albums.updateUser`
 
-Change what a member may do in an album. The role "owner" hands the album over.
+Make a member of an album a viewer or an editor.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.immich.api.albums.updateUser({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', userId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', role: 'editor' });
+await corsair.immich.api.albums.updateUser({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', userId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', role: 'viewer' });
 ```
 
 **Input**
@@ -697,7 +697,7 @@ await corsair.immich.api.albums.updateUser({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Album ID |
 | `userId` | `string \| number` | Yes | Album user ID |
-| `role` | `editor \| owner \| viewer` | Yes | Album user role |
+| `role` | `viewer \| editor` | Yes | viewer sees the album, editor also adds and removes items. |
 
 
 
