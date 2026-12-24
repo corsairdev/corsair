@@ -4,11 +4,14 @@ import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { metricool, metricoolEndpointSchemas } from './index';
+import type { Route } from './transport';
 
 type Id = keyof typeof metricoolEndpointSchemas;
 type Case = {
 	id: Id;
+	// Arguments differ per operation.
 	args: Record<string, unknown>;
 	method: string;
 	path: string;
@@ -178,6 +181,33 @@ it('refuses a list reply without its list', async () => {
 		await expect(call(c.id, c.args)).rejects.toThrow('shape');
 	}
 	expect(mock).toHaveBeenCalledTimes(lists.length);
+});
+
+it('takes a change without an answer as done, and says when it cannot read one', async () => {
+	const quiet = wire.filter(
+		(c) => c.risk !== 'read' && (routes[c.id] as Route).empty,
+	);
+	expect(quiet.length).toBeGreaterThan(0);
+	for (const c of quiet) {
+		for (const body of ['', ' \n', '{}', '[]', 'true']) {
+			mock.mockResolvedValueOnce(new Response(body));
+			await expect(call(c.id, c.args)).resolves.toBeDefined();
+		}
+		for (const [body, words] of [
+			['<html></html>', 'its reply could not be read'],
+			['{"id":', 'its reply could not be read'],
+			['{"error":"private"}', 'the answer reports an error'],
+		] as const) {
+			mock.mockResolvedValueOnce(new Response(body));
+			const error: Error = await call(c.id, c.args).then(
+				() => new Error('no failure'),
+				(e) => e,
+			);
+			expect(error.message).toContain(words);
+			expect(error.message).toContain('Check the outcome before retrying.');
+			expect(error.message).not.toContain('private');
+		}
+	}
 });
 
 it('says what went wrong without repeating the reply', async () => {
@@ -453,4 +483,8 @@ const LISTS: readonly Id[] = [
 	'tags.list',
 ];
 // Checked in their own test file.
-const UNSENT: readonly string[] = [];
+const UNSENT: readonly string[] = [
+	'posts.update',
+	'library.updatePost',
+	'smartLinks.update',
+];

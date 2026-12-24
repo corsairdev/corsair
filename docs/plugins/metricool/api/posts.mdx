@@ -3570,23 +3570,12 @@ await corsair.metricool.api.posts.schedule({
 
 `posts.update`
 
-Replace a planned post. Send the whole post from posts.get with your changes, uuid included. With draft false it is published at its date.
+Change a planned post. The plugin reads the post first and sends it back with your changes, so what you leave out stays. A list or network block you send replaces the old one. With draft false the post is published at its date.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.metricool.api.posts.update({
-	id: 'abc123',
-	blogId: 123456,
-	publicationDate: { dateTime: '2027-01-15T10:00:00', timezone: 'Europe/Madrid' },
-	text: 'Our new opening hours',
-	providers: [{ network: 'facebook' }, { network: 'linkedin' }],
-	media: ['https://example.org/photo.jpg'],
-	firstCommentText: 'See you soon',
-	uuid: '3f1b6c0e',
-	draft: false,
-	autoPublish: true,
-});
+await corsair.metricool.api.posts.update({ id: 'abc123', blogId: 123456, text: 'Our opening hours in May' });
 ```
 
 **Input**
@@ -3595,10 +3584,10 @@ await corsair.metricool.api.posts.update({
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
 | `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
-| `publicationDate` | `object` | Yes | When to publish: local time with its time zone. |
-| `text` | `string` | Yes | — |
+| `publicationDate` | `object` | No | When to publish: local time with its time zone. |
+| `text` | `string` | No | — |
 | `firstCommentText` | `string` | No | — |
-| `providers` | `object[]` | Yes | Networks to publish on, such as [&#123;"network": "facebook"&#125;]. Networks: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, gmb, threads, bluesky, twitch. |
+| `providers` | `object[]` | No | Networks to publish on, such as [&#123;"network": "facebook"&#125;]. Networks: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, gmb, threads, bluesky, twitch. |
 | `media` | `string[]` | No | Public links to pictures or videos. media.normalizeUrl gives a lasting link. |
 | `autoPublish` | `boolean` | No | true publishes the post by itself at publicationDate. false sends a reminder to publish it by hand. |
 | `saveExternalMediaFiles` | `boolean` | No | — |
@@ -3619,7 +3608,6 @@ await corsair.metricool.api.posts.update({
 | `linkedinData` | `object` | No | — |
 | `gmbData` | `object` | No | — |
 | `descendants` | `object[]` | No | The next posts of the thread, each with the same fields as this one. |
-| `uuid` | `string` | No | — |
 | `postApprovalData` | `object` | No | — |
 | `threadsData` | `object` | No | Threads-specific settings of a scheduled post |
 | `blueskyData` | `object` | No | — |

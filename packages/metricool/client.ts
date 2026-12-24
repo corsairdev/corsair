@@ -10,8 +10,48 @@ const WORDS: Record<number, string> = {
 
 // The body of a failed reply can be anything.
 function problem(status: number, body: unknown): Problem {
-	const { code, error, title } = Object(body);
-	return { text: WORDS[status], code: code ?? Object(error).code ?? title };
+	const { code, detail, error, title } = Object(body);
+	// Only names that look like error names: other text could hold customer data.
+	const named = [title, code, Object(error).code].find((name) =>
+		/^([A-Z][A-Za-z]{2,60}(Exception|Error)|[A-Z]{2,}(_[A-Z]+)+)$/.test(
+			String(name),
+		),
+	);
+	const rules = Object.keys(Object(detail)).filter((name) =>
+		/^[A-Z]{2,}(_[A-Z]+)+$/.test(name),
+	);
+	return { text: WORDS[status], code: named, fields: rules };
+}
+
+// A change of a dashboard names these fields in another way than the body does.
+const MASK: Record<string, string> = {
+	viewsGoal: 'views_goal',
+	interactionsGoal: 'interactions_goal',
+	clicksGoal: 'clicks_goal',
+	from: 'from_date',
+	to: 'to_date',
+	tagIds: 'tag_ids',
+	tagMatch: 'tag_match',
+	rollingDays: 'rolling_days',
+};
+
+// These replace the whole record, so what the caller leaves out is read first.
+const CURRENT: Partial<Record<keyof typeof routes, keyof typeof routes>> = {
+	'posts.update': 'posts.get',
+	'library.updatePost': 'library.getPost',
+	'smartLinks.update': 'smartLinks.get',
+};
+
+/** Marks a post and every post of its thread as a draft. */
+function drafted(post: Record<string, unknown>): Record<string, unknown> {
+	const { descendants } = post;
+	return {
+		...post,
+		draft: true,
+		...(Array.isArray(descendants) && {
+			descendants: descendants.map((next) => drafted(Object(next))),
+		}),
+	};
 }
 
 export async function send(
@@ -19,10 +59,23 @@ export async function send(
 	id: keyof typeof routes,
 	// The arguments passed the schema of this operation.
 	args: Record<string, unknown>,
-) {
+	// The reply is checked by the schema of this operation afterwards.
+): Promise<unknown> {
 	const { key, userId } = JSON.parse(resolved);
 	if (!/^\d+$/.test(userId))
 		throw new Error('The Metricool user ID must be a number.');
+	const before = CURRENT[id];
+	if (before) {
+		const { id: record, blogId } = args;
+		const { data } = Object(
+			await send(resolved, before, { id: record, blogId }),
+		);
+		if (String(Object(data).id) !== String(record))
+			throw new Error(
+				`Metricool ${id}: the record could not be read first, so nothing was changed.`,
+			);
+		args = { ...data, ...args };
+	}
 	const route: Route = routes[id];
 	const outside = new Set([
 		...route.path.split(/[{}]/),
@@ -42,12 +95,17 @@ export async function send(
 				...(route.method === 'PATCH' && {
 					fields: Object.keys(args)
 						.filter((name) => !outside.has(name))
+						.map((name) =>
+							id === 'dashboards.update' ? (MASK[name] ?? name) : name,
+						)
 						.join(),
 				}),
+				// Metricool marks this one as required.
+				...(id === 'media.normalizeUrl' && { detailedErrors: 'false' }),
 			},
 			secrets: [key],
 		},
-		id === 'posts.createDraft' ? { ...args, draft: true } : args,
+		id === 'posts.createDraft' ? drafted(args) : args,
 		problem,
 	);
 	if (id !== 'media.normalizeUrl') return reply;

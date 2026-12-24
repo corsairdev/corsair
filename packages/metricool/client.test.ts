@@ -1,0 +1,136 @@
+import { createCorsair } from 'corsair/core';
+import { metricool } from './index';
+
+const mock = jest.spyOn(globalThis, 'fetch');
+beforeEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+const { api } = createCorsair({
+	plugins: [
+		metricool({ key: 'fixture', userId: '11', permissions: { mode: 'open' } }),
+	],
+}).metricool;
+const answer = (body: object, status = 200) =>
+	mock.mockResolvedValueOnce(Response.json(body, { status }));
+const call = (index: number) => {
+	const [address, init] = mock.mock.calls[index]!;
+	return {
+		url: new URL(String(address)),
+		method: init?.method,
+		body: init?.body ? JSON.parse(String(init.body)) : undefined,
+	};
+};
+const post = {
+	id: 7,
+	uuid: '3f1b6c0e',
+	text: 'Old text',
+	draft: true,
+	creationDate: { dateTime: '2026-11-01T10:00:00', timezone: 'Europe/Madrid' },
+	providers: [{ network: 'facebook' }],
+};
+
+it('changes one field of a post and keeps the others', async () => {
+	answer({ data: post });
+	answer({ data: { ...post, text: 'New text' } });
+	await api.posts.update({ blogId: 5, id: 7, text: 'New text' });
+	expect(call(0)).toMatchObject({ method: 'GET', body: undefined });
+	const { url, method, body } = call(1);
+	expect(method).toBe('PUT');
+	expect(url.pathname).toBe('/api/v2/scheduler/posts/7');
+	expect(url.searchParams.get('blogId')).toBe('5');
+	expect(body).toEqual({ ...post, text: 'New text' });
+});
+
+it('does the same for a library post and a smart link', async () => {
+	const kept = { id: 8, media: [{ url: 'https://example.org/a.jpg' }] };
+	answer({ data: { ...kept, saveExternalMediaFiles: false } });
+	answer({ data: { id: 8 } });
+	await api.library.updatePost({
+		blogId: 5,
+		id: 8,
+		saveExternalMediaFiles: true,
+	});
+	expect(call(1).body).toEqual({ ...kept, saveExternalMediaFiles: true });
+	answer({ data: { id: 9, name: 'Old', slug: 'a', version: 2 } });
+	answer({ data: { id: 9 } });
+	await api.smartLinks.update({ blogId: 5, id: 9, name: 'New' });
+	expect(call(3).body).toEqual({ id: 9, name: 'New', slug: 'a', version: 2 });
+});
+
+it('changes nothing when the record cannot be read first', async () => {
+	answer({ data: {} });
+	await expect(
+		api.posts.update({ blogId: 5, id: 7, text: 'New' }),
+	).rejects.toThrow('nothing was changed');
+	answer({}, 404);
+	await expect(
+		api.posts.update({ blogId: 5, id: 7, text: 'New' }),
+	).rejects.toMatchObject({ status: 404 });
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+
+it('names the changed fields of a dashboard as Metricool does', async () => {
+	answer({ data: { id: 25 } });
+	await api.dashboards.update({
+		blogId: 5,
+		dashboardId: 25,
+		title: 'May',
+		viewsGoal: 10,
+		rollingDays: null,
+		confirmContentRemoval: true,
+	});
+	const { url, body } = call(0);
+	expect(url.searchParams.get('fields')).toBe('title,views_goal,rolling_days');
+	expect(url.searchParams.get('confirmContentRemoval')).toBe('true');
+	expect(body).toEqual({ title: 'May', viewsGoal: 10, rollingDays: null });
+});
+
+it('takes null to clear an assignee or a state', async () => {
+	answer({ data: { id: 7 } });
+	await api.library.setAssignee({ blogId: 5, postId: 7, assigneeUserId: null });
+	expect(call(0).body).toEqual({ assigneeUserId: null });
+	answer({ data: { id: 7 } });
+	await api.library.setState({ blogId: 5, postId: 7, stateId: null });
+	expect(call(1).body).toEqual({ stateId: null });
+});
+
+it('saves every post of a thread as a draft', async () => {
+	answer({ data: post });
+	const { creationDate: publicationDate, providers } = post;
+	const part = (text: string) => ({ text, publicationDate, providers });
+	await api.posts.createDraft({
+		blogId: 5,
+		...part('One'),
+		descendants: [
+			{ ...part('Two'), autoPublish: true, descendants: [part('Three')] },
+		],
+	});
+	const saved = (text: string) => ({ ...part(text), draft: true });
+	expect(call(0).body).toEqual({
+		...saved('One'),
+		descendants: [
+			{ ...saved('Two'), autoPublish: true, descendants: [saved('Three')] },
+		],
+	});
+});
+
+it('repeats only names of errors, never other words of the reply', async () => {
+	answer(
+		{
+			title: 'DomainValidationException',
+			code: '400',
+			detail: { MISSING_FIRST_DM: 'Ana Perez has no message', 'Ana Perez': 1 },
+		},
+		400,
+	);
+	const known: Error = await api.brands.list({}).catch((error) => error);
+	expect(known.message).toContain('DomainValidationException');
+	expect(known.message).toContain('Check MISSING_FIRST_DM.');
+	expect(known.message).not.toContain('Ana');
+	answer({ title: 'acme-secret-campaign', code: 'AnaPerez' }, 400);
+	const other: Error = await api.brands.list({}).catch((error) => error);
+	expect(other.message).not.toMatch(/acme|Ana/);
+});

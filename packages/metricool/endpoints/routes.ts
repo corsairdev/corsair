@@ -2079,8 +2079,10 @@ export const routes = {
 		path: '/v2/scheduler/library/posts/{id}',
 		query: ['blogId'],
 		body: 'json',
+		repeat: ['id'],
 		riskLevel: 'destructive',
-		description: 'Replace a library post. Fields left out are emptied.',
+		description:
+			'Change a library post. The plugin reads it first, so what you leave out stays. A list or network block you send replaces the old one.',
 	},
 	'library.deletePost': {
 		method: 'DELETE',
@@ -2264,7 +2266,7 @@ export const routes = {
 		repeat: ['id'],
 		riskLevel: 'destructive',
 		description:
-			'Replace a planned post. Send the whole post from posts.get with your changes, uuid included. With draft false it is published at its date.',
+			'Change a planned post. The plugin reads the post first and sends it back with your changes, so what you leave out stays. A list or network block you send replaces the old one. With draft false the post is published at its date.',
 	},
 	'posts.reschedule': {
 		method: 'PATCH',
@@ -2514,9 +2516,10 @@ export const routes = {
 		path: '/v2/smart-links/links/{id}',
 		query: ['blogId'],
 		body: 'json',
+		repeat: ['id'],
 		riskLevel: 'destructive',
 		description:
-			'Replace the public page of a smart link. Send the whole link from smartLinks.get with your changes.',
+			'Change the public page of a smart link. The plugin reads the link first, so what you leave out stays. The content you send replaces the old content.',
 	},
 	'smartLinks.delete': {
 		method: 'DELETE',

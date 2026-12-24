@@ -1362,7 +1362,7 @@ const tweetReply = z.looseObject({
 	retweetCount: count.nullish(),
 	linkClicks: count.nullish(),
 	promoted: flag.nullish(),
-	metricsV2: z.record(z.string(), map).nullish(),
+	metricsV2: map.nullish(),
 	userName: text.nullish(),
 	screenName: text.nullish(),
 	followers: count.nullish(),
@@ -1568,7 +1568,7 @@ const adgroupReply = z.looseObject({
 	currency: text.nullish(),
 	biddingStrategyType: text.nullish(),
 	maxCPC: count.nullish(),
-	metrics: z.record(z.string(), map).nullish(),
+	metrics: map.nullish(),
 });
 const mediaItemReply = z.looseObject({
 	url: text.nullish(),
@@ -1604,7 +1604,7 @@ const campaignReply = z.looseObject({
 	lifetimeBudget: count.nullish(),
 	currency: text.nullish(),
 	biddingStrategyType: text.nullish(),
-	metrics: z.record(z.string(), map).nullish(),
+	metrics: map.nullish(),
 });
 const keywordReply = z.looseObject({
 	name: text.nullish(),
@@ -1617,7 +1617,7 @@ const keywordReply = z.looseObject({
 	searchScore: count.nullish(),
 	creativityScore: count.nullish(),
 	landingScore: count.nullish(),
-	metrics: z.record(z.string(), map).nullish(),
+	metrics: map.nullish(),
 });
 const summaryReply = z.looseObject({
 	numOfRecommendations: count.nullish(),
@@ -1632,7 +1632,7 @@ const adRecommendationReply = z.looseObject({
 	campaignName: text.nullish(),
 	dismissed: flag.nullish(),
 	currency: text.nullish(),
-	details: z.record(z.string(), map).nullish(),
+	details: map.nullish(),
 });
 const recommendationsResponseReply = z.looseObject({
 	summary: summaryReply.nullish(),
@@ -1664,7 +1664,7 @@ const brandSummaryPostReply = z.looseObject({
 	picture: text.nullish(),
 	publicationDate: dateTimeInfoReply.nullish(),
 	type: text.nullish(),
-	metrics: z.record(z.string(), map).nullish(),
+	metrics: map.nullish(),
 	tags: z.array(brandTagReply).nullish(),
 });
 const googleAdsCampaignReply = z.looseObject({
@@ -1697,7 +1697,7 @@ const tikTokAdsCampaignReply = z.looseObject({
 	objective: text.nullish(),
 	updated: dateTimeInfoReply.nullish(),
 	currency: text.nullish(),
-	metrics: z.record(z.string(), map).nullish(),
+	metrics: map.nullish(),
 	tags: z.array(brandTagReply).nullish(),
 });
 const seriesValueReply = z.looseObject({
@@ -2108,8 +2108,8 @@ const flowResponseReply = z.looseObject({
 	flowType: text.nullish(),
 	socialNetwork: text.nullish(),
 	status: text.nullish(),
-	triggerConfig: z.record(z.string(), map).nullish(),
-	actionsConfig: z.record(z.string(), map).nullish(),
+	triggerConfig: map.nullish(),
+	actionsConfig: map.nullish(),
 	creatorUserId: id.nullish(),
 	creatorAgencyId: id.nullish(),
 	creatorAgencyUserId: id.nullish(),
@@ -2208,7 +2208,7 @@ const messageReply = z.looseObject({
 	text: text.nullish(),
 	publicationDateTime: text.nullish(),
 	attachments: z.array(text).nullish(),
-	properties: z.record(z.string(), map).nullish(),
+	properties: map.nullish(),
 	status: text.nullish(),
 });
 const conversationReply = z.looseObject({
@@ -2272,7 +2272,7 @@ const elementReply = z.looseObject({
 	mediaUrls: z.array(text).nullish(),
 	commentCount: count.nullish(),
 	reactionCount: count.nullish(),
-	properties: z.record(z.string(), map).nullish(),
+	properties: map.nullish(),
 });
 const commentReply = z.looseObject({
 	parentId: id.nullish(),
@@ -2281,7 +2281,7 @@ const commentReply = z.looseObject({
 	owner: text.nullish(),
 	text: text.nullish(),
 	mediaUrl: text.nullish(),
-	properties: z.record(z.string(), map).nullish(),
+	properties: map.nullish(),
 });
 const rootCommentReply = z.looseObject({
 	element: elementReply.nullish(),
@@ -2290,7 +2290,7 @@ const rootCommentReply = z.looseObject({
 	owner: text.nullish(),
 	text: text.nullish(),
 	mediaUrl: text.nullish(),
-	properties: z.record(z.string(), map).nullish(),
+	properties: map.nullish(),
 	comments: z.array(commentReply).nullish(),
 });
 const postCommentsThreadReply = z.looseObject({
@@ -2312,7 +2312,7 @@ const businessLocationReply = z.looseObject({
 	id: id.nullish(),
 	url: text.nullish(),
 	description: text.nullish(),
-	properties: z.record(z.string(), map).nullish(),
+	properties: map.nullish(),
 });
 const reviewReply = z.looseObject({
 	id: id.nullish(),
@@ -2364,7 +2364,7 @@ const onboardingDataReply = z.looseObject({
 	goal: z.array(text).nullish(),
 	networks: z.array(text).nullish(),
 	phone: text.nullish(),
-	partnersOnboardings: z.array(z.record(z.string(), map)).nullish(),
+	partnersOnboardings: z.array(map).nullish(),
 });
 const vendastaDataReply = z.looseObject({
 	accountId: id.nullish(),
@@ -3720,7 +3720,7 @@ const contentReply = z.looseObject({
 	header: headerReply.nullish(),
 });
 const smartLinkReply = z.looseObject({
-	appearance: z.record(z.string(), map).nullish(),
+	appearance: map.nullish(),
 	id: id.nullish(),
 	slug: text.nullish(),
 	name: text.nullish(),
@@ -5461,14 +5461,12 @@ export const metricoolEndpointInputSchemas = {
 		status: z
 			.enum(['DRAFT', 'ACTIVE', 'INACTIVE'])
 			.describe('Initial flow status'),
-		triggerConfig: z
-			.record(z.string(), map)
-			.describe('Trigger configuration defining when the flow is activated'),
-		actionsConfig: z
-			.record(z.string(), map)
-			.describe(
-				'Actions configuration defining what the flow does when triggered',
-			),
+		triggerConfig: map.describe(
+			'Trigger configuration defining when the flow is activated',
+		),
+		actionsConfig: map.describe(
+			'Actions configuration defining what the flow does when triggered',
+		),
 	}),
 	'flows.getUsage': z.strictObject({
 		blogId: id.describe('Id of the brand, from brands.list.'),
@@ -5540,14 +5538,12 @@ export const metricoolEndpointInputSchemas = {
 			.describe(
 				'Flow status. PAUSED_NO_QUOTA, PAUSED_NO_ADDON and PAUSED_DISCONNECTION leave the stored status as it is: send them back to save the changes of a paused flow without changing its status (the stored one wins)',
 			),
-		triggerConfig: z
-			.record(z.string(), map)
-			.describe('Trigger configuration defining when the flow is activated'),
-		actionsConfig: z
-			.record(z.string(), map)
-			.describe(
-				'Actions configuration defining what the flow does when triggered',
-			),
+		triggerConfig: map.describe(
+			'Trigger configuration defining when the flow is activated',
+		),
+		actionsConfig: map.describe(
+			'Actions configuration defining what the flow does when triggered',
+		),
 	}),
 	'flows.delete': z.strictObject({
 		id: segment.describe('Flow identifier'),
@@ -5914,10 +5910,12 @@ export const metricoolEndpointInputSchemas = {
 		rollingDays: z
 			.number()
 			.int()
+			.min(1)
 			.max(365)
+			.nullable()
 			.optional()
 			.describe(
-				"Tag dashboards only: last X days up to yesterday, 1 to 365. Listing 'rolling_days' without it goes back to fixed dates, which then need 'from_date' and 'to_date'.",
+				'Tag dashboards only: last X days up to yesterday, 1 to 365. null goes back to fixed dates, which then need from and to.',
 			),
 	}),
 	'dashboards.delete': z.strictObject({
@@ -6313,6 +6311,7 @@ export const metricoolEndpointInputSchemas = {
 				'Ids of the library posts to move. Must not be empty; duplicates are collapsed.',
 			),
 		stateId: id
+			.nullable()
 			.optional()
 			.describe(
 				"Workflow state id to set on every post; null (or omitted) to move them to 'Sin asignar'.",
@@ -6365,9 +6364,11 @@ export const metricoolEndpointInputSchemas = {
 		postId: segment.describe('id of the library post.'),
 		blogId: id.describe('Id of the brand, from brands.list.'),
 		assigneeUserId: id
+			.nullable()
 			.optional()
 			.describe('Regular user id to assign; null (or omitted) to unassign.'),
 		assigneeAgencyUserId: id
+			.nullable()
 			.optional()
 			.describe(
 				'Agency user id (agency end client) to assign; null (or omitted) to unassign. Mutually exclusive with assigneeUserId.',
@@ -6377,6 +6378,7 @@ export const metricoolEndpointInputSchemas = {
 		postId: segment.describe('id of the library post.'),
 		blogId: id.describe('Id of the brand, from brands.list.'),
 		stateId: id
+			.nullable()
 			.optional()
 			.describe(
 				"Workflow state id to set; null (or omitted) to move the post to 'Sin asignar'.",
@@ -6622,13 +6624,14 @@ export const metricoolEndpointInputSchemas = {
 	'posts.update': z.strictObject({
 		id: segment,
 		blogId: id.describe('Id of the brand, from brands.list.'),
-		publicationDate: dateTimeInfoInput.describe(
-			'When to publish: local time with its time zone.',
-		),
-		text: z.string(),
+		publicationDate: dateTimeInfoInput
+			.optional()
+			.describe('When to publish: local time with its time zone.'),
+		text: z.string().optional(),
 		firstCommentText: z.string().optional(),
 		providers: z
 			.array(providerStatusInput)
+			.optional()
 			.describe(
 				'Networks to publish on, such as [{"network": "facebook"}]. Networks: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, gmb, threads, bluesky, twitch.',
 			),
@@ -6669,7 +6672,6 @@ export const metricoolEndpointInputSchemas = {
 			.describe(
 				'The next posts of the thread, each with the same fields as this one.',
 			),
-		uuid: z.string().optional(),
 		postApprovalData: scheduledPostApprovalDataInput.optional(),
 		threadsData: scheduledPostThreadsDataInput
 			.optional()
@@ -6850,7 +6852,7 @@ export const metricoolEndpointInputSchemas = {
 	}),
 	'smartLinks.create': z.strictObject({
 		blogId: id.describe('Id of the brand, from brands.list.'),
-		appearance: z.record(z.string(), map).optional(),
+		appearance: map.optional(),
 		slug: z.string().optional(),
 		name: z.string(),
 		content: contentInput.optional(),
@@ -6867,7 +6869,7 @@ export const metricoolEndpointInputSchemas = {
 	'smartLinks.update': z.strictObject({
 		id: segment,
 		blogId: id.describe('Id of the brand, from brands.list.'),
-		appearance: z.record(z.string(), map).optional(),
+		appearance: map.optional(),
 		slug: z.string().optional(),
 		name: z.string().optional(),
 		content: contentInput.optional(),

@@ -2108,8 +2108,8 @@ await corsair.metricool.api.library.setAssignee({ postId: 25, blogId: 123456 });
 |------|------|----------|-------------|
 | `postId` | `string \| number` | Yes | id of the library post. |
 | `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
-| `assigneeUserId` | `string \| number` | No | Regular user id to assign; null (or omitted) to unassign. |
-| `assigneeAgencyUserId` | `string \| number` | No | Agency user id (agency end client) to assign; null (or omitted) to unassign. Mutually exclusive with assigneeUserId. |
+| `assigneeUserId` | `string \| number \| null` | No | Regular user id to assign; null (or omitted) to unassign. |
+| `assigneeAgencyUserId` | `string \| number \| null` | No | Agency user id (agency end client) to assign; null (or omitted) to unassign. Mutually exclusive with assigneeUserId. |
 
 
 
@@ -2429,7 +2429,7 @@ await corsair.metricool.api.library.setState({ postId: 25, blogId: 123456 });
 |------|------|----------|-------------|
 | `postId` | `string \| number` | Yes | id of the library post. |
 | `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
-| `stateId` | `string \| number` | No | Workflow state id to set; null (or omitted) to move the post to 'Sin asignar'. |
+| `stateId` | `string \| number \| null` | No | Workflow state id to set; null (or omitted) to move the post to 'Sin asignar'. |
 
 
 
@@ -2752,7 +2752,7 @@ await corsair.metricool.api.library.setStates({
 |------|------|----------|-------------|
 | `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
 | `postIds` | `(string \| number)[]` | Yes | Ids of the library posts to move. Must not be empty; duplicates are collapsed. |
-| `stateId` | `string \| number` | No | Workflow state id to set on every post; null (or omitted) to move them to 'Sin asignar'. |
+| `stateId` | `string \| number \| null` | No | Workflow state id to set on every post; null (or omitted) to move them to 'Sin asignar'. |
 
 
 
@@ -3064,12 +3064,12 @@ await corsair.metricool.api.library.setStates({
 
 `library.updatePost`
 
-Replace a library post. Fields left out are emptied.
+Change a library post. The plugin reads it first, so what you leave out stays. A list or network block you send replaces the old one.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.metricool.api.library.updatePost({ id: 'abc123', blogId: 123456 });
+await corsair.metricool.api.library.updatePost({ id: 'abc123', blogId: 123456, saveExternalMediaFiles: true });
 ```
 
 **Input**
