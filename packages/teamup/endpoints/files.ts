@@ -72,6 +72,7 @@ export const uploadImage: CorsairEndpoint<
 	const input = uploadInput.safeParse(args);
 	if (!input.success) throw refuse(name, input.error.issues[0]);
 	const { file, contentType } = await resolveFileInput(input.data.file, {
+		httpsOnly: true,
 		maxBytes: 10 * 1024 * 1024,
 	});
 	if (!/^image\//i.test(contentType))

@@ -52,6 +52,7 @@ export type TeamupPlugin<T extends TeamupPluginOptions> = CorsairPlugin<
 export { endpointSchemas as teamupEndpointSchemas };
 
 export function teamup<const T extends TeamupPluginOptions>(
+	// Every option can be left out, so an empty object fits any T.
 	incoming: TeamupPluginOptions & T = {} as TeamupPluginOptions & T,
 ): TeamupPlugin<T> {
 	const options = {

@@ -170,3 +170,11 @@ describe('M2M token', () => {
 		expect(used(spy)).toEqual([]);
 	});
 });
+
+it('takes files over https only', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	const file = 'http://files.invalid/x.png';
+	for (const upload of [() => endpoints.images.upload(ctx, { file })])
+		await expect(upload()).rejects.toThrow('must stay on https');
+	expect(spy).not.toHaveBeenCalled();
+});
