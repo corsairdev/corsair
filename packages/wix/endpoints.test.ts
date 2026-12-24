@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AuthMissingError, logEventFromContext } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { z } from 'zod';
 import { makeWixRequest } from './client';
 import { wixEndpointSchemas } from './endpoints';
@@ -25,7 +26,13 @@ jest.mock('corsair/core', () => ({
 	logEventFromContext: jest.fn(async () => undefined),
 }));
 
+jest.mock('corsair/hub', () => ({
+	...jest.requireActual('corsair/hub'),
+	resolveManagedAccessToken: jest.fn(),
+}));
+
 const mockMakeWixRequest = makeWixRequest as jest.Mock;
+const mockManagedToken = resolveManagedAccessToken as jest.Mock;
 const mockLogEvent = logEventFromContext as jest.Mock;
 
 // plugin endpoint trees and sample inputs are json bags across 141 ops;
@@ -67,7 +74,7 @@ const documented: DocumentedRequest[] = JSON.parse(
 type TestCtx = {
 	key: string;
 	options?: {
-		authType?: 'api_key' | 'oauth_2';
+		authType?: 'api_key' | 'oauth_2' | 'managed';
 		siteId?: string;
 	};
 };
@@ -680,11 +687,14 @@ describe('Wix endpoints', () => {
 		});
 	});
 
-	it('needs no site for an OAuth token', async () => {
-		const ctx = { key: 'token', options: { authType: 'oauth_2' as const } };
-		await endpointFn('contacts', 'list')(ctx, {});
-		expect(mockMakeWixRequest).toHaveBeenCalledTimes(1);
-	});
+	it.each(['oauth_2', 'managed'] as const)(
+		'needs no site for a token from %s',
+		async (authType) => {
+			const ctx = { key: 'token', options: { authType } };
+			await endpointFn('contacts', 'list')(ctx, {});
+			expect(mockMakeWixRequest.mock.calls[0]?.[2]).toMatchObject({ authType });
+		},
+	);
 
 	it('suppresses the plugin-level siteId for explicit account calls', async () => {
 		const fn = endpointFn('sites', 'queryFolders');
@@ -1064,8 +1074,12 @@ describe('Wix plugin registration', () => {
 		expect(ops).toContain('system.getAppInstance');
 	});
 
-	it('registers api_key and oauth_2 with oauth_2 default', () => {
-		expect(Object.keys(wixAuthConfig).sort()).toEqual(['api_key', 'oauth_2']);
+	it('registers api_key, oauth_2 and managed with oauth_2 default', () => {
+		expect(Object.keys(wixAuthConfig).sort()).toEqual([
+			'api_key',
+			'managed',
+			'oauth_2',
+		]);
 		expect(plugin.options?.authType).toBe('oauth_2');
 	});
 
@@ -1127,6 +1141,21 @@ describe('Wix plugin registration', () => {
 			'endpoint',
 		);
 		expect(token).toBe('stored-token');
+	});
+
+	it('asks Hub for the token of a one-click connection', async () => {
+		const ctx = { authType: 'managed', keys: {}, tenantId: 't1' };
+		mockManagedToken.mockResolvedValueOnce('hub-token');
+		const keyed = wix({ key: 'direct', authType: 'managed' });
+		expect(await keyBuilderOf(keyed)(ctx, 'endpoint')).toBe('hub-token');
+		expect(mockManagedToken).toHaveBeenCalledWith(ctx, 'wix');
+	});
+
+	it('never answers for a one-click connection with a key from the options', async () => {
+		const keyed = wix({ key: 'direct', authType: 'managed' });
+		await expect(
+			keyBuilderOf(keyed)({ tenantId: 't1' }, 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
 	});
 
 	it('throws AuthMissingError when no key is stored', async () => {

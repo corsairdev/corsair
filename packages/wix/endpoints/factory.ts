@@ -287,7 +287,7 @@ export function wixSiteId(saved: string): string {
 
 /** The site a call is for when neither the call nor the plugin's options name one. */
 async function savedSiteId(ctx: WixContext): Promise<string | undefined> {
-	// An OAuth token belongs to one site already.
+	// An access token belongs to one site already.
 	if (ctx.options?.authType !== 'api_key') return undefined;
 	// A saved site belongs to the saved key. A key set in the options may be
 	// another account's, so it is never paired with that site.
