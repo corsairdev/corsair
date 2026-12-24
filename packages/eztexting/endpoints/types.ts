@@ -471,11 +471,7 @@ export const eztextingEndpointInputSchemas = {
 			.min(1)
 			.max(25)
 			.describe('The group name, max length 25 chars'),
-		note: z
-			.string()
-			.max(500)
-			.optional()
-			.describe('Notes related to contact group'),
+		note: z.string().max(500).describe('Notes related to contact group'),
 	}),
 	'groups.remove': z.strictObject({ id: z.string().min(1) }),
 	'groups.addContacts': z.strictObject({

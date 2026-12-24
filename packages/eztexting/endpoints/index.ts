@@ -44,9 +44,11 @@ function operation<K extends Id>(
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(
-				'EZ Texting ' +
-					id +
-					' answered in an unexpected form at ' +
+				(riskLevel === 'read'
+					? 'EZ Texting ' + id + ' answered in an unexpected form at '
+					: 'EZ Texting accepted ' +
+						id +
+						', but its reply had an unexpected form at ') +
 					(where(output.error.issues[0]?.path) || 'the top level') +
 					'.' +
 					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),

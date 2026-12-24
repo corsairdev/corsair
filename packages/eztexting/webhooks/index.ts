@@ -252,10 +252,11 @@ async function at(key: string, url: string) {
 		const { content } = page.parse(
 			await allowed('webhooks:read', () => readWebhooks(key, n)),
 		);
-		if (content.length === 0) break;
+		if (content.length === 0) return mine;
 		mine.push(...content.filter((item) => item.callbackUrl === url));
 	}
-	return mine;
+	// Webhooks past this point would be missed, and a missed one keeps sending.
+	throw new Error('EZ Texting lists more webhooks than this setup can check.');
 }
 
 async function drop(key: string, id: string) {

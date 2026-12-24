@@ -196,4 +196,11 @@ describe('webhook setup', () => {
 			scope: 'webhooks:write',
 		});
 	});
+
+	it('never calls a removal done when the list is too long to check', async () => {
+		mock.mockImplementation(async () => Response.json({ content: [theirs] }));
+		await expect(
+			contract.unsubscribe!({ key }, { vendorId: target, resource: '' }),
+		).rejects.toThrow('more webhooks');
+	});
 });

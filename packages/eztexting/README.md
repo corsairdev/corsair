@@ -23,7 +23,7 @@ const app = createCorsair({
 const { content } = await app.eztexting.api.conversations.list({ unread: true });
 ```
 
-In EZ Texting, open **My Account > API**, create an API key and copy its ID and secret. The secret is shown once. A key only reaches what its scopes allow, so tick **Read** for credits, which the connection check uses, and read or write for each part you want to use. For events, tick write for webhooks.
+In EZ Texting, open **My Account > API**, create an API key and copy its ID and secret. The secret is shown once. A key only reaches what its scopes allow, so tick **Read** for credits, which the connection check uses, and read or write for each part you want to use. For events, tick read and write for webhooks.
 
 `messages.send` texts `toNumbers`, `groupIds` or both, now or at `sendAt`. It costs credits: 1 for each part of a text and 3 for an MMS. Write numbers as 11 digits, such as 15551234567. EZ Texting reaches the US and Canada.
 
@@ -35,6 +35,6 @@ Pages start at 0. EZ Texting allows 200 calls a minute.
 
 Three signed events are checked: a text someone sent you, a keyword opt-in and a new contact. Delivery results have no event. Corsair Cloud adds the webhooks itself. In your own code, add your address with `webhooks.create` for each event, always with the same secret, and store that secret as `webhook_signature`.
 
-In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin.
+In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin. Approvals are kept in the `database` of `createCorsair`. Without one, those calls are refused.
 
 [API reference](https://developers.eztexting.com/reference)

@@ -209,7 +209,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/contacts',
 		description:
-			"Add a contact, or change the one with this phone number. Get their agreement before you text them. Adding it to a group or setting a date can start a workflow that texts them. The account's automations may message the customer. To take someone out of a group, use groups.removeContacts.",
+			"Add a contact, or change the one with this phone number. Get their agreement before you text them. Adding it to a group or setting a date can start a workflow that texts them. The account's automations may message the customer. To take someone out of a group, use groups.removeContacts. The reference does not say if details you leave out are kept, so send the ones you want to keep.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -217,7 +217,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/contacts/batch',
 		description:
-			"Add or change several contacts by phone number. Adding them to a group or setting a date can start a workflow that texts them. The account's automations may message the customer.",
+			"Add or change several contacts by phone number. Adding them to a group or setting a date can start a workflow that texts them. The account's automations may message the customer. The reference does not say if details you leave out are kept, so send the ones you want to keep.",
 		riskLevel: 'write',
 		type: 'application/json',
 		empty: true,
@@ -254,7 +254,8 @@ export const routes = {
 	'groups.update': {
 		method: 'PUT',
 		path: '/v1/contact-groups/{id}',
-		description: 'Change the name and note of a contact group.',
+		description:
+			'Change the name and note of a contact group. Send both, so neither is lost.',
 		riskLevel: 'write',
 		type: 'application/json',
 		empty: true,
@@ -348,7 +349,7 @@ export const routes = {
 		path: '/v1/message-templates/{id}',
 		description:
 			'Change a message template. Send the values you want to keep too.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/json',
 		empty: true,
 	},
