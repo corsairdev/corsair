@@ -1,0 +1,116 @@
+displayName: Mathpix
+domain: mathpix.com
+category: docs
+description: "Recognize equations, handwriting and documents, convert Mathpix Markdown and track OCR usage."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: {label: Mathpix app_key, required: true}
+    app_id: {label: Mathpix app_id, required: true}
+  check:
+    op: usage.get
+    args: {group_by: usage_type, timespan: month}
+overviewNote: |
+  Get your own `app_id` and `app_key` from [Mathpix Console](https://console.mathpix.com). Enter them as `app_id` and `api_key` in Corsair or use `mathpix({appId: process.env.MATHPIX_APP_ID, key: process.env.MATHPIX_APP_KEY})` on the server. For EU processing set `region: 'eu'` and use the same region for retrieval. Never expose the app key to a browser. Only `tokens.create` returns a temporary client token, which allows billable requests.
+
+  Check the [Mathpix terms](https://mathpix.com/terms) and obtain any required permission before automating access. [Usage charges](https://mathpix.com/pricing/api) apply on your account. First-tier rates are $0.002 per image or handwriting request, $0.005 per document page and $0.0015 per Files API page. Images with over 12 text rows can be billed as pages. Read permissions include metered recognition. Verify usage or check existing results before resubmitting an interrupted request.
+
+  Use `images.recognize` with a file or `images.recognizeUrl` with an HTTPS image. Set formats to text and latex_styled for a marked-up transcription and equation. Pass one x array and one matching y array per pen stroke to `strokes.recognize`. Open the returned JSON file for the full result. For asynchronous images use `images.queue` with a distinct tag, then `results.images` with that tag. Mathpix excludes history if you disable improve_mathpix. Legacy image batches are available for existing workflows.
+
+  For a PDF, DOCX or PPTX use `documents.submit` or `documents.submitUrl`. Keep the pdf_id and poll `documents.get` until completed. Use `conversions.get` with the same ID to check each requested conversion. For Mathpix Markdown use `conversions.submit` with text or a file object. Supply formats such as `{"docx":true,"tex.zip":true,"md":true}`. Download with the matching group's download operation. Choose mmd for the automatic Markdown output, tex.zip for LaTeX including assets or lines.json for PDF layout. A pending result means wait before downloading again. Delete only after saving your outputs.
+
+  For bulk processing use `files.submitUri` with an idempotencyKey or `jobs.submit` with a job_id and distinct custom_id per file. Use `storage.identities` and `storage.register` to authorize a connected bucket first. Use `jobs.listFiles` for file IDs and `files.get` for per-format status. Pass next_page_token back as paging_state. Job completion can include failed files. Retrieve large lists and results as Corsair files. Inline uploads are limited to 4.9 MB for images and 256 MiB for documents. Use a source URI for larger inputs. Downloads are capped at 256 MiB. Split large documents with page_ranges or deliver to storage.
+
+  For [signed callbacks](https://docs.mathpix.com/reference/files-v1-webhooks), run `notifications.configure` on a stored account or set webhookSecret for your default tenant. The secret is shared by the Mathpix application. Use a separate callback URL per tenant. Provide callback_url on a submission with `documents.submitWithCallback`, `files.submitWithCallback` or `jobs.deliver`. Finalize the job for job.completed. Verify the original request bytes, ignore the all-zero test file ID and deduplicate by event plus file_id or job_id. Image callbacks are unsigned and excluded.
+examples:
+  read:
+    path: documents.submitUrl
+    title: "Request a Word file and LaTeX archive"
+    args: {"url": "https://cdn.mathpix.com/examples/cs229-notes1.pdf", "conversion_formats": {"docx": true, "tex.zip": true}}
+apiExamples:
+  images.recognize:
+    args: {"file": {"filename": "image.png", "base64": "aW1hZ2U=", "contentType": "image/png"}, "formats": ["text", "latex_styled"]}
+  images.recognizeUrl:
+    args: {"src": "https://mathpix-ocr-examples.s3.amazonaws.com/cases_hw.jpg", "formats": ["text"]}
+  images.queue:
+    args: {"src": "https://mathpix-ocr-examples.s3.amazonaws.com/cases_hw.jpg", "tags": ["test_tag2"]}
+  strokes.recognize:
+    args: {"strokes": {"x": [[131, 131, 130]], "y": [[213, 213, 212]]}}
+  batches.submit:
+    args: {"urls": {"inverted": "https://raw.githubusercontent.com/Mathpix/api-examples/master/images/inverted.jpg", "algebra": "https://raw.githubusercontent.com/Mathpix/api-examples/master/images/algebra.jpg"}}
+  batches.get:
+    args: {"batch_id": 17}
+  documents.submit:
+    args: {"file": {"filename": "book.pdf", "base64": "JVBERg==", "contentType": "application/pdf"}, "conversion_formats": {"docx": true}}
+  documents.submitUrl:
+    args: {"url": "https://cdn.mathpix.com/examples/cs229-notes1.pdf", "conversion_formats": {"docx": true, "tex.zip": true}}
+  documents.submitWithCallback:
+    args: {"file": {"filename": "book.pdf", "base64": "JVBERg==", "contentType": "application/pdf"}, "callback_url": "https://your-app.example.com/mathpix/webhook"}
+  documents.stream:
+    args: {"pdf_id": "2024_01_15_abc123def456"}
+  conversions.submit:
+    args: {"mmd": "The area is \\( \\pi r^2 \\).", "formats": {"docx": true, "tex.zip": true}}
+  files.upload:
+    args: {"file": {"filename": "book.pdf", "base64": "JVBERg==", "contentType": "application/pdf"}, "conversion_formats": {"md": true}}
+  files.submitUri:
+    args: {"source_uri": "https://cdn.mathpix.com/examples/cs229-notes1.pdf", "conversion_formats": {"docx": true, "md": true}}
+  files.deliver:
+    args: {"source_uri": "https://cdn.mathpix.com/examples/cs229-notes1.pdf", "conversion_formats": {"docx": true, "md": true}, "destination_uri": "s3://customer-bucket/out/"}
+  files.submitWithCallback:
+    args: {"source_uri": "https://cdn.mathpix.com/examples/cs229-notes1.pdf", "conversion_formats": {"docx": true, "md": true}, "callback_url": "https://your-app.example.com/mathpix/webhook"}
+  documents.get:
+    args: {"pdf_id": "2024_01_15_abc123def456"}
+  documents.download:
+    args: {"pdf_id": "2024_01_15_abc123def456", "format": "docx"}
+  documents.delete:
+    args: {"pdf_id": "2024_01_15_abc123def456"}
+  conversions.get:
+    args: {"conversion_id": "2024_01_15_abc123def456"}
+  conversions.download:
+    args: {"conversion_id": "2024_01_15_abc123def456", "format": "docx"}
+  conversions.delete:
+    args: {"conversion_id": "2024_01_15_abc123def456"}
+  files.get:
+    args: {"file_id": "b1c9c3a8-55e4-4a09-b7d0-218ba5de4c4d"}
+  files.download:
+    args: {"file_id": "b1c9c3a8-55e4-4a09-b7d0-218ba5de4c4d", "format": "docx"}
+  files.delete:
+    args: {"file_id": "b1c9c3a8-55e4-4a09-b7d0-218ba5de4c4d"}
+  jobs.submit:
+    args: {"job_id": "contracts-2026-05", "files": [{"source_uri": "s3://customer-bucket/docs/contract-1.pdf", "custom_id": "contract-1"}, {"source_uri": "https://example.com/manual.pdf", "custom_id": "manual"}], "conversion_formats": {"docx": true, "md": true}}
+  jobs.deliver:
+    args: {"job_id": "contracts-2026-05", "files": [{"source_uri": "s3://customer-bucket/docs/contract-1.pdf", "custom_id": "contract-1"}, {"source_uri": "https://example.com/manual.pdf", "custom_id": "manual"}], "conversion_formats": {"docx": true, "md": true}, "callback_url": "https://your-app.example.com/mathpix/webhook", "callback_events": ["job.completed"]}
+  jobs.list:
+    args: {"start": "2026-07-01", "end": "2026-07-31"}
+  jobs.get:
+    args: {"job_id": "contracts-2026-05"}
+  jobs.finalize:
+    args: {"job_id": "contracts-2026-05"}
+  jobs.listFiles:
+    args: {"job_id": "contracts-2026-05", "status": "error"}
+  jobs.getFile:
+    args: {"job_id": "contracts-2026-05", "custom_id": "contract-1"}
+  usage.get:
+    args: {"group_by": "usage_type", "timespan": "month"}
+  results.images:
+    args: {"page": 1, "per_page": 10, "tags": ["test_tag2", "test_tag3"], "is_handwritten": true}
+  results.documents:
+    args: {"page": 1, "per_page": 10}
+  tokens.create:
+    args: {"expires": 300}
+  storage.identities:
+    args: {}
+  storage.register:
+    args: {"name": "prod-source", "provider": "aws", "bucket": "your-bucket", "region": "us-east-1", "auth_method": "iam_role", "provider_specific_details": {"iam_role_arn": "arn:aws:iam::123456789012:role/MathpixReader", "aws_external_id": "<your external_id from /onboarding/identities>"}}
+  storage.list:
+    args: {}
+  storage.test:
+    args: {"data_source_id": "7a3f1e90-2c4b-4d8a-9f01-5b6c7d8e9a01"}
+  storage.delete:
+    args: {"data_source_id": "7a3f1e90-2c4b-4d8a-9f01-5b6c7d8e9a01"}
+  notifications.configure:
+    args: {}
+  notifications.rotate:
+    args: {"force": false}
+  notifications.test:
+    args: {"callback_url": "https://your-app.example.com/mathpix/webhook"}

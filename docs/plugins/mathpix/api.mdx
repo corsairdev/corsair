@@ -1,0 +1,2829 @@
+---
+title: "Mathpix API reference"
+sidebarTitle: "API"
+description: "API reference for the Mathpix plugin in Corsair: every `mathpix.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Batches
+
+### get
+
+`batches.get`
+
+Get a JSON file with partial or complete recognition results. Wait about one second per five images between polls.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.batches.get({ batch_id: 17 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `complete` | `boolean` | Yes | — |
+| `processed` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### submit
+
+`batches.submit`
+
+Submit a legacy text OCR batch, metered from $0.002 per image ($0.005 above 12 rows). Poll batches.get. Prefer images.queue for new integrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.batches.submit({
+	urls: { inverted: 'https://raw.githubusercontent.com/Mathpix/api-examples/master/images/inverted.jpg', algebra: 'https://raw.githubusercontent.com/Mathpix/api-examples/master/images/algebra.jpg' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | No | — |
+| `rm_spaces` | `boolean` | No | — |
+| `rm_fonts` | `boolean` | No | — |
+| `idiomatic_eqn_arrays` | `boolean` | No | — |
+| `include_equation_tags` | `boolean` | No | — |
+| `include_chemistry` | `boolean` | No | — |
+| `include_smiles` | `boolean` | No | — |
+| `disable_itemize` | `boolean` | No | — |
+| `disable_lstlisting` | `boolean` | No | — |
+| `fullwidth_punctuation` | `boolean \| null` | No | — |
+| `numbers_default_to_math` | `boolean` | No | — |
+| `math_inline_delimiters` | `[string, string]` | No | — |
+| `math_display_delimiters` | `[string, string]` | No | — |
+| `alphabets_allowed` | `Record<string, boolean>` | No | — |
+| `include_page_info` | `boolean \| string[]` | No | — |
+| `formats` | `(text \| data \| html \| latex_styled \| latex_simplified \| text_display \| latex_normal \| latex_list \| mathml \| asciimath \| wolfram)[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `include_detected_alphabets` | `boolean` | No | — |
+| `enable_blue_hsv_filter` | `boolean` | No | — |
+| `enable_document_layout` | `boolean` | No | — |
+| `include_line_data` | `boolean` | No | — |
+| `include_lines_json` | `boolean` | No | — |
+| `include_word_data` | `boolean` | No | — |
+| `include_inchi` | `boolean` | No | — |
+| `idiomatic_braces` | `boolean` | No | — |
+| `math_fonts_default_to_math` | `boolean` | No | — |
+| `auto_rotate_confidence_threshold` | `number` | No | — |
+| `confidence_threshold` | `number` | No | — |
+| `confidence_rate_threshold` | `number` | No | — |
+| `region` | `object` | No | — |
+| `data_options` | `object` | No | — |
+| `ocr_behavior` | `text \| latex` | No | — |
+| `urls` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  improve_mathpix?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  top_left_x: number,
+  top_left_y: number,
+  width: number,
+  height: number
+}
+```
+</Accordion>
+
+<Accordion title="data_options full type">
+
+```text
+{
+  include_svg?: boolean,
+  include_table_html?: boolean,
+  include_latex?: boolean,
+  include_tsv?: boolean,
+  include_asciimath?: boolean,
+  include_mathml?: boolean,
+  include_sub_math?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="urls full type">
+
+```text
+Record<string, string | {
+  url: string,
+  metadata?: {
+    improve_mathpix?: boolean
+  },
+  rm_spaces?: boolean,
+  rm_fonts?: boolean,
+  idiomatic_eqn_arrays?: boolean,
+  include_equation_tags?: boolean,
+  include_chemistry?: boolean,
+  include_smiles?: boolean,
+  disable_itemize?: boolean,
+  disable_lstlisting?: boolean,
+  fullwidth_punctuation?: boolean | null,
+  numbers_default_to_math?: boolean,
+  math_inline_delimiters?: [
+    string,
+    string
+  ],
+  math_display_delimiters?: [
+    string,
+    string
+  ],
+  alphabets_allowed?: Record<string, boolean>,
+  include_page_info?: boolean | string[],
+  formats?: (text | data | html | latex_styled | latex_simplified | text_display | latex_normal | latex_list | mathml | asciimath | wolfram)[],
+  tags?: string[],
+  include_detected_alphabets?: boolean,
+  enable_blue_hsv_filter?: boolean,
+  enable_document_layout?: boolean,
+  include_line_data?: boolean,
+  include_lines_json?: boolean,
+  include_word_data?: boolean,
+  include_inchi?: boolean,
+  idiomatic_braces?: boolean,
+  math_fonts_default_to_math?: boolean,
+  auto_rotate_confidence_threshold?: number,
+  confidence_threshold?: number,
+  confidence_rate_threshold?: number,
+  region?: {
+    top_left_x: number,
+    top_left_y: number,
+    width: number,
+    height: number
+  },
+  data_options?: {
+    include_svg?: boolean,
+    include_table_html?: boolean,
+    include_latex?: boolean,
+    include_tsv?: boolean,
+    include_asciimath?: boolean,
+    include_mathml?: boolean,
+    include_sub_math?: boolean
+  },
+  ocr_behavior?: text | latex
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `number \| string` | Yes | — |
+
+
+
+---
+
+## Conversions
+
+### delete
+
+`conversions.delete`
+
+Permanently delete stored input and converted results from Mathpix. Save needed files first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.conversions.delete({ conversion_id: '2024_01_15_abc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversion_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `conversion_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversion_status full type">
+
+```text
+Record<string, {
+  status: string,
+  error_info?: {
+    id: string
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### download
+
+`conversions.download`
+
+Download a result as a file. Poll again if pending. Request LaTeX with assets as tex.zip.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.conversions.download({ conversion_id: '2024_01_15_abc123def456', format: 'docx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversion_id` | `string` | Yes | — |
+| `format` | `docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | {
+  status: pending,
+  retryAfterMs?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`conversions.get`
+
+Check processing status. Wait for the requested format to complete independently of the overall status. Also accepts a pdf_id as conversion_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.conversions.get({ conversion_id: '2024_01_15_abc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversion_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `conversion_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversion_status full type">
+
+```text
+Record<string, {
+  status: string,
+  error_info?: {
+    id: string
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### submit
+
+`conversions.submit`
+
+Convert Mathpix Markdown text or a file object to requested formats on your API plan. Poll conversions.get for each format before downloading.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.conversions.submit({
+	mmd: 'The area is \\( \\pi r^2 \\).',
+	formats: { docx: true, 'tex.zip': true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mmd` | `string \| object` | Yes | — |
+| `formats` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx, boolean>` | Yes | — |
+| `conversion_options` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, Record<string, JsonValue>>` | No | — |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="mmd full type">
+
+```text
+string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  improve_mathpix?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversion_id` | `string` | Yes | — |
+
+
+
+---
+
+## Documents
+
+### delete
+
+`documents.delete`
+
+Permanently delete the uploaded document and all OCR and conversion results.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.documents.delete({ pdf_id: '2024_01_15_abc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `conversion_status` | `object \| null` | No | — |
+| `pdf_id` | `string \| null` | No | — |
+| `num_pages` | `number \| null` | No | — |
+| `num_pages_completed` | `number \| null` | No | — |
+| `percent_done` | `number \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversion_status full type">
+
+```text
+Record<string, {
+  status: string,
+  error_info?: {
+    id: string
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### download
+
+`documents.download`
+
+Download a result as a file. Poll again if pending. Request LaTeX with assets as tex.zip. Use lines.json in place of deprecated lines.mmd.json.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.documents.download({ pdf_id: '2024_01_15_abc123def456', format: 'docx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf_id` | `string` | Yes | — |
+| `format` | `docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf \| mmd \| lines.json \| lines.mmd.json` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | {
+  status: pending,
+  retryAfterMs?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`documents.get`
+
+Check processing status. Wait for the requested format to complete independently of the overall status.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.documents.get({ pdf_id: '2024_01_15_abc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `conversion_status` | `object \| null` | No | — |
+| `pdf_id` | `string \| null` | No | — |
+| `num_pages` | `number \| null` | No | — |
+| `num_pages_completed` | `number \| null` | No | — |
+| `percent_done` | `number \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversion_status full type">
+
+```text
+Record<string, {
+  status: string,
+  error_info?: {
+    id: string
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### stream
+
+`documents.stream`
+
+Save the page event stream as a file for a document submitted with streaming enabled. Pages may arrive out of order.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.documents.stream({ pdf_id: '2024_01_15_abc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### submit
+
+`documents.submit`
+
+Submit PDF, Word, PowerPoint or ebook OCR. First tier costs $0.005 per page. Poll documents.get, then documents.download.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.documents.submit({
+	file: { filename: 'book.pdf', base64: 'JVBERg==', contentType: 'application/pdf' },
+	conversion_formats: { docx: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `metadata` | `object` | No | — |
+| `rm_spaces` | `boolean` | No | — |
+| `rm_fonts` | `boolean` | No | — |
+| `idiomatic_eqn_arrays` | `boolean` | No | — |
+| `include_equation_tags` | `boolean` | No | — |
+| `include_chemistry` | `boolean` | No | — |
+| `include_smiles` | `boolean` | No | — |
+| `disable_itemize` | `boolean` | No | — |
+| `disable_lstlisting` | `boolean` | No | — |
+| `fullwidth_punctuation` | `boolean \| null` | No | — |
+| `numbers_default_to_math` | `boolean` | No | — |
+| `math_inline_delimiters` | `[string, string]` | No | — |
+| `math_display_delimiters` | `[string, string]` | No | — |
+| `alphabets_allowed` | `Record<string, boolean>` | No | — |
+| `include_page_info` | `boolean \| string[]` | No | — |
+| `conversion_formats` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, boolean>` | No | — |
+| `conversion_options` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, Record<string, JsonValue>>` | No | — |
+| `include_chemistry_as_image` | `boolean` | No | — |
+| `include_page_breaks` | `boolean` | No | — |
+| `include_hyperlinks` | `boolean` | No | — |
+| `include_footnotes` | `boolean` | No | — |
+| `auto_number_sections` | `boolean` | No | — |
+| `remove_section_numbering` | `boolean` | No | — |
+| `preserve_section_numbering` | `boolean` | No | — |
+| `page_ranges` | `string` | No | — |
+| `streaming` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  improve_mathpix?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf_id` | `string` | Yes | — |
+
+
+
+---
+
+### submitUrl
+
+`documents.submitUrl`
+
+Submit PDF, Word, PowerPoint or ebook OCR. First tier costs $0.005 per page. Poll documents.get, then documents.download.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.documents.submitUrl({
+	url: 'https://cdn.mathpix.com/examples/cs229-notes1.pdf',
+	conversion_formats: { docx: true, 'tex.zip': true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `metadata` | `object` | No | — |
+| `rm_spaces` | `boolean` | No | — |
+| `rm_fonts` | `boolean` | No | — |
+| `idiomatic_eqn_arrays` | `boolean` | No | — |
+| `include_equation_tags` | `boolean` | No | — |
+| `include_chemistry` | `boolean` | No | — |
+| `include_smiles` | `boolean` | No | — |
+| `disable_itemize` | `boolean` | No | — |
+| `disable_lstlisting` | `boolean` | No | — |
+| `fullwidth_punctuation` | `boolean \| null` | No | — |
+| `numbers_default_to_math` | `boolean` | No | — |
+| `math_inline_delimiters` | `[string, string]` | No | — |
+| `math_display_delimiters` | `[string, string]` | No | — |
+| `alphabets_allowed` | `Record<string, boolean>` | No | — |
+| `include_page_info` | `boolean \| string[]` | No | — |
+| `conversion_formats` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, boolean>` | No | — |
+| `conversion_options` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, Record<string, JsonValue>>` | No | — |
+| `include_chemistry_as_image` | `boolean` | No | — |
+| `include_page_breaks` | `boolean` | No | — |
+| `include_hyperlinks` | `boolean` | No | — |
+| `include_footnotes` | `boolean` | No | — |
+| `auto_number_sections` | `boolean` | No | — |
+| `remove_section_numbering` | `boolean` | No | — |
+| `preserve_section_numbering` | `boolean` | No | — |
+| `page_ranges` | `string` | No | — |
+| `streaming` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  improve_mathpix?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf_id` | `string` | Yes | — |
+
+
+
+---
+
+### submitWithCallback
+
+`documents.submitWithCallback`
+
+Submit PDF, Word, PowerPoint or ebook OCR. First tier costs $0.005 per page. Poll documents.get, then documents.download. Sends document status to the specified callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.documents.submitWithCallback({
+	file: { filename: 'book.pdf', base64: 'JVBERg==', contentType: 'application/pdf' },
+	callback_url: 'https://your-app.example.com/mathpix/webhook',
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  metadata?: {
+    improve_mathpix?: boolean
+  },
+  rm_spaces?: boolean,
+  rm_fonts?: boolean,
+  idiomatic_eqn_arrays?: boolean,
+  include_equation_tags?: boolean,
+  include_chemistry?: boolean,
+  include_smiles?: boolean,
+  disable_itemize?: boolean,
+  disable_lstlisting?: boolean,
+  fullwidth_punctuation?: boolean | null,
+  numbers_default_to_math?: boolean,
+  math_inline_delimiters?: [
+    string,
+    string
+  ],
+  math_display_delimiters?: [
+    string,
+    string
+  ],
+  alphabets_allowed?: Record<string, boolean>,
+  include_page_info?: boolean | string[],
+  conversion_formats?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>,
+  conversion_options?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>,
+  include_chemistry_as_image?: boolean,
+  include_page_breaks?: boolean,
+  include_hyperlinks?: boolean,
+  include_footnotes?: boolean,
+  auto_number_sections?: boolean,
+  remove_section_numbering?: boolean,
+  preserve_section_numbering?: boolean,
+  page_ranges?: string,
+  streaming?: boolean,
+  callback_url: string,
+  callback_events?: (file.completed | file.error | job.completed)[]
+} | {
+  url: string,
+  metadata?: {
+    improve_mathpix?: boolean
+  },
+  rm_spaces?: boolean,
+  rm_fonts?: boolean,
+  idiomatic_eqn_arrays?: boolean,
+  include_equation_tags?: boolean,
+  include_chemistry?: boolean,
+  include_smiles?: boolean,
+  disable_itemize?: boolean,
+  disable_lstlisting?: boolean,
+  fullwidth_punctuation?: boolean | null,
+  numbers_default_to_math?: boolean,
+  math_inline_delimiters?: [
+    string,
+    string
+  ],
+  math_display_delimiters?: [
+    string,
+    string
+  ],
+  alphabets_allowed?: Record<string, boolean>,
+  include_page_info?: boolean | string[],
+  conversion_formats?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>,
+  conversion_options?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>,
+  include_chemistry_as_image?: boolean,
+  include_page_breaks?: boolean,
+  include_hyperlinks?: boolean,
+  include_footnotes?: boolean,
+  auto_number_sections?: boolean,
+  remove_section_numbering?: boolean,
+  preserve_section_numbering?: boolean,
+  page_ranges?: string,
+  streaming?: boolean,
+  callback_url: string,
+  callback_events?: (file.completed | file.error | job.completed)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf_id` | `string` | Yes | — |
+
+
+
+---
+
+## Files
+
+### delete
+
+`files.delete`
+
+Permanently delete stored input and converted results from Mathpix. Save needed files first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.files.delete({ file_id: 'b1c9c3a8-55e4-4a09-b7d0-218ba5de4c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+### deliver
+
+`files.deliver`
+
+Write OCR outputs to connected storage. Existing objects with matching names may be replaced. First Files API tier costs $0.0015 per page. Poll files.get before files.download.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.files.deliver({
+	source_uri: 'https://cdn.mathpix.com/examples/cs229-notes1.pdf',
+	conversion_formats: { docx: true, md: true },
+	destination_uri: 's3://customer-bucket/out/',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination_uri` | `string \| string` | Yes | — |
+| `destination_basename` | `string` | No | — |
+| `s3_region` | `string` | No | — |
+| `image_output_mode` | `local` | No | — |
+| `source_uri` | `string \| string` | Yes | — |
+| `custom_id` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `page_ranges` | `string` | No | — |
+| `metadata` | `object` | No | — |
+| `rm_spaces` | `boolean` | No | — |
+| `rm_fonts` | `boolean` | No | — |
+| `idiomatic_eqn_arrays` | `boolean` | No | — |
+| `include_equation_tags` | `boolean` | No | — |
+| `include_chemistry` | `boolean` | No | — |
+| `include_smiles` | `boolean` | No | — |
+| `disable_itemize` | `boolean` | No | — |
+| `disable_lstlisting` | `boolean` | No | — |
+| `fullwidth_punctuation` | `boolean \| null` | No | — |
+| `numbers_default_to_math` | `boolean` | No | — |
+| `math_inline_delimiters` | `[string, string]` | No | — |
+| `math_display_delimiters` | `[string, string]` | No | — |
+| `alphabets_allowed` | `Record<string, boolean>` | No | — |
+| `include_page_info` | `boolean \| string[]` | No | — |
+| `conversion_formats` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, boolean>` | No | — |
+| `conversion_options` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, Record<string, JsonValue>>` | No | — |
+| `include_chemistry_as_image` | `boolean` | No | — |
+| `include_page_breaks` | `boolean` | No | — |
+| `include_hyperlinks` | `boolean` | No | — |
+| `include_footnotes` | `boolean` | No | — |
+| `auto_number_sections` | `boolean` | No | — |
+| `remove_section_numbering` | `boolean` | No | — |
+| `preserve_section_numbering` | `boolean` | No | — |
+| `job_id` | `string` | No | — |
+| `idempotencyKey` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  improve_mathpix?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+---
+
+### download
+
+`files.download`
+
+Download a result as a file. Poll again if pending. Request LaTeX with assets as tex.zip. Use lines.json in place of deprecated lines.mmd.json.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.files.download({ file_id: 'b1c9c3a8-55e4-4a09-b7d0-218ba5de4c4d', format: 'docx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `format` | `docx \| html \| html.zip \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf \| mmd \| lines.json \| lines.mmd.json` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | {
+  status: pending,
+  retryAfterMs?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`files.get`
+
+Check processing status. Wait for the requested format to complete independently of the overall status.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.files.get({ file_id: 'b1c9c3a8-55e4-4a09-b7d0-218ba5de4c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `filename` | `string \| null` | No | — |
+| `custom_id` | `string \| null` | No | — |
+| `formats` | `Record<string, string> \| null` | No | — |
+| `num_pages` | `number \| null` | No | — |
+| `num_pages_completed` | `number \| null` | No | — |
+| `percent_done` | `number \| null` | No | — |
+| `destination_uri` | `string \| null` | No | — |
+| `destination_basename` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+### submitUri
+
+`files.submitUri`
+
+Submit a public HTTPS or connected bucket URI. Use idempotencyKey for standalone requests. First Files API tier costs $0.0015 per page. Poll files.get before files.download.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.files.submitUri({
+	source_uri: 'https://cdn.mathpix.com/examples/cs229-notes1.pdf',
+	conversion_formats: { docx: true, md: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_uri` | `string \| string` | Yes | — |
+| `custom_id` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `page_ranges` | `string` | No | — |
+| `metadata` | `object` | No | — |
+| `rm_spaces` | `boolean` | No | — |
+| `rm_fonts` | `boolean` | No | — |
+| `idiomatic_eqn_arrays` | `boolean` | No | — |
+| `include_equation_tags` | `boolean` | No | — |
+| `include_chemistry` | `boolean` | No | — |
+| `include_smiles` | `boolean` | No | — |
+| `disable_itemize` | `boolean` | No | — |
+| `disable_lstlisting` | `boolean` | No | — |
+| `fullwidth_punctuation` | `boolean \| null` | No | — |
+| `numbers_default_to_math` | `boolean` | No | — |
+| `math_inline_delimiters` | `[string, string]` | No | — |
+| `math_display_delimiters` | `[string, string]` | No | — |
+| `alphabets_allowed` | `Record<string, boolean>` | No | — |
+| `include_page_info` | `boolean \| string[]` | No | — |
+| `conversion_formats` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, boolean>` | No | — |
+| `conversion_options` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, Record<string, JsonValue>>` | No | — |
+| `include_chemistry_as_image` | `boolean` | No | — |
+| `include_page_breaks` | `boolean` | No | — |
+| `include_hyperlinks` | `boolean` | No | — |
+| `include_footnotes` | `boolean` | No | — |
+| `auto_number_sections` | `boolean` | No | — |
+| `remove_section_numbering` | `boolean` | No | — |
+| `preserve_section_numbering` | `boolean` | No | — |
+| `job_id` | `string` | No | — |
+| `idempotencyKey` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  improve_mathpix?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+---
+
+### submitWithCallback
+
+`files.submitWithCallback`
+
+Send document status to the specified callback. First Files API tier costs $0.0015 per page. Poll files.get before files.download.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.files.submitWithCallback({
+	source_uri: 'https://cdn.mathpix.com/examples/cs229-notes1.pdf',
+	conversion_formats: { docx: true, md: true },
+	callback_url: 'https://your-app.example.com/mathpix/webhook',
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  callback_url: string,
+  callback_events?: (file.completed | file.error | job.completed)[],
+  source_uri: string | string,
+  custom_id?: string,
+  filename?: string,
+  page_ranges?: string,
+  metadata?: {
+    improve_mathpix?: boolean
+  },
+  rm_spaces?: boolean,
+  rm_fonts?: boolean,
+  idiomatic_eqn_arrays?: boolean,
+  include_equation_tags?: boolean,
+  include_chemistry?: boolean,
+  include_smiles?: boolean,
+  disable_itemize?: boolean,
+  disable_lstlisting?: boolean,
+  fullwidth_punctuation?: boolean | null,
+  numbers_default_to_math?: boolean,
+  math_inline_delimiters?: [
+    string,
+    string
+  ],
+  math_display_delimiters?: [
+    string,
+    string
+  ],
+  alphabets_allowed?: Record<string, boolean>,
+  include_page_info?: boolean | string[],
+  conversion_formats?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>,
+  conversion_options?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>,
+  include_chemistry_as_image?: boolean,
+  include_page_breaks?: boolean,
+  include_hyperlinks?: boolean,
+  include_footnotes?: boolean,
+  auto_number_sections?: boolean,
+  remove_section_numbering?: boolean,
+  preserve_section_numbering?: boolean,
+  job_id?: string,
+  idempotencyKey?: string
+} | {
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  metadata?: {
+    improve_mathpix?: boolean
+  },
+  rm_spaces?: boolean,
+  rm_fonts?: boolean,
+  idiomatic_eqn_arrays?: boolean,
+  include_equation_tags?: boolean,
+  include_chemistry?: boolean,
+  include_smiles?: boolean,
+  disable_itemize?: boolean,
+  disable_lstlisting?: boolean,
+  fullwidth_punctuation?: boolean | null,
+  numbers_default_to_math?: boolean,
+  math_inline_delimiters?: [
+    string,
+    string
+  ],
+  math_display_delimiters?: [
+    string,
+    string
+  ],
+  alphabets_allowed?: Record<string, boolean>,
+  include_page_info?: boolean | string[],
+  conversion_formats?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, boolean>,
+  conversion_options?: Record<docx | html | html.zip | jpg | latex | latex.pdf | md | md.zip | mmd.zip | pdf | png | pptx | tex.zip | xlsx | mmd.overlay.pdf, Record<string, JsonValue>>,
+  include_chemistry_as_image?: boolean,
+  include_page_breaks?: boolean,
+  include_hyperlinks?: boolean,
+  include_footnotes?: boolean,
+  auto_number_sections?: boolean,
+  remove_section_numbering?: boolean,
+  preserve_section_numbering?: boolean,
+  page_ranges?: string,
+  callback_url: string,
+  callback_events?: (file.completed | file.error | job.completed)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload a document for asynchronous processing. First Files API tier costs $0.0015 per page. Poll files.get before files.download.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.files.upload({
+	file: { filename: 'book.pdf', base64: 'JVBERg==', contentType: 'application/pdf' },
+	conversion_formats: { md: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `metadata` | `object` | No | — |
+| `rm_spaces` | `boolean` | No | — |
+| `rm_fonts` | `boolean` | No | — |
+| `idiomatic_eqn_arrays` | `boolean` | No | — |
+| `include_equation_tags` | `boolean` | No | — |
+| `include_chemistry` | `boolean` | No | — |
+| `include_smiles` | `boolean` | No | — |
+| `disable_itemize` | `boolean` | No | — |
+| `disable_lstlisting` | `boolean` | No | — |
+| `fullwidth_punctuation` | `boolean \| null` | No | — |
+| `numbers_default_to_math` | `boolean` | No | — |
+| `math_inline_delimiters` | `[string, string]` | No | — |
+| `math_display_delimiters` | `[string, string]` | No | — |
+| `alphabets_allowed` | `Record<string, boolean>` | No | — |
+| `include_page_info` | `boolean \| string[]` | No | — |
+| `conversion_formats` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, boolean>` | No | — |
+| `conversion_options` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, Record<string, JsonValue>>` | No | — |
+| `include_chemistry_as_image` | `boolean` | No | — |
+| `include_page_breaks` | `boolean` | No | — |
+| `include_hyperlinks` | `boolean` | No | — |
+| `include_footnotes` | `boolean` | No | — |
+| `auto_number_sections` | `boolean` | No | — |
+| `remove_section_numbering` | `boolean` | No | — |
+| `preserve_section_numbering` | `boolean` | No | — |
+| `page_ranges` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  improve_mathpix?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+---
+
+## Images
+
+### queue
+
+`images.queue`
+
+Queue non-interactive OCR for $0.002 per image at the first tier ($0.005 above 12 rows). Find the result by tag with results.images.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.images.queue({
+	src: 'https://mathpix-ocr-examples.s3.amazonaws.com/cases_hw.jpg',
+	tags: ['test_tag2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `src` | `string` | Yes | — |
+| `metadata` | `object` | No | — |
+| `rm_spaces` | `boolean` | No | — |
+| `rm_fonts` | `boolean` | No | — |
+| `idiomatic_eqn_arrays` | `boolean` | No | — |
+| `include_equation_tags` | `boolean` | No | — |
+| `include_chemistry` | `boolean` | No | — |
+| `include_smiles` | `boolean` | No | — |
+| `disable_itemize` | `boolean` | No | — |
+| `disable_lstlisting` | `boolean` | No | — |
+| `fullwidth_punctuation` | `boolean \| null` | No | — |
+| `numbers_default_to_math` | `boolean` | No | — |
+| `math_inline_delimiters` | `[string, string]` | No | — |
+| `math_display_delimiters` | `[string, string]` | No | — |
+| `alphabets_allowed` | `Record<string, boolean>` | No | — |
+| `include_page_info` | `boolean \| string[]` | No | — |
+| `formats` | `(text \| latex_styled \| html \| data)[]` | No | — |
+| `tags` | `string[]` | Yes | — |
+| `include_detected_alphabets` | `boolean` | No | — |
+| `enable_blue_hsv_filter` | `boolean` | No | — |
+| `enable_document_layout` | `boolean` | No | — |
+| `include_line_data` | `boolean` | No | — |
+| `include_lines_json` | `boolean` | No | — |
+| `include_word_data` | `boolean` | No | — |
+| `include_inchi` | `boolean` | No | — |
+| `idiomatic_braces` | `boolean` | No | — |
+| `math_fonts_default_to_math` | `boolean` | No | — |
+| `auto_rotate_confidence_threshold` | `number` | No | — |
+| `confidence_threshold` | `number` | No | — |
+| `confidence_rate_threshold` | `number` | No | — |
+| `region` | `object` | No | — |
+| `data_options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  improve_mathpix?: true
+}
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  top_left_x: number,
+  top_left_y: number,
+  width: number,
+  height: number
+}
+```
+</Accordion>
+
+<Accordion title="data_options full type">
+
+```text
+{
+  include_svg?: boolean,
+  include_table_html?: boolean,
+  include_latex?: boolean,
+  include_tsv?: boolean,
+  include_asciimath?: boolean,
+  include_mathml?: boolean,
+  include_sub_math?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+---
+
+### recognize
+
+`images.recognize`
+
+Recognize printed or handwritten text, equations and tables. Returns a JSON file. Metered at $0.002 per image at the first tier, or the $0.005 page rate above 12 rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.images.recognize({
+	file: { filename: 'image.png', base64: 'aW1hZ2U=', contentType: 'image/png' },
+	formats: ['text', 'latex_styled'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `metadata` | `object` | No | — |
+| `rm_spaces` | `boolean` | No | — |
+| `rm_fonts` | `boolean` | No | — |
+| `idiomatic_eqn_arrays` | `boolean` | No | — |
+| `include_equation_tags` | `boolean` | No | — |
+| `include_chemistry` | `boolean` | No | — |
+| `include_smiles` | `boolean` | No | — |
+| `disable_itemize` | `boolean` | No | — |
+| `disable_lstlisting` | `boolean` | No | — |
+| `fullwidth_punctuation` | `boolean \| null` | No | — |
+| `numbers_default_to_math` | `boolean` | No | — |
+| `math_inline_delimiters` | `[string, string]` | No | — |
+| `math_display_delimiters` | `[string, string]` | No | — |
+| `alphabets_allowed` | `Record<string, boolean>` | No | — |
+| `include_page_info` | `boolean \| string[]` | No | — |
+| `formats` | `(text \| latex_styled \| html \| data)[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `include_detected_alphabets` | `boolean` | No | — |
+| `enable_blue_hsv_filter` | `boolean` | No | — |
+| `enable_document_layout` | `boolean` | No | — |
+| `include_line_data` | `boolean` | No | — |
+| `include_lines_json` | `boolean` | No | — |
+| `include_word_data` | `boolean` | No | — |
+| `include_inchi` | `boolean` | No | — |
+| `idiomatic_braces` | `boolean` | No | — |
+| `math_fonts_default_to_math` | `boolean` | No | — |
+| `auto_rotate_confidence_threshold` | `number` | No | — |
+| `confidence_threshold` | `number` | No | — |
+| `confidence_rate_threshold` | `number` | No | — |
+| `region` | `object` | No | — |
+| `data_options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  improve_mathpix?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  top_left_x: number,
+  top_left_y: number,
+  width: number,
+  height: number
+}
+```
+</Accordion>
+
+<Accordion title="data_options full type">
+
+```text
+{
+  include_svg?: boolean,
+  include_table_html?: boolean,
+  include_latex?: boolean,
+  include_tsv?: boolean,
+  include_asciimath?: boolean,
+  include_mathml?: boolean,
+  include_sub_math?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `confidence` | `number \| null` | No | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### recognizeUrl
+
+`images.recognizeUrl`
+
+Have Mathpix fetch an HTTPS image. Recognize printed or handwritten text, equations and tables. Returns a JSON file. Metered at $0.002 per image at the first tier, or the $0.005 page rate above 12 rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.images.recognizeUrl({
+	src: 'https://mathpix-ocr-examples.s3.amazonaws.com/cases_hw.jpg',
+	formats: ['text'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `src` | `string` | Yes | — |
+| `metadata` | `object` | No | — |
+| `rm_spaces` | `boolean` | No | — |
+| `rm_fonts` | `boolean` | No | — |
+| `idiomatic_eqn_arrays` | `boolean` | No | — |
+| `include_equation_tags` | `boolean` | No | — |
+| `include_chemistry` | `boolean` | No | — |
+| `include_smiles` | `boolean` | No | — |
+| `disable_itemize` | `boolean` | No | — |
+| `disable_lstlisting` | `boolean` | No | — |
+| `fullwidth_punctuation` | `boolean \| null` | No | — |
+| `numbers_default_to_math` | `boolean` | No | — |
+| `math_inline_delimiters` | `[string, string]` | No | — |
+| `math_display_delimiters` | `[string, string]` | No | — |
+| `alphabets_allowed` | `Record<string, boolean>` | No | — |
+| `include_page_info` | `boolean \| string[]` | No | — |
+| `formats` | `(text \| latex_styled \| html \| data)[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `include_detected_alphabets` | `boolean` | No | — |
+| `enable_blue_hsv_filter` | `boolean` | No | — |
+| `enable_document_layout` | `boolean` | No | — |
+| `include_line_data` | `boolean` | No | — |
+| `include_lines_json` | `boolean` | No | — |
+| `include_word_data` | `boolean` | No | — |
+| `include_inchi` | `boolean` | No | — |
+| `idiomatic_braces` | `boolean` | No | — |
+| `math_fonts_default_to_math` | `boolean` | No | — |
+| `auto_rotate_confidence_threshold` | `number` | No | — |
+| `confidence_threshold` | `number` | No | — |
+| `confidence_rate_threshold` | `number` | No | — |
+| `region` | `object` | No | — |
+| `data_options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  improve_mathpix?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  top_left_x: number,
+  top_left_y: number,
+  width: number,
+  height: number
+}
+```
+</Accordion>
+
+<Accordion title="data_options full type">
+
+```text
+{
+  include_svg?: boolean,
+  include_table_html?: boolean,
+  include_latex?: boolean,
+  include_tsv?: boolean,
+  include_asciimath?: boolean,
+  include_mathml?: boolean,
+  include_sub_math?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `confidence` | `number \| null` | No | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Jobs
+
+### deliver
+
+`jobs.deliver`
+
+Queue up to 200,000 documents for OCR at $0.0015 per page in the first tier. Use job_id and per-file custom_id for deduplication. Check jobs.get and jobs.listFiles. Destination files may be overwritten. An optional callback receives status after jobs.finalize.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.jobs.deliver({
+	job_id: 'contracts-2026-05',
+	files: [{ source_uri: 's3://customer-bucket/docs/contract-1.pdf', custom_id: 'contract-1' }, { source_uri: 'https://example.com/manual.pdf', custom_id: 'manual' }],
+	conversion_formats: { docx: true, md: true },
+	callback_url: 'https://your-app.example.com/mathpix/webhook',
+	callback_events: ['job.completed'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | No | — |
+| `rm_spaces` | `boolean` | No | — |
+| `rm_fonts` | `boolean` | No | — |
+| `idiomatic_eqn_arrays` | `boolean` | No | — |
+| `include_equation_tags` | `boolean` | No | — |
+| `include_chemistry` | `boolean` | No | — |
+| `include_smiles` | `boolean` | No | — |
+| `disable_itemize` | `boolean` | No | — |
+| `disable_lstlisting` | `boolean` | No | — |
+| `fullwidth_punctuation` | `boolean \| null` | No | — |
+| `numbers_default_to_math` | `boolean` | No | — |
+| `math_inline_delimiters` | `[string, string]` | No | — |
+| `math_display_delimiters` | `[string, string]` | No | — |
+| `alphabets_allowed` | `Record<string, boolean>` | No | — |
+| `include_page_info` | `boolean \| string[]` | No | — |
+| `conversion_formats` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, boolean>` | No | — |
+| `conversion_options` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, Record<string, JsonValue>>` | No | — |
+| `include_chemistry_as_image` | `boolean` | No | — |
+| `include_page_breaks` | `boolean` | No | — |
+| `include_hyperlinks` | `boolean` | No | — |
+| `include_footnotes` | `boolean` | No | — |
+| `auto_number_sections` | `boolean` | No | — |
+| `remove_section_numbering` | `boolean` | No | — |
+| `preserve_section_numbering` | `boolean` | No | — |
+| `job_id` | `string` | No | — |
+| `callback_url` | `string` | No | — |
+| `callback_events` | `(file.completed \| file.error \| job.completed)[]` | No | — |
+| `image_output_mode` | `local` | No | — |
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  improve_mathpix?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  source_uri: string | string,
+  custom_id?: string,
+  filename?: string,
+  page_ranges?: string,
+  destination_uri?: string | string,
+  destination_basename?: string,
+  s3_region?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `file_count` | `number \| null` | No | — |
+
+
+
+---
+
+### finalize
+
+`jobs.finalize`
+
+Permanently close the job to submissions and allow its completion notification. Poll jobs.get while outstanding files finish.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.jobs.finalize({ job_id: 'contracts-2026-05' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `finalized_at` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`jobs.get`
+
+Check batch counts and failed files. A completed job can include failures.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.jobs.get({ job_id: 'contracts-2026-05' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `file_count` | `number \| null` | No | — |
+| `files_completed` | `number \| null` | No | — |
+| `files_errored` | `number \| null` | No | — |
+| `num_pages_sent` | `number \| null` | No | — |
+| `num_pages_completed` | `number \| null` | No | — |
+| `finalized_at` | `string \| null` | No | — |
+
+
+
+---
+
+### getFile
+
+`jobs.getFile`
+
+Look up the file_id and processing state by your own job and file identifiers.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.jobs.getFile({ job_id: 'contracts-2026-05', custom_id: 'contract-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `custom_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `filename` | `string \| null` | No | — |
+| `custom_id` | `string \| null` | No | — |
+| `formats` | `Record<string, string> \| null` | No | — |
+| `num_pages` | `number \| null` | No | — |
+| `num_pages_completed` | `number \| null` | No | — |
+| `percent_done` | `number \| null` | No | — |
+| `destination_uri` | `string \| null` | No | — |
+| `destination_basename` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`jobs.list`
+
+List processing jobs in a JSON file. Pass next_page_token as paging_state.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.jobs.list({ start: '2026-07-01', end: '2026-07-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging_state` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFiles
+
+`jobs.listFiles`
+
+List file IDs and processing states as a JSON file. Return next_page_token as paging_state.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.jobs.listFiles({ job_id: 'contracts-2026-05', status: 'error' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `paging_state` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `pending \| completed \| error` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### submit
+
+`jobs.submit`
+
+Queue up to 200,000 documents for OCR at $0.0015 per page in the first tier. Use job_id and per-file custom_id for deduplication. Check jobs.get and jobs.listFiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.jobs.submit({
+	job_id: 'contracts-2026-05',
+	files: [{ source_uri: 's3://customer-bucket/docs/contract-1.pdf', custom_id: 'contract-1' }, { source_uri: 'https://example.com/manual.pdf', custom_id: 'manual' }],
+	conversion_formats: { docx: true, md: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | No | — |
+| `rm_spaces` | `boolean` | No | — |
+| `rm_fonts` | `boolean` | No | — |
+| `idiomatic_eqn_arrays` | `boolean` | No | — |
+| `include_equation_tags` | `boolean` | No | — |
+| `include_chemistry` | `boolean` | No | — |
+| `include_smiles` | `boolean` | No | — |
+| `disable_itemize` | `boolean` | No | — |
+| `disable_lstlisting` | `boolean` | No | — |
+| `fullwidth_punctuation` | `boolean \| null` | No | — |
+| `numbers_default_to_math` | `boolean` | No | — |
+| `math_inline_delimiters` | `[string, string]` | No | — |
+| `math_display_delimiters` | `[string, string]` | No | — |
+| `alphabets_allowed` | `Record<string, boolean>` | No | — |
+| `include_page_info` | `boolean \| string[]` | No | — |
+| `conversion_formats` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, boolean>` | No | — |
+| `conversion_options` | `Record<docx \| html \| html.zip \| jpg \| latex \| latex.pdf \| md \| md.zip \| mmd.zip \| pdf \| png \| pptx \| tex.zip \| xlsx \| mmd.overlay.pdf, Record<string, JsonValue>>` | No | — |
+| `include_chemistry_as_image` | `boolean` | No | — |
+| `include_page_breaks` | `boolean` | No | — |
+| `include_hyperlinks` | `boolean` | No | — |
+| `include_footnotes` | `boolean` | No | — |
+| `auto_number_sections` | `boolean` | No | — |
+| `remove_section_numbering` | `boolean` | No | — |
+| `preserve_section_numbering` | `boolean` | No | — |
+| `job_id` | `string` | No | — |
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  improve_mathpix?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  source_uri: string | string,
+  custom_id?: string,
+  filename?: string,
+  page_ranges?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `file_count` | `number \| null` | No | — |
+
+
+
+---
+
+## Notifications
+
+### configure
+
+`notifications.configure`
+
+Fetch or initialize the signing key and save it to the selected stored account without exposing it. Supply callback_url on each submission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.notifications.configure({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `saved` | `boolean` | Yes | — |
+| `previous_secret_expires_at` | `string \| null` | No | — |
+
+
+
+---
+
+### rotate
+
+`notifications.rotate`
+
+Replace the application signing key for every consumer and save it locally. Other receivers need the new key within 24 hours. Force ends the grace period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.notifications.rotate({ force: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `force` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `saved` | `boolean` | Yes | — |
+| `previous_secret_expires_at` | `string \| null` | No | — |
+
+
+
+---
+
+### test
+
+`notifications.test`
+
+Send a signed test file.completed notification with a zero file ID to the HTTPS receiver.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.notifications.test({ callback_url: 'https://your-app.example.com/mathpix/webhook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `response_code` | `number \| null` | No | — |
+
+
+
+---
+
+## Results
+
+### documents
+
+`results.documents`
+
+Download a page of PDF IDs, timestamps and statuses as JSON. Increment page until count is below per_page.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.results.documents({ page: 1, per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | No | — |
+| `to_date` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `app_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### images
+
+`results.images`
+
+Download a page of OCR history as JSON. Records with improve_mathpix disabled are absent. Increment page until count is below per_page.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.results.images({
+	page: 1,
+	per_page: 10,
+	tags: ['test_tag2', 'test_tag3'],
+	is_handwritten: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | No | — |
+| `to_date` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `app_id` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `text` | `string` | No | — |
+| `text_display` | `string` | No | — |
+| `latex_styled` | `string` | No | — |
+| `is_printed` | `boolean` | No | — |
+| `is_handwritten` | `boolean` | No | — |
+| `contains_table` | `boolean` | No | — |
+| `contains_chemistry` | `boolean` | No | — |
+| `contains_diagram` | `boolean` | No | — |
+| `contains_triangle` | `boolean` | No | — |
+| `contains_algorithm` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Storage
+
+### delete
+
+`storage.delete`
+
+Remove storage access for the group. Pending submissions that depend on this bucket can fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.storage.delete({ data_source_id: '7a3f1e90-2c4b-4d8a-9f01-5b6c7d8e9a01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+### identities
+
+`storage.identities`
+
+Get Mathpix storage identities and the non-secret external ID used to grant access.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.storage.identities({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aws` | `object` | Yes | — |
+| `azure` | `object` | Yes | — |
+| `gcp` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="aws full type">
+
+```text
+{
+  trust_account_id: string,
+  external_id: string
+}
+```
+</Accordion>
+
+<Accordion title="azure full type">
+
+```text
+{
+  app_id: string,
+  tenant_id: string
+}
+```
+</Accordion>
+
+<Accordion title="gcp full type">
+
+```text
+{
+  service_account_email: string,
+  external_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`storage.list`
+
+List bucket registrations and IDs for the account group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.storage.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_sources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data_sources full type">
+
+```text
+{
+  data_source_id: string,
+  name?: string | null,
+  provider: string,
+  bucket: string,
+  region?: string | null,
+  auth_method: string,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### register
+
+`storage.register`
+
+Register a bucket using an AWS role, Azure AD or Google service account. Enables access to the granted storage for your group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.storage.register({
+	name: 'prod-source',
+	provider: 'aws',
+	bucket: 'your-bucket',
+	region: 'us-east-1',
+	auth_method: 'iam_role',
+	provider_specific_details: { iam_role_arn: 'arn:aws:iam::123456789012:role/MathpixReader', aws_external_id: '<your external_id from /onboarding/identities>' },
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  name?: string,
+  bucket: string,
+  region?: string,
+  endpoint?: string,
+  provider: aws,
+  auth_method: iam_role,
+  provider_specific_details: {
+    iam_role_arn: string,
+    aws_external_id: string
+  }
+} | {
+  name?: string,
+  bucket: string,
+  region?: string,
+  endpoint?: string,
+  provider: azure,
+  auth_method: azure_ad,
+  provider_specific_details: {
+    azure_tenant_id: string,
+    storage_account: string
+  }
+} | {
+  name?: string,
+  bucket: string,
+  region?: string,
+  endpoint?: string,
+  provider: gcp,
+  auth_method: service_account,
+  provider_specific_details: {
+    gcp_project_id: string,
+    target_sa_email: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+
+
+
+---
+
+### test
+
+`storage.test`
+
+Probe read and write access in the registered bucket. The write check can create a temporary object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.storage.test({ data_source_id: '7a3f1e90-2c4b-4d8a-9f01-5b6c7d8e9a01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+| `checks` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+{
+  read: boolean,
+  write?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Strokes
+
+### recognize
+
+`strokes.recognize`
+
+Recognize digital ink from matching x and y coordinate arrays, one array per stroke. Returns a JSON file. First tier costs $0.002 per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.strokes.recognize({
+	strokes: {
+		x: [[131, 131, 130]],
+		y: [[213, 213, 212]],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `strokes` | `object` | Yes | — |
+| `metadata` | `object` | No | — |
+| `rm_spaces` | `boolean` | No | — |
+| `rm_fonts` | `boolean` | No | — |
+| `idiomatic_eqn_arrays` | `boolean` | No | — |
+| `include_equation_tags` | `boolean` | No | — |
+| `include_chemistry` | `boolean` | No | — |
+| `include_smiles` | `boolean` | No | — |
+| `disable_itemize` | `boolean` | No | — |
+| `disable_lstlisting` | `boolean` | No | — |
+| `fullwidth_punctuation` | `boolean \| null` | No | — |
+| `numbers_default_to_math` | `boolean` | No | — |
+| `math_inline_delimiters` | `[string, string]` | No | — |
+| `math_display_delimiters` | `[string, string]` | No | — |
+| `alphabets_allowed` | `Record<string, boolean>` | No | — |
+| `include_page_info` | `boolean \| string[]` | No | — |
+| `formats` | `(text \| latex_styled \| html \| data)[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `include_detected_alphabets` | `boolean` | No | — |
+| `enable_blue_hsv_filter` | `boolean` | No | — |
+| `enable_document_layout` | `boolean` | No | — |
+| `include_line_data` | `boolean` | No | — |
+| `include_lines_json` | `boolean` | No | — |
+| `include_word_data` | `boolean` | No | — |
+| `include_inchi` | `boolean` | No | — |
+| `idiomatic_braces` | `boolean` | No | — |
+| `math_fonts_default_to_math` | `boolean` | No | — |
+| `auto_rotate_confidence_threshold` | `number` | No | — |
+| `confidence_threshold` | `number` | No | — |
+| `confidence_rate_threshold` | `number` | No | — |
+| `region` | `object` | No | — |
+| `data_options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="strokes full type">
+
+```text
+{
+  x: number[][],
+  y: number[][]
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  improve_mathpix?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  top_left_x: number,
+  top_left_y: number,
+  width: number,
+  height: number
+}
+```
+</Accordion>
+
+<Accordion title="data_options full type">
+
+```text
+{
+  include_svg?: boolean,
+  include_table_html?: boolean,
+  include_latex?: boolean,
+  include_tsv?: boolean,
+  include_asciimath?: boolean,
+  include_mathml?: boolean,
+  include_sub_math?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `confidence` | `number \| null` | No | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tokens
+
+### create
+
+`tokens.create`
+
+Issue a temporary client credential for billable image or stroke requests. Creation is free. The token is returned only here. With a stroke session, expiry cannot exceed 300 seconds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mathpix.api.tokens.create({ expires: 300 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expires` | `number` | No | — |
+| `include_strokes_session_id` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | — |
+| `app_token_expires_at` | `number \| null` | No | — |
+| `strokes_session_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Usage
+
+### get
+
+`usage.get`
+
+Download usage counts grouped by type, request hash or application as JSON. Use month for monthly totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.mathpix.api.usage.get({ group_by: 'usage_type', timespan: 'month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | No | — |
+| `to_date` | `string` | No | — |
+| `group_by` | `usage_type \| request_args_hash \| app_id` | Yes | — |
+| `timespan` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
