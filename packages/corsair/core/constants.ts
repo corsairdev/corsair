@@ -1299,6 +1299,7 @@ export const BaseProviders = [
 	'rapid7',
 	'rawg',
 	'razorpay',
+	'rdstation',
 	'readai',
 	'readwise',
 	'realphonevalidation',
@@ -3083,6 +3084,7 @@ export const ProviderDisplayNames = {
 	rapid7: 'Rapid7',
 	rawg: 'RAWG',
 	razorpay: 'Razorpay',
+	rdstation: 'RD Station Marketing',
 	readai: 'Read AI',
 	readwise: 'Readwise',
 	realphonevalidation: 'RealPhoneValidation',
@@ -4874,6 +4876,7 @@ export type AllProviders =
 	| 'rapid7'
 	| 'rawg'
 	| 'razorpay'
+	| 'rdstation'
 	| 'readai'
 	| 'readwise'
 	| 'realphonevalidation'

@@ -1,0 +1,184 @@
+import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { routes } from './endpoints/routes';
+
+type Id = keyof typeof routes;
+// Endpoint-specific fields include typed bodies, path and query parameters.
+type Fields = Record<string, unknown>;
+function retryAfter(r: Response) {
+	const h = r.headers.get('retry-after');
+	if (!h) return;
+	const ms = /^\d+$/.test(h) ? Number(h) * 1000 : Date.parse(h) - Date.now();
+	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
+}
+export async function send(
+	key: string,
+	id: Id,
+	args: Fields,
+	// Each operation validates the decoded reply with its own response schema.
+): Promise<unknown> {
+	const conversion = key?.startsWith('conversion ');
+	if (conversion !== (id === 'conversions.submitWithKey'))
+		throw new AuthMissingError('rdstation', conversion ? 'oauth_2' : 'api_key');
+	if (conversion) key = key.slice(11);
+	if (!key || /[^!-~]/.test(key))
+		throw new AuthMissingError('rdstation', 'access_token');
+	const { path, query, method, riskLevel } = routes[id];
+	const url = new URL(
+		'https://api.rd.services' +
+			path.replace(/\{(\w+)\}/g, (_, n: string) =>
+				encodeURIComponent(String(args[n])),
+			),
+	);
+
+	for (const n of query) {
+		const value = args[n];
+		if (value === undefined) continue;
+		if (
+			Array.isArray(value) &&
+			!(routes[id].csv as readonly string[]).includes(n)
+		) {
+			for (const item of value) url.searchParams.append(n, String(item));
+		} else url.searchParams.set(n, String(value));
+	}
+	const headers = new Headers({
+		Authorization: 'Bearer ' + key,
+		Accept: 'application/json',
+		'Content-Type': 'application/json',
+		'User-Agent': 'Corsair-Rdstation/0.1',
+	});
+	if (conversion) {
+		headers.delete('Authorization');
+		url.searchParams.set('api_key', key);
+	}
+	const body = JSON.stringify(args.body);
+	if (body === undefined && method !== 'GET')
+		headers.set('Content-Length', '0');
+	const warning =
+		riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	let response: Response;
+	try {
+		response = await fetch(url, {
+			method,
+			headers,
+			body,
+			redirect: 'manual',
+			signal: AbortSignal.timeout(60000),
+		});
+	} catch {
+		throw new Error('Rdstation ' + id + ' connection failed.' + warning);
+	}
+
+	if (!response.ok) {
+		const status = response.status;
+		// Request and response shapes vary by operation and are checked at runtime.
+		const failure: unknown = await response.json().catch(() => undefined);
+		const error =
+			typeof failure === 'object' &&
+			failure !== null &&
+			'errors' in failure &&
+			failure.errors
+				? Array.isArray(failure.errors)
+					? failure.errors[0]
+					: failure.errors
+				: failure;
+		const code =
+			error && typeof error === 'object'
+				? (error.error_type ??
+					error.code ??
+					error.error_code ??
+					error.type ??
+					error.error)
+				: undefined;
+		const label: Record<number, string> = {
+			400: 'Check the request fields',
+			401: 'Reconnect the account',
+			403: 'Check account permissions',
+			404: 'Resource not found',
+			409: 'Conflict with the current record',
+			422: 'Check the supplied values',
+			429: 'Rate limit reached',
+		};
+		const reason =
+			' ' +
+			(label[status] ??
+				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+			(typeof code === 'string' &&
+			/^[A-Za-z0-9_.:-]{1,96}$/.test(code) &&
+			!code.includes(key)
+				? ' (' + code + ')'
+				: '');
+		throw new ApiError(
+			{ method, url: id },
+			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
+			'Rdstation ' +
+				id +
+				' failed (' +
+				status +
+				')' +
+				reason +
+				(status >= 500 || status === 408 ? warning : ''),
+			{ retryAfter: retryAfter(response) },
+		);
+	}
+
+	// Request and response shapes vary by operation and are checked at runtime.
+	let value: unknown;
+	try {
+		const text = await response.text();
+		value = text.trim() ? JSON.parse(text) : null;
+	} catch {
+		throw new Error(
+			'Rdstation ' + id + ' returned an invalid response.' + warning,
+		);
+	}
+	// Only webhook records and feed definitions can contain stored destination credentials.
+	function clean(record: object) {
+		if ('auth_key' in record) Reflect.deleteProperty(record, 'auth_key');
+		if ('auth_header' in record) Reflect.deleteProperty(record, 'auth_header');
+		if ('password' in record) Reflect.deleteProperty(record, 'password');
+		if ('url' in record && typeof record.url === 'string') {
+			try {
+				const url = new URL(record.url);
+				if (url.password) {
+					url.password = '***';
+					record.url = url.toString();
+				}
+			} catch {
+				Reflect.deleteProperty(record, 'url');
+			}
+		}
+	}
+	if (
+		value &&
+		typeof value === 'object' &&
+		(id.startsWith('subscriptions.') || id.startsWith('catalogs.'))
+	) {
+		const rows = Array.isArray(value)
+			? value
+			: 'webhooks' in value && Array.isArray(value.webhooks)
+				? value.webhooks
+				: [value];
+		for (const item of rows) if (item && typeof item === 'object') clean(item);
+	}
+	return value;
+}
+export async function sendAuthorized(
+	ctx: { key: string; _refreshAuth?: () => Promise<string> },
+	id: Id,
+	args: Fields,
+) {
+	try {
+		return await send(ctx.key, id, args);
+	} catch (error) {
+		if (
+			!(error instanceof ApiError) ||
+			error.status !== 401 ||
+			!ctx._refreshAuth ||
+			routes[id].riskLevel === 'read'
+		)
+			throw error;
+		const fresh = await ctx._refreshAuth();
+		return send(fresh, id, args);
+	}
+}

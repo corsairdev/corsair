@@ -1,0 +1,153 @@
+import { readFileSync } from 'node:fs';
+import { z } from 'zod';
+import { endpointSchemas, endpoints } from './endpoints';
+
+type Case = {
+	id: string;
+	method: string;
+	url: string;
+	// Keys depend on the selected route and its validated input schema.
+	args: Record<string, unknown>;
+	// Request and response shapes vary by operation and are checked at runtime.
+	response: unknown;
+};
+const cases: Case[] = JSON.parse(
+	readFileSync(__dirname + '/wire.json', 'utf8'),
+);
+const key = 'mock-access';
+it('covers all operations', () =>
+	expect(cases.map((x) => x.id).sort()).toEqual(
+		Object.keys(endpointSchemas).sort(),
+	));
+it.each(cases)(
+	'$id sends the expected request and decodes the response',
+	async (c) => {
+		const [group, action] = c.id.split('.') as [keyof typeof endpoints, string];
+		const run =
+			// The fixture selects a handler dynamically, so its input type is known only at runtime.
+			(
+				endpoints[group] as Record<
+					string,
+					// Each operation validates the decoded reply with its own response schema.
+					(ctx: never, args: never) => Promise<unknown>
+				>
+			)[action]!;
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				c.response === null ? new Response(null) : Response.json(c.response),
+			);
+		// The test supplies only the credential and callbacks this handler reads from the bound context.
+		const conversion = c.id === 'conversions.submitWithKey';
+		const result = await run(
+			{ key: conversion ? 'conversion ' + key : key } as never,
+			c.args as never,
+		);
+		expect(result).toEqual(c.response);
+		expect(spy).toHaveBeenCalledTimes(1);
+		const [url, init] = spy.mock.calls[0]!;
+		expect(String(url)).toBe(c.url + (conversion ? '?api_key=' + key : ''));
+		expect(init?.method).toBe(c.method);
+		expect(init?.redirect).toBe('manual');
+		const headers = new Headers(init?.headers);
+		expect(headers.get('Authorization')).toBe(
+			conversion ? null : 'Bearer ' + key,
+		);
+		expect(headers.get('Accept')).toBe('application/json');
+		expect(headers.get('Content-Type')).toBe('application/json');
+		if (c.method !== 'GET' && !c.args.body)
+			expect(headers.get('Content-Length')).toBe('0');
+		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+			c.args.body,
+		);
+	},
+);
+
+it('keeps user text and custom fields intact when editing a contact', async () => {
+	const bio =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const cf_data = {
+		secret: 1,
+		token: 'text',
+		authorization: 2,
+		webhook_url: 'example',
+	};
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ uuid: '1', bio, cf_data }))
+		.mockResolvedValueOnce(Response.json({ uuid: '1' }));
+	const ctx = { key } as never;
+	const contact = await endpoints.contacts.get(ctx, {
+		identifier: 'uuid',
+		value: 1,
+	});
+	await endpoints.contacts.update(ctx, {
+		identifier: 'uuid',
+		value: contact.uuid,
+		body: { bio: contact.bio!, cf_data: z.json().parse(contact.cf_data) },
+	});
+	expect(JSON.parse(String(spy.mock.calls[1]?.[1]?.body))).toEqual({
+		bio,
+		cf_data,
+	});
+});
+it('removes only destination credentials', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			webhooks: [
+				{
+					uuid: '1',
+					auth_key: 'hidden',
+					auth_header: 'secret',
+					url: 'https://service:pw@example.org/',
+				},
+			],
+		}),
+	);
+	const out = await endpoints.subscriptions.list({ key } as never, {});
+	expect(out.webhooks).toEqual([
+		{ uuid: '1', url: 'https://service:***@example.org/' },
+	]);
+});
+it('rejects unsafe credentials, mixed auth, invalid segments and missing lists', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	for (const value of ['bad key', 'bad\nkey', 'å', 'conversion mock-key'])
+		await expect(
+			endpoints.fields.list({ key: value } as never, {}),
+		).rejects.toThrow();
+	await expect(
+		endpoints.contacts.get({ key } as never, {
+			identifier: 'uuid',
+			value: '..',
+		}),
+	).rejects.toThrow('value');
+	expect(spy).not.toHaveBeenCalled();
+	spy.mockResolvedValueOnce(Response.json({}));
+	await expect(endpoints.fields.list({ key } as never, {})).rejects.toThrow(
+		'response',
+	);
+});
+it('retains error codes and retry delays without echoing contacts', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ errors: [{ error_type: 'LIMIT_REACHED', error_message: 'private' }] },
+				{ status: 429, headers: { 'Retry-After': '4' } },
+			),
+		);
+	await expect(
+		endpoints.fields.list({ key } as never, {}),
+	).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 4000,
+		message: expect.stringContaining('LIMIT_REACHED'),
+	});
+	spy.mockRejectedValueOnce(new Error('private'));
+	await expect(
+		endpoints.contacts.create({ key } as never, {
+			body: { email: 'sample@example.org' },
+		}),
+	).rejects.toThrow('Check the outcome before retrying');
+	expect(spy).toHaveBeenCalledTimes(2);
+});

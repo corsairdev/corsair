@@ -1,0 +1,561 @@
+displayName: RD Station Marketing
+domain: rdstation.com
+description: Manage contacts, funnels, audiences, automations and conversion events in RD Station Marketing.
+category: marketing
+docsUrl: https://developers.rdstation.com/reference/introducao-rdsm
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: Register your Marketing application in App Publisher, configure the callback URL and save the client ID and secret.
+  managed: Managed sign-in requires a registered Corsair app and an enabled Hub provider. Use your own app until then.
+overviewNote: 'Register a Marketing app in [App Publisher](https://appstore.rdstation.com/pt-BR/publisher) with the exact callback URL. Save its client ID and secret and authorize the
+  Marketing account. The grant is product-specific and does not use named scopes. Refresh tokens renew the daily access token. CRM needs its own application.
+
+
+  Use fields.list for custom field identifiers, then segments.list and segments.listContacts to find contact UUIDs. Pass page and page_size on paged lists and increment page until the
+  last short page. Contact changes can start automations. contacts.update replaces tags when supplied. Use contacts.addTags to append instead.
+
+
+  An API key only works with conversions.submitWithKey. Create a dedicated key under Integrations. Testing that key would record a conversion, so the connect form does not send a probe.
+  All other operations require OAuth. Subscriptions manage outbound callbacks. RD Station does not sign deliveries, so Corsair does not accept them as verified events.'
+examples:
+  read:
+    path: fields.list
+    title: List built-in and custom contact fields with their API identifiers
+    args: {}
+  write:
+    path: subscriptions.create
+    title: Register a destination to receive contact data when selected events occur
+    args: &id001
+      body:
+        event_type: WEBHOOK.CONVERTED
+        entity_type: CONTACT
+        event_identifiers:
+        - newsletter
+        url: https://webhook-callback-url.com
+        http_method: POST
+        include_relations:
+        - COMPANY
+        - CONTACT_FUNNEL
+apiExamples:
+  subscriptions.create:
+    args: *id001
+  subscriptions.get:
+    args:
+      uuid: 9d31b6d4-e051-41bd-b3ca-868cfd739313
+  subscriptions.replace:
+    args:
+      uuid: 9d31b6d4-e051-41bd-b3ca-868cfd739313
+      body:
+        event_type: WEBHOOK.MARKED_OPPORTUNITY
+        entity_type: CONTACT
+        event_identifiers:
+        - newsletter
+        url: https://my-new-updated-url.com
+        http_method: POST
+        include_relations:
+        - COMPANY
+        - CONTACT_FUNNEL
+  subscriptions.delete:
+    args:
+      uuid: 9d31b6d4-e051-41bd-b3ca-868cfd739313
+  contacts.get:
+    args:
+      identifier: email
+      value: contact@example.org
+  contacts.create:
+    args:
+      body:
+        name: Jamie
+        email: contact@example.org
+  contacts.update:
+    args:
+      identifier: email
+      value: contact@example.org
+      body:
+        name: Jamie
+  contacts.delete:
+    args:
+      identifier: email
+      value: contact@example.org
+  contacts.addTags:
+    args:
+      identifier: email
+      value: contact@example.org
+      body:
+        tags:
+        - newsletter
+  contacts.listEvents:
+    args:
+      uuid: 9d31b6d4-e051-41bd-b3ca-868cfd739313
+      event_type: CONVERSION
+  funnels.get:
+    args:
+      identifier: email
+      value: contact@example.org
+  funnels.update:
+    args:
+      identifier: email
+      value: contact@example.org
+      body:
+        lifecycle_stage: Lead
+        opportunity: true
+  segments.listContacts:
+    args:
+      id: '124'
+      page: 1
+      page_size: 25
+  workflows.addLeads:
+    args:
+      id: '124'
+      body:
+        leads:
+        - contact@example.org
+  analytics.emails:
+    args:
+      start_date: '2026-01-01'
+      end_date: '2026-01-07'
+      campaign_id:
+      - 1
+      - 1
+  analytics.workflowEmails:
+    args:
+      start_date: '2026-01-01'
+      end_date: '2026-01-07'
+      workflow_id:
+      - sample
+      - sample
+  analytics.funnel:
+    args:
+      start_date: '2026-01-01'
+      end_date: '2026-01-07'
+  analytics.conversions:
+    args:
+      start_date: '2026-01-01'
+      end_date: '2026-01-07'
+      assets_type[]:
+      - LandingPage
+      - LandingPage
+      asset_id:
+      - 1
+      - 1
+  events.convert:
+    args:
+      body: &id002
+        event_type: CONVERSION
+        event_family: CDP
+        payload:
+          conversion_identifier: Conversão exemplo
+          email: contact@example.org
+  events.markOpportunity:
+    args:
+      body:
+        event_type: OPPORTUNITY
+        event_family: CDP
+        payload:
+          email: email@email.com
+          funnel_name: default
+  events.recordSale:
+    args:
+      body:
+        event_type: SALE
+        event_family: CDP
+        payload:
+          email: email@email.com
+          funnel_name: default
+          value: 200
+  events.loseOpportunity:
+    args:
+      body:
+        event_type: OPPORTUNITY_LOST
+        event_family: CDP
+        payload:
+          email: email@email.com
+          funnel_name: default
+          reason: Motivo da perda X
+  events.startCheckout:
+    args:
+      body:
+        event_type: ECOMMERCE_CHECKOUT_STARTED
+        event_family: CDP
+        payload:
+          identifier: sample
+          checkout_url: sample
+          currency: BRL
+          price: 1
+          total_items: 1
+          email: contact@example.org
+  events.abandonCart:
+    args:
+      body:
+        event_type: ECOMMERCE_CART_ABANDONED
+        event_family: CDP
+        payload:
+          identifier: sample
+          checkout_url: sample
+          currency: BRL
+          price: 1
+          total_items: 1
+          email: contact@example.org
+  events.placeOrder:
+    args:
+      body:
+        event_type: ECOMMERCE_ORDER_PLACED
+        event_family: CDP
+        payload:
+          identifier: sample
+          currency: BRL
+          price: 1
+          total_items: 1
+          email: contact@example.org
+  events.markOrderPaid:
+    args:
+      body:
+        event_type: ECOMMERCE_ORDER_PAID
+        event_family: CDP
+        payload:
+          identifier: sample
+          currency: BRL
+          price: 1
+          total_items: 1
+          email: contact@example.org
+  events.cancelOrder:
+    args:
+      body:
+        event_type: ECOMMERCE_ORDER_CANCELLED
+        event_family: CDP
+        payload:
+          identifier: sample
+          email: contact@example.org
+  events.recordRefund:
+    args:
+      body:
+        event_type: ECOMMERCE_ORDER_REFUNDED
+        event_family: CDP
+        payload:
+          identifier: sample
+          currency: BRL
+          price: 1
+          total_items: 1
+          email: contact@example.org
+  events.fulfillOrder:
+    args:
+      body:
+        event_type: ECOMMERCE_ORDER_FULFILLED
+        event_family: CDP
+        payload:
+          identifier: sample
+          email: contact@example.org
+  events.deliverShipment:
+    args:
+      body:
+        event_type: ECOMMERCE_SHIPMENT_DELIVERED
+        event_family: CDP
+        payload:
+          identifier: sample
+          order_identifier: sample
+          email: contact@example.org
+  events.startChat:
+    args:
+      body:
+        event_type: CHAT_STARTED
+        event_family: CDP
+        payload:
+          name: RD Station Developer
+          email: contato@email.com
+          company_name: RD Station
+          company_site: https://site-contato.rdstation.com
+          job_title: Desenvolvedor
+          personal_phone: +55 48 3037-3600
+          mobile_phone: +55 48 3037-3600
+          twitter: https://twitter.com/contato
+          facebook: https://www.facebook.com/contato
+          linkedin: https://www.linkedin.com/in/contato
+          website: https://site-contato.rdstation.com
+          chat_subject: Assunto X
+          cf_birthdate: '1980-10-12'
+          cf_gender: Masculino
+          cf_chat_status: online
+          cf_chat_type: 'Type of the chat: sales, support, ...'
+          legal_bases:
+          - category: communications
+            type: consent
+            status: granted
+  events.finishChat:
+    args:
+      body:
+        event_type: CHAT_FINISHED
+        event_family: CDP
+        payload:
+          name: RD Station Developer
+          email: contato@email.com
+          company_name: RD Station
+          company_site: https://site-contato.rdstation.com
+          job_title: Desenvolvedor
+          personal_phone: +55 48 3037-3600
+          mobile_phone: +55 48 3037-3600
+          twitter: https://twitter.com/contato
+          facebook: https://www.facebook.com/contato
+          linkedin: https://www.linkedin.com/in/contato
+          website: https://site-contato.rdstation.com
+          chat_subject: Assunto X
+          cf_birthdate: '1980-10-12'
+          cf_gender: Masculino
+          cf_chat_status: online
+          cf_chat_type: 'Type of the chat: sales, support, ...'
+          cf_chat_transcript_message: Transcrição do chat
+          legal_bases:
+          - category: communications
+            type: consent
+            status: granted
+  conversions.submitWithKey:
+    args:
+      body:
+        event_type: CONVERSION
+        event_family: CDP
+        payload:
+          conversion_identifier: Name of the conversion event
+          name: Nome
+          email: email@email.com
+          job_title: job title value
+          state: state of the contact
+          city: city of the contact
+          country: country of the contact
+          personal_phone: phone of the contact
+          mobile_phone: mobile_phone of the contact
+          twitter: twitter handler of the contact
+          facebook: facebook name of the contact
+          linkedin: linkedin user name of the contact
+          website: website of the contact
+          cf_custom_field_name: custom field value
+          company_name: company name
+          company_site: company website
+          company_address: company address
+          client_tracking_id: lead tracking client_id
+          traffic_source: Google
+          traffic_medium: cpc
+          traffic_campaign: easter-50-off
+          traffic_value: easter eggs
+          tags:
+          - mql
+          - prospecção
+          available_for_mailing: true
+          legal_bases:
+          - category: communications
+            type: consent
+            status: granted
+  catalogs.get:
+    args:
+      feedId: '124'
+  catalogs.create:
+    args:
+      body:
+        name: Spring catalog
+        url: https://example.org/catalog.json
+        format: json
+  catalogs.update:
+    args:
+      feedId: '124'
+      body:
+        name: Spring catalog
+        url: https://example.org/catalog.json
+        format: json
+  catalogs.delete:
+    args:
+      feedId: '124'
+  fields.create:
+    args:
+      body:
+        data_type: STRING
+        name:
+          default: Department
+        label:
+          default: Department
+        presentation_type: TEXT_INPUT
+        api_identifier: cf_department
+  fields.update:
+    args:
+      uuid: 9d31b6d4-e051-41bd-b3ca-868cfd739313
+      body:
+        data_type: STRING
+        name:
+          default: Department
+        label:
+          default: Department
+        presentation_type: TEXT_INPUT
+  fields.delete:
+    args:
+      uuid: 9d31b6d4-e051-41bd-b3ca-868cfd739313
+  segments.list:
+    args:
+      page: 1
+      page_size: 25
+  workflows.list:
+    args:
+      page_size: 20
+      page: 1
+      ids:
+      - sample
+      - sample
+      order:
+      - name
+      - name
+  workflows.get:
+    args:
+      id: '124'
+  emails.list:
+    args:
+      page_size: 20
+      page: 1
+      ids:
+      - 1
+      - 1
+      types:
+      - CAMPAIGN_EMAIL
+      - CAMPAIGN_EMAIL
+  emails.get:
+    args:
+      id: '124'
+  landingPages.list:
+    args:
+      page_size: 20
+      page: 1
+      ids:
+      - 1
+      - 1
+      order:
+      - created_at
+      - created_at
+  popups.list:
+    args:
+      page_size: 20
+      page: 1
+      ids:
+      - 1
+      - 1
+      order:
+      - created_at
+      - created_at
+      trigger:
+      - FLOATING_BUTTON
+      - FLOATING_BUTTON
+  forms.list:
+    args:
+      page_size: 20
+      page: 1
+      ids:
+      - 1
+      - 1
+      order:
+      - created_at
+      - created_at
+  campaigns.list:
+    args:
+      start_date: '2026-01-01'
+      end_date: '2026-01-07'
+      page_size: 20
+      page: 1
+  campaigns.get:
+    args:
+      id: '124'
+  campaigns.listItems:
+    args:
+      id: '124'
+      page_size: 20
+      page: 1
+  events.finishCall:
+    args:
+      body:
+        event_type: CALL_FINISHED
+        event_family: CDP
+        payload:
+          name: RD Station Developer
+          email: contato@email.com
+          company_name: RD Station
+          company_site: https://rdstation.com
+          job_title: Desenvolvedor
+          personal_phone: '+5511912341234'
+          call_user_email: nome.usuario@suaempresa.com
+          call_from_number: +55 48 3037-3600
+          call_started_at: '2019-03-15T14:53:42.928Z'
+          call_duration: '58'
+          call_type: Recebida
+          call_status: Finalizada
+          call_status_description: Descrição do status
+          call_phone_type: Mobile
+          call_carrier: Vivo
+          call_record: http://wwww.mycompany.com/calls/c9266675-f484-44a7-9ad1-e43a080a8545
+          legal_bases:
+          - category: communications
+            type: consent
+            status: granted
+  events.startPlayback:
+    args:
+      body:
+        event_type: MEDIA_PLAYBACK_STARTED
+        event_family: CDP
+        payload:
+          email: contato@email.com
+          name: RD Station Developer
+          company_name: RD Station
+          company_site: https://site-contato.rdstation.com
+          job_title: Desenvolvedor
+          personal_phone: +55 48 3037-3600
+          mobile_phone: +55 48 3037-3600
+          twitter: https://twitter.com/contato
+          facebook: https://www.facebook.com/contato
+          linkedin: https://www.linkedin.com/in/contato
+          website: https://site-contato.rdstation.com
+          media_type: Video
+          media_metadata: https://www.mycompany.com/videos/c9266675-f484-44a7-9ad1-e43a080a8545
+          media_recorded_content: true
+          media_identifier: c9266675-f484-44a7-9ad1-e43a080a8545
+          media_category: Marketing
+          media_duration: 58
+          media_published_date_timestamp: '2019-03-15T14:53:42.928Z'
+          legal_bases:
+          - category: communications
+            type: consent
+            status: granted
+  events.stopPlayback:
+    args:
+      body:
+        event_type: MEDIA_PLAYBACK_STOPPED
+        event_family: CDP
+        payload:
+          email: contato@email.com
+          name: RD Station Developer
+          company_name: RD Station
+          company_site: https://site-contato.rdstation.com
+          job_title: Desenvolvedor
+          personal_phone: +55 48 3037-3600
+          mobile_phone: +55 48 3037-3600
+          twitter: https://twitter.com/contato
+          facebook: https://www.facebook.com/contato
+          linkedin: https://www.linkedin.com/in/contato
+          website: https://site-contato.rdstation.com
+          media_type: Video
+          media_metadata: https://www.mycompany.com/videos/c9266675-f484-44a7-9ad1-e43a080a8545
+          media_identifier: c9266675-f484-44a7-9ad1-e43a080a8545
+          media_category: Marketing
+          media_finished: true
+          media_recorded_content: true
+          media_duration: 58
+          media_published_date_timestamp: '2019-03-11T14:53:42.928Z'
+          media_user_interaction_duration: 30
+          media_user_interaction_percentage: 30
+          media_user_interaction_date_timestamp: '2019-03-15T14:53:42.928Z'
+          legal_bases:
+          - category: communications
+            type: consent
+            status: granted
+  events.submitBatch:
+    args:
+      body:
+      - *id002
+connect:
+  fields:
+    api_key:
+      label: Conversion API key
+      required: true
+  check:
+    none: The only key-based call records a conversion.
