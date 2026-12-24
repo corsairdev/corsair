@@ -61,17 +61,17 @@ export async function POST(request: Request) {
 
 `accounts.activity`
 
-Something happened to an account: created, changed, stage, plan, payment or people. Outseta does not name the activity, so call activities.list with this id as EntityUid to see what it was.
+Something happened to an account: created, changed, stage, plan, payment, invoice, people, or someone on it signed in. Outseta does not name the activity, so call activities.list with this id as EntityUid to see what it was.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Uid` | `string` | Yes | — |
-| `Created` | `string` | Yes | — |
-| `Updated` | `string` | Yes | — |
-| `_objectType` | `account` | Yes | — |
-| `ActivityEventData` | `JsonValue` | No | — |
+| `kind` | `account` | Yes | — |
+| `id` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `accountStage` | `number \| string \| null` | No | — |
+| `related` | `Record<string, string \| string[]>` | No | — |
 
 
 
@@ -83,7 +83,7 @@ Something happened to an account: created, changed, stage, plan, payment or peop
   kind: account | person | deal | invoice | plan | addon,
   id: string,
   updatedAt: string,
-  accountStage: number | string | null,
+  accountStage?: number | string | null,
   related?: Record<string, string | string[]>
 }
 ```
@@ -122,11 +122,11 @@ An add-on was created or changed.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Uid` | `string` | Yes | — |
-| `Created` | `string` | Yes | — |
-| `Updated` | `string` | Yes | — |
-| `_objectType` | `addon` | Yes | — |
-| `ActivityEventData` | `JsonValue` | No | — |
+| `kind` | `addon` | Yes | — |
+| `id` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `accountStage` | `number \| string \| null` | No | — |
+| `related` | `Record<string, string \| string[]>` | No | — |
 
 
 
@@ -138,7 +138,7 @@ An add-on was created or changed.
   kind: account | person | deal | invoice | plan | addon,
   id: string,
   updatedAt: string,
-  accountStage: number | string | null,
+  accountStage?: number | string | null,
   related?: Record<string, string | string[]>
 }
 ```
@@ -177,11 +177,11 @@ A deal was created, changed, deleted or came due.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Uid` | `string` | Yes | — |
-| `Created` | `string` | Yes | — |
-| `Updated` | `string` | Yes | — |
-| `_objectType` | `deal` | Yes | — |
-| `ActivityEventData` | `JsonValue` | No | — |
+| `kind` | `deal` | Yes | — |
+| `id` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `accountStage` | `number \| string \| null` | No | — |
+| `related` | `Record<string, string \| string[]>` | No | — |
 
 
 
@@ -193,7 +193,7 @@ A deal was created, changed, deleted or came due.
   kind: account | person | deal | invoice | plan | addon,
   id: string,
   updatedAt: string,
-  accountStage: number | string | null,
+  accountStage?: number | string | null,
   related?: Record<string, string | string[]>
 }
 ```
@@ -226,17 +226,17 @@ outseta({
 
 `invoices.activity`
 
-An invoice was created, sent or deleted.
+An invoice was created, sent or deleted. Outseta can also send these as account events, so handle both.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Uid` | `string` | Yes | — |
-| `Created` | `string` | Yes | — |
-| `Updated` | `string` | Yes | — |
-| `_objectType` | `invoice` | Yes | — |
-| `ActivityEventData` | `JsonValue` | No | — |
+| `kind` | `invoice` | Yes | — |
+| `id` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `accountStage` | `number \| string \| null` | No | — |
+| `related` | `Record<string, string \| string[]>` | No | — |
 
 
 
@@ -248,7 +248,7 @@ An invoice was created, sent or deleted.
   kind: account | person | deal | invoice | plan | addon,
   id: string,
   updatedAt: string,
-  accountStage: number | string | null,
+  accountStage?: number | string | null,
   related?: Record<string, string | string[]>
 }
 ```
@@ -281,17 +281,17 @@ outseta({
 
 `people.activity`
 
-Something happened to a person: created, changed, signed in, email list, ticket or email. Call activities.list with this id as EntityUid to see what it was.
+Something happened to a person: created, changed, email list, ticket or email. A sign-in arrives as an account event. Call activities.list with this id as EntityUid to see what it was.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Uid` | `string` | Yes | — |
-| `Created` | `string` | Yes | — |
-| `Updated` | `string` | Yes | — |
-| `_objectType` | `person` | Yes | — |
-| `ActivityEventData` | `JsonValue` | No | — |
+| `kind` | `person` | Yes | — |
+| `id` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `accountStage` | `number \| string \| null` | No | — |
+| `related` | `Record<string, string \| string[]>` | No | — |
 
 
 
@@ -303,7 +303,7 @@ Something happened to a person: created, changed, signed in, email list, ticket 
   kind: account | person | deal | invoice | plan | addon,
   id: string,
   updatedAt: string,
-  accountStage: number | string | null,
+  accountStage?: number | string | null,
   related?: Record<string, string | string[]>
 }
 ```
@@ -342,11 +342,11 @@ A plan was created or changed.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Uid` | `string` | Yes | — |
-| `Created` | `string` | Yes | — |
-| `Updated` | `string` | Yes | — |
-| `_objectType` | `plan` | Yes | — |
-| `ActivityEventData` | `JsonValue` | No | — |
+| `kind` | `plan` | Yes | — |
+| `id` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `accountStage` | `number \| string \| null` | No | — |
+| `related` | `Record<string, string \| string[]>` | No | — |
 
 
 
@@ -358,7 +358,7 @@ A plan was created or changed.
   kind: account | person | deal | invoice | plan | addon,
   id: string,
   updatedAt: string,
-  accountStage: number | string | null,
+  accountStage?: number | string | null,
   related?: Record<string, string | string[]>
 }
 ```

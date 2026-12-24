@@ -27,11 +27,12 @@ const events = {
 type Event = keyof typeof events;
 const about: Record<Event, string> = {
 	account:
-		'Something happened to an account: created, changed, stage, plan, payment or people. Outseta does not name the activity, so call activities.list with this id as EntityUid to see what it was.',
+		'Something happened to an account: created, changed, stage, plan, payment, invoice, people, or someone on it signed in. Outseta does not name the activity, so call activities.list with this id as EntityUid to see what it was.',
 	person:
-		'Something happened to a person: created, changed, signed in, email list, ticket or email. Call activities.list with this id as EntityUid to see what it was.',
+		'Something happened to a person: created, changed, email list, ticket or email. A sign-in arrives as an account event. Call activities.list with this id as EntityUid to see what it was.',
 	deal: 'A deal was created, changed, deleted or came due.',
-	invoice: 'An invoice was created, sent or deleted.',
+	invoice:
+		'An invoice was created, sent or deleted. Outseta can also send these as account events, so handle both.',
 	plan: 'A plan was created or changed.',
 	addon: 'An add-on was created or changed.',
 };
@@ -47,11 +48,12 @@ const incoming = z.looseObject({
 	ActivityEventData: z.json().optional(),
 });
 const uids = z.union([z.string(), z.array(z.string())]);
+const optionalId = ref.nullish();
 const normalized = z.object({
 	kind: z.enum(Object.keys(events) as Event[]),
 	id: z.string(),
 	updatedAt: z.string(),
-	accountStage: maybeId,
+	accountStage: optionalId,
 	related: z.record(z.string(), uids).optional(),
 });
 // Older payloads leave _objectType empty. These fields belong to one record type each.
@@ -172,11 +174,12 @@ export const webhooks = {
 	plans: { activity: receive('plan') },
 	addOns: { activity: receive('addon') },
 };
+// A before hook gets this flat record, never the delivery itself.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: incoming.extend({ _objectType: z.literal(event) }),
+			payload: normalized.extend({ kind: z.literal(event as Event) }),
 			response: normalized,
 			description: about[event as Event],
 		},

@@ -168,8 +168,9 @@ it('writes custom properties next to the standard fields, and only there', async
 	});
 	for (const custom of [
 		{ Email: 'x' },
-		{ PasswordMustChange: true },
-		{ PersonAccount: [] },
+		{ email: 'x' },
+		{ passwordMustChange: true },
+		{ PERSONACCOUNT: [] },
 	])
 		expect(
 			schemas['people.update'].input.safeParse({
@@ -210,6 +211,11 @@ it('keeps emails, sign-in changes and publishing out of the plain writes', async
 			{ body: { Title: 'x', Body: 'y', SupportArticleStatus: 3 } },
 		],
 		['accounts.create', { body: { Name: 'x', Subscriptions: [] } }],
+		[
+			'accounts.create',
+			{ body: { Name: 'x', PersonAccount: [{ Person: { Uid: 'p1' } }] } },
+		],
+		['accounts.create', { body: { Name: 'x' }, custom: { personAccount: [] } }],
 	];
 	for (const [id, args] of refused)
 		expect(schemas[id].input.safeParse(args).success).toBe(false);
@@ -227,6 +233,20 @@ it('keeps emails, sign-in changes and publishing out of the plain writes', async
 	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)).IsActive).toBe(
 		false,
 	);
+});
+it('asks for approval where an edit can stop email or erase fields', () => {
+	expect(endpointMeta['templates.update']).toMatchObject({
+		riskLevel: 'destructive',
+		description: expect.stringContaining(
+			'pauses all email sending of the account',
+		),
+	});
+	for (const id of [
+		'deals.update',
+		'emailLists.update',
+		'plans.update',
+	] as const)
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it('refuses filters that would change the paging or the log', () => {
 	for (const filter of [
@@ -340,4 +360,17 @@ it('keeps the key away from other hosts', async () => {
 				plugins: [outseta({ ...opts, subdomain })],
 			}).outseta.api.tags.list({}),
 		).rejects.toThrow();
+});
+
+it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
+	const check = wire.find((t) => t.id === 'emailLists.list')!;
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json({ ErrorMessage: 'Unauthorized' }, { status: 401 }),
+	);
+	await expect(call(check.id, check.args)).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
+	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
 });

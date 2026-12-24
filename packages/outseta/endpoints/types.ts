@@ -173,7 +173,10 @@ const custom = (kind: keyof typeof standard) =>
 			.string()
 			.regex(/^[A-Za-z]\w*$/)
 			.refine(
-				(k) => !standard[kind].includes(k),
+				(k) =>
+					!standard[kind].some(
+						(name) => name.toLowerCase() === k.toLowerCase(),
+					),
 				'That is a standard field, so send it in body',
 			),
 		z.json(),
@@ -2414,7 +2417,6 @@ export const outsetaEndpointInputSchemas = {
 			),
 	}),
 	'accounts.create': z.strictObject({
-		isImported: z.boolean().optional(),
 		body: z.strictObject({
 			Name: z.string(),
 			ClientIdentifier: z.string().nullish(),
@@ -2441,22 +2443,6 @@ export const outsetaEndpointInputSchemas = {
 					PostalCode: z.string().nullish(),
 					Country: z.string().nullish(),
 				})
-				.nullish(),
-			PersonAccount: z
-				.array(
-					z.strictObject({
-						Person: z.union([
-							z.strictObject({ Uid: z.string().min(1) }),
-							z.strictObject({
-								Email: z.string().min(1),
-								FirstName: z.string().nullish(),
-								LastName: z.string().nullish(),
-								PhoneMobile: z.string().nullish(),
-							}),
-						]),
-						IsPrimary: z.boolean().optional(),
-					}),
-				)
 				.nullish(),
 		}),
 		custom: custom('account')

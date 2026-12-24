@@ -2,7 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { outseta } from './index';
-import { webhookContract as contract } from './webhooks';
+import { webhookContract as contract, webhookSchemas } from './webhooks';
 
 const secret = randomBytes(24).toString('hex');
 it('checks the documented signature before running hooks', async () => {
@@ -115,4 +115,58 @@ it('leaves the deliveries of other apps that share this header alone', () => {
 			url: 'https://example.org',
 		}),
 	).toBeNull();
+});
+
+it('publishes the record a before hook receives, for every event', async () => {
+	const bodies: unknown[] = [
+		'Account',
+		'Person',
+		'Deal',
+		'Invoice',
+		'Plan',
+		'AddOn',
+	].map((_objectType) => ({
+		Uid: 'u1',
+		_objectType,
+		Created: '2026-12-01T10:00:00',
+		Updated: '2026-12-02T10:00:00',
+		AccountStage: 3,
+		ActivityEventData: { PersonUid: 'p1' },
+	}));
+	const seen = new Set<string>();
+	for (const body of bodies) {
+		const rawBody = JSON.stringify(body);
+		const path = contract.eventName({
+			headers: {},
+			rawBody,
+			query: {},
+			url: 'https://example.org',
+		})!;
+		const [group, action] = path.split('.');
+		const before = jest.fn(async (ctx, args) => ({ ctx, args }));
+		const app = createCorsair({
+			plugins: [
+				outseta({
+					webhookSecret: secret,
+					webhookHooks: { [group!]: { [action!]: { before } } },
+				}),
+			],
+		});
+		const { response } = await processWebhook(
+			app,
+			{
+				'x-hub-signature-256':
+					'sha256=' +
+					createHmac('sha256', Buffer.from(secret, 'hex'))
+						.update(rawBody)
+						.digest('hex'),
+			},
+			rawBody,
+		);
+		expect(response).toMatchObject({ success: true });
+		const { payload } = before.mock.calls[0]![1];
+		expect(webhookSchemas[path]!.payload.parse(payload)).toEqual(payload);
+		seen.add(path);
+	}
+	expect([...seen].sort()).toEqual(Object.keys(webhookSchemas).sort());
 });

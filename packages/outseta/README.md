@@ -12,20 +12,20 @@ pnpm add @corsair-dev/outseta
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `accounts.addPerson` | `outseta.api.accounts.addPerson` | `destructive` | Give a person access to an account, by Uid or Email. Role is 1 admin, 2 member, 3 operator. |
-| `accounts.cancel` | `outseta.api.accounts.cancel` | `destructive` | Ask to cancel an account. Its subscription ends at the next renewal. The account must be subscribing. |
-| `accounts.create` | `outseta.api.accounts.create` | `write` | Add an account to the CRM with no plan and no email. Link people by Uid or Email. Use registrations.create for a real sign-up. |
-| `accounts.expireSubscription` | `outseta.api.accounts.expireSubscription` | `destructive` | End the current subscription and its add-ons now, and drop any scheduled plan change. Unpaid invoices become uncollectible. Outseta billing only. |
-| `accounts.extendRenewal` | `outseta.api.accounts.extendRenewal` | `destructive` | Set when the current subscription renews (ToDate) or ends for good (ExpirationDate). An earlier renewal gives no credit for the time left. |
-| `accounts.extendTrial` | `outseta.api.accounts.extendTrial` | `destructive` | Move the end of a trial. |
+| `accounts.addPerson` | `outseta.api.accounts.addPerson` | `destructive` | Give a person access to an account, by Uid or Email. Role is 1 admin, 2 member, 3 operator. The account's automations may message the customer. |
+| `accounts.cancel` | `outseta.api.accounts.cancel` | `destructive` | Ask to cancel an account. Its subscription ends at the next renewal. The account must be subscribing. The account's automations may message the customer. |
+| `accounts.create` | `outseta.api.accounts.create` | `write` | Add an account to the CRM with no plan and nobody on it. accounts.addPerson puts people on it, and registrations.create does a real sign-up. The account's automations may message the customer. |
+| `accounts.expireSubscription` | `outseta.api.accounts.expireSubscription` | `destructive` | End the current subscription and its add-ons now, and drop any scheduled plan change. Unpaid invoices become uncollectible. Outseta billing only. The account's automations may message the customer. |
+| `accounts.extendRenewal` | `outseta.api.accounts.extendRenewal` | `destructive` | Set when the current subscription renews (ToDate) or ends for good (ExpirationDate). An earlier renewal gives no credit for the time left. The account's automations may message the customer. |
+| `accounts.extendTrial` | `outseta.api.accounts.extendTrial` | `destructive` | Move the end of a trial. The account's automations may message the customer. |
 | `accounts.get` | `outseta.api.accounts.get` | `read` | Get one account with its people and current subscription. |
 | `accounts.list` | `outseta.api.accounts.list` | `read` | List accounts. Search with q by name, or filter by AccountStage: 2 trialing, 3 subscribing, 4 cancelling, 5 expired, 6 trial expired, 7 past due. |
 | `accounts.remove` | `outseta.api.accounts.remove` | `destructive` | Delete an account and its history. |
-| `accounts.removeCancellation` | `outseta.api.accounts.removeCancellation` | `destructive` | Take back a cancellation, so the account renews and pays again. |
-| `accounts.removePerson` | `outseta.api.accounts.removePerson` | `destructive` | Take a person off an account so they lose access through it. Outseta refuses the primary contact. |
+| `accounts.removeCancellation` | `outseta.api.accounts.removeCancellation` | `destructive` | Take back a cancellation, so the account renews and pays again. The account's automations may message the customer. |
+| `accounts.removePerson` | `outseta.api.accounts.removePerson` | `destructive` | Take a person off an account so they lose access through it. Outseta refuses the primary contact. The account's automations may message the customer. |
 | `accounts.sendConfirmationEmail` | `outseta.api.accounts.sendConfirmationEmail` | `destructive` | Email the sign-up confirmation to the primary contact, to one person, or to everyone on the account with personUid set to *. |
 | `accounts.update` | `outseta.api.accounts.update` | `write` | Edit the name, addresses, invoice notes or custom properties of an account. Only the fields you send change. |
-| `accounts.updatePerson` | `outseta.api.accounts.updatePerson` | `destructive` | Change a person's role on an account, who gets invoices, or make them the primary contact. membershipUid is the Uid of the PersonAccount entry. |
+| `accounts.updatePerson` | `outseta.api.accounts.updatePerson` | `destructive` | Change a person's role on an account, who gets invoices, or make them the primary contact. membershipUid is the Uid of the PersonAccount entry. The account's automations may message the customer. |
 | `activities.create` | `outseta.api.activities.create` | `destructive` | Record your own event on an account, person or deal. A drip campaign can start or stop when Title matches its trigger, and that emails people. |
 | `activities.list` | `outseta.api.activities.list` | `read` | List what happened to accounts, people and deals over the last year. Filter by EntityUid, or by ActivityType, such as 100 for a new account. Set ActivityDateTime__gt in filter to go back further. |
 | `articles.addTags` | `outseta.api.articles.addTags` | `write` | Add tags to an article. The tags already there stay, and a Uid that names no tag is skipped. |
@@ -55,11 +55,11 @@ pnpm add @corsair-dev/outseta
 | `customProperties.get` | `outseta.api.customProperties.get` | `read` | Get one custom property. |
 | `customProperties.list` | `outseta.api.customProperties.list` | `read` | List the custom properties of accounts, people or deals. SystemName is the name to use in custom. |
 | `customProperties.update` | `outseta.api.customProperties.update` | `destructive` | Change a custom property. A new SystemName breaks anything that uses the old one, UserAccess can show a value to your users, and ControlParams replaces the whole option list. Fields you leave out stay. |
-| `deals.create` | `outseta.api.deals.create` | `write` | Add a deal to a pipeline stage. Copy the stage Uid from an existing deal. |
+| `deals.create` | `outseta.api.deals.create` | `write` | Add a deal to a pipeline stage. Copy the stage Uid from an existing deal. The account's automations may message the customer. |
 | `deals.get` | `outseta.api.deals.get` | `read` | Get one deal. |
 | `deals.list` | `outseta.api.deals.list` | `read` | List deals. Search with q, or set ownerUid, where -1 means unassigned. |
 | `deals.remove` | `outseta.api.deals.remove` | `destructive` | Delete a deal. |
-| `deals.update` | `outseta.api.deals.update` | `write` | Edit a deal or move it to another stage. Outseta doesn't say whether fields you leave out are kept, so read it first and send back what should stay. |
+| `deals.update` | `outseta.api.deals.update` | `destructive` | Edit a deal or move it to another stage. Outseta doesn't say whether fields you leave out are kept, so read it first and send back what should stay. The account's automations may message the customer. |
 | `discounts.check` | `outseta.api.discounts.check` | `read` | Check that a coupon code still works for a plan. Outseta answers 404 for a code it does not know. |
 | `discounts.create` | `outseta.api.discounts.create` | `destructive` | Create a discount code. Set AmountOff or PercentOff, not both. Outseta billing only. |
 | `discounts.get` | `outseta.api.discounts.get` | `read` | Get one discount coupon. |
@@ -77,7 +77,7 @@ pnpm add @corsair-dev/outseta
 | `drips.sendTest` | `outseta.api.drips.sendTest` | `destructive` | Send a test of a drip campaign to yourself, and to team members you name by person Uid. |
 | `drips.update` | `outseta.api.drips.update` | `destructive` | Change a drip campaign or turn it on, which starts sending. StartDripToExistingMembers also emails people already in it. Read it first and send back what should stay. |
 | `drips.updateMessage` | `outseta.api.drips.updateMessage` | `destructive` | Change a drip message. A new delay on an active campaign reschedules it for everyone in it. |
-| `emailLists.addSubscriber` | `outseta.api.emailLists.addSubscriber` | `destructive` | Put a person on an email list, by Uid or Email. A double opt-in list emails them to confirm, and SendWelcomeEmail sends the welcome email. |
+| `emailLists.addSubscriber` | `outseta.api.emailLists.addSubscriber` | `destructive` | Put a person on an email list, by Uid or Email. A double opt-in list emails them to confirm, and SendWelcomeEmail sends the welcome email. The account's automations may message the customer. |
 | `emailLists.create` | `outseta.api.emailLists.create` | `write` | Create an email list. RequiresDoubleOptIn asks new subscribers to confirm. |
 | `emailLists.get` | `outseta.api.emailLists.get` | `read` | Get one email list. |
 | `emailLists.list` | `outseta.api.emailLists.list` | `read` | List email lists with their subscriber counts. |
@@ -95,8 +95,8 @@ pnpm add @corsair-dev/outseta
 | `invoices.sendReceipt` | `outseta.api.invoices.sendReceipt` | `destructive` | Email the paid receipt for an invoice to the billing contact. |
 | `invoices.update` | `outseta.api.invoices.update` | `destructive` | Change an invoice you made by hand. Outseta refuses ones a subscription made. Outseta billing only. |
 | `payments.list` | `outseta.api.payments.list` | `read` | List the invoices, payments, credits, refunds and chargebacks of an account. |
-| `payments.record` | `outseta.api.payments.record` | `destructive` | Record a payment you took outside Outseta. If it covers what is owed, the invoice becomes paid. |
-| `people.create` | `outseta.api.people.create` | `write` | Add a person to the CRM without giving them access to anything. Use accounts.addPerson for that. |
+| `payments.record` | `outseta.api.payments.record` | `destructive` | Record a payment you took outside Outseta. If it covers what is owed, the invoice becomes paid. The account's automations may message the customer. |
+| `people.create` | `outseta.api.people.create` | `write` | Add a person to the CRM without giving them access to anything. Use accounts.addPerson for that. The account's automations may message the customer. |
 | `people.get` | `outseta.api.people.get` | `read` | Get one person. Set fields to *,PersonAccount.Account.* for their accounts. |
 | `people.list` | `outseta.api.people.list` | `read` | List people. Search with q by name or email. |
 | `people.remove` | `outseta.api.people.remove` | `destructive` | Delete a person. They can no longer sign in. |
@@ -116,7 +116,7 @@ pnpm add @corsair-dev/outseta
 | `plans.listAddOns` | `outseta.api.plans.listAddOns` | `read` | List which add-ons go with which plans. Filter by Plan.Uid or AddOn.Uid. |
 | `plans.remove` | `outseta.api.plans.remove` | `destructive` | Delete a plan. |
 | `plans.update` | `outseta.api.plans.update` | `destructive` | Change a plan and its rates. Outseta doesn't say whether fields you leave out are kept, so read it first and send everything back. Outseta billing only. |
-| `registrations.create` | `outseta.api.registrations.create` | `destructive` | Sign up a new account the way your sign-up form does. It can start a trial or paid plan, and Outseta emails the contact to confirm unless you turned that off. With Outseta billing, add one Subscriptions entry. With Stripe Billing, leave it out and pass StripePrice. |
+| `registrations.create` | `outseta.api.registrations.create` | `destructive` | Sign up a new account the way your sign-up form does. It can start a trial or paid plan, and Outseta emails the contact to confirm unless you turned that off. With Outseta billing, add one Subscriptions entry. With Stripe Billing, leave it out and pass StripePrice. The account's automations may message the customer. |
 | `segments.addTags` | `outseta.api.segments.addTags` | `write` | Add tags to a segment. The tags already there stay, and a Uid that names no tag is skipped. |
 | `segments.listTags` | `outseta.api.segments.listTags` | `read` | List the tags on a segment. |
 | `segments.removeTag` | `outseta.api.segments.removeTag` | `write` | Take one tag off a segment. The tag itself stays. |
@@ -158,19 +158,19 @@ pnpm add @corsair-dev/outseta
 | `stripePromotionCodes.find` | `outseta.api.stripePromotionCodes.find` | `read` | Find an active promotion code by its exact spelling. Outseta answers 404 when none matches. |
 | `stripePromotionCodes.get` | `outseta.api.stripePromotionCodes.get` | `read` | Get one promotion code. |
 | `stripePromotionCodes.list` | `outseta.api.stripePromotionCodes.list` | `read` | List promotion codes. |
-| `stripeSubscriptions.cancel` | `outseta.api.stripeSubscriptions.cancel` | `destructive` | Cancel a Stripe subscription at the end of the period, or now with cancelImmediately. Stripe Billing only. |
-| `stripeSubscriptions.change` | `outseta.api.stripeSubscriptions.change` | `destructive` | Move a Stripe subscription to other prices or quantities. Preview it first with stripeSubscriptions.previewChange. Stripe Billing only. |
-| `stripeSubscriptions.create` | `outseta.api.stripeSubscriptions.create` | `destructive` | Start a Stripe subscription for an account. Stripe charges it unless there is a trial. Stripe Billing only. |
+| `stripeSubscriptions.cancel` | `outseta.api.stripeSubscriptions.cancel` | `destructive` | Cancel a Stripe subscription at the end of the period, or now with cancelImmediately. Stripe Billing only. The account's automations may message the customer. |
+| `stripeSubscriptions.change` | `outseta.api.stripeSubscriptions.change` | `destructive` | Move a Stripe subscription to other prices or quantities. Preview it first with stripeSubscriptions.previewChange. Stripe Billing only. The account's automations may message the customer. |
+| `stripeSubscriptions.create` | `outseta.api.stripeSubscriptions.create` | `destructive` | Start a Stripe subscription for an account. Stripe charges it unless there is a trial. Stripe Billing only. The account's automations may message the customer. |
 | `stripeSubscriptions.extend` | `outseta.api.stripeSubscriptions.extend` | `destructive` | Move the next invoice to ToDate, with no charge for the time between. Stripe Billing only. |
 | `stripeSubscriptions.list` | `outseta.api.stripeSubscriptions.list` | `read` | List subscriptions from Stripe Billing. |
 | `stripeSubscriptions.pause` | `outseta.api.stripeSubscriptions.pause` | `destructive` | Stop collecting payment on a subscription until ResumesAt, or until you resume it. Stripe Billing only. |
 | `stripeSubscriptions.previewChange` | `outseta.api.stripeSubscriptions.previewChange` | `read` | See the invoice a change of prices would create, without making it. Set asOf to a later date to preview it then. |
 | `stripeSubscriptions.releaseSchedule` | `outseta.api.stripeSubscriptions.releaseSchedule` | `destructive` | Drop the changes scheduled for a subscription, so it keeps what it has. Stripe Billing only. |
 | `stripeSubscriptions.resume` | `outseta.api.stripeSubscriptions.resume` | `destructive` | Collect payment on a paused subscription again. Stripe Billing only. |
-| `stripeSubscriptions.start` | `outseta.api.stripeSubscriptions.start` | `destructive` | End a trial now, so the subscription starts and is invoiced. Stripe Billing only. |
+| `stripeSubscriptions.start` | `outseta.api.stripeSubscriptions.start` | `destructive` | End a trial now, so the subscription starts and is invoiced. Stripe Billing only. The account's automations may message the customer. |
 | `stripeSubscriptions.sync` | `outseta.api.stripeSubscriptions.sync` | `destructive` | Import subscriptions from Stripe into Outseta. Set productUid for one product. Stripe Billing only. |
-| `stripeSubscriptions.uncancel` | `outseta.api.stripeSubscriptions.uncancel` | `destructive` | Take back a cancellation, so the subscription renews and pays again. Stripe Billing only. |
-| `subscriptionAddOns.create` | `outseta.api.subscriptionAddOns.create` | `destructive` | Add an add-on to a subscription and charge for it. Outseta billing only. |
+| `stripeSubscriptions.uncancel` | `outseta.api.stripeSubscriptions.uncancel` | `destructive` | Take back a cancellation, so the subscription renews and pays again. Stripe Billing only. The account's automations may message the customer. |
+| `subscriptionAddOns.create` | `outseta.api.subscriptionAddOns.create` | `destructive` | Add an add-on to a subscription and charge for it. Outseta billing only. The account's automations may message the customer. |
 | `subscriptionAddOns.end` | `outseta.api.subscriptionAddOns.end` | `destructive` | Stop an add-on from renewing. Outseta billing only. |
 | `subscriptionAddOns.expire` | `outseta.api.subscriptionAddOns.expire` | `destructive` | End an add-on now. Outseta billing only. |
 | `subscriptionAddOns.get` | `outseta.api.subscriptionAddOns.get` | `read` | Get one add-on on a subscription. |
@@ -178,8 +178,8 @@ pnpm add @corsair-dev/outseta
 | `subscriptionAddOns.preview` | `outseta.api.subscriptionAddOns.preview` | `read` | See the invoice for adding an add-on, without adding it. |
 | `subscriptionAddOns.requireUpgrade` | `outseta.api.subscriptionAddOns.requireUpgrade` | `destructive` | Make people on this account change their add-on when they next sign in. Outseta billing only. |
 | `subscriptions.addDiscount` | `outseta.api.subscriptions.addDiscount` | `destructive` | Put a discount coupon on a subscription. discountUid is the Uid from discounts.list. Outseta billing only. |
-| `subscriptions.change` | `outseta.api.subscriptions.change` | `destructive` | Move an account to another plan, term, quantity or set of add-ons. An upgrade starts and charges now. Other changes wait for the renewal unless startImmediately is true. Preview it first with subscriptions.previewChange. Outseta billing only. |
-| `subscriptions.createFirst` | `outseta.api.subscriptions.createFirst` | `destructive` | Put an account on its first plan. A paid plan is charged at once unless it has a trial. Outseta billing only. |
+| `subscriptions.change` | `outseta.api.subscriptions.change` | `destructive` | Move an account to another plan, term, quantity or set of add-ons. An upgrade starts and charges now. Other changes wait for the renewal unless startImmediately is true. Preview it first with subscriptions.previewChange. Outseta billing only. The account's automations may message the customer. |
+| `subscriptions.createFirst` | `outseta.api.subscriptions.createFirst` | `destructive` | Put an account on its first plan. A paid plan is charged at once unless it has a trial. Outseta billing only. The account's automations may message the customer. |
 | `subscriptions.get` | `outseta.api.subscriptions.get` | `read` | Get one subscription. |
 | `subscriptions.list` | `outseta.api.subscriptions.list` | `read` | List subscriptions. status is current, future or past. |
 | `subscriptions.previewChange` | `outseta.api.subscriptions.previewChange` | `read` | See the invoice a plan change would create, without making the change. |
@@ -204,17 +204,17 @@ pnpm add @corsair-dev/outseta
 | `templates.removeTag` | `outseta.api.templates.removeTag` | `write` | Take one tag off a template. The tag itself stays. |
 | `templates.replaceTags` | `outseta.api.templates.replaceTags` | `destructive` | Set the full list of tags on a template. Any tag you leave out comes off, and an empty list removes them all. |
 | `templates.send` | `outseta.api.templates.send` | `destructive` | Email a template to one person now. People who bounced, unsubscribed or reported spam are skipped. |
-| `templates.update` | `outseta.api.templates.update` | `write` | Edit a template or a system email. Later emails use the new text. Fields you leave out stay, and null clears one. When you change the Body of a template that has a Design, send Design as null too. |
+| `templates.update` | `outseta.api.templates.update` | `destructive` | Edit a template or a live system email, such as the sign-up confirmation. Later emails use the new text. On an Outseta account that is not verified yet, updating a system email pauses all email sending of the account. A system email you never edited gets a new Uid, which the reply holds. Fields you leave out stay, and null clears one. When you change the Body of a template that has a Design, send Design as null too. |
 | `templates.updateTransactionalSettings` | `outseta.api.templates.updateTransactionalSettings` | `destructive` | Turn automatic emails to your customers on or off. Settings you leave out stay as they are. |
 | `tickets.addCustomerResponse` | `outseta.api.tickets.addCustomerResponse` | `destructive` | Add a message to a ticket as the person who opened it. It reopens the conversation for your team. |
-| `tickets.create` | `outseta.api.tickets.create` | `write` | Open a ticket for a person without emailing them. Name the person by Uid or Email. |
-| `tickets.createAndNotify` | `outseta.api.tickets.createAndNotify` | `destructive` | Open a ticket and let Outseta email the person that it was received. |
+| `tickets.create` | `outseta.api.tickets.create` | `write` | Open a ticket for a person without emailing them. Name the person by Uid or Email. The account's automations may message the customer. |
+| `tickets.createAndNotify` | `outseta.api.tickets.createAndNotify` | `destructive` | Open a ticket and let Outseta email the person that it was received. The account's automations may message the customer. |
 | `tickets.get` | `outseta.api.tickets.get` | `read` | Get one ticket. Set fields to *,CaseHistories.* to read the whole conversation. |
 | `tickets.list` | `outseta.api.tickets.list` | `read` | List support tickets. Search with q, or filter by Status: 1 open, 2 closed, 3 spam. |
 | `tickets.remove` | `outseta.api.tickets.remove` | `destructive` | Delete a ticket with its replies, notes and attachments. Outseta cannot bring it back. |
 | `tickets.replaceTags` | `outseta.api.tickets.replaceTags` | `destructive` | Set the full list of tags on a ticket. Keep a tag by sending its entry with the CaseTag Uid, add one with only Tag, and leave one out to remove it. |
 | `tickets.reply` | `outseta.api.tickets.reply` | `destructive` | Send the customer a reply on a ticket. Case names the same ticket as caseUid. |
-| `tickets.update` | `outseta.api.tickets.update` | `write` | Close, reopen, assign or rename a ticket. Fields you leave out stay. |
+| `tickets.update` | `outseta.api.tickets.update` | `write` | Close, reopen, assign or rename a ticket. Fields you leave out stay. The account's automations may message the customer. |
 | `usage.create` | `outseta.api.usage.create` | `destructive` | Record usage that Outseta bills at the end of the month. SubscriptionAddOn is the usage add-on on the subscription. Outseta billing only. |
 
 ## Auth

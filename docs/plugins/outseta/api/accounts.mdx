@@ -13,7 +13,7 @@ Part of the [Outseta API reference](/plugins/outseta/api), which lists every ope
 
 `accounts.addPerson`
 
-Give a person access to an account, by Uid or Email. Role is 1 admin, 2 member, 3 operator.
+Give a person access to an account, by Uid or Email. Role is 1 admin, 2 member, 3 operator. The account's automations may message the customer.
 
 **Risk:** `destructive`
 
@@ -104,7 +104,7 @@ await corsair.outseta.api.accounts.addPerson({
 
 `accounts.cancel`
 
-Ask to cancel an account. Its subscription ends at the next renewal. The account must be subscribing.
+Ask to cancel an account. Its subscription ends at the next renewal. The account must be subscribing. The account's automations may message the customer.
 
 **Risk:** `destructive`
 
@@ -145,7 +145,7 @@ await corsair.outseta.api.accounts.cancel({
 
 `accounts.create`
 
-Add an account to the CRM with no plan and no email. Link people by Uid or Email. Use registrations.create for a real sign-up.
+Add an account to the CRM with no plan and nobody on it. accounts.addPerson puts people on it, and registrations.create does a real sign-up. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -153,10 +153,7 @@ Add an account to the CRM with no plan and no email. Link people by Uid or Email
 await corsair.outseta.api.accounts.create({
 	body: {
 		Name: 'Acme',
-		PersonAccount: [{
-			Person: { Uid: 'dQGN1EmE' },
-			IsPrimary: true,
-		}],
+		BillingAddress: { City: 'Oslo', Country: 'NO' },
 	},
 });
 ```
@@ -165,7 +162,6 @@ await corsair.outseta.api.accounts.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `isImported` | `boolean` | No | — |
 | `body` | `object` | Yes | — |
 | `custom` | `Record<string, JsonValue>` | No | Your own custom properties, by system name. |
 
@@ -195,18 +191,7 @@ await corsair.outseta.api.accounts.create({
     State?: string | null,
     PostalCode?: string | null,
     Country?: string | null
-  } | null,
-  PersonAccount?: {
-    Person: {
-      Uid: string
-    } | {
-      Email: string,
-      FirstName?: string | null,
-      LastName?: string | null,
-      PhoneMobile?: string | null
-    },
-    IsPrimary?: boolean
-  }[] | null
+  } | null
 }
 ```
 </Accordion>
@@ -223,7 +208,7 @@ await corsair.outseta.api.accounts.create({
 
 `accounts.expireSubscription`
 
-End the current subscription and its add-ons now, and drop any scheduled plan change. Unpaid invoices become uncollectible. Outseta billing only.
+End the current subscription and its add-ons now, and drop any scheduled plan change. Unpaid invoices become uncollectible. Outseta billing only. The account's automations may message the customer.
 
 **Risk:** `destructive`
 
@@ -264,7 +249,7 @@ await corsair.outseta.api.accounts.expireSubscription({
 
 `accounts.extendRenewal`
 
-Set when the current subscription renews (ToDate) or ends for good (ExpirationDate). An earlier renewal gives no credit for the time left.
+Set when the current subscription renews (ToDate) or ends for good (ExpirationDate). An earlier renewal gives no credit for the time left. The account's automations may message the customer.
 
 **Risk:** `destructive`
 
@@ -305,7 +290,7 @@ await corsair.outseta.api.accounts.extendRenewal({
 
 `accounts.extendTrial`
 
-Move the end of a trial.
+Move the end of a trial. The account's automations may message the customer.
 
 **Risk:** `destructive`
 
@@ -794,7 +779,7 @@ await corsair.outseta.api.accounts.remove({ accountUid: 'wQXAbcmQ' });
 
 `accounts.removeCancellation`
 
-Take back a cancellation, so the account renews and pays again.
+Take back a cancellation, so the account renews and pays again. The account's automations may message the customer.
 
 **Risk:** `destructive`
 
@@ -819,7 +804,7 @@ await corsair.outseta.api.accounts.removeCancellation({ accountUid: 'wQXAbcmQ' }
 
 `accounts.removePerson`
 
-Take a person off an account so they lose access through it. Outseta refuses the primary contact.
+Take a person off an account so they lose access through it. Outseta refuses the primary contact. The account's automations may message the customer.
 
 **Risk:** `destructive`
 
@@ -1162,7 +1147,7 @@ await corsair.outseta.api.accounts.update({
 
 `accounts.updatePerson`
 
-Change a person's role on an account, who gets invoices, or make them the primary contact. membershipUid is the Uid of the PersonAccount entry.
+Change a person's role on an account, who gets invoices, or make them the primary contact. membershipUid is the Uid of the PersonAccount entry. The account's automations may message the customer.
 
 **Risk:** `destructive`
 

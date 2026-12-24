@@ -99,7 +99,7 @@ export const routes = {
 		path: '/api/v1/support/cases',
 		query: ['sendautoresponder'],
 		description:
-			'Open a ticket for a person without emailing them. Name the person by Uid or Email.',
+			"Open a ticket for a person without emailing them. Name the person by Uid or Email. The account's automations may message the customer.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -108,7 +108,7 @@ export const routes = {
 		path: '/api/v1/support/cases',
 		query: ['sendautoresponder'],
 		description:
-			'Open a ticket and let Outseta email the person that it was received.',
+			"Open a ticket and let Outseta email the person that it was received. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -117,7 +117,7 @@ export const routes = {
 		path: '/api/v1/support/cases/{caseUid}',
 		query: [],
 		description:
-			'Close, reopen, assign or rename a ticket. Fields you leave out stay.',
+			"Close, reopen, assign or rename a ticket. Fields you leave out stay. The account's automations may message the customer.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -315,8 +315,8 @@ export const routes = {
 		path: '/api/v1/templates/{templateUid}',
 		query: [],
 		description:
-			'Edit a template or a system email. Later emails use the new text. Fields you leave out stay, and null clears one. When you change the Body of a template that has a Design, send Design as null too.',
-		riskLevel: 'write',
+			'Edit a template or a live system email, such as the sign-up confirmation. Later emails use the new text. On an Outseta account that is not verified yet, updating a system email pauses all email sending of the account. A system email you never edited gets a new Uid, which the reply holds. Fields you leave out stay, and null clears one. When you change the Body of a template that has a Design, send Design as null too.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'templates.remove': {
@@ -679,7 +679,7 @@ export const routes = {
 		path: '/api/v1/email/lists/{emailListUid}/subscriptions',
 		query: [],
 		description:
-			'Put a person on an email list, by Uid or Email. A double opt-in list emails them to confirm, and SendWelcomeEmail sends the welcome email.',
+			"Put a person on an email list, by Uid or Email. A double opt-in list emails them to confirm, and SendWelcomeEmail sends the welcome email. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -714,7 +714,7 @@ export const routes = {
 		path: '/api/v1/crm/deals',
 		query: [],
 		description:
-			'Add a deal to a pipeline stage. Copy the stage Uid from an existing deal.',
+			"Add a deal to a pipeline stage. Copy the stage Uid from an existing deal. The account's automations may message the customer.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -723,8 +723,8 @@ export const routes = {
 		path: '/api/v1/crm/deals/{dealUid}',
 		query: [],
 		description:
-			"Edit a deal or move it to another stage. Outseta doesn't say whether fields you leave out are kept, so read it first and send back what should stay.",
-		riskLevel: 'write',
+			"Edit a deal or move it to another stage. Outseta doesn't say whether fields you leave out are kept, so read it first and send back what should stay. The account's automations may message the customer.",
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'deals.remove': {
@@ -740,7 +740,7 @@ export const routes = {
 		path: '/api/v1/crm/registrations',
 		query: [],
 		description:
-			'Sign up a new account the way your sign-up form does. It can start a trial or paid plan, and Outseta emails the contact to confirm unless you turned that off. With Outseta billing, add one Subscriptions entry. With Stripe Billing, leave it out and pass StripePrice.',
+			"Sign up a new account the way your sign-up form does. It can start a trial or paid plan, and Outseta emails the contact to confirm unless you turned that off. With Outseta billing, add one Subscriptions entry. With Stripe Billing, leave it out and pass StripePrice. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -772,9 +772,9 @@ export const routes = {
 	'accounts.create': {
 		method: 'POST',
 		path: '/api/v1/crm/accounts',
-		query: ['isImported'],
+		query: [],
 		description:
-			'Add an account to the CRM with no plan and no email. Link people by Uid or Email. Use registrations.create for a real sign-up.',
+			"Add an account to the CRM with no plan and nobody on it. accounts.addPerson puts people on it, and registrations.create does a real sign-up. The account's automations may message the customer.",
 		riskLevel: 'write',
 		empty: true,
 	},
@@ -800,7 +800,7 @@ export const routes = {
 		path: '/api/v1/crm/accounts/{accountUid}/memberships',
 		query: ['sendWelcomeEmail'],
 		description:
-			'Give a person access to an account, by Uid or Email. Role is 1 admin, 2 member, 3 operator.',
+			"Give a person access to an account, by Uid or Email. Role is 1 admin, 2 member, 3 operator. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -809,7 +809,7 @@ export const routes = {
 		path: '/api/v1/crm/accounts/{accountUid}/memberships/{membershipUid}',
 		query: [],
 		description:
-			"Change a person's role on an account, who gets invoices, or make them the primary contact. membershipUid is the Uid of the PersonAccount entry.",
+			"Change a person's role on an account, who gets invoices, or make them the primary contact. membershipUid is the Uid of the PersonAccount entry. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -818,7 +818,7 @@ export const routes = {
 		path: '/api/v1/crm/accounts/{accountUid}/memberships/{membershipUid}',
 		query: [],
 		description:
-			'Take a person off an account so they lose access through it. Outseta refuses the primary contact.',
+			"Take a person off an account so they lose access through it. Outseta refuses the primary contact. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -827,7 +827,7 @@ export const routes = {
 		path: '/api/v1/crm/accounts/{accountUid}/cancel',
 		query: [],
 		description:
-			'Ask to cancel an account. Its subscription ends at the next renewal. The account must be subscribing.',
+			"Ask to cancel an account. Its subscription ends at the next renewal. The account must be subscribing. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -836,7 +836,7 @@ export const routes = {
 		path: '/api/v1/crm/accounts/{accountUid}/remove-cancellation',
 		query: [],
 		description:
-			'Take back a cancellation, so the account renews and pays again.',
+			"Take back a cancellation, so the account renews and pays again. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -844,7 +844,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/v1/crm/accounts/{accountUid}/extend-trial',
 		query: [],
-		description: 'Move the end of a trial.',
+		description:
+			"Move the end of a trial. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -853,7 +854,7 @@ export const routes = {
 		path: '/api/v1/crm/accounts/{accountUid}/extend-renewal',
 		query: [],
 		description:
-			'Set when the current subscription renews (ToDate) or ends for good (ExpirationDate). An earlier renewal gives no credit for the time left.',
+			"Set when the current subscription renews (ToDate) or ends for good (ExpirationDate). An earlier renewal gives no credit for the time left. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -871,7 +872,7 @@ export const routes = {
 		path: '/api/v1/crm/accounts/{accountUid}/expire-current-subscription',
 		query: [],
 		description:
-			'End the current subscription and its add-ons now, and drop any scheduled plan change. Unpaid invoices become uncollectible. Outseta billing only.',
+			"End the current subscription and its add-ons now, and drop any scheduled plan change. Unpaid invoices become uncollectible. Outseta billing only. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -897,7 +898,7 @@ export const routes = {
 		path: '/api/v1/crm/people',
 		query: [],
 		description:
-			'Add a person to the CRM without giving them access to anything. Use accounts.addPerson for that.',
+			"Add a person to the CRM without giving them access to anything. Use accounts.addPerson for that. The account's automations may message the customer.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1009,7 +1010,7 @@ export const routes = {
 		path: '/api/v1/billing/subscriptions/firsttimesubscription',
 		query: [],
 		description:
-			'Put an account on its first plan. A paid plan is charged at once unless it has a trial. Outseta billing only.',
+			"Put an account on its first plan. A paid plan is charged at once unless it has a trial. Outseta billing only. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1036,7 +1037,7 @@ export const routes = {
 		path: '/api/v1/billing/subscriptions/{subscriptionUid}/changesubscription',
 		query: ['startImmediately'],
 		description:
-			'Move an account to another plan, term, quantity or set of add-ons. An upgrade starts and charges now. Other changes wait for the renewal unless startImmediately is true. Preview it first with subscriptions.previewChange. Outseta billing only.',
+			"Move an account to another plan, term, quantity or set of add-ons. An upgrade starts and charges now. Other changes wait for the renewal unless startImmediately is true. Preview it first with subscriptions.previewChange. Outseta billing only. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1105,7 +1106,7 @@ export const routes = {
 		path: '/api/v1/billing/subscriptionaddons',
 		query: [],
 		description:
-			'Add an add-on to a subscription and charge for it. Outseta billing only.',
+			"Add an add-on to a subscription and charge for it. Outseta billing only. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -1243,7 +1244,7 @@ export const routes = {
 		path: '/api/v1/billing/transactions/payment',
 		query: [],
 		description:
-			'Record a payment you took outside Outseta. If it covers what is owed, the invoice becomes paid.',
+			"Record a payment you took outside Outseta. If it covers what is owed, the invoice becomes paid. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1423,7 +1424,7 @@ export const routes = {
 		path: '/api/v1/billing/stripe/subscriptions',
 		query: [],
 		description:
-			'Start a Stripe subscription for an account. Stripe charges it unless there is a trial. Stripe Billing only.',
+			"Start a Stripe subscription for an account. Stripe charges it unless there is a trial. Stripe Billing only. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1441,7 +1442,7 @@ export const routes = {
 		path: '/api/v1/billing/stripe/subscriptions/{subscriptionUid}/change',
 		query: [],
 		description:
-			'Move a Stripe subscription to other prices or quantities. Preview it first with stripeSubscriptions.previewChange. Stripe Billing only.',
+			"Move a Stripe subscription to other prices or quantities. Preview it first with stripeSubscriptions.previewChange. Stripe Billing only. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1450,7 +1451,7 @@ export const routes = {
 		path: '/api/v1/billing/stripe/subscriptions/{subscriptionUid}/cancel',
 		query: ['cancelImmediately'],
 		description:
-			'Cancel a Stripe subscription at the end of the period, or now with cancelImmediately. Stripe Billing only.',
+			"Cancel a Stripe subscription at the end of the period, or now with cancelImmediately. Stripe Billing only. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1459,7 +1460,7 @@ export const routes = {
 		path: '/api/v1/billing/stripe/subscriptions/{subscriptionUid}/uncancel',
 		query: [],
 		description:
-			'Take back a cancellation, so the subscription renews and pays again. Stripe Billing only.',
+			"Take back a cancellation, so the subscription renews and pays again. Stripe Billing only. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1486,7 +1487,7 @@ export const routes = {
 		path: '/api/v1/billing/stripe/subscriptions/{subscriptionUid}/start',
 		query: [],
 		description:
-			'End a trial now, so the subscription starts and is invoiced. Stripe Billing only.',
+			"End a trial now, so the subscription starts and is invoiced. Stripe Billing only. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
