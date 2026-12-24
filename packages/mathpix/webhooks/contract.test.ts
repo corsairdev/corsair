@@ -41,12 +41,13 @@ for (const [i, digest] of digests.entries()) {
 			expect(matchesMathpix({ body: payload, headers: {} })).toBe(false);
 			expect(await contract.verify(req, secret)).toBe(true);
 			expect(contract.eventName(req)).toBe(payload.event);
-			const hook =
+			// Each event types its own payload, and the samples are untyped JSON.
+			const handle = (request: typeof req) =>
 				i === 3
-					? mathpixWebhooks.job.completed
+					? mathpixWebhooks.job.completed.handler(ctx, request)
 					: i === 2
-						? mathpixWebhooks.file.error
-						: mathpixWebhooks.file.completed;
+						? mathpixWebhooks.file.error.handler(ctx, request)
+						: mathpixWebhooks.file.completed.handler(ctx, request);
 			const client = createCorsair({
 				plugins: [mathpix({ webhookSecret: secret })],
 			});
@@ -55,7 +56,7 @@ for (const [i, digest] of digests.entries()) {
 				action: payload.event,
 				response: { success: true },
 			});
-			const result = await hook.handler(ctx, req);
+			const result = await handle(req);
 			expect(result).toMatchObject({
 				success: true,
 				data: { event: payload.event },
@@ -65,9 +66,10 @@ for (const [i, digest] of digests.entries()) {
 				await contract.verify({ ...req, rawBody: rawBody + ' ' }, secret),
 			).toBe(false);
 			expect(await contract.verify(req, 'wrong')).toBe(false);
-			expect(
-				await hook.handler(ctx, { ...req, rawBody: rawBody + ' ' }),
-			).toMatchObject({ success: false, statusCode: 401 });
+			expect(await handle({ ...req, rawBody: rawBody + ' ' })).toMatchObject({
+				success: false,
+				statusCode: 401,
+			});
 			jest.spyOn(Date, 'now').mockReturnValue(1721760301000);
 			expect(await contract.verify(req, secret)).toBe(false);
 		},
@@ -84,6 +86,36 @@ it('never runs a before hook for a forged delivery', async () => {
 	expect(before).not.toHaveBeenCalled();
 });
 
+it('gives a before hook the documented fields of its event', async () => {
+	// This also has to compile: the hook reads fields only this event has.
+	const seen: unknown[] = [];
+	const client = createCorsair({
+		plugins: [
+			mathpix({
+				webhookSecret: secret,
+				webhookHooks: {
+					file: {
+						completed: {
+							before(ctx, args) {
+								const { formats, num_pages } = args.payload;
+								seen.push(formats, num_pages);
+								return { ctx, args, continue: true };
+							},
+						},
+					},
+				},
+			}),
+		],
+	});
+	const sample = samples['files-v1-webhooks14'];
+	await processWebhook(
+		client,
+		{ 'mathpix-signature': 't=1721760000,v1=' + digests[0] },
+		JSON.stringify(sample),
+	);
+	expect(seen).toEqual([sample.formats, sample.num_pages]);
+	expect(sample.formats).toBeDefined();
+});
 it('runs a registered before hook only for the original signed body', async () => {
 	const before = jest.fn();
 	const client = createCorsair({

@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
+	BeforeHookResult,
 	CorsairWebhook,
 	PluginWebhookContract,
 	RawWebhookRequest,
@@ -80,9 +81,16 @@ export const mathpixWebhookContract: PluginWebhookContract = {
 	verify,
 	eventName: (request) => parse(request.rawBody)?.event ?? null,
 };
-function hook(
-	event: Notice['event'],
-): CorsairWebhook<MathpixContext, Notice, Notice> {
+type Schemas = typeof mathpixWebhookSchemas;
+// Hooks see every documented field of their event. Handlers return only the
+// identifiers and status.
+function hook<E extends Notice['event']>(
+	event: E,
+): CorsairWebhook<
+	MathpixContext,
+	z.output<Schemas[E]['payload']>,
+	z.output<Schemas[E]['response']>
+> {
 	return {
 		match: (r) => parse(r.body)?.event === event,
 		handler: async (ctx, r) => {
@@ -99,7 +107,12 @@ function hook(
 					statusCode: 400,
 					error: 'Unexpected Mathpix event',
 				};
-			return { success: true, data };
+			// The check above ties this notice to the event, which TypeScript
+			// can't follow through a type parameter.
+			return {
+				success: true,
+				data: data as z.output<Schemas[E]['response']>,
+			};
 		},
 	};
 }
@@ -146,10 +159,18 @@ export const mathpixWebhookSchemas = {
 
 // The SDK runs before hooks ahead of the handler. Validate the signed bytes first.
 type Hooks = MathpixPluginOptions['webhookHooks'];
-type EventHooks = NonNullable<
-	NonNullable<NonNullable<Hooks>['file']>['completed']
->;
-function protect(hooks: EventHooks | undefined): EventHooks | undefined {
+type EventHooks<P, After> = {
+	before?: (
+		ctx: MathpixContext,
+		request: WebhookRequest<P>,
+	) =>
+		| BeforeHookResult<MathpixContext, WebhookRequest<P>>
+		| Promise<BeforeHookResult<MathpixContext, WebhookRequest<P>>>;
+	after?: After;
+};
+function protect<P, After>(
+	hooks: EventHooks<P, After> | undefined,
+): EventHooks<P, After> | undefined {
 	const before = hooks?.before;
 	if (!before) return hooks;
 	return {
