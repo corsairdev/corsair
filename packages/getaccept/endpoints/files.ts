@@ -150,7 +150,10 @@ function uploader<K extends Name>(name: K): Upload<K> {
 		});
 		// Filling an attachment slot answers with an empty body.
 		const output = uploaded
-			.refine((v) => v.file_id ?? v.id ?? v.document)
+			// A video is followed by its job, everything else by the ID of the file.
+			.refine((v) =>
+				name === 'videos.upload' ? v.job_id : (v.file_id ?? v.id ?? v.document),
+			)
 			.nullable()
 			.safeParse(raw);
 		if (

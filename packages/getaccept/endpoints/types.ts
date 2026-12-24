@@ -3374,7 +3374,7 @@ const inCreateEnvelopeRecipientBody = z.strictObject({
 	title: z.string().optional(),
 	company_name: z.string().optional(),
 	company_number: z.string().optional(),
-	signing_group_id: z.record(z.string(), z.json()).nullable().optional(),
+	signing_group_id: identifier.nullable().optional(),
 });
 const inEnvelopeSigningGroupBody = z.strictObject({
 	id: identifier,

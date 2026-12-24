@@ -1,6 +1,8 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { routes } from './endpoints/routes';
+import { endpointMeta } from './endpoints';
+
+const risks: Record<string, { riskLevel: string }> = endpointMeta;
 
 export const errorHandlers = {
 	RATE_LIMIT: {
@@ -10,8 +12,8 @@ export const errorHandlers = {
 		handler: async (error?: Error) => {
 			if (
 				!(error instanceof ApiError) ||
-				!Object.hasOwn(routes, error.request.url) ||
-				routes[error.request.url as keyof typeof routes].riskLevel !== 'read' ||
+				!Object.hasOwn(risks, error.request.url) ||
+				risks[error.request.url]?.riskLevel !== 'read' ||
 				(error.retryAfter ?? 0) > 60_000
 			)
 				return { maxRetries: 0 };
