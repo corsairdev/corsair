@@ -1,0 +1,207 @@
+---
+title: "Mendeley API: Institutions"
+sidebarTitle: "Institutions"
+description: "Mendeley API reference for Institutions: 4 `mendeley.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mendeley API reference](/plugins/mendeley/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`institutions.get`
+
+Read an institution by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.institutions.get({ id: '354eff87-07e7-5c9f-881b-a1fa3f5f4fa4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `urls` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`institutions.list`
+
+Find institutions using a hint, email address, name or location.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.institutions.list({ hint: 'mendel', limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+| `hint` | `string` | No | — |
+| `email` | `string` | No | — |
+| `name` | `string` | No | — |
+| `city` | `string` | No | — |
+| `state` | `string` | No | — |
+| `country` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  parent_id?: string | number | null,
+  urls?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tree
+
+`institutions.tree`
+
+Read an institution subtree.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.institutions.tree({ id: '575055ff-a851-577b-8ad4-9b8f938382e6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `institution_nodes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="institution_nodes full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  parent_id?: string | number | null,
+  urls?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trees
+
+`institutions.trees`
+
+Find institution trees containing an institution. Large trees can return 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.institutions.trees({ institution_id: '7f821859-e00b-5e3c-ad18-a03ad306f343' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+| `institution_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  institution_nodes?: {
+    id: string | number,
+    name?: string | null,
+    city?: string | null,
+    state?: string | null,
+    country?: string | null,
+    parent_id?: string | number | null,
+    urls?: string[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

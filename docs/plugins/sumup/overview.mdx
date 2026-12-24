@@ -1,0 +1,167 @@
+---
+title: "SumUp plugin"
+sidebarTitle: "Overview"
+description: "Reconcile merchant sales and payouts, manage customers and readers, and collect or refund payments with SumUp."
+---
+
+Use **SumUp** through Corsair: one client, typed API calls.
+
+For your own merchant account, use a [secret API key](https://me.sumup.com/settings/api-keys). For another merchant, [register a web app](https://me.sumup.com/settings/oauth2-applications) with the exact redirect URL. Keep the client secret on the server. Call memberships.list first and use the resource_id of a merchant membership as merchant_code.
+
+Default sign-in requests transactions.history for transaction history, details and receipts and user.profile_readonly for memberships, merchant details, persons and payouts. SumUp also lists user.app-settings as a default, which this plugin does not need. To request extra access, supply the complete scopes array before sign-in and reconnect. Use sales.read for point-of-sale sales, readers.read for reader status and settings, readers.write for pairing and terminal payments, and user.subaccounts for members and roles.
+
+Restricted scopes require [manual verification](https://developer.sumup.com/resources/authorization/oauth/) by SumUp. Request payments for checkout and refund operations and payment_instruments for customers and saved cards. Each endpoint also lists granular alternatives from the API reference. Keep saved payment tokens confidential. Never send raw card numbers or security codes. Use hosted checkout or a saved instrument with the customer's permission.
+
+Check the unit of every amount. Online checkouts use major units, so 5.00 is EUR 5.00. Partial refunds and reader payments use whole minor units, so 500 is EUR 5.00. CLP, COP and HUF have no decimals. Transactions, receipts and payouts return major units. Sales return minor units with a scale. Use a unique checkout_reference. Follow next_step for authentication and check checkouts.get before retrying. Reader acceptance is asynchronous. Check readers.getCheckout or transactions.get before charging again. If the reply to readers.startCheckout is lost you have no checkout_id, so look up your affiliate.foreign_transaction_id with transactions.get, or look for the payment in SumUp, before charging again. An idle reader does not mean the payment failed. Callbacks are unsigned. Always verify their status with a read. Payout CSV downloads are limited to 128 MiB.
+
+**What you get:**
+
+- 49 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/sumup better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/sumup better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/sumup better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/sumup better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { sumup } from '@corsair-dev/sumup';
+
+export const corsair = createCorsair({
+	plugins: [
+		sumup({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the SumUp credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+sumup({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **SumUp** — your tenants connect through Hub when they sign in.
+
+```ts
+sumup({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your SumUp OAuth app.
+
+```ts
+sumup({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'sumup',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find your merchant code**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sumup.api.memberships.list({ limit: 10 });
+```
+
+
+**Create a customer using your own reference**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sumup.api.customers.create({
+	body: { customer_id: 'customer-125' },
+});
+```
+
+
+See the full list on the [API](/plugins/sumup/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/sumup/api">
+    Every `sumup.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

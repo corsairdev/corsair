@@ -1,0 +1,334 @@
+---
+title: "Mendeley API: Folders"
+sidebarTitle: "Folders"
+description: "Mendeley API reference for Folders: 9 `mendeley.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mendeley API reference](/plugins/mendeley/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addDocument
+
+`folders.addDocument`
+
+Add a document to a folder, which may be shared.
+
+**Risk:** `write`
+
+```ts
+await corsair.mendeley.api.folders.addDocument({ id: 'a6433ad4-e694-498d-8134-b06d356e7f17', document_id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `document_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`folders.create`
+
+Create a top-level personal folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.mendeley.api.folders.create({ name: 'Reading list' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+
+
+---
+
+## createShared
+
+`folders.createShared`
+
+Create a folder in a shared group library.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.folders.createShared({ name: 'Sources', group_id: '3463d2a0-f87e-3fea-a446-6c8287ce5a2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `group_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+
+
+---
+
+## createSubfolder
+
+`folders.createSubfolder`
+
+Create a child folder under a potentially shared parent.
+
+**Risk:** `write`
+
+```ts
+await corsair.mendeley.api.folders.createSubfolder({ name: 'Papers', parent_id: 'a6433ad4-e694-498d-8134-b06d356e7f17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `parent_id` | `string \| number` | Yes | — |
+| `group_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`folders.delete`
+
+Delete the folder from its library, which may be shared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.folders.delete({ id: 'a6433ad4-e694-498d-8134-b06d356e7f17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## documents
+
+`folders.documents`
+
+List document IDs in a folder. Use documents.get to read each reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.folders.documents({ id: 'a6433ad4-e694-498d-8134-b06d356e7f17', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`folders.list`
+
+List folders in your library or a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.folders.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+| `group_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  parent_id?: string | number | null,
+  group_id?: string | number | null,
+  created?: string | null,
+  modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeDocument
+
+`folders.removeDocument`
+
+Remove a document from the folder while keeping it in the library.
+
+**Risk:** `write`
+
+```ts
+await corsair.mendeley.api.folders.removeDocument({ id: 'a6433ad4-e694-498d-8134-b06d356e7f17', document_id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `document_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`folders.update`
+
+Rename or move a folder, including a shared folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.mendeley.api.folders.update({
+	id: 'a6433ad4-e694-498d-8134-b06d356e7f17',
+	data: { name: 'Research' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  parent_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

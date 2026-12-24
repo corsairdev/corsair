@@ -1,0 +1,1129 @@
+---
+title: "Mendeley API: Documents"
+sidebarTitle: "Documents"
+description: "Mendeley API reference for Documents: 14 `mendeley.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mendeley API reference](/plugins/mendeley/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## advancedSearch
+
+`documents.advancedSearch`
+
+Search your personal library by title, author, publication or abstract.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.documents.advancedSearch({ title: 'evolution', min_year: 1990 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+| `title` | `string` | No | — |
+| `author` | `string` | No | — |
+| `source` | `string` | No | — |
+| `abstract` | `string` | No | — |
+| `min_year` | `number` | No | — |
+| `max_year` | `number` | No | — |
+| `view` | `all \| bib \| tags \| client \| core` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  title?: string | null,
+  type?: string | null,
+  authors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  editors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  identifiers?: Record<string, string | null> | null,
+  abstract?: string | null,
+  tags?: string[] | null,
+  keywords?: string[] | null,
+  year?: number | string | null,
+  source?: string | null,
+  created?: string | null,
+  last_modified?: string | null,
+  profile_id?: string | number | null,
+  group_id?: string | number | null,
+  starred?: boolean | null,
+  read?: boolean | null,
+  file_attached?: boolean | null,
+  reader_count?: number | string | null,
+  has_pdf?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bibtex
+
+`documents.bibtex`
+
+Export one reference as BibTeX.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.documents.bibtex({ id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## create
+
+`documents.create`
+
+Save a reference in the personal library with catalog publication disabled.
+
+**Risk:** `write`
+
+```ts
+await corsair.mendeley.api.documents.create({
+	data: { type: 'journal', title: 'A study of migration', hidden: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  abstract?: string | null,
+  source?: string | null,
+  year?: number | string | null,
+  month?: number | string | null,
+  day?: number | string | null,
+  keywords?: string[] | null,
+  identifiers?: Record<string, string | null> | null,
+  tags?: string[] | null,
+  authors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  editors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  translators?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  websites?: string[] | null,
+  pages?: string | null,
+  volume?: string | null,
+  issue?: string | null,
+  publisher?: string | null,
+  city?: string | null,
+  edition?: string | null,
+  institution?: string | null,
+  series?: string | null,
+  chapter?: string | null,
+  revision?: string | null,
+  accessed?: string | null,
+  read?: boolean | null,
+  starred?: boolean | null,
+  authored?: boolean | null,
+  confirmed?: boolean | null,
+  hidden: true,
+  citation_key?: string | null,
+  source_type?: string | null,
+  language?: string | null,
+  short_title?: string | null,
+  reprint_edition?: string | null,
+  genre?: string | null,
+  country?: string | null,
+  series_editor?: string | null,
+  code?: string | null,
+  medium?: string | null,
+  user_context?: string | null,
+  department?: string | null,
+  patent_owner?: string | null,
+  patent_application_number?: string | null,
+  patent_legal_status?: string | null,
+  title: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `authors` | `object[] \| null` | No | — |
+| `editors` | `object[] \| null` | No | — |
+| `identifiers` | `Record<string, string \| null> \| null` | No | — |
+| `abstract` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `year` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `profile_id` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `read` | `boolean \| null` | No | — |
+| `file_attached` | `boolean \| null` | No | — |
+| `reader_count` | `number \| string \| null` | No | — |
+| `has_pdf` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="editors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createShared
+
+`documents.createShared`
+
+Add a reference to a shared group library, visible to other members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.documents.createShared({
+	data: { type: 'journal', title: 'A study of migration', group_id: '3463d2a0-f87e-3fea-a446-6c8287ce5a2f' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  abstract?: string | null,
+  source?: string | null,
+  year?: number | string | null,
+  month?: number | string | null,
+  day?: number | string | null,
+  keywords?: string[] | null,
+  identifiers?: Record<string, string | null> | null,
+  tags?: string[] | null,
+  authors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  editors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  translators?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  websites?: string[] | null,
+  pages?: string | null,
+  volume?: string | null,
+  issue?: string | null,
+  publisher?: string | null,
+  city?: string | null,
+  edition?: string | null,
+  institution?: string | null,
+  series?: string | null,
+  chapter?: string | null,
+  revision?: string | null,
+  accessed?: string | null,
+  read?: boolean | null,
+  starred?: boolean | null,
+  authored?: boolean | null,
+  confirmed?: boolean | null,
+  hidden?: boolean | null,
+  citation_key?: string | null,
+  source_type?: string | null,
+  language?: string | null,
+  short_title?: string | null,
+  reprint_edition?: string | null,
+  genre?: string | null,
+  country?: string | null,
+  series_editor?: string | null,
+  code?: string | null,
+  medium?: string | null,
+  user_context?: string | null,
+  department?: string | null,
+  patent_owner?: string | null,
+  patent_application_number?: string | null,
+  patent_legal_status?: string | null,
+  title: string,
+  type: string,
+  group_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `authors` | `object[] \| null` | No | — |
+| `editors` | `object[] \| null` | No | — |
+| `identifiers` | `Record<string, string \| null> \| null` | No | — |
+| `abstract` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `year` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `profile_id` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `read` | `boolean \| null` | No | — |
+| `file_attached` | `boolean \| null` | No | — |
+| `reader_count` | `number \| string \| null` | No | — |
+| `has_pdf` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="editors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Permanently delete a reference from the library without using trash. If the reference is in a group library, this applies for every member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.documents.delete({ id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleted
+
+`documents.deleted`
+
+List IDs removed from a library since a timestamp.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.documents.deleted({ since: '2024-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+| `since` | `string` | No | — |
+| `group_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(string | number | {
+  id: string | number
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edit
+
+`documents.edit`
+
+Correct the title, authors, tags or other details of a reference, which may be shared. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since. The check has one-second precision, so an edit within a second of that time is not detected.
+
+**Risk:** `write`
+
+```ts
+await corsair.mendeley.api.documents.edit({
+	id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc',
+	if_unmodified_since: '2014-07-03T11:26:07.311Z',
+	data: {
+		tags: ['Reviewed'],
+		abstract: null,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `if_unmodified_since` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  abstract?: string | null,
+  source?: string | null,
+  year?: number | string | null,
+  month?: number | string | null,
+  day?: number | string | null,
+  keywords?: string[] | null,
+  identifiers?: Record<string, string | null> | null,
+  tags?: string[] | null,
+  authors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  editors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  translators?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  websites?: string[] | null,
+  pages?: string | null,
+  volume?: string | null,
+  issue?: string | null,
+  publisher?: string | null,
+  city?: string | null,
+  edition?: string | null,
+  institution?: string | null,
+  series?: string | null,
+  chapter?: string | null,
+  revision?: string | null,
+  accessed?: string | null,
+  read?: boolean | null,
+  starred?: boolean | null,
+  authored?: boolean | null,
+  confirmed?: boolean | null,
+  citation_key?: string | null,
+  source_type?: string | null,
+  language?: string | null,
+  short_title?: string | null,
+  reprint_edition?: string | null,
+  genre?: string | null,
+  country?: string | null,
+  series_editor?: string | null,
+  code?: string | null,
+  medium?: string | null,
+  user_context?: string | null,
+  department?: string | null,
+  patent_owner?: string | null,
+  patent_application_number?: string | null,
+  patent_legal_status?: string | null,
+  title?: string | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `authors` | `object[] \| null` | No | — |
+| `editors` | `object[] \| null` | No | — |
+| `identifiers` | `Record<string, string \| null> \| null` | No | — |
+| `abstract` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `year` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `profile_id` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `read` | `boolean \| null` | No | — |
+| `file_attached` | `boolean \| null` | No | — |
+| `reader_count` | `number \| string \| null` | No | — |
+| `has_pdf` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="editors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Read a reference by its library ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.documents.get({ id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc', view: 'all' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `view` | `all \| bib \| tags \| client \| core` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `authors` | `object[] \| null` | No | — |
+| `editors` | `object[] \| null` | No | — |
+| `identifiers` | `Record<string, string \| null> \| null` | No | — |
+| `abstract` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `year` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `profile_id` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `read` | `boolean \| null` | No | — |
+| `file_attached` | `boolean \| null` | No | — |
+| `reader_count` | `number \| string \| null` | No | — |
+| `has_pdf` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="editors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importFile
+
+`documents.importFile`
+
+Extract a reference from an uploaded file. Mendeley may add its metadata to the catalog.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.documents.importFile({
+	file: { filename: 'example.pdf', contentType: 'application/pdf', base64: 'SGk=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `authors` | `object[] \| null` | No | — |
+| `editors` | `object[] \| null` | No | — |
+| `identifiers` | `Record<string, string \| null> \| null` | No | — |
+| `abstract` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `year` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `profile_id` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `read` | `boolean \| null` | No | — |
+| `file_attached` | `boolean \| null` | No | — |
+| `reader_count` | `number \| string \| null` | No | — |
+| `has_pdf` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="editors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`documents.list`
+
+List references in the personal library or a group, optionally filtered by modification date.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.documents.list({
+	view: 'all',
+	limit: 20,
+	sort: 'last_modified',
+	order: 'desc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+| `modified_since` | `string` | No | — |
+| `deleted_since` | `string` | No | — |
+| `group_id` | `string \| number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `sort` | `string` | No | — |
+| `profile_id` | `string \| number` | No | — |
+| `view` | `all \| bib \| tags \| client \| core` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  title?: string | null,
+  type?: string | null,
+  authors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  editors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  identifiers?: Record<string, string | null> | null,
+  abstract?: string | null,
+  tags?: string[] | null,
+  keywords?: string[] | null,
+  year?: number | string | null,
+  source?: string | null,
+  created?: string | null,
+  last_modified?: string | null,
+  profile_id?: string | number | null,
+  group_id?: string | number | null,
+  starred?: boolean | null,
+  read?: boolean | null,
+  file_attached?: boolean | null,
+  reader_count?: number | string | null,
+  has_pdf?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBibtex
+
+`documents.listBibtex`
+
+Export a page of references as BibTeX.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.documents.listBibtex({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+| `modified_since` | `string` | No | — |
+| `deleted_since` | `string` | No | — |
+| `group_id` | `string \| number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `sort` | `string` | No | — |
+| `profile_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `bibtex` | `string` | Yes | — |
+
+
+
+---
+
+## search
+
+`documents.search`
+
+Find references in your personal library with a text query.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.documents.search({ query: 'cervid evolution', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+| `query` | `string` | No | — |
+| `view` | `all \| bib \| tags \| client \| core` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  title?: string | null,
+  type?: string | null,
+  authors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  editors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  identifiers?: Record<string, string | null> | null,
+  abstract?: string | null,
+  tags?: string[] | null,
+  keywords?: string[] | null,
+  year?: number | string | null,
+  source?: string | null,
+  created?: string | null,
+  last_modified?: string | null,
+  profile_id?: string | number | null,
+  group_id?: string | number | null,
+  starred?: boolean | null,
+  read?: boolean | null,
+  file_attached?: boolean | null,
+  reader_count?: number | string | null,
+  has_pdf?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trash
+
+`documents.trash`
+
+Remove a reference from the library and send it to trash. If the reference is in a group library, this applies for every member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.documents.trash({ id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`documents.update`
+
+Update a reference, including whether it is hidden. Setting hidden to false allows catalog publication. Use documents.edit for every other field. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since. The check has one-second precision, so an edit within a second of that time is not detected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.documents.update({
+	id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc',
+	if_unmodified_since: '2014-07-03T11:26:07.311Z',
+	data: {
+		hidden: true,
+		tags: ['Reviewed'],
+		abstract: null,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `if_unmodified_since` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  abstract?: string | null,
+  source?: string | null,
+  year?: number | string | null,
+  month?: number | string | null,
+  day?: number | string | null,
+  keywords?: string[] | null,
+  identifiers?: Record<string, string | null> | null,
+  tags?: string[] | null,
+  authors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  editors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  translators?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  websites?: string[] | null,
+  pages?: string | null,
+  volume?: string | null,
+  issue?: string | null,
+  publisher?: string | null,
+  city?: string | null,
+  edition?: string | null,
+  institution?: string | null,
+  series?: string | null,
+  chapter?: string | null,
+  revision?: string | null,
+  accessed?: string | null,
+  read?: boolean | null,
+  starred?: boolean | null,
+  authored?: boolean | null,
+  confirmed?: boolean | null,
+  hidden?: boolean | null,
+  citation_key?: string | null,
+  source_type?: string | null,
+  language?: string | null,
+  short_title?: string | null,
+  reprint_edition?: string | null,
+  genre?: string | null,
+  country?: string | null,
+  series_editor?: string | null,
+  code?: string | null,
+  medium?: string | null,
+  user_context?: string | null,
+  department?: string | null,
+  patent_owner?: string | null,
+  patent_application_number?: string | null,
+  patent_legal_status?: string | null,
+  title?: string | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `authors` | `object[] \| null` | No | — |
+| `editors` | `object[] \| null` | No | — |
+| `identifiers` | `Record<string, string \| null> \| null` | No | — |
+| `abstract` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `year` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `profile_id` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `read` | `boolean \| null` | No | — |
+| `file_attached` | `boolean \| null` | No | — |
+| `reader_count` | `number \| string \| null` | No | — |
+| `has_pdf` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="editors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
