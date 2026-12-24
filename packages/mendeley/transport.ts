@@ -178,6 +178,9 @@ export async function fileResponse(c: Call, r: Response, filename: string) {
 	const location = r.headers.get('location');
 	await r.body?.cancel().catch(() => {});
 	if (!location) throw failure(c, r);
+	return storageFile(location, filename);
+}
+export async function storageFile(location: string, filename: string) {
 	try {
 		const got = await downloadPublicFile(location, {
 			maxBytes: limit,

@@ -1,0 +1,261 @@
+---
+title: "Mendeley API: Files"
+sidebarTitle: "Files"
+description: "Mendeley API reference for Files: 6 `mendeley.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mendeley API reference](/plugins/mendeley/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`files.delete`
+
+Permanently delete the attachment. Mendeley cannot recover it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.files.delete({ id: '16bd4f6e-4578-3391-356d-66b374143457' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`files.download`
+
+Download the attachment through its temporary storage link.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.files.download({ id: '16bd4f6e-4578-3391-356d-66b374143457' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## link
+
+`files.link`
+
+Attach a content ticket to a document. Group members can read files on shared documents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.files.link({ document_id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc', filename: 'example.pdf', file_content_ticket: '3f2f968f-553b-467d-8121-ba02cab937a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| number` | Yes | — |
+| `filename` | `string` | Yes | — |
+| `file_content_ticket` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## list
+
+`files.list`
+
+List file IDs, filenames and hashes by document or library.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.files.list({ document_id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+| `document_id` | `string \| number` | No | — |
+| `group_id` | `string \| number` | No | — |
+| `catalog_id` | `string \| number` | No | — |
+| `added_since` | `string` | No | — |
+| `deleted_since` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  file_name?: string | null,
+  document_id?: string | number | null,
+  filehash?: string | null,
+  mime_type?: string | null,
+  size?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload and attach a file to a document. Group members can read files on shared documents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.files.upload({
+	document_id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc',
+	file: { filename: 'example.pdf', contentType: 'application/pdf', base64: 'SGk=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string \| number` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## uploadContent
+
+`files.uploadContent`
+
+Upload bytes and obtain a content ticket to link to a file or dataset.
+
+**Risk:** `write`
+
+```ts
+await corsair.mendeley.api.files.uploadContent({
+	file: { filename: 'example.pdf', contentType: 'application/pdf', base64: 'SGk=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+

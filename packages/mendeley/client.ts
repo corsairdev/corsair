@@ -10,6 +10,7 @@ import {
 	pageUrl,
 	read,
 	segment,
+	storageFile,
 } from './transport';
 
 const origin = 'https://api.mendeley.com';
@@ -23,10 +24,25 @@ function readUrl(c: Call, original: URL, args: Call['args']) {
 		for (const [name, value] of Object.entries(args)) {
 			if (value === undefined) continue;
 			if (name === 'fields' && Array.isArray(value))
-				q.set(name, [...new Set(['id', ...value])].join(','));
+				q.set(
+					name,
+					[
+						...new Set([
+							'results.id',
+							...value.map((field) =>
+								field.startsWith('results.') ? field : 'results.' + field,
+							),
+						]),
+					].join(','),
+				);
 			else q.set(name, Array.isArray(value) ? value.join(',') : String(value));
 		}
 	}
+	if (c.id === 'datasets.list' && !q.get('fields'))
+		q.set(
+			'fields',
+			'results.id,results.name,results.description,results.version',
+		);
 	if (c.mode === 'bibPage' || c.mode === 'bib') q.set('view', 'bib');
 	if (c.id.endsWith('.search') && !q.get('query'))
 		throw new Error('Provide a search query or next_url');
@@ -154,6 +170,7 @@ export async function request(
 		return segment(value);
 	});
 	const original = new URL(origin + path);
+	if (c.mode === 'datasetFile') Reflect.deleteProperty(args, 'content_id');
 	const url = c.write ? original : readUrl(c, original, args);
 	const headers = new Headers();
 	const format = media[c.id];
@@ -172,6 +189,28 @@ export async function request(
 		data = JSON.parse(raw);
 	} catch {
 		throw failure(c, response);
+	}
+	if (c.mode === 'datasetFile') {
+		if (
+			!data ||
+			typeof data !== 'object' ||
+			!('files' in data) ||
+			!Array.isArray(data.files)
+		)
+			throw new Error('Dataset has no downloadable files');
+		const file = data.files.find(
+			(entry) =>
+				entry?.content_details?.id != null &&
+				String(entry.content_details.id) === String(c.args.content_id),
+		);
+		const location = file?.content_details?.download_url;
+		if (typeof location !== 'string' || !location)
+			throw new Error('No download for that content_id');
+		const name =
+			typeof file.filename === 'string'
+				? file.filename.split(/[\\\\/]/).at(-1)
+				: undefined;
+		return storageFile(location, name || 'dataset-file');
 	}
 	const dataset = c.id.startsWith('datasets.') || c.id.startsWith('drafts.');
 	if (c.mode === 'page') {

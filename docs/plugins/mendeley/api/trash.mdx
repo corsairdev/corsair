@@ -1,0 +1,209 @@
+---
+title: "Mendeley API: Trash"
+sidebarTitle: "Trash"
+description: "Mendeley API reference for Trash: 4 `mendeley.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mendeley API reference](/plugins/mendeley/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`trash.delete`
+
+Permanently remove a trashed reference.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.trash.delete({ id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`trash.get`
+
+Read a trashed reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.trash.get({ id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `view` | `all \| bib \| tags \| client \| core` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `authors` | `object[] \| null` | No | — |
+| `editors` | `object[] \| null` | No | — |
+| `identifiers` | `Record<string, string \| null> \| null` | No | — |
+| `abstract` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `year` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `profile_id` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `read` | `boolean \| null` | No | — |
+| `file_attached` | `boolean \| null` | No | — |
+| `reader_count` | `number \| string \| null` | No | — |
+| `has_pdf` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="editors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`trash.list`
+
+List references in personal or group trash.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.trash.list({ limit: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+| `modified_since` | `string` | No | — |
+| `deleted_since` | `string` | No | — |
+| `group_id` | `string \| number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `sort` | `string` | No | — |
+| `view` | `all \| bib \| tags \| client \| core` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  title?: string | null,
+  type?: string | null,
+  authors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  editors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  identifiers?: Record<string, string | null> | null,
+  abstract?: string | null,
+  tags?: string[] | null,
+  keywords?: string[] | null,
+  year?: number | string | null,
+  source?: string | null,
+  created?: string | null,
+  last_modified?: string | null,
+  profile_id?: string | number | null,
+  group_id?: string | number | null,
+  starred?: boolean | null,
+  read?: boolean | null,
+  file_attached?: boolean | null,
+  reader_count?: number | string | null,
+  has_pdf?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`trash.restore`
+
+Restore a reference to its original library, which may be shared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.trash.restore({ id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+

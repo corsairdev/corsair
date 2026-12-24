@@ -137,6 +137,9 @@ export const media: Record<string, { accept?: string; contentType?: string }> =
 		'groups.members': {
 			accept: 'application/vnd.mendeley-membership.1+json',
 		},
+		'groups.listV2': {
+			accept: 'application/vnd.mendeley-group-list+json',
+		},
 		'groups.create': {
 			accept: 'application/vnd.mendeley-group+json',
 			contentType: 'application/vnd.mendeley-group+json',
@@ -232,5 +235,11 @@ export const media: Record<string, { accept?: string; contentType?: string }> =
 		},
 		'locations.get': {
 			accept: 'application/vnd.mendeley-location.1+json',
+		},
+		'datasets.downloadFile': {
+			accept: 'application/vnd.mendeley-public-dataset.1+json',
+		},
+		'drafts.downloadFile': {
+			accept: 'application/vnd.mendeley-draft-dataset.1+json',
 		},
 	};

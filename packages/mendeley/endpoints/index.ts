@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { operation } from './operation';
 
 const text = z.string().trim().min(1),
-	id = text,
+	id = z.union([text, z.int()]),
 	s = z.string().nullish(),
 	n = z.union([z.number(), z.string()]).nullish(),
 	flag = z.boolean().nullish();
@@ -22,6 +22,7 @@ const page = <T extends z.ZodType>(item: T) =>
 	z.object({ ...pageInfo, items: z.array(item) });
 
 const author = z.strictObject({ first_name: s, last_name: s });
+// Output records keep extra fields because the selected view controls which metadata is present.
 const names = z.array(z.looseObject(author.shape)).nullish();
 const strings = z.array(z.string()).nullish();
 const view = z.enum(['all', 'bib', 'tags', 'client', 'core']).optional();
@@ -87,6 +88,7 @@ const metadata = {
 	series_editor: s,
 	code: s,
 	medium: s,
+	user_context: s,
 	department: s,
 	patent_owner: s,
 	patent_application_number: s,
@@ -107,8 +109,8 @@ const document = z.looseObject({
 	source: s,
 	created: s,
 	last_modified: s,
-	profile_id: s,
-	group_id: s,
+	profile_id: id.nullish(),
+	group_id: id.nullish(),
 	starred: flag,
 	read: flag,
 	file_attached: flag,
@@ -118,15 +120,15 @@ const document = z.looseObject({
 const folder = z.looseObject({
 	id,
 	name: s,
-	parent_id: s,
-	group_id: s,
+	parent_id: id.nullish(),
+	group_id: id.nullish(),
 	created: s,
 	modified: s,
 });
 const attachment = z.looseObject({
 	id,
 	file_name: s,
-	document_id: s,
+	document_id: id.nullish(),
 	filehash: s,
 	mime_type: s,
 	size: n,
@@ -154,8 +156,8 @@ const note = {
 };
 const annotation = z.looseObject({
 	id,
-	document_id: s,
-	profile_id: s,
+	document_id: id.nullish(),
+	profile_id: id.nullish(),
 	filehash: s,
 	privacy_level: s,
 	text: s,
@@ -170,7 +172,7 @@ const group = z.looseObject({
 	description: s,
 	role: s,
 	access_level: s,
-	owning_profile_id: s,
+	owning_profile_id: id.nullish(),
 	disciplines: strings,
 	tags: strings,
 });
@@ -236,7 +238,7 @@ const institution = z.looseObject({
 	city: s,
 	state: s,
 	country: s,
-	parent_id: s,
+	parent_id: id.nullish(),
 	urls: strings,
 });
 const tree = z.looseObject({
@@ -313,9 +315,11 @@ export const operations = {
 		'write',
 		'POST',
 		'/documents',
-		z.strictObject({ data: newDocument }),
+		z.strictObject({
+			data: newDocument.extend({ hidden: z.literal(true).default(true) }),
+		}),
 		document,
-		'Save a reference in the personal library.',
+		'Save a reference in the personal library with catalog publication disabled.',
 		'',
 	),
 	'documents.createShared': operation(
@@ -339,7 +343,7 @@ export const operations = {
 			data: z.strictObject({ ...metadata, title: s, type: s }).refine(changed),
 		}),
 		document,
-		'Update a reference, which may be shared. Null clears a field. Use if_unmodified_since to avoid overwriting a newer revision.',
+		'Update a reference, which may be shared. Setting hidden to false allows catalog publication. Null clears a field. Use if_unmodified_since to avoid overwriting a newer revision.',
 		'',
 	),
 	'documents.trash': operation(
@@ -693,12 +697,12 @@ export const operations = {
 	),
 	'documents.importFile': operation(
 		'documents.importFile',
-		'write',
+		'destructive',
 		'POST',
 		'/documents',
 		z.strictObject({ file: FileInputSchema }),
 		document,
-		'Extract a personal reference from an uploaded file. Provide its filename and media type.',
+		'Extract a reference from an uploaded file. Mendeley may add its metadata to the catalog.',
 		'upload',
 	),
 	'files.uploadContent': operation(
@@ -785,6 +789,16 @@ export const operations = {
 		'List group members, roles and join dates.',
 		'page',
 	),
+	'groups.listV2': operation(
+		'groups.listV2',
+		'read',
+		'GET',
+		'/groups/v2',
+		z.strictObject({ ...paging }),
+		page(group),
+		'List private groups through the v2 API.',
+		'page',
+	),
 	'groups.create': operation(
 		'groups.create',
 		'destructive',
@@ -864,7 +878,7 @@ export const operations = {
 		z.strictObject({
 			id,
 			profile_id: id,
-			membership: z.enum(['admin', 'member']),
+			membership: z.enum(['admin', 'normal']),
 		}),
 		member,
 		'Grant or remove group administrator privileges.',
@@ -965,7 +979,7 @@ export const operations = {
 			fields: text.array().optional(),
 		}),
 		page(dataset),
-		'List public datasets, optionally by article DOI. The ID is always requested.',
+		'List public datasets, optionally by article DOI. Pass field paths such as results.contributors.first_name. The ID is always requested.',
 		'page',
 	),
 	'datasets.get': operation(
@@ -1185,6 +1199,30 @@ export const operations = {
 		'Read a location by ID.',
 		'',
 	),
+	'datasets.downloadFile': operation(
+		'datasets.downloadFile',
+		'read',
+		'GET',
+		'/datasets/:id',
+		z.strictObject({
+			id,
+			content_id: id,
+			version: z.int().positive().optional(),
+		}),
+		FileOutputSchema,
+		'Download a dataset file using its content_details.id from the dataset record. Temporary links stay private.',
+		'datasetFile',
+	),
+	'drafts.downloadFile': operation(
+		'drafts.downloadFile',
+		'read',
+		'GET',
+		'/datasets/drafts/:id',
+		z.strictObject({ id, content_id: id }),
+		FileOutputSchema,
+		'Download a dataset file using its content_details.id from the dataset record. Temporary links stay private.',
+		'datasetFile',
+	),
 };
 export const mendeleyEndpoints = {
 	profiles: {
@@ -1250,6 +1288,7 @@ export const mendeleyEndpoints = {
 		list: operations['groups.list'].endpoint,
 		get: operations['groups.get'].endpoint,
 		members: operations['groups.members'].endpoint,
+		listV2: operations['groups.listV2'].endpoint,
 		create: operations['groups.create'].endpoint,
 		update: operations['groups.update'].endpoint,
 		delete: operations['groups.delete'].endpoint,
@@ -1270,6 +1309,7 @@ export const mendeleyEndpoints = {
 	datasets: {
 		list: operations['datasets.list'].endpoint,
 		get: operations['datasets.get'].endpoint,
+		downloadFile: operations['datasets.downloadFile'].endpoint,
 	},
 	drafts: {
 		list: operations['drafts.list'].endpoint,
@@ -1279,6 +1319,7 @@ export const mendeleyEndpoints = {
 		addFile: operations['drafts.addFile'].endpoint,
 		publish: operations['drafts.publish'].endpoint,
 		delete: operations['drafts.delete'].endpoint,
+		downloadFile: operations['drafts.downloadFile'].endpoint,
 	},
 	reference: {
 		academicStatuses: operations['reference.academicStatuses'].endpoint,

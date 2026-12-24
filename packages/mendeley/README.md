@@ -4,6 +4,8 @@ Search the Mendeley catalog, manage a research library, annotate papers and coll
 
 ## Connect
 
+[Register your application](https://dev.mendeley.com/reference/topics/application_registration.html). For Hub, register `https://auth.corsair.dev/oauth/callback`. The example assumes an initialized Corsair database and a connected account.
+
 Use a registered Mendeley OAuth application with the all scope. Save the same redirect URL for authorization and refresh. Managed sign-in depends on a registered Corsair application. Start with profiles.me and documents.list. Pass next_url back to the same operation to continue a list. Use files.list for the document ID and filehash needed by annotations. Supply a filename and MIME type for uploads, with a limit of 256 MiB per file. A content ticket from files.uploadContent can be linked to a document or added to a dataset. Check the resulting library before repeating a change after a timeout. Shared changes, group invitations, dataset publication and removals require approval. Mendeley documents that invitation email delivery is disabled. For the optional profile smoke test, set MENDELEY_LIVE=1 and MENDELEY_ACCESS_TOKEN, MENDELEY_CLIENT_ID and MENDELEY_CLIENT_SECRET.
 
 ```ts
@@ -28,9 +30,9 @@ await sdk.mendeley.api.profiles.me({})
 | `documents.list` | read | List references in the personal library or a group, optionally filtered by modification date. |
 | `documents.bibtex` | read | Export one reference as BibTeX. |
 | `documents.listBibtex` | read | Export a page of references as BibTeX. |
-| `documents.create` | write | Save a reference in the personal library. |
+| `documents.create` | write | Save a reference in the personal library with catalog publication disabled. |
 | `documents.createShared` | destructive | Add a reference to a shared group library, visible to other members. |
-| `documents.update` | destructive | Update a reference, which may be shared. Null clears a field. Use if_unmodified_since to avoid overwriting a newer revision. |
+| `documents.update` | destructive | Update a reference, which may be shared. Setting hidden to false allows catalog publication. Null clears a field. Use if_unmodified_since to avoid overwriting a newer revision. |
 | `documents.trash` | destructive | Remove a reference from the library and send it to trash. |
 | `documents.delete` | destructive | Permanently delete a reference from the library without using trash. |
 | `documents.deleted` | read | List IDs removed from a library since a timestamp. |
@@ -61,7 +63,7 @@ await sdk.mendeley.api.profiles.me({})
 | `folders.addDocument` | destructive | Add a document to a folder, which may be shared. |
 | `folders.removeDocument` | destructive | Remove a document from the folder while keeping it in the library. |
 | `files.list` | read | List file IDs, filenames and hashes by document or library. |
-| `documents.importFile` | write | Extract a personal reference from an uploaded file. Provide its filename and media type. |
+| `documents.importFile` | destructive | Extract a reference from an uploaded file. Mendeley may add its metadata to the catalog. |
 | `files.uploadContent` | write | Upload bytes and obtain a content ticket to link to a file or dataset. |
 | `files.upload` | destructive | Upload and attach a file to a document. Group members can read files on shared documents. |
 | `files.link` | destructive | Attach a content ticket to a document. Group members can read files on shared documents. |
@@ -70,12 +72,13 @@ await sdk.mendeley.api.profiles.me({})
 | `groups.list` | read | List groups the connected researcher belongs to. |
 | `groups.get` | read | Read a group by ID. |
 | `groups.members` | read | List group members, roles and join dates. |
+| `groups.listV2` | read | List private groups through the v2 API. |
 | `groups.create` | destructive | Create a private group for collaboration. |
 | `groups.update` | destructive | Change the group name, description, disciplines or tags for all members. |
 | `groups.delete` | destructive | Delete a group and remove access for its members. |
 | `groups.details` | read | Read the group using the v2 representation. |
 | `groups.listMembers` | read | List group members with the v2 API. |
-| `groups.removeMember` | destructive | Revoke a member\u2019s access to the group. |
+| `groups.removeMember` | destructive | Revoke a member’s access to the group. |
 | `groups.setRole` | destructive | Grant or remove group administrator privileges. |
 | `groups.invite` | destructive | Invite researchers to access the group. Inspect each recipient for failures. Email delivery is disabled according to Mendeley. |
 | `invitations.list` | read | List invitations for a group. |
@@ -84,7 +87,7 @@ await sdk.mendeley.api.profiles.me({})
 | `invitations.decline` | destructive | Decline an invitation to the group. |
 | `invitations.revoke` | destructive | Withdraw a pending group invitation. |
 | `invitations.resend` | destructive | Request another invitation. Mendeley documents that email delivery is disabled. |
-| `datasets.list` | read | List public datasets, optionally by article DOI. The ID is always requested. |
+| `datasets.list` | read | List public datasets, optionally by article DOI. Pass field paths such as results.contributors.first_name. The ID is always requested. |
 | `datasets.get` | read | Read a published dataset by its short ID and optional version. |
 | `drafts.list` | read | List draft datasets by your role. |
 | `drafts.get` | read | Read a draft available to the connected account. |
@@ -104,3 +107,5 @@ await sdk.mendeley.api.profiles.me({})
 | `institutions.get` | read | Read an institution by ID. |
 | `locations.suggest` | read | Suggest locations by name prefix. |
 | `locations.get` | read | Read a location by ID. |
+| `datasets.downloadFile` | read | Download a dataset file using its content_details.id from the dataset record. Temporary links stay private. |
+| `drafts.downloadFile` | read | Download a dataset file using its content_details.id from the dataset record. Temporary links stay private. |

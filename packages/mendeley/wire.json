@@ -399,7 +399,8 @@
     "args": {
       "data": {
         "type": "journal",
-        "title": "A study of migration"
+        "title": "A study of migration",
+        "hidden": true
       }
     },
     "risk": "write",
@@ -436,7 +437,8 @@
     "query": {},
     "body": {
       "type": "journal",
-      "title": "A study of migration"
+      "title": "A study of migration",
+      "hidden": true
     },
     "raw": false
   },
@@ -2281,7 +2283,7 @@
         "base64": "SGk="
       }
     },
-    "risk": "write",
+    "risk": "destructive",
     "method": "POST",
     "path": "/documents",
     "reply": {
@@ -2656,6 +2658,48 @@
           "profile_id": "27dcaab3-d366-3c39-83c9-a53e4961ac98",
           "role": "admin",
           "joined": "2014-06-19T14:34:19.000Z"
+        }
+      ]
+    }
+  },
+  "groups.listV2": {
+    "args": {
+      "limit": 20
+    },
+    "risk": "read",
+    "method": "GET",
+    "path": "/groups/v2",
+    "reply": [
+      {
+        "id": "efe1b21a-7d57-38bd-1d1e-314db97dc11a",
+        "name": "Some group"
+      },
+      {
+        "id": "dee1b21a-7d57-38bd-1d1e-314db97dc11b",
+        "name": "Another group"
+      }
+    ],
+    "code": 200,
+    "headers": {
+      "authorization": "Bearer example",
+      "accept": "application/vnd.mendeley-group-list+json"
+    },
+    "query": {
+      "limit": "20"
+    },
+    "body": null,
+    "raw": false,
+    "expected": {
+      "next_url": null,
+      "total": null,
+      "items": [
+        {
+          "id": "efe1b21a-7d57-38bd-1d1e-314db97dc11a",
+          "name": "Some group"
+        },
+        {
+          "id": "dee1b21a-7d57-38bd-1d1e-314db97dc11b",
+          "name": "Another group"
         }
       ]
     }
@@ -3070,7 +3114,12 @@
   },
   "datasets.list": {
     "args": {
-      "fields": ["id", "name", "version"]
+      "fields": [
+        "results.id",
+        "results.name",
+        "results.description",
+        "results.version"
+      ]
     },
     "risk": "read",
     "method": "GET",
@@ -3097,7 +3146,7 @@
       "accept": "application/vnd.mendeley-public-dataset.1+json"
     },
     "query": {
-      "fields": "id,name,version"
+      "fields": "results.id,results.name,results.description,results.version"
     },
     "body": null,
     "raw": false,
@@ -4778,5 +4827,167 @@
     "query": {},
     "body": null,
     "raw": false
+  },
+  "datasets.downloadFile": {
+    "args": {
+      "id": "856xgy2hy9",
+      "content_id": "3f2f968f-553b-467d-8121-ba02cab937a0"
+    },
+    "risk": "read",
+    "method": "GET",
+    "path": "/datasets/856xgy2hy9",
+    "reply": {
+      "id": "4c35399a-1c2e-42eb-baed-3dc5281141e3",
+      "version": 2,
+      "versions": [
+        {
+          "version": 2,
+          "publish_date": "2015-12-15T10:34:34.897Z",
+          "available": true
+        },
+        {
+          "version": 1,
+          "publish_date": "2015-12-15T10:34:34.897Z",
+          "available": true
+        }
+      ],
+      "collaborators": [],
+      "name": "Example dataset",
+      "description": "Description of the data",
+      "contributors": [
+        {
+          "id": "c4676e62-10c3-3efe-b494-2f2dcec084c7",
+          "first_name": "Barry",
+          "last_name": "Tester"
+        },
+        {
+          "id": "eb0429bd-6f79-30b1-81b8-2855f457f380",
+          "first_name": "Dorian",
+          "last_name": "Weimann"
+        }
+      ],
+      "publish_date": "2015-12-15T10:34:34.897Z",
+      "doi": {
+        "id": "10.17632/856xgy2hy9.2",
+        "status": "allocated"
+      },
+      "short_id": "856xgy2hy9",
+      "data_licence": {
+        "short_name": "CC BY 4.0",
+        "full_name": "Creative Commons Attribution 4.0 International",
+        "description": "Unless indicated otherwise, you can share, copy and modify the images or other third party...",
+        "url": "http://creativecommons.org/licenses/by/4.0"
+      },
+      "files": [
+        {
+          "filename": "my-file.pdf",
+          "description": "Example Description",
+          "content_details": {
+            "id": "3f2f968f-553b-467d-8121-ba02cab937a0",
+            "sha256_hash": "3fc0992551a40279346de32e6deb8bce0ca75d32a07c71451473bc024a400840",
+            "content_type": "image/jpeg",
+            "size": 141714,
+            "created_date": "2015-12-15T10:34:34.897Z",
+            "download_url": "https://downloads.mendeley.com/3fc0992551a40279346de32e6deb8bce0ca75d32a07c71451473bc024a400840",
+            "download_expiry_time": 1445343439786
+          }
+        }
+      ]
+    },
+    "code": 200,
+    "headers": {
+      "authorization": "Bearer example",
+      "accept": "application/vnd.mendeley-public-dataset.1+json"
+    },
+    "query": {},
+    "body": null,
+    "raw": false,
+    "expected": {
+      "filename": "my-file.pdf",
+      "contentBase64": "SGk=",
+      "byteLength": 2,
+      "contentType": "application/pdf"
+    }
+  },
+  "drafts.downloadFile": {
+    "args": {
+      "id": "jynm7bxcyb",
+      "content_id": "3f2f968f-553b-467d-8121-ba02cab937a0"
+    },
+    "risk": "read",
+    "method": "GET",
+    "path": "/datasets/drafts/jynm7bxcyb",
+    "reply": {
+      "id": "jynm7bxcyb",
+      "name": "A dataset",
+      "description": "Description of my dataset",
+      "owner_id": "34851d06-9994-3732-ad14-b283e037c04c",
+      "version": 1,
+      "versions": [
+        {
+          "version": 1,
+          "available": true
+        }
+      ],
+      "last_modification_date": "2015-12-15T10:34:34.897Z",
+      "data_licence": {
+        "id": "01d9c749-3c4d-4431-9df3-620b2dcfe144",
+        "short_name": "CC BY 4.0",
+        "full_name": "Creative Commons Attribution 4.0 International",
+        "description": "Unless indicated otherwise, you can share, copy and modify...",
+        "url": "http://creativecommons.org/licenses/by/4.0"
+      },
+      "access_code": "temporary",
+      "contributors": [
+        {
+          "id": "34851d06-9994-3732-ad14-b283e037c04c",
+          "first_name": "Barry",
+          "last_name": "Tester",
+          "email": "barry.tester@mendeley.com",
+          "corresponding_author": false
+        }
+      ],
+      "collaborators": [],
+      "all_versions": [],
+      "files": [
+        {
+          "filename": "my-file.pdf",
+          "description": "Example Description",
+          "content_details": {
+            "id": "3f2f968f-553b-467d-8121-ba02cab937a0",
+            "sha256_hash": "3fc0992551a40279346de32e6deb8bce0ca75d32a07c71451473bc024a400840",
+            "content_type": "image/jpeg",
+            "size": 141714,
+            "created_date": "2015-12-15T10:34:34.897Z",
+            "download_url": "https://downloads.mendeley.com/3fc0992551a40279346de32e6deb8bce0ca75d32a07c71451473bc024a400840",
+            "download_expiry_time": 1445343439786
+          }
+        }
+      ],
+      "articles": [],
+      "roles": ["owner", "author"],
+      "permissions": [
+        "Read",
+        "ReadAccessCode",
+        "ReadAuthorEmailAddresses",
+        "ReadCollaborators",
+        "Update",
+        "Publish"
+      ]
+    },
+    "code": 200,
+    "headers": {
+      "authorization": "Bearer example",
+      "accept": "application/vnd.mendeley-draft-dataset.1+json"
+    },
+    "query": {},
+    "body": null,
+    "raw": false,
+    "expected": {
+      "filename": "my-file.pdf",
+      "contentBase64": "SGk=",
+      "byteLength": 2,
+      "contentType": "application/pdf"
+    }
   }
 }
