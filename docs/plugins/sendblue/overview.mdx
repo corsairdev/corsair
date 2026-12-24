@@ -16,9 +16,9 @@ To send a file, call `media.upload` and pass `media_url` to `messages.send`. To 
 
 `lines.add` buys a line and `lines.remove` gives one up. Each needs a token from its preview call. Cloud sandboxes cost $0.33 an hour while awake.
 
-Seven signed events are checked: a message received, a sent message changed status, typing, a call from the dashboard, a call that came in, and a name and photo update that worked or failed. Corsair Cloud adds the webhook itself. In your own code, add your address with `webhooks.create` for each event type, always with the same secret, and store that secret as `webhook_signature`. Sendblue can send an event twice, so skip a `deliveryId` you have handled.
+Seven signed events are checked: a message received, a sent message changed status, typing, a call from the dashboard, a call that came in, and a name and photo update that worked or failed. Corsair Cloud adds the webhook itself. In your own code, add your address with `webhooks.create` for each type, always with the same secret: `receive`, `outbound`, `typing_indicator`, `call_log`, `inbound_call` and `contact_profile`, which covers both profile events. Pass that secret to the plugin as `webhookSecret`, or store it as `webhook_signature`. Sendblue can send an event twice, so skip a `deliveryId` you have handled.
 
-In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin.
+In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin. Approvals are kept in the `database` of `createCorsair`. Without one, those calls are refused.
 
 [API reference](https://docs.sendblue.com/api-v2/)
 
