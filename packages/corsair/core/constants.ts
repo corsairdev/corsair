@@ -734,6 +734,7 @@ export const BaseProviders = [
 	'here',
 	'heroku',
 	'hetzner',
+	'ovhcloud',
 	'unifi',
 	'hevy',
 	'heypocket',
@@ -2500,6 +2501,7 @@ export const ProviderDisplayNames = {
 	here: 'HERE',
 	heroku: 'Heroku',
 	hetzner: 'Hetzner Cloud',
+	ovhcloud: 'OVHcloud',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -4273,6 +4275,7 @@ export type AllProviders =
 	| 'here'
 	| 'heroku'
 	| 'hetzner'
+	| 'ovhcloud'
 	| 'unifi'
 	| 'hevy'
 	| 'hex'
