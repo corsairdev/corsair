@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import type { OperationId } from './endpoints';
 import { endpointMeta, endpointSchemas } from './endpoints';
+import type { Route } from './endpoints/routes';
+import { routes } from './endpoints/routes';
 import { mautic } from './index';
 
 // Sign-in has its own tests in auth.test.ts.
@@ -10,6 +12,8 @@ jest.mock('./auth', () => ({
 	accessToken: async () => 'token-1',
 	forget: async () => undefined,
 }));
+// Any JSON the vendor documents. The table is read at runtime, so nothing stricter is known.
+type Json = unknown;
 // Requests and replies taken from the vendor's reference, kept apart from the route table.
 const wire: {
 	id: OperationId;
@@ -17,13 +21,14 @@ const wire: {
 	method: string;
 	path: string;
 	query: string[][];
-	// Any JSON the vendor documents.
-	body: unknown;
-	response: unknown;
+	body: Json;
+	response: Json;
 	status: number;
 	risk: string;
 	contentType?: string;
 	accept?: string;
+	/** What the reads before the change answer, for calls that look first. */
+	before?: Json[];
 }[] = JSON.parse(readFileSync(join(__dirname, 'wire.json'), 'utf8'));
 const options = {
 	key: 'fixture',
@@ -32,12 +37,12 @@ const options = {
 };
 const plugin = mautic({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
-// The table covers every operation, so calls are looked up by name.
+// The table covers every operation, so calls are looked up by name, past the typed tree.
 const api = app.mautic.api as unknown as Record<
 	string,
-	Record<string, (args: unknown) => Promise<unknown>>
+	Record<string, (args: Json) => Promise<Json>>
 >;
-function call(id: string, args: unknown) {
+function call(id: string, args: Json) {
 	const [group = '', verb = ''] = id.split('.');
 	return api[group]![verb]!(args);
 }
@@ -58,16 +63,21 @@ beforeEach(() => {
 afterAll(() => {
 	mock.mockRestore();
 });
+const reads = (c: (typeof wire)[number]) => {
+	for (const reply of c.before ?? [])
+		mock.mockResolvedValueOnce(vendorReply(reply));
+};
 const row = (id: OperationId) => wire.find((c) => c.id === id)!;
 const read = row('tags.list');
 const change = wire.find((c) => c.risk === 'destructive')!;
 
 describe('requests and replies', () => {
 	it.each(wire)('$id sends $method $path', async (c) => {
+		reads(c);
 		mock.mockResolvedValueOnce(vendorReply(c.response, c.status));
 		expect(await call(c.id, c.args)).toEqual(c.response);
-		expect(mock).toHaveBeenCalledTimes(1);
-		const [target, init] = mock.mock.calls[0]!;
+		expect(mock).toHaveBeenCalledTimes((c.before?.length ?? 0) + 1);
+		const [target, init] = mock.mock.calls.at(-1)!;
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe(
 			'https://mautic.example.com/api' + c.path,
@@ -186,6 +196,35 @@ describe('errors', () => {
 			status: 429,
 		});
 		expect(mock).toHaveBeenCalledTimes(1);
+	});
+
+	it('takes a blank reply or any JSON as done, and says when it can not be read', async () => {
+		for (const c of wire) {
+			const route: Route = routes[c.id];
+			if (!route.empty) continue;
+			for (const body of ['', '{}', 'true', '{"note":"x"}']) {
+				reads(c);
+				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+				await call(c.id, c.args);
+			}
+			for (const body of ['<html>ok</html>', '{"note":']) {
+				reads(c);
+				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+				await expect(call(c.id, c.args)).rejects.toThrow(
+					c.risk === 'read' ? 'unreadable' : 'accepted the change',
+				);
+			}
+		}
+	});
+
+	it('never reports an accepted change as a plain failure', async () => {
+		for (const c of wire.filter((row) => row.risk !== 'read').slice(0, 12)) {
+			reads(c);
+			mock.mockResolvedValueOnce(new Response('{"cut', { status: 200 }));
+			await expect(call(c.id, c.args)).rejects.toThrow(
+				/accepted the change.*Check the outcome before retrying/,
+			);
+		}
 	});
 
 	it('says to check the outcome when a change may have gone through', async () => {
@@ -381,5 +420,69 @@ describe('Mautic behaviour', () => {
 				await call('customFields.get', { object: 'contact', id: 1 }),
 			).toMatchObject({ field: { properties } });
 		}
+	});
+
+	it('sends back what Mautic would reset or blank', async () => {
+		mock
+			.mockResolvedValueOnce(vendorReply({ form: { postAction: 'message' } }))
+			.mockResolvedValueOnce(vendorReply(row('forms.update').response));
+		await app.mautic.api.forms.update({ id: 2, isPublished: true });
+		expect(JSON.parse(String(mock.mock.calls[1]?.[1]?.body))).toEqual({
+			isPublished: true,
+			postAction: 'message',
+		});
+		mock.mockReset().mockResolvedValueOnce(vendorReply({ form: {} }));
+		await expect(
+			app.mautic.api.forms.update({ id: 2, isPublished: true }),
+		).rejects.toThrow('nothing was changed');
+		expect(mock).toHaveBeenCalledTimes(1);
+
+		const tag = { id: 7, tag: 'VIP', description: 'Best customers' };
+		mock
+			.mockReset()
+			.mockResolvedValueOnce(vendorReply({ total: 1, tags: [tag] }));
+		expect(await app.mautic.api.tags.create({ tag: 'vip' })).toEqual({ tag });
+		expect(mock).toHaveBeenCalledTimes(1);
+	});
+
+	it('asks before a call that erases or shares', () => {
+		for (const id of [
+			'companies.create',
+			'pointInsights.create',
+			'pointInsights.update',
+		] as const)
+			expect(endpointMeta[id].riskLevel).toBe('destructive');
+		expect(endpointMeta['companies.create'].description).toContain(
+			'erases every field you leave out',
+		);
+		expect(Object.keys(endpointSchemas)).not.toContain('campaigns.copy');
+		refuses('segments.create', { name: 'A', isPreferenceCenter: true });
+		refuses('segments.create', { name: 'A', isGlobal: true });
+		refuses('contacts.changeGroupPoints', {
+			id: 1,
+			groupId: 1,
+			operator: 'divide',
+			points: 0,
+		});
+	});
+
+	it('reads the answer for switched-off texts, which arrives encoded twice', async () => {
+		// SmsApiController::sendAction passes finished JSON to JsonResponse.
+		const body = JSON.stringify(
+			JSON.stringify({
+				error: { message: 'SMS transport is disabled.', code: 417 },
+			}),
+		);
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		await expect(
+			call('textMessages.send', row('textMessages.send').args),
+		).rejects.toMatchObject({ status: 422 });
+	});
+
+	it('says an update stopped when the fields can not be checked', async () => {
+		mock.mockResolvedValueOnce(new Response('', { status: 403 }));
+		await expect(
+			app.mautic.api.contacts.update({ id: 1, fields: { city: 'Boston' } }),
+		).rejects.toThrow('nothing was changed');
 	});
 });

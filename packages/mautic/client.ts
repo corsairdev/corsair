@@ -175,6 +175,7 @@ async function request(
 	}
 	const unsure =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	let accepted = false;
 	try {
 		const response = await fetch(url, {
 			method: route.method,
@@ -183,6 +184,7 @@ async function request(
 			redirect: 'error',
 			signal: AbortSignal.timeout(60_000),
 		});
+		accepted = response.ok && route.riskLevel !== 'read';
 		const read = readBytes(response);
 		// An error keeps its status even when its text can't be read.
 		const bytes = await (response.ok
@@ -208,7 +210,9 @@ async function request(
 				maxBytes: MAX_BYTES,
 			});
 		if (!text.trim() && route.empty) return null;
-		const reply = JSON.parse(text);
+		let reply = JSON.parse(text);
+		// Mautic encodes a few answers twice, such as the one for switched-off texts.
+		if (typeof reply === 'string') reply = JSON.parse(reply);
 		// Some calls, such as sending to a mail server that is off, fail with status 200.
 		if (
 			reply?.error ||
@@ -230,11 +234,31 @@ async function request(
 		return id.startsWith('webhooks.') ? withoutSecret(reply) : reply;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
+		// The status said yes, so the change is made even if its reply is cut off or no JSON.
+		if (accepted)
+			throw new Error(
+				`Mautic ${id}: the service accepted the change, but its reply couldn't be read.${unsure}`,
+			);
 		const problem =
 			error instanceof ReplyTooLarge
 				? 'the reply is larger than 25 MB. Ask for a smaller page or date range'
 				: 'the request failed or the reply was unreadable';
 		throw new Error(`Mautic ${id}: ${problem}.${unsure}`);
+	}
+}
+
+// Creating a tag that exists would blank its description, so an existing one is returned instead.
+async function tagNamed(key: string, name: string) {
+	const wanted = name.trim().toLowerCase();
+	for (let start = 0; ; start += 100) {
+		const reply = (await send(key, 'tags.list', {
+			search: name,
+			start,
+			limit: 100,
+		})) as { tags?: Record<string, { tag?: string }> } | null;
+		const rows = Object.values(reply?.tags ?? {});
+		const found = rows.find((row) => row.tag?.toLowerCase() === wanted);
+		if (found || rows.length < 100) return found;
 	}
 }
 
@@ -254,6 +278,19 @@ async function refuseUniqueFields(key: string, id: string, args: unknown) {
 			object: 'contact',
 			start,
 			limit: 100,
+		}).catch((error: unknown) => {
+			if (!(error instanceof ApiError) || error.status !== 403) throw error;
+			throw new ApiError(
+				{ method: 'PATCH', url: id },
+				{
+					url: id,
+					ok: false,
+					status: 403,
+					statusText: 'Request failed',
+					body: undefined,
+				},
+				`Mautic ${id}: nothing was changed, because this role can't list fields to check which ones identify a contact. contacts.updateAndMerge works without that check.`,
+			);
 		})) as {
 			fields?: Record<string, { alias?: string; isUniqueIdentifier?: unknown }>;
 		} | null;
@@ -282,6 +319,20 @@ export async function send(
 ): Promise<unknown> {
 	if (id === 'contacts.update' || id === 'contacts.updateMany')
 		await refuseUniqueFields(key, id, args);
+	if (id === 'tags.create') {
+		const found = await tagNamed(key, String(args.tag));
+		if (found) return { tag: found };
+	}
+	if (id === 'forms.update' && args.postAction === undefined) {
+		const now = (await send(key, 'forms.get', { id: args.id })) as {
+			form?: { postAction?: string };
+		} | null;
+		if (!now?.form?.postAction)
+			throw new Error(
+				'Mautic forms.update: could not read what happens after a submission, so nothing was changed. Send postAction too.',
+			);
+		args = { ...args, postAction: now.form.postAction };
+	}
 	const connection: Connection = JSON.parse(key);
 	const { credentials } = connection;
 	if (!credentials)

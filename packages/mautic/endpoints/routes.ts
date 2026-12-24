@@ -267,9 +267,9 @@ export const routes = {
 	'companies.create': {
 		method: 'POST',
 		path: '/companies/new',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a company. If a unique field matches, Mautic updates that company instead.',
+			'Create a company. If one with this name or another unique value exists, Mautic takes that one and erases every field you leave out, score and owner too. Look it up with companies.list first, and change it with companies.update.',
 		query: [],
 		spread: 'custom_fields',
 	},
@@ -329,8 +329,9 @@ export const routes = {
 		path: '/segments/new',
 		riskLevel: 'write',
 		description:
-			'Create a segment. Its filters fill it on the next segment update.',
+			'Create a segment for yourself. Its filters fill it on the next segment update. segments.update can share it or put it in the preference centre.',
 		query: [],
+		fixed: { isGlobal: false, isPreferenceCenter: false },
 	},
 	'segments.update': {
 		method: 'PATCH',
@@ -423,14 +424,6 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'List the contacts in a campaign.',
 		query: ['start', 'limit'],
-	},
-	'campaigns.copy': {
-		method: 'POST',
-		path: '/campaigns/clone/{id}',
-		riskLevel: 'destructive',
-		description:
-			'Copy a campaign. The copy keeps the published state of the original, so it can be live.',
-		query: [],
 	},
 	'campaigns.export': {
 		method: 'GET',
@@ -539,7 +532,7 @@ export const routes = {
 		description:
 			'Create an email. It starts unpublished. Publish it with the matching update.',
 		query: [],
-		fixed: { isPublished: false },
+		fixed: { isPublished: false, publicPreview: false, sendToDnc: false },
 	},
 	'emails.update': {
 		method: 'PATCH',
@@ -947,7 +940,7 @@ export const routes = {
 		path: '/forms/{id}/edit',
 		riskLevel: 'destructive',
 		description:
-			'Change a form. Fields and actions with an id are changed, and ones without are added.',
+			'Change a form. Fields and actions with an id are changed, and ones without are added. Mautic resets what happens after a submission when postAction is missing, so the current one is read first and sent along.',
 		query: [],
 	},
 	'forms.delete': {
@@ -1168,7 +1161,8 @@ export const routes = {
 		method: 'POST',
 		path: '/tags/new',
 		riskLevel: 'write',
-		description: 'Create a tag, or get the one that already has this name.',
+		description:
+			'Create a tag. If the name is taken, you get that tag as it is.',
 		query: [],
 	},
 	'tags.update': {
@@ -1358,6 +1352,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a contact or company field.',
 		query: [],
+		fixed: { isUniqueIdentifier: false, isPubliclyUpdatable: false },
 	},
 	'customFields.update': {
 		method: 'PATCH',
@@ -1546,16 +1541,17 @@ export const routes = {
 	'pointInsights.create': {
 		method: 'POST',
 		path: '/points/insights/new',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a point insight, which writes the leading point group of each contact to a field.',
+			'Create a point insight, which writes the leading point group of each contact to a field, over what is there.',
 		query: [],
 	},
 	'pointInsights.update': {
 		method: 'PATCH',
 		path: '/points/insights/{id}/edit',
-		riskLevel: 'write',
-		description: 'Change a point insight. Fields you leave out stay.',
+		riskLevel: 'destructive',
+		description:
+			'Change a point insight, which writes over the chosen field of each contact.',
 		query: [],
 	},
 	'pointInsights.delete': {

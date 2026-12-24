@@ -1401,14 +1401,19 @@ export const mauticEndpointInputSchemas = {
 		eventName: z.string().describe('Text for the point log').optional(),
 		actionName: z.string().describe('Text for the point log').optional(),
 	}),
-	'contacts.changeGroupPoints': z.strictObject({
-		id: segment,
-		groupId: segment,
-		operator: z.enum(['plus', 'minus', 'times', 'divide', 'set']),
-		points: z.number().int().min(0),
-		eventName: z.string().describe('Text for the point log').optional(),
-		actionName: z.string().describe('Text for the point log').optional(),
-	}),
+	'contacts.changeGroupPoints': z
+		.strictObject({
+			id: segment,
+			groupId: segment,
+			operator: z.enum(['plus', 'minus', 'times', 'divide', 'set']),
+			points: z.number().int().min(0),
+			eventName: z.string().describe('Text for the point log').optional(),
+			actionName: z.string().describe('Text for the point log').optional(),
+		})
+		.refine((v) => v.operator !== 'divide' || v.points !== 0, {
+			message: 'Points can not be divided by 0',
+			path: ['points'],
+		}),
 	'contacts.listGroupPoints': z.strictObject({ id: segment }),
 	'contacts.getGroupPoints': z.strictObject({ id: segment, groupId: segment }),
 	'contacts.listNotes': z.strictObject({
@@ -1685,18 +1690,6 @@ export const mauticEndpointInputSchemas = {
 				'Conditions that fill the segment, as segments.get returns them',
 			)
 			.optional(),
-		isGlobal: z
-			.boolean()
-			.describe(
-				'Global visibility status - set to true to share the Segment with all Users. When not set, it defaults to restricted access',
-			)
-			.optional(),
-		isPreferenceCenter: z
-			.boolean()
-			.describe(
-				'Preference center status - set to true to include the Segment in preference centers. When not set, it defaults to hidden',
-			)
-			.optional(),
 	}),
 	'segments.update': z.strictObject({
 		id: segment,
@@ -1844,7 +1837,6 @@ export const mauticEndpointInputSchemas = {
 			.describe('Rows to return, 30 by default')
 			.optional(),
 	}),
-	'campaigns.copy': z.strictObject({ id: segment }),
 	'campaigns.export': z.strictObject({ id: segment }),
 	'campaigns.import': z.strictObject({
 		data: z.array(settings).min(1).describe('The reply of campaigns.export'),
@@ -3964,7 +3956,6 @@ export const mauticEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'campaigns.copy': z.looseObject({ campaign: Campaign }),
 	'campaigns.export': z.array(z.unknown()),
 	'campaigns.import': z.array(z.unknown()),
 	'campaigns.addContact': z.looseObject({ success: flag.nullish() }),

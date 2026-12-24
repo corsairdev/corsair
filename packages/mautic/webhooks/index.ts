@@ -287,6 +287,19 @@ async function allWebhooks(key: string) {
 	}
 }
 
+// IDs are small numbers, so after a change of server the same one can be somebody else's webhook.
+const serverOf = (key: string) =>
+	createHash('sha256')
+		.update(String(JSON.parse(key).server))
+		.digest('hex')
+		.slice(0, 12);
+
+/** The ID of our webhook, if this is the server it was made on. A new name doesn't matter. */
+function idOn(key: string, vendorId: string | undefined) {
+	const [id, server] = vendorId?.split('@') ?? [];
+	return server === serverOf(key) ? id : undefined;
+}
+
 async function remove(key: string, vendorId: string | number) {
 	try {
 		await send(key, 'webhooks.delete', { id: vendorId });
@@ -317,13 +330,8 @@ export const webhookContract: PluginWebhookContract = {
 			const all = await allWebhooks(key);
 			const same = all.filter((row) => row.name === mark);
 			// The webhook Hub knows moves to a new address in place, so nothing queued is lost.
-			// IDs are small numbers, so after a change of server the same one can be another webhook.
-			const have =
-				all.find(
-					(row) =>
-						String(row.id) === current?.vendorId &&
-						row.name?.startsWith('Corsair '),
-				) ?? same[0];
+			const known = idOn(key, current?.vendorId);
+			const have = all.find((row) => String(row.id) === known) ?? same[0];
 			const settings = {
 				name: mark,
 				webhookUrl: target,
@@ -339,15 +347,16 @@ export const webhookContract: PluginWebhookContract = {
 						? await send(key, 'webhooks.update', { id: have.id, ...settings })
 						: await send(key, 'webhooks.create', settings),
 				);
-			const vendorId = String(saved.hook.id);
+			const savedId = String(saved.hook.id);
 			for (const row of same)
-				if (String(row.id) !== vendorId) await remove(key, row.id);
-			return { vendorId };
+				if (String(row.id) !== savedId) await remove(key, row.id);
+			return { vendorId: `${savedId}@${serverOf(key)}` };
 		});
 	},
 	async unsubscribe({ key }: { key: string }, { vendorId }) {
-		// The ID Hub stored for the webhook that subscribe made, whatever it is called now.
-		await needsAccess(() => remove(key, vendorId));
+		const known = idOn(key, vendorId);
+		// Another server's webhook is out of reach with these credentials.
+		if (known) await needsAccess(() => remove(key, known));
 	},
 };
 

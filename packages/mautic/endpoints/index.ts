@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
 import { send } from '../client';
 import type { MauticContext } from '../index';
+import type { Route } from './routes';
 import { routes } from './routes';
 import {
 	mauticEndpointInputSchemas as inputs,
@@ -51,14 +52,15 @@ function operation<K extends OperationId>(
 		);
 		const output = outputs[id].safeParse(reply);
 		if (!output.success) {
+			// The change is made, and this call has nothing to tell.
+			const route: Route = routes[id];
+			if (route.empty) return null as Output<K>;
 			const field =
 				nameOf(outputs[id], output.error.issues[0]?.path) || 'the top level';
-			const warning =
-				routes[id].riskLevel === 'read'
-					? ''
-					: ' The request was accepted, so check the outcome before retrying.';
 			throw new Error(
-				`Mautic ${id} sent a reply this plugin does not recognise at ${field}.${warning}`,
+				route.riskLevel === 'read'
+					? `Mautic ${id} sent a reply this plugin does not recognise at ${field}.`
+					: `Mautic ${id}: the service made the change, but its reply was unexpected at ${field}. Check the outcome before retrying.`,
 			);
 		}
 		// This ID picked the schema that just validated the value.
@@ -142,7 +144,6 @@ export const endpoints = {
 		update: operation('campaigns.update'),
 		delete: operation('campaigns.delete'),
 		listContacts: operation('campaigns.listContacts'),
-		copy: operation('campaigns.copy'),
 		export: operation('campaigns.export'),
 		import: operation('campaigns.import'),
 		addContact: operation('campaigns.addContact'),

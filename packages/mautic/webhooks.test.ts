@@ -207,6 +207,23 @@ describe('setting itself up', () => {
 			resource: '',
 		});
 		hooks[2]!.name = 'Renamed';
+		// The same ID on another server is somebody else's webhook.
+		const other = {
+			key: JSON.stringify({ ...JSON.parse(ctx.key), server: 'https://b.test' }),
+		};
+		await webhookContract.unsubscribe!(other, { ...current, resource: '' });
+		expect(Object.keys(hooks)).toEqual(['1', '2']);
+		// Setup finds a renamed webhook by its ID and makes no second one.
+		expect(
+			await webhookContract.subscribe!(ctx, {
+				target,
+				secret: 'first',
+				resource: '',
+				current,
+			}),
+		).toEqual(current);
+		expect(Object.keys(hooks)).toEqual(['1', '2']);
+		hooks[2]!.name = 'Renamed';
 		await webhookContract.unsubscribe!(ctx, { ...current, resource: '' });
 		await webhookContract.unsubscribe!(ctx, { ...current, resource: '' });
 		expect(Object.keys(hooks)).toEqual(['1']);
