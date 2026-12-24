@@ -1,0 +1,2234 @@
+---
+title: "EZ Texting API reference"
+sidebarTitle: "API"
+description: "API reference for the EZ Texting plugin in Corsair: every `eztexting.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Blocks
+
+### create
+
+`blocks.create`
+
+Stop all texts to phone numbers, as if they had replied STOP.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.blocks.create({
+	phoneNumbers: ['15551234567'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumbers` | `string[]` | Yes | Phone numbers as 11 digits |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## Contact Fields
+
+### create
+
+`contactFields.create`
+
+Create a custom contact field.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.contactFields.create({ label: 'Last Visit', type: 'Date' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Field name |
+| `label` | `string` | Yes | Name people see. Without spaces it is the key in values. |
+| `type` | `string` | Yes | Kind of field, as contactFields.list shows it, such as Date |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`contactFields.list`
+
+List contact fields. Ask for the next page until one comes back empty.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.contactFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  label?: string | null,
+  type?: string | null,
+  editable?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`contactFields.remove`
+
+Delete a contact field with its values on every contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.contactFields.remove({ id: '128443910003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+### update
+
+`contactFields.update`
+
+Rename a contact field. That also renames its tag in templates and its key in values.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.contactFields.update({ id: '9127', label: 'Last Order', type: 'Date' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | Field name |
+| `label` | `string` | Yes | Name people see. Without spaces it is the key in values. |
+| `type` | `string` | Yes | Kind of field, as contactFields.list shows it, such as Date |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## Contacts
+
+### get
+
+`contacts.get`
+
+Read a contact by phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.contacts.get({ phoneNumber: '15551234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Phone number as 11 digits, such as 15551234567 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `custom1` | `string \| null` | No | — |
+| `custom2` | `string \| null` | No | — |
+| `custom3` | `string \| null` | No | — |
+| `custom4` | `string \| null` | No | — |
+| `custom5` | `string \| null` | No | — |
+| `source` | `number \| null` | No | — |
+| `values` | `Record<string, string \| null> \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `optOut` | `boolean \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  note?: string | null,
+  contactsCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`contacts.list`
+
+List contacts, with filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.contacts.list({
+	groupName: 'VIP',
+	optOut: false,
+	size: 100,
+	page: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc. Fields: createdAt, firstName, lastName, phoneNumber or email |
+| `phoneNumber` | `string` | No | Part of the phone number |
+| `firstName` | `string` | No | Part of the first name |
+| `lastName` | `string` | No | Part of the last name |
+| `email` | `string` | No | Part of the email address |
+| `source` | `string` | No | How the contact was added: Unknown, WebInterface, Upload, WebWidget, API or Keyword |
+| `optOut` | `boolean` | No | Only people who opted out (true) or did not (false) |
+| `groupName` | `string` | No | Part of a group name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  note?: string | null,
+  custom1?: string | null,
+  custom2?: string | null,
+  custom3?: string | null,
+  custom4?: string | null,
+  custom5?: string | null,
+  source?: number | null,
+  values?: Record<string, string | null> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  optOut?: boolean | null,
+  groups?: {
+    id?: string | null,
+    name?: string | null,
+    note?: string | null,
+    contactsCount?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`contacts.remove`
+
+Delete a contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.contacts.remove({ phoneNumber: '15551234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Phone number as 11 digits, such as 15551234567 |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+### save
+
+`contacts.save`
+
+Add a contact, or change the one with this phone number. Get their agreement before you text them. Adding it to a group or setting a date can start a workflow that texts them.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.contacts.save({
+	phoneNumber: '15551234567',
+	firstName: 'Jane',
+	lastName: 'Doe',
+	groupIdsAdd: ['51207'],
+	values: { LastVisit: '11-05-2026' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Phone number as 11 digits, such as 15551234567 |
+| `firstName` | `string` | No | First name |
+| `lastName` | `string` | No | Last name |
+| `email` | `string` | No | Email address |
+| `note` | `string` | No | Notes |
+| `custom1` | `string` | No | Custom value 1 |
+| `custom2` | `string` | No | Custom value 2 |
+| `custom3` | `string` | No | Custom value 3 |
+| `custom4` | `string` | No | Custom value 4 |
+| `custom5` | `string` | No | Custom value 5 |
+| `values` | `Record<string, string>` | No | Custom fields by label without spaces, such as LastVisit. Dates as MM-dd-yyyy. |
+| `groupIdsAdd` | `string[]` | No | Groups to add to |
+| `groupIdsRemove` | `string[]` | No | Groups to take out of |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### saveMany
+
+`contacts.saveMany`
+
+Add or change several contacts by phone number. Adding them to a group or setting a date can start a workflow that texts them.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.contacts.saveMany({
+	contacts: [{ phoneNumber: '15551234567', firstName: 'Jane' }, { phoneNumber: '15559876543', firstName: 'Sam' }],
+	groupIdsAdd: ['51207'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | Contacts to create or update |
+| `groupIdsAdd` | `string[]` | No | Groups to add to |
+| `groupIdsRemove` | `string[]` | No | Groups to take out of |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  phoneNumber: string,
+  firstName?: string,
+  lastName?: string,
+  email?: string,
+  note?: string,
+  custom1?: string,
+  custom2?: string,
+  custom3?: string,
+  custom4?: string,
+  custom5?: string,
+  values?: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## Conversations
+
+### archive
+
+`conversations.archive`
+
+Archive a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.conversations.archive({ userNumber: '18885550199', contactNumber: '15551234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userNumber` | `string` | Yes | Your EZ Texting number, as 11 digits |
+| `contactNumber` | `string` | Yes | The contact's number, as 11 digits |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+### list
+
+`conversations.list`
+
+List conversations with their last message and unread count.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.conversations.list({ unread: true, size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc. Fields: created or contactNumber |
+| `unread` | `boolean` | No | Only unread (true) or read (false) |
+| `from` | `string` | No | Your number the conversation is with |
+| `archived` | `boolean` | No | Only archived (true) or open (false) ones |
+| `optType` | `string` | No | OPTIN, OPTOUT or NONE |
+| `query` | `string` | No | Text in the contact's name, number or last message |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  userNumber?: string | null,
+  contactNumber?: string | null,
+  contactName?: string | null,
+  lastMessage?: {
+    inbound?: boolean | null,
+    message?: string | null,
+    mediaUrl?: string | null,
+    sentAt?: string | null
+  } | null,
+  unreadCount?: number | null,
+  optIn?: boolean | null,
+  optOut?: boolean | null,
+  archived?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listMessages
+
+`conversations.listMessages`
+
+List the messages between one of your numbers and a contact. It leaves them unread.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.conversations.listMessages({ userNumber: '18885550199', contactNumber: '15551234567', size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userNumber` | `string` | Yes | Your EZ Texting number, as 11 digits |
+| `contactNumber` | `string` | Yes | The contact's number, as 11 digits |
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  userNumber?: string | null,
+  contactNumber?: string | null,
+  inbound?: boolean | null,
+  message?: string | null,
+  mediaUrl?: string | null,
+  sentAt?: string | null,
+  optIn?: boolean | null,
+  optOut?: boolean | null,
+  status?: string | null,
+  deliveryState?: string | null,
+  type?: string | null,
+  group?: boolean | null,
+  messageGroupId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### markRead
+
+`conversations.markRead`
+
+Mark messages as read. The other person isn't told.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.conversations.markRead({
+	idList: ['EZ_128443910003_5064631149003_15551234567'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idList` | `string[]` | Yes | IDs of single messages, from messages.list or conversations.listMessages. A message ID from messages.send does nothing here. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+### markUnread
+
+`conversations.markUnread`
+
+Mark messages as unread.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.conversations.markUnread({
+	idList: ['EZ_128443910003_5064631149003_15551234567'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idList` | `string[]` | Yes | IDs of single messages, from messages.list or conversations.listMessages. A message ID from messages.send does nothing here. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+### restore
+
+`conversations.restore`
+
+Take a conversation out of the archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.conversations.restore({ userNumber: '18885550199', contactNumber: '15551234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userNumber` | `string` | Yes | Your EZ Texting number, as 11 digits |
+| `contactNumber` | `string` | Yes | The contact's number, as 11 digits |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## Credits
+
+### buy
+
+`credits.buy`
+
+Buy credits. It charges the card on file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.credits.buy({ credits: 500, creditCardLastFour: '4242' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | Amount of credits to purchase |
+| `couponCode` | `string` | No | Coupon code |
+| `creditCardLastFour` | `string` | Yes | Last 4 digits of the card on file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planCredits` | `number \| null` | No | — |
+| `anytimeCredits` | `number \| null` | No | — |
+| `boughtCredits` | `number \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `startingBalance` | `number \| null` | No | — |
+| `totalCredits` | `number` | Yes | — |
+
+
+
+---
+
+### get
+
+`credits.get`
+
+Read how many credits are left.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.credits.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planCredits` | `number \| null` | No | — |
+| `anytimeCredits` | `number \| null` | No | — |
+| `totalCredits` | `number` | Yes | — |
+
+
+
+---
+
+## Groups
+
+### addContacts
+
+`groups.addContacts`
+
+Add contacts to a group by phone number. It can start a workflow that texts them.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.groups.addContacts({
+	id: '128443910003',
+	phoneNumbers: ['15551234567', '15559876543'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `phoneNumbers` | `string[]` | Yes | Phone numbers as 11 digits |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+### create
+
+`groups.create`
+
+Create a contact group, with the numbers or groups to put in it.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.groups.create({
+	name: 'VIP',
+	phoneNumbers: ['15551234567'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The group name, max length 25 chars |
+| `note` | `string` | No | Notes related to contact group |
+| `phoneNumbers` | `string[]` | No | Phone numbers to put in it, as 11 digits |
+| `groupIds` | `string[]` | No | Groups whose contacts go into this one |
+| `strictValidation` | `boolean` | No | true refuses the call when any number is wrong. false skips wrong numbers without telling you. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`groups.get`
+
+Read one contact group.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.groups.get({ id: '128443910003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `contactsCount` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`groups.list`
+
+List contact groups with their size.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc. Fields: created, name or id |
+| `name` | `string` | No | Part of the name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  note?: string | null,
+  contactsCount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`groups.remove`
+
+Delete a contact group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.groups.remove({ id: '128443910003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+### removeContacts
+
+`groups.removeContacts`
+
+Take contacts out of a group by phone number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.groups.removeContacts({
+	id: '128443910003',
+	phoneNumbers: ['15551234567', '15559876543'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `phoneNumbers` | `string[]` | Yes | Phone numbers as 11 digits |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+### update
+
+`groups.update`
+
+Change the name and note of a contact group.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.groups.update({ id: '51207', name: 'VIP', note: 'Regulars' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | The group name, max length 25 chars |
+| `note` | `string` | No | Notes related to contact group |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## Keywords
+
+### acquire
+
+`keywords.acquire`
+
+Take a free keyword. It charges the card on file when your plan has none left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.keywords.acquire({ keyword: 'JOIN', creditCardLastFour: '4242' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | The keyword, such as JOIN |
+| `creditCardLastFour` | `string` | Yes | Last 4 digits of the card on file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `keyword` | `string \| null` | No | — |
+
+
+
+---
+
+### buy
+
+`keywords.buy`
+
+Buy a keyword with the card on file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.keywords.buy({ keyword: 'JOIN', creditCardLastFour: '4242' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | The keyword, such as JOIN |
+| `creditCardLastFour` | `string` | Yes | Last 4 digits of the card on file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `keyword` | `string \| null` | No | — |
+
+
+
+---
+
+### check
+
+`keywords.check`
+
+Check whether a keyword is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.keywords.check({ keyword: 'JOIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | The keyword, such as JOIN |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string \| null` | No | — |
+| `available` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`keywords.get`
+
+Read a keyword with its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.keywords.get({ keyword: 'JOIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | The keyword, such as JOIN |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doubleOptInEnabled` | `boolean \| null` | No | — |
+| `doubleOptInMessage` | `string \| null` | No | — |
+| `joinMessage` | `string \| null` | No | — |
+| `forwardEmails` | `string[] \| null` | No | — |
+| `forwardUrl` | `string \| null` | No | — |
+| `contactGroupIds` | `number[] \| null` | No | — |
+| `id` | `number` | Yes | — |
+| `keyword` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`keywords.list`
+
+List your keywords, the words people text to opt in.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.keywords.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc. Fields: createdAt or keyword |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null,
+  keyword?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### release
+
+`keywords.release`
+
+Give up a keyword. People can no longer opt in with it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.keywords.release({ keyword: 'JOIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | The keyword, such as JOIN |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+### update
+
+`keywords.update`
+
+Change what a keyword does: the text people get back, who is told and which groups they join. Fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.keywords.update({
+	keyword: 'JOIN',
+	joinMessage: 'Welcome to the club.',
+	contactGroupIds: [51207],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | The keyword, such as JOIN |
+| `doubleOptInEnabled` | `boolean` | No | Ask people to confirm before they are opted in |
+| `doubleOptInMessage` | `string` | No | Text that asks them to confirm |
+| `joinMessage` | `string` | No | Text people get after they opt in |
+| `forwardEmails` | `string[]` | No | Email addresses told about each opt-in |
+| `forwardUrl` | `string` | No | Address told about each opt-in |
+| `contactGroupIds` | `(string \| number)[]` | No | Groups people join |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## Media
+
+### create
+
+`media.create`
+
+Copy a picture, video or audio file of up to 5 MB from a public address, for use in messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.media.create({ mediaUrl: 'https://example.com/menu.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaUrl` | `string` | Yes | Public address of a picture, video or audio file of up to 5 MB |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `uploadAt` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`media.get`
+
+Read one media file with its address.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.media.get({ id: '128443910003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `uploadAt` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`media.list`
+
+List picture, video and audio files.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.media.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc |
+| `type` | `string` | No | image, video or audio |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  url?: string | null,
+  uploadAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`media.remove`
+
+Delete a media file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.media.remove({ id: '128443910003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## Message Reports
+
+### get
+
+`messageReports.get`
+
+Read how many people a send reached, bounced for, or got a reply from, with link clicks.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.messageReports.get({ id: '128443910003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Message ID from messages.send |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery` | `object` | Yes | — |
+| `engagement` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+Record<string, {
+  label?: string | null,
+  data?: number | null,
+  percentage?: number | null
+} | null>
+```
+</Accordion>
+
+<Accordion title="engagement full type">
+
+```text
+Record<string, {
+  label?: string | null,
+  data?: number | null,
+  percentage?: number | null
+} | null> | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  longUrl?: string | null,
+  shortUrl?: string | null,
+  clicks?: number | null,
+  clickRate?: number | null,
+  total?: number | null,
+  detailed?: Record<string, {
+    hits?: number | null,
+    lastDate?: string | null
+  } | null>[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listClicks
+
+`messageReports.listClicks`
+
+List the people who clicked a link, or didn't.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.messageReports.listClicks({ id: '128443910003', status: 'clicked', fullUrl: 'https://acme.co/fall' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Message ID from messages.send |
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc |
+| `status` | `clicked \| not_clicked` | Yes | Which people to list |
+| `fullUrl` | `string` | Yes | The full link |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  lastDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDelivery
+
+`messageReports.listDelivery`
+
+List the people with one delivery result.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.messageReports.listDelivery({ id: '128443910003', status: 'bounced', size: 200 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Message ID from messages.send |
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc |
+| `status` | `delivered \| bounced \| queued \| not_sent` | Yes | Which people to list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  lastDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listEngagement
+
+`messageReports.listEngagement`
+
+List the people who replied, opted out or did nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.messageReports.listEngagement({ id: '128443910003', status: 'replied' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Message ID from messages.send |
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc |
+| `status` | `replied \| opted_out \| no_action` | Yes | Which people to list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  lastDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Messages
+
+### get
+
+`messages.get`
+
+Read a send by its message ID, with its recipients and the credits it used.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.messages.get({ id: '128443910003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Message ID from messages.send |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `recipientsCount` | `number \| null` | No | — |
+| `credits` | `number \| null` | No | — |
+| `fromNumber` | `string \| null` | No | — |
+| `sentOn` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  note?: string | null,
+  contactsCount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  note?: string | null,
+  custom1?: string | null,
+  custom2?: string | null,
+  custom3?: string | null,
+  custom4?: string | null,
+  custom5?: string | null,
+  source?: number | null,
+  values?: Record<string, string | null> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  optOut?: boolean | null,
+  groups?: {
+    id?: string | null,
+    name?: string | null,
+    note?: string | null,
+    contactsCount?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`messages.list`
+
+List messages, sent and received. Filter by messageId to get one send with its replies.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.messages.list({
+	incoming: false,
+	contactNumber: '15551234567',
+	sentAfter: '2026-11-05T00:00:00Z',
+	sort: 'created,desc',
+	size: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc. Fields: created or id |
+| `userNumber` | `string` | No | Your number, as 11 digits |
+| `contactNumber` | `string` | No | The contact's number, as 11 digits |
+| `messageId` | `string` | No | Message ID from messages.send |
+| `unread` | `boolean` | No | Only unread (true) or read (false) |
+| `deleted` | `boolean` | No | Include deleted messages |
+| `pending` | `boolean` | No | Include messages not sent yet |
+| `incoming` | `boolean` | No | Only received (true) or sent (false) ones |
+| `textQuery` | `string` | No | Text in the message |
+| `group` | `boolean` | No | Only group sends (true) or single ones (false) |
+| `type` | `string` | No | image, video or audio |
+| `optType` | `string` | No | OPTIN, OPTOUT or NONE |
+| `deliveryState` | `string` | No | Delivery states, separated by commas, such as DELIVERED,NOT_DELIVERED |
+| `sentAfter` | `string` | No | Sent after this time, such as 2026-11-05T00:00:00Z |
+| `sentBefore` | `string` | No | Sent before this time, such as 2026-11-05T00:00:00Z |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  userNumber?: string | null,
+  contactNumber?: string | null,
+  inbound?: boolean | null,
+  message?: string | null,
+  mediaUrl?: string | null,
+  sentAt?: string | null,
+  optIn?: boolean | null,
+  optOut?: boolean | null,
+  status?: string | null,
+  deliveryState?: string | null,
+  type?: string | null,
+  group?: boolean | null,
+  messageGroupId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listScheduled
+
+`messages.listScheduled`
+
+List the IDs of messages that are scheduled and not sent yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.messages.listScheduled({ sentAfter: '11-01-2026', sentBefore: '11-30-2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc |
+| `sentAfter` | `string` | No | Sent after this day, as MM-dd-yyyy |
+| `sentBefore` | `string` | No | Sent before this day, as MM-dd-yyyy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`messages.remove`
+
+Delete sends by message ID. One that is scheduled is cancelled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.messages.remove({
+	ids: [128443910003],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Message IDs from messages.send |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+### send
+
+`messages.send`
+
+Send or schedule a text or MMS to numbers, groups or both. It uses credits, and can trigger an automatic refill to the card on file. A 201 means accepted, not delivered. Read the result with messageReports.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.messages.send({
+	toNumbers: ['15551234567'],
+	message: 'Your appointment is tomorrow at 9am.',
+	messageType: 'SMS',
+	strictValidation: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | No | Text of the message |
+| `companyName` | `string` | No | Your business name, shown in brackets before the text |
+| `sendAt` | `string` | No | When to send, with a time zone offset, such as 2027-11-20T09:00:00-08:00. Left out, it goes now. |
+| `mediaFileId` | `string` | No | File from media.create to attach |
+| `mediaUrl` | `string` | No | Public address of a picture, video or audio file of up to 5 MB |
+| `messageTemplateId` | `string` | No | Template to use |
+| `fromNumber` | `string` | No | Your number to send from. Needed only when you have several. |
+| `toNumbers` | `string[]` | No | Phone numbers to text, as 11 digits |
+| `groupIds` | `string[]` | No | Contact groups to text |
+| `strictValidation` | `boolean` | No | true refuses the call when any number is wrong. false skips wrong numbers without telling you. |
+| `messageType` | `SMS \| MMS` | No | SMS or MMS. Left out, EZ Texting picks, and long texts go as MMS for 3 credits. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## Templates
+
+### create
+
+`templates.create`
+
+Create a message template. $&#123;FirstName&#125; and other field names in the text are filled in for each person.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.templates.create({ name: 'Booking', message: 'Hi ${FirstName}, see you on ${LastVisit}.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Message template name |
+| `companyName` | `string` | No | Your business name, shown in brackets before the text |
+| `message` | `string` | Yes | Text of the message |
+| `mediaFileId` | `string` | No | File from media.create to attach |
+| `mediaFileUrl` | `string` | No | Public address of a file to attach |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`templates.get`
+
+Read one message template.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.templates.get({ id: '128443910003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `mediaFile` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mediaFile full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  url?: string | null,
+  uploadAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`templates.list`
+
+List message templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.templates.list({ nameContains: 'Booking' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc |
+| `name` | `string` | No | The exact name |
+| `nameContains` | `string` | No | Part of the name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  companyName?: string | null,
+  message?: string | null,
+  mediaFile?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    url?: string | null,
+    uploadAt?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`templates.remove`
+
+Delete a message template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.templates.remove({ id: '128443910003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+### update
+
+`templates.update`
+
+Change a message template. Send the values you want to keep too.
+
+**Risk:** `write`
+
+```ts
+await corsair.eztexting.api.templates.update({ id: '9127', name: 'Booking', message: 'Hi ${FirstName}, see you soon.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | Message template name |
+| `companyName` | `string` | No | Your business name, shown in brackets before the text |
+| `message` | `string` | Yes | Text of the message |
+| `mediaFileId` | `string` | No | File from media.create to attach |
+| `mediaFileUrl` | `string` | No | Public address of a file to attach |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Send events of one type to an HTTPS address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.webhooks.create({ type: 'inbound_text.received', callbackUrl: 'https://api.example.com/webhooks/eztexting', secret: 'a-long-random-string' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `inbound_text.received \| keyword.opt_in \| contact.created` | Yes | Which event to send |
+| `callbackUrl` | `string` | Yes | HTTPS address that gets the events |
+| `secret` | `string` | No | Random text of 32 or more characters. EZ Texting signs events with it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Read one webhook. The signing secret is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.webhooks.get({ id: '128443910003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `callbackUrl` | `string \| null` | No | — |
+| `insecureSsl` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List webhooks. Signing secrets are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.eztexting.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 0 |
+| `size` | `10 \| 20 \| 50 \| 100 \| 200` | No | Results per page. Default 20. |
+| `sort` | `string` | No | Field and direction, such as created,desc. Fields: created |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[]` | Yes | — |
+| `number` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `numberOfElements` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  callbackUrl?: string | null,
+  insecureSsl?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`webhooks.remove`
+
+Delete a webhook. Its address gets no more events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eztexting.api.webhooks.remove({ id: '128443910003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+

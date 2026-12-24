@@ -539,6 +539,7 @@ export const BaseProviders = [
 	'expensify',
 	'expo',
 	'extractaai',
+	'eztexting',
 	'facebook',
 	'facebookleadads',
 	'faceup',
@@ -2323,6 +2324,7 @@ export const ProviderDisplayNames = {
 	expensify: 'Expensify',
 	expo: 'Expo',
 	extractaai: 'Extracta.ai',
+	eztexting: 'EZ Texting',
 	facebook: 'Facebook',
 	facebookleadads: 'Facebook Lead Ads',
 	faceup: 'Faceup',
@@ -4114,6 +4116,7 @@ export type AllProviders =
 	| 'expensify'
 	| 'expo'
 	| 'extractaai'
+	| 'eztexting'
 	| 'facebook'
 	| 'facebookleadads'
 	| 'faceup'

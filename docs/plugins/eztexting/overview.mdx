@@ -1,0 +1,161 @@
+---
+title: "EZ Texting plugin"
+sidebarTitle: "Overview"
+description: "Send and schedule texts, read replies and delivery reports, and manage contacts, groups, templates and keywords in EZ Texting."
+---
+
+Use **EZ Texting** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In EZ Texting, open **My Account &gt; API**, create an API key and copy its ID and secret. The secret is shown once. A key only reaches what its scopes allow, so tick **Read** for credits, which the connection check uses, and read or write for each part you want to use. For events, tick write for webhooks.
+
+`messages.send` texts `toNumbers`, `groupIds` or both, now or at `sendAt`. It costs credits: 1 for each part of a text and 3 for an MMS. Write numbers as 11 digits, such as 15551234567. EZ Texting reaches the US and Canada.
+
+An answer means the message was accepted. Read `messageReports.get` a minute later to see whether it arrived. If a send ends in an unclear error, look for it with `messages.list` before you send again.
+
+Texts, purchases, blocks, deletes and keyword changes ask for approval. Adding a contact to a group doesn't, though it can start a workflow you built in EZ Texting.
+
+Pages start at 0. EZ Texting allows 200 calls a minute.
+
+Corsair adds the webhooks itself and checks three signed events: a text someone sent you, a keyword opt-in and a new contact. Delivery results have no event.
+
+[API reference](https://developers.eztexting.com/reference)
+
+**What you get:**
+
+- 54 typed API operations
+- 3 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/eztexting better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/eztexting better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/eztexting better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/eztexting better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { eztexting } from '@corsair-dev/eztexting';
+
+export const corsair = createCorsair({
+	plugins: [
+		eztexting({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the EZ Texting credentials for the selected tenant and account. Supply `api_key`, `key_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+eztexting({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'eztexting',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List unread conversations**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.eztexting.api.conversations.list({ unread: true, size: 50 });
+```
+
+
+**Add a contact to a group**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.eztexting.api.contacts.save({
+	phoneNumber: '15551234567',
+	firstName: 'Jane',
+	lastName: 'Doe',
+	groupIdsAdd: ['51207'],
+	values: { LastVisit: '11-05-2026' },
+});
+```
+
+
+See the full list on the [API](/plugins/eztexting/api) page.
+
+## Webhooks
+
+This plugin registers **3** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/eztexting/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/eztexting/api">
+    Every `eztexting.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/eztexting/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

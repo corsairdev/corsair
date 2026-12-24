@@ -1,0 +1,93 @@
+import { createCorsair } from 'corsair/core';
+import { eztexting } from './index';
+
+const api = createCorsair({
+	plugins: [
+		eztexting({ keyId: 'ezk_1', key: 'secret', permissions: { mode: 'open' } }),
+	],
+}).eztexting.api;
+const mock = jest.spyOn(globalThis, 'fetch');
+beforeEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+const sentUrl = (n = 0) => new URL(String(mock.mock.calls[n]![0]));
+
+it('sends filters under the names EZ Texting uses', async () => {
+	mock.mockResolvedValueOnce(Response.json({ content: [] }));
+	await api.messages.list({
+		incoming: true,
+		messageId: '128443910003',
+		deliveryState: 'DELIVERED,NOT_DELIVERED',
+		sentBefore: '2026-11-06T00:00:00Z',
+		page: 0,
+	});
+	expect(Object.fromEntries(sentUrl().searchParams)).toEqual({
+		'filters[incoming][eq]': 'true',
+		'filters[messageId][eq]': '128443910003',
+		'filters[deliveryState][in]': 'DELIVERED,NOT_DELIVERED',
+		'filters[sentAt][lte]': '2026-11-06T00:00:00Z',
+		page: '0',
+	});
+});
+
+it('repeats phone numbers in the address when a group changes', async () => {
+	mock.mockResolvedValueOnce(Response.json(['15551234567', '15559876543']));
+	const phoneNumbers = ['15551234567', '15559876543'];
+	expect(await api.groups.addContacts({ id: '7', phoneNumbers })).toEqual(
+		phoneNumbers,
+	);
+	expect(sentUrl().searchParams.getAll('phoneNumbers')).toEqual(phoneNumbers);
+});
+
+it('never shows a signing secret', async () => {
+	const hook = {
+		id: '9127',
+		type: 'contact.created',
+		callbackUrl: 'https://example.com/hook',
+		secret: 'private',
+	};
+	mock.mockResolvedValueOnce(Response.json({ content: [hook] }));
+	expect(JSON.stringify(await api.webhooks.list({}))).not.toContain('private');
+	mock.mockResolvedValueOnce(Response.json(hook));
+	const one = await api.webhooks.get({ id: '9127' });
+	expect(one).toMatchObject({ callbackUrl: hook.callbackUrl });
+	expect(JSON.stringify(one)).not.toContain('private');
+});
+
+it('says which scope a key lacks and when the credits are gone', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				status: 403,
+				detail: 'API key is missing required scope contacts:read',
+			},
+			{ status: 403 },
+		),
+	);
+	await expect(api.contacts.list({})).rejects.toThrow(
+		'the key needs the scope contacts:read',
+	);
+	const broke = { errors: [{ message: 'INSUFFICIENT_BALANCE for 1555' }] };
+	mock.mockResolvedValueOnce(Response.json(broke, { status: 400 }));
+	const send = api.messages.send({ toNumbers: ['15551234567'], message: 'Hi' });
+	await expect(send).rejects.toThrow('(400, INSUFFICIENT_BALANCE)');
+	await expect(send).rejects.not.toThrow('1555');
+});
+
+it('returns nothing for changes without a result', async () => {
+	mock.mockResolvedValueOnce(Response.json({}));
+	expect(await api.messages.remove({ ids: ['128443910003'] })).toBeNull();
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	expect(
+		await api.conversations.markRead({ idList: ['EZ_1_2_15551234567'] }),
+	).toBeNull();
+});
+
+it('cannot mark messages as read by reading them', async () => {
+	const args = { userNumber: '1', contactNumber: '2', read: true };
+	await expect(api.conversations.listMessages(args)).rejects.toThrow('read');
+	expect(mock).not.toHaveBeenCalled();
+});
