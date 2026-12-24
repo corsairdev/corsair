@@ -61,6 +61,7 @@ export type FattureincloudPlugin<T extends FattureincloudPluginOptions> =
 export { endpointSchemas as fattureincloudEndpointSchemas };
 
 export function fattureincloud<const T extends FattureincloudPluginOptions>(
+	// Every option can be left out, so an empty object fits any T.
 	incoming: FattureincloudPluginOptions &
 		T = {} as FattureincloudPluginOptions & T,
 ): FattureincloudPlugin<T> {

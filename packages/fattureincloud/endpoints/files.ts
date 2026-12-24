@@ -103,6 +103,7 @@ function uploader(name: Place): Upload {
 		const input = uploadInput.safeParse(args);
 		if (!input.success) throw refuse(name, input.error.issues[0]);
 		const { file, filename } = await resolveFileInput(input.data.file, {
+			httpsOnly: true,
 			maxBytes: 25 * 1024 * 1024,
 		});
 		if (!/\.(?:png|jpe?g|gif|pdf|zip|xlsx?|docx?)$/i.test(filename))

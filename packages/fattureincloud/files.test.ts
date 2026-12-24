@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { endpoints } from './endpoints';
 
 // The handlers read the key alone from the bound context.
@@ -151,4 +152,63 @@ it('says what is wrong with the XML of an e-invoice', async () => {
 	await expect(
 		endpoints.eInvoices.verifyXml(ctx, { company_id: 1, document_id: 2 }),
 	).rejects.toThrow('Il Codice Fiscale del cliente non è valido');
+});
+
+it('takes files over https only', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	const file = 'http://files.invalid/x.png';
+	for (const upload of [
+		() =>
+			endpoints.issuedDocuments.uploadAttachment(ctx, { company_id: 1, file }),
+		() =>
+			endpoints.receivedDocuments.uploadAttachment(ctx, {
+				company_id: 1,
+				file,
+			}),
+		() => endpoints.f24.uploadAttachment(ctx, { company_id: 1, file }),
+		() => endpoints.archive.uploadAttachment(ctx, { company_id: 1, file }),
+	])
+		await expect(upload()).rejects.toThrow('must stay on https');
+	expect(spy).not.toHaveBeenCalled();
+});
+
+// The compiler checks these too: the reply has the type the next call takes.
+it('passes the reply of a preview to the next call unchanged', async () => {
+	const wire: { id: string; response: object }[] = JSON.parse(
+		readFileSync(__dirname + '/wire.json', 'utf8'),
+	);
+	const example = (id: string) => wire.find((c) => c.id === id)!.response;
+	const spy = jest.spyOn(globalThis, 'fetch');
+	const company_id = 1;
+
+	spy.mockResolvedValueOnce(
+		Response.json(example('issuedDocuments.previewTransform')),
+	);
+	const turned = await endpoints.issuedDocuments.previewTransform(ctx, {
+		company_id,
+		original_document_id: 1,
+		new_type: 'invoice',
+		transform_keep_copy: 1,
+	});
+	spy.mockResolvedValueOnce(Response.json(example('issuedDocuments.create')));
+	await endpoints.issuedDocuments.create(ctx, { company_id, body: turned });
+	expect(JSON.parse(String(spy.mock.calls[1]![1]?.body))).toEqual(
+		example('issuedDocuments.previewTransform'),
+	);
+	spy.mockResolvedValueOnce(Response.json(example('issuedDocuments.create')));
+	await endpoints.issuedDocuments.transform(ctx, { company_id, body: turned });
+
+	// Amounts can come as text.
+	spy.mockResolvedValueOnce(
+		Response.json({ data: { type: 'invoice', amount_net: '10.50' } }),
+	);
+	const joined = await endpoints.issuedDocuments.previewJoin(ctx, {
+		company_id,
+		ids: '1,2',
+	});
+	spy.mockResolvedValueOnce(Response.json(example('issuedDocuments.create')));
+	await endpoints.issuedDocuments.create(ctx, { company_id, body: joined });
+	expect(JSON.parse(String(spy.mock.calls.at(-1)![1]?.body))).toEqual({
+		data: { type: 'invoice', amount_net: '10.50' },
+	});
 });
