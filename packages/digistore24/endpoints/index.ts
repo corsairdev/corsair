@@ -12,14 +12,17 @@ export type OperationId = keyof typeof routes;
 type Input<K extends OperationId> = z.input<(typeof inputs)[K]>;
 type Output<K extends OperationId> = z.output<(typeof outputs)[K]>;
 
+// The keys of a free-form record can be personal, so only names that look like fields are repeated.
+const nameOf = (path: PropertyKey[] = []) =>
+	path.filter((part) => /^\w+$/.test(String(part))).join('.');
+
 function operation<K extends OperationId>(
 	id: K,
 ): CorsairEndpoint<Digistore24Context, Input<K>, Output<K>> {
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
 		if (!input.success) {
-			const issue = input.error.issues[0];
-			const where = issue?.path.join('.') || 'request';
+			const where = nameOf(input.error.issues[0]?.path) || 'request';
 			throw new Error(`Invalid Digistore24 ${id} input at ${where}`);
 		}
 		// Every input schema is an object, which TypeScript can't see through the indexed union.
@@ -30,7 +33,7 @@ function operation<K extends OperationId>(
 		);
 		const output = outputs[id].safeParse(reply);
 		if (!output.success) {
-			const field = output.error.issues[0]?.path.join('.') || 'the top level';
+			const field = nameOf(output.error.issues[0]?.path) || 'the top level';
 			const warning =
 				routes[id].riskLevel === 'read'
 					? ''

@@ -135,6 +135,12 @@ function parse(body: unknown, headers: RawWebhookRequest['headers']) {
 	}
 }
 
+/** Compares bytes, since an odd character can make equal texts differ in length. */
+function sameText(sent: string, expected: string) {
+	const [a, b] = [Buffer.from(sent), Buffer.from(expected)];
+	return a.length === b.length && timingSafeEqual(a, b);
+}
+
 function verify(
 	request: { headers: RawWebhookRequest['headers']; rawBody?: string },
 	secret: string,
@@ -152,10 +158,7 @@ function verify(
 		.update(signed)
 		.digest('hex')
 		.toUpperCase();
-	return (
-		sent.length === expected.length &&
-		timingSafeEqual(Buffer.from(sent.toUpperCase()), Buffer.from(expected))
-	);
+	return sameText(sent.toUpperCase(), expected);
 }
 
 export function match(request: RawWebhookRequest) {
@@ -219,7 +222,8 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([name, path]) => [
 		path,
 		{
-			payload: incoming,
+			// What a before hook receives. The vendor's own shape is `incoming`.
+			payload: delivery,
 			response: delivery,
 			description: descriptions[name as Event],
 		},
@@ -264,7 +268,7 @@ export const webhookContract: PluginWebhookContract = {
 		return needsFullAccess(async () => {
 			const vendorId = domainId(target);
 			// Digistore24 takes a password of 63 characters at most.
-			const password =
+			const signing =
 				secret.length <= 63
 					? secret
 					: createHash('sha256').update(secret).digest('hex').slice(0, 60);
@@ -276,14 +280,12 @@ export const webhookContract: PluginWebhookContract = {
 				domain_id: vendorId,
 				categories: 'orders,affiliations,e-tickets,custom forms',
 				transactions:
-					'payment,refund,chargeback,payment_missed,rebill_cancelled,rebill_resumed,last_paid_day',
-				sha_passphrase: password,
+					'payment,refund,chargeback,payment_missed,payment_denial,rebill_cancelled,rebill_resumed,last_paid_day',
+				sha_passphrase: signing,
 			});
 			if (current?.vendorId && current.vendorId !== vendorId)
 				await remove(key, current.vendorId);
-			return password === secret
-				? { vendorId }
-				: { vendorId, secret: password };
+			return signing === secret ? { vendorId } : { vendorId, secret: signing };
 		});
 	},
 	async unsubscribe({ key }: { key: string }, { vendorId }) {

@@ -6,7 +6,7 @@ import { webhookContract } from './webhooks';
 // Digistore24 signs "name=value" plus the password for each field that isn't
 // empty, sorted by name, with SHA-512 in upper case. This value was made with
 // `shasum -a 512` over that string written out by hand, not with our code.
-const password = 'xxxxx';
+const secret = 'xxxxx';
 const order = {
 	event: 'on_payment',
 	order_id: '34DEFS45DE2',
@@ -28,14 +28,14 @@ const request = (form: Record<string, string>) => ({
 const signed = { ...order, sha_sign: SHA_SIGN };
 
 it('accepts a signed notification and refuses a changed one', async () => {
-	expect(await webhookContract.verify(request(signed), password)).toBe(true);
+	expect(await webhookContract.verify(request(signed), secret)).toBe(true);
 	expect(await webhookContract.verify(request(signed), 'other')).toBe(false);
 	expect(await webhookContract.verify(request(signed), '')).toBe(false);
-	expect(await webhookContract.verify(request(order), password)).toBe(false);
+	expect(await webhookContract.verify(request(order), secret)).toBe(false);
 	expect(
 		await webhookContract.verify(
 			request({ ...signed, order_id: 'ANOTHER' }),
-			password,
+			secret,
 		),
 	).toBe(false);
 	expect(webhookContract.eventName(request(signed))).toBe('order.paid');
@@ -53,14 +53,14 @@ it('answers the connection test with OK', () => {
 		sha_sign:
 			'F54F19637AE341B67D28073E6BF171E28E179EBA1630A78CF1EFFE6A3BA940E247F8FDF77394B57D5C4FA6C933E53D5014CAEEE76C4658EC8A3E6B0A99023303',
 	};
-	expect(webhookContract.handshake?.(request(test), password)).toMatchObject({
+	expect(webhookContract.handshake?.(request(test), secret)).toMatchObject({
 		status: 200,
 		body: 'OK',
 	});
 	expect(webhookContract.handshake?.(request(test), 'other')).toMatchObject({
 		status: 401,
 	});
-	expect(webhookContract.handshake?.(request(signed), password)).toBeNull();
+	expect(webhookContract.handshake?.(request(signed), secret)).toBeNull();
 });
 
 it('gives hooks IDs and no buyer details', async () => {
@@ -68,7 +68,7 @@ it('gives hooks IDs and no buyer details', async () => {
 	const app = createCorsair({
 		plugins: [
 			digistore24({
-				webhookSecret: password,
+				webhookSecret: secret,
 				webhookHooks: { order: { paid: { after } } },
 			}),
 		],
@@ -129,6 +129,8 @@ describe('setting itself up', () => {
 			domain_id: first.vendorId,
 			product_ids: 'all',
 			sha_passphrase: 'short-secret',
+			// Off by default at the vendor, so it has to be asked for.
+			transactions: expect.stringContaining('payment_denial'),
 		});
 		const again = await webhookContract.subscribe!(ctx, {
 			target,

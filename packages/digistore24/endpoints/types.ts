@@ -2564,7 +2564,7 @@ export const digistore24EndpointInputSchemas = {
 			.optional(),
 		viewRole: z
 			.array(z.enum(['affiliate', 'vendor']))
-			.describe('Filter by view role(s). Can be a comma-separated list.')
+			.describe('Only these roles, one or both')
 			.optional(),
 		dateType: z
 			.enum(['promoclick', 'transaction', 'order'])
@@ -2752,7 +2752,7 @@ export const digistore24EndpointInputSchemas = {
 		first_name: z.string().describe("Buyer's first name").optional(),
 		last_name: z.string().describe("Buyer's last name").optional(),
 		salutation: z
-			.enum(['M', 'F'])
+			.enum(['', 'M', 'F'])
 			.describe("Buyer's salutation (empty, M or F)")
 			.optional(),
 		title: z.string().describe("Buyer's title").optional(),
@@ -4677,7 +4677,10 @@ export const digistore24EndpointOutputSchemas = {
 		created_at: text.nullish(),
 		created_by: numeric.nullish(),
 	}),
-	'upgrades.getSmart': z.unknown(),
+	'upgrades.getSmart': z.union([
+		z.record(z.string(), z.unknown()),
+		z.array(z.unknown()),
+	]),
 	'upgrades.get': z.looseObject({
 		item: z
 			.union([
@@ -4747,7 +4750,10 @@ export const digistore24EndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'webhooks.delete': Done,
-	'webhooks.get': z.unknown(),
+	'webhooks.get': z.union([
+		z.record(z.string(), z.unknown()),
+		z.array(z.unknown()),
+	]),
 	'webhooks.create': Done,
 	'account.listAccess': z.looseObject({
 		by_me: z
@@ -5724,7 +5730,10 @@ export const digistore24EndpointOutputSchemas = {
 			.union([z.record(z.string(), numeric), z.array(z.unknown())])
 			.nullish(),
 	}),
-	'marketplace.getStats': z.unknown(),
+	'marketplace.getStats': z.union([
+		z.record(z.string(), z.unknown()),
+		z.array(z.unknown()),
+	]),
 	'stats.getSales': z.looseObject({
 		amounts: z
 			.union([
