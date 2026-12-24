@@ -1,4 +1,5 @@
-import { type FileInput, resolveFileInput } from 'corsair/http';
+import type { FileInput } from 'corsair/http';
+import { resolveFileInput } from 'corsair/http';
 import type { Call } from './endpoints/operation';
 import {
 	authorized,

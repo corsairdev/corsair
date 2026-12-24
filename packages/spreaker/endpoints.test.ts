@@ -259,14 +259,12 @@ it('rejects malformed tokens before constructing headers', async () => {
 	expect(spy).not.toHaveBeenCalled();
 });
 it('returns a safe failure for a non-HTTPS audio redirect', async () => {
-	const spy = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValue(
-			new Response(null, {
-				status: 302,
-				headers: { location: 'http://localhost/private' },
-			}),
-		);
+	const spy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		new Response(null, {
+			status: 302,
+			headers: { location: 'http://localhost/private' },
+		}),
+	);
 	await expect(api.episodes.download({ episode_id: 1 })).rejects.toThrow(
 		/download failed/,
 	);

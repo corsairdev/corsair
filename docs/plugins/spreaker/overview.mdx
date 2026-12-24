@@ -1,0 +1,150 @@
+---
+title: "Spreaker plugin"
+sidebarTitle: "Overview"
+description: "Manage Spreaker shows, upload or schedule podcast episodes, respond to listeners and review audience and advertising statistics."
+---
+
+Use **Spreaker** through Corsair: one client, typed API calls.
+
+Enable Developer Tools from the Spreaker authentication guide and register your own application with its exact callback URL. Store the client ID and secret on the integration. Choose OAuth authorization code with basic, the only documented scope. It covers profile, podcast, social and campaign calls within the permissions of the connected account. Start with users.me for your user_id and organization_id. Use shows.byUser with filter editable and episodes.byShow to find IDs. For another page, repeat the same operation and identifiers with the returned next_url. Omit it on the first page.
+
+For a private work in progress, create a draft with episodes.createDraft. Supply media_file as a Corsair file or URL. Use episodes.update to change media or chapters. Pass published_at in UTC to episodes.publish for the existing ID, or auto_published_at to episodes.schedule. episodes.upload creates a separate recorded episode and can publish immediately. Track processing with episodes.get. Statistics use inclusive dates. Audio reads may count toward metrics. Never automate listening.
+
+Campaign management requires an eligible organization. New line items can deliver paid ads. Use the account dashboard for tracking URLs and billing settings. No verified webhook receiver is available. Use only data and media you have permission to process. Set SPREAKER_LIVE=1 and SPREAKER_ACCESS_TOKEN, SPREAKER_CLIENT_ID and SPREAKER_CLIENT_SECRET for the optional profile smoke test.
+
+**What you get:**
+
+- 135 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/spreaker better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/spreaker better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/spreaker better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/spreaker better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { spreaker } from '@corsair-dev/spreaker';
+
+export const corsair = createCorsair({
+	plugins: [
+		spreaker({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Register a client using the [application guide](https://developers.spreaker.com/guides/authentication/). Save its client ID, client secret and matching redirect URL. For Hub, register https://auth.corsair.dev/oauth/callback.
+
+```ts
+spreaker({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a registered Corsair application. Use your own OAuth client until your Hub project offers this option.
+
+```ts
+spreaker({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'spreaker',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find editable shows**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.spreaker.api.shows.byUser({ user_id: 8114541, limit: 3, filter: 'editable' });
+```
+
+
+**Prepare a private episode**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.spreaker.api.episodes.createDraft({ title: 'Daily News', show_id: 64 });
+```
+
+
+See the full list on the [API](/plugins/spreaker/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/spreaker/api">
+    Every `spreaker.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
