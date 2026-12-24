@@ -945,11 +945,11 @@ describe('errors from Graph', () => {
 	});
 
 	const refuse = (status: number, code: string, message: string) =>
-		jest
-			.spyOn(globalThis, 'fetch')
-			.mockImplementation(async () =>
-				respond(status, { error: { code, message } }),
-			);
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+			respond(status, {
+				error: { code, message, innerError: { 'request-id': 'r1' } },
+			}),
+		);
 
 	const everyFirstCall = [
 		['list', () => client().documents.list({})],
@@ -973,8 +973,10 @@ describe('errors from Graph', () => {
 					error: {
 						code: 'BadRequest',
 						message: expect.stringContaining('personal Microsoft account'),
+						innerError: { 'request-id': 'r1' },
 					},
 				},
+				cause: { body: { error: { message: expect.stringContaining('SPO') } } },
 			});
 		},
 	);

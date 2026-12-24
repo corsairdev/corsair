@@ -62,8 +62,8 @@ const NO_ONEDRIVE = [
 ] as const;
 
 /** Graph's `{ error: { code, message } }`, as far as the body has one. */
-function graphError(body: unknown): { code?: unknown; message?: unknown } {
-	// unknown: whatever Graph, or a proxy in front of it, answered with.
+// unknown: whatever Graph, or a proxy in front of it, answered with.
+function graphError(body: unknown): { message?: unknown } {
 	const error =
 		typeof body === 'object' && body !== null && 'error' in body
 			? body.error
@@ -74,7 +74,8 @@ function graphError(body: unknown): { code?: unknown; message?: unknown } {
 /** The same error in plain words when the account has no OneDrive, and unchanged otherwise. */
 function explained(error: unknown): unknown {
 	if (!(error instanceof ApiError)) return error;
-	const { code, message } = graphError(error.body);
+	const detail = graphError(error.body);
+	const { message } = detail;
 	const known = NO_ONEDRIVE.find(
 		({ status, says }) =>
 			error.status === status &&
@@ -82,17 +83,20 @@ function explained(error: unknown): unknown {
 			says.test(message),
 	);
 	if (!known) return error;
-	return new ApiError(
+	const plain = new ApiError(
 		error.request,
 		{
 			url: error.url,
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,
-			body: { error: { code, message: known.message } },
+			// Graph's code and request id stay, for whoever has to trace it.
+			body: { ...error.body, error: { ...detail, message: known.message } },
 		},
 		known.message,
 	);
+	plain.cause = error;
+	return plain;
 }
 
 export async function makeWordRequest<T>(
