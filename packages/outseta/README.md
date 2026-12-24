@@ -26,7 +26,7 @@ pnpm add @corsair-dev/outseta
 | `accounts.sendConfirmationEmail` | `outseta.api.accounts.sendConfirmationEmail` | `destructive` | Email the sign-up confirmation to the primary contact, to one person, or to everyone on the account with personUid set to *. |
 | `accounts.update` | `outseta.api.accounts.update` | `write` | Edit the name, addresses, invoice notes or custom properties of an account. Only the fields you send change. |
 | `accounts.updatePerson` | `outseta.api.accounts.updatePerson` | `destructive` | Change a person's role on an account, who gets invoices, or make them the primary contact. membershipUid is the Uid of the PersonAccount entry. |
-| `activities.create` | `outseta.api.activities.create` | `write` | Record your own event on an account, person or deal. A drip campaign can start or stop when Title matches its trigger, and that emails people. |
+| `activities.create` | `outseta.api.activities.create` | `destructive` | Record your own event on an account, person or deal. A drip campaign can start or stop when Title matches its trigger, and that emails people. |
 | `activities.list` | `outseta.api.activities.list` | `read` | List what happened to accounts, people and deals over the last year. Filter by EntityUid, or by ActivityType, such as 100 for a new account. Set ActivityDateTime__gt in filter to go back further. |
 | `articles.addTags` | `outseta.api.articles.addTags` | `write` | Add tags to an article. The tags already there stay, and a Uid that names no tag is skipped. |
 | `articles.createDraft` | `outseta.api.articles.createDraft` | `write` | Write a knowledge base article as a draft. Outseta has no call to edit or publish it later, so that happens in the app. |
@@ -50,7 +50,7 @@ pnpm add @corsair-dev/outseta
 | `broadcasts.unarchive` | `outseta.api.broadcasts.unarchive` | `write` | Bring a broadcast back from the archive. It never starts sending again. |
 | `broadcasts.unschedule` | `outseta.api.broadcasts.unschedule` | `write` | Stop a scheduled broadcast from going out and turn it back into a draft. |
 | `broadcasts.update` | `outseta.api.broadcasts.update` | `destructive` | Schedule a broadcast by setting SendDateTime, or add people to it. Lists and segments you name are added to the ones already there. |
-| `broadcasts.updateContent` | `outseta.api.broadcasts.updateContent` | `write` | Edit the subject, text or sender of a broadcast. If it is already scheduled, the new version goes out. Leave Design out when you change the Body. |
+| `broadcasts.updateContent` | `outseta.api.broadcasts.updateContent` | `destructive` | Edit the subject, text or sender of a broadcast. If it is already scheduled, the new version goes out without another check. Leave Design out when you change the Body. |
 | `customProperties.create` | `outseta.api.customProperties.create` | `write` | Add a custom property to accounts, people or deals. ControlParams is JSON text, such as {"Options":["Small","Large"]} for a Select. UserAccess decides what your users can do with their own value: 0 change it, 1 read it, 2 neither. |
 | `customProperties.get` | `outseta.api.customProperties.get` | `read` | Get one custom property. |
 | `customProperties.list` | `outseta.api.customProperties.list` | `read` | List the custom properties of accounts, people or deals. SystemName is the name to use in custom. |
