@@ -206,14 +206,26 @@ const WixFilterSchema: z.ZodType<WixFilter> = z.lazy(() =>
 	}),
 ) as z.ZodType<WixFilter>; // z.lazy cannot infer the recursive filter type
 
-// same unvalidated-json input as isWixFilter; emptiness is checked after
+// Whether a filter leaves any record out. `{ $and: [{}] }` and `{ name: {} }`
+// have keys and still match everything, which a change by filter must never do.
+// Runs after isWixFilter, on the same unvalidated json.
+function leavesSomeOut(filter: unknown): boolean {
+	if (isWixFilterScalar(filter)) return true;
+	return Object.entries(filter as Record<string, unknown>).some(
+		([key, operand]) => {
+			if (key === '$and' || key === '$matchItems') {
+				return (operand as unknown[]).some(leavesSomeOut);
+			}
+			if (key === '$or') return (operand as unknown[]).every(leavesSomeOut);
+			// Any other operator compares a value; `$not` and a field hold a filter.
+			return (key.startsWith('$') && key !== '$not') || leavesSomeOut(operand);
+		},
+	);
+}
+
 function isNonEmptyWixFilter(value: unknown): boolean {
-	if (!isWixFilter(value)) return false;
 	return (
-		typeof value === 'object' &&
-		value !== null &&
-		!Array.isArray(value) &&
-		Object.keys(value).length > 0
+		isWixFilter(value) && !isWixFilterScalar(value) && leavesSomeOut(value)
 	);
 }
 
@@ -222,20 +234,6 @@ const NonEmptyWixFilterSchema: z.ZodType<WixFilter> = z.lazy(() =>
 		message: 'Filter must include at least one predicate',
 	}),
 ) as z.ZodType<WixFilter>; // z.lazy cannot infer the recursive filter type
-
-function isGraphqlQueryDocument(document: string): boolean {
-	const trimmed = document
-		.replace(/^\uFEFF/, '')
-		.replace(/^(?:\s*(?:#[^\n]*\n))*\s*/, '');
-	return /^(?:query\b|\{)/i.test(trimmed);
-}
-
-/**
- * Entity patch bodies (bulk `update` etc.) are objects keyed by field path
- * whose values must be JSON-encodable; Wix validates the actual fields
- * server-side.
- */
-const WixEntityPatchSchema = z.record(z.string(), WixJsonValueSchema);
 
 /**
  * Proto-style field mask used by Wix update endpoints.

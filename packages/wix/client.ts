@@ -12,11 +12,17 @@ export class WixAPIError extends Error {
 	// corsair/http's ApiError; a union of those shapes is not maintainable
 	public readonly body?: unknown;
 	public readonly method?: string;
+	/** The call must not be repeated, whatever its method. */
+	public readonly once?: boolean;
 
-	constructor(message: string, options?: { cause?: Error; method?: string }) {
+	constructor(
+		message: string,
+		options?: { cause?: Error; method?: string; once?: boolean },
+	) {
 		super(message, options);
 		this.name = 'WixAPIError';
 		this.method = options?.method;
+		this.once = options?.once;
 		if (options?.cause instanceof ApiError) {
 			this.status = options.cause.status;
 			this.statusText = options.cause.statusText;
@@ -90,6 +96,8 @@ export type WixRequestOptions = {
 	 * Use instead of `siteId` for account-level calls; never send both.
 	 */
 	accountId?: string;
+	/** Never repeat this call, even though its method allows it. */
+	once?: boolean;
 };
 
 export async function makeWixRequest<T>(
@@ -106,6 +114,7 @@ export async function makeWixRequest<T>(
 		siteId,
 		accountId,
 		authType = 'oauth_2',
+		once,
 	} = options;
 	const resolvedBase = resolveWixBase(baseUrl);
 
@@ -173,7 +182,8 @@ export async function makeWixRequest<T>(
 		// bulkCreateProductsWithInventory and bulkDeleteProducts are not
 		// idempotent and Wix offers no stable idempotency key here, so a
 		// throttled write must surface instead of silently re-executing.
-		const retryable = ['GET', 'HEAD', 'OPTIONS', 'DELETE'].includes(method);
+		const retryable =
+			!once && ['GET', 'HEAD', 'OPTIONS', 'DELETE'].includes(method);
 		return await request<T>(config, requestOptions, {
 			rateLimitConfig: retryable
 				? WIX_RATE_LIMIT_CONFIG
@@ -181,7 +191,7 @@ export async function makeWixRequest<T>(
 		});
 	} catch (error) {
 		if (error instanceof ApiError || error instanceof Error) {
-			throw new WixAPIError(error.message, { cause: error, method });
+			throw new WixAPIError(error.message, { cause: error, method, once });
 		}
 		throw new WixAPIError('Unknown error', { method });
 	}

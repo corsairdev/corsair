@@ -345,6 +345,7 @@ export async function requestWixOperation(
 		siteId,
 		accountId,
 		authType: ctx.options?.authType,
+		once: route.once,
 	});
 }
 

@@ -20,6 +20,11 @@ export type WixRoute = {
 	 */
 	queryBody?: boolean;
 	searchBody?: boolean;
+	/**
+	 * True when a second try could undo something newer: a draft or a check-in
+	 * made since the first. Such a call is never repeated by itself.
+	 */
+	once?: boolean;
 	riskLevel: EndpointRiskLevel;
 	irreversible?: boolean;
 };
@@ -986,6 +991,7 @@ export const wixRoutes: WixRoute[] = [
 		description:
 			'Tool to delete ticket check-in records for Wix Events. Use when you need to remove check-in status for one or more tickets at an event.',
 		queryParams: ['eventId', 'ticketNumber'],
+		once: true,
 		riskLevel: 'write',
 	},
 	{
@@ -1038,6 +1044,7 @@ export const wixRoutes: WixRoute[] = [
 		description:
 			"Tool to discard all changes to a draft schedule for a Wix event. Use when you need to revert all unsaved changes and restore the schedule to its published state. Requires 'Manage Events - all permissions' scope.",
 		queryParams: ['eventId'],
+		once: true,
 		riskLevel: 'write',
 	},
 	{

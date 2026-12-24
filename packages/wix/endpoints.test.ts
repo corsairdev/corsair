@@ -312,16 +312,17 @@ describe('Wix endpoints', () => {
 			expect(sent().body).toEqual({ search: { cursorPaging } });
 		});
 
-		it.each(['queryDeletedForms', 'queryFormsSubmissions'])(
-			'forms.%s takes a next page with the cursor alone',
-			async (name) => {
-				const forms = endpointFn('forms', name);
-				const cursorPaging = { cursor: 'next-page' };
-				await forms(mockCtx, { cursorPaging });
-				expect(sent().body).toEqual({ query: { cursorPaging } });
-				await expect(forms(mockCtx, { limit: 5 })).rejects.toThrow('namespace');
-			},
-		);
+		it.each([
+			'queryDeletedForms',
+			'queryFormsSubmissions',
+			'querySubmissionsByNamespace',
+		])('forms.%s takes a next page with the cursor alone', async (name) => {
+			const forms = endpointFn('forms', name);
+			const cursorPaging = { cursor: 'next-page' };
+			await forms(mockCtx, { cursorPaging });
+			expect(sent().body).toEqual({ query: { cursorPaging } });
+			await expect(forms(mockCtx, { limit: 5 })).rejects.toThrow('namespace');
+		});
 
 		it('sends the facets filter and paging outside a query', async () => {
 			const input = { filter: { facetType: 'EMAIL' }, paging: { limit: 2 } };
@@ -950,6 +951,45 @@ describe('Wix endpoints', () => {
 		).rejects.toThrow();
 		expect(mockMakeWixRequest).not.toHaveBeenCalled();
 	});
+
+	it.each([
+		{ $and: [{}] },
+		{ $or: [{ id: '1' }, {}] },
+		{ $not: {} },
+		{ name: {} },
+		{ $and: [{ $or: [{}] }] },
+		{ tags: { $matchItems: [{}] } },
+	])(
+		'refuses a delete by a filter that matches everything: %j',
+		async (filter) => {
+			const rsvps = endpointFn('events', 'bulkDeleteRsvpsByFilter');
+			await expect(rsvps(mockCtx, { filter })).rejects.toThrow('predicate');
+			expect(mockMakeWixRequest).not.toHaveBeenCalled();
+		},
+	);
+
+	it.each([
+		{ id: '1' },
+		{ $and: [{}, { id: '1' }] },
+		{ $or: [{ id: '1' }, { id: { $in: ['2'] } }] },
+		{ $not: { id: '1' } },
+		{ status: null },
+	])('takes a filter that leaves something out: %j', async (filter) => {
+		await endpointFn('events', 'bulkDeleteRsvpsByFilter')(mockCtx, { filter });
+		expect(mockMakeWixRequest).toHaveBeenCalledTimes(1);
+	});
+
+	it.each(['discardDraft', 'deleteTicketCheckIn'])(
+		'events.%s is sent once, so that it undoes nothing newer',
+		async (name) => {
+			const input = { eventId: 'e1', ticketNumber: 't1' };
+			await endpointFn('events', name)(mockCtx, input);
+			expect(mockMakeWixRequest.mock.calls[0]?.[2]).toMatchObject({
+				method: 'DELETE',
+				once: true,
+			});
+		},
+	);
 
 	it('rejects siteId and accountId together before transport', async () => {
 		const fn = endpointFn('contacts', 'list');

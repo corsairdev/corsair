@@ -65,6 +65,7 @@ function getMethod(error: Error): string | undefined {
 }
 
 function isSafeRetryMethod(error: Error): boolean {
+	if (error instanceof WixAPIError && error.once) return false;
 	const method = getMethod(error);
 	return method !== undefined && SAFE_RETRY_METHODS.has(method);
 }

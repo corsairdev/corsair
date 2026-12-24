@@ -96,6 +96,21 @@ describe('Wix error handlers', () => {
 		expect(result.maxRetries).toBe(0);
 	});
 
+	it.each([
+		[429, 'RATE_LIMIT_ERROR'],
+		[503, 'SERVER_ERROR'],
+	] as const)(
+		'does not retry a delete marked once after %i',
+		async (status, name) => {
+			const error = new WixAPIError('failed', {
+				cause: apiError(status, undefined, 'DELETE'),
+				once: true,
+			});
+			expect(errorHandlers[name].match(error)).toBe(true);
+			expect((await errorHandlers[name].handler(error)).maxRetries).toBe(0);
+		},
+	);
+
 	it('matches 5xx as SERVER_ERROR with retries', async () => {
 		const error = apiError(500);
 
