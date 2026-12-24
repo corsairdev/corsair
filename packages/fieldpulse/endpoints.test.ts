@@ -1,0 +1,175 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { endpointMeta } from './endpoints';
+import { errorHandlers } from './error-handlers';
+import type { fieldpulseEndpointSchemas } from './index';
+import { fieldpulse } from './index';
+
+// The independent request snapshots cover heterogeneous JSON bodies and replies.
+type Case = {
+	id: keyof typeof fieldpulseEndpointSchemas;
+	args: object;
+	response: unknown;
+	url: string;
+	method: string;
+	headers: Record<string, string>;
+	risk: string;
+	// The request body depends on the operation.
+	body: unknown;
+	status?: number;
+};
+const wire: Case[] = JSON.parse(
+	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
+);
+const options = { key: 'fixture' };
+const plugin = fieldpulse({ ...options, permissions: { mode: 'open' } });
+const app = createCorsair({ plugins: [plugin] });
+// Each operation has its own signature. The table invokes them by group and verb.
+const api = app.fieldpulse.api as unknown as Record<
+	string,
+	Record<string, (args: object) => Promise<unknown>>
+>;
+function call(id: string, args: object) {
+	const [g, v] = id.split('.');
+	return api[g!]![v!]!(args);
+}
+const mock = jest
+	.spyOn(globalThis, 'fetch')
+	.mockRejectedValue(new Error('offline'));
+afterEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+it.each(wire)('$id $method', async (c) => {
+	mock.mockResolvedValueOnce(
+		new Response(c.response === null ? null : JSON.stringify(c.response), {
+			status: c.status ?? 200,
+			headers: { 'Content-Type': 'application/json' },
+		}),
+	);
+	expect(await call(c.id, c.args)).toBeDefined();
+	expect(mock).toHaveBeenCalledTimes(1);
+	const [url, init] = mock.mock.calls[0]!;
+	expect(String(url)).toBe(c.url);
+	expect(init?.redirect).toBe('error');
+	expect(init?.method).toBe(c.method);
+	const h = new Headers(init?.headers);
+	for (const [k, v] of Object.entries(c.headers)) expect(h.get(k)).toBe(v);
+	expect(h.get('content-type')).toBe(c.headers['Content-Type'] ?? null);
+	expect(init?.body ? JSON.parse(String(init.body)) : null).toEqual(c.body);
+	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+});
+it('covers every published operation', () =>
+	expect([...wire.map((c) => c.id)].sort()).toEqual(
+		Object.keys(endpointMeta).sort(),
+	));
+const readCase = wire.find((c) => c.risk === 'read')!;
+const change = wire.find((c) => c.risk !== 'read')!;
+it('rejects malformed replies and never replays an ambiguous change', async () => {
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(readCase.id, readCase.args)).rejects.toThrow();
+	await expect(call(change.id, change.args)).rejects.toThrow(
+		/check the outcome/i,
+	);
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+it.each([readCase, change])(
+	'keeps status and Retry-After on $id without exposing request data',
+	async (c) => {
+		mock.mockResolvedValueOnce(
+			new Response('private details', {
+				status: 429,
+				headers: { 'Retry-After': '61' },
+			}),
+		);
+		const e = await call(c.id, c.args).catch((error: Error) => error);
+		expect(e).toBeInstanceOf(ApiError);
+		expect(e).toMatchObject({ status: 429, retryAfter: 61000 });
+		expect(JSON.stringify(e)).not.toContain('private details');
+		expect(await errorHandlers.RATE_LIMIT.handler(e as Error)).toMatchObject({
+			maxRetries: 0,
+		});
+	},
+);
+it('refuses credentials for other accounts, tenants and older SDKs', async () => {
+	for (const ctx of [
+		{ tenantId: 'other', hasExplicitAccount: false },
+		{ tenantId: 'default', hasExplicitAccount: true },
+		{ tenantId: 'default' },
+	])
+		await expect(
+			plugin.keyBuilder!(ctx as never, 'endpoint'),
+		).rejects.toThrow();
+	const broken = fieldpulse({ ...options, key: 'bad\nkey' });
+	await expect(
+		broken.keyBuilder!(
+			{ tenantId: 'default', hasExplicitAccount: false } as never,
+			'endpoint',
+		),
+	).rejects.toThrow();
+});
+it('emails nobody from a plain update', async () => {
+	await expect(
+		call('invoices.update', {
+			invoiceId: 1,
+			body: { tax_rate: '7', emaildata: { to_email: 'ana@example.com' } },
+		}),
+	).rejects.toThrow(/Invalid/);
+	await expect(
+		call('invoices.updateAndEmail', { invoiceId: 1, body: { tax_rate: '7' } }),
+	).rejects.toThrow(/emaildata/);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('reads failures sent with status 200', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'api_access_disabled', message: 'private words' }),
+	);
+	const e = await call('users.get', { id: 1 }).catch((x: Error) => x);
+	expect(e).toMatchObject({ status: 403 });
+	expect(String(e)).toMatch(/Developer Platform/);
+	expect(String(e)).not.toContain('private words');
+	mock.mockResolvedValueOnce(
+		Response.json({ error: true, response: 'private words' }),
+	);
+	await expect(call('jobs.get', { jobId: 1 })).rejects.toMatchObject({
+		status: 400,
+	});
+});
+it('waits until the time in RateLimit-Reset', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ message: 'Too Many Requests' },
+			{
+				status: 429,
+				headers: {
+					'RateLimit-Reset': String(Math.floor(Date.now() / 1000) + 90),
+				},
+			},
+		),
+	);
+	const e = (await call('jobs.get', { jobId: 1 }).catch(
+		(x: Error) => x,
+	)) as ApiError;
+	expect(e.retryAfter).toBeGreaterThan(80000);
+	expect(e.retryAfter).toBeLessThanOrEqual(90000);
+});
+it('keeps fields it does not know and values of another type', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			error: false,
+			response: {
+				id: 1,
+				status: 'In Progress',
+				customer: { id: 2 },
+				notes: ['a'],
+			},
+		}),
+	);
+	expect(await call('jobs.get', { jobId: 1 })).toMatchObject({
+		response: { id: 1, status: 'In Progress', customer: { id: 2 } },
+	});
+});

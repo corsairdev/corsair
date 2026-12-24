@@ -1,0 +1,149 @@
+---
+title: "FieldPulse plugin"
+sidebarTitle: "Overview"
+description: "Manage customers, jobs, estimates, invoices, projects, purchase orders, time sheets and maintenance agreements in FieldPulse."
+---
+
+Use **FieldPulse** through Corsair: one client, typed API calls.
+
+Ask FieldPulse Support to turn on Developer Platform for your account. Then the Founding User opens Company Settings, Developer Platform, API Key, and clicks Generate API Key. Copy it right away, because it is shown once.
+
+Start with `jobs.list` or `customers.list` with `search`. Lists return 20 rows unless you set `limit`, up to 100. Send the next `page` for more, and `calculate_count: true` for the total.
+
+A new job, estimate, invoice or project needs a status. Use the plain `status` number, or a `status_id` and `status_workflow_id` from the `listStatuses` calls.
+
+Times are Unix timestamps in seconds.
+
+Plain calls send no email. `invoices.updateAndEmail` and `estimates.updateAndEmail` send the document to the customer. Changing a job or its status can still start automations you set up in FieldPulse.
+
+An account may make 50 requests a second and 600,000 a month.
+
+Webhook events are not offered, because FieldPulse does not sign them.
+
+[API reference](https://help.fieldpulse.com/api-reference/overview)
+
+**What you get:**
+
+- 128 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/fieldpulse better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/fieldpulse better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/fieldpulse better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/fieldpulse better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { fieldpulse } from '@corsair-dev/fieldpulse';
+
+export const corsair = createCorsair({
+	plugins: [
+		fieldpulse({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the FieldPulse credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+fieldpulse({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'fieldpulse',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Lists jobs.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fieldpulse.api.jobs.list({});
+```
+
+
+**`assetCategories.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fieldpulse.api.assetCategories.create({
+	body: { title: 'Smith' },
+});
+```
+
+
+See the full list on the [API](/plugins/fieldpulse/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/fieldpulse/api">
+    Every `fieldpulse.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
