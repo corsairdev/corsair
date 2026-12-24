@@ -71,16 +71,16 @@ it('distinguishes failed files and diagnostic tests from rejected API requests',
 	});
 	for (const name of ['files-v1-data-sources15', 'files-v1-data-sources16']) {
 		fixture(name);
-		expect(await api.storage.test({ data_source_id: 'source' })).toMatchObject({
-			result: 'failed',
-		});
+		expect(await api.storage.test({ data_source_id: 'source' })).toEqual(
+			samples[name],
+		);
 	}
 	fixture('files-v1-webhooks13');
 	expect(
 		await api.notifications.test({
 			callback_url: 'https://example.com/receiver',
 		}),
-	).toMatchObject({ status: 'failed' });
+	).toEqual(samples['files-v1-webhooks13']);
 });
 it('keeps short errors safe, including HTTP 200 and ambiguous mutations', async () => {
 	fixture('error-handling0');
@@ -353,4 +353,115 @@ it('supports callbacks on URL documents and direct Files API uploads', async () 
 			String((f.mock.calls[1]?.[1]?.body as FormData).get('options_json')),
 		),
 	).toEqual({ callback_url });
+});
+it('honors LaTeX output requested by an individual image in a batch', async () => {
+	const f = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ batch_id: 17 }));
+	const urls = {
+		first: src,
+		second: { url: src, formats: ['latex_simplified' as const] },
+	};
+	await api.batches.submit({ urls });
+	expect(JSON.parse(String(f.mock.calls[0]?.[1]?.body))).toEqual({
+		urls,
+		ocr_behavior: 'latex',
+	});
+	await api.batches.submit({ urls: { first: src }, ocr_behavior: 'text' });
+	expect(JSON.parse(String(f.mock.calls[1]?.[1]?.body))).toEqual({
+		urls: { first: src },
+		ocr_behavior: 'text',
+	});
+});
+it('uses the stored region before the SDK default and rejects invalid regions before upload', async () => {
+	const f = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ pdf_id: 'test' }));
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'mathpix');
+		const makeClient = (region?: 'eu' | 'global') =>
+			createCorsair({
+				database: db,
+				kek: Buffer.alloc(32, 4).toString('base64'),
+				plugins: [mathpix({ region })],
+			}).mathpix;
+		const stored = makeClient();
+		await stored.keys.issue_new_dek();
+		await stored.keys.set_api_key('test-key');
+		await stored.keys.set_app_id('test-id');
+		await stored.keys.set_region('eu');
+		await stored.api.documents.submitUrl({ url });
+		await makeClient('global').api.documents.submitUrl({ url });
+		await stored.keys.set_region('global');
+		await makeClient('eu').api.documents.submitUrl({ url });
+		expect(f.mock.calls.map(([path]) => String(path))).toEqual([
+			'https://eu.api.mathpix.com/v3/pdf',
+			'https://eu.api.mathpix.com/v3/pdf',
+			'https://api.mathpix.com/v3/pdf',
+		]);
+		await stored.keys.set_region('invalid');
+		await expect(stored.api.documents.submitUrl({ url })).rejects.toThrow(
+			/region/,
+		);
+		expect(f).toHaveBeenCalledTimes(3);
+	} finally {
+		cleanup();
+	}
+});
+it.each([
+	{ status: 'completed', deleted_at: '2026-01-02T00:00:00Z' },
+	samples['pdf-processing23'],
+	samples['pdf-processing36'],
+	{ status: 'completed', conversion_status: { docx: { status: 'error' } } },
+	{ status: 'split', conversion_status: { docx: { status: 'error' } } },
+])('does not poll a missing or failed PDF download %j', async (body) => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(body, { status: 404 }));
+	await expect(
+		api.documents.download({ pdf_id: 'gone', format: 'docx' }),
+	).rejects.toThrow(/unavailable|failed/i);
+});
+it('checks the requested conversion independently of a completed source', async () => {
+	const f = jest.spyOn(globalThis, 'fetch');
+	const pending = samples['markdown-conversion20'];
+	for (const body of [
+		pending,
+		pending,
+		{ status: 'completed', conversion_status: { docx: { status: 'error' } } },
+		{
+			status: 'completed',
+			formats: { docx: 'error' },
+			error: 'format_not_ready',
+		},
+	]) {
+		f.mockResolvedValueOnce(Response.json(body, { status: 404 }));
+	}
+	await expect(
+		api.documents.download({ pdf_id: 'pdf', format: 'docx' }),
+	).resolves.toEqual({ status: 'pending' });
+	const args = { conversion_id: 'id', format: 'docx' } as const;
+	await expect(api.conversions.download(args)).resolves.toEqual({
+		status: 'pending',
+	});
+	await expect(api.conversions.download(args)).rejects.toThrow(
+		/conversion failed/i,
+	);
+	await expect(
+		api.files.download({ file_id: 'id', format: 'docx' }),
+	).rejects.toThrow(/conversion failed/i);
+});
+it('retains nullable diagnostics from both vendor test operations', async () => {
+	const check = { result: 'failed', checks: { read: false }, message: null };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(check))
+		.mockResolvedValueOnce(Response.json(samples['files-v1-webhooks13']));
+	expect(await api.storage.test({ data_source_id: 'source' })).toEqual(check);
+	expect(
+		await api.notifications.test({
+			callback_url: 'https://example.com/receiver',
+		}),
+	).toEqual(samples['files-v1-webhooks13']);
 });

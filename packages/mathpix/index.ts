@@ -26,7 +26,7 @@ import {
 } from './webhooks';
 
 export const mathpixAuthConfig = {
-	api_key: { account: ['app_id'] as const },
+	api_key: { account: ['app_id', 'region'] as const },
 } as const satisfies PluginAuthConfig;
 export type MathpixPluginOptions = {
 	authType?: PickAuth<'api_key'>;
@@ -120,9 +120,10 @@ export function mathpix<const T extends MathpixPluginOptions>(
 				if (!secret) throw new AuthMissingError('mathpix', 'webhook_signature');
 				return secret;
 			}
-			const [id, key] = await Promise.all([
+			const [id, key, storedRegion] = await Promise.all([
 				stored(() => ctx.keys?.get_app_id()),
 				stored(() => ctx.keys?.get_api_key()),
+				stored(() => ctx.keys?.get_region()),
 			]);
 			const appId = id ?? (fallback ? options.appId : undefined),
 				appKey = key ?? (fallback ? options.key : undefined);
@@ -130,7 +131,11 @@ export function mathpix<const T extends MathpixPluginOptions>(
 				throw new AuthMissingError('mathpix', 'app_id');
 			if (!appKey || /[^!-~]/.test(appKey))
 				throw new AuthMissingError('mathpix', 'api_key');
-			return JSON.stringify({ appId, appKey });
+			const region =
+				storedRegion?.trim().toLowerCase() || options.region || 'global';
+			if (region !== 'global' && region !== 'eu')
+				throw new Error('Invalid Mathpix region. Use global or eu.');
+			return JSON.stringify({ appId, appKey, region });
 		},
 	};
 }

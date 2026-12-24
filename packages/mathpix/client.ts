@@ -42,7 +42,11 @@ const token = z
 	.string()
 	.min(1)
 	.regex(/^[!-~]+$/);
-const credentials = z.object({ appKey: token, appId: token });
+const credentials = z.object({
+	appKey: token,
+	appId: token,
+	region: z.enum(['eu', 'global']).optional(),
+});
 const safeCode = z.string().regex(/^[A-Za-z0-9_.:-]{1,96}$/);
 const fault = z.object({
 	error: z.string().nullish(),
@@ -58,6 +62,48 @@ const fault = z.object({
 		.nullish(),
 	status: z.string().optional(),
 });
+const downloadProgress = z.object({
+	deleted_at: z.string().nullish(),
+	conversion_status: z
+		.record(
+			z.string(),
+			z.object({ status: z.string() }).optional().catch(undefined),
+		)
+		.nullish()
+		.catch(undefined),
+	formats: z.record(z.string(), z.string()).nullish().catch(undefined),
+});
+function downloadState(
+	path: string,
+	format: string,
+	httpStatus: number,
+	code: string | undefined,
+	info: z.output<typeof fault> | undefined,
+	progress: z.output<typeof downloadProgress> | undefined,
+) {
+	const status = info?.status;
+	const conversion =
+		progress?.conversion_status?.[format]?.status ??
+		progress?.formats?.[format];
+	if (progress?.deleted_at || status === 'deleted') return 'unavailable';
+	if (status === 'error' || conversion === 'error') return 'failed';
+	if ((code || info?.error) && code !== 'format_not_ready')
+		return 'unavailable';
+	if (httpStatus === 202) return 'pending';
+	if (conversion === 'completed') return 'unavailable';
+	if (conversion && ['received', 'loaded', 'processing'].includes(conversion))
+		return 'pending';
+	// Converter accepts Markdown synchronously. Its top-level status says
+	// nothing about the selected format, which may still be queued.
+	if (status === 'completed' && path.startsWith('v3/converter/'))
+		return 'pending';
+	if (code === 'format_not_ready' && path.startsWith('files/'))
+		return 'pending';
+	return status &&
+		['pending', 'received', 'loaded', 'split', 'processing'].includes(status)
+		? 'pending'
+		: 'unavailable';
+}
 function contentType(ext: string) {
 	return (
 		types[ext] ??
@@ -203,7 +249,7 @@ export async function request(
 	const { appId, appKey } = auth.data;
 	const url = new URL(
 		'https://' +
-			(ctx.options?.region === 'eu' ? 'eu.' : '') +
+			(auth.data.region === 'eu' ? 'eu.' : '') +
 			'api.mathpix.com/' +
 			r.path,
 	);
@@ -272,17 +318,29 @@ export async function request(
 			(r.path.startsWith('files/')
 				? safeCode.safeParse(info?.error).data
 				: undefined);
-		if (
-			r.download &&
-			(res.status === 202 ||
-				(res.status === 404 &&
-					(code === 'format_not_ready' ||
-						(!code && info?.status && info.status !== 'error'))))
-		) {
-			return { status: 'pending', retryAfterMs: retryAfter };
+		let downloadError = '';
+		if (r.download && (res.status === 202 || res.status === 404)) {
+			const state = downloadState(
+				r.path,
+				r.download,
+				res.status,
+				code,
+				info,
+				downloadProgress.safeParse(parsed).data,
+			);
+			if (state === 'pending')
+				return { status: 'pending', retryAfterMs: retryAfter };
+			downloadError =
+				state === 'failed'
+					? ' Conversion failed.'
+					: ' Result unavailable. It may have expired or been deleted.';
 		}
 		const failedJob = r.status && info?.status === 'error' && res.ok;
-		if (!res.ok || (!failedJob && (info?.error || info?.error_info))) {
+		if (
+			!res.ok ||
+			downloadError ||
+			(!failedJob && (info?.error || info?.error_info))
+		) {
 			const quota =
 				code === 'quota_exceeded' ||
 				(
@@ -319,6 +377,7 @@ export async function request(
 					res.status +
 					(code ? ', ' + code : '') +
 					').' +
+					downloadError +
 					(uncertain ? warning : ''),
 				{ retryAfter },
 			);

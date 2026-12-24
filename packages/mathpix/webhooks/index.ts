@@ -110,7 +110,7 @@ export const mathpixWebhooks = {
 export const mathpixWebhookSchemas = {
 	'file.completed': {
 		description:
-			'A document and its requested formats have finished. Check individual format states before downloading.',
+			'Self-hosted SDK only. A document and its requested formats have finished. Check individual format states before downloading.',
 		payload: notice.options[0].extend({
 			num_pages: z.number().optional(),
 			num_pages_completed: z.number().optional(),
@@ -121,7 +121,8 @@ export const mathpixWebhookSchemas = {
 		response: notice.options[0],
 	},
 	'file.error': {
-		description: 'OCR failed for a document. Look up the file ID for details.',
+		description:
+			'Self-hosted SDK only. OCR failed for a document. Look up the file ID for details.',
 		payload: notice.options[1].extend({
 			num_pages: z.number().optional(),
 			num_pages_completed: z.number().optional(),
@@ -131,7 +132,7 @@ export const mathpixWebhookSchemas = {
 	},
 	'job.completed': {
 		description:
-			'A finalized batch finished. Inspect jobs.get for failure counts.',
+			'Self-hosted SDK only. A finalized batch finished. Inspect jobs.get for failure counts.',
 		payload: notice.options[2].extend({
 			file_count: z.number().optional(),
 			files_completed: z.number().optional(),

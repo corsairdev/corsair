@@ -4,6 +4,8 @@ import { mathpix, mathpixEndpointSchemas } from './index';
 const plugin = mathpix({ appId: 'my-app', key: 'test-key' });
 const api = createCorsair({ plugins: [plugin] }).mathpix.api;
 const docs = require('./plugin-docs.yaml') as {
+	overviewNote: string;
+	connect: { fields: { region: { optional: boolean } } };
 	// Documentation covers heterogeneous input types checked per operation.
 	apiExamples: Record<string, { args: unknown }>;
 };
@@ -154,3 +156,15 @@ for (const [
 			);
 	});
 }
+it('documents Cloud region selection and self-hosted callback support', () => {
+	expect(docs.connect.fields.region).toMatchObject({ optional: true });
+	expect(docs.overviewNote).toContain('self-hosted SDK');
+	expect(docs.overviewNote).toContain('Corsair Cloud cannot receive');
+});
+it('warns about bulk billing and identifies the status check for each download', () => {
+	const meta = plugin.endpointMeta;
+	expect(meta?.['batches.submit']?.description).toMatch(/5 MB.*each image/i);
+	expect(meta?.['jobs.submit']?.description).toMatch(/200,000.*each document/i);
+	for (const group of ['documents', 'files', 'conversions'] as const)
+		expect(meta?.[`${group}.download`]?.description).toContain(group + '.get');
+});

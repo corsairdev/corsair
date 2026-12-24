@@ -66,9 +66,9 @@ await corsair.mathpix.api.batches.get({ batch_id: 17 });
 
 `batches.submit`
 
-Submit a legacy text OCR batch, metered from $0.002 per image ($0.005 above 12 rows). Poll batches.get. Prefer images.queue for new integrations.
+Start a legacy OCR batch of as many images as fit in 5 MB of JSON. Mathpix bills each image separately from $0.002 ($0.005 above 12 text rows). Poll batches.get. Prefer images.queue for new integrations.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mathpix.api.batches.submit({
@@ -277,7 +277,7 @@ Record<string, {
 
 `conversions.download`
 
-Download a result as a file. Poll again if pending. Request LaTeX with assets as tex.zip.
+Download a result as a file. If pending, check conversions.get before retrying. Request LaTeX with assets as tex.zip.
 
 **Risk:** `read`
 
@@ -484,7 +484,7 @@ Record<string, {
 
 `documents.download`
 
-Download a result as a file. Poll again if pending. Request LaTeX with assets as tex.zip. Use lines.json in place of deprecated lines.mmd.json.
+Download a result as a file. If pending, check documents.get before retrying. Request LaTeX with assets as tex.zip. Use lines.json in place of deprecated lines.mmd.json.
 
 **Risk:** `read`
 
@@ -1007,7 +1007,7 @@ await corsair.mathpix.api.files.deliver({
 
 `files.download`
 
-Download a result as a file. Poll again if pending. Request LaTeX with assets as tex.zip. Use lines.json in place of deprecated lines.mmd.json.
+Download a result as a file. If pending, check files.get before retrying. Request LaTeX with assets as tex.zip. Use lines.json in place of deprecated lines.mmd.json.
 
 **Risk:** `read`
 
@@ -1743,7 +1743,7 @@ await corsair.mathpix.api.images.recognizeUrl({
 
 `jobs.deliver`
 
-Queue up to 200,000 documents for OCR at $0.0015 per page in the first tier. Use job_id and per-file custom_id for deduplication. Check jobs.get and jobs.listFiles. Destination files may be overwritten. An optional callback receives status after jobs.finalize.
+Start OCR on up to 200,000 documents. Mathpix bills each document by page at $0.0015 per page in the first tier. An existing job_id appends files to that job. Use per-file custom_id for deduplication. Check jobs.get and jobs.listFiles. Destination files may be overwritten. An optional callback receives status after jobs.finalize.
 
 **Risk:** `destructive`
 
@@ -2051,9 +2051,9 @@ await corsair.mathpix.api.jobs.listFiles({ job_id: 'contracts-2026-05', status: 
 
 `jobs.submit`
 
-Queue up to 200,000 documents for OCR at $0.0015 per page in the first tier. Use job_id and per-file custom_id for deduplication. Check jobs.get and jobs.listFiles.
+Start OCR on up to 200,000 documents. Mathpix bills each document by page at $0.0015 per page in the first tier. An existing job_id appends files to that job. Use per-file custom_id for deduplication. Check jobs.get and jobs.listFiles.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mathpix.api.jobs.submit({
@@ -2136,9 +2136,9 @@ await corsair.mathpix.api.jobs.submit({
 
 `notifications.configure`
 
-Fetch or initialize the signing key and save it to the selected stored account without exposing it. Supply callback_url on each submission.
+Fetch or initialize the signing key and save it to the selected stored account without exposing it. Supply the self-hosted SDK callback_url on each submission. Corsair Cloud cannot receive these events yet.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.mathpix.api.notifications.configure({});
@@ -2215,6 +2215,7 @@ await corsair.mathpix.api.notifications.test({ callback_url: 'https://your-app.e
 |------|------|----------|-------------|
 | `status` | `string` | Yes | — |
 | `response_code` | `number \| null` | No | — |
+| `detail` | `string \| null` | No | — |
 
 
 
@@ -2562,7 +2563,7 @@ await corsair.mathpix.api.storage.register({
 
 Probe read and write access in the registered bucket. The write check can create a temporary object.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.mathpix.api.storage.test({ data_source_id: '7a3f1e90-2c4b-4d8a-9f01-5b6c7d8e9a01' });
@@ -2581,6 +2582,7 @@ await corsair.mathpix.api.storage.test({ data_source_id: '7a3f1e90-2c4b-4d8a-9f0
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `result` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
 | `checks` | `object` | Yes | — |
 
 <AccordionGroup>

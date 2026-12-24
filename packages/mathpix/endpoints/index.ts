@@ -229,6 +229,11 @@ const batchOptions = {
 		)
 		.optional(),
 };
+function needsLatex(formats?: string[]) {
+	return formats?.some(
+		(f) => !['text', 'html', 'data', 'latex_styled'].includes(f),
+	);
+}
 const batchFields = {
 	...fileOptions,
 	files: z.strictObject(fileFields).array().min(1).max(200000),
@@ -401,7 +406,7 @@ const operations = {
 				.refine((v) => Object.keys(v).length > 0),
 		}),
 		z.object({ batch_id: z.union([z.int(), text]) }),
-		'Submit a legacy text OCR batch, metered from $0.002 per image ($0.005 above 12 rows). Poll batches.get. Prefer images.queue for new integrations.',
+		'Start a legacy OCR batch of as many images as fit in 5 MB of JSON. Mathpix bills each image separately from $0.002 ($0.005 above 12 text rows). Poll batches.get. Prefer images.queue for new integrations.',
 		(a) => ({
 			method: 'POST',
 			path: 'v3/batch',
@@ -409,14 +414,17 @@ const operations = {
 				...a,
 				ocr_behavior:
 					a.ocr_behavior ??
-					(a.formats?.some(
-						(f) => !['text', 'html', 'data', 'latex_styled'].includes(f),
+					(needsLatex(a.formats) ||
+					Object.values(a.urls).some(
+						(image) =>
+							typeof image !== 'string' &&
+							(image.ocr_behavior === 'latex' || needsLatex(image.formats)),
 					)
 						? 'latex'
 						: 'text'),
 			},
 		}),
-		'read',
+		'destructive',
 	),
 	'batches.get': operation(
 		z.strictObject({ batch_id: z.union([z.int().nonnegative(), segment]) }),
@@ -579,7 +587,7 @@ const operations = {
 	'documents.download': operation(
 		z.strictObject({ pdf_id: segment, format: docDownload }),
 		output,
-		'Download a result as a file. Poll again if pending. Request LaTeX with assets as tex.zip. Use lines.json in place of deprecated lines.mmd.json.',
+		'Download a result as a file. If pending, check documents.get before retrying. Request LaTeX with assets as tex.zip. Use lines.json in place of deprecated lines.mmd.json.',
 		(a) => ({
 			path: 'v3/pdf/' + part(a.pdf_id) + '.' + a.format,
 			download: a.format,
@@ -607,7 +615,7 @@ const operations = {
 	'conversions.download': operation(
 		z.strictObject({ conversion_id: segment, format: download }),
 		output,
-		'Download a result as a file. Poll again if pending. Request LaTeX with assets as tex.zip.',
+		'Download a result as a file. If pending, check conversions.get before retrying. Request LaTeX with assets as tex.zip.',
 		(a) => ({
 			path: 'v3/converter/' + part(a.conversion_id) + '.' + a.format,
 			download: a.format,
@@ -635,7 +643,7 @@ const operations = {
 	'files.download': operation(
 		z.strictObject({ file_id: segment, format: fileDownload }),
 		output,
-		'Download a result as a file. Poll again if pending. Request LaTeX with assets as tex.zip. Use lines.json in place of deprecated lines.mmd.json.',
+		'Download a result as a file. If pending, check files.get before retrying. Request LaTeX with assets as tex.zip. Use lines.json in place of deprecated lines.mmd.json.',
 		(a) => ({
 			path: 'files/v1/' + part(a.file_id) + '.' + a.format,
 			download: a.format,
@@ -656,9 +664,9 @@ const operations = {
 	'jobs.submit': operation(
 		z.strictObject(batchFields).refine(checkJob, { path: ['job_id'] }),
 		z.object({ job_id: text, file_count: z.int().nullish() }),
-		'Queue up to 200,000 documents for OCR at $0.0015 per page in the first tier. Use job_id and per-file custom_id for deduplication. Check jobs.get and jobs.listFiles.',
+		'Start OCR on up to 200,000 documents. Mathpix bills each document by page at $0.0015 per page in the first tier. An existing job_id appends files to that job. Use per-file custom_id for deduplication. Check jobs.get and jobs.listFiles.',
 		(body) => ({ method: 'POST', path: 'files/v1/jobs', body }),
-		'read',
+		'destructive',
 	),
 	'jobs.deliver': operation(
 		z
@@ -668,7 +676,7 @@ const operations = {
 			})
 			.refine(checkJob, { path: ['job_id'] }),
 		z.object({ job_id: text, file_count: z.int().nullish() }),
-		'Queue up to 200,000 documents for OCR at $0.0015 per page in the first tier. Use job_id and per-file custom_id for deduplication. Check jobs.get and jobs.listFiles. Destination files may be overwritten. An optional callback receives status after jobs.finalize.',
+		'Start OCR on up to 200,000 documents. Mathpix bills each document by page at $0.0015 per page in the first tier. An existing job_id appends files to that job. Use per-file custom_id for deduplication. Check jobs.get and jobs.listFiles. Destination files may be overwritten. An optional callback receives status after jobs.finalize.',
 		(body) => ({ method: 'POST', path: 'files/v1/jobs', body }),
 		'destructive',
 	),
@@ -823,6 +831,7 @@ const operations = {
 		z.strictObject({ data_source_id: segment }),
 		z.object({
 			result: text,
+			message: z.string().nullish(),
 			checks: z.object({ read: z.boolean(), write: z.boolean().optional() }),
 		}),
 		'Probe read and write access in the registered bucket. The write check can create a temporary object.',
@@ -830,7 +839,7 @@ const operations = {
 			path: 'files/v1/data-sources/' + part(a.data_source_id) + '/test',
 			method: 'POST',
 		}),
-		'destructive',
+		'write',
 	),
 	'storage.delete': operation(
 		z.strictObject({ data_source_id: segment }),
@@ -848,9 +857,9 @@ const operations = {
 			saved: z.boolean(),
 			previous_secret_expires_at: text.nullish(),
 		}),
-		'Fetch or initialize the signing key and save it to the selected stored account without exposing it. Supply callback_url on each submission.',
+		'Fetch or initialize the signing key and save it to the selected stored account without exposing it. Supply the self-hosted SDK callback_url on each submission. Corsair Cloud cannot receive these events yet.',
 		() => ({ path: 'files/v1/webhook-config', saveSecret: true }),
-		'destructive',
+		'write',
 	),
 	'notifications.rotate': operation(
 		z.strictObject({ force: flag }),
@@ -869,7 +878,11 @@ const operations = {
 	),
 	'notifications.test': operation(
 		z.strictObject({ callback_url: https }),
-		z.object({ status: text, response_code: z.number().nullish() }),
+		z.object({
+			status: text,
+			response_code: z.number().nullish(),
+			detail: z.string().nullish(),
+		}),
 		'Send a signed test file.completed notification with a zero file ID to the HTTPS receiver.',
 		(body) => ({ method: 'POST', path: 'files/v1/webhook-config/test', body }),
 		'destructive',
