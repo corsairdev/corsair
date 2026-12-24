@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { ApiError } from 'corsair/http';
+import { retryAfter } from './client';
 
 type Token = { value: string; expires: number };
 // One token per credential, shared by calls that start at the same time.
@@ -48,10 +49,7 @@ async function exchange(credentials: Credentials): Promise<Token> {
 				body: undefined,
 			},
 			`Hotmart sign-in failed (${response.status}). Check the Client ID and Client Secret, and that the credential type matches the environment.`,
-			{
-				retryAfter:
-					Number(response.headers.get('Retry-After')) * 1000 || undefined,
-			},
+			{ retryAfter: retryAfter(response) },
 		);
 	}
 	// Both fields are checked below, whatever the service sent.
