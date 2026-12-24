@@ -1,0 +1,315 @@
+---
+title: "JobTread API: Forms"
+sidebarTitle: "Forms"
+description: "JobTread API reference for Forms: 5 `jobtread.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JobTread API reference](/plugins/jobtread/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`forms.create`
+
+Creates a form that the given roles can fill in.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.forms.create({
+	fields: [{
+		isRequired: true,
+		isReviewerField: true,
+		name: 'Smith Residence',
+		type: 'address',
+	}],
+	name: 'Smith Residence',
+	organizationId: '22NSorgan9q',
+	reviewerRoleIds: ['22NSrevie9q'],
+	submitterRoleIds: ['22NSsubmi9q'],
+	targetType: 'organization',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | — |
+| `fields` | `object[]` | Yes | — |
+| `name` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | A JobTread id |
+| `reviewerRoleIds` | `string[]` | Yes | — |
+| `submitterRoleIds` | `string[]` | Yes | — |
+| `targetType` | `organization \| customer \| vendor \| job` | Yes | — |
+| `returnFields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  description?: string | null,
+  isRequired: boolean,
+  isReviewerField: boolean,
+  name: string,
+  options?: Record<string, JsonValue> | null,
+  type: address | boolean | emailAddress | file | url | number | currency | percentage | phoneNumber | string | longString | time | option | date | datetime | signature
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`forms.delete`
+
+Deletes a form. This cannot be undone here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.forms.delete({ id: '22NSid9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`forms.get`
+
+Returns a form by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.forms.get({ id: '22NSrec5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`forms.list`
+
+Lists forms of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.forms.list({ organizationId: '22NSpar3', size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | A JobTread id |
+| `size` | `number` | No | — |
+| `page` | `string` | No | nextPage from the last reply |
+| `where` | `JsonValue` | No | A filter, such as ["name","=","Smith"] |
+| `sortBy` | `object[]` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  field: string | string[],
+  order?: asc | asc nulls first | desc | desc nulls last
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `nextPage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  isActive?: boolean | null,
+  targetType?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`forms.update`
+
+Updates a form. Only the fields you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.forms.update({ id: '22NSid9q', name: 'Smith Residence' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | — |
+| `fields` | `object[]` | No | — |
+| `id` | `string` | Yes | A JobTread id |
+| `isActive` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `reviewerRoleIds` | `string[]` | No | — |
+| `submitterRoleIds` | `string[]` | No | — |
+| `targetType` | `organization \| customer \| vendor \| job` | No | — |
+| `returnFields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  description?: string | null,
+  id?: string,
+  isActive: boolean,
+  isRequired: boolean,
+  isReviewerField: boolean,
+  name: string,
+  options?: Record<string, JsonValue> | null,
+  type: address | boolean | emailAddress | file | url | number | currency | percentage | phoneNumber | string | longString | time | option | date | datetime | signature
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

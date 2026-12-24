@@ -1,0 +1,1153 @@
+---
+title: "JobTread API: Tasks"
+sidebarTitle: "Tasks"
+description: "JobTread API reference for Tasks: 10 `jobtread.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JobTread API reference](/plugins/jobtread/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Creates a schedule task or to-do without notifying anyone. Give targetType and targetId to put it on a job.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.tasks.create({ name: 'Smith Residence' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedMembershipIds` | `string[]` | No | — |
+| `assignees` | `object[]` | No | — |
+| `dependentTasks` | `object[]` | No | — |
+| `dependsOnTasks` | `object[]` | No | — |
+| `description` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `files` | `object[]` | No | — |
+| `isGroup` | `boolean` | No | — |
+| `isToDo` | `boolean` | No | Choose to create a to-do item. If false, the item is added to the schedule |
+| `name` | `string` | Yes | — |
+| `parentTaskId` | `string \| null` | No | A JobTread id |
+| `positionAfterTaskId` | `string \| null` | No | A JobTread id |
+| `progress` | `number \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `subtasks` | `object[]` | No | — |
+| `baselineEndDate` | `string \| null` | No | — |
+| `baselineEndTime` | `string \| null` | No | — |
+| `targetId` | `string \| null` | No | The record this action should affect or where the action should occur |
+| `baselineStartDate` | `string \| null` | No | — |
+| `baselineStartTime` | `string \| null` | No | — |
+| `recurrenceRule` | `string \| null` | No | — |
+| `targetType` | `job \| account \| organization \| taskTemplate \| null` | No | — |
+| `taskTypeId` | `string \| null` | No | The task type to assign |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+(
+  {
+    membershipId: string
+  } | {
+    roleId: string
+  } | {
+    accountType?: customer | vendor | null,
+    emailAddress: string,
+    name: string,
+    phoneNumber?: string | null
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="dependentTasks full type">
+
+```text
+{
+  id: string,
+  offsetIsLocked: boolean,
+  offsetAnchor: start | end
+}[]
+```
+</Accordion>
+
+<Accordion title="dependsOnTasks full type">
+
+```text
+{
+  id: string,
+  offsetIsLocked: boolean,
+  offsetAnchor: start | end
+}[]
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  annotatedUploadRequestId?: string | null,
+  copyFromFileId?: string | null,
+  copyFromFile?: {
+    _type: commentFile | file | lineItemFile,
+    id: string
+  } | null,
+  description?: string | null,
+  fileTagIds?: string[],
+  folder?: string | null,
+  name: string,
+  uploadRequestId?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="subtasks full type">
+
+```text
+{
+  name: string,
+  isComplete: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `isToDo` | `boolean \| null` | No | — |
+| `isGroup` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `taskType` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskType full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndNotify
+
+`tasks.createAndNotify`
+
+Creates a task and notifies the people assigned, who can be customers or vendors.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.tasks.createAndNotify({ name: 'Smith Residence' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedMembershipIds` | `string[]` | No | — |
+| `assignees` | `object[]` | No | — |
+| `dependentTasks` | `object[]` | No | — |
+| `dependsOnTasks` | `object[]` | No | — |
+| `description` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `files` | `object[]` | No | — |
+| `isGroup` | `boolean` | No | — |
+| `isToDo` | `boolean` | No | Choose to create a to-do item. If false, the item is added to the schedule |
+| `name` | `string` | Yes | — |
+| `parentTaskId` | `string \| null` | No | A JobTread id |
+| `positionAfterTaskId` | `string \| null` | No | A JobTread id |
+| `progress` | `number \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `subtasks` | `object[]` | No | — |
+| `baselineEndDate` | `string \| null` | No | — |
+| `baselineEndTime` | `string \| null` | No | — |
+| `targetId` | `string \| null` | No | The record this action should affect or where the action should occur |
+| `baselineStartDate` | `string \| null` | No | — |
+| `baselineStartTime` | `string \| null` | No | — |
+| `recurrenceRule` | `string \| null` | No | — |
+| `targetType` | `job \| account \| organization \| taskTemplate \| null` | No | — |
+| `taskTypeId` | `string \| null` | No | The task type to assign |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+(
+  {
+    membershipId: string
+  } | {
+    roleId: string
+  } | {
+    accountType?: customer | vendor | null,
+    emailAddress: string,
+    name: string,
+    phoneNumber?: string | null
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="dependentTasks full type">
+
+```text
+{
+  id: string,
+  offsetIsLocked: boolean,
+  offsetAnchor: start | end
+}[]
+```
+</Accordion>
+
+<Accordion title="dependsOnTasks full type">
+
+```text
+{
+  id: string,
+  offsetIsLocked: boolean,
+  offsetAnchor: start | end
+}[]
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  annotatedUploadRequestId?: string | null,
+  copyFromFileId?: string | null,
+  copyFromFile?: {
+    _type: commentFile | file | lineItemFile,
+    id: string
+  } | null,
+  description?: string | null,
+  fileTagIds?: string[],
+  folder?: string | null,
+  name: string,
+  uploadRequestId?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="subtasks full type">
+
+```text
+{
+  name: string,
+  isComplete: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `isToDo` | `boolean \| null` | No | — |
+| `isGroup` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `taskType` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskType full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromBudget
+
+`tasks.createFromBudget`
+
+Creates schedule tasks from the budget of a job.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.tasks.createFromBudget({ jobId: '22NSjob9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | A JobTread id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Deletes a task. With deleteRecurringTasks, the later tasks of the series go too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.tasks.delete({ id: '22NSid9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleteRecurringTasks` | `boolean` | No | — |
+| `id` | `string` | Yes | A JobTread id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Returns a task by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.tasks.get({ id: '22NSrec5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `isToDo` | `boolean \| null` | No | — |
+| `isGroup` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `taskType` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskType full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Lists schedule tasks and to-dos of an organization, a job or a customer or vendor.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.tasks.list({ organizationId: '22NSpar3', size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | A JobTread id |
+| `jobId` | `string` | No | A JobTread id |
+| `accountId` | `string` | No | A JobTread id |
+| `size` | `number` | No | — |
+| `page` | `string` | No | nextPage from the last reply |
+| `where` | `JsonValue` | No | A filter, such as ["name","=","Smith"] |
+| `sortBy` | `object[]` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  field: string | string[],
+  order?: asc | asc nulls first | desc | desc nulls last
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `nextPage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  progress?: number | string | null,
+  isToDo?: boolean | null,
+  isGroup?: boolean | null,
+  targetType?: string | null,
+  position?: string | null,
+  job?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  account?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  location?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  taskType?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notifyAssignees
+
+`tasks.notifyAssignees`
+
+Notifies the chosen team members about their tasks on a job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.tasks.notifyAssignees({
+	jobId: '22NSjob9q',
+	membershipIds: ['22NSmembe9q'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | A JobTread id |
+| `membershipIds` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## replaceSubtasks
+
+`tasks.replaceSubtasks`
+
+Replaces the checklist of a task. Items you leave out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.tasks.replaceSubtasks({
+	id: '22NSid9q',
+	subtasks: [{ name: 'Smith Residence', isComplete: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `subtasks` | `object[]` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="subtasks full type">
+
+```text
+{
+  name: string,
+  isComplete: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `isToDo` | `boolean \| null` | No | — |
+| `isGroup` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `taskType` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskType full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Updates a task without notifying anyone. Tasks that depend on it move too, unless updateDependentTasks is false.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.tasks.update({ id: '22NSid9q', name: 'Smith Residence' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedMembershipIds` | `string[]` | No | — |
+| `assignees` | `object[]` | No | — |
+| `dependentTasks` | `object[]` | No | — |
+| `dependsOnTasks` | `object[]` | No | — |
+| `description` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `id` | `string` | Yes | A JobTread id |
+| `name` | `string` | No | — |
+| `parentTaskId` | `string \| null` | No | A JobTread id |
+| `positionAfterTaskId` | `string \| null` | No | A JobTread id |
+| `progress` | `number \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `baselineEndDate` | `string \| null` | No | — |
+| `baselineEndTime` | `string \| null` | No | — |
+| `baselineStartDate` | `string \| null` | No | — |
+| `baselineStartTime` | `string \| null` | No | — |
+| `recurrenceRule` | `string \| null` | No | — |
+| `taskTypeId` | `string \| null` | No | A JobTread id |
+| `updateDependentTasks` | `boolean \| object` | No | — |
+| `updateRecurringTasks` | `boolean` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+(
+  {
+    membershipId: string
+  } | {
+    roleId: string
+  } | {
+    accountType?: customer | vendor | null,
+    emailAddress: string,
+    name: string,
+    phoneNumber?: string | null
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="dependentTasks full type">
+
+```text
+{
+  id: string,
+  offsetIsLocked: boolean,
+  offsetAnchor: start | end
+}[]
+```
+</Accordion>
+
+<Accordion title="dependsOnTasks full type">
+
+```text
+{
+  id: string,
+  offsetIsLocked: boolean,
+  offsetAnchor: start | end
+}[]
+```
+</Accordion>
+
+<Accordion title="updateDependentTasks full type">
+
+```text
+boolean | {
+  onlyIds: string[]
+} | {
+  skipIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `isToDo` | `boolean \| null` | No | — |
+| `isGroup` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `taskType` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskType full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAndNotify
+
+`tasks.updateAndNotify`
+
+Updates a task and notifies the people assigned, who can be customers or vendors.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.tasks.updateAndNotify({ id: '22NSid9q', name: 'Smith Residence' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedMembershipIds` | `string[]` | No | — |
+| `assignees` | `object[]` | No | — |
+| `dependentTasks` | `object[]` | No | — |
+| `dependsOnTasks` | `object[]` | No | — |
+| `description` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `id` | `string` | Yes | A JobTread id |
+| `name` | `string` | No | — |
+| `parentTaskId` | `string \| null` | No | A JobTread id |
+| `positionAfterTaskId` | `string \| null` | No | A JobTread id |
+| `progress` | `number \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `baselineEndDate` | `string \| null` | No | — |
+| `baselineEndTime` | `string \| null` | No | — |
+| `baselineStartDate` | `string \| null` | No | — |
+| `baselineStartTime` | `string \| null` | No | — |
+| `recurrenceRule` | `string \| null` | No | — |
+| `taskTypeId` | `string \| null` | No | A JobTread id |
+| `updateDependentTasks` | `boolean \| object` | No | — |
+| `updateRecurringTasks` | `boolean` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+(
+  {
+    membershipId: string
+  } | {
+    roleId: string
+  } | {
+    accountType?: customer | vendor | null,
+    emailAddress: string,
+    name: string,
+    phoneNumber?: string | null
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="dependentTasks full type">
+
+```text
+{
+  id: string,
+  offsetIsLocked: boolean,
+  offsetAnchor: start | end
+}[]
+```
+</Accordion>
+
+<Accordion title="dependsOnTasks full type">
+
+```text
+{
+  id: string,
+  offsetIsLocked: boolean,
+  offsetAnchor: start | end
+}[]
+```
+</Accordion>
+
+<Accordion title="updateDependentTasks full type">
+
+```text
+boolean | {
+  onlyIds: string[]
+} | {
+  skipIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `isToDo` | `boolean \| null` | No | — |
+| `isGroup` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `taskType` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taskType full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

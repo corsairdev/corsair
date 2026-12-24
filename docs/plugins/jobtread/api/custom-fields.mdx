@@ -1,0 +1,517 @@
+---
+title: "JobTread API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "JobTread API reference for Custom Fields: 9 `jobtread.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JobTread API reference](/plugins/jobtread/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMapping
+
+`customFields.addMapping`
+
+Maps an outside name to a custom field, so imports match it.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.customFields.addMapping({ name: 'Smith Residence', customFieldId: '22NScusto9q', targetType: 'costItem' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `customFieldId` | `string` | Yes | A JobTread id |
+| `targetType` | `costItem \| customer \| customerContact \| dailyLog \| job \| location \| vendor \| vendorContact` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## create
+
+`customFields.create`
+
+Creates a custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.customFields.create({
+	minValuesRequired: 1,
+	name: 'Smith Residence',
+	organizationId: '22NSorgan9q',
+	targetType: 'costItem',
+	type: 'address',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultValue` | `JsonValue \| null` | No | — |
+| `maxValuesAllowed` | `number \| null` | No | — |
+| `minValuesRequired` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `options` | `string[] \| null` | No | — |
+| `organizationId` | `string` | Yes | A JobTread id |
+| `positionAfterCustomFieldId` | `string \| null` | No | A JobTread id |
+| `showOnSpecifications` | `boolean` | No | — |
+| `targetType` | `costItem \| customer \| customerContact \| dailyLog \| job \| location \| vendor \| vendorContact` | Yes | — |
+| `type` | `address \| boolean \| date \| datetime \| emailAddress \| number \| option \| phoneNumber \| text \| time \| url` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `options` | `string[] \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customFields.delete`
+
+Deletes a custom field with every value stored in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.customFields.delete({ id: '22NSid9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`customFields.get`
+
+Returns a custom field by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.customFields.get({ id: '22NSrec5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `options` | `string[] \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+Lists custom fields of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.customFields.list({ organizationId: '22NSpar3', size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | A JobTread id |
+| `size` | `number` | No | — |
+| `page` | `string` | No | nextPage from the last reply |
+| `where` | `JsonValue` | No | A filter, such as ["name","=","Smith"] |
+| `sortBy` | `object[]` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  field: string | string[],
+  order?: asc | asc nulls first | desc | desc nulls last
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `nextPage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: string | null,
+  createdAt?: string | null,
+  targetType?: string | null,
+  position?: string | null,
+  options?: string[] | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMappings
+
+`customFields.listMappings`
+
+Lists custom field mappings of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.customFields.listMappings({ organizationId: '22NSpar3', size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | A JobTread id |
+| `size` | `number` | No | — |
+| `page` | `string` | No | nextPage from the last reply |
+| `where` | `JsonValue` | No | A filter, such as ["name","=","Smith"] |
+| `sortBy` | `object[]` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  field: string | string[],
+  order?: asc | asc nulls first | desc | desc nulls last
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `nextPage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  createdAt?: string | null,
+  targetType?: string | null,
+  customField?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listValues
+
+`customFields.listValues`
+
+Lists custom field values of a job, a customer or vendor, a location or a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.customFields.listValues({ jobId: '22NSpar3', size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | No | A JobTread id |
+| `accountId` | `string` | No | A JobTread id |
+| `locationId` | `string` | No | A JobTread id |
+| `contactId` | `string` | No | A JobTread id |
+| `size` | `number` | No | — |
+| `page` | `string` | No | nextPage from the last reply |
+| `where` | `JsonValue` | No | A filter, such as ["name","=","Smith"] |
+| `sortBy` | `object[]` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  field: string | string[],
+  order?: asc | asc nulls first | desc | desc nulls last
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `nextPage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  createdAt?: string | null,
+  job?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  account?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  location?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  contact?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  customField?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  booleanValue?: boolean | null,
+  dateValue?: string | null,
+  datetimeValue?: string | null,
+  numberValue?: number | string | null,
+  timeValue?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMapping
+
+`customFields.removeMapping`
+
+Removes an outside name from a custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.customFields.removeMapping({ name: 'Smith Residence', customFieldId: '22NScusto9q', targetType: 'costItem' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `customFieldId` | `string` | Yes | A JobTread id |
+| `targetType` | `costItem \| customer \| customerContact \| dailyLog \| job \| location \| vendor \| vendorContact` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`customFields.update`
+
+Updates a custom field. Only the fields you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.customFields.update({ id: '22NSid9q', name: 'Smith Residence' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultValue` | `JsonValue \| null` | No | — |
+| `id` | `string` | Yes | A JobTread id |
+| `maxValuesAllowed` | `number \| null` | No | — |
+| `minValuesRequired` | `number` | No | — |
+| `name` | `string` | No | — |
+| `options` | `object[]` | No | — |
+| `positionAfterCustomFieldId` | `string \| null` | No | A JobTread id |
+| `showOnSpecifications` | `boolean` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+(string | {
+  from: string,
+  to: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `options` | `string[] \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
