@@ -1,0 +1,158 @@
+---
+title: "LearnWorlds API: Assessments"
+sidebarTitle: "Assessments"
+description: "LearnWorlds API reference for Assessments: 2 `learnworlds.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LearnWorlds API reference](/plugins/learnworlds/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listResponses
+
+`assessments.listResponses`
+
+Get assessment responses.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.assessments.listResponses({ id: '61bb42d5e07e202700000008', page: 1, include_suspended: 'true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `users` | `string` | No | — |
+| `items_per_page` | `number` | No | — |
+| `include_suspended` | `true \| false` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: JsonValue | null,
+  user_id?: JsonValue | null,
+  email?: JsonValue | null,
+  grade?: JsonValue | null,
+  passed?: JsonValue | null,
+  created?: JsonValue | null,
+  modified?: JsonValue | null,
+  submittedTimestamp?: JsonValue | null,
+  answers?: JsonValue | null,
+  generalFeedback?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | string | null,
+  totalItems?: number | string | null,
+  totalPages?: number | string | null,
+  itemsPerPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## review
+
+`assessments.review`
+
+Review the submission of a user's assessment submission. Applies grades and feedback to the learner submission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.assessments.review({
+	id: '61bb42d5e07e202700000008',
+	body: {
+		answers: [{ blockId: 'inputBlock1750180954831_274', feedback: 'Great', grade: 100 }],
+		generalFeedback: 'Great job!',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  answers?: {
+    blockId?: string | number | null,
+    grade?: number | null,
+    feedback?: string | null
+  }[],
+  generalFeedback?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `grade` | `number \| string \| null` | No | — |
+| `passed` | `boolean \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `modified` | `number \| string \| null` | No | — |
+| `submittedTimestamp` | `number \| string \| null` | No | — |
+| `answers` | `object[] \| null` | No | — |
+| `generalFeedback` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+{
+  blockId?: JsonValue | null,
+  blockType?: JsonValue | null,
+  description?: JsonValue | null,
+  answer?: JsonValue | null,
+  points?: JsonValue | null,
+  blockMaxScore?: JsonValue | null,
+  answerData?: JsonValue | null,
+  feedback?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

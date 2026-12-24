@@ -1,0 +1,2112 @@
+---
+title: "LearnWorlds API: Users"
+sidebarTitle: "Users"
+description: "LearnWorlds API reference for Users: 27 `learnworlds.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LearnWorlds API reference](/plugins/learnworlds/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeExpiry
+
+`users.changeExpiry`
+
+Change the expiry of an enrollment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.users.changeExpiry({
+	id: '61bb42d5e07e202700000008',
+	body: {
+		productId: 'intro-to-safety',
+		productType: 'course',
+		expiration_type: 'on_date',
+		expires_at: 1924991999,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  productId: string | number,
+  productType: course | bundle | subscription,
+  expiration_type: never | on_date,
+  expires_at?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `expiration_type` | `string \| null` | No | — |
+| `expires_at` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## completeCourse
+
+`users.completeCourse`
+
+Mark as complete. An empty units list completes the entire course and the email flag can notify the user. Queues a job. Pass job_id to jobs.get to check the result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.users.completeCourse({
+	id: '61bb42d5e07e202700000008',
+	cid: '61bb42d5e07e202700000008',
+	body: {
+		send_course_complete_email: false,
+		units: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `cid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  send_course_complete_email: boolean,
+  units: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## create
+
+`users.create`
+
+Create a user. May grant admin rights and send a registration email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.users.create({
+	body: {
+		email: 'john@doe.com',
+		username: 'John',
+		subscribed_for_marketing_emails: null,
+		is_admin: false,
+		signup_validation_rules: true,
+		send_registration_email: true,
+		fields: {
+			bio: 'my story',
+			location: 'Panormo',
+			url: 'https://test.com',
+			fb: 'https://www.facebook.com/johndoe',
+			twitter: 'htttps://www.twitter.com/johndoe',
+		},
+		tags: ['quicklearner', 'power-user'],
+		utms: { fc_utm_source: 'Facebook', fc_utm_medium: 'FB', fc_utm_campaign: 'WOW campaign' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  username: string,
+  password?: string,
+  subscribed_for_marketing_emails?: boolean | null,
+  send_registration_email?: boolean | null,
+  is_admin?: boolean,
+  signup_validation_rules?: boolean,
+  fields?: {
+    bio?: string | null,
+    location?: string | null,
+    url?: string | null,
+    fb?: string | null,
+    twitter?: string | null,
+    instagram?: string | null,
+    linkedin?: string | null,
+    skype?: string | null,
+    behance?: string | null,
+    dribbble?: string | null,
+    github?: string | null,
+    phone?: string | null,
+    address?: string | null,
+    country?: string | null,
+    birthday?: string | null,
+    company?: string | null,
+    company_size?: string | null,
+    university?: string | null,
+    graduation_year?: string | null
+  } | null,
+  tags?: string[],
+  utms?: {
+    fc_utm_source?: string | null,
+    fc_utm_medium?: string | null,
+    fc_utm_campaign?: string | null,
+    fc_utm_term?: string | null,
+    fc_utm_content?: string | null,
+    fc_landing?: string | null,
+    fc_referrer?: string | null,
+    fc_country?: string | null,
+    lc_utm_source?: string | null,
+    lc_utm_medium?: string | null,
+    lc_utm_campaign?: string | null,
+    lc_utm_term?: string | null,
+    lc_utm_content?: string | null,
+    lc_landing?: string | null,
+    lc_referrer?: string | null,
+    lc_country?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `subscribed_for_marketing_emails` | `boolean \| null` | No | — |
+| `eu_customer` | `boolean \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `is_instructor` | `boolean \| null` | No | — |
+| `is_suspended` | `boolean \| null` | No | — |
+| `is_reporter` | `boolean \| null` | No | — |
+| `role` | `object \| null` | No | — |
+| `is_affiliate` | `boolean \| null` | No | — |
+| `referrer_id` | `string \| number \| null` | No | — |
+| `last_login` | `number \| string \| null` | No | — |
+| `signup_approval_status` | `string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `fields` | `object \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `utms` | `object \| null` | No | — |
+| `billing_info` | `Record<string, JsonValue> \| null` | No | — |
+| `nps_score` | `number \| string \| null` | No | — |
+| `nps_comment` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  level?: JsonValue | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  bio?: string | null,
+  location?: string | null,
+  url?: string | null,
+  fb?: string | null,
+  twitter?: string | null,
+  instagram?: string | null,
+  linkedin?: string | null,
+  skype?: string | null,
+  behance?: string | null,
+  dribbble?: string | null,
+  github?: string | null,
+  phone?: string | null,
+  address?: string | null,
+  country?: string | null,
+  birthday?: string | null,
+  company?: string | null,
+  company_size?: string | null,
+  university?: string | null,
+  graduation_year?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="utms full type">
+
+```text
+{
+  fc_utm_source?: string | null,
+  fc_utm_medium?: string | null,
+  fc_utm_campaign?: string | null,
+  fc_utm_term?: string | null,
+  fc_utm_content?: string | null,
+  fc_landing?: string | null,
+  fc_referrer?: string | null,
+  fc_country?: string | null,
+  lc_utm_source?: string | null,
+  lc_utm_medium?: string | null,
+  lc_utm_campaign?: string | null,
+  lc_utm_term?: string | null,
+  lc_utm_content?: string | null,
+  lc_landing?: string | null,
+  lc_referrer?: string | null,
+  lc_country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enroll
+
+`users.enroll`
+
+Enroll user to product. Changes access and can send an enrollment email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.users.enroll({
+	id: '61bb42d5e07e202700000008',
+	body: {
+		productId: 'bundle-new',
+		productType: 'bundle',
+		justification: 'Added by admin',
+		price: 100.23,
+		send_enrollment_email: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  productId: string | number,
+  productType: course | bundle | subscription,
+  justification?: string | null,
+  price: number,
+  duration_type?: months | weeks | days,
+  duration?: number,
+  send_enrollment_email?: boolean | null,
+  expiration_type?: product_default | never | on_date,
+  expires_at?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.users.get({ id: '61bb42d5e07e202700000008', include_suspended: 'true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include_suspended` | `true \| false` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `subscribed_for_marketing_emails` | `boolean \| null` | No | — |
+| `eu_customer` | `boolean \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `is_instructor` | `boolean \| null` | No | — |
+| `is_suspended` | `boolean \| null` | No | — |
+| `is_reporter` | `boolean \| null` | No | — |
+| `role` | `object \| null` | No | — |
+| `is_affiliate` | `boolean \| null` | No | — |
+| `referrer_id` | `string \| number \| null` | No | — |
+| `last_login` | `number \| string \| null` | No | — |
+| `signup_approval_status` | `string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `fields` | `object \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `utms` | `object \| null` | No | — |
+| `billing_info` | `Record<string, JsonValue> \| null` | No | — |
+| `nps_score` | `number \| string \| null` | No | — |
+| `nps_comment` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  level?: JsonValue | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  bio?: string | null,
+  location?: string | null,
+  url?: string | null,
+  fb?: string | null,
+  twitter?: string | null,
+  instagram?: string | null,
+  linkedin?: string | null,
+  skype?: string | null,
+  behance?: string | null,
+  dribbble?: string | null,
+  github?: string | null,
+  phone?: string | null,
+  address?: string | null,
+  country?: string | null,
+  birthday?: string | null,
+  company?: string | null,
+  company_size?: string | null,
+  university?: string | null,
+  graduation_year?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="utms full type">
+
+```text
+{
+  fc_utm_source?: string | null,
+  fc_utm_medium?: string | null,
+  fc_utm_campaign?: string | null,
+  fc_utm_term?: string | null,
+  fc_utm_content?: string | null,
+  fc_landing?: string | null,
+  fc_referrer?: string | null,
+  fc_country?: string | null,
+  lc_utm_source?: string | null,
+  lc_utm_medium?: string | null,
+  lc_utm_campaign?: string | null,
+  lc_utm_term?: string | null,
+  lc_utm_content?: string | null,
+  lc_landing?: string | null,
+  lc_referrer?: string | null,
+  lc_country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCourseProgress
+
+`users.getCourseProgress`
+
+Get user progress per course.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.users.getCourseProgress({ id: '61bb42d5e07e202700000008', cid: '61bb42d5e07e202700000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `cid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `progress_rate` | `number \| string \| null` | No | — |
+| `average_score_rate` | `number \| string \| null` | No | — |
+| `time_on_course` | `number \| string \| null` | No | — |
+| `total_units` | `number \| string \| null` | No | — |
+| `completed_units` | `number \| string \| null` | No | — |
+| `completed_at` | `number \| string \| null` | No | — |
+| `progress_per_section_unit` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="progress_per_section_unit full type">
+
+```text
+{
+  section_id?: JsonValue | null,
+  units?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProgress
+
+`users.getProgress`
+
+Get user progress.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.users.getProgress({ id: '61bb42d5e07e202700000008', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `items_per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  course_id?: JsonValue | null,
+  status?: JsonValue | null,
+  progress_rate?: JsonValue | null,
+  average_score_rate?: JsonValue | null,
+  time_on_course?: JsonValue | null,
+  total_units?: JsonValue | null,
+  completed_units?: JsonValue | null,
+  completed_at?: JsonValue | null,
+  progress_per_section_unit?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | string | null,
+  totalItems?: number | string | null,
+  totalPages?: number | string | null,
+  itemsPerPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRole
+
+`users.getRole`
+
+Get user role of a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.users.getRole({ id: '61bb42d5e07e202700000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `role_id` | `string \| number \| null` | No | — |
+| `user_role` | `object \| null` | No | — |
+| `assigned_courses` | `object[] \| null` | No | — |
+| `assigned_seat_offering_ids` | `(string \| number)[] \| null` | No | — |
+| `assigned_user_group_ids` | `(string \| number)[] \| null` | No | — |
+| `assigned_segment_id` | `string \| number \| null` | No | — |
+| `assigned_licenses_ids` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user_role full type">
+
+```text
+{
+  id?: string | number | null,
+  access_level?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assigned_courses full type">
+
+```text
+{
+  course_id?: JsonValue | null,
+  revenue_share_percentage?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Get all users.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.users.list({
+	page: 1,
+	customFields: { cf_city: 'Rome' },
+	include_suspended: 'true',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registration_after` | `string \| number` | No | — |
+| `status` | `paying \| non_paying \| suspended \| never_logged_in` | No | — |
+| `role` | `user \| admin \| instructor \| reporter \| license_reporter` | No | — |
+| `tags` | `string` | No | — |
+| `page` | `number` | No | — |
+| `customFields` | `Record<string, string>` | No | — |
+| `registration_before` | `string \| number` | No | — |
+| `items_per_page` | `number` | No | — |
+| `include_suspended` | `true \| false` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: JsonValue | null,
+  email?: JsonValue | null,
+  username?: JsonValue | null,
+  first_name?: JsonValue | null,
+  last_name?: JsonValue | null,
+  subscribed_for_marketing_emails?: JsonValue | null,
+  eu_customer?: JsonValue | null,
+  is_admin?: JsonValue | null,
+  is_instructor?: JsonValue | null,
+  is_suspended?: JsonValue | null,
+  is_reporter?: JsonValue | null,
+  role?: JsonValue | null,
+  is_affiliate?: JsonValue | null,
+  referrer_id?: JsonValue | null,
+  last_login?: JsonValue | null,
+  signup_approval_status?: JsonValue | null,
+  created?: JsonValue | null,
+  fields?: JsonValue | null,
+  tags?: JsonValue | null,
+  utms?: JsonValue | null,
+  billing_info?: JsonValue | null,
+  nps_score?: JsonValue | null,
+  nps_comment?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | string | null,
+  totalItems?: number | string | null,
+  totalPages?: number | string | null,
+  itemsPerPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByProduct
+
+`users.listByProduct`
+
+Get all users by product.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.users.listByProduct({
+	product_id: 'sample',
+	product_type: 'course',
+	page: 1,
+	include_suspended: 'true',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `product_type` | `course \| bundle \| subscription` | Yes | — |
+| `page` | `number` | No | — |
+| `include_suspended` | `true \| false` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: JsonValue | null,
+  email?: JsonValue | null,
+  username?: JsonValue | null,
+  first_name?: JsonValue | null,
+  last_name?: JsonValue | null,
+  subscribed_for_marketing_emails?: JsonValue | null,
+  eu_customer?: JsonValue | null,
+  is_admin?: JsonValue | null,
+  is_instructor?: JsonValue | null,
+  is_suspended?: JsonValue | null,
+  is_reporter?: JsonValue | null,
+  role?: JsonValue | null,
+  is_affiliate?: JsonValue | null,
+  referrer_id?: JsonValue | null,
+  last_login?: JsonValue | null,
+  signup_approval_status?: JsonValue | null,
+  created?: JsonValue | null,
+  fields?: JsonValue | null,
+  tags?: JsonValue | null,
+  utms?: JsonValue | null,
+  billing_info?: JsonValue | null,
+  nps_score?: JsonValue | null,
+  nps_comment?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | string | null,
+  totalItems?: number | string | null,
+  totalPages?: number | string | null,
+  itemsPerPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBySegment
+
+`users.listBySegment`
+
+Get all users by segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.users.listBySegment({ segment_id: 'sample', page: 1, include_suspended: 'true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `include_suspended` | `true \| false` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: JsonValue | null,
+  email?: JsonValue | null,
+  username?: JsonValue | null,
+  first_name?: JsonValue | null,
+  last_name?: JsonValue | null,
+  subscribed_for_marketing_emails?: JsonValue | null,
+  eu_customer?: JsonValue | null,
+  is_admin?: JsonValue | null,
+  is_instructor?: JsonValue | null,
+  is_suspended?: JsonValue | null,
+  is_reporter?: JsonValue | null,
+  role?: JsonValue | null,
+  is_affiliate?: JsonValue | null,
+  referrer_id?: JsonValue | null,
+  last_login?: JsonValue | null,
+  signup_approval_status?: JsonValue | null,
+  created?: JsonValue | null,
+  fields?: JsonValue | null,
+  tags?: JsonValue | null,
+  utms?: JsonValue | null,
+  billing_info?: JsonValue | null,
+  nps_score?: JsonValue | null,
+  nps_comment?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | string | null,
+  totalItems?: number | string | null,
+  totalPages?: number | string | null,
+  itemsPerPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCourses
+
+`users.listCourses`
+
+Get courses (enrollments) of user.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.users.listCourses({ id: '61bb42d5e07e202700000008', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: JsonValue | null,
+  expires?: JsonValue | null,
+  due_date?: JsonValue | null,
+  original_price?: JsonValue | null,
+  discount_price?: JsonValue | null,
+  final_price?: JsonValue | null,
+  type?: JsonValue | null,
+  interval?: JsonValue | null,
+  intervalType?: JsonValue | null,
+  course?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | string | null,
+  totalItems?: number | string | null,
+  totalPages?: number | string | null,
+  itemsPerPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`users.listGroups`
+
+Get user groups that a user is member of.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.users.listGroups({ id: '61bb42d5e07e202700000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_groups?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProducts
+
+`users.listProducts`
+
+Get products of user.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.users.listProducts({ id: '61bb42d5e07e202700000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: JsonValue | null,
+  title?: JsonValue | null,
+  type?: JsonValue | null,
+  created?: JsonValue | null,
+  expires_at?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSeats
+
+`users.listSeats`
+
+Get seat offerings that a user is member of.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.users.listSeats({ id: '61bb42d5e07e202700000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  active?: boolean | null,
+  got_seat_on?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSegments
+
+`users.listSegments`
+
+Get user segments.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.users.listSegments({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: JsonValue | null,
+  name?: JsonValue | null,
+  description?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendActivation
+
+`users.resendActivation`
+
+Resend the activation email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.users.resendActivation({ id: '61bb42d5e07e202700000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## resendVerification
+
+`users.resendVerification`
+
+Resend the verification email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.users.resendVerification({ id: '61bb42d5e07e202700000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## resetProgress
+
+`users.resetProgress`
+
+Reset user progress. An empty units list resets the whole course. Can also delete certificates. Queues a job. Pass job_id to jobs.get to check the result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.users.resetProgress({
+	id: '61bb42d5e07e202700000008',
+	cid: '61bb42d5e07e202700000008',
+	body: {
+		units: [],
+		delete_certificates: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `cid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  units: string[],
+  delete_certificates?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async` | `boolean \| null` | No | — |
+| `job_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## sendPasswordReset
+
+`users.sendPasswordReset`
+
+Send a password-reset email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.users.sendPasswordReset({ id: '61bb42d5e07e202700000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## suspend
+
+`users.suspend`
+
+Suspend a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.users.suspend({ id: '61bb42d5e07e202700000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `subscribed_for_marketing_emails` | `boolean \| null` | No | — |
+| `eu_customer` | `boolean \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `is_instructor` | `boolean \| null` | No | — |
+| `is_suspended` | `boolean \| null` | No | — |
+| `is_reporter` | `boolean \| null` | No | — |
+| `role` | `object \| null` | No | — |
+| `is_affiliate` | `boolean \| null` | No | — |
+| `referrer_id` | `string \| number \| null` | No | — |
+| `last_login` | `number \| string \| null` | No | — |
+| `signup_approval_status` | `string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `fields` | `object \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `utms` | `object \| null` | No | — |
+| `billing_info` | `Record<string, JsonValue> \| null` | No | — |
+| `nps_score` | `number \| string \| null` | No | — |
+| `nps_comment` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  level?: JsonValue | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  bio?: string | null,
+  location?: string | null,
+  url?: string | null,
+  fb?: string | null,
+  twitter?: string | null,
+  instagram?: string | null,
+  linkedin?: string | null,
+  skype?: string | null,
+  behance?: string | null,
+  dribbble?: string | null,
+  github?: string | null,
+  phone?: string | null,
+  address?: string | null,
+  country?: string | null,
+  birthday?: string | null,
+  company?: string | null,
+  company_size?: string | null,
+  university?: string | null,
+  graduation_year?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="utms full type">
+
+```text
+{
+  fc_utm_source?: string | null,
+  fc_utm_medium?: string | null,
+  fc_utm_campaign?: string | null,
+  fc_utm_term?: string | null,
+  fc_utm_content?: string | null,
+  fc_landing?: string | null,
+  fc_referrer?: string | null,
+  fc_country?: string | null,
+  lc_utm_source?: string | null,
+  lc_utm_medium?: string | null,
+  lc_utm_campaign?: string | null,
+  lc_utm_term?: string | null,
+  lc_utm_content?: string | null,
+  lc_landing?: string | null,
+  lc_referrer?: string | null,
+  lc_country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unenroll
+
+`users.unenroll`
+
+Unenroll user from product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.users.unenroll({
+	id: '61bb42d5e07e202700000008',
+	body: { productId: 'bundle-new', productType: 'bundle' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  productId: string | number,
+  productType: course | bundle | subscription
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## unsuspend
+
+`users.unsuspend`
+
+Unsuspend a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.users.unsuspend({ id: '61bb42d5e07e202700000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `subscribed_for_marketing_emails` | `boolean \| null` | No | — |
+| `eu_customer` | `boolean \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `is_instructor` | `boolean \| null` | No | — |
+| `is_suspended` | `boolean \| null` | No | — |
+| `is_reporter` | `boolean \| null` | No | — |
+| `role` | `object \| null` | No | — |
+| `is_affiliate` | `boolean \| null` | No | — |
+| `referrer_id` | `string \| number \| null` | No | — |
+| `last_login` | `number \| string \| null` | No | — |
+| `signup_approval_status` | `string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `fields` | `object \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `utms` | `object \| null` | No | — |
+| `billing_info` | `Record<string, JsonValue> \| null` | No | — |
+| `nps_score` | `number \| string \| null` | No | — |
+| `nps_comment` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  level?: JsonValue | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  bio?: string | null,
+  location?: string | null,
+  url?: string | null,
+  fb?: string | null,
+  twitter?: string | null,
+  instagram?: string | null,
+  linkedin?: string | null,
+  skype?: string | null,
+  behance?: string | null,
+  dribbble?: string | null,
+  github?: string | null,
+  phone?: string | null,
+  address?: string | null,
+  country?: string | null,
+  birthday?: string | null,
+  company?: string | null,
+  company_size?: string | null,
+  university?: string | null,
+  graduation_year?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="utms full type">
+
+```text
+{
+  fc_utm_source?: string | null,
+  fc_utm_medium?: string | null,
+  fc_utm_campaign?: string | null,
+  fc_utm_term?: string | null,
+  fc_utm_content?: string | null,
+  fc_landing?: string | null,
+  fc_referrer?: string | null,
+  fc_country?: string | null,
+  lc_utm_source?: string | null,
+  lc_utm_medium?: string | null,
+  lc_utm_campaign?: string | null,
+  lc_utm_term?: string | null,
+  lc_utm_content?: string | null,
+  lc_landing?: string | null,
+  lc_referrer?: string | null,
+  lc_country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update a user. Can change email, tags, admin access and marketing consent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.users.update({
+	id: '61bb42d5e07e202700000008',
+	body: {
+		email: 'geo@lw.com',
+		username: 'Jon',
+		subscribed_for_marketing_emails: null,
+		is_admin: false,
+		signup_validation_rules: true,
+		fields: {
+			bio: 'my story',
+			location: 'Panormo',
+			url: 'https://test.com',
+			fb: 'https://www.facebook.com/geo',
+			twitter: 'htttps://www.twitter.com/geo',
+		},
+		tags: ['testgeo', 'test2geo'],
+		utms: { fc_utm_source: 'Facebook', fc_utm_medium: 'FB', fc_utm_campaign: 'WOW campaign' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  username?: string,
+  subscribed_for_marketing_emails?: boolean | null,
+  is_admin?: boolean,
+  signup_validation_rules?: boolean,
+  fields?: {
+    bio?: string | null,
+    location?: string | null,
+    url?: string | null,
+    fb?: string | null,
+    twitter?: string | null,
+    instagram?: string | null,
+    linkedin?: string | null,
+    skype?: string | null,
+    behance?: string | null,
+    dribbble?: string | null,
+    github?: string | null,
+    phone?: string | null,
+    address?: string | null,
+    country?: string | null,
+    birthday?: string | null,
+    company?: string | null,
+    company_size?: string | null,
+    university?: string | null,
+    graduation_year?: string | null
+  } | null,
+  tags?: string[],
+  utms?: {
+    fc_utm_source?: string | null,
+    fc_utm_medium?: string | null,
+    fc_utm_campaign?: string | null,
+    fc_utm_term?: string | null,
+    fc_utm_content?: string | null,
+    fc_landing?: string | null,
+    fc_referrer?: string | null,
+    fc_country?: string | null,
+    lc_utm_source?: string | null,
+    lc_utm_medium?: string | null,
+    lc_utm_campaign?: string | null,
+    lc_utm_term?: string | null,
+    lc_utm_content?: string | null,
+    lc_landing?: string | null,
+    lc_referrer?: string | null,
+    lc_country?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `subscribed_for_marketing_emails` | `boolean \| null` | No | — |
+| `eu_customer` | `boolean \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `is_instructor` | `boolean \| null` | No | — |
+| `is_suspended` | `boolean \| null` | No | — |
+| `is_reporter` | `boolean \| null` | No | — |
+| `role` | `object \| null` | No | — |
+| `is_affiliate` | `boolean \| null` | No | — |
+| `referrer_id` | `string \| number \| null` | No | — |
+| `last_login` | `number \| string \| null` | No | — |
+| `signup_approval_status` | `string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `fields` | `object \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `utms` | `object \| null` | No | — |
+| `billing_info` | `Record<string, JsonValue> \| null` | No | — |
+| `nps_score` | `number \| string \| null` | No | — |
+| `nps_comment` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  level?: JsonValue | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  bio?: string | null,
+  location?: string | null,
+  url?: string | null,
+  fb?: string | null,
+  twitter?: string | null,
+  instagram?: string | null,
+  linkedin?: string | null,
+  skype?: string | null,
+  behance?: string | null,
+  dribbble?: string | null,
+  github?: string | null,
+  phone?: string | null,
+  address?: string | null,
+  country?: string | null,
+  birthday?: string | null,
+  company?: string | null,
+  company_size?: string | null,
+  university?: string | null,
+  graduation_year?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="utms full type">
+
+```text
+{
+  fc_utm_source?: string | null,
+  fc_utm_medium?: string | null,
+  fc_utm_campaign?: string | null,
+  fc_utm_term?: string | null,
+  fc_utm_content?: string | null,
+  fc_landing?: string | null,
+  fc_referrer?: string | null,
+  fc_country?: string | null,
+  lc_utm_source?: string | null,
+  lc_utm_medium?: string | null,
+  lc_utm_campaign?: string | null,
+  lc_utm_term?: string | null,
+  lc_utm_content?: string | null,
+  lc_landing?: string | null,
+  lc_referrer?: string | null,
+  lc_country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDetails
+
+`users.updateDetails`
+
+Edit profile details without changing access.
+
+**Risk:** `write`
+
+```ts
+await corsair.learnworlds.api.users.updateDetails({
+	id: '61bb42d5e07e202700000008',
+	body: { username: 'Alex' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  username?: string | null,
+  fields?: {
+    bio?: string,
+    location?: string,
+    url?: string,
+    fb?: string,
+    twitter?: string,
+    instagram?: string,
+    linkedin?: string,
+    skype?: string,
+    behance?: string,
+    dribbble?: string,
+    github?: string,
+    phone?: string,
+    address?: string,
+    country?: string,
+    birthday?: string,
+    company?: string,
+    company_size?: string,
+    university?: string,
+    graduation_year?: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `subscribed_for_marketing_emails` | `boolean \| null` | No | — |
+| `eu_customer` | `boolean \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `is_instructor` | `boolean \| null` | No | — |
+| `is_suspended` | `boolean \| null` | No | — |
+| `is_reporter` | `boolean \| null` | No | — |
+| `role` | `object \| null` | No | — |
+| `is_affiliate` | `boolean \| null` | No | — |
+| `referrer_id` | `string \| number \| null` | No | — |
+| `last_login` | `number \| string \| null` | No | — |
+| `signup_approval_status` | `string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `fields` | `object \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `utms` | `object \| null` | No | — |
+| `billing_info` | `Record<string, JsonValue> \| null` | No | — |
+| `nps_score` | `number \| string \| null` | No | — |
+| `nps_comment` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  level?: JsonValue | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  bio?: string | null,
+  location?: string | null,
+  url?: string | null,
+  fb?: string | null,
+  twitter?: string | null,
+  instagram?: string | null,
+  linkedin?: string | null,
+  skype?: string | null,
+  behance?: string | null,
+  dribbble?: string | null,
+  github?: string | null,
+  phone?: string | null,
+  address?: string | null,
+  country?: string | null,
+  birthday?: string | null,
+  company?: string | null,
+  company_size?: string | null,
+  university?: string | null,
+  graduation_year?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="utms full type">
+
+```text
+{
+  fc_utm_source?: string | null,
+  fc_utm_medium?: string | null,
+  fc_utm_campaign?: string | null,
+  fc_utm_term?: string | null,
+  fc_utm_content?: string | null,
+  fc_landing?: string | null,
+  fc_referrer?: string | null,
+  fc_country?: string | null,
+  lc_utm_source?: string | null,
+  lc_utm_medium?: string | null,
+  lc_utm_campaign?: string | null,
+  lc_utm_term?: string | null,
+  lc_utm_content?: string | null,
+  lc_landing?: string | null,
+  lc_referrer?: string | null,
+  lc_country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRole
+
+`users.updateRole`
+
+Update user role of a user. Changes permissions and assignments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.users.updateRole({
+	id: '61bb42d5e07e202700000008',
+	body: {
+		role_id: '61bb42d5e07e202700000008',
+		assigned_courses: [{ course_id: '651c0f607fe505f71e09b6b4', revenue_share_percentage: 0.25 }, { course_id: '651672a0a46b7ef767032814', revenue_share_percentage: 0.45 }, { course_id: '651672b7adf2e2df5a027d34', revenue_share_percentage: 0.5 }],
+		assigned_seat_offering_ids: ['652647e8ad3bcb5f3703bff4', '652647ba067048eca301a274'],
+		assigned_user_group_ids: ['652647e8ad3bcb5f3703bff4', '652647ba067048eca301a274'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role_id: string | number,
+  assigned_courses?: {
+    course_id?: string | number | null,
+    revenue_share_percentage?: number | null
+  }[],
+  assigned_seat_offering_ids?: (string | number)[],
+  assigned_user_group_ids?: (string | number)[],
+  assigned_segment_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `role_id` | `string \| number \| null` | No | — |
+| `user_role` | `object \| null` | No | — |
+| `assigned_courses` | `object[] \| null` | No | — |
+| `assigned_seat_offering_ids` | `(string \| number)[] \| null` | No | — |
+| `assigned_user_group_ids` | `(string \| number)[] \| null` | No | — |
+| `assigned_segment_id` | `string \| number \| null` | No | — |
+| `assigned_licenses_ids` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user_role full type">
+
+```text
+{
+  id?: string | number | null,
+  access_level?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assigned_courses full type">
+
+```text
+{
+  course_id?: JsonValue | null,
+  revenue_share_percentage?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTags
+
+`users.updateTags`
+
+Update user tags. Tag changes may start automations that send messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.learnworlds.api.users.updateTags({
+	id: '61bb42d5e07e202700000008',
+	body: {
+		tags: ['free', 'hot'],
+		action: 'attach',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags: string[],
+  action: attach | detach
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `subscribed_for_marketing_emails` | `boolean \| null` | No | — |
+| `eu_customer` | `boolean \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `is_instructor` | `boolean \| null` | No | — |
+| `is_suspended` | `boolean \| null` | No | — |
+| `is_reporter` | `boolean \| null` | No | — |
+| `role` | `object \| null` | No | — |
+| `is_affiliate` | `boolean \| null` | No | — |
+| `referrer_id` | `string \| number \| null` | No | — |
+| `last_login` | `number \| string \| null` | No | — |
+| `signup_approval_status` | `string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `fields` | `object \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `utms` | `object \| null` | No | — |
+| `billing_info` | `Record<string, JsonValue> \| null` | No | — |
+| `nps_score` | `number \| string \| null` | No | — |
+| `nps_comment` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  level?: JsonValue | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  bio?: string | null,
+  location?: string | null,
+  url?: string | null,
+  fb?: string | null,
+  twitter?: string | null,
+  instagram?: string | null,
+  linkedin?: string | null,
+  skype?: string | null,
+  behance?: string | null,
+  dribbble?: string | null,
+  github?: string | null,
+  phone?: string | null,
+  address?: string | null,
+  country?: string | null,
+  birthday?: string | null,
+  company?: string | null,
+  company_size?: string | null,
+  university?: string | null,
+  graduation_year?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="utms full type">
+
+```text
+{
+  fc_utm_source?: string | null,
+  fc_utm_medium?: string | null,
+  fc_utm_campaign?: string | null,
+  fc_utm_term?: string | null,
+  fc_utm_content?: string | null,
+  fc_landing?: string | null,
+  fc_referrer?: string | null,
+  fc_country?: string | null,
+  lc_utm_source?: string | null,
+  lc_utm_medium?: string | null,
+  lc_utm_campaign?: string | null,
+  lc_utm_term?: string | null,
+  lc_utm_content?: string | null,
+  lc_landing?: string | null,
+  lc_referrer?: string | null,
+  lc_country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

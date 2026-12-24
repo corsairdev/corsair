@@ -1,0 +1,1887 @@
+---
+title: "LearnWorlds webhooks"
+sidebarTitle: "Webhooks"
+description: "LearnWorlds incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The LearnWorlds plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/learnworlds/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `certificates`
+  - `awarded` (`certificates.awarded`)
+- `courses`
+  - `completed` (`courses.completed`)
+  - `enrolledFree` (`courses.enrolledFree`)
+  - `previewed` (`courses.previewed`)
+- `leads`
+  - `created` (`leads.created`)
+- `payments`
+  - `created` (`payments.created`)
+- `products`
+  - `purchased` (`products.purchased`)
+- `programs`
+  - `completed` (`programs.completed`)
+- `subscriptions`
+  - `canceled` (`subscriptions.canceled`)
+  - `purchased` (`subscriptions.purchased`)
+  - `trialEnding` (`subscriptions.trialEnding`)
+  - `trialStarted` (`subscriptions.trialStarted`)
+  - `updated` (`subscriptions.updated`)
+- `users`
+  - `registered` (`users.registered`)
+  - `tagAdded` (`users.tagAdded`)
+  - `tagRemoved` (`users.tagRemoved`)
+  - `unenrolled` (`users.unenrolled`)
+  - `updated` (`users.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Certificates
+
+### Awarded
+
+`certificates.awarded`
+
+Signed LearnWorlds awardedCertificate notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `awardedCertificate` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        certificates: {
+            awarded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Courses
+
+### Completed
+
+`courses.completed`
+
+Signed LearnWorlds courseCompleted notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `courseCompleted` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        courses: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Enrolled Free
+
+`courses.enrolledFree`
+
+Signed LearnWorlds enrolledFreeCourse notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `enrolledFreeCourse` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        courses: {
+            enrolledFree: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Previewed
+
+`courses.previewed`
+
+Signed LearnWorlds previewedFree notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `previewedFree` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        courses: {
+            previewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Leads
+
+### Created
+
+`leads.created`
+
+Signed LearnWorlds leadCreated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `leadCreated` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        leads: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payments
+
+### Created
+
+`payments.created`
+
+Signed LearnWorlds paymentCreated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `paymentCreated` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        payments: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Products
+
+### Purchased
+
+`products.purchased`
+
+Signed LearnWorlds productBought notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `productBought` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        products: {
+            purchased: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Programs
+
+### Completed
+
+`programs.completed`
+
+Signed LearnWorlds learningProgramCompleted notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `learningProgramCompleted` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        programs: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriptions
+
+### Canceled
+
+`subscriptions.canceled`
+
+Signed LearnWorlds subscriptionPaymentPlanCanceled notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriptionPaymentPlanCanceled` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        subscriptions: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Purchased
+
+`subscriptions.purchased`
+
+Signed LearnWorlds subscriptionPaymentPlanBought notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriptionPaymentPlanBought` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        subscriptions: {
+            purchased: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Trial Ending
+
+`subscriptions.trialEnding`
+
+Signed LearnWorlds subscriptionTrialWillEnd notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriptionTrialWillEnd` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        subscriptions: {
+            trialEnding: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Trial Started
+
+`subscriptions.trialStarted`
+
+Signed LearnWorlds subscriptionTrialStarted notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriptionTrialStarted` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        subscriptions: {
+            trialStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`subscriptions.updated`
+
+Signed LearnWorlds subscriptionUpdated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `subscriptionUpdated` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        subscriptions: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Users
+
+### Registered
+
+`users.registered`
+
+Signed LearnWorlds userRegistered notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `userRegistered` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        users: {
+            registered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tag Added
+
+`users.tagAdded`
+
+Signed LearnWorlds userTagAdded notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `userTagAdded` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        users: {
+            tagAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tag Removed
+
+`users.tagRemoved`
+
+Signed LearnWorlds userTagDeleted notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `userTagDeleted` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        users: {
+            tagRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unenrolled
+
+`users.unenrolled`
+
+Signed LearnWorlds userUnenrolledFromProduct notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `userUnenrolledFromProduct` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        users: {
+            unenrolled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`users.updated`
+
+Signed LearnWorlds userUpdated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `userUpdated` | Yes | — |
+| `school_id` | `number \| string` | Yes | — |
+| `trigger` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string | null,
+  course: {
+    id: number | string | null
+  } | null,
+  user: {
+    id: number | string | null
+  } | null,
+  payment?: {
+    id: number | string | null,
+    user_id: number | string | null,
+    transaction_id: number | string | null
+  } | null,
+  certificate?: {
+    id: number | string | null,
+    course_id: number | string | null
+  } | null,
+  learningProgram: {
+    id: number | string | null
+  } | null,
+  subscription: {
+    id: number | string | null
+  } | null,
+  product: {
+    id: number | string | null
+  } | null,
+  plan: {
+    id: number | string | null
+  } | null,
+  new_plan: {
+    id: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: userUpdated | productBought | enrolledFreeCourse | leadCreated | awardedCertificate | courseCompleted | learningProgramCompleted | subscriptionPaymentPlanBought | subscriptionPaymentPlanCanceled | subscriptionTrialStarted | subscriptionTrialWillEnd | previewedFree | subscriptionUpdated | userUnenrolledFromProduct | userTagAdded | userTagDeleted | paymentCreated | userRegistered,
+  schoolId: number | string,
+  userId: number | string | null,
+  courseId: number | string | null,
+  paymentId: number | string | null,
+  transactionId: number | string | null,
+  certificateId: number | string | null,
+  programId: number | string | null,
+  subscriptionId: number | string | null,
+  productId: number | string | null,
+  planId: number | string | null,
+  newPlanId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+learnworlds({
+    webhookHooks: {
+        users: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
