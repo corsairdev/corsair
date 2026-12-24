@@ -5,6 +5,7 @@ const value = z.unknown();
 const map = z.record(z.string(), z.unknown());
 const id = z.union([z.string().min(1), z.number().int()]);
 const number = z.union([z.number(), z.string()]);
+// A field whose type FieldPulse doesn't say. The list and object forms stay open for the same reason.
 const scalar = z.union([
 	z.string(),
 	z.number(),
@@ -15,13 +16,20 @@ const scalar = z.union([
 
 export const fieldpulseEndpointInputSchemas = {
 	'jobs.list': z.strictObject({
-		page: z.number().int().min(1).optional().describe('Page number.'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		limit: z
 			.number()
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		search: z.string().optional().describe('Search string.'),
 		sort_by: z
 			.string()
@@ -60,8 +68,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		search: z.string().optional().describe('Search string.'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
@@ -158,8 +173,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		search: z.string().optional().describe('Search string'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
@@ -260,8 +282,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		object_type: z.string().optional().describe('Get comment for the object.'),
 		object_id: id.optional().describe('Comment object id'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
@@ -292,8 +321,13 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 50 items per page'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe('Defaults to 50 items per page. Starts at 1.'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 		search: z.string().optional().describe('Search string.'),
 	}),
@@ -304,7 +338,9 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'customFields.create': z.strictObject({
@@ -345,14 +381,21 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		object_type: z
 			.string()
 			.optional()
 			.describe(
 				'Allowed values: customer, job, invoice, item, maintenance_agreement, project, asset, material_list.',
 			),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'customFields.delete': z.strictObject({ customfieldId: id }),
@@ -415,8 +458,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 		customerId: id,
 	}),
@@ -539,8 +589,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		search: z.string().optional().describe('Search string.'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
@@ -705,8 +762,20 @@ export const fieldpulseEndpointInputSchemas = {
 			author_id: id.nullable().optional().describe('Existing user id.'),
 			location_id: id.nullable().optional().describe('Existing location id.'),
 			contract_id: id.nullable().optional().describe('Existing contract id.'),
-			commission_type: z.number().int().min(0).max(3).optional(),
-			commission_percent: z.number().int().min(0).max(100).optional(),
+			commission_type: z
+				.number()
+				.int()
+				.min(0)
+				.max(3)
+				.optional()
+				.describe('From 0 to 3.'),
+			commission_percent: z
+				.number()
+				.int()
+				.min(0)
+				.max(100)
+				.optional()
+				.describe('From 0 to 100.'),
 			invoice_use_logo: z.boolean().nullable().optional(),
 			invoice_show_line_item_unit_price: z.boolean().nullable().optional(),
 			invoice_show_line_item_qty: z.boolean().nullable().optional(),
@@ -725,7 +794,8 @@ export const fieldpulseEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.max(2)
-				.optional(),
+				.optional()
+				.describe('From 0 to 2.'),
 			invoice_amount_due_display_type: z
 				.enum([
 					'remaining_balance',
@@ -736,7 +806,6 @@ export const fieldpulseEndpointInputSchemas = {
 				.optional(),
 			invoice_amount_due_display_value: z.string().optional(),
 			invoice_pdf_title: z.string().max(100).optional(),
-			estimate_status: z.number().int().optional(),
 			theme_id: id.nullable().optional().describe('Existing theme id.'),
 			internal_notes: z.string().nullable().optional(),
 			reference: z.string().nullable().optional(),
@@ -1189,8 +1258,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		sort_by: z
 			.string()
 			.optional()
@@ -1249,8 +1325,20 @@ export const fieldpulseEndpointInputSchemas = {
 			author_id: id.nullable().optional().describe('Existing user id.'),
 			location_id: id.nullable().optional().describe('Existing location id.'),
 			contract_id: id.nullable().optional().describe('Existing contract id.'),
-			commission_type: z.number().int().min(0).max(3).optional(),
-			commission_percent: z.number().int().min(0).max(100).optional(),
+			commission_type: z
+				.number()
+				.int()
+				.min(0)
+				.max(3)
+				.optional()
+				.describe('From 0 to 3.'),
+			commission_percent: z
+				.number()
+				.int()
+				.min(0)
+				.max(100)
+				.optional()
+				.describe('From 0 to 100.'),
 			invoice_use_logo: z.boolean().nullable().optional(),
 			invoice_show_line_item_unit_price: z.boolean().nullable().optional(),
 			invoice_show_line_item_qty: z.boolean().nullable().optional(),
@@ -1269,7 +1357,8 @@ export const fieldpulseEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.max(2)
-				.optional(),
+				.optional()
+				.describe('From 0 to 2.'),
 			invoice_amount_due_display_type: z
 				.enum([
 					'remaining_balance',
@@ -1280,7 +1369,6 @@ export const fieldpulseEndpointInputSchemas = {
 				.optional(),
 			invoice_amount_due_display_value: z.string().optional(),
 			invoice_pdf_title: z.string().max(100).optional(),
-			estimate_status: z.number().int().optional(),
 			theme_id: id.nullable().optional().describe('Existing theme id.'),
 			internal_notes: z.string().nullable().optional(),
 			reference: z.string().nullable().optional(),
@@ -1420,7 +1508,7 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Default 20. Maximum 100'),
+			.describe('Default 20. Maximum 100. Starts at 1.'),
 	}),
 	'estimates.listStatusWorkflows': z.strictObject({
 		limit: z
@@ -1428,7 +1516,9 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'estimates.listStatuses': z.strictObject({
@@ -1437,7 +1527,9 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'invoices.create': z.strictObject({
@@ -1481,8 +1573,20 @@ export const fieldpulseEndpointInputSchemas = {
 			author_id: id.nullable().optional().describe('Existing user id.'),
 			location_id: id.nullable().optional().describe('Existing location id.'),
 			contract_id: id.nullable().optional().describe('Existing contract id.'),
-			commission_type: z.number().int().min(0).max(3).optional(),
-			commission_percent: z.number().int().min(0).max(100).optional(),
+			commission_type: z
+				.number()
+				.int()
+				.min(0)
+				.max(3)
+				.optional()
+				.describe('From 0 to 3.'),
+			commission_percent: z
+				.number()
+				.int()
+				.min(0)
+				.max(100)
+				.optional()
+				.describe('From 0 to 100.'),
 			invoice_use_logo: z.boolean().nullable().optional(),
 			invoice_show_line_item_unit_price: z.boolean().nullable().optional(),
 			invoice_show_line_item_qty: z.boolean().nullable().optional(),
@@ -1501,7 +1605,8 @@ export const fieldpulseEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.max(2)
-				.optional(),
+				.optional()
+				.describe('From 0 to 2.'),
 			invoice_amount_due_display_type: z
 				.enum([
 					'remaining_balance',
@@ -1512,7 +1617,6 @@ export const fieldpulseEndpointInputSchemas = {
 				.optional(),
 			invoice_amount_due_display_value: z.string().optional(),
 			invoice_pdf_title: z.string().max(100).optional(),
-			estimate_status: z.number().int().optional(),
 			theme_id: id.nullable().optional().describe('Existing theme id.'),
 			internal_notes: z.string().nullable().optional(),
 			reference: z.string().nullable().optional(),
@@ -1966,8 +2070,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		sort_by: z
 			.string()
 			.optional()
@@ -2026,8 +2137,20 @@ export const fieldpulseEndpointInputSchemas = {
 			author_id: id.nullable().optional().describe('Existing user id.'),
 			location_id: id.nullable().optional().describe('Existing location id.'),
 			contract_id: id.nullable().optional().describe('Existing contract id.'),
-			commission_type: z.number().int().min(0).max(3).optional(),
-			commission_percent: z.number().int().min(0).max(100).optional(),
+			commission_type: z
+				.number()
+				.int()
+				.min(0)
+				.max(3)
+				.optional()
+				.describe('From 0 to 3.'),
+			commission_percent: z
+				.number()
+				.int()
+				.min(0)
+				.max(100)
+				.optional()
+				.describe('From 0 to 100.'),
 			invoice_use_logo: z.boolean().nullable().optional(),
 			invoice_show_line_item_unit_price: z.boolean().nullable().optional(),
 			invoice_show_line_item_qty: z.boolean().nullable().optional(),
@@ -2046,7 +2169,8 @@ export const fieldpulseEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.max(2)
-				.optional(),
+				.optional()
+				.describe('From 0 to 2.'),
 			invoice_amount_due_display_type: z
 				.enum([
 					'remaining_balance',
@@ -2057,7 +2181,6 @@ export const fieldpulseEndpointInputSchemas = {
 				.optional(),
 			invoice_amount_due_display_value: z.string().optional(),
 			invoice_pdf_title: z.string().max(100).optional(),
-			estimate_status: z.number().int().optional(),
 			theme_id: id.nullable().optional().describe('Existing theme id.'),
 			internal_notes: z.string().nullable().optional(),
 			reference: z.string().nullable().optional(),
@@ -2164,7 +2287,7 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Default 20. Maximum 100'),
+			.describe('Default 20. Maximum 100. Starts at 1.'),
 	}),
 	'invoices.listStatusWorkflows': z.strictObject({
 		limit: z
@@ -2172,7 +2295,9 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'invoices.listStatuses': z.strictObject({
@@ -2181,7 +2306,9 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'invoices.updateLinePrices': z.strictObject({
@@ -2384,8 +2511,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'items.get': z.strictObject({ id: id }),
@@ -2876,7 +3010,7 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Default 20. Maximum 100'),
+			.describe('Default 20. Maximum 100. Starts at 1.'),
 	}),
 	'jobs.listStatuses': z.strictObject({
 		limit: z
@@ -2884,7 +3018,9 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'jobs.listStatusWorkflows': z.strictObject({
@@ -2893,7 +3029,9 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'leadSources.list': z.strictObject({
@@ -2902,8 +3040,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'locations.create': z.strictObject({
@@ -2930,8 +3075,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		object_type: z
 			.string()
 			.optional()
@@ -3120,13 +3272,17 @@ export const fieldpulseEndpointInputSchemas = {
 									.int()
 									.min(1)
 									.optional()
-									.describe('Required if on_demand_generation_method is set.'),
+									.describe(
+										'Required if on_demand_generation_method is set. Starts at 1.',
+									),
 								amount_of_services: z
 									.number()
 									.int()
 									.min(1)
 									.optional()
-									.describe('Required if on_demand_generation_method is set.'),
+									.describe(
+										'Required if on_demand_generation_method is set. Starts at 1.',
+									),
 								unused_services_policy: z
 									.enum(['expire', 'rollover'])
 									.optional()
@@ -3226,7 +3382,11 @@ export const fieldpulseEndpointInputSchemas = {
 							.optional()
 							.describe('Required if creation_method is recurring-billing.'),
 						price_per_bill: z.number().min(0),
-						generation_window_in_month: z.number().int().min(1),
+						generation_window_in_month: z
+							.number()
+							.int()
+							.min(1)
+							.describe('Starts at 1.'),
 						initial_occurrence_estimate_id: id
 							.nullable()
 							.optional()
@@ -3283,13 +3443,20 @@ export const fieldpulseEndpointInputSchemas = {
 		}),
 	}),
 	'maintenanceAgreements.list': z.strictObject({
-		page: z.number().int().min(1).optional().describe('Page number.'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		limit: z
 			.number()
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		search: z.string().optional().describe('Optional text search.'),
 		calculate_count: z
 			.boolean()
@@ -3500,13 +3667,17 @@ export const fieldpulseEndpointInputSchemas = {
 									.int()
 									.min(1)
 									.optional()
-									.describe('Required if on_demand_generation_method is set.'),
+									.describe(
+										'Required if on_demand_generation_method is set. Starts at 1.',
+									),
 								amount_of_services: z
 									.number()
 									.int()
 									.min(1)
 									.optional()
-									.describe('Required if on_demand_generation_method is set.'),
+									.describe(
+										'Required if on_demand_generation_method is set. Starts at 1.',
+									),
 								unused_services_policy: z
 									.enum(['expire', 'rollover'])
 									.optional()
@@ -3605,7 +3776,11 @@ export const fieldpulseEndpointInputSchemas = {
 							.optional()
 							.describe('Required if creation_method is recurring-billing.'),
 						price_per_bill: z.number().min(0),
-						generation_window_in_month: z.number().int().min(1),
+						generation_window_in_month: z
+							.number()
+							.int()
+							.min(1)
+							.describe('Starts at 1.'),
 						initial_occurrence_estimate_id: id
 							.nullable()
 							.optional()
@@ -3963,13 +4138,18 @@ export const fieldpulseEndpointInputSchemas = {
 		}),
 	}),
 	'materialLists.list': z.strictObject({
-		page: z.number().int().min(1).optional().describe('Page number.'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		limit: z
 			.number()
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 50 items per page'),
+			.describe('Defaults to 50 items per page. Starts at 1.'),
 		search: z.string().optional().describe('Search string.'),
 		calculate_count: z
 			.boolean()
@@ -4021,8 +4201,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		sort_by: z
 			.string()
 			.optional()
@@ -4061,8 +4248,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'projects.create': z
@@ -4131,13 +4325,20 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		sort_by: z
 			.string()
 			.optional()
 			.describe('Allowed values: cuid, name,status_id,completion_percentage'),
 		sort_dir: z.string().optional().describe('Allowed values: asc, desc'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		search: z.string().optional().describe('Search string.'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
@@ -4331,8 +4532,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'purchaseOrders.delete': z.strictObject({ id: id }),
@@ -4499,8 +4707,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		sort_by: z
 			.string()
 			.optional()
@@ -4559,8 +4774,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		object_type: z
 			.string()
 			.optional()
@@ -4594,8 +4816,15 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
-		page: z.number().int().min(1).optional().describe('Page number.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Page number. Starts at 1.'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'timesheets.create': z.strictObject({
@@ -4629,7 +4858,9 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		user_id: id.optional().describe('Filter by user id'),
 		in_time: z.string().optional().describe('Clock in time UNIX timestamp.'),
 		out_time: z.string().optional().describe('Clock out time UNIX timestamp'),
@@ -4875,7 +5106,9 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'vendors.get': z.strictObject({ id: id }),
@@ -4886,7 +5119,9 @@ export const fieldpulseEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Defaults to 20 items per page, maximum 100 items allowed.'),
+			.describe(
+				'Defaults to 20 items per page, maximum 100 items allowed. Starts at 1.',
+			),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
 	'account.getApiVersion': z.strictObject({}),
@@ -4932,8 +5167,20 @@ export const fieldpulseEndpointInputSchemas = {
 			author_id: id.nullable().optional().describe('Existing user id.'),
 			location_id: id.nullable().optional().describe('Existing location id.'),
 			contract_id: id.nullable().optional().describe('Existing contract id.'),
-			commission_type: z.number().int().min(0).max(3).optional(),
-			commission_percent: z.number().int().min(0).max(100).optional(),
+			commission_type: z
+				.number()
+				.int()
+				.min(0)
+				.max(3)
+				.optional()
+				.describe('From 0 to 3.'),
+			commission_percent: z
+				.number()
+				.int()
+				.min(0)
+				.max(100)
+				.optional()
+				.describe('From 0 to 100.'),
 			invoice_use_logo: z.boolean().nullable().optional(),
 			invoice_show_line_item_unit_price: z.boolean().nullable().optional(),
 			invoice_show_line_item_qty: z.boolean().nullable().optional(),
@@ -4952,7 +5199,8 @@ export const fieldpulseEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.max(2)
-				.optional(),
+				.optional()
+				.describe('From 0 to 2.'),
 			invoice_amount_due_display_type: z
 				.enum([
 					'remaining_balance',
@@ -5453,8 +5701,20 @@ export const fieldpulseEndpointInputSchemas = {
 			author_id: id.nullable().optional().describe('Existing user id.'),
 			location_id: id.nullable().optional().describe('Existing location id.'),
 			contract_id: id.nullable().optional().describe('Existing contract id.'),
-			commission_type: z.number().int().min(0).max(3).optional(),
-			commission_percent: z.number().int().min(0).max(100).optional(),
+			commission_type: z
+				.number()
+				.int()
+				.min(0)
+				.max(3)
+				.optional()
+				.describe('From 0 to 3.'),
+			commission_percent: z
+				.number()
+				.int()
+				.min(0)
+				.max(100)
+				.optional()
+				.describe('From 0 to 100.'),
 			invoice_use_logo: z.boolean().nullable().optional(),
 			invoice_show_line_item_unit_price: z.boolean().nullable().optional(),
 			invoice_show_line_item_qty: z.boolean().nullable().optional(),
@@ -5473,7 +5733,8 @@ export const fieldpulseEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.max(2)
-				.optional(),
+				.optional()
+				.describe('From 0 to 2.'),
 			invoice_amount_due_display_type: z
 				.enum([
 					'remaining_balance',
@@ -6006,8 +6267,20 @@ export const fieldpulseEndpointInputSchemas = {
 			author_id: id.nullable().optional().describe('Existing user id.'),
 			location_id: id.nullable().optional().describe('Existing location id.'),
 			contract_id: id.nullable().optional().describe('Existing contract id.'),
-			commission_type: z.number().int().min(0).max(3).optional(),
-			commission_percent: z.number().int().min(0).max(100).optional(),
+			commission_type: z
+				.number()
+				.int()
+				.min(0)
+				.max(3)
+				.optional()
+				.describe('From 0 to 3.'),
+			commission_percent: z
+				.number()
+				.int()
+				.min(0)
+				.max(100)
+				.optional()
+				.describe('From 0 to 100.'),
 			invoice_use_logo: z.boolean().nullable().optional(),
 			invoice_show_line_item_unit_price: z.boolean().nullable().optional(),
 			invoice_show_line_item_qty: z.boolean().nullable().optional(),
@@ -6026,7 +6299,8 @@ export const fieldpulseEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.max(2)
-				.optional(),
+				.optional()
+				.describe('From 0 to 2.'),
 			invoice_amount_due_display_type: z
 				.enum([
 					'remaining_balance',
@@ -6520,8 +6794,20 @@ export const fieldpulseEndpointInputSchemas = {
 			author_id: id.nullable().optional().describe('Existing user id.'),
 			location_id: id.nullable().optional().describe('Existing location id.'),
 			contract_id: id.nullable().optional().describe('Existing contract id.'),
-			commission_type: z.number().int().min(0).max(3).optional(),
-			commission_percent: z.number().int().min(0).max(100).optional(),
+			commission_type: z
+				.number()
+				.int()
+				.min(0)
+				.max(3)
+				.optional()
+				.describe('From 0 to 3.'),
+			commission_percent: z
+				.number()
+				.int()
+				.min(0)
+				.max(100)
+				.optional()
+				.describe('From 0 to 100.'),
 			invoice_use_logo: z.boolean().nullable().optional(),
 			invoice_show_line_item_unit_price: z.boolean().nullable().optional(),
 			invoice_show_line_item_qty: z.boolean().nullable().optional(),
@@ -6540,7 +6826,8 @@ export const fieldpulseEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.max(2)
-				.optional(),
+				.optional()
+				.describe('From 0 to 2.'),
 			invoice_amount_due_display_type: z
 				.enum([
 					'remaining_balance',
@@ -7121,13 +7408,17 @@ export const fieldpulseEndpointInputSchemas = {
 									.int()
 									.min(1)
 									.optional()
-									.describe('Required if on_demand_generation_method is set.'),
+									.describe(
+										'Required if on_demand_generation_method is set. Starts at 1.',
+									),
 								amount_of_services: z
 									.number()
 									.int()
 									.min(1)
 									.optional()
-									.describe('Required if on_demand_generation_method is set.'),
+									.describe(
+										'Required if on_demand_generation_method is set. Starts at 1.',
+									),
 								unused_services_policy: z
 									.enum(['expire', 'rollover'])
 									.optional()
@@ -7204,7 +7495,11 @@ export const fieldpulseEndpointInputSchemas = {
 							.optional()
 							.describe('Required if creation_method is recurring-billing.'),
 						price_per_bill: z.number().min(0),
-						generation_window_in_month: z.number().int().min(1),
+						generation_window_in_month: z
+							.number()
+							.int()
+							.min(1)
+							.describe('Starts at 1.'),
 						initial_occurrence_estimate_id: id
 							.nullable()
 							.optional()

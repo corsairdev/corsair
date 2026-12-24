@@ -20,6 +20,8 @@ type Case = {
 	// The request body depends on the operation.
 	body: unknown;
 	status?: number;
+	// What the caller gets, where it differs from the raw reply. Its shape depends on the operation too.
+	result?: unknown;
 };
 const wire: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -52,7 +54,9 @@ it.each(wire)('$id $method', async (c) => {
 			headers: { 'Content-Type': 'application/json' },
 		}),
 	);
-	expect(await call(c.id, c.args)).toBeDefined();
+	expect(await call(c.id, c.args)).toEqual(
+		Object.hasOwn(c, 'result') ? c.result : c.response,
+	);
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [url, init] = mock.mock.calls[0]!;
 	expect(String(url)).toBe(c.url);
@@ -78,6 +82,19 @@ it('rejects malformed replies and never replays an ambiguous change', async () =
 	);
 	expect(mock).toHaveBeenCalledTimes(2);
 });
+it.each(['<html>Gateway</html>', '{"id":'])(
+	'says that a change went through when only its reply %j is unreadable',
+	async (body) => {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(call(change.id, change.args)).rejects.toThrow(
+			/accepted the change, but its reply couldn't be read\. Check the outcome/,
+		);
+		mock.mockResolvedValueOnce(new Response(body));
+		const e = await call(readCase.id, readCase.args).catch((x: Error) => x);
+		expect(e).toBeInstanceOf(Error);
+		expect(String(e)).not.toContain('accepted the change');
+	},
+);
 it.each([readCase, change])(
 	'keeps status and Retry-After on $id without exposing request data',
 	async (c) => {
@@ -133,12 +150,14 @@ it('reads failures sent with status 200', async () => {
 	expect(e).toMatchObject({ status: 403 });
 	expect(String(e)).toMatch(/Developer Platform/);
 	expect(String(e)).not.toContain('private words');
-	mock.mockResolvedValueOnce(
-		Response.json({ error: true, response: 'private words' }),
-	);
-	await expect(call('jobs.get', { jobId: 1 })).rejects.toMatchObject({
-		status: 400,
-	});
+	for (const error of [true, 'true', 'Not allowed', 1]) {
+		mock.mockResolvedValueOnce(
+			Response.json({ error, response: 'private words' }),
+		);
+		await expect(call('jobs.get', { jobId: 1 })).rejects.toMatchObject({
+			status: 400,
+		});
+	}
 });
 it('waits until the time in RateLimit-Reset', async () => {
 	mock.mockResolvedValueOnce(
@@ -187,7 +206,7 @@ it('accepts the empty record FieldPulse documents for a finished change', async 
 });
 it('asks for a status on a new job and a view on agreements', async () => {
 	const { args } = wire.find((w) => w.id === 'jobs.create')! as {
-		args: { body: Record<string, unknown> };
+		args: { body: { status?: number } };
 	};
 	const { status: _, ...body } = args.body;
 	for (const extra of [{}, { status_id: 4 }])
@@ -235,6 +254,7 @@ it('keeps lines, status, notices and vendor orders out of plain writes', async (
 	for (const [id, extra] of [
 		['invoices.update', { line_items: [] }],
 		['invoices.update', { status: 6 }],
+		['estimates.update', { estimate_status: 2 }],
 		['estimates.update', { line_items: [] }],
 		['customers.update', { notify_self_assigned: true }],
 		[
