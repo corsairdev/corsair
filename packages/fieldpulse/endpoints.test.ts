@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { parse } from './client';
 import { endpointMeta } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import type { fieldpulseEndpointSchemas } from './index';
@@ -171,5 +172,62 @@ it('keeps fields it does not know and values of another type', async () => {
 	);
 	expect(await call('jobs.get', { jobId: 1 })).toMatchObject({
 		response: { id: 1, status: 'In Progress', customer: { id: 2 } },
+	});
+});
+it('accepts the empty record FieldPulse documents for a finished change', async () => {
+	for (const id of ['customers.create', 'customers.update']) {
+		mock.mockResolvedValueOnce(Response.json({ error: false, response: {} }));
+		expect(await call(id, wire.find((w) => w.id === id)!.args)).toEqual({
+			error: false,
+			response: {},
+		});
+	}
+	mock.mockResolvedValueOnce(Response.json({ error: false, response: {} }));
+	await expect(call('jobs.get', { jobId: 1 })).rejects.toThrow();
+});
+it('asks for a status on a new job and a view on agreements', async () => {
+	const { args } = wire.find((w) => w.id === 'jobs.create')! as {
+		args: { body: Record<string, unknown> };
+	};
+	const { status: _, ...body } = args.body;
+	for (const extra of [{}, { status_id: 4 }])
+		await expect(
+			call('jobs.create', { body: { ...body, ...extra } }),
+		).rejects.toThrow(/Invalid/);
+	await expect(call('maintenanceAgreements.list', {})).rejects.toThrow(/view/);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('sends pages, searches and switches in the address', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(wire.find((w) => w.id === 'customers.list')!.response),
+	);
+	await call('customers.list', {
+		page: 2,
+		limit: 50,
+		search: 'A & B',
+		calculate_count: false,
+	});
+	expect(
+		Object.fromEntries(new URL(String(mock.mock.calls[0]![0])).searchParams),
+	).toEqual({
+		page: '2',
+		limit: '50',
+		search: 'A & B',
+		calculate_count: 'false',
+	});
+});
+it('reads long decimals and long ids in one reply', () => {
+	const note = 'a "9007199254740993" \\ 1';
+	expect(
+		parse(
+			'{"lat":0.123456789012345678,"far":-1.5e300,"id":9007199254740993,"note":' +
+				JSON.stringify(note) +
+				'}',
+		),
+	).toEqual({
+		lat: 0.123456789012345678,
+		far: -1.5e300,
+		id: '9007199254740993',
+		note,
 	});
 });

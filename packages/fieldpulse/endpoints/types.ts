@@ -3302,143 +3302,162 @@ export const fieldpulseEndpointInputSchemas = {
 				.describe('Array of tag ids.'),
 		}),
 	}),
-	'jobs.create': z.strictObject({
-		body: z.strictObject({
-			customer_id: id.describe('Existing customer id.'),
-			project_id: id.nullable().optional().describe('Existing project id.'),
-			job_type: z.string().max(150),
-			subtitle: z.string().max(150).optional(),
-			status: z
-				.literal([1, 2, 3, 4, 5, 6])
-				.optional()
-				.describe('Required if status_id is not set.'),
-			status_id: id.optional().describe('Required if status is not set.'),
-			status_workflow_id: id
-				.optional()
-				.describe('Required if status_id is set.'),
-			start_time: z.number().int().nullable().optional().describe('Timestamp.'),
-			end_time: z.number().int().nullable().optional().describe('Timestamp.'),
-			due_date: z.number().int().nullable().optional().describe('Timestamp.'),
-			billing: z.number().int(),
-			notes: z.string().max(7500).optional(),
-			field_notes: z.string().max(5000).optional(),
-			location_id: id.nullable().optional().describe('Existing location id.'),
-			generate_invoice: z.boolean().optional(),
-			type: z.enum(['task', 'job']).optional(),
-			is_template: z.boolean().optional(),
-			in_progress_status_log: z.number().int().nullable().optional(),
-			template_id: id
-				.nullable()
-				.optional()
-				.describe('Existing job template id.'),
-			hazardco_swms_id: id
-				.nullable()
-				.optional()
-				.describe('Existing swms file id.'),
-			maintenance_agreement_id: id
-				.nullable()
-				.optional()
-				.describe('Existing maintenance agreement id.'),
-			maintenance_occurrence_id: id
-				.nullable()
-				.optional()
-				.describe('Existing maintenance occurrence id.'),
-			recurring_parent_id: id
-				.nullable()
-				.optional()
-				.describe('Existing job recurring id.'),
-			task_category_id: id
-				.nullable()
-				.optional()
-				.describe('Existing task category id.'),
-			customer_contact_id: id
-				.nullable()
-				.optional()
-				.describe('Existing customer contact id.'),
-			assignments: z
-				.array(
-					z.strictObject({
-						team_id: id.nullable().optional().describe('Existing team id.'),
-						assigned_members: z
-							.array(z.number().int())
-							.describe('Existing user ids.'),
-					}),
-				)
-				.optional(),
-			customfields: z
-				.array(
-					z.strictObject({
-						id: id
-							.nullable()
-							.optional()
-							.describe('Required if field_instance_id is not set.'),
-						field_instance_id: id
-							.nullable()
-							.optional()
-							.describe('Required if id is not set.'),
-						value: z.string().describe('Custom value.'),
-					}),
-				)
-				.nullable()
-				.optional()
-				.describe('Array of custom fields.'),
-			visits: z
-				.array(
-					z.strictObject({
-						status: z
-							.literal([1, 2, 3, 4, 5, 6])
-							.nullable()
-							.optional()
-							.describe(
-								'1 = new, 2 = in progress, 3 = pending, 4 = completed, 5 = canceled, 6 = on the way.',
-							),
-						title: z.string().nullable().optional(),
-						subtitle: z.string().nullable().optional(),
-						is_visible: z.boolean().optional(),
-						start_time: z
-							.number()
-							.int()
-							.nullable()
-							.optional()
-							.describe('Timestamp.'),
-						end_time: z
-							.number()
-							.int()
-							.nullable()
-							.optional()
-							.describe('Timestamp.'),
-					}),
-				)
-				.nullable()
-				.optional(),
-			tags: z.array(z.number().int()).optional().describe('Array of tag ids.'),
-			customer_arrival_window_start_time: z
-				.number()
-				.int()
-				.nullable()
-				.optional()
-				.describe('Timestamp.'),
-			customer_arrival_window_end_time: z
-				.number()
-				.int()
-				.nullable()
-				.optional()
-				.describe('Timestamp.'),
-			asset_ids: z
-				.array(id)
-				.optional()
-				.describe('Array of existing assets ids.'),
-			qb_time_class_id: id
-				.nullable()
-				.optional()
-				.describe('Existing Quickbooks Time class id.'),
-			is_visible: z.boolean().optional().describe('To hide/show the job.'),
-			status_based_button_workflow_id: id
-				.nullable()
-				.optional()
-				.describe('Existing Status Based Button Workflow id.'),
-		}),
-	}),
+	'jobs.create': z
+		.strictObject({
+			body: z.strictObject({
+				customer_id: id.describe('Existing customer id.'),
+				project_id: id.nullable().optional().describe('Existing project id.'),
+				job_type: z.string().max(150),
+				subtitle: z.string().max(150).optional(),
+				status: z
+					.literal([1, 2, 3, 4, 5, 6])
+					.optional()
+					.describe('Required if status_id is not set.'),
+				status_id: id.optional().describe('Required if status is not set.'),
+				status_workflow_id: id
+					.optional()
+					.describe('Required if status_id is set.'),
+				start_time: z
+					.number()
+					.int()
+					.nullable()
+					.optional()
+					.describe('Timestamp.'),
+				end_time: z.number().int().nullable().optional().describe('Timestamp.'),
+				due_date: z.number().int().nullable().optional().describe('Timestamp.'),
+				billing: z.number().int(),
+				notes: z.string().max(7500).optional(),
+				field_notes: z.string().max(5000).optional(),
+				location_id: id.nullable().optional().describe('Existing location id.'),
+				generate_invoice: z.boolean().optional(),
+				type: z.enum(['task', 'job']).optional(),
+				is_template: z.boolean().optional(),
+				in_progress_status_log: z.number().int().nullable().optional(),
+				template_id: id
+					.nullable()
+					.optional()
+					.describe('Existing job template id.'),
+				hazardco_swms_id: id
+					.nullable()
+					.optional()
+					.describe('Existing swms file id.'),
+				maintenance_agreement_id: id
+					.nullable()
+					.optional()
+					.describe('Existing maintenance agreement id.'),
+				maintenance_occurrence_id: id
+					.nullable()
+					.optional()
+					.describe('Existing maintenance occurrence id.'),
+				recurring_parent_id: id
+					.nullable()
+					.optional()
+					.describe('Existing job recurring id.'),
+				task_category_id: id
+					.nullable()
+					.optional()
+					.describe('Existing task category id.'),
+				customer_contact_id: id
+					.nullable()
+					.optional()
+					.describe('Existing customer contact id.'),
+				assignments: z
+					.array(
+						z.strictObject({
+							team_id: id.nullable().optional().describe('Existing team id.'),
+							assigned_members: z
+								.array(z.number().int())
+								.describe('Existing user ids.'),
+						}),
+					)
+					.optional(),
+				customfields: z
+					.array(
+						z.strictObject({
+							id: id
+								.nullable()
+								.optional()
+								.describe('Required if field_instance_id is not set.'),
+							field_instance_id: id
+								.nullable()
+								.optional()
+								.describe('Required if id is not set.'),
+							value: z.string().describe('Custom value.'),
+						}),
+					)
+					.nullable()
+					.optional()
+					.describe('Array of custom fields.'),
+				visits: z
+					.array(
+						z.strictObject({
+							status: z
+								.literal([1, 2, 3, 4, 5, 6])
+								.nullable()
+								.optional()
+								.describe(
+									'1 = new, 2 = in progress, 3 = pending, 4 = completed, 5 = canceled, 6 = on the way.',
+								),
+							title: z.string().nullable().optional(),
+							subtitle: z.string().nullable().optional(),
+							is_visible: z.boolean().optional(),
+							start_time: z
+								.number()
+								.int()
+								.nullable()
+								.optional()
+								.describe('Timestamp.'),
+							end_time: z
+								.number()
+								.int()
+								.nullable()
+								.optional()
+								.describe('Timestamp.'),
+						}),
+					)
+					.nullable()
+					.optional(),
+				tags: z
+					.array(z.number().int())
+					.optional()
+					.describe('Array of tag ids.'),
+				customer_arrival_window_start_time: z
+					.number()
+					.int()
+					.nullable()
+					.optional()
+					.describe('Timestamp.'),
+				customer_arrival_window_end_time: z
+					.number()
+					.int()
+					.nullable()
+					.optional()
+					.describe('Timestamp.'),
+				asset_ids: z
+					.array(id)
+					.optional()
+					.describe('Array of existing assets ids.'),
+				qb_time_class_id: id
+					.nullable()
+					.optional()
+					.describe('Existing Quickbooks Time class id.'),
+				is_visible: z.boolean().optional().describe('To hide/show the job.'),
+				status_based_button_workflow_id: id
+					.nullable()
+					.optional()
+					.describe('Existing Status Based Button Workflow id.'),
+			}),
+		})
+		.refine(
+			(v) =>
+				v.body.status !== undefined ||
+				(v.body.status_id !== undefined &&
+					v.body.status_workflow_id !== undefined),
+			{
+				message: 'Give a status, or a status_id with its status_workflow_id',
+				path: ['body', 'status'],
+			},
+		),
 	'jobs.delete': z.strictObject({ jobId: id }),
 	'jobs.get': z.strictObject({
 		with_custom_fields: z
@@ -4023,8 +4042,7 @@ export const fieldpulseEndpointInputSchemas = {
 				'Optional. Read with boolean(), which accepts true, false, 1, 0, and the strings true, false, on, off, yes, no, 1, and 0.',
 			),
 		view: z
-			.string()
-			.optional()
+			.enum(['list', 'search'])
 			.describe('Required. Chooses the column set and the response resource.'),
 		next_service_date_from: z
 			.string()
@@ -6711,12 +6729,103 @@ export const fieldpulseEndpointInputSchemas = {
 	'maintenanceAgreements.replaceMessages': z.strictObject({
 		id: id,
 		body: z.strictObject({
+			customer_id: id
+				.nullable()
+				.optional()
+				.describe('Required if is_template is false or not set.'),
 			title: z.string().max(255),
 			status_id: id.describe('Object type maintenance_agreement.'),
 			status_workflow_id: id
 				.nullable()
 				.optional()
 				.describe('Object type maintenance_agreement.'),
+			is_template: z.boolean().nullable().optional(),
+			services_routines: z
+				.array(
+					z.strictObject({
+						id: id.nullable().optional().describe('Omit to create.'),
+						title: z.string().max(255),
+						rrule: z
+							.string()
+							.nullable()
+							.optional()
+							.describe('Valid rrule. Required if type is scheduled.'),
+						type: z.enum(['scheduled', 'on-demand']),
+						asset_ids: z
+							.array(id)
+							.nullable()
+							.optional()
+							.describe('Array of existing asset ids.'),
+						schedule_generation_method: z
+							.strictObject({
+								creation_method: z
+									.enum(['manual', 'automatic'])
+									.nullable()
+									.optional()
+									.describe('Required if schedule_generation_method is set.'),
+								automatic_creation_method: z
+									.enum(['automatic', 'find-availability', 'fixed'])
+									.optional()
+									.describe('Required if schedule_generation_method is set.'),
+								generation_window_in_month: z
+									.literal([1, 2, 3, 6, 12, 13, 18, 24])
+									.optional()
+									.describe('Required if schedule_generation_method is set.'),
+								set_job_template: z
+									.boolean()
+									.nullable()
+									.optional()
+									.describe(
+										'Must be true when automatic_creation_method is fixed.',
+									),
+								job_template_id: id
+									.nullable()
+									.optional()
+									.describe('Required if set_job_template is true.'),
+								fixed_method_rrule: z
+									.string()
+									.nullable()
+									.optional()
+									.describe('Valid rrule with no start or end.'),
+								scheduled_details: z
+									.array(value)
+									.nullable()
+									.optional()
+									.describe('Stored as sent.'),
+							})
+							.optional()
+							.describe('Required if type is scheduled.'),
+						on_demand_generation_method: z
+							.strictObject({
+								generation_window_in_month: z
+									.number()
+									.int()
+									.min(1)
+									.optional()
+									.describe('Required if on_demand_generation_method is set.'),
+								amount_of_services: z
+									.number()
+									.int()
+									.min(1)
+									.optional()
+									.describe('Required if on_demand_generation_method is set.'),
+								unused_services_policy: z
+									.enum(['expire', 'rollover'])
+									.optional()
+									.describe('Required if on_demand_generation_method is set.'),
+								set_job_template: z.boolean().nullable().optional(),
+								job_template_id: id
+									.nullable()
+									.optional()
+									.describe('Required if set_job_template is true.'),
+							})
+							.optional()
+							.describe('Required if type is on-demand.'),
+					}),
+				)
+				.max(5)
+				.optional()
+				.describe('Full list. An active agreement requires at least one.'),
 			communication: z
 				.array(
 					z.strictObject({
@@ -6757,6 +6866,37 @@ export const fieldpulseEndpointInputSchemas = {
 					}),
 				)
 				.describe('Full list. Triggers omitted from the payload are deleted.'),
+			billing_routines: z
+				.array(
+					z.strictObject({
+						id: id
+							.nullable()
+							.optional()
+							.describe('On update, must belong to this agreement.'),
+						title: z.string().max(255),
+						creation_method: z.enum(['manual', 'recurring-billing']),
+						rrule: z
+							.string()
+							.nullable()
+							.optional()
+							.describe('Valid rrule. Required if creation_method is manual.'),
+						recurring_billing_id: id
+							.nullable()
+							.optional()
+							.describe('Required if creation_method is recurring-billing.'),
+						price_per_bill: z.number().min(0),
+						generation_window_in_month: z.number().int().min(1),
+						initial_occurrence_estimate_id: id
+							.nullable()
+							.optional()
+							.describe(
+								'Mutually exclusive with initial_occurrence_invoice_id.',
+							),
+					}),
+				)
+				.max(1)
+				.optional()
+				.describe('An active agreement requires exactly one.'),
 		}),
 	}),
 } as const;
@@ -6796,7 +6936,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'assetCategories.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			title: scalar.nullish(),
 			updated_at: scalar.nullish(),
 		}),
@@ -6827,7 +6967,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'assetCategories.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			title: scalar.nullish(),
 			updated_at: scalar.nullish(),
 		}),
@@ -6835,7 +6975,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'assets.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			title: scalar.nullish(),
 			status: scalar.nullish(),
 			customer_id: scalar.nullish(),
@@ -6929,7 +7069,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'assets.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			title: scalar.nullish(),
 			status: scalar.nullish(),
 			customer_id: scalar.nullish(),
@@ -6958,7 +7098,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'comments.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			text: scalar.nullish(),
 			commentable_id: scalar.nullish(),
 			commentable_type: scalar.nullish(),
@@ -6995,7 +7135,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'comments.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			text: scalar.nullish(),
 			commentable_id: scalar.nullish(),
 			commentable_type: scalar.nullish(),
@@ -7027,7 +7167,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'customFields.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			name: scalar.nullish(),
 			position: scalar.nullish(),
 			permission: scalar.nullish(),
@@ -7076,7 +7216,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'customFields.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			name: scalar.nullish(),
 			position: scalar.nullish(),
 			permission: scalar.nullish(),
@@ -7090,7 +7230,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'customerContacts.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			first_name: scalar.nullish(),
 			last_name: scalar.nullish(),
 			email: scalar.nullish(),
@@ -7119,7 +7259,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'customers.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			first_name: scalar.nullish(),
 			last_name: scalar.nullish(),
 			display_name: scalar.nullish(),
@@ -7213,7 +7353,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'customers.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			first_name: scalar.nullish(),
 			last_name: scalar.nullish(),
 			display_name: scalar.nullish(),
@@ -7259,7 +7399,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'customerContacts.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			first_name: scalar.nullish(),
 			last_name: scalar.nullish(),
 			email: scalar.nullish(),
@@ -7272,7 +7412,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'estimates.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			customer_id: scalar.nullish(),
 			job_id: scalar.nullish(),
 			status_id: scalar.nullish(),
@@ -7366,7 +7506,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'estimates.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			customer_id: scalar.nullish(),
 			job_id: scalar.nullish(),
 			status_id: scalar.nullish(),
@@ -7420,7 +7560,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'invoices.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			customer_id: scalar.nullish(),
 			job_id: scalar.nullish(),
 			status: scalar.nullish(),
@@ -7514,7 +7654,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'invoices.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			customer_id: scalar.nullish(),
 			job_id: scalar.nullish(),
 			status: scalar.nullish(),
@@ -7572,7 +7712,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'items.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			name: scalar.nullish(),
 			default_taxable: scalar.nullish(),
 			default_description: scalar.nullish(),
@@ -7662,7 +7802,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'items.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			name: scalar.nullish(),
 			default_taxable: scalar.nullish(),
 			default_description: scalar.nullish(),
@@ -7691,7 +7831,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'jobs.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			customer_id: scalar.nullish(),
 			project_id: scalar.nullish(),
 			job_type: scalar.nullish(),
@@ -7753,7 +7893,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'jobs.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			customer_id: scalar.nullish(),
 			project_id: scalar.nullish(),
 			job_type: scalar.nullish(),
@@ -7814,7 +7954,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'locations.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			object_type: scalar.nullish(),
 			object_id: scalar.nullish(),
 			title: scalar.nullish(),
@@ -7878,7 +8018,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'locations.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			object_type: scalar.nullish(),
 			object_id: scalar.nullish(),
 			title: scalar.nullish(),
@@ -7905,7 +8045,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'maintenanceAgreements.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			customer_id: scalar.nullish(),
 			title: scalar.nullish(),
 			status_id: scalar.nullish(),
@@ -7981,7 +8121,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'maintenanceAgreements.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			customer_id: scalar.nullish(),
 			title: scalar.nullish(),
 			status_id: scalar.nullish(),
@@ -8024,7 +8164,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'materialLists.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			is_template: scalar.nullish(),
 			customer_id: scalar.nullish(),
 			author_id: scalar.nullish(),
@@ -8058,7 +8198,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'materialLists.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			is_template: scalar.nullish(),
 			customer_id: scalar.nullish(),
 			author_id: scalar.nullish(),
@@ -8095,7 +8235,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'payments.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			invoice_id: scalar.nullish(),
 			payment_date: scalar.nullish(),
 			amount: scalar.nullish(),
@@ -8144,7 +8284,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'payments.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			invoice_id: scalar.nullish(),
 			payment_date: scalar.nullish(),
 			amount: scalar.nullish(),
@@ -8165,7 +8305,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'projects.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			customer_id: scalar.nullish(),
 			name: scalar.nullish(),
 			description: scalar.nullish(),
@@ -8229,7 +8369,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'projects.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			customer_id: scalar.nullish(),
 			name: scalar.nullish(),
 			description: scalar.nullish(),
@@ -8248,7 +8388,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'purchaseOrders.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			vendor_type: scalar.nullish(),
 			vendor_id: scalar.nullish(),
 			vendor_name: scalar.nullish(),
@@ -8342,7 +8482,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'purchaseOrders.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			vendor_type: scalar.nullish(),
 			vendor_id: scalar.nullish(),
 			vendor_name: scalar.nullish(),
@@ -8371,7 +8511,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'subtasks.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			title: scalar.nullish(),
 			status: scalar.nullish(),
 			due_date: scalar.nullish(),
@@ -8429,7 +8569,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'subtasks.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			title: scalar.nullish(),
 			status: scalar.nullish(),
 			due_date: scalar.nullish(),
@@ -8446,7 +8586,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'tags.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			type: scalar.nullish(),
 			title: scalar.nullish(),
 			color: scalar.nullish(),
@@ -8483,7 +8623,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'tags.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			type: scalar.nullish(),
 			title: scalar.nullish(),
 			color: scalar.nullish(),
@@ -8500,7 +8640,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'timesheets.create': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			user_id: scalar.nullish(),
 			clock_in_title: scalar.nullish(),
 			clock_out_title: scalar.nullish(),
@@ -8573,7 +8713,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'timesheets.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			user_id: scalar.nullish(),
 			clock_in_title: scalar.nullish(),
 			clock_out_title: scalar.nullish(),
@@ -8624,7 +8764,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'users.update': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			phone: scalar.nullish(),
 			notes: scalar.nullish(),
 			hourly_billing_rate: scalar.nullish(),
@@ -8701,7 +8841,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'invoices.updateAndEmail': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			customer_id: scalar.nullish(),
 			job_id: scalar.nullish(),
 			status: scalar.nullish(),
@@ -8730,7 +8870,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'estimates.updateAndEmail': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			customer_id: scalar.nullish(),
 			job_id: scalar.nullish(),
 			status_id: scalar.nullish(),
@@ -8759,7 +8899,7 @@ export const fieldpulseEndpointOutputSchemas = {
 	'maintenanceAgreements.replaceMessages': z.looseObject({
 		error: z.boolean().nullish(),
 		response: z.looseObject({
-			id: number,
+			id: number.nullish(),
 			customer_id: scalar.nullish(),
 			title: scalar.nullish(),
 			status_id: scalar.nullish(),

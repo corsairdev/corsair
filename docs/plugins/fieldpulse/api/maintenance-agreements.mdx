@@ -109,7 +109,7 @@ Creates a maintenance agreement without automatic messages to the customer.
 
 ```ts
 await corsair.fieldpulse.api.maintenanceAgreements.create({
-	body: { title: 'Smith', status_id: 1201 },
+	body: { title: 'Spring tune-up', status_id: 1201 },
 });
 ```
 
@@ -224,7 +224,7 @@ await corsair.fieldpulse.api.maintenanceAgreements.create({
 
 ```text
 {
-  id: number | string,
+  id?: number | string | null,
   customer_id?: string | number | boolean | any[] | Record<string, any> | null,
   title?: string | number | boolean | any[] | Record<string, any> | null,
   status_id?: string | number | boolean | any[] | Record<string, any> | null,
@@ -474,7 +474,7 @@ Lists maintenance agreements.
 **Risk:** `read`
 
 ```ts
-await corsair.fieldpulse.api.maintenanceAgreements.list({});
+await corsair.fieldpulse.api.maintenanceAgreements.list({ view: 'list' });
 ```
 
 **Input**
@@ -485,7 +485,7 @@ await corsair.fieldpulse.api.maintenanceAgreements.list({});
 | `limit` | `number` | No | Defaults to 20 items per page, maximum 100 items allowed. |
 | `search` | `string` | No | Optional text search. |
 | `calculate_count` | `boolean` | No | Optional. Read with boolean(), which accepts true, false, 1, 0, and the strings true, false, on, off, yes, no, 1, and 0. |
-| `view` | `string` | No | Required. Chooses the column set and the response resource. |
+| `view` | `list \| search` | Yes | Required. Chooses the column set and the response resource. |
 | `next_service_date_from` | `string` | No | Optional unix timestamp. |
 | `next_service_date_to` | `string` | No | Optional unix timestamp, the end of the service-occurrence window. |
 | `next_billing_date_from` | `string` | No | Optional unix timestamp. |
@@ -540,7 +540,7 @@ await corsair.fieldpulse.api.maintenanceAgreements.list({});
 
 `maintenanceAgreements.replaceMessages`
 
-Replaces the automatic emails and texts of a maintenance agreement, such as reminders before a visit. Messages you leave out are deleted.
+Replaces the automatic emails and texts of a maintenance agreement, such as reminders before a visit. Messages you leave out are deleted. FieldPulse asks for customer_id and the current routines too, so read the agreement first.
 
 **Risk:** `destructive`
 
@@ -548,7 +548,7 @@ Replaces the automatic emails and texts of a maintenance agreement, such as remi
 await corsair.fieldpulse.api.maintenanceAgreements.replaceMessages({
 	id: '1201',
 	body: {
-		title: 'Smith',
+		title: 'Spring tune-up',
 		status_id: 1201,
 		communication: [{
 			send_type: 'email',
@@ -574,9 +574,34 @@ await corsair.fieldpulse.api.maintenanceAgreements.replaceMessages({
 
 ```text
 {
+  customer_id?: string | number | null,
   title: string,
   status_id: string | number,
   status_workflow_id?: string | number | null,
+  is_template?: boolean | null,
+  services_routines?: {
+    id?: string | number | null,
+    title: string,
+    rrule?: string | null,
+    type: scheduled | on-demand,
+    asset_ids?: (string | number)[] | null,
+    schedule_generation_method?: {
+      creation_method?: manual | automatic | null,
+      automatic_creation_method?: automatic | find-availability | fixed,
+      generation_window_in_month?: 1 | 2 | 3 | 6 | 12 | 13 | 18 | 24,
+      set_job_template?: boolean | null,
+      job_template_id?: string | number | null,
+      fixed_method_rrule?: string | null,
+      scheduled_details?: any[] | null
+    },
+    on_demand_generation_method?: {
+      generation_window_in_month?: number,
+      amount_of_services?: number,
+      unused_services_policy?: expire | rollover,
+      set_job_template?: boolean | null,
+      job_template_id?: string | number | null
+    }
+  }[],
   communication: {
     id?: string | number | null,
     send_type: email | sms,
@@ -590,6 +615,16 @@ await corsair.fieldpulse.api.maintenanceAgreements.replaceMessages({
     body: string,
     send_to_users: boolean,
     send_to_customer: boolean
+  }[],
+  billing_routines?: {
+    id?: string | number | null,
+    title: string,
+    creation_method: manual | recurring-billing,
+    rrule?: string | null,
+    recurring_billing_id?: string | number | null,
+    price_per_bill: number,
+    generation_window_in_month: number,
+    initial_occurrence_estimate_id?: string | number | null
   }[]
 }
 ```
@@ -610,7 +645,7 @@ await corsair.fieldpulse.api.maintenanceAgreements.replaceMessages({
 
 ```text
 {
-  id: number | string,
+  id?: number | string | null,
   customer_id?: string | number | boolean | any[] | Record<string, any> | null,
   title?: string | number | boolean | any[] | Record<string, any> | null,
   status_id?: string | number | boolean | any[] | Record<string, any> | null,
@@ -648,7 +683,7 @@ Updates a maintenance agreement. Its automatic messages stay as they are.
 ```ts
 await corsair.fieldpulse.api.maintenanceAgreements.update({
 	id: '1201',
-	body: { title: 'Smith', status_id: 1201 },
+	body: { title: 'Spring tune-up', status_id: 1201 },
 });
 ```
 
@@ -757,7 +792,7 @@ await corsair.fieldpulse.api.maintenanceAgreements.update({
 
 ```text
 {
-  id: number | string,
+  id?: number | string | null,
   customer_id?: string | number | boolean | any[] | Record<string, any> | null,
   title?: string | number | boolean | any[] | Record<string, any> | null,
   status_id?: string | number | boolean | any[] | Record<string, any> | null,

@@ -93,7 +93,7 @@ pnpm add @corsair-dev/fieldpulse
 | `maintenanceAgreements.disconnectJob` | `fieldpulse.api.maintenanceAgreements.disconnectJob` | `write` | Unlinks a job from a service date of a maintenance agreement. The job stays. |
 | `maintenanceAgreements.get` | `fieldpulse.api.maintenanceAgreements.get` | `read` | Returns a maintenance agreement by id. |
 | `maintenanceAgreements.list` | `fieldpulse.api.maintenanceAgreements.list` | `read` | Lists maintenance agreements. |
-| `maintenanceAgreements.replaceMessages` | `fieldpulse.api.maintenanceAgreements.replaceMessages` | `destructive` | Replaces the automatic emails and texts of a maintenance agreement, such as reminders before a visit. Messages you leave out are deleted. |
+| `maintenanceAgreements.replaceMessages` | `fieldpulse.api.maintenanceAgreements.replaceMessages` | `destructive` | Replaces the automatic emails and texts of a maintenance agreement, such as reminders before a visit. Messages you leave out are deleted. FieldPulse asks for customer_id and the current routines too, so read the agreement first. |
 | `maintenanceAgreements.update` | `fieldpulse.api.maintenanceAgreements.update` | `write` | Updates a maintenance agreement. Its automatic messages stay as they are. |
 | `materialLists.connect` | `fieldpulse.api.materialLists.connect` | `write` | Links a material list to a job, estimate or another record. |
 | `materialLists.connectItems` | `fieldpulse.api.materialLists.connectItems` | `write` | Links some items of a material list to a job, estimate or another record. |
