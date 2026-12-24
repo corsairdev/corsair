@@ -91,6 +91,7 @@ export const endpoints = {
 		move: operation('forms.move'),
 		restore: operation('forms.restore'),
 		update: operation('forms.update'),
+		setNotifications: operation('forms.setNotifications'),
 		setSharing: operation('forms.setSharing'),
 		setPassword: operation('forms.setPassword'),
 		scheduleClose: operation('forms.scheduleClose'),

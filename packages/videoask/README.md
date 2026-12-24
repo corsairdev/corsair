@@ -35,6 +35,7 @@ pnpm add @corsair-dev/videoask
 | `forms.restore` | `videoask.api.forms.restore` | `write` | Bring back a videoask deleted in the last 30 days. Use null as folder_id for the root folder. It can be answered again. |
 | `forms.scheduleClose` | `videoask.api.forms.scheduleClose` | `destructive` | Set when a videoask stops taking answers, and the message people see after that. Use null as expired_at to keep it open. |
 | `forms.search` | `videoask.api.forms.search` | `read` | Find videoasks by words in the title, oldest first. Pass the returned id to forms.get. |
+| `forms.setNotifications` | `videoask.api.forms.setNotifications` | `destructive` | Choose whether VideoAsk emails contacts when you send them a message. |
 | `forms.setPassword` | `videoask.api.forms.setPassword` | `destructive` | Protect a videoask with a password, or remove the protection so anyone with the link can answer. |
 | `forms.setSharing` | `videoask.api.forms.setSharing` | `destructive` | Make all answers or messages of a videoask public or private. Public ones can be opened by anyone with the link. |
 | `forms.update` | `videoask.api.forms.update` | `write` | Edit the title, look, language, contact fields, end screen or variables of a videoask. Fields left out keep their values, but variables replaces the whole list. Use forms.setSharing, forms.setPassword and forms.scheduleClose for access. |

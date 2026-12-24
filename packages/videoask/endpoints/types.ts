@@ -468,9 +468,15 @@ export const videoaskEndpointInputSchemas = {
 			custom_language: identifier.nullable().optional(),
 			variables: z.array(z.strictObject({ key: z.string() })).optional(),
 			reply_media_time_limit: z.number().int().positive().optional(),
-			notifications: z
-				.strictObject({ send_contact_message_emails: z.boolean() })
-				.optional(),
+		}),
+		organization_id: segment.optional(),
+	}),
+	'forms.setNotifications': z.strictObject({
+		form_id: segment,
+		body: z.strictObject({
+			notifications: z.strictObject({
+				send_contact_message_emails: z.boolean(),
+			}),
 		}),
 		organization_id: segment.optional(),
 	}),
@@ -985,6 +991,7 @@ export const videoaskEndpointOutputSchemas = {
 	'forms.move': z.union([form, z.null()]),
 	'forms.restore': form,
 	'forms.update': form,
+	'forms.setNotifications': form,
 	'forms.setSharing': form,
 	'forms.setPassword': z.union([form, z.null()]),
 	'forms.scheduleClose': form,

@@ -146,6 +146,15 @@ export const routes = {
 			'Edit the title, look, language, contact fields, end screen or variables of a videoask. Fields left out keep their values, but variables replaces the whole list. Use forms.setSharing, forms.setPassword and forms.scheduleClose for access.',
 		headers: { 'organization-id': 'organization_id' },
 	},
+	'forms.setNotifications': {
+		method: 'PATCH',
+		path: '/forms/{form_id}',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Choose whether VideoAsk emails contacts when you send them a message.',
+		headers: { 'organization-id': 'organization_id' },
+	},
 	'forms.setSharing': {
 		method: 'PATCH',
 		path: '/forms/{form_id}',
