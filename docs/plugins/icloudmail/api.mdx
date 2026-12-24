@@ -1,0 +1,1117 @@
+---
+title: "iCloud Mail API reference"
+sidebarTitle: "API"
+description: "API reference for the iCloud Mail plugin in Corsair: every `icloudmail.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get the connected address, the owner's name and the inbox's message counts
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudmail.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `name` | `string` | No | The name on the last mail the owner sent. |
+| `messages` | `number` | Yes | Messages in the inbox. |
+| `unread` | `number` | Yes | Unread messages in the inbox. |
+
+
+
+---
+
+## Drafts
+
+### create
+
+`drafts.create`
+
+Save a draft in the Drafts mailbox for the owner to check and send, new or as an answer to a message
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudmail.api.drafts.create({ replyToMessageId: 'SU5CT1g.1700000000.42', text: 'Yes, that works.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
+| `subject` | `string` | No | — |
+| `cc` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
+| `bcc` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
+| `text` | `string` | No | The message as plain text. |
+| `html` | `string` | No | The message as HTML. Without text, a plain text version is made from it. |
+| `attachments` | `object[]` | No | Files to attach, 20 MB together: a fileId or a link each. |
+| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain (default: the connected address). |
+| `fromName` | `string` | No | The name recipients see (default: the one on the last mail sent). |
+| `replyTo` | `string \| string[]` | No | Where answers should go, when not to the sender. |
+| `replyToMessageId` | `string` | No | Make it an answer to this message: to, subject and the quoted text come from it unless you give your own. |
+| `replyAll` | `boolean` | No | With replyToMessageId: answer everyone on the message. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The draft, for drafts.update, drafts.send and messages.get. |
+
+
+
+---
+
+### delete
+
+`drafts.delete`
+
+Throw a draft away. It goes to the trash
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudmail.api.drafts.delete({ messageId: 'RHJhZnRz.1700000004.7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The draft. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### send
+
+`drafts.send`
+
+Send a draft as it is and take it out of Drafts
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudmail.api.drafts.send({ messageId: 'RHJhZnRz.1700000004.7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The draft. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | No | The copy in the Sent mailbox, when it was saved. |
+| `internetMessageId` | `string` | Yes | The Message-ID header, the same for every recipient. |
+| `to` | `string[]` | Yes | Every address it was sent to, cc and bcc included. |
+| `rejected` | `string[]` | No | Addresses iCloud refused. The others still got it. |
+| `savedToSent` | `boolean` | Yes | — |
+
+
+
+---
+
+### update
+
+`drafts.update`
+
+Change a draft. Only what you give changes; a new text or html replaces the whole message
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudmail.api.drafts.update({ messageId: 'RHJhZnRz.1700000004.7', text: 'Yes, Friday at noon works.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The draft. |
+| `to` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
+| `subject` | `string` | No | — |
+| `cc` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
+| `bcc` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
+| `text` | `string` | No | The message as plain text. |
+| `html` | `string` | No | The message as HTML. Without text, a plain text version is made from it. |
+| `attachments` | `object[]` | No | The files the draft should have from now on, instead of those it has. Leave out to keep them. |
+| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain (default: the connected address). |
+| `fromName` | `string` | No | The name recipients see (default: the one on the last mail sent). |
+| `replyTo` | `string \| string[]` | No | Where answers should go, when not to the sender. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The draft, for drafts.update, drafts.send and messages.get. |
+
+
+
+---
+
+## Mailboxes
+
+### create
+
+`mailboxes.create`
+
+Add a mailbox (folder)
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudmail.api.mailboxes.create({ path: 'Trips/2027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | The name, or "Parent/Name" to put it inside another. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`mailboxes.delete`
+
+Delete a mailbox (folder) and every message in it, for good. Move the messages out first to keep them
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudmail.api.mailboxes.delete({ mailbox: 'Trips/Lisbon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox` | `string` | Yes | Its path, from mailboxes.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### list
+
+`mailboxes.list`
+
+List the mailboxes (folders) with their message counts
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudmail.api.mailboxes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailboxes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mailboxes full type">
+
+```text
+{
+  path: string,
+  name: string,
+  role?: inbox | sent | drafts | trash | junk | archive,
+  messages?: number,
+  unread?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rename
+
+`mailboxes.rename`
+
+Rename a mailbox (folder) or move it into another. Ids of the messages in it change
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudmail.api.mailboxes.rename({ mailbox: 'Trips/2027', newPath: 'Trips/Lisbon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox` | `string` | Yes | Its path now. |
+| `newPath` | `string` | Yes | The new path. Another parent moves it there. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+
+
+
+---
+
+## Messages
+
+### delete
+
+`messages.delete`
+
+Delete messages for good, on all the owner's devices. messages.trash can be undone; this can not
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudmail.api.messages.delete({
+	messageIds: ['SU5CT1g.1700000000.42'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageIds` | `string[]` | Yes | Up to 100 message ids. They may be in different mailboxes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `number` | Yes | How many messages were changed. |
+| `missing` | `string[]` | No | Ids of messages that are no longer there. |
+
+
+
+---
+
+### export
+
+`messages.export`
+
+Get a whole message as an .eml file, to keep or hand to another app
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudmail.api.messages.export({ messageId: 'SU5CT1g.1700000000.42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message id, from messages.list or messages.search. It changes when the message moves to another mailbox. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### forward
+
+`messages.forward`
+
+Send a message on to someone else, with its attachments
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudmail.api.messages.forward({ messageId: 'SU5CT1g.1700000000.42', to: 'cy@example.com', text: 'For you.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message id, from messages.list or messages.search. It changes when the message moves to another mailbox. |
+| `to` | `string \| string[]` | Yes | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
+| `cc` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
+| `bcc` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
+| `text` | `string` | No | The message as plain text. |
+| `html` | `string` | No | The message as HTML. Without text, a plain text version is made from it. |
+| `withAttachments` | `boolean` | No | Send the message's files along (default true). |
+| `attachments` | `object[]` | No | More files to attach. |
+| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain (default: the connected address). |
+| `fromName` | `string` | No | The name recipients see (default: the one on the last mail sent). |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | No | The copy in the Sent mailbox, when it was saved. |
+| `internetMessageId` | `string` | Yes | The Message-ID header, the same for every recipient. |
+| `to` | `string[]` | Yes | Every address it was sent to, cc and bcc included. |
+| `rejected` | `string[]` | No | Addresses iCloud refused. The others still got it. |
+| `savedToSent` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`messages.get`
+
+Read a message: its full text, people and list of attachments. It stays unread
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudmail.api.messages.get({ messageId: 'SU5CT1g.1700000000.42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message id, from messages.list or messages.search. It changes when the message moves to another mailbox. |
+| `html` | `boolean` | No | Also return the HTML version (default false). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Pass it as messageId to the other operations. |
+| `mailbox` | `string` | Yes | — |
+| `from` | `object` | No | — |
+| `to` | `object[]` | Yes | — |
+| `cc` | `object[]` | No | — |
+| `subject` | `string` | Yes | — |
+| `date` | `string` | No | When it arrived. |
+| `unread` | `boolean` | Yes | — |
+| `flagged` | `boolean` | Yes | — |
+| `answered` | `boolean` | Yes | — |
+| `bcc` | `object[]` | No | — |
+| `replyTo` | `object[]` | No | — |
+| `internetMessageId` | `string` | No | — |
+| `text` | `string` | Yes | The whole message as plain text. |
+| `textCut` | `boolean` | No | The text was longer than 200,000 characters. |
+| `html` | `string` | No | — |
+| `attachments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  name?: string,
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  name?: string,
+  email: string
+}[]
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  name?: string,
+  email: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  name?: string,
+  email: string
+}[]
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  name?: string,
+  email: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  attachmentId: string,
+  filename: string,
+  contentType: string,
+  size: number,
+  inline?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAttachment
+
+`messages.getAttachment`
+
+Get one file attached to a message
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudmail.api.messages.getAttachment({ messageId: 'SU5CT1g.1700000000.42', attachmentId: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message id, from messages.list or messages.search. It changes when the message moves to another mailbox. |
+| `attachmentId` | `string` | Yes | From messages.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getThread
+
+`messages.getThread`
+
+List the whole conversation a message belongs to, the owner's own answers included
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudmail.api.messages.getThread({ messageId: 'SU5CT1g.1700000000.42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message id, from messages.list or messages.search. It changes when the message moves to another mailbox. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | The conversation, oldest first: from the inbox, sent mail, the archive and the mailbox the message is in. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id: string,
+  mailbox: string,
+  from?: {
+    name?: string,
+    email: string
+  },
+  to: {
+    name?: string,
+    email: string
+  }[],
+  cc?: {
+    name?: string,
+    email: string
+  }[],
+  subject: string,
+  date?: string,
+  unread: boolean,
+  flagged: boolean,
+  answered: boolean,
+  attachments: number,
+  preview?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`messages.list`
+
+List the messages of a mailbox, newest first, with sender, subject and first words. Default: the inbox
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudmail.api.messages.list({ mailbox: 'inbox', unread: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox` | `string` | No | inbox, sent, drafts, trash, junk or archive, or a path from mailboxes.list. |
+| `unread` | `boolean` | No | true for unread only, false for read only. |
+| `flagged` | `boolean` | No | true for flagged only. |
+| `limit` | `number` | No | Most messages to return (default 25, at most 100). |
+| `cursor` | `string` | No | nextCursor from the last page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | Newest in the mailbox first. |
+| `nextCursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id: string,
+  mailbox: string,
+  from?: {
+    name?: string,
+    email: string
+  },
+  to: {
+    name?: string,
+    email: string
+  }[],
+  cc?: {
+    name?: string,
+    email: string
+  }[],
+  subject: string,
+  date?: string,
+  unread: boolean,
+  flagged: boolean,
+  answered: boolean,
+  attachments: number,
+  preview?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`messages.move`
+
+Move messages to another mailbox: archive them, file them in a folder, or take them out of junk or trash
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudmail.api.messages.move({
+	messageIds: ['SU5CT1g.1700000000.42'],
+	mailbox: 'archive',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageIds` | `string[]` | Yes | Up to 100 message ids. They may be in different mailboxes. |
+| `mailbox` | `string` | Yes | Where to: inbox, archive, junk and so on, or a path from mailboxes.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `number` | Yes | How many messages were changed. |
+| `missing` | `string[]` | No | Ids of messages that are no longer there. |
+| `mailbox` | `string` | Yes | Where they are now. |
+| `moved` | `object[]` | Yes | The id each message has now, as far as iCloud says. |
+
+<AccordionGroup>
+<Accordion title="moved full type">
+
+```text
+{
+  messageId: string,
+  newMessageId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reply
+
+`messages.reply`
+
+Answer a message, or everyone on it, in the same conversation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudmail.api.messages.reply({ messageId: 'SU5CT1g.1700000000.42', text: 'Yes, that works.', replyAll: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message id, from messages.list or messages.search. It changes when the message moves to another mailbox. |
+| `text` | `string` | No | The message as plain text. |
+| `html` | `string` | No | The message as HTML. Without text, a plain text version is made from it. |
+| `replyAll` | `boolean` | No | Answer everyone on the message (default false). |
+| `quote` | `boolean` | No | Put the message answered below the answer (default true). |
+| `cc` | `string \| string[]` | No | More people to copy. |
+| `bcc` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
+| `attachments` | `object[]` | No | Files to attach, 20 MB together: a fileId or a link each. |
+| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain (default: the connected address). |
+| `fromName` | `string` | No | The name recipients see (default: the one on the last mail sent). |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | No | The copy in the Sent mailbox, when it was saved. |
+| `internetMessageId` | `string` | Yes | The Message-ID header, the same for every recipient. |
+| `to` | `string[]` | Yes | Every address it was sent to, cc and bcc included. |
+| `rejected` | `string[]` | No | Addresses iCloud refused. The others still got it. |
+| `savedToSent` | `boolean` | Yes | — |
+
+
+
+---
+
+### search
+
+`messages.search`
+
+Find messages by words, sender, recipient, subject, date or state, in one mailbox or in all but trash and junk
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudmail.api.messages.search({ from: 'bo@example.com', subject: 'invoice', since: '2026-12-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox` | `string` | No | Search only here: inbox, sent, archive and so on, or a path from mailboxes.list (default: everywhere but trash and junk). |
+| `text` | `string` | No | Words anywhere in the message, as one phrase. |
+| `from` | `string` | No | Part of the sender's name or address. |
+| `to` | `string` | No | Part of a recipient's name or address. |
+| `subject` | `string` | No | — |
+| `since` | `string` | No | Received on this day or later, as YYYY-MM-DD. |
+| `before` | `string` | No | Received before this day, as YYYY-MM-DD. |
+| `unread` | `boolean` | No | — |
+| `flagged` | `boolean` | No | — |
+| `limit` | `number` | No | Most messages to return (default 25, at most 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | Newest first. |
+| `total` | `number` | Yes | How many matched. When it is more than returned, narrow the search or set before to go further back. |
+| `notSearched` | `string[]` | No | Mailboxes left out, because the account has too many. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id: string,
+  mailbox: string,
+  from?: {
+    name?: string,
+    email: string
+  },
+  to: {
+    name?: string,
+    email: string
+  }[],
+  cc?: {
+    name?: string,
+    email: string
+  }[],
+  subject: string,
+  date?: string,
+  unread: boolean,
+  flagged: boolean,
+  answered: boolean,
+  attachments: number,
+  preview?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### send
+
+`messages.send`
+
+Send an email from the iCloud Mail address. A copy goes to the Sent mailbox
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudmail.api.messages.send({
+	to: ['bo@example.com'],
+	subject: 'The plan',
+	text: 'Here it is.',
+	attachments: ['https://example.com/plan.pdf'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string \| string[]` | Yes | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
+| `subject` | `string` | Yes | — |
+| `cc` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
+| `bcc` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
+| `text` | `string` | No | The message as plain text. |
+| `html` | `string` | No | The message as HTML. Without text, a plain text version is made from it. |
+| `attachments` | `object[]` | No | Files to attach, 20 MB together: a fileId or a link each. |
+| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain (default: the connected address). |
+| `fromName` | `string` | No | The name recipients see (default: the one on the last mail sent). |
+| `replyTo` | `string \| string[]` | No | Where answers should go, when not to the sender. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | No | The copy in the Sent mailbox, when it was saved. |
+| `internetMessageId` | `string` | Yes | The Message-ID header, the same for every recipient. |
+| `to` | `string[]` | Yes | Every address it was sent to, cc and bcc included. |
+| `rejected` | `string[]` | No | Addresses iCloud refused. The others still got it. |
+| `savedToSent` | `boolean` | Yes | — |
+
+
+
+---
+
+### trash
+
+`messages.trash`
+
+Move messages to the trash. iCloud empties it after 30 days, and messages.move takes them out again
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudmail.api.messages.trash({
+	messageIds: ['SU5CT1g.1700000000.42'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageIds` | `string[]` | Yes | Up to 100 message ids. They may be in different mailboxes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `number` | Yes | How many messages were changed. |
+| `missing` | `string[]` | No | Ids of messages that are no longer there. |
+| `mailbox` | `string` | Yes | Where they are now. |
+| `moved` | `object[]` | Yes | The id each message has now, as far as iCloud says. |
+
+<AccordionGroup>
+<Accordion title="moved full type">
+
+```text
+{
+  messageId: string,
+  newMessageId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`messages.update`
+
+Mark messages as read or unread, or flag and unflag them
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudmail.api.messages.update({
+	messageIds: ['SU5CT1g.1700000000.42'],
+	unread: false,
+	flagged: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageIds` | `string[]` | Yes | Up to 100 message ids. They may be in different mailboxes. |
+| `unread` | `boolean` | No | false marks them as read. |
+| `flagged` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `number` | Yes | How many messages were changed. |
+| `missing` | `string[]` | No | Ids of messages that are no longer there. |
+
+
+
+---
+
