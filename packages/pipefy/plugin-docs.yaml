@@ -1,0 +1,974 @@
+displayName: Pipefy
+domain: pipefy.com
+description: 'Run Pipefy processes: create, move and update cards, manage pipes, phases and database records, send
+  emails from cards, and export reports.'
+category: projects
+readmeAuthLine: In Pipefy, a Super Admin opens Members and Permissions > Service Accounts and clicks Create Service
+  Account. Open the new account and copy its Client ID and Client Secret. Then add the service account to the pipes
+  and databases it should work on, as it sees only those.
+recommendedAuth: api_key
+connect:
+  fields:
+    client_id:
+      required: true
+      label: Client ID
+      placeholder: AbC123xyz
+      example: AbC123xyz
+    api_key:
+      required: true
+      label: Client Secret
+      placeholder: The secret shown next to the Client ID
+  check:
+    op: users.me
+overviewNote: 'In Pipefy, a Super Admin opens Members and Permissions > Service Accounts and clicks Create Service
+  Account. Open the new account and copy its Client ID and Client Secret. Then add the service account to the pipes
+  and databases it should work on, as it sees only those.
+
+
+  Start with organizations.list for ids, then pipes.search and pipes.get for phases, labels and field ids. Most
+  calls take the numeric id; the ones named Uuid take the uuid that the same replies give. Lists return `nodes`
+  with `pageInfo`: pass endCursor back as after while hasNextPage is true, with at most 50 items a page. Field values
+  are set by field id, such as "customer_name". Creating or moving a card runs the automations and webhooks of its
+  pipe. A reply names the parts this account may not see in `unreadable`. Pipefy does not sign its webhooks, so
+  this plugin does not receive them.
+
+
+  [Pipefy API reference](https://developers.pipefy.com/reference)'
+examples:
+  read:
+    path: cards.list
+    title: List the cards of a pipe
+    args:
+      pipe_id: '301234567'
+      first: 20
+  write:
+    path: cards.move
+    title: Move a card to another phase
+    args:
+      card_id: '987654321'
+      destination_phase_id: '316983122'
+apiExamples:
+  users.me:
+    args: {}
+  users.get:
+    args:
+      id: '123456'
+  users.suggest:
+    args:
+      orgUuid: example
+  users.setFavoritePipes:
+    args:
+      pipeIds:
+      - abc123
+  organizations.list:
+    args: {}
+  organizations.get:
+    args:
+      id: abc123
+  organizations.getSettings:
+    args:
+      id: abc123
+  organizations.create:
+    args:
+      name: Example
+  organizations.update:
+    args:
+      id: abc123
+  organizations.delete:
+    args:
+      id: abc123
+  organizations.updateAiSettings:
+    args:
+      organizationUuid: example
+  members.list:
+    args:
+      organizationId: abc123
+  members.listOfPipe:
+    args:
+      pipeId: abc123
+  members.listOfDatabase:
+    args:
+      tableId: abc123
+  members.invite:
+    args:
+      emails:
+      - email: sam@example.org
+        role_name: example
+  members.setRole:
+    args:
+      member:
+        role_name: example
+        user_id: abc123
+  members.setRoles:
+    args:
+      members:
+      - role_name: example
+        user_id: abc123
+  members.removeFromOrganization:
+    args:
+      email: sam@example.org
+      organization_id: abc123
+  members.removeFromPipe:
+    args:
+      pipeUuid: example
+  members.removeUserFromPipe:
+    args:
+      email: sam@example.org
+      pipe_id: abc123
+  members.removeFromDatabase:
+    args:
+      email: sam@example.org
+      table_id: abc123
+  members.export:
+    args:
+      organizationUuid: example
+  roles.listAvailable:
+    args:
+      resourceType: organization
+      resourceUuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+  roles.listAssignable:
+    args:
+      organizationUuid: example
+  roles.listChoosable:
+    args:
+      organizationUuid: example
+  roles.getPermissions:
+    args:
+      roleId: abc123
+  roles.create:
+    args:
+      orgId: '980700673'
+      referenceRole: admin
+      title: Billing Management
+  roles.setPermissions:
+    args:
+      permissionIds:
+      - '1'
+      - '5'
+      - '12'
+      - '23'
+      - '45'
+      roleId: '149'
+  roles.delete:
+    args:
+      roleId: '149'
+  groups.list:
+    args:
+      organizationUuid: example
+  groups.get:
+    args:
+      uuid: example
+  groups.listMembers:
+    args:
+      groupUuid: example
+  groups.listOwners:
+    args:
+      groupUuid: example
+  groups.listPossibleOwners:
+    args:
+      groupUuid: example
+  groups.listInterfaces:
+    args:
+      groupUuid: example
+  groups.create:
+    args:
+      organizationUuid: example
+      name: Example
+  groups.addMembers:
+    args:
+      groupUuid: example
+  serviceAccounts.create:
+    args:
+      name: Example
+      organizationUuid: example
+      role: example
+  serviceAccounts.delete:
+    args:
+      organizationUuid: example
+      serviceAccountUuid: example
+  pipes.search:
+    args:
+      organizationId: abc123
+  pipes.list:
+    args:
+      ids:
+      - abc123
+  pipes.get:
+    args:
+      id: abc123
+  pipes.create:
+    args:
+      name: Example
+      organization_id: abc123
+  pipes.update:
+    args:
+      id: abc123
+  pipes.setPublicForm:
+    args:
+      id: abc123
+  pipes.clone:
+    args:
+      organization_id: abc123
+      pipe_template_ids:
+      - abc123
+  pipes.delete:
+    args:
+      id: abc123
+  pipes.listTemplates:
+    args: {}
+  pipes.setSummaryFields:
+    args:
+      summary_attributes:
+      - example
+  pipes.setHiddenButtons:
+    args:
+      repoUuid: example
+  phases.get:
+    args:
+      id: abc123
+  phases.create:
+    args:
+      name: Example
+      pipe_id: abc123
+  phases.update:
+    args:
+      id: abc123
+      name: Example
+  phases.updateSettings:
+    args:
+      id: abc123
+  phases.setMoves:
+    args:
+      phaseId: abc123
+      targetPhaseIds:
+      - abc123
+  phases.delete:
+    args:
+      id: abc123
+  phases.setPublicForm:
+    args:
+      cardId: abc123
+      enable: true
+  fields.create:
+    args:
+      label: example
+      phase_id: abc123
+      type: example
+  fields.update:
+    args:
+      id: abc123
+      label: example
+  fields.delete:
+    args:
+      id: abc123
+  fields.archive:
+    args:
+      uuid: 1ea56732-9009-4b8f-a112-cafe4ec057fe
+  fields.unarchive:
+    args:
+      uuid: 1ea56732-9009-4b8f-a112-cafe4ec057fe
+  fields.moveUp:
+    args:
+      uuid: example
+  fields.moveDown:
+    args:
+      uuid: example
+  fields.listDependencies:
+    args:
+      fieldUuid: example
+  fieldConditions.list:
+    args:
+      phaseId: abc123
+  fieldConditions.get:
+    args:
+      id: abc123
+  fieldConditions.create:
+    args:
+      actions:
+      - actionId: abc123
+        id: abc123
+        phaseFieldId: abc123
+        phaseId: abc123
+        whenEvaluator: true
+      condition:
+        expressions:
+        - {}
+        expressions_structure:
+        - - example
+      name: Example
+      phaseId: abc123
+  fieldConditions.update:
+    args:
+      id: abc123
+  fieldConditions.setOrder:
+    args:
+      fieldConditionIds:
+      - abc123
+      phaseId: abc123
+  fieldConditions.delete:
+    args:
+      id: abc123
+  labels.create:
+    args:
+      color: '#2f80ed'
+      name: Example
+  labels.update:
+    args:
+      color: '#2f80ed'
+      id: abc123
+      name: Example
+  labels.delete:
+    args:
+      id: abc123
+  cards.list:
+    args:
+      pipe_id: abc123
+  cards.listAll:
+    args:
+      pipeId: abc123
+  cards.listInPhase:
+    args:
+      phaseId: abc123
+  cards.find:
+    args:
+      pipeId: abc123
+      search:
+        fieldId: abc123
+        fieldValue: example
+  cards.search:
+    args:
+      organizationId: '300000000'
+      pipeIds:
+      - 1234
+      pagination:
+        page: 1
+        perPage: 50
+      sortBy:
+        field: title
+        direction: asc
+  cards.query:
+    args:
+      repoId: '301234567'
+  cards.get:
+    args:
+      id: abc123
+  cards.getRequest:
+    args:
+      id: abc123
+  cards.create:
+    args:
+      pipe_id: abc123
+  cards.update:
+    args:
+      id: abc123
+  cards.updateField:
+    args:
+      card_id: abc123
+      field_id: abc123
+      new_value:
+      - example
+  cards.updateFields:
+    args:
+      nodeId: abc123
+      values:
+      - fieldId: abc123
+        value:
+        - example
+        operation: ADD
+  cards.move:
+    args:
+      card_id: abc123
+      destination_phase_id: abc123
+  cards.duplicate:
+    args:
+      cardId: abc123
+  cards.delete:
+    args:
+      id: abc123
+  cards.connect:
+    args:
+      childId: abc123
+      parentId: abc123
+      sourceId: abc123
+      sourceType: example
+  cards.listActivities:
+    args:
+      cardUuid: example
+  cards.import:
+    args:
+      pipeId: abc123
+      url: https://example.org/page
+  cards.listImports:
+    args:
+      pipeId: abc123
+  cards.listDeleted:
+    args:
+      pipeId: abc123
+  comments.create:
+    args:
+      card_id: abc123
+      text: example
+  comments.update:
+    args:
+      id: abc123
+      text: example
+  comments.delete:
+    args:
+      id: abc123
+  tasks.list:
+    args:
+      organizationId: abc123
+  tasks.get:
+    args:
+      cardId: abc123
+      phaseId: abc123
+  tasks.create:
+    args:
+      cardId: abc123
+  emails.list:
+    args:
+      cardId: abc123
+  emails.get:
+    args:
+      inboxEmailId: sam@example.org
+  emails.send:
+    args:
+      cardId: '123456789'
+      from: john.doe@example.com
+      to:
+      - jane.smith@example.com
+      subject: Project update
+  emails.createDraft:
+    args:
+      card_id: abc123
+      from: example
+      repo_id: abc123
+      subject: example
+      to:
+      - example
+  emails.sendDraft:
+    args:
+      id: abc123
+  emails.delete:
+    args:
+      id: abc123
+  emails.listTemplates:
+    args:
+      repoId: abc123
+  emails.getTemplate:
+    args:
+      id: abc123
+  emails.renderTemplate:
+    args:
+      emailTemplateId: sam@example.org
+  files.createUpload:
+    args:
+      fileName: example
+      organizationId: abc123
+  files.upload:
+    args:
+      organizationId: abc123
+  relations.list:
+    args:
+      pipeId: abc123
+  relations.getMany:
+    args:
+      ids:
+      - abc123
+  relations.getManyOfDatabase:
+    args:
+      ids:
+      - abc123
+  relations.create:
+    args:
+      allChildrenMustBeDoneToFinishParent: true
+      allChildrenMustBeDoneToMoveParent: true
+      canConnectExistingItems: true
+      canConnectMultipleItems: true
+      canCreateNewItems: true
+      childId: abc123
+      childMustExistToFinishParent: true
+      childMustExistToMoveParent: true
+      name: Example
+      parentId: abc123
+  relations.update:
+    args:
+      allChildrenMustBeDoneToFinishParent: true
+      allChildrenMustBeDoneToMoveParent: true
+      canConnectExistingItems: true
+      canConnectMultipleItems: true
+      canCreateNewItems: true
+      childMustExistToFinishParent: true
+      childMustExistToMoveParent: true
+      id: abc123
+      name: Example
+  relations.delete:
+    args:
+      id: abc123
+  databases.search:
+    args:
+      organizationId: abc123
+  databases.list:
+    args:
+      ids:
+      - abc123
+  databases.get:
+    args:
+      id: abc123
+  databases.create:
+    args:
+      name: Example
+      organization_id: abc123
+  databases.update:
+    args:
+      id: abc123
+  databases.setPublicForm:
+    args:
+      id: abc123
+  databases.delete:
+    args:
+      id: abc123
+  databases.createField:
+    args:
+      label: example
+      table_id: abc123
+      type: example
+  databases.updateField:
+    args:
+      id: abc123
+      label: example
+      table_id: abc123
+  databases.setFieldOrder:
+    args:
+      field_ids:
+      - abc123
+      table_id: abc123
+  databases.deleteField:
+    args:
+      id: abc123
+      table_id: abc123
+  records.list:
+    args:
+      table_id: abc123
+  records.find:
+    args:
+      search:
+        fieldId: abc123
+        fieldValue: example
+      tableId: abc123
+  records.listConnected:
+    args:
+      tableId: abc123
+      throughConnectors:
+        fieldId: abc123
+        fieldUuid: example
+        nextConnectorField: {}
+  records.get:
+    args:
+      id: abc123
+  records.create:
+    args:
+      table_id: abc123
+  records.createConnected:
+    args:
+      tableId: abc123
+      throughConnectors:
+        fieldId: abc123
+        fieldUuid: example
+        nextConnectorField: {}
+  records.update:
+    args:
+      id: abc123
+  records.setField:
+    args:
+      field_id: abc123
+      table_record_id: abc123
+      value:
+      - example
+  records.delete:
+    args:
+      id: abc123
+  records.import:
+    args:
+      tableId: abc123
+      url: https://example.org/page
+  records.listImports:
+    args:
+      tableId: abc123
+  batches.upsert:
+    args:
+      repoId: '301234567'
+      file:
+        sourceFile: https://storage.pipefy.com/v1/signed/orgs/your-org-uuid/uploads/file-uuid/customers.csv
+        format: csv
+        startRow: 2
+        fieldColumns:
+        - fieldId: email
+          column: Email
+        - fieldId: company_name
+          column: Company
+        titleColumn: Name
+        dueDateColumn: Deadline
+        labelsColumn: Labels
+        assigneesColumn: Owners
+  batches.export:
+    args:
+      repoId: pipe-or-table-id-here
+      entity: CARDS
+      format: csv
+  batches.retry:
+    args:
+      id: 8f3b1c9e-2a4d-4c7b-9f10-1d2e3a4b5c6d
+  batches.list:
+    args:
+      repoId: '301234567'
+  batches.get:
+    args:
+      id: 8f3b1c9e-2a4d-4c7b-9f10-1d2e3a4b5c6d
+  batches.getBulkAction:
+    args:
+      id: abc123
+  reports.list:
+    args:
+      pipeUuid: example
+  reports.listColumns:
+    args:
+      pipeUuid: example
+  reports.listFilterFields:
+    args:
+      pipeUuid: example
+  reports.listOrganizationFilterFields:
+    args: {}
+  reports.listColors:
+    args: {}
+  reports.create:
+    args:
+      name: Example
+      pipeId: abc123
+  reports.update:
+    args:
+      id: abc123
+  reports.duplicate:
+    args:
+      id: abc123
+  reports.delete:
+    args:
+      id: abc123
+  reports.export:
+    args:
+      pipeId: abc123
+      pipeReportId: abc123
+  reports.getExport:
+    args:
+      id: abc123
+  reports.listOfOrganization:
+    args:
+      organizationId: abc123
+  reports.getOfOrganization:
+    args:
+      id: abc123
+  reports.createForOrganization:
+    args:
+      name: Example
+      organizationId: abc123
+      pipeIds:
+      - abc123
+  reports.updateOfOrganization:
+    args:
+      id: abc123
+  reports.deleteOfOrganization:
+    args:
+      id: abc123
+  reports.exportOfOrganization:
+    args:
+      organizationId: 123456789
+  reports.getOrganizationExport:
+    args:
+      id: export-uuid-123
+  auditLogs.exportOfPipe:
+    args:
+      pipeUuid: 87654321-4321-4321-4321-cba987654321
+  auditLogs.exportOfOrganization:
+    args:
+      orgUuid: 12345678-1234-1234-1234-123456789abc
+  auditLogs.getExport:
+    args:
+      correlationId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+  auditLogs.listOrganizationColumns:
+    args:
+      orgUuid: example
+  auditLogs.listPipeColumns:
+    args:
+      pipeUuid: example
+  automations.list:
+    args:
+      organizationId: abc123
+  automations.get:
+    args:
+      id: abc123
+  automations.listActions:
+    args:
+      repoId: abc123
+  automations.listEvents:
+    args: {}
+  automations.create:
+    args:
+      action_id: abc123
+      event_id: abc123
+      name: Example
+  automations.update:
+    args:
+      id: abc123
+  automations.delete:
+    args:
+      id: abc123
+  automations.simulate:
+    args:
+      action_id: generate_with_ai
+  automations.getSimulation:
+    args:
+      simulationId: the-id-returned-by-mutation
+  automations.listRuns:
+    args:
+      automationId: abc123
+  automations.listRunsOfPipe:
+    args:
+      repoId: abc123
+  automations.exportJobs:
+    args:
+      organizationId: '123456789'
+      filter: last_month
+  automations.getJobsExport:
+    args:
+      id: the-id-returned-by-mutation
+  automations.getUsage:
+    args:
+      filterDate:
+        from: '2026-12-01T10:00:00Z'
+        to: '2026-12-01T10:00:00Z'
+      organizationUuid: example
+  aiAgents.list:
+    args:
+      repoUuid: example
+  aiAgents.get:
+    args:
+      uuid: bfcf25c0-afcf-40db-8a63-04094620c1e8
+  aiAgents.create:
+    args:
+      agent:
+        behaviors:
+        - example
+        dataSourceIds:
+        - abc123
+        disabledAt: '2026-12-01T10:00:00Z'
+        instruction: example
+        name: Example
+        repoUuid: example
+  aiAgents.update:
+    args:
+      agent:
+        behaviors:
+        - example
+        dataSourceIds:
+        - abc123
+        disabledAt: '2026-12-01T10:00:00Z'
+        instruction: example
+        name: Example
+        repoUuid: example
+      uuid: example
+  aiAgents.setActive:
+    args:
+      active: true
+      uuid: example
+  aiAgents.duplicate:
+    args:
+      agentUuid: example
+  aiAgents.delete:
+    args:
+      uuid: example
+  aiAgents.listRuns:
+    args:
+      repoUuid: example
+  aiAgents.getRun:
+    args:
+      uuid: example
+  aiAgents.getUsage:
+    args:
+      filterDate:
+        from: '2026-12-01T10:00:00Z'
+        to: '2026-12-01T10:00:00Z'
+      organizationUuid: example
+  aiAgents.getCreditUsage:
+    args:
+      organizationUuid: example
+      period: last_3_months
+  knowledge.list:
+    args:
+      pipeUuid: example
+  knowledge.getText:
+    args:
+      id: abc123
+      pipeUuid: example
+  knowledge.createText:
+    args:
+      pipeUuid: example
+      name: Example
+      content: example
+  knowledge.updateText:
+    args:
+      pipeUuid: example
+      plainTextId: abc123
+  knowledge.deleteText:
+    args:
+      pipeUuid: example
+      plainTextId: abc123
+  knowledge.getDocument:
+    args:
+      id: abc123
+      pipeUuid: example
+  knowledge.createDocument:
+    args:
+      pipeUuid: example
+      name: Example
+      documentUrl: https://example.org/page
+  knowledge.updateDocument:
+    args:
+      pipeUuid: example
+      documentId: abc123
+  knowledge.deleteDocument:
+    args:
+      pipeUuid: example
+      documentId: abc123
+  knowledge.getLookup:
+    args:
+      id: abc123
+      pipeUuid: example
+  knowledge.createLookup:
+    args:
+      pipeUuid: example
+      name: Example
+      sourceRepoId: abc123
+      outputFields:
+      - example
+  knowledge.updateLookup:
+    args:
+      pipeUuid: example
+      dataLookupId: abc123
+  knowledge.deleteLookup:
+    args:
+      pipeUuid: example
+      dataLookupId: abc123
+  tags.list:
+    args:
+      organizationUuid: example
+  tags.listCategories:
+    args:
+      organizationUuid: example
+  tags.listOnResource:
+    args:
+      resourceType: pipe
+      resourceUuid: example
+  tags.get:
+    args:
+      uuid: example
+  tags.create:
+    args:
+      name: Example
+      organizationUuid: example
+      tagCategoryUuid: example
+  tags.createMany:
+    args:
+      names:
+      - Example
+      organizationUuid: example
+      tagCategoryUuid: example
+  tags.update:
+    args:
+      name: Example
+      uuid: example
+  tags.delete:
+    args:
+      uuid: example
+  tags.addToResource:
+    args:
+      resourceType: pipe
+      resourceUuid: example
+      tagsUuids:
+      - example
+  tags.removeFromResource:
+    args:
+      resourceType: pipe
+      resourceUuid: example
+      tagsUuids:
+      - example
+  tags.createCategory:
+    args:
+      name: Example
+      organizationUuid: example
+  tags.updateCategory:
+    args:
+      name: Example
+      uuid: example
+  tags.setCategoryVisibility:
+    args:
+      tagCategoryUuid: example
+      visibleToMembers: true
+  tags.deleteCategory:
+    args:
+      uuid: example
+  webhooks.list:
+    args:
+      pipeId: abc123
+  webhooks.listOfDatabase:
+    args:
+      tableId: abc123
+  webhooks.listOfOrganization:
+    args:
+      organizationId: abc123
+  webhooks.create:
+    args:
+      actions:
+      - example
+      name: Example
+      url: https://example.org/page
+  webhooks.update:
+    args:
+      id: abc123
+  webhooks.delete:
+    args:
+      id: abc123
+  webhooks.createForOrganization:
+    args:
+      actions:
+      - example
+      name: Example
+      organization_id: abc123
+      url: https://example.org/page
+  webhooks.updateOfOrganization:
+    args:
+      id: abc123
+  webhooks.deleteOfOrganization:
+    args:
+      id: abc123
+  notifications.list:
+    args: {}
+  channels.list:
+    args:
+      organizationUuid: example
+  snapshots.list:
+    args:
+      pipeId: abc123
+  snapshots.get:
+    args:
+      pipeId: abc123
+  snapshots.create:
+    args:
+      repoId: abc123
+  snapshots.rename:
+    args:
+      repoId: abc123
+      versionId: abc123
+  snapshots.restore:
+    args:
+      repoId: abc123
+      versionId: abc123

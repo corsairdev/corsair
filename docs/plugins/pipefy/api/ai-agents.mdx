@@ -1,0 +1,754 @@
+---
+title: "Pipefy API: Ai Agents"
+sidebarTitle: "Ai Agents"
+description: "Pipefy API reference for Ai Agents: 11 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`aiAgents.create`
+
+Create an AI agent in a pipe. Once active it acts on cards by itself and uses AI credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.aiAgents.create({
+	agent: {
+		behaviors: ['example'],
+		dataSourceIds: ['abc123'],
+		disabledAt: '2026-12-01T10:00:00Z',
+		instruction: 'example',
+		name: 'Example',
+		repoUuid: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object` | Yes | The agent. |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  behaviors?: JsonValue[],
+  dataSourceIds?: (string | number)[],
+  disabledAt?: string,
+  instruction?: string,
+  name?: string,
+  repoUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null,
+  repoUuid?: string | number | null,
+  instruction?: string | number | null,
+  dataSourceIds?: (string | number)[] | null,
+  disabledAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`aiAgents.delete`
+
+Delete an AI agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.aiAgents.delete({ uuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `errors` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## duplicate
+
+`aiAgents.duplicate`
+
+Copy an AI agent.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.aiAgents.duplicate({ agentUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentUuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null,
+  instruction?: string | number | null,
+  repoUuid?: string | number | null,
+  disabledAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`aiAgents.get`
+
+Get one AI agent with its instruction and what it does.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.aiAgents.get({ uuid: 'bfcf25c0-afcf-40db-8a63-04094620c1e8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Agent UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `instruction` | `string \| number \| null` | No | — |
+| `repoUuid` | `string \| number \| null` | No | — |
+| `dataSourceIds` | `(string \| number)[] \| null` | No | — |
+| `disabledAt` | `string \| number \| null` | No | — |
+| `needReview` | `boolean \| number \| string \| null` | No | — |
+| `lastExecution` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `behaviors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="behaviors full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  active?: boolean | number | string | null,
+  event_id?: string | number | null,
+  action_id?: string | number | null,
+  event_params?: {
+    kindOfSla?: string | number | null,
+    fromPhaseId?: string | number | null,
+    inPhaseId?: string | number | null,
+    to_phase_id?: string | number | null,
+    triggerFieldIds?: (string | number)[] | null,
+    triggerAutomationId?: string | number | null
+  } | null,
+  condition?: {
+    expressions_structure?: JsonValue | null,
+    expressions?: {
+      id?: string | number | null,
+      field_address?: string | number | null,
+      operation?: string | number | null,
+      value?: string | number | null,
+      structure_id?: string | number | null
+    }[] | null
+  } | null,
+  action_params?: {
+    aiBehaviorParams?: {
+      instruction?: string | number | null,
+      dataSourceIds?: (string | number)[] | null,
+      referencedFieldIds?: (string | number)[] | null,
+      providerId?: string | number | null,
+      systemProviderId?: string | number | null,
+      capabilitiesAttributes?: {
+        capabilityType?: JsonValue | null,
+        enabled?: JsonValue | null
+      }[] | null,
+      actionsAttributes?: {
+        id?: JsonValue | null,
+        name?: JsonValue | null,
+        actionType?: JsonValue | null,
+        referenceId?: JsonValue | null,
+        metadata?: JsonValue | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCreditUsage
+
+`aiAgents.getCreditUsage`
+
+See the AI credits an organization used and has left in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.aiAgents.getCreditUsage({ organizationUuid: 'example', period: 'last_3_months' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationUuid` | `string` | Yes | Organization UUID |
+| `period` | `last_3_months \| last_month \| current_month` | Yes | Period |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| number \| string` | Yes | — |
+| `usage` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasAddon` | `boolean \| number \| string \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `aiAutomation` | `object \| null` | No | — |
+| `assistants` | `object \| null` | No | — |
+| `freeAiCredit` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aiAutomation full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  usage?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assistants full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  usage?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="freeAiCredit full type">
+
+```text
+{
+  limit?: number | string | null,
+  usage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`aiAgents.getRun`
+
+Get one AI agent run with its steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.aiAgents.getRun({ uuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `agentUuid` | `string \| number \| null` | No | — |
+| `agentName` | `string \| number \| null` | No | — |
+| `automation` | `object \| null` | No | — |
+| `cardId` | `string \| number \| null` | No | — |
+| `cardTitle` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `executionTime` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `finishedAt` | `string \| number \| null` | No | — |
+| `tracingNodes` | `object[] \| null` | No | — |
+| `llmConfigInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="automation full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracingNodes full type">
+
+```text
+{
+  nodeName?: string | number | null,
+  status?: string | number | null,
+  message?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="llmConfigInfo full type">
+
+```text
+{
+  model?: string | number | null,
+  name?: string | number | null,
+  provider?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`aiAgents.getUsage`
+
+See how much the AI agents of an organization ran in a period of up to 3 months, by agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.aiAgents.getUsage({
+	filterDate: { from: '2026-12-01T10:00:00Z', to: '2026-12-01T10:00:00Z' },
+	organizationUuid: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterDate` | `object` | Yes | Filter the usage by date. The maximum interval is 3 months. |
+| `filters` | `object` | No | Filters the usage. Acceptable values can be checked in FilterParams |
+| `organizationUuid` | `string` | Yes | Organization UUID |
+| `search` | `string` | No | Search by agent name |
+| `sort` | `object` | No | Sort by field. Acceptable fields can be checked in SortBy |
+
+<AccordionGroup>
+<Accordion title="filterDate full type">
+
+```text
+{
+  from: string,
+  to: string
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  action?: string[],
+  event?: string[],
+  pipes?: string[],
+  status?: string[],
+  tagsUuids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  by?: action | action_repo_name | automation_id | createdBy | event | event_repo_name | name | status | usage,
+  order?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage` | `number \| string` | Yes | — |
+| `agents` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  nodes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    usage?: number | string | null,
+    status?: string | number | null,
+    action?: string | number | null,
+    event?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    actionRepo?: {
+      uuid?: string | number | null,
+      name?: string | number | null
+    } | null,
+    eventRepo?: {
+      uuid?: string | number | null,
+      name?: string | number | null
+    } | null
+  }[] | null,
+  totalCount?: number | string | null,
+  pageInfo?: {
+    endCursor?: string | number | null,
+    hasNextPage?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`aiAgents.list`
+
+List the AI agents of a pipe or database.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.aiAgents.list({ repoUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | After which item |
+| `first` | `number` | No | How many items |
+| `filter` | `object` | No | Filter parameters |
+| `repoUuid` | `string` | Yes | Repo UUID |
+| `sort` | `object` | No | Sort criteria |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  byName?: string,
+  byStatus?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  by?: last_execution | name,
+  order?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null,
+  instruction?: string | number | null,
+  repoUuid?: string | number | null,
+  disabledAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`aiAgents.listRuns`
+
+List the runs of the AI agents in a pipe.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.aiAgents.listRuns({ repoUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoUuid` | `string` | Yes | The uuid of the pipe or database. |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+| `status` | `processing \| success \| failed` | No | — |
+| `searchTerm` | `string` | No | Text to look for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  uuid?: string | number | null,
+  agentUuid?: string | number | null,
+  agentName?: string | number | null,
+  automationId?: string | number | null,
+  automationName?: string | number | null,
+  cardId?: string | number | null,
+  cardTitle?: string | number | null,
+  status?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setActive
+
+`aiAgents.setActive`
+
+Turn an AI agent on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.aiAgents.setActive({ active: true, uuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | Yes | Active status |
+| `uuid` | `string` | Yes | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## update
+
+`aiAgents.update`
+
+Change an AI agent. Behaviors that are left out are removed, so read it first with aiAgents.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.aiAgents.update({
+	agent: {
+		behaviors: ['example'],
+		dataSourceIds: ['abc123'],
+		disabledAt: '2026-12-01T10:00:00Z',
+		instruction: 'example',
+		name: 'Example',
+		repoUuid: 'example',
+	},
+	uuid: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object` | Yes | The agent. |
+| `uuid` | `string` | Yes | The uuid. |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  behaviors?: JsonValue[],
+  dataSourceIds?: (string | number)[],
+  disabledAt?: string,
+  instruction?: string,
+  name?: string,
+  repoUuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null,
+  repoUuid?: string | number | null,
+  instruction?: string | number | null,
+  dataSourceIds?: (string | number)[] | null,
+  disabledAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1110 @@
+---
+title: "Pipefy API: Reports"
+sidebarTitle: "Reports"
+description: "Pipefy API reference for Reports: 18 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reports.create`
+
+Save a report on the cards of a pipe.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.reports.create({ name: 'Example', pipeId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | Fields to show in the report |
+| `filter` | `object` | No | The filter. |
+| `formulas` | `string[][]` | No | The formulas, each as a field and what to calculate: ["field_1_number","sum"]. |
+| `name` | `string` | Yes | Report name |
+| `pipeId` | `string \| number` | Yes | The id of the pipe. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  groups?: JsonValue[],
+  id?: string | number,
+  lastId?: string | number,
+  operator?: and | or,
+  queries?: {
+    id?: string | number,
+    type?: email | number | string | group_select | select | date | boolean,
+    field: string,
+    label?: string,
+    operator?: eq | not_eq | contains | not_contains | gt | gte | lt | lte | exists | not_exists | unknown | period,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeReport` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pipeReport full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  fields?: (string | number)[] | null,
+  filter?: JsonValue | null,
+  featuredField?: string | number | null,
+  createdAt?: string | number | null,
+  lastUpdatedAt?: string | number | null,
+  sortBy?: {
+    field?: string | number | null,
+    direction?: string | number | null
+  } | null,
+  selectedFormulaFields?: {
+    indexName?: string | number | null,
+    label?: string | number | null,
+    selectedFormula?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForOrganization
+
+`reports.createForOrganization`
+
+Save a report on the cards of several pipes.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.reports.createForOrganization({
+	name: 'Example',
+	organizationId: 'abc123',
+	pipeIds: ['abc123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | Fields to show in the report |
+| `filter` | `object` | No | The filter. |
+| `name` | `string` | Yes | Report name |
+| `organizationId` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+| `pipeIds` | `(string \| number)[]` | Yes | The pipes to be included in the report |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  groups?: JsonValue[],
+  id?: string | number,
+  lastId?: string | number,
+  operator?: and | or,
+  queries?: {
+    id?: string | number,
+    type?: email | number | string | group_select | select | date | boolean,
+    field: string,
+    label?: string,
+    operator?: eq | not_eq | contains | not_contains | gt | gte | lt | lte | exists | not_exists | unknown | period,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationReport` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organizationReport full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  cardCount?: number | string | null,
+  color?: string | number | null,
+  fields?: (string | number)[] | null,
+  filter?: JsonValue | null,
+  createdAt?: string | number | null,
+  lastUpdatedAt?: string | number | null,
+  repos?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  sortBy?: {
+    field?: string | number | null,
+    direction?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`reports.delete`
+
+Delete a saved pipe report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.reports.delete({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## deleteOfOrganization
+
+`reports.deleteOfOrganization`
+
+Delete a saved organization report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.reports.deleteOfOrganization({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## duplicate
+
+`reports.duplicate`
+
+Copy a saved pipe report.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.reports.duplicate({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeReport` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pipeReport full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  createdAt?: string | number | null,
+  fields?: (string | number)[] | null,
+  filter?: JsonValue | null,
+  featuredField?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`reports.export`
+
+Start exporting a pipe report to a file. reports.getExport gives the file when its state is done.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.reports.export({ pipeId: 'abc123', pipeReportId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeId` | `string \| number` | Yes | The id of the pipe. |
+| `pipeReportId` | `string \| number` | Yes | The report ID |
+| `sortBy` | `object` | No | The sort direction of the results (as they will appear in the XSLX file) |
+| `filter` | `object` | No | The filter. |
+| `columns` | `string[]` | No | The columns to include. All when left out. |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction?: asc | desc,
+  field?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  groups?: JsonValue[],
+  id?: string | number,
+  lastId?: string | number,
+  operator?: and | or,
+  queries?: {
+    id?: string | number,
+    type?: email | number | string | group_select | select | date | boolean,
+    field: string,
+    label?: string,
+    operator?: eq | not_eq | contains | not_contains | gt | gte | lt | lte | exists | not_exists | unknown | period,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeReportExport` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pipeReportExport full type">
+
+```text
+{
+  id?: string | number | null,
+  state?: string | number | null,
+  fileURL?: string | number | null,
+  startedAt?: string | number | null,
+  finishedAt?: string | number | null,
+  requestedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportOfOrganization
+
+`reports.exportOfOrganization`
+
+Start exporting an organization report to a file. reports.getOrganizationExport gives the file when its state is done.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.reports.exportOfOrganization({ organizationId: 123456789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `string[]` | No | The columns to include. All when left out. |
+| `filter` | `object` | No | The filter. |
+| `organizationId` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+| `organizationReportId` | `string \| number` | No | An optional reference to a previously saved report (which is being exported by this task) |
+| `pipeIds` | `(string \| number)[]` | No | The pipes to be included in the exportation |
+| `sortBy` | `object` | No | The sort direction of the results (as they will appear in the XSLX file) |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  groups?: JsonValue[],
+  id?: string | number,
+  lastId?: string | number,
+  operator?: and | or,
+  queries?: {
+    id?: string | number,
+    type?: email | number | string | group_select | select | date | boolean,
+    field: string,
+    label?: string,
+    operator?: eq | not_eq | contains | not_contains | gt | gte | lt | lte | exists | not_exists | unknown | period,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction?: asc | desc,
+  field?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationReportExport` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organizationReportExport full type">
+
+```text
+{
+  id?: string | number | null,
+  state?: string | number | null,
+  fileURL?: string | number | null,
+  startedAt?: string | number | null,
+  finishedAt?: string | number | null,
+  requestedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExport
+
+`reports.getExport`
+
+Get a pipe report export, with fileURL once it is done.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.reports.getExport({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The export ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `state` | `string \| number \| null` | No | — |
+| `fileURL` | `string \| number \| null` | No | — |
+| `startedAt` | `string \| number \| null` | No | — |
+| `finishedAt` | `string \| number \| null` | No | — |
+| `requestedBy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOfOrganization
+
+`reports.getOfOrganization`
+
+Get one saved organization report.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.reports.getOfOrganization({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The organization report ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `cardCount` | `number \| string \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `fields` | `(string \| number)[] \| null` | No | — |
+| `filter` | `JsonValue \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `lastUpdatedAt` | `string \| number \| null` | No | — |
+| `repos` | `object[] \| null` | No | — |
+| `sortBy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repos full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sortBy full type">
+
+```text
+{
+  field?: string | number | null,
+  direction?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrganizationExport
+
+`reports.getOrganizationExport`
+
+Get an organization report export, with fileURL once it is done.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.reports.getOrganizationExport({ id: 'export-uuid-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The export ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `state` | `string \| number \| null` | No | — |
+| `fileURL` | `string \| number \| null` | No | — |
+| `startedAt` | `string \| number \| null` | No | — |
+| `finishedAt` | `string \| number \| null` | No | — |
+| `requestedBy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+List the saved reports of a pipe.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.reports.list({ pipeUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `order` | `object` | No | Order reports |
+| `pipeUuid` | `string` | Yes | Pipe UUID |
+| `reportId` | `string \| number` | No | The report Id |
+| `search` | `string` | No | Search reports by name |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  direction?: asc | desc,
+  field?: ID | NAME | CREATED_AT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  fields?: (string | number)[] | null,
+  filter?: JsonValue | null,
+  featuredField?: string | number | null,
+  createdAt?: string | number | null,
+  lastUpdatedAt?: string | number | null,
+  sortBy?: {
+    field?: string | number | null,
+    direction?: string | number | null
+  } | null,
+  selectedFormulaFields?: {
+    indexName?: string | number | null,
+    label?: string | number | null,
+    selectedFormula?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listColors
+
+`reports.listColors`
+
+List the colors reports, pipes and phases can take.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.reports.listColors({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | number | null,
+  uuid?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listColumns
+
+`reports.listColumns`
+
+List the columns a pipe report can show.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.reports.listColumns({ pipeUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | Pipe UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | number | null,
+  label?: string | number | null,
+  type?: string | number | null,
+  visible?: boolean | number | string | null,
+  archived?: boolean | number | string | null,
+  options?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterFields
+
+`reports.listFilterFields`
+
+List the fields a pipe report can filter on, by phase.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.reports.listFilterFields({ pipeUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | Pipe UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  title?: string | number | null,
+  list?: {
+    label?: string | number | null,
+    list?: {
+      name?: JsonValue | null,
+      label?: JsonValue | null,
+      type?: JsonValue | null,
+      options?: JsonValue | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOfOrganization
+
+`reports.listOfOrganization`
+
+List the saved reports of an organization, which cover several pipes.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.reports.listOfOrganization({ organizationId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `organizationId` | `string \| number` | Yes | The organization ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  cardCount?: number | string | null,
+  color?: string | number | null,
+  fields?: (string | number)[] | null,
+  filter?: JsonValue | null,
+  createdAt?: string | number | null,
+  lastUpdatedAt?: string | number | null,
+  repos?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  sortBy?: {
+    field?: string | number | null,
+    direction?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrganizationFilterFields
+
+`reports.listOrganizationFilterFields`
+
+List the fields an organization report can filter on.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.reports.listOrganizationFilterFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  label?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`reports.update`
+
+Change a saved pipe report.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.reports.update({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `blue \| cyan \| gray \| green \| indigo \| lime \| pink \| purple \| orange \| red \| sky \| yellow` | No | The color. |
+| `featuredField` | `string` | No | Report featured field |
+| `fields` | `string[]` | No | Fields to show in the report |
+| `filter` | `object` | No | The filter. |
+| `formulas` | `string[][]` | No | The formulas, each as a field and what to calculate: ["field_1_number","sum"]. |
+| `id` | `string \| number` | Yes | The id. |
+| `name` | `string` | No | Report name |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  groups?: JsonValue[],
+  id?: string | number,
+  lastId?: string | number,
+  operator?: and | or,
+  queries?: {
+    id?: string | number,
+    type?: email | number | string | group_select | select | date | boolean,
+    field: string,
+    label?: string,
+    operator?: eq | not_eq | contains | not_contains | gt | gte | lt | lte | exists | not_exists | unknown | period,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeReport` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pipeReport full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  fields?: (string | number)[] | null,
+  filter?: JsonValue | null,
+  featuredField?: string | number | null,
+  createdAt?: string | number | null,
+  lastUpdatedAt?: string | number | null,
+  sortBy?: {
+    field?: string | number | null,
+    direction?: string | number | null
+  } | null,
+  selectedFormulaFields?: {
+    indexName?: string | number | null,
+    label?: string | number | null,
+    selectedFormula?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOfOrganization
+
+`reports.updateOfOrganization`
+
+Change a saved organization report.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.reports.updateOfOrganization({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `blue \| cyan \| gray \| green \| indigo \| lime \| pink \| purple \| orange \| red \| sky \| yellow` | No | The color. |
+| `fields` | `string[]` | No | Fields to show in the report |
+| `filter` | `object` | No | The filter. |
+| `id` | `string \| number` | Yes | The id. |
+| `name` | `string` | No | Report name |
+| `pipeIds` | `(string \| number)[]` | No | The pipes to be included in the report |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  groups?: JsonValue[],
+  id?: string | number,
+  lastId?: string | number,
+  operator?: and | or,
+  queries?: {
+    id?: string | number,
+    type?: email | number | string | group_select | select | date | boolean,
+    field: string,
+    label?: string,
+    operator?: eq | not_eq | contains | not_contains | gt | gte | lt | lte | exists | not_exists | unknown | period,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationReport` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organizationReport full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  cardCount?: number | string | null,
+  color?: string | number | null,
+  fields?: (string | number)[] | null,
+  filter?: JsonValue | null,
+  createdAt?: string | number | null,
+  lastUpdatedAt?: string | number | null,
+  repos?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  sortBy?: {
+    field?: string | number | null,
+    direction?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

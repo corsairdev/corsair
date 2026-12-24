@@ -1,0 +1,705 @@
+---
+title: "Pipefy API: Pipes"
+sidebarTitle: "Pipes"
+description: "Pipefy API reference for Pipes: 11 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`pipes.clone`
+
+Copy pipes, or create them from templates.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.pipes.clone({
+	organization_id: 'abc123',
+	pipe_template_ids: ['abc123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+| `pipe_template_ids` | `(string \| number)[]` | Yes | Ids of the pipes to copy, or of templates from pipes.listTemplates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pipes full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  phases?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`pipes.create`
+
+Create a pipe with its phases, start form and labels. members.invite adds people.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.pipes.create({ name: 'Example', organization_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The pipe name |
+| `organization_id` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+| `labels` | `object[]` | No | Array of inputs to create pipe's labels |
+| `phases` | `object[]` | No | Array of inputs to create pipe's phases |
+| `preferences` | `object` | No | The pipe preferences |
+| `start_form_fields` | `object[]` | No | Array of inputs to create pipe's start form fields |
+| `color` | `blue \| cyan \| gray \| green \| indigo \| lime \| pink \| purple \| orange \| red \| sky \| yellow` | No | The color. |
+| `icon` | `string` | No | The icon name, such as rocket or cart. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  color?: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  done?: boolean,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  findable?: boolean,
+  inboxEmailEnabled?: boolean,
+  mainTabViews?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="start_form_fields full type">
+
+```text
+{
+  label?: string,
+  type_id?: string | number,
+  description?: string,
+  editable?: boolean,
+  help?: string,
+  options?: string[],
+  phase_id?: string | number,
+  required?: boolean,
+  sync_with_card?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipe` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pipe full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  startFormPhaseId?: string | number | null,
+  phases?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    done?: boolean | number | string | null
+  }[] | null,
+  start_form_fields?: {
+    id?: string | number | null,
+    internal_id?: string | number | null,
+    label?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  labels?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pipes.delete`
+
+Delete a pipe with its cards.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pipefy.api.pipes.delete({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`pipes.get`
+
+Get one pipe with its phases, labels, start form and the fields of every phase. The field ids here are what cards.create and cards.updateFields take.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.pipes.get({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The pipe ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `suid` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `noun` | `string \| number \| null` | No | — |
+| `public` | `boolean \| number \| string \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `emailAddress` | `string \| number \| null` | No | — |
+| `cards_count` | `number \| string \| null` | No | — |
+| `opened_cards_count` | `number \| string \| null` | No | — |
+| `users_count` | `number \| string \| null` | No | — |
+| `startFormPhaseId` | `string \| number \| null` | No | — |
+| `expiration_time_by_unit` | `number \| string \| null` | No | — |
+| `expiration_unit` | `number \| string \| null` | No | — |
+| `only_admin_can_remove_cards` | `boolean \| number \| string \| null` | No | — |
+| `only_assignees_can_edit_cards` | `boolean \| number \| string \| null` | No | — |
+| `title_field` | `object \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `start_form_fields` | `object[] \| null` | No | — |
+| `phases` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="title_field full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="start_form_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  internal_id?: string | number | null,
+  uuid?: string | number | null,
+  label?: string | number | null,
+  type?: string | number | null,
+  required?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  description?: string | number | null,
+  help?: string | number | null,
+  options?: (string | number)[] | null,
+  index?: number | string | null,
+  is_multiple?: boolean | number | string | null,
+  custom_validation?: string | number | null,
+  connectedRepo?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  color?: string | number | null,
+  done?: boolean | number | string | null,
+  index?: number | string | null,
+  cards_count?: number | string | null,
+  lateness_time?: number | string | null,
+  fields?: {
+    id?: string | number | null,
+    internal_id?: string | number | null,
+    uuid?: string | number | null,
+    label?: string | number | null,
+    type?: string | number | null,
+    required?: boolean | number | string | null,
+    options?: (string | number)[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pipes.list`
+
+Get several pipes by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.pipes.list({
+	ids: ['abc123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | The pipes IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  color?: string | number | null,
+  icon?: string | number | null,
+  public?: boolean | number | string | null,
+  cards_count?: number | string | null,
+  opened_cards_count?: number | string | null,
+  organizationId?: string | number | null,
+  phases?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`pipes.listTemplates`
+
+List the pipe templates Pipefy offers. pipes.clone creates a pipe from one.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.pipes.listTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  icon?: string | number | null,
+  image?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`pipes.search`
+
+List the pipes of an organization that this account can see, or only those whose name holds a text.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.pipes.search({ organizationId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `pipes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pipes full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  color?: string | number | null,
+  icon?: string | number | null,
+  public?: boolean | number | string | null,
+  cards_count?: number | string | null,
+  opened_cards_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setHiddenButtons
+
+`pipes.setHiddenButtons`
+
+Choose which buttons an open card hides and which attributes the start form hides.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.pipes.setHiddenButtons({ repoUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoUuid` | `string` | Yes | The uuid of the pipe or database. |
+| `hiddenTopButtons` | `string[]` | No | — |
+| `hiddenStartFormAttributes` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoPreferences` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="repoPreferences full type">
+
+```text
+{
+  hiddenTopButtons?: (string | number)[] | null,
+  hiddenStartFormAttributes?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPublicForm
+
+`pipes.setPublicForm`
+
+Open or close the public form of a pipe, change how it looks, or make the pipe public.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.pipes.setPublicForm({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+| `public` | `boolean` | No | Whether the pipe is public |
+| `public_form` | `boolean` | No | Whether the public form is active |
+| `publicFormSettings` | `object` | No | Public form settings |
+
+<AccordionGroup>
+<Accordion title="publicFormSettings full type">
+
+```text
+{
+  afterSubmitMessage?: string,
+  backgroundColor?: string,
+  backgroundImage?: string,
+  brandColor?: string,
+  title?: string,
+  logo?: string,
+  description?: string,
+  submitButtonText?: string,
+  displayPipefyLogo?: boolean,
+  showSubmitAnotherResponseButton?: boolean,
+  submitterEmailCollectionEnabled?: boolean,
+  submitterEmailCollectionMethod?: required | optional | from_existing_email_field,
+  submitterEmailFieldId?: string | number,
+  reuseLastSubmissionResponse?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipe` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pipe full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  public?: boolean | number | string | null,
+  publicForm?: {
+    active?: boolean | number | string | null,
+    url?: string | number | null,
+    title?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSummaryFields
+
+`pipes.setSummaryFields`
+
+Choose which attributes cards show in short, in a pipe or a database. Pass pipe_id or table_id. The list replaces the one that is there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.pipes.setSummaryFields({
+	summary_attributes: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipe_id` | `string \| number` | No | The id of the pipe. |
+| `summary_attributes` | `string[]` | Yes | The fields ID Standard options: - id - title - current_phase - labels - due_date - created_by - assignees - finished_at - created_at - updated_at - last_comment - las_comment_at |
+| `table_id` | `string \| number` | No | The id of the database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary_attributes` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`pipes.update`
+
+Change the name, look, due time or card rules of a pipe.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.pipes.update({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expiration_time_by_unit` | `number` | No | The pipe's SLA unit |
+| `expiration_unit` | `number` | No | The pipe's SLA expiration period - Minutes: 60 - Hours: 3600 - Day: 86400 |
+| `icon` | `string` | No | The icon name, such as rocket or cart. |
+| `color` | `blue \| cyan \| gray \| green \| indigo \| lime \| pink \| purple \| orange \| red \| sky \| yellow` | No | The color. |
+| `id` | `string \| number` | Yes | The id. |
+| `name` | `string` | No | The pipe name |
+| `noun` | `string` | No | Noun for pipe registries |
+| `only_admin_can_remove_cards` | `boolean` | No | Whether only the Admin can delete cards |
+| `only_assignees_can_edit_cards` | `boolean` | No | Whether only assignee can edit the card |
+| `preferences` | `object` | No | The pipe preferences |
+| `title_field_id` | `string \| number` | No | The title field ID |
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  findable?: boolean,
+  inboxEmailEnabled?: boolean,
+  mainTabViews?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipe` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pipe full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  icon?: string | number | null,
+  noun?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

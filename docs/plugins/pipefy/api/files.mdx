@@ -1,0 +1,95 @@
+---
+title: "Pipefy API: Files"
+sidebarTitle: "Files"
+description: "Pipefy API reference for Files: 2 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createUpload
+
+`files.createUpload`
+
+Get an address to send a file to with an HTTP PUT. files.upload does both steps in one.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.files.createUpload({ fileName: 'example', organizationId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentChecksum` | `string` | No | The content checksum |
+| `contentLength` | `number` | No | The content length in bytes |
+| `contentType` | `string` | No | File media type (e.g. "image/jpeg", "application/pdf") |
+| `fileName` | `string` | Yes | File name |
+| `organizationId` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| number` | Yes | — |
+| `downloadUrl` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file for a card or record. Put the path it returns in an attachment field with cards.updateField, or in attachments when you create a card.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.files.upload({ organizationId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+| `file` | `string \| object` | Yes | The file. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | What an attachment field takes. |
+| `downloadUrl` | `string \| null` | No | What batches.upsert and knowledge.createDocument take. |
+
+
+
+---
+

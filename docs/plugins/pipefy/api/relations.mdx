@@ -1,0 +1,468 @@
+---
+title: "Pipefy API: Relations"
+sidebarTitle: "Relations"
+description: "Pipefy API reference for Relations: 6 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`relations.create`
+
+Connect a parent pipe to a child pipe or database.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.relations.create({
+	allChildrenMustBeDoneToFinishParent: true,
+	allChildrenMustBeDoneToMoveParent: true,
+	canConnectExistingItems: true,
+	canConnectMultipleItems: true,
+	canCreateNewItems: true,
+	childId: 'abc123',
+	childMustExistToFinishParent: true,
+	childMustExistToMoveParent: true,
+	name: 'Example',
+	parentId: 'abc123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allChildrenMustBeDoneToFinishParent` | `boolean` | Yes | Whether all children must be done to finish the parent |
+| `allChildrenMustBeDoneToMoveParent` | `boolean` | Yes | Whether all children must be done to move the parent |
+| `autoFillFieldEnabled` | `boolean` | No | Whether the relation has auto fill active |
+| `canConnectExistingItems` | `boolean` | Yes | Whether can connect with existing items |
+| `canConnectMultipleItems` | `boolean` | Yes | Whether is possible to connect with multiple items |
+| `canCreateNewItems` | `boolean` | Yes | Whether is possible to create new connected items |
+| `childId` | `string \| number` | Yes | The child Repo ID |
+| `childMustExistToFinishParent` | `boolean` | Yes | Whether a child must exist to finish the parent |
+| `childMustExistToMoveParent` | `boolean` | Yes | Whether a child must exist to move the parent |
+| `name` | `string` | Yes | The relation name |
+| `ownFieldMaps` | `object[]` | No | Array of field input to be used in the auto fill |
+| `parentId` | `string \| number` | Yes | The parent Repo ID |
+
+<AccordionGroup>
+<Accordion title="ownFieldMaps full type">
+
+```text
+{
+  fieldId?: string | number,
+  inputMode?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeRelation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pipeRelation full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  allChildrenMustBeDoneToFinishParent?: boolean | number | string | null,
+  allChildrenMustBeDoneToMoveParent?: boolean | number | string | null,
+  autoFillFieldEnabled?: boolean | number | string | null,
+  canConnectExistingItems?: boolean | number | string | null,
+  canConnectMultipleItems?: boolean | number | string | null,
+  canCreateNewItems?: boolean | number | string | null,
+  childMustExistToFinishParent?: boolean | number | string | null,
+  childMustExistToMoveParent?: boolean | number | string | null,
+  parent?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  child?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  ownFieldMaps?: {
+    fieldId?: string | number | null,
+    inputMode?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`relations.delete`
+
+Delete a connection between pipes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.relations.delete({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## getMany
+
+`relations.getMany`
+
+Get several pipe connections by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.relations.getMany({
+	ids: ['abc123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | The pipe relation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  allChildrenMustBeDoneToFinishParent?: boolean | number | string | null,
+  allChildrenMustBeDoneToMoveParent?: boolean | number | string | null,
+  autoFillFieldEnabled?: boolean | number | string | null,
+  canConnectExistingItems?: boolean | number | string | null,
+  canConnectMultipleItems?: boolean | number | string | null,
+  canCreateNewItems?: boolean | number | string | null,
+  childMustExistToFinishParent?: boolean | number | string | null,
+  childMustExistToMoveParent?: boolean | number | string | null,
+  parent?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  child?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  ownFieldMaps?: {
+    fieldId?: string | number | null,
+    inputMode?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getManyOfDatabase
+
+`relations.getManyOfDatabase`
+
+Get several database connections by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.relations.getManyOfDatabase({
+	ids: ['abc123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | The table relation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  allChildrenMustBeDoneToFinishParent?: boolean | number | string | null,
+  allChildrenMustBeDoneToMoveParent?: boolean | number | string | null,
+  canConnectExistingItems?: boolean | number | string | null,
+  canConnectMultipleItems?: boolean | number | string | null,
+  canCreateNewItems?: boolean | number | string | null,
+  childMustExistToFinishParent?: boolean | number | string | null,
+  childMustExistToMoveParent?: boolean | number | string | null,
+  parent?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  child?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`relations.list`
+
+List the connections of a pipe to its parent and child pipes and databases.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.relations.list({ pipeId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeId` | `string \| number` | Yes | The id of the pipe. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `parentsRelations` | `object[] \| null` | No | — |
+| `childrenRelations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parentsRelations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  allChildrenMustBeDoneToFinishParent?: boolean | number | string | null,
+  allChildrenMustBeDoneToMoveParent?: boolean | number | string | null,
+  autoFillFieldEnabled?: boolean | number | string | null,
+  canConnectExistingItems?: boolean | number | string | null,
+  canConnectMultipleItems?: boolean | number | string | null,
+  canCreateNewItems?: boolean | number | string | null,
+  childMustExistToFinishParent?: boolean | number | string | null,
+  childMustExistToMoveParent?: boolean | number | string | null,
+  parent?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  child?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  ownFieldMaps?: {
+    fieldId?: string | number | null,
+    inputMode?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="childrenRelations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  allChildrenMustBeDoneToFinishParent?: boolean | number | string | null,
+  allChildrenMustBeDoneToMoveParent?: boolean | number | string | null,
+  autoFillFieldEnabled?: boolean | number | string | null,
+  canConnectExistingItems?: boolean | number | string | null,
+  canConnectMultipleItems?: boolean | number | string | null,
+  canCreateNewItems?: boolean | number | string | null,
+  childMustExistToFinishParent?: boolean | number | string | null,
+  childMustExistToMoveParent?: boolean | number | string | null,
+  parent?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  child?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  ownFieldMaps?: {
+    fieldId?: string | number | null,
+    inputMode?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`relations.update`
+
+Change a connection between pipes. Pipefy wants every rule each time, so read it first with relations.getMany.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.relations.update({
+	allChildrenMustBeDoneToFinishParent: true,
+	allChildrenMustBeDoneToMoveParent: true,
+	canConnectExistingItems: true,
+	canConnectMultipleItems: true,
+	canCreateNewItems: true,
+	childMustExistToFinishParent: true,
+	childMustExistToMoveParent: true,
+	id: 'abc123',
+	name: 'Example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allChildrenMustBeDoneToFinishParent` | `boolean` | Yes | Whether all children must be done to finish the parent |
+| `allChildrenMustBeDoneToMoveParent` | `boolean` | Yes | Whether all children must be done to move the parent |
+| `autoFillFieldEnabled` | `boolean` | No | Whether the relation has auto fill active |
+| `canConnectExistingItems` | `boolean` | Yes | Whether can connect with existing items |
+| `canConnectMultipleItems` | `boolean` | Yes | Whether is possible to connect with multiple items |
+| `canCreateNewItems` | `boolean` | Yes | Whether is possible to create new connected items |
+| `childMustExistToFinishParent` | `boolean` | Yes | Whether a child must exist to finish the parent |
+| `childMustExistToMoveParent` | `boolean` | Yes | Whether a child must exist to move the parent |
+| `id` | `string \| number` | Yes | The id. |
+| `name` | `string` | Yes | The relation name |
+| `ownFieldMaps` | `object[]` | No | Array of field input to be used in the auto fill |
+
+<AccordionGroup>
+<Accordion title="ownFieldMaps full type">
+
+```text
+{
+  fieldId?: string | number,
+  inputMode?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeRelation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pipeRelation full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  allChildrenMustBeDoneToFinishParent?: boolean | number | string | null,
+  allChildrenMustBeDoneToMoveParent?: boolean | number | string | null,
+  autoFillFieldEnabled?: boolean | number | string | null,
+  canConnectExistingItems?: boolean | number | string | null,
+  canConnectMultipleItems?: boolean | number | string | null,
+  canCreateNewItems?: boolean | number | string | null,
+  childMustExistToFinishParent?: boolean | number | string | null,
+  childMustExistToMoveParent?: boolean | number | string | null,
+  parent?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  child?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  ownFieldMaps?: {
+    fieldId?: string | number | null,
+    inputMode?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

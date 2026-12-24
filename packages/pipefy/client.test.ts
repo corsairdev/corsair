@@ -1,0 +1,281 @@
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { pipefy } from './index';
+
+const mock = jest.spyOn(globalThis, 'fetch');
+beforeEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+let made = 0;
+// Every account is new, so no test meets the token of another.
+const app = () =>
+	createCorsair({
+		plugins: [
+			pipefy({
+				key: 'fixture-secret',
+				clientId: `client-${++made}`,
+				permissions: { mode: 'open' },
+			}),
+		],
+	}).pipefy.api;
+const token = (access_token = 'one', expires_in = 3600) =>
+	Response.json({ access_token, expires_in });
+const me = () => Response.json({ data: { me: { id: '1' } } });
+const auth = (call: number) =>
+	new Headers(mock.mock.calls[call]![1]?.headers).get('Authorization');
+const caught = (promise: Promise<unknown>) =>
+	promise.then(
+		() => new Error('no failure'),
+		(error: Error) => error,
+	);
+
+it('signs in once and keeps the token', async () => {
+	const api = app();
+	mock.mockResolvedValueOnce(token());
+	mock.mockResolvedValueOnce(me()).mockResolvedValueOnce(me());
+	mock.mockResolvedValueOnce(me());
+	await Promise.all([api.users.me({}), api.users.me({})]);
+	await api.users.me({});
+	expect(mock).toHaveBeenCalledTimes(4);
+	const [address, init] = mock.mock.calls[0]!;
+	expect(address).toBe('https://app.pipefy.com/oauth/token');
+	expect(Object.fromEntries(init?.body as URLSearchParams)).toEqual({
+		grant_type: 'client_credentials',
+		client_id: `client-${made}`,
+		client_secret: 'fixture-secret',
+	});
+	expect([1, 2, 3].map(auth)).toEqual(Array(3).fill('Bearer one'));
+});
+
+it('signs in again when the token ran out or was refused', async () => {
+	const api = app();
+	mock.mockResolvedValueOnce(token('short', 1)).mockResolvedValueOnce(me());
+	mock.mockResolvedValueOnce(token('one')).mockResolvedValueOnce(me());
+	await api.users.me({});
+	await api.users.me({});
+	expect(auth(3)).toBe('Bearer one');
+	mock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+	mock.mockResolvedValueOnce(token('two')).mockResolvedValueOnce(me());
+	await api.users.me({});
+	expect(auth(4)).toBe('Bearer one');
+	expect(auth(6)).toBe('Bearer two');
+	mock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+	mock.mockResolvedValueOnce(token('three'));
+	mock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+	expect(await caught(api.users.me({}))).toMatchObject({ status: 401 });
+	expect(mock).toHaveBeenCalledTimes(10);
+});
+
+it('says when the service account is not accepted, and tries afresh next time', async () => {
+	const api = app();
+	mock.mockResolvedValueOnce(
+		Response.json({ error: 'invalid_client fixture-secret' }, { status: 401 }),
+	);
+	const error = await caught(api.users.me({}));
+	expect(error).toMatchObject({ status: 401 });
+	expect(error.message).toContain('Client Secret of the service account');
+	expect(error.message).not.toContain('fixture');
+	mock.mockResolvedValueOnce(Response.json({ token: 'x' }));
+	await expect(api.users.me({})).rejects.toThrow('held no token');
+	mock.mockResolvedValueOnce(token()).mockResolvedValueOnce(me());
+	expect(await api.users.me({})).toEqual({ id: '1' });
+});
+
+it('turns an error inside a good reply into words', async () => {
+	const api = app();
+	mock.mockResolvedValueOnce(token());
+	for (const [message, extensions, status, words] of [
+		[
+			'Pipe not found with id: 7',
+			{ code: 'RESOURCE_NOT_FOUND' },
+			404,
+			'no such record',
+		],
+		[
+			'Permission denied',
+			{ code: 'PERMISSION_DENIED' },
+			403,
+			'was added to the pipe',
+		],
+		['Permission denied', undefined, 403, 'was added to the pipe'],
+		[
+			'Card could not be moved to phase id: 316983122',
+			undefined,
+			422,
+			'required fields',
+		],
+		['Query timeout', undefined, 504, 'smaller page'],
+		['Secret words', { code: 'RECORD_INVALID' }, 422, 'RECORD_INVALID'],
+		['Slow down', { code: 'USAGE_LIMIT_EXCEEDED' }, 429, 'wait'],
+		[
+			'Secret words',
+			{ code: 'missingRequiredInputObjectAttribute', argumentName: 'phase_id' },
+			422,
+			'Check phase_id.',
+		],
+		[
+			'Secret words',
+			{ code: 'INVALID_INPUT', problems: [{ path: ['values', 0] }] },
+			422,
+			'Check values.0.',
+		],
+	] as const) {
+		mock.mockResolvedValueOnce(
+			Response.json({
+				data: { moveCardToPhase: null },
+				errors: [{ message, extensions, path: ['moveCardToPhase'] }],
+			}),
+		);
+		const error = await caught(
+			api.cards.move({ card_id: '1', destination_phase_id: '2' }),
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({ status, body: undefined });
+		expect(error.message).toContain(words);
+		expect(error.message).not.toMatch(/Secret|316983122/);
+	}
+});
+
+it('gives what could be read and names what could not', async () => {
+	const api = app();
+	const denied = (path: unknown[]) => ({
+		message: 'Permission denied',
+		path,
+		extensions: { code: 'PERMISSION_DENIED' },
+	});
+	mock.mockResolvedValueOnce(token());
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: { card: { id: '1', title: 'Invoice', createdBy: null } },
+			errors: [denied(['card', 'createdBy'])],
+		}),
+	);
+	expect(await api.cards.get({ id: '1' })).toEqual({
+		id: '1',
+		title: 'Invoice',
+		createdBy: null,
+		unreadable: ['createdBy'],
+	});
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: { pipe: { id: '1', name: 'Sales', webhooks: null } },
+			errors: [denied(['pipe', 'webhooks'])],
+		}),
+	);
+	await expect(api.webhooks.list({ pipeId: '1' })).rejects.toMatchObject({
+		status: 403,
+	});
+});
+
+it('does not pass off a refusal as done', async () => {
+	const api = app();
+	mock.mockResolvedValueOnce(token());
+	mock.mockResolvedValueOnce(
+		Response.json({ data: { deleteCard: { success: false } } }),
+	);
+	await expect(api.cards.delete({ id: '1' })).rejects.toThrow(
+		'did not do this',
+	);
+	const answer = {
+		success: false,
+		userErrors: [{ field: ['due'], message: 'is not a date' }],
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({ data: { updateFieldsValues: answer } }),
+	);
+	expect(
+		await api.cards.updateFields({
+			nodeId: '1',
+			values: [{ fieldId: 'due', value: ['soon'] }],
+		}),
+	).toEqual(answer);
+	mock.mockResolvedValueOnce(Response.json({ data: { card: null } }));
+	await expect(api.cards.get({ id: '1' })).rejects.toMatchObject({
+		status: 404,
+	});
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(api.cards.get({ id: '1' })).rejects.toThrow('shape');
+});
+
+it('writes values into a document without letting them break out', async () => {
+	const api = app();
+	mock.mockResolvedValueOnce(token());
+	mock.mockResolvedValueOnce(
+		Response.json({ data: { tasks: { edges: [], pageInfo: {} } } }),
+	);
+	await api.tasks.list({
+		organizationId: '1',
+		status: 'open',
+		search: '") { me } $args \n',
+	});
+	const { query } = JSON.parse(String(mock.mock.calls[1]![1]?.body));
+	expect(query).toContain(
+		'tasks(organizationId: "1", status: open, search: "\\") { me } $args \\n")',
+	);
+});
+
+const file = {
+	base64: 'SGVsbG8=',
+	filename: 'offer.pdf',
+	contentType: 'application/pdf',
+};
+const place = 'orgs/e0c83866/uploads/2f1a5703/offer%20letter.pdf';
+const address = (url: string) =>
+	Response.json({
+		data: {
+			createPresignedUrl: {
+				url,
+				downloadUrl: 'https://app.pipefy.com/storage/a',
+			},
+		},
+	});
+
+it('uploads a file without the token and gives the path a card takes', async () => {
+	const api = app();
+	const url = `https://pipefy.s3.sa-east-1.amazonaws.com/${place}?X-Amz-Signature=b`;
+	mock.mockResolvedValueOnce(token()).mockResolvedValueOnce(address(url));
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	expect(await api.files.upload({ organizationId: '2', file })).toEqual({
+		path: 'orgs/e0c83866/uploads/2f1a5703/offer letter.pdf',
+		downloadUrl: 'https://app.pipefy.com/storage/a',
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).variables).toEqual({
+		input: {
+			organizationId: '2',
+			fileName: 'offer.pdf',
+			contentType: 'application/pdf',
+			contentLength: 5,
+		},
+	});
+	const [to, init] = mock.mock.calls[2]!;
+	expect(String(to)).toBe(url);
+	expect(init?.method).toBe('PUT');
+	expect([...new Headers(init?.headers)]).toEqual([
+		['content-type', 'application/pdf'],
+	]);
+	expect(await (init?.body as File).text()).toBe('Hello');
+});
+
+it('sends a file only to Pipefy storage and says when it did not arrive', async () => {
+	const api = app();
+	mock.mockResolvedValueOnce(token());
+	for (const url of [
+		`http://pipefy.s3.amazonaws.com/${place}`,
+		`https://amazonaws.com.example.org/${place}`,
+		'not a url',
+	]) {
+		mock.mockResolvedValueOnce(address(url));
+		await expect(
+			api.files.upload({ organizationId: '2', file }),
+		).rejects.toThrow('no address');
+	}
+	expect(mock).toHaveBeenCalledTimes(4);
+	mock.mockResolvedValueOnce(address(`https://a.amazonaws.com/${place}`));
+	mock.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	await expect(api.files.upload({ organizationId: '2', file })).rejects.toThrow(
+		'did not arrive',
+	);
+});
