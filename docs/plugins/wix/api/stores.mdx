@@ -1,7 +1,7 @@
 ---
 title: "Wix API: Stores"
 sidebarTitle: "Stores"
-description: "Wix API reference for Stores: 20 `wix.api.*` operations with input and output types."
+description: "Wix API reference for Stores: 28 `wix.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -204,6 +204,81 @@ await corsair.wix.api.stores.bulkCreateProductsWithInventory({});
   }[] | null,
   bulkActionMetadata?: JsonValue | null,
   error?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkDecrementInventoryItems
+
+`stores.bulkDecrementInventoryItems`
+
+Tool to take from the stock of several inventory items. Use when goods leave outside Wix. Sending it twice subtracts twice. Read success on each result: some can fail while others work.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.stores.bulkDecrementInventoryItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `decrementData` | `object[]` | Yes | — |
+| `restrictInventory` | `boolean` | No | true refuses to go below zero. false allows it |
+| `reason` | `MANUAL \| ORDER \| REVERT_INVENTORY_CHANGE` | No | — |
+| `returnEntity` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="decrementData full type">
+
+```text
+{
+  inventoryItemId: string,
+  decrementBy: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number,
+  totalFailures?: number,
+  undetailedFailures?: number
 } | null
 ```
 </Accordion>
@@ -462,6 +537,80 @@ await corsair.wix.api.stores.bulkGetOrCreateBrands({});
 
 ---
 
+## bulkIncrementInventoryItems
+
+`stores.bulkIncrementInventoryItems`
+
+Tool to add to the stock of several inventory items. Use when goods arrive. Sending it twice adds twice. Read success on each result: some can fail while others work.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.stores.bulkIncrementInventoryItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `incrementData` | `object[]` | Yes | — |
+| `reason` | `MANUAL \| ORDER \| REVERT_INVENTORY_CHANGE` | No | — |
+| `returnEntity` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="incrementData full type">
+
+```text
+{
+  inventoryItemId: string,
+  incrementBy: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number,
+  totalFailures?: number,
+  undetailedFailures?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## bulkRemoveInfoSectionsByFilter
 
 `stores.bulkRemoveInfoSectionsByFilter`
@@ -604,6 +753,84 @@ await corsair.wix.api.stores.bulkUpdateCustomizations({});
   totalSuccesses?: number | string | null,
   totalFailures?: number | string | null,
   undetailedFailures?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkUpdateInventoryItems
+
+`stores.bulkUpdateInventoryItems`
+
+Tool to set the stock of several inventory items in one call. Use when you have exact numbers for many items. Each needs its current revision, from queryInventory. Read success on each result: some can fail while others work.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.stores.bulkUpdateInventoryItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `inventoryItems` | `object[]` | Yes | — |
+| `reason` | `MANUAL \| ORDER \| REVERT_INVENTORY_CHANGE` | No | — |
+| `returnEntity` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="inventoryItems full type">
+
+```text
+{
+  inventoryItem: {
+    id: string,
+    revision: string,
+    quantity?: number,
+    inStock?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number,
+  totalFailures?: number,
+  undetailedFailures?: number
 } | null
 ```
 </Accordion>
@@ -867,6 +1094,129 @@ await corsair.wix.api.stores.bulkUpdateProductsByFilter({});
 
 ---
 
+## createProduct
+
+`stores.createProduct`
+
+Tool to create one product, with its variants and prices. Use when you need to add a product to the store. To set its stock in the same call, use bulkCreateProductsWithInventory.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.stores.createProduct({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `product` | `object` | Yes | — |
+| `fields` | `string[]` | No | More to return, such as URL, CURRENCY, PLAIN_DESCRIPTION, MEDIA_ITEMS_INFO or VARIANT_OPTION_CHOICE_NAMES |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  name: string,
+  productType: PHYSICAL | DIGITAL,
+  physicalProperties?: {
+  },
+  visible?: boolean,
+  plainDescription?: string,
+  media?: {
+    itemsInfo?: {
+      items: {
+        id?: string,
+        url?: string
+      }[]
+    }
+  },
+  options?: {
+    name?: string,
+    optionRenderType?: TEXT_CHOICES | SWATCH_CHOICES,
+    choicesSettings?: {
+      choices: {
+        name?: string,
+        choiceType?: CHOICE_TEXT | ONE_COLOR,
+        colorCode?: string
+      }[]
+    }
+  }[],
+  brand?: {
+    id?: string,
+    name?: string
+  },
+  ribbon?: {
+    id?: string,
+    name?: string
+  },
+  variantsInfo: {
+    variants: {
+      sku?: string,
+      barcode?: string,
+      visible?: boolean,
+      price: {
+        actualPrice: {
+          amount: string
+        },
+        compareAtPrice?: {
+          amount: string
+        }
+      },
+      choices?: {
+        optionChoiceNames?: {
+          optionName: string,
+          choiceName: string,
+          renderType?: TEXT_CHOICES | SWATCH_CHOICES
+        }
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  visible?: boolean | null,
+  productType?: string | number | null,
+  variantsInfo?: {
+    variants?: {
+      id?: string | number | null,
+      sku?: string | number | null,
+      price?: JsonValue | null,
+      inventoryStatus?: JsonValue | null
+    }[] | null
+  } | null,
+  options?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## deleteBackInStockNotification
 
 `stores.deleteBackInStockNotification`
@@ -948,6 +1298,33 @@ await corsair.wix.api.stores.deleteInfoSection({});
 
 ---
 
+## deleteProduct
+
+`stores.deleteProduct`
+
+Tool to delete one product from the store. It cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.stores.deleteProduct({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `productId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
 ## deleteProductOptions
 
 `stores.deleteProductOptions`
@@ -1018,6 +1395,64 @@ await corsair.wix.api.stores.getCollectionBySlug({});
   description?: string | number | null,
   slug?: string | number | null,
   visible?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProduct
+
+`stores.getProduct`
+
+Tool to get one product by its ID, with its variants, prices and options. Use when you need a product's details or its current revision. A one-click connection does not find products that are hidden in the store.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.stores.getProduct({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `productId` | `string` | Yes | — |
+| `fields` | `string[]` | No | More to return, such as URL, CURRENCY, PLAIN_DESCRIPTION, MEDIA_ITEMS_INFO or VARIANT_OPTION_CHOICE_NAMES |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  visible?: boolean | null,
+  productType?: string | number | null,
+  variantsInfo?: {
+    variants?: {
+      id?: string | number | null,
+      sku?: string | number | null,
+      price?: JsonValue | null,
+      inventoryStatus?: JsonValue | null
+    }[] | null
+  } | null,
+  options?: JsonValue[] | null
 } | null
 ```
 </Accordion>
@@ -1496,6 +1931,69 @@ await corsair.wix.api.stores.setCustomizationChoices({});
 
 ---
 
+## updateInventoryItem
+
+`stores.updateInventoryItem`
+
+Tool to set the stock of one variant at one location. Use when you know the exact number in stock. Send the item's current revision, from queryInventory.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.stores.updateInventoryItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `inventoryItem` | `object` | Yes | — |
+| `reason` | `MANUAL \| ORDER \| REVERT_INVENTORY_CHANGE` | No | — |
+
+<AccordionGroup>
+<Accordion title="inventoryItem full type">
+
+```text
+{
+  id: string,
+  revision: string,
+  quantity?: number,
+  inStock?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventoryItem` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inventoryItem full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  variantId?: string | number | null,
+  productId?: string | number | null,
+  quantity?: number | string | null,
+  inStock?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## updateInventoryVariants
 
 `stores.updateInventoryVariants`
@@ -1591,6 +2089,129 @@ await corsair.wix.api.stores.updateInventoryVariants({});
   totalSuccesses?: number | string | null,
   totalFailures?: number | string | null,
   undetailedFailures?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProduct
+
+`stores.updateProduct`
+
+Tool to change one product, such as its name, price or visibility. Use when one product must change. Send its current revision, from getProduct. Fields you leave out stay, but a list you send replaces the whole list: variants missing from it are removed, and options must be sent with them.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.stores.updateProduct({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `product` | `object` | Yes | — |
+| `fields` | `string[]` | No | More to return, such as URL, CURRENCY, PLAIN_DESCRIPTION, MEDIA_ITEMS_INFO or VARIANT_OPTION_CHOICE_NAMES |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: string,
+  revision: string,
+  name?: string,
+  visible?: boolean,
+  plainDescription?: string,
+  media?: {
+    itemsInfo?: {
+      items: {
+        id?: string,
+        url?: string
+      }[]
+    }
+  },
+  options?: {
+    name?: string,
+    optionRenderType?: TEXT_CHOICES | SWATCH_CHOICES,
+    choicesSettings?: {
+      choices: {
+        name?: string,
+        choiceType?: CHOICE_TEXT | ONE_COLOR,
+        colorCode?: string
+      }[]
+    }
+  }[],
+  brand?: {
+    id?: string,
+    name?: string
+  },
+  ribbon?: {
+    id?: string,
+    name?: string
+  },
+  variantsInfo?: {
+    variants: {
+      sku?: string,
+      barcode?: string,
+      visible?: boolean,
+      price?: {
+        actualPrice: {
+          amount: string
+        },
+        compareAtPrice?: {
+          amount: string
+        }
+      },
+      choices?: {
+        optionChoiceNames?: {
+          optionName: string,
+          choiceName: string,
+          renderType?: TEXT_CHOICES | SWATCH_CHOICES
+        }
+      }[],
+      id?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  visible?: boolean | null,
+  productType?: string | number | null,
+  variantsInfo?: {
+    variants?: {
+      id?: string | number | null,
+      sku?: string | number | null,
+      price?: JsonValue | null,
+      inventoryStatus?: JsonValue | null
+    }[] | null
+  } | null,
+  options?: JsonValue[] | null
 } | null
 ```
 </Accordion>
