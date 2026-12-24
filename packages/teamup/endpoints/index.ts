@@ -225,7 +225,6 @@ const customerMemberships = {
 	create: operation('customerMemberships.create'),
 	cancel: operation('customerMemberships.cancel'),
 	listPlanOptions: operation('customerMemberships.listPlanOptions'),
-	share: operation('customerMemberships.share'),
 	listSharedWith: operation('customerMemberships.listSharedWith'),
 	getUsage: operation('customerMemberships.getUsage'),
 	pause: operation('customerMemberships.pause'),
@@ -476,15 +475,6 @@ const webhookDestinations = {
 const joiningFees = { list: operation('joiningFees.list') };
 const paymentProcessors = { list: operation('paymentProcessors.list') };
 const paymentSubscriptions = { list: operation('paymentSubscriptions.list') };
-const paymentMethods = {
-	list: operation('paymentMethods.list'),
-	delete: operation('paymentMethods.delete'),
-};
-const recurringBookings = {
-	list: operation('recurringBookings.list'),
-	get: operation('recurringBookings.get'),
-	update: operation('recurringBookings.update'),
-};
 const zoomUsers = { list: operation('zoomUsers.list') };
 const advisor = {
 	getConfig: operation('advisor.getConfig'),
@@ -689,8 +679,6 @@ export const endpoints = {
 	joiningFees,
 	paymentProcessors,
 	paymentSubscriptions,
-	paymentMethods,
-	recurringBookings,
 	zoomUsers,
 	advisor,
 	bulkActions,

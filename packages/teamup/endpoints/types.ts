@@ -3803,26 +3803,6 @@ const outPaymentSubscription = z.looseObject({
 		])
 		.nullish(),
 });
-const outRecurringReservationRead = z.looseObject({
-	offering_type: z.union([numeric, linked]).nullish(),
-	offering_type_subtype: numeric.nullish(),
-	venue: z.union([numeric, linked]).nullish(),
-	instructor: numeric.nullish(),
-	start_date: z.string().nullish(),
-	day: z.string().nullish(),
-	start_time: z.string().nullish(),
-	end_time: z.string().nullish(),
-	first_session_starts_at: z.string().nullish(),
-	first_session_ends_at: z.string().nullish(),
-	customer: z.union([numeric, linked]).nullish(),
-	end_date: z.string().nullish(),
-	status: z.string().nullish(),
-	id: identifier.nullish(),
-});
-const inPatchedRecurringReservationUpdateRequest = z.strictObject({
-	end_date: z.string().nullable().optional(),
-	cancel: z.boolean().optional(),
-});
 const outZoomUser = z.looseObject({
 	id: identifier.nullish(),
 	first_name: z.string().nullish(),
@@ -4382,12 +4362,6 @@ const outPlanChangeOptionRead = z.looseObject({
 	committed_billing_periods: numeric.nullish(),
 	commitment_expiration_scheme: z.string().nullish(),
 	customer_can_cancel_online: z.boolean().nullish(),
-});
-const inShareMembershipRequest = z.strictObject({
-	customers: z.array(z.number().int()),
-});
-const outShareMembership = z.looseObject({
-	customers: z.array(numeric).nullish(),
 });
 const outShare = z.looseObject({
 	customer: numeric.nullish(),
@@ -7154,36 +7128,6 @@ const paymentSubscriptionsListInput = z.strictObject({
 	page: z.number().int().optional(),
 	page_size: z.number().int().optional(),
 });
-const paymentMethodsListInput = z.strictObject({
-	provider_id: segment.optional(),
-	page: z.number().int().optional(),
-	page_size: z.number().int().optional(),
-});
-const paymentMethodsDeleteInput = z.strictObject({
-	provider_id: segment.optional(),
-	id: segment,
-});
-const recurringBookingsListInput = z.strictObject({
-	provider_id: segment.optional(),
-	expand: z.array(z.string()).optional(),
-	fields: z.array(z.string()).optional(),
-	page: z.number().int().optional(),
-	page_size: z.number().int().optional(),
-	status: z.enum(['active', 'ended']).optional(),
-});
-const recurringBookingsGetInput = z.strictObject({
-	provider_id: segment.optional(),
-	expand: z.array(z.string()).optional(),
-	fields: z.array(z.string()).optional(),
-	id: segment,
-});
-const recurringBookingsUpdateInput = z.strictObject({
-	provider_id: segment.optional(),
-	expand: z.array(z.string()).optional(),
-	fields: z.array(z.string()).optional(),
-	id: segment,
-	body: inPatchedRecurringReservationUpdateRequest,
-});
 const zoomUsersListInput = z.strictObject({
 	provider_id: segment.optional(),
 	expand: z.array(z.string()).optional(),
@@ -7556,11 +7500,6 @@ const customerMembershipsListPlanOptionsInput = z.strictObject({
 	status: z
 		.array(z.enum(['active', 'hold', 'complete', 'cancelled']))
 		.optional(),
-});
-const customerMembershipsShareInput = z.strictObject({
-	provider_id: segment.optional(),
-	id: segment,
-	body: inShareMembershipRequest,
 });
 const customerMembershipsListSharedWithInput = z.strictObject({
 	provider_id: segment.optional(),
@@ -10522,11 +10461,6 @@ export const teamupEndpointInputSchemas: {
 	'joiningFees.list': typeof joiningFeesListInput;
 	'paymentProcessors.list': typeof paymentProcessorsListInput;
 	'paymentSubscriptions.list': typeof paymentSubscriptionsListInput;
-	'paymentMethods.list': typeof paymentMethodsListInput;
-	'paymentMethods.delete': typeof paymentMethodsDeleteInput;
-	'recurringBookings.list': typeof recurringBookingsListInput;
-	'recurringBookings.get': typeof recurringBookingsGetInput;
-	'recurringBookings.update': typeof recurringBookingsUpdateInput;
 	'zoomUsers.list': typeof zoomUsersListInput;
 	'advisor.getConfig': typeof advisorGetConfigInput;
 	'advisor.updateConfig': typeof advisorUpdateConfigInput;
@@ -10580,7 +10514,6 @@ export const teamupEndpointInputSchemas: {
 	'membershipHolds.getPaymentResolution': typeof membershipHoldsGetPaymentResolutionInput;
 	'customerMemberships.cancel': typeof customerMembershipsCancelInput;
 	'customerMemberships.listPlanOptions': typeof customerMembershipsListPlanOptionsInput;
-	'customerMemberships.share': typeof customerMembershipsShareInput;
 	'customerMemberships.listSharedWith': typeof customerMembershipsListSharedWithInput;
 	'customerMemberships.getUsage': typeof customerMembershipsGetUsageInput;
 	'customerMemberships.pause': typeof customerMembershipsPauseInput;
@@ -10904,11 +10837,6 @@ export const teamupEndpointInputSchemas: {
 	'joiningFees.list': joiningFeesListInput,
 	'paymentProcessors.list': paymentProcessorsListInput,
 	'paymentSubscriptions.list': paymentSubscriptionsListInput,
-	'paymentMethods.list': paymentMethodsListInput,
-	'paymentMethods.delete': paymentMethodsDeleteInput,
-	'recurringBookings.list': recurringBookingsListInput,
-	'recurringBookings.get': recurringBookingsGetInput,
-	'recurringBookings.update': recurringBookingsUpdateInput,
 	'zoomUsers.list': zoomUsersListInput,
 	'advisor.getConfig': advisorGetConfigInput,
 	'advisor.updateConfig': advisorUpdateConfigInput,
@@ -10967,7 +10895,6 @@ export const teamupEndpointInputSchemas: {
 	'customerMemberships.cancel': customerMembershipsCancelInput,
 	'customerMemberships.listPlanOptions':
 		customerMembershipsListPlanOptionsInput,
-	'customerMemberships.share': customerMembershipsShareInput,
 	'customerMemberships.listSharedWith': customerMembershipsListSharedWithInput,
 	'customerMemberships.getUsage': customerMembershipsGetUsageInput,
 	'customerMemberships.pause': customerMembershipsPauseInput,
@@ -12276,89 +12203,6 @@ const paymentSubscriptionsListOutput = z.looseObject({
 	page: numeric.nullish(),
 	page_size: numeric.nullish(),
 });
-const paymentMethodsListOutput = z.looseObject({
-	count: numeric.nullish(),
-	next: z.string().nullish(),
-	previous: z.string().nullish(),
-	results: z.array(
-		z.union([
-			z.looseObject({
-				id: identifier.nullish(),
-				object: z.json().nullish(),
-				type: z.string().nullish(),
-				profile: z.looseObject({ name: z.string().nullish() }).nullish(),
-				long_description: z.string().nullish(),
-				short_description: z.string().nullish(),
-				can_delete: z.boolean().nullish(),
-				label: z.string().nullish(),
-				brand: z.string().nullish(),
-				cardholder_name: z.string().nullish(),
-				last_four: z.string().nullish(),
-				expiration_month: z.string().nullish(),
-				expiration_year: z.string().nullish(),
-			}),
-			z.looseObject({
-				id: identifier.nullish(),
-				object: z.json().nullish(),
-				type: z.string().nullish(),
-				profile: z.looseObject({ name: z.string().nullish() }).nullish(),
-				long_description: z.string().nullish(),
-				short_description: z.string().nullish(),
-				can_delete: z.boolean().nullish(),
-				label: z.string().nullish(),
-			}),
-			z.looseObject({
-				id: identifier.nullish(),
-				object: z.json().nullish(),
-				type: z.string().nullish(),
-				profile: z.looseObject({ name: z.string().nullish() }).nullish(),
-				long_description: z.string().nullish(),
-				short_description: z.string().nullish(),
-				can_delete: z.boolean().nullish(),
-				label: z.string().nullish(),
-				email: z.string().nullish(),
-			}),
-			z.looseObject({
-				id: identifier.nullish(),
-				object: z.json().nullish(),
-				type: z.string().nullish(),
-				profile: z.looseObject({ name: z.string().nullish() }).nullish(),
-				long_description: z.string().nullish(),
-				short_description: z.string().nullish(),
-				can_delete: z.boolean().nullish(),
-				label: z.string().nullish(),
-				bank_name: z.string().nullish(),
-				account_holder_name: z.string().nullish(),
-				account_number_ending: z.string().nullish(),
-			}),
-			z.looseObject({
-				id: identifier.nullish(),
-				object: z.json().nullish(),
-				type: z.string().nullish(),
-				profile: z.looseObject({ name: z.string().nullish() }).nullish(),
-				long_description: z.string().nullish(),
-				short_description: z.string().nullish(),
-				can_delete: z.boolean().nullish(),
-				label: z.string().nullish(),
-				bank_name: z.string().nullish(),
-				last_four: z.string().nullish(),
-			}),
-		]),
-	),
-	page: numeric.nullish(),
-	page_size: numeric.nullish(),
-});
-const paymentMethodsDeleteOutput = z.null();
-const recurringBookingsListOutput = z.looseObject({
-	count: numeric.nullish(),
-	next: z.string().nullish(),
-	previous: z.string().nullish(),
-	results: z.array(outRecurringReservationRead),
-	page: numeric.nullish(),
-	page_size: numeric.nullish(),
-});
-const recurringBookingsGetOutput = outRecurringReservationRead;
-const recurringBookingsUpdateOutput = outRecurringReservationRead;
 const zoomUsersListOutput = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
@@ -15301,7 +15145,6 @@ const customerMembershipsListPlanOptionsOutput = z.looseObject({
 	page: numeric.nullish(),
 	page_size: numeric.nullish(),
 });
-const customerMembershipsShareOutput = outShareMembership;
 const customerMembershipsListSharedWithOutput = outShare;
 const customerMembershipsGetUsageOutput = outUsageRead;
 const customerMembershipsPauseOutput = outBulkCreateHolds;
@@ -17906,11 +17749,6 @@ export const teamupEndpointOutputSchemas: {
 	'joiningFees.list': typeof joiningFeesListOutput;
 	'paymentProcessors.list': typeof paymentProcessorsListOutput;
 	'paymentSubscriptions.list': typeof paymentSubscriptionsListOutput;
-	'paymentMethods.list': typeof paymentMethodsListOutput;
-	'paymentMethods.delete': typeof paymentMethodsDeleteOutput;
-	'recurringBookings.list': typeof recurringBookingsListOutput;
-	'recurringBookings.get': typeof recurringBookingsGetOutput;
-	'recurringBookings.update': typeof recurringBookingsUpdateOutput;
 	'zoomUsers.list': typeof zoomUsersListOutput;
 	'advisor.getConfig': typeof advisorGetConfigOutput;
 	'advisor.updateConfig': typeof advisorUpdateConfigOutput;
@@ -17964,7 +17802,6 @@ export const teamupEndpointOutputSchemas: {
 	'membershipHolds.getPaymentResolution': typeof membershipHoldsGetPaymentResolutionOutput;
 	'customerMemberships.cancel': typeof customerMembershipsCancelOutput;
 	'customerMemberships.listPlanOptions': typeof customerMembershipsListPlanOptionsOutput;
-	'customerMemberships.share': typeof customerMembershipsShareOutput;
 	'customerMemberships.listSharedWith': typeof customerMembershipsListSharedWithOutput;
 	'customerMemberships.getUsage': typeof customerMembershipsGetUsageOutput;
 	'customerMemberships.pause': typeof customerMembershipsPauseOutput;
@@ -18288,11 +18125,6 @@ export const teamupEndpointOutputSchemas: {
 	'joiningFees.list': joiningFeesListOutput,
 	'paymentProcessors.list': paymentProcessorsListOutput,
 	'paymentSubscriptions.list': paymentSubscriptionsListOutput,
-	'paymentMethods.list': paymentMethodsListOutput,
-	'paymentMethods.delete': paymentMethodsDeleteOutput,
-	'recurringBookings.list': recurringBookingsListOutput,
-	'recurringBookings.get': recurringBookingsGetOutput,
-	'recurringBookings.update': recurringBookingsUpdateOutput,
 	'zoomUsers.list': zoomUsersListOutput,
 	'advisor.getConfig': advisorGetConfigOutput,
 	'advisor.updateConfig': advisorUpdateConfigOutput,
@@ -18351,7 +18183,6 @@ export const teamupEndpointOutputSchemas: {
 	'customerMemberships.cancel': customerMembershipsCancelOutput,
 	'customerMemberships.listPlanOptions':
 		customerMembershipsListPlanOptionsOutput,
-	'customerMemberships.share': customerMembershipsShareOutput,
 	'customerMemberships.listSharedWith': customerMembershipsListSharedWithOutput,
 	'customerMemberships.getUsage': customerMembershipsGetUsageOutput,
 	'customerMemberships.pause': customerMembershipsPauseOutput,
