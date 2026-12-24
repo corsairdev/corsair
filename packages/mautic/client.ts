@@ -37,7 +37,7 @@ const MAX_BYTES = 25 * 1024 * 1024;
 
 class ReplyTooLarge extends Error {}
 
-function retryAfter(response: Response) {
+export function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
 	if (!header) return undefined;
 	const ms = Number.isFinite(Number(header))

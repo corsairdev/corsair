@@ -12,9 +12,26 @@ export type OperationId = keyof typeof routes;
 type Input<K extends OperationId> = z.input<(typeof inputs)[K]>;
 type Output<K extends OperationId> = z.output<(typeof outputs)[K]>;
 
-// The keys of a free-form record can be personal, so only names that look like fields are repeated.
-const nameOf = (path: PropertyKey[] = []) =>
-	path.filter((part) => /^\w+$/.test(String(part))).join('.');
+/** The parts of a schema that lead to a field. */
+type Node = {
+	shape?: Record<string, Node>;
+	element?: Node;
+	unwrap?: () => Node;
+};
+
+/** Names a field as far as the schema declares it. The keys of a free-form record can be personal. */
+function nameOf(schema: object, path: PropertyKey[] = []) {
+	const names: PropertyKey[] = [];
+	let node: Node | undefined = schema;
+	for (const part of path) {
+		while (node?.unwrap && !node.element) node = node.unwrap();
+		node =
+			typeof part === 'number' ? node?.element : node?.shape?.[String(part)];
+		if (!node) break;
+		names.push(part);
+	}
+	return names.join('.');
+}
 
 function operation<K extends OperationId>(
 	id: K,
@@ -22,7 +39,8 @@ function operation<K extends OperationId>(
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
 		if (!input.success) {
-			const where = nameOf(input.error.issues[0]?.path) || 'request';
+			const where =
+				nameOf(inputs[id], input.error.issues[0]?.path) || 'request';
 			throw new Error(`Invalid Mautic ${id} input at ${where}`);
 		}
 		// Every input schema is an object, which TypeScript can't see through the indexed union.
@@ -33,7 +51,8 @@ function operation<K extends OperationId>(
 		);
 		const output = outputs[id].safeParse(reply);
 		if (!output.success) {
-			const field = nameOf(output.error.issues[0]?.path) || 'the top level';
+			const field =
+				nameOf(outputs[id], output.error.issues[0]?.path) || 'the top level';
 			const warning =
 				routes[id].riskLevel === 'read'
 					? ''
