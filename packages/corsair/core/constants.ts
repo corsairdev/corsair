@@ -1505,6 +1505,7 @@ export const BaseProviders = [
 	'supersaas',
 	'supabase',
 	'supadata',
+	'superset',
 	'supportbee',
 	'surecontact',
 	'surf',
@@ -3262,6 +3263,7 @@ export const ProviderDisplayNames = {
 	supersaas: 'SuperSaaS',
 	supabase: 'Supabase',
 	supadata: 'Supadata',
+	superset: 'Apache Superset',
 	supportbee: 'Supportbee',
 	surecontact: 'SureContact',
 	surf: 'Surf',
@@ -5026,6 +5028,7 @@ export type AllProviders =
 	| 'supersaas'
 	| 'supabase'
 	| 'supadata'
+	| 'superset'
 	| 'supportbee'
 	| 'surecontact'
 	| 'surf'
