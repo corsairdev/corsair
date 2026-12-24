@@ -20,6 +20,7 @@ export const videoaskAuthConfig = {
 	managed: {},
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://auth.videoask.com/oauth/token';
+const defaultAuthType = 'oauth_2' as const;
 export type VideoaskPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
 
@@ -42,7 +43,7 @@ export type VideoaskPlugin<T extends VideoaskPluginOptions> = CorsairPlugin<
 	typeof endpoints,
 	{},
 	T,
-	'oauth_2',
+	typeof defaultAuthType,
 	typeof videoaskAuthConfig
 >;
 
@@ -53,7 +54,7 @@ export function videoask<const T extends VideoaskPluginOptions>(
 ): VideoaskPlugin<T> {
 	const options = {
 		...incoming,
-		authType: incoming.authType ?? ('oauth_2' as const),
+		authType: incoming.authType ?? defaultAuthType,
 	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};

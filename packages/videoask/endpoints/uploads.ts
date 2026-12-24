@@ -94,7 +94,7 @@ function read<K extends UploadId>(
 }
 
 function mediaType(contentType: string) {
-	const kind = contentType.split('/')[0];
+	const kind = contentType.split('/')[0]?.toLowerCase();
 	if (kind === 'video' || kind === 'audio' || kind === 'image') return kind;
 	throw new Error(
 		'VideoAsk takes a video, audio or image file. Set contentType if the link does not state one.',
@@ -236,7 +236,7 @@ export const uploadImage: Upload<'brands.uploadImage'> = async (ctx, args) => {
 	const { file: blob, contentType } = await resolveFileInput(file, {
 		maxBytes: 5 * MB,
 	});
-	if (!/^image\/(?:png|jpeg|x-icon|vnd\.microsoft\.icon)$/.test(contentType))
+	if (!/^image\/(?:png|jpeg|x-icon|vnd\.microsoft\.icon)$/i.test(contentType))
 		throw new Error('A brand logo or favicon must be a PNG, JPEG or ICO file.');
 	const raw = await withRenewal(ctx, 'write', (key) =>
 		send(
