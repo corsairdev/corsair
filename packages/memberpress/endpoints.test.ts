@@ -134,7 +134,7 @@ it('honors stored fields and permits per-field fallback only in confirmed defaul
 	}
 });
 
-it('finds the site from any page a person pastes, and only trusts https', async () => {
+it('finds the site from the home page or an admin page, and only trusts https', async () => {
 	const plain = wire.find((t) => t.id === 'memberships.list')!;
 	for (const [site, root] of [
 		['https://club.example.org/', 'https://club.example.org'],
@@ -263,6 +263,18 @@ it('reads the errors MemberPress sends as 500 for what they are', async () => {
 		expect(e.message).not.toMatch(/private|var\/www|before retrying/);
 		mock.mockRestore();
 	}
+});
+it('warns that a failed refund may follow a finished cancellation', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ code: 'mp_db_create_error', message: 'private', data: null },
+			{ status: 500 },
+		),
+	);
+	await expect(call('transactions.refundAndCancel', { id: 7 })).rejects.toThrow(
+		/422 .*Check the outcome before retrying/,
+	);
 });
 it('keeps emails, access and sign-in changes out of the plain writes', async () => {
 	const refused: [Id, object][] = [

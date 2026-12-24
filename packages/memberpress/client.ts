@@ -1,7 +1,7 @@
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
-// The site root, from whatever page of the site a person pasted.
+// The site root, from the home page or any admin page. A post's address can't be told from a folder.
 function siteRoot(value: string) {
 	const invalid = new Error(
 		'Use the address of your WordPress site, starting with https.',
@@ -154,14 +154,17 @@ export async function send(
 						' ' +
 						status +
 						(detail ? ' (' + detail + ')' : '') +
-						(status >= 500 || status === 408
+						(status >= 500 ||
+						status === 408 ||
+						(id === 'transactions.refundAndCancel' &&
+							info.code === 'mp_db_create_error')
 							? '.' + warning.replace(/\.$/, '')
 							: '') +
 						(hints[code] ? '. ' + hints[code] : ''),
 					{ retryAfter: retryAfter(res) },
 				);
 			}
-			if (route.empty && data === undefined) return null;
+			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
 
 			hideHashes(data, id.startsWith('members.'));

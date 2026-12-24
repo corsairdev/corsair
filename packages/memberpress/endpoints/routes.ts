@@ -176,7 +176,7 @@ export const routes = {
 		path: '/wp-json/mp/v1/transactions/{id}/refund_and_cancel',
 		query: [],
 		description:
-			'Refund a completed payment and cancel the subscription behind it.',
+			'Refund a completed payment and cancel the subscription behind it. The cancellation happens first, so it stands even if the refund then fails.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -345,7 +345,7 @@ export const routes = {
 		path: '/wp-json/mp/v1/rules/{id}',
 		query: [],
 		description:
-			'Change an access rule. Sending any authorized_ list replaces all four, so include everyone who should keep access.',
+			'Change an access rule. Sending any authorized_ list with something in it replaces all four, so include everyone who should keep access. Empty lists change nothing, so use rules.remove to drop a rule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
