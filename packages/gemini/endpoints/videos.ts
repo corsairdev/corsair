@@ -153,6 +153,9 @@ export const getVideosOperation: GeminiEndpoints['getVideosOperation'] = async (
 	return result;
 };
 
+/** A request's time limit has to be above 0, even when none is left. */
+const atLeast1 = (ms: number) => Math.max(1, ms);
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -176,9 +179,10 @@ async function readVideo(
 		};
 	}
 	const id = fileIdOf(video.uri ?? '');
+	if (left() <= 0) return undefined;
 	for (;;) {
 		const file = await makeGeminiRequest<GeminiFile>(`/files/${id}`, key, {
-			timeoutMs: left(),
+			timeoutMs: atLeast1(left()),
 		});
 		if (file.state === 'ACTIVE') break;
 		if (file.state === 'FAILED') {
@@ -187,7 +191,7 @@ async function readVideo(
 		if (pollIntervalMs > left()) return undefined;
 		await sleep(pollIntervalMs);
 	}
-	const file = await downloadGeminiFile(id, key, left());
+	const file = await downloadGeminiFile(id, key, atLeast1(left()));
 	return { bytes: file.bytes, mimeType: file.contentType ?? mimeType };
 }
 
@@ -198,10 +202,10 @@ async function waitOnce(
 	pollIntervalMs: number,
 	left: () => number,
 ): Promise<WaitForVideoResponse | { bytes: Uint8Array; mimeType: string }> {
-	let interaction = await readInteraction(interactionId, key, left());
+	let interaction = await readInteraction(interactionId, key, atLeast1(left()));
 	while (videoState(interaction) === 'RUNNING' && pollIntervalMs <= left()) {
 		await sleep(pollIntervalMs);
-		interaction = await readInteraction(interactionId, key, left());
+		interaction = await readInteraction(interactionId, key, atLeast1(left()));
 	}
 
 	const state = videoState(interaction);
@@ -250,7 +254,7 @@ export const waitForVideo: GeminiEndpoints['waitForVideo'] = async (
 	const input = GeminiEndpointInputSchemas.waitForVideo.parse(args);
 	const { interactionId, pollIntervalMs } = input;
 	const deadline = Date.now() + input.timeoutMs;
-	const left = () => Math.max(1, deadline - Date.now());
+	const left = () => deadline - Date.now();
 
 	// The render goes on at Google when the time is up: the same id can be waited
 	// for again. The clock decides, not the requests, because core pauses before

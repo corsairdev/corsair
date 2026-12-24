@@ -151,6 +151,20 @@ describe('videos.waitForVideo', () => {
 		expect(out.data?.video_file?.contentBase64).toBe(video.toString('base64'));
 	});
 
+	it('stops asking once the time is up', async () => {
+		const { api, sent } = geminiWith(() => running);
+		await api.videos.waitForVideo({
+			interactionId: ID,
+			pollIntervalMs: 1,
+			timeoutMs: 40,
+		});
+		// One request may already be on its way when the time runs out.
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		const asked = sent.length;
+		await new Promise((resolve) => setTimeout(resolve, 60));
+		expect(sent).toHaveLength(asked);
+	});
+
 	it('gives up in time while core waits to retry a 429', async () => {
 		const { api } = geminiWith((s) =>
 			s.path.includes('interactions')
