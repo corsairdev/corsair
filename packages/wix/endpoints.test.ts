@@ -510,6 +510,95 @@ describe('Wix endpoints', () => {
 		expect(options.accountId).toBeUndefined();
 	});
 
+	describe('with an API key', () => {
+		const SITE = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+		const withSaved = (saved: string | null) => ({
+			key: 'IST.key',
+			options: { authType: 'api_key' as const },
+			keys: { get_site_id: jest.fn(async () => saved) },
+		});
+		const sentSite = () =>
+			(mockMakeWixRequest.mock.calls[0]?.[2] as { siteId?: string }).siteId;
+
+		it.each([
+			['the ID', SITE],
+			['the ID in capitals, with spaces', ` ${SITE.toUpperCase()} `],
+			[
+				'the dashboard address',
+				`https://manage.wix.com/dashboard/${SITE}/home?referralInfo=99999999-2222-3333-4444-555555555555`,
+			],
+			[
+				'an address with another ID before it',
+				`https://manage.wix.com/account/99999999-2222-3333-4444-555555555555/dashboard/${SITE}`,
+			],
+		])('sends the saved site: %s', async (_name, saved) => {
+			await endpointFn('contacts', 'list')(withSaved(saved), {});
+			expect(sentSite()).toBe(SITE);
+		});
+
+		it('sends the site of the call before the saved one', async () => {
+			const ctx = withSaved(SITE);
+			await endpointFn('contacts', 'list')(ctx, { siteId: 'other-site' });
+			expect(sentSite()).toBe('other-site');
+			expect(ctx.keys.get_site_id).not.toHaveBeenCalled();
+		});
+
+		it('sends no site with an account call', async () => {
+			const ctx = withSaved(SITE);
+			await endpointFn('sites', 'queryFolders')(ctx, { accountId: 'a-1' });
+			expect(sentSite()).toBeUndefined();
+		});
+
+		it('asks to connect when no site was saved', async () => {
+			await expect(
+				endpointFn('contacts', 'list')(withSaved(null), {}),
+			).rejects.toThrow(AuthMissingError);
+			expect(mockMakeWixRequest).not.toHaveBeenCalled();
+		});
+
+		it.each([
+			['Russian text', 'Ваш сайт'],
+			['an ID with a digit too many', `${SITE}5`],
+			['two IDs', `${SITE} ${SITE}`],
+			[
+				'an address whose only ID is in the query',
+				`https://manage.wix.com/dashboard/home?site=${SITE}`,
+			],
+		])('says where the site ID is when %s was saved', async (_name, saved) => {
+			await expect(
+				endpointFn('contacts', 'list')(withSaved(saved), {}),
+			).rejects.toThrow('after /dashboard/');
+			expect(mockMakeWixRequest).not.toHaveBeenCalled();
+		});
+
+		it('never pairs a key from the options with the saved site', async () => {
+			const ctx = {
+				...withSaved(SITE),
+				options: { authType: 'api_key' as const, key: 'IST.key' },
+			};
+			await expect(endpointFn('contacts', 'list')(ctx, {})).rejects.toThrow(
+				'Set `siteId` next to `key`',
+			);
+			expect(ctx.keys.get_site_id).not.toHaveBeenCalled();
+			expect(mockMakeWixRequest).not.toHaveBeenCalled();
+		});
+
+		it('reads no saved site for a key given in the options', async () => {
+			const ctx = {
+				...withSaved(SITE),
+				options: { authType: 'api_key' as const, key: 'IST.key', siteId: 's' },
+			};
+			await endpointFn('contacts', 'list')(ctx, {});
+			expect(sentSite()).toBe('s');
+		});
+	});
+
+	it('needs no site for an OAuth token', async () => {
+		const ctx = { key: 'token', options: { authType: 'oauth_2' as const } };
+		await endpointFn('contacts', 'list')(ctx, {});
+		expect(mockMakeWixRequest).toHaveBeenCalledTimes(1);
+	});
+
 	it('suppresses the plugin-level siteId for explicit account calls', async () => {
 		const fn = endpointFn('sites', 'queryFolders');
 		await fn(
