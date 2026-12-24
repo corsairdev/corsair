@@ -46,8 +46,16 @@ export function parse(text: string): unknown {
 	);
 }
 
-function codeOf(_: unknown): string {
-	return '';
+// A missing or wrong key is answered with status 400 and these words.
+function codeOf(data: unknown): string {
+	return data &&
+		typeof data === 'object' &&
+		(data as Json).errorMessage === 'Unauthorized request'
+		? 'unauthorized'
+		: '';
+}
+function statusOf(code: string, status: number) {
+	return code === 'unauthorized' && status === 400 ? 401 : status;
 }
 function failed(data: unknown) {
 	return Boolean(
@@ -76,9 +84,6 @@ function clean(data: unknown) {
 
 function meaning(_: string): string | undefined {
 	return undefined;
-}
-function statusOf(_: string, status: number) {
-	return status;
 }
 const wait = retryAfter;
 function plain(_text: string, _res: Response) {

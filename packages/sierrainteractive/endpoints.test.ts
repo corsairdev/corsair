@@ -227,6 +227,46 @@ it('sends lead events only to an https address', async () => {
 	).rejects.toThrow(/Invalid/);
 	expect(mock).not.toHaveBeenCalled();
 });
+it('knows a wrong key from a refused request', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ success: false, errorMessage: 'Unauthorized request' },
+			{ status: 400 },
+		),
+	);
+	const e = await call('users.list', {}).catch((x: Error) => x);
+	expect(e).toMatchObject({ status: 401 });
+	expect(String(e)).toMatch(/Connect Sierra Interactive again/);
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ success: false, errorMessage: 'Invalid request' },
+			{ status: 400 },
+		),
+	);
+	await expect(call('users.list', {})).rejects.toMatchObject({ status: 400 });
+});
+it('deletes a task at the address that exists', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(wire.find((w) => w.id === 'tasks.delete')!.response),
+	);
+	await call('tasks.delete', { taskId: '123456' });
+	expect([
+		mock.mock.calls[0]![1]!.method,
+		String(mock.mock.calls[0]![0]),
+	]).toEqual([
+		'DELETE',
+		'https://api.sierrainteractivedev.com/lead-task/123456',
+	]);
+});
+it('warns about automations on every call that adds or changes a lead', () => {
+	for (const id of [
+		'leads.create',
+		'leads.update',
+		'leads.requestInfo',
+		'leads.requestShowing',
+	] as const)
+		expect(endpointMeta[id].description).toMatch(/may then message the lead/);
+});
 it('reads long decimals and long ids in one reply', () => {
 	const note = 'a "9007199254740993" \\ 1';
 	expect(

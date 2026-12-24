@@ -62,7 +62,7 @@ export const routes = {
 		force: { sendRegistrationEmail: false },
 		riskLevel: 'write',
 		description:
-			'Creates a lead with an account on your website, and sends no welcome email. Without assignTo, your distribution rules pick the agent, who is told as usual.',
+			'Creates a lead with an account on your website, and sends no welcome email. Without assignTo, your distribution rules pick the agent, who is told as usual. Automations and action plans set up in Sierra may then message the lead.',
 	},
 	'leads.update': {
 		method: 'PUT',
@@ -71,7 +71,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Updates a lead. Only the fields you send change, and an empty value clears a field. tags adds tags and removeTags removes them.',
+			'Updates a lead. Only the fields you send change, and an empty value clears a field. tags adds tags and removeTags removes them. Automations and action plans set up in Sierra may then message the lead.',
 	},
 	'leads.sendPasswordReset': {
 		method: 'POST',
@@ -121,7 +121,7 @@ export const routes = {
 		force: { sendAutoResponder: false },
 		riskLevel: 'write',
 		description:
-			'Records a request for information about a property, and sends the lead no automatic reply. It creates the lead if the email is new.',
+			'Records a request for information about a property, and sends the lead no automatic reply. It creates the lead if the email is new. Automations and action plans set up in Sierra may then message the lead.',
 	},
 	'leads.requestShowing': {
 		method: 'POST',
@@ -131,7 +131,7 @@ export const routes = {
 		force: { sendAutoResponder: false },
 		riskLevel: 'write',
 		description:
-			'Records a request to see a property, and sends the lead no automatic reply. It creates the lead if the email is new.',
+			'Records a request to see a property, and sends the lead no automatic reply. It creates the lead if the email is new. Automations and action plans set up in Sierra may then message the lead.',
 	},
 	'leads.listSources': {
 		method: 'GET',
@@ -219,7 +219,7 @@ export const routes = {
 	},
 	'tasks.delete': {
 		method: 'DELETE',
-		path: '/leads/task/{taskId}',
+		path: '/lead-task/{taskId}',
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Deletes a lead task.',
@@ -391,7 +391,7 @@ export const routes = {
 		force: { sendRegistrationEmail: true },
 		riskLevel: 'destructive',
 		description:
-			'Creates a lead with an account on your website and emails them a welcome message.',
+			'Creates a lead with an account on your website and emails them a welcome message. Automations and action plans set up in Sierra may then message the lead.',
 	},
 	'leads.addNoteAndNotify': {
 		method: 'POST',

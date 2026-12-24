@@ -18,8 +18,8 @@ pnpm add @corsair-dev/sierrainteractive
 | `leadPonds.list` | `sierrainteractive.api.leadPonds.list` | `read` | Returns the lead ponds with the users who can claim from them. |
 | `leads.addNote` | `sierrainteractive.api.leads.addNote` | `write` | Adds a note to a lead without telling the agent. |
 | `leads.addNoteAndNotify` | `sierrainteractive.api.leads.addNoteAndNotify` | `destructive` | Adds a note to a lead and notifies the agent. |
-| `leads.create` | `sierrainteractive.api.leads.create` | `write` | Creates a lead with an account on your website, and sends no welcome email. Without assignTo, your distribution rules pick the agent, who is told as usual. |
-| `leads.createAndWelcome` | `sierrainteractive.api.leads.createAndWelcome` | `destructive` | Creates a lead with an account on your website and emails them a welcome message. |
+| `leads.create` | `sierrainteractive.api.leads.create` | `write` | Creates a lead with an account on your website, and sends no welcome email. Without assignTo, your distribution rules pick the agent, who is told as usual. Automations and action plans set up in Sierra may then message the lead. |
+| `leads.createAndWelcome` | `sierrainteractive.api.leads.createAndWelcome` | `destructive` | Creates a lead with an account on your website and emails them a welcome message. Automations and action plans set up in Sierra may then message the lead. |
 | `leads.find` | `sierrainteractive.api.leads.find` | `read` | Finds leads by name, email, phone, status, agent, tag, source or date. leadStatus AllActive or AllExceptDeleted covers several at once. |
 | `leads.get` | `sierrainteractive.api.leads.get` | `read` | Returns a lead by id, email address or phone number. |
 | `leads.listNotes` | `sierrainteractive.api.leads.listNotes` | `read` | Returns the notes of a lead, system entries included. |
@@ -27,12 +27,12 @@ pnpm add @corsair-dev/sierrainteractive
 | `leads.listTags` | `sierrainteractive.api.leads.listTags` | `read` | Returns the lead tags of the account. |
 | `leads.logPropertyView` | `sierrainteractive.api.leads.logPropertyView` | `write` | Records that a lead viewed a property. |
 | `leads.logSiteVisit` | `sierrainteractive.api.leads.logSiteVisit` | `write` | Records that a lead visited a web page. |
-| `leads.requestInfo` | `sierrainteractive.api.leads.requestInfo` | `write` | Records a request for information about a property, and sends the lead no automatic reply. It creates the lead if the email is new. |
+| `leads.requestInfo` | `sierrainteractive.api.leads.requestInfo` | `write` | Records a request for information about a property, and sends the lead no automatic reply. It creates the lead if the email is new. Automations and action plans set up in Sierra may then message the lead. |
 | `leads.requestInfoAndReply` | `sierrainteractive.api.leads.requestInfoAndReply` | `destructive` | Records a request for information about a property and sends the lead your automatic reply. |
-| `leads.requestShowing` | `sierrainteractive.api.leads.requestShowing` | `write` | Records a request to see a property, and sends the lead no automatic reply. It creates the lead if the email is new. |
+| `leads.requestShowing` | `sierrainteractive.api.leads.requestShowing` | `write` | Records a request to see a property, and sends the lead no automatic reply. It creates the lead if the email is new. Automations and action plans set up in Sierra may then message the lead. |
 | `leads.requestShowingAndReply` | `sierrainteractive.api.leads.requestShowingAndReply` | `destructive` | Records a request to see a property and sends the lead your automatic reply. |
 | `leads.sendPasswordReset` | `sierrainteractive.api.leads.sendPasswordReset` | `destructive` | Resets the website password of a lead and emails them how to choose a new one. |
-| `leads.update` | `sierrainteractive.api.leads.update` | `write` | Updates a lead. Only the fields you send change, and an empty value clears a field. tags adds tags and removeTags removes them. |
+| `leads.update` | `sierrainteractive.api.leads.update` | `write` | Updates a lead. Only the fields you send change, and an empty value clears a field. tags adds tags and removeTags removes them. Automations and action plans set up in Sierra may then message the lead. |
 | `listings.listPriceChanges` | `sierrainteractive.api.listings.listPriceChanges` | `read` | Returns the price changes of a listing. |
 | `offices.find` | `sierrainteractive.api.offices.find` | `read` | Finds offices by name, type or MLS id. |
 | `phoneCalls.get` | `sierrainteractive.api.phoneCalls.get` | `read` | Returns the details of a phone call. Its id comes from a lead communication event. |

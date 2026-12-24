@@ -52,7 +52,9 @@ export const sierrainteractiveEndpointInputSchemas = {
 				'AllExceptDeleted',
 			])
 			.optional()
-			.describe('Search leads by status.'),
+			.describe(
+				'Search leads by status. Possible values: New, Qualify, Active, Prime, Pending, Closed, Archived, Junk, DoNotContact, Watch, Blocked, AllActive, AllExceptDeleted. AllExceptDeleted currently includes: AllActive, Closed, Archived, Junk, DoNotContact, Watch.',
+			),
 		agentId: id
 			.optional()
 			.describe('Search leads by the agent to whom they are assigned.'),
@@ -236,7 +238,9 @@ export const sierrainteractiveEndpointInputSchemas = {
 				.number()
 				.int()
 				.optional()
-				.describe("A numerical value denoting the lead's Type."),
+				.describe(
+					"A numerical value denoting the lead's Type. 1 -> Buyer, 2 -> Seller, 3 -> Both.",
+				),
 			source: z.string().optional().describe("Lead's source."),
 			streetAddress: z.string().optional().describe("Lead's street address."),
 			city: z.string().optional().describe("Lead's city."),
@@ -336,7 +340,9 @@ export const sierrainteractiveEndpointInputSchemas = {
 				.number()
 				.int()
 				.optional()
-				.describe("A numerical value denoting the lead's Type."),
+				.describe(
+					"A numerical value denoting the lead's Type. 1 -> Buyer, 2 -> Seller, 3 -> Both.",
+				),
 			source: z.string().optional().describe("Lead's source."),
 			streetAddress: z.string().optional().describe("Lead's street address."),
 			city: z.string().optional().describe("Lead's city."),
@@ -506,7 +512,9 @@ export const sierrainteractiveEndpointInputSchemas = {
 			body: z.strictObject({
 				leadId: id
 					.optional()
-					.describe("Lead's Sierra Interactive unique identifier."),
+					.describe(
+						"Lead's Sierra Interactive unique identifier. If leadId value is specified and matches a record in the Sierra Interactive system, the schedule showing request would be associated with the matching lead.",
+					),
 				name: z.string().optional().describe("Lead's full name."),
 				email: z.string().optional().describe("Lead's email address."),
 				phone: z.string().optional().describe("Lead's phone number."),
@@ -862,7 +870,9 @@ export const sierrainteractiveEndpointInputSchemas = {
 		status: z
 			.enum(['All', 'Active', 'OnHold', 'Delete'])
 			.optional()
-			.describe('Search agents by status.'),
+			.describe(
+				'Search agents by status. Possible values: All, Active, OnHold, Delete',
+			),
 		officeName: z
 			.string()
 			.optional()
@@ -933,7 +943,7 @@ export const sierrainteractiveEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'Setting to prevent the subscription to be called when Originating System Name was used in corresponding api call with the same value.',
+					'Setting to prevent the subscription to be called when Originating System Name was used in corresponding api call with the same value. Possible values: "Automations" - allows to exclude messages that were initiated by Automations service from subscriptions.',
 				),
 			autoDeleteByHttpStatuses: z
 				.array(z.number().int())
@@ -1083,7 +1093,9 @@ export const sierrainteractiveEndpointInputSchemas = {
 				.number()
 				.int()
 				.optional()
-				.describe("A numerical value denoting the lead's Type."),
+				.describe(
+					"A numerical value denoting the lead's Type. 1 -> Buyer, 2 -> Seller, 3 -> Both.",
+				),
 			source: z.string().optional().describe("Lead's source."),
 			streetAddress: z.string().optional().describe("Lead's street address."),
 			city: z.string().optional().describe("Lead's city."),
@@ -1178,7 +1190,9 @@ export const sierrainteractiveEndpointInputSchemas = {
 			body: z.strictObject({
 				leadId: id
 					.optional()
-					.describe("Lead's Sierra Interactive unique identifier."),
+					.describe(
+						"Lead's Sierra Interactive unique identifier. If leadId value is specified and matches a record in the Sierra Interactive system, the schedule showing request would be associated with the matching lead.",
+					),
 				name: z.string().optional().describe("Lead's full name."),
 				email: z.string().optional().describe("Lead's email address."),
 				phone: z.string().optional().describe("Lead's phone number."),
