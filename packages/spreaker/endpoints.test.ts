@@ -173,6 +173,27 @@ it('round-trips paging links and refuses other origins and routes', async () => 
 		).rejects.toThrow(/next_url/);
 	expect(spy).toHaveBeenCalledTimes(2);
 });
+const paged = Object.entries(cases).filter(
+	([name]) =>
+		'next_url' in
+		spreakerEndpointSchemas[name as keyof typeof spreakerEndpointSchemas].input
+			.shape,
+);
+it('has paged operations to follow', () =>
+	expect(paged.length).toBeGreaterThan(20));
+it.each(paged)('follows its own page link on %s', async (name, c) => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json(c.reply));
+	// Each paged reply has next_url beside its items, or null on the last page.
+	const first = (await invoke(name, c.args)) as { next_url?: string | null };
+	const next_url = first.next_url ?? 'https://api.spreaker.com' + c.path;
+	await invoke(name, { ...c.args, next_url });
+	const sent = new URL(String(spy.mock.calls[1]![0]));
+	expect(sent.pathname).toBe(c.path);
+	for (const [key, value] of new URL(next_url).searchParams)
+		expect(sent.searchParams.get(key)).toBe(value);
+});
 it('follows the numeric page link Spreaker returns for a username', async () => {
 	// Taken from GET /v2/users/spreakerliveevents/shows?limit=1.
 	const next_url =
