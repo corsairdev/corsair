@@ -693,7 +693,7 @@ export const routes = {
 		path: '/v1/knowledge-base.category.order-article',
 		description:
 			"Change an article's place within its category. Visitors of a published knowledge base see the change.",
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'categories.create': {
@@ -701,7 +701,7 @@ export const routes = {
 		path: '/v1/knowledge-base.category.create',
 		description:
 			'Create an article category. Visitors of a published knowledge base can see it.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'categories.removeTranslation': {
@@ -738,7 +738,7 @@ export const routes = {
 		path: '/v1/knowledge-base.category.update',
 		description:
 			'Change a category. Visitors of a published knowledge base see the change.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'knowledgeBase.create': {

@@ -189,7 +189,7 @@ describe('webhook setup', () => {
 	afterAll(() => {
 		mock.mockRestore();
 	});
-	const reply = (data: unknown) =>
+	const reply = (data: object) =>
 		mock.mockResolvedValueOnce(Response.json({ ok: true, data }));
 	const calls = () =>
 		mock.mock.calls.map(([url]) => String(url).replace(/.*\/v1\//, ''));

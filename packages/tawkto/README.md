@@ -30,6 +30,6 @@ Every call costs points: 20 a second, 240 a minute and 1,200 an hour for each ag
 
 Four signed webhooks are supported: chat started, chat ended, transcript ready and ticket created. With one property, Corsair Cloud adds the webhook itself. With several, or in your own code, add the address under **Administration > Webhooks** in tawk.to and store the secret key as `webhook_signature`. tawk.to retries a delivery with the same ID, so skip a `deliveryId` you have handled.
 
-In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin.
+In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin. Approvals are kept in the `database` of `createCorsair`. Without one, those calls are refused.
 
 [API reference](https://docs.tawk.to/)
