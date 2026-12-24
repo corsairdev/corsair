@@ -13,7 +13,7 @@ Part of the [MemberPress API reference](/plugins/memberpress/api), which lists e
 
 `subscriptions.cancel`
 
-Cancel an active subscription at the payment provider. Access lasts until the paid time runs out.
+Cancel an active subscription at the payment provider. Access lasts until the paid time runs out. MemberPress reports success even when the provider can't cancel, so check that status in the reply is cancelled. The site's automations may message the member.
 
 **Risk:** `destructive`
 
@@ -117,7 +117,7 @@ await corsair.memberpress.api.subscriptions.cancel({ id: '9' });
 
 `subscriptions.create`
 
-Record a recurring subscription for a member. It charges nobody and gives no access by itself, so add a transaction too.
+Record a recurring subscription for a member. It charges nobody and gives no access by itself, so add a transaction too. The site's automations may message the member.
 
 **Risk:** `destructive`
 
@@ -158,7 +158,7 @@ await corsair.memberpress.api.subscriptions.create({
   tax_rate?: number,
   tax_desc?: string,
   period?: number,
-  period_type?: lifetime | days | weeks | months | years,
+  period_type?: lifetime | weeks | months | years,
   limit_cycles?: boolean,
   limit_cycles_num?: number,
   limit_cycles_action?: expire | lifetime,
@@ -242,7 +242,7 @@ await corsair.memberpress.api.subscriptions.create({
 
 `subscriptions.expire`
 
-End the access a subscription gave, now. It does not stop later payments, so cancel it as well.
+End the access a subscription gave, now. It does not stop later payments, so cancel it as well. The site's automations may message the member.
 
 **Risk:** `destructive`
 
@@ -509,7 +509,7 @@ await corsair.memberpress.api.subscriptions.list({ per_page: 25, status: 'active
 
 `subscriptions.remove`
 
-Delete a subscription from MemberPress.
+Delete a subscription and every transaction under it, for good. The member loses the access they gave, and the payment history goes too. It does not stop payments at the provider, so cancel it first.
 
 **Risk:** `destructive`
 
@@ -534,7 +534,7 @@ await corsair.memberpress.api.subscriptions.remove({ id: '9' });
 
 `subscriptions.update`
 
-Correct what MemberPress stores about a subscription. Use subscriptions.cancel to stop the payments at the provider.
+Correct what MemberPress stores about a subscription. Use subscriptions.cancel to stop the payments at the provider. The site's automations may message the member.
 
 **Risk:** `destructive`
 
@@ -569,7 +569,7 @@ await corsair.memberpress.api.subscriptions.update({
   tax_rate?: number,
   tax_desc?: string,
   period?: number,
-  period_type?: lifetime | days | weeks | months | years,
+  period_type?: lifetime | weeks | months | years,
   limit_cycles?: boolean,
   limit_cycles_num?: number,
   limit_cycles_action?: expire | lifetime,

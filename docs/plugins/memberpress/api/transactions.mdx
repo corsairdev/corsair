@@ -13,7 +13,7 @@ Part of the [MemberPress API reference](/plugins/memberpress/api), which lists e
 
 `transactions.create`
 
-Record a payment or give a member access to a membership. It charges nobody. Access starts when status is complete and ends at expires_at. It can email a welcome or a receipt.
+Record a payment or give a member access to a membership. It charges nobody. Access starts when status is complete and ends at expires_at. Without expires_at it never ends. It can email a welcome or a receipt. The site's automations may message the member.
 
 **Risk:** `destructive`
 
@@ -304,7 +304,7 @@ await corsair.memberpress.api.transactions.list({
 
 `transactions.refund`
 
-Refund a completed payment through its gateway. The member loses the access it gave.
+Refund a completed payment through its gateway. The member loses the access it gave. A manual or free payment has no gateway and is refused. The site's automations may message the member.
 
 **Risk:** `destructive`
 
@@ -402,7 +402,7 @@ await corsair.memberpress.api.transactions.refund({ id: '7' });
 
 `transactions.refundAndCancel`
 
-Refund a completed payment and cancel the subscription behind it. The cancellation happens first, so it stands even if the refund then fails.
+Refund a completed payment and cancel the subscription behind it. The cancellation happens first, so it stands even if the refund then fails. Read the subscription afterwards: MemberPress reports success even when the provider can't cancel. The site's automations may message the member.
 
 **Risk:** `destructive`
 
@@ -525,7 +525,7 @@ await corsair.memberpress.api.transactions.remove({ id: '7' });
 
 `transactions.update`
 
-Change a transaction. A new status or expires_at gives or ends access.
+Change a transaction. A new status or expires_at gives or ends access. Setting status to refunded sends no money back, so use transactions.refund for that. The site's automations may message the member.
 
 **Risk:** `destructive`
 

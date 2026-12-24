@@ -290,7 +290,13 @@ export const memberpressEndpointInputSchemas = {
 						.optional()
 						.describe('Only complete gives access.'),
 					amount: z.number().min(0).optional().describe('Before tax.'),
-					total: z.number().min(0).optional().describe('With tax.'),
+					total: z
+						.number()
+						.min(0)
+						.optional()
+						.describe(
+							'With tax. MemberPress stores what you send and does not work it out from amount: a new one without it has a total of 0.',
+						),
 					tax_amount: z.number().min(0).optional(),
 					tax_rate: z.number().min(0).optional(),
 					tax_desc: z.string().optional(),
@@ -316,7 +322,7 @@ export const memberpressEndpointInputSchemas = {
 						.regex(/^\d{4}-\d\d-\d\d( \d\d:\d\d:\d\d)?$/)
 						.optional()
 						.describe(
-							'0000-00-00 00:00:00 never ends. That is the default for a new one.',
+							'Access lasts until the end of this day. 0000-00-00 00:00:00 never ends, and that is the default for a new one.',
 						),
 				})
 				.optional()
@@ -342,14 +348,9 @@ export const memberpressEndpointInputSchemas = {
 		}),
 		custom: custom.optional(),
 	}),
-	'members.updateLogin': z.strictObject({
+	'members.updateEmail': z.strictObject({
 		id: segment,
-		body: z
-			.strictObject({
-				email: z.string().min(1).optional(),
-				username: z.string().min(1).optional(),
-			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		body: z.strictObject({ email: z.string().min(1) }),
 	}),
 	'members.remove': z.strictObject({ id: segment }),
 	'memberships.list': z.strictObject({
@@ -376,16 +377,22 @@ export const memberpressEndpointInputSchemas = {
 				.array(z.string())
 				.optional()
 				.describe('Replaces the list of benefits.'),
-			thank_you_message: z.string().optional(),
+			thank_you_message: z
+				.string()
+				.optional()
+				.describe(
+					'Plain text on one line. The add-on strips HTML and line breaks.',
+				),
 			price: z.number().min(0).optional(),
 			period: z
 				.number()
 				.int()
 				.min(1)
+				.max(12)
 				.optional()
-				.describe('Number of period_type units in a billing cycle.'),
+				.describe('Number of period_type units in a billing cycle, up to 12.'),
 			period_type: z
-				.enum(['lifetime', 'days', 'weeks', 'months', 'years'])
+				.enum(['lifetime', 'weeks', 'months', 'years'])
 				.optional()
 				.describe('lifetime means one payment.'),
 			limit_cycles: z.boolean().optional(),
@@ -410,7 +417,7 @@ export const memberpressEndpointInputSchemas = {
 			tax_exempt: z.boolean().optional(),
 			allow_renewal: z.boolean().optional(),
 			simultaneous_subscriptions: z.boolean().optional(),
-			pricing_display: z.string().optional(),
+			pricing_display: z.enum(['auto', 'custom', 'none']).optional(),
 			register_price_action: z.enum(['default', 'custom', 'hidden']).optional(),
 			register_price: z.string().optional(),
 			thank_you_page_enabled: z.boolean().optional(),
@@ -439,7 +446,12 @@ export const memberpressEndpointInputSchemas = {
 					.array(z.string())
 					.optional()
 					.describe('Replaces the list of benefits.'),
-				thank_you_message: z.string().optional(),
+				thank_you_message: z
+					.string()
+					.optional()
+					.describe(
+						'Plain text on one line. The add-on strips HTML and line breaks.',
+					),
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
@@ -452,10 +464,13 @@ export const memberpressEndpointInputSchemas = {
 					.number()
 					.int()
 					.min(1)
+					.max(12)
 					.optional()
-					.describe('Number of period_type units in a billing cycle.'),
+					.describe(
+						'Number of period_type units in a billing cycle, up to 12.',
+					),
 				period_type: z
-					.enum(['lifetime', 'days', 'weeks', 'months', 'years'])
+					.enum(['lifetime', 'weeks', 'months', 'years'])
 					.optional()
 					.describe('lifetime means one payment.'),
 				limit_cycles: z.boolean().optional(),
@@ -480,7 +495,7 @@ export const memberpressEndpointInputSchemas = {
 				tax_exempt: z.boolean().optional(),
 				allow_renewal: z.boolean().optional(),
 				simultaneous_subscriptions: z.boolean().optional(),
-				pricing_display: z.string().optional(),
+				pricing_display: z.enum(['auto', 'custom', 'none']).optional(),
 				register_price_action: z
 					.enum(['default', 'custom', 'hidden'])
 					.optional(),
@@ -535,7 +550,13 @@ export const memberpressEndpointInputSchemas = {
 				.optional()
 				.describe('Only complete gives access.'),
 			amount: z.number().min(0).optional().describe('Before tax.'),
-			total: z.number().min(0).optional().describe('With tax.'),
+			total: z
+				.number()
+				.min(0)
+				.optional()
+				.describe(
+					'With tax. MemberPress stores what you send and does not work it out from amount: a new one without it has a total of 0.',
+				),
 			tax_amount: z.number().min(0).optional(),
 			tax_rate: z.number().min(0).optional(),
 			tax_desc: z.string().optional(),
@@ -555,7 +576,7 @@ export const memberpressEndpointInputSchemas = {
 				.regex(/^\d{4}-\d\d-\d\d( \d\d:\d\d:\d\d)?$/)
 				.optional()
 				.describe(
-					'0000-00-00 00:00:00 never ends. That is the default for a new one.',
+					'Access lasts until the end of this day. 0000-00-00 00:00:00 never ends, and that is the default for a new one.',
 				),
 			send_welcome_email: z.boolean().optional(),
 			send_receipt_email: z.boolean().optional(),
@@ -572,7 +593,13 @@ export const memberpressEndpointInputSchemas = {
 					.optional()
 					.describe('Only complete gives access.'),
 				amount: z.number().min(0).optional().describe('Before tax.'),
-				total: z.number().min(0).optional().describe('With tax.'),
+				total: z
+					.number()
+					.min(0)
+					.optional()
+					.describe(
+						'With tax. MemberPress stores what you send and does not work it out from amount: a new one without it has a total of 0.',
+					),
 				tax_amount: z.number().min(0).optional(),
 				tax_rate: z.number().min(0).optional(),
 				tax_desc: z.string().optional(),
@@ -594,7 +621,7 @@ export const memberpressEndpointInputSchemas = {
 					.regex(/^\d{4}-\d\d-\d\d( \d\d:\d\d:\d\d)?$/)
 					.optional()
 					.describe(
-						'0000-00-00 00:00:00 never ends. That is the default for a new one.',
+						'Access lasts until the end of this day. 0000-00-00 00:00:00 never ends, and that is the default for a new one.',
 					),
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
@@ -645,10 +672,11 @@ export const memberpressEndpointInputSchemas = {
 				.number()
 				.int()
 				.min(1)
+				.max(12)
 				.optional()
-				.describe('Number of period_type units in a billing cycle.'),
+				.describe('Number of period_type units in a billing cycle, up to 12.'),
 			period_type: z
-				.enum(['lifetime', 'days', 'weeks', 'months', 'years'])
+				.enum(['lifetime', 'weeks', 'months', 'years'])
 				.optional()
 				.describe('lifetime means one payment.'),
 			limit_cycles: z.boolean().optional(),
@@ -706,10 +734,13 @@ export const memberpressEndpointInputSchemas = {
 					.number()
 					.int()
 					.min(1)
+					.max(12)
 					.optional()
-					.describe('Number of period_type units in a billing cycle.'),
+					.describe(
+						'Number of period_type units in a billing cycle, up to 12.',
+					),
 				period_type: z
-					.enum(['lifetime', 'days', 'weeks', 'months', 'years'])
+					.enum(['lifetime', 'weeks', 'months', 'years'])
 					.optional()
 					.describe('lifetime means one payment.'),
 				limit_cycles: z.boolean().optional(),
@@ -781,7 +812,7 @@ export const memberpressEndpointInputSchemas = {
 					.boolean()
 					.optional()
 					.describe(
-						'true lets members switch between its memberships, with proration.',
+						'true lets members switch between its memberships, with proration. It also stops them holding two of its memberships at once, and turning it off does not undo that.',
 					),
 				group_theme: z.string().optional(),
 				alternate_group_url: z.string().optional(),
@@ -855,7 +886,12 @@ export const memberpressEndpointInputSchemas = {
 				.optional(),
 			unauth_excerpt_size: z.number().int().optional(),
 			unauth_message_type: z.enum(['default', 'hide', 'custom']).optional(),
-			unauth_message: z.string().optional(),
+			unauth_message: z
+				.string()
+				.optional()
+				.describe(
+					'Plain text on one line. The add-on strips HTML and line breaks.',
+				),
 			unauth_login: z.enum(['default', 'show', 'hide']).optional(),
 		}),
 	}),
@@ -919,7 +955,12 @@ export const memberpressEndpointInputSchemas = {
 					.optional(),
 				unauth_excerpt_size: z.number().int().optional(),
 				unauth_message_type: z.enum(['default', 'hide', 'custom']).optional(),
-				unauth_message: z.string().optional(),
+				unauth_message: z
+					.string()
+					.optional()
+					.describe(
+						'Plain text on one line. The add-on strips HTML and line breaks.',
+					),
 				unauth_login: z.enum(['default', 'show', 'hide']).optional(),
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
@@ -1149,7 +1190,7 @@ export const memberpressEndpointOutputSchemas = {
 	'members.create': member,
 	'members.createAndNotify': member,
 	'members.update': member,
-	'members.updateLogin': member,
+	'members.updateEmail': member,
 	'members.remove': z.boolean(),
 	'memberships.list': page(membership),
 	'memberships.get': membership,

@@ -23,7 +23,7 @@ export const routes = {
 		path: '/wp-json/mp/v1/members',
 		query: [],
 		description:
-			'Add a member who can sign in but has no membership yet. MemberPress emails them nothing. An email that is already used is refused.',
+			"Add a member who can sign in but has no membership yet. MemberPress emails them nothing, but it tells a connected mailing list about them, and that list can start emailing. An email that is already used is refused. The site's automations may message the member.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -32,7 +32,7 @@ export const routes = {
 		path: '/wp-json/mp/v1/members',
 		query: [],
 		description:
-			'Add a member and email them a password link, set their password, or put them on a membership at once with transaction.',
+			"Add a member and email them a password link, set their password, or put them on a membership at once with transaction. If MemberPress refuses the transaction, the member is still created and the reply doesn't say so, so check active_memberships. A connected mailing list hears about them too. The site's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -43,23 +43,27 @@ export const routes = {
 		description: "Edit a member's name, address or custom fields.",
 		riskLevel: 'write',
 		empty: false,
+		known: 'members.get',
 	},
-	'members.updateLogin': {
+	'members.updateEmail': {
 		method: 'PUT',
 		path: '/wp-json/mp/v1/members/{id}',
 		query: [],
-		description: 'Change the email or username a member signs in with.',
+		description:
+			"Change the email a member signs in with. WordPress emails the old address about it. A username can't be changed.",
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'members.get',
 	},
 	'members.remove': {
 		method: 'DELETE',
 		path: '/wp-json/mp/v1/members/{id}',
 		query: [],
 		description:
-			'Delete a member and their WordPress user. They lose all access.',
+			'Delete a member and their WordPress user for good. They lose all access. WordPress also removes what they wrote: posts and pages go to the trash, and other content is deleted. It does not cancel payments at the provider.',
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'members.get',
 	},
 	'memberships.list': {
 		method: 'GET',
@@ -96,6 +100,7 @@ export const routes = {
 			'Edit the name, button and pricing text of a membership. Price and terms stay.',
 		riskLevel: 'write',
 		empty: false,
+		known: 'memberships.get',
 	},
 	'memberships.update': {
 		method: 'PUT',
@@ -105,14 +110,17 @@ export const routes = {
 			'Change the price or terms of a membership. New buyers get them.',
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'memberships.get',
 	},
 	'memberships.remove': {
 		method: 'DELETE',
 		path: '/wp-json/mp/v1/memberships/{id}',
 		query: [],
-		description: 'Delete a membership.',
+		description:
+			'Delete a membership for good, without the trash. Nobody can buy it any more. It does not cancel payments at the provider.',
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'memberships.get',
 	},
 	'transactions.list': {
 		method: 'GET',
@@ -149,7 +157,7 @@ export const routes = {
 		path: '/wp-json/mp/v1/transactions',
 		query: [],
 		description:
-			'Record a payment or give a member access to a membership. It charges nobody. Access starts when status is complete and ends at expires_at. It can email a welcome or a receipt.',
+			"Record a payment or give a member access to a membership. It charges nobody. Access starts when status is complete and ends at expires_at. Without expires_at it never ends. It can email a welcome or a receipt. The site's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -158,27 +166,30 @@ export const routes = {
 		path: '/wp-json/mp/v1/transactions/{id}',
 		query: [],
 		description:
-			'Change a transaction. A new status or expires_at gives or ends access.',
+			"Change a transaction. A new status or expires_at gives or ends access. Setting status to refunded sends no money back, so use transactions.refund for that. The site's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'transactions.get',
 	},
 	'transactions.refund': {
 		method: 'POST',
 		path: '/wp-json/mp/v1/transactions/{id}/refund',
 		query: [],
 		description:
-			'Refund a completed payment through its gateway. The member loses the access it gave.',
+			"Refund a completed payment through its gateway. The member loses the access it gave. A manual or free payment has no gateway and is refused. The site's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'transactions.get',
 	},
 	'transactions.refundAndCancel': {
 		method: 'POST',
 		path: '/wp-json/mp/v1/transactions/{id}/refund_and_cancel',
 		query: [],
 		description:
-			'Refund a completed payment and cancel the subscription behind it. The cancellation happens first, so it stands even if the refund then fails.',
+			"Refund a completed payment and cancel the subscription behind it. The cancellation happens first, so it stands even if the refund then fails. Read the subscription afterwards: MemberPress reports success even when the provider can't cancel. The site's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'transactions.get',
 	},
 	'transactions.remove': {
 		method: 'DELETE',
@@ -188,6 +199,7 @@ export const routes = {
 			'Delete a transaction. The access it gave ends, and no money goes back.',
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'transactions.get',
 	},
 	'subscriptions.list': {
 		method: 'GET',
@@ -223,7 +235,7 @@ export const routes = {
 		path: '/wp-json/mp/v1/subscriptions',
 		query: [],
 		description:
-			'Record a recurring subscription for a member. It charges nobody and gives no access by itself, so add a transaction too.',
+			"Record a recurring subscription for a member. It charges nobody and gives no access by itself, so add a transaction too. The site's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -232,35 +244,40 @@ export const routes = {
 		path: '/wp-json/mp/v1/subscriptions/{id}',
 		query: [],
 		description:
-			'Correct what MemberPress stores about a subscription. Use subscriptions.cancel to stop the payments at the provider.',
+			"Correct what MemberPress stores about a subscription. Use subscriptions.cancel to stop the payments at the provider. The site's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'subscriptions.get',
 	},
 	'subscriptions.cancel': {
 		method: 'POST',
 		path: '/wp-json/mp/v1/subscriptions/{id}/cancel',
 		query: [],
 		description:
-			'Cancel an active subscription at the payment provider. Access lasts until the paid time runs out.',
+			"Cancel an active subscription at the payment provider. Access lasts until the paid time runs out. MemberPress reports success even when the provider can't cancel, so check that status in the reply is cancelled. The site's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'subscriptions.get',
 	},
 	'subscriptions.expire': {
 		method: 'POST',
 		path: '/wp-json/mp/v1/subscriptions/{id}/expire',
 		query: [],
 		description:
-			'End the access a subscription gave, now. It does not stop later payments, so cancel it as well.',
+			"End the access a subscription gave, now. It does not stop later payments, so cancel it as well. The site's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'subscriptions.get',
 	},
 	'subscriptions.remove': {
 		method: 'DELETE',
 		path: '/wp-json/mp/v1/subscriptions/{id}',
 		query: [],
-		description: 'Delete a subscription from MemberPress.',
+		description:
+			'Delete a subscription and every transaction under it, for good. The member loses the access they gave, and the payment history goes too. It does not stop payments at the provider, so cancel it first.',
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'subscriptions.get',
 	},
 	'groups.list': {
 		method: 'GET',
@@ -284,7 +301,7 @@ export const routes = {
 		path: '/wp-json/mp/v1/groups',
 		query: [],
 		description:
-			'Create an empty group. Its pricing page shows nothing until a membership has this group. Use groups.update to let members switch between its memberships.',
+			'Create an empty group. Its pricing page is public at once but shows nothing until a membership has this group. Use groups.update to let members switch between its memberships.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -295,6 +312,7 @@ export const routes = {
 		description: 'Edit the name, text or button styles of a group.',
 		riskLevel: 'write',
 		empty: false,
+		known: 'groups.get',
 	},
 	'groups.update': {
 		method: 'PUT',
@@ -304,14 +322,17 @@ export const routes = {
 			'Change how a group works: its pricing page, or whether members can switch between its memberships.',
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'groups.get',
 	},
 	'groups.remove': {
 		method: 'DELETE',
 		path: '/wp-json/mp/v1/groups/{id}',
 		query: [],
-		description: 'Delete a group. Its memberships stay.',
+		description:
+			'Delete a group and its pricing page for good. Its memberships stay.',
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'groups.get',
 	},
 	'rules.list': {
 		method: 'GET',
@@ -348,6 +369,7 @@ export const routes = {
 			'Change an access rule. Sending any authorized_ list with something in it replaces all four, so include everyone who should keep access. Empty lists change nothing, so use rules.remove to drop a rule.',
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'rules.get',
 	},
 	'rules.remove': {
 		method: 'DELETE',
@@ -357,6 +379,7 @@ export const routes = {
 			'Delete an access rule. The content it protected opens to everyone unless another rule covers it.',
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'rules.get',
 	},
 	'coupons.list': {
 		method: 'GET',
@@ -391,6 +414,7 @@ export const routes = {
 		description: 'Change a coupon. valid_memberships replaces the whole list.',
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'coupons.get',
 	},
 	'coupons.remove': {
 		method: 'DELETE',
@@ -399,6 +423,7 @@ export const routes = {
 		description: 'Delete a coupon.',
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'coupons.get',
 	},
 	'reminders.list': {
 		method: 'GET',
@@ -433,6 +458,7 @@ export const routes = {
 		description: 'Change when a reminder goes out.',
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'reminders.get',
 	},
 	'reminders.remove': {
 		method: 'DELETE',
@@ -441,6 +467,7 @@ export const routes = {
 		description: 'Delete a reminder. Those emails stop.',
 		riskLevel: 'destructive',
 		empty: false,
+		known: 'reminders.get',
 	},
 	'events.list': {
 		method: 'GET',

@@ -163,13 +163,14 @@ const incoming = z.object({
 		status: z.string().nullish().catch(undefined),
 	}),
 });
+const optionalId = ref.nullish();
 const normalized = z.object({
 	kind: z.enum(Object.keys(events) as Event[]),
 	type: z.string(),
-	memberId: maybeId,
-	transactionId: maybeId,
-	subscriptionId: maybeId,
-	membershipId: maybeId,
+	memberId: optionalId,
+	transactionId: optionalId,
+	subscriptionId: optionalId,
+	membershipId: optionalId,
 	status: z.string().nullish(),
 });
 
@@ -319,11 +320,12 @@ export const webhooks = {
 	},
 	quizzes: { attemptCompleted: receive('mpca-quiz-attempt-completed') },
 };
+// A before hook gets this flat record, never the delivery itself.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: incoming.extend({ event: z.literal(event) }),
+			payload: normalized.extend({ kind: z.literal(event as Event) }),
 			response: normalized,
 			description: about[event as Event],
 		},

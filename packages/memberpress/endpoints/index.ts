@@ -65,7 +65,7 @@ export const endpoints = {
 		create: operation('members.create'),
 		createAndNotify: operation('members.createAndNotify'),
 		update: operation('members.update'),
-		updateLogin: operation('members.updateLogin'),
+		updateEmail: operation('members.updateEmail'),
 		remove: operation('members.remove'),
 	},
 	memberships: {

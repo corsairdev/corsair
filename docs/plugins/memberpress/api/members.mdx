@@ -13,7 +13,7 @@ Part of the [MemberPress API reference](/plugins/memberpress/api), which lists e
 
 `members.create`
 
-Add a member who can sign in but has no membership yet. MemberPress emails them nothing. An email that is already used is refused.
+Add a member who can sign in but has no membership yet. MemberPress emails them nothing, but it tells a connected mailing list about them, and that list can start emailing. An email that is already used is refused. The site's automations may message the member.
 
 **Risk:** `write`
 
@@ -124,7 +124,7 @@ await corsair.memberpress.api.members.create({
 
 `members.createAndNotify`
 
-Add a member and email them a password link, set their password, or put them on a membership at once with transaction.
+Add a member and email them a password link, set their password, or put them on a membership at once with transaction. If MemberPress refuses the transaction, the member is still created and the reply doesn't say so, so check active_memberships. A connected mailing list hears about them too. The site's automations may message the member.
 
 **Risk:** `destructive`
 
@@ -422,7 +422,7 @@ await corsair.memberpress.api.members.list({
 
 `members.remove`
 
-Delete a member and their WordPress user. They lose all access.
+Delete a member and their WordPress user for good. They lose all access. WordPress also removes what they wrote: posts and pages go to the trash, and other content is deleted. It does not cancel payments at the provider.
 
 **Risk:** `destructive`
 
@@ -548,16 +548,16 @@ await corsair.memberpress.api.members.update({
 
 ---
 
-## updateLogin
+## updateEmail
 
-`members.updateLogin`
+`members.updateEmail`
 
-Change the email or username a member signs in with.
+Change the email a member signs in with. WordPress emails the old address about it. A username can't be changed.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.memberpress.api.members.updateLogin({
+await corsair.memberpress.api.members.updateEmail({
 	id: 123,
 	body: { email: 'sam.lee@example.org' },
 });
@@ -575,8 +575,7 @@ await corsair.memberpress.api.members.updateLogin({
 
 ```text
 {
-  email?: string,
-  username?: string
+  email: string
 }
 ```
 </Accordion>

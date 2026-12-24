@@ -40,6 +40,35 @@ const hints: Record<string, string> = {
 	rest_forbidden: 'Check the API key under MemberPress → Developer.',
 };
 type Id = keyof typeof routes;
+// An update with an ID MemberPress doesn't have creates a new, published record, and a delete answers true.
+// So every change reads the record first. ID 0 reads as the first record of the list, so the ID is compared.
+async function mustExist(
+	saved: string,
+	read: Extract<Id, `${string}.get`>,
+	id: unknown,
+) {
+	const found = await send(saved, read, { id });
+	if (
+		found &&
+		typeof found === 'object' &&
+		'id' in found &&
+		Number(found.id) === Number(id)
+	)
+		return;
+	throw new ApiError(
+		{ method: 'GET', url: read },
+		{
+			status: 404,
+			ok: false,
+			statusText: 'resource not found',
+			url: read,
+			body: undefined,
+		},
+		'MemberPress ' +
+			read +
+			' resource not found 404. Nothing has this ID, and nothing was changed.',
+	);
+}
 // Each route validates its own body before this shared transport runs.
 export async function send(
 	saved: string,
@@ -48,6 +77,7 @@ export async function send(
 ) {
 	const route = routes[id];
 	const { method } = route;
+	if ('known' in route) await mustExist(saved, route.known, args.id);
 	const target = route.path.replace(/\{([\w-]+)\}/g, (_, field: string) =>
 		encodeURIComponent(String(args[field])),
 	);
@@ -69,10 +99,10 @@ export async function send(
 	const body =
 		args.body === undefined
 			? undefined
-			: JSON.stringify({
-					...(args.custom as object | undefined),
-					...(args.body as object),
-				});
+			: JSON.stringify(
+					{ ...(args.custom as object | undefined), ...(args.body as object) },
+					(_, v: unknown) => (typeof v === 'boolean' ? Number(v) : v),
+				);
 	const run = async (): Promise<unknown> => {
 		const headers = new Headers({
 			Accept: 'application/json',
@@ -216,7 +246,8 @@ const realStatus: Record<string, number> = {
 	mp_db_create_error: 422,
 	mp_db_delete_error: 422,
 };
-// A member row holds the WordPress password hash. Custom fields live under profile and stay as they are.
+// MemberPress clears the password of a member before it answers. This drops the field if a site's version
+// ever sends one. Custom fields live under profile and stay as they are.
 function hideHashes(value: unknown, member = false) {
 	if (Array.isArray(value)) {
 		for (const v of value) hideHashes(v, member);

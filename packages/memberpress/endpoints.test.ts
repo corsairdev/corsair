@@ -46,6 +46,8 @@ it('covers each registered operation once', () =>
 	expect(wire.map((t) => t.id).sort()).toEqual(Object.keys(schemas).sort()));
 it.each(wire)('$id sends the documented request', async (t) => {
 	const mock = intercept();
+	if (t.method !== 'GET' && 'id' in t.args && t.id !== 'webhooks.remove')
+		mock.mockResolvedValueOnce(Response.json({ id: t.args.id }));
 	mock.mockResolvedValueOnce(
 		t.response === null
 			? new Response(null, { status: t.status })
@@ -67,7 +69,13 @@ it.each(wire)('$id sends the documented request', async (t) => {
 	expect(headers.get('memberpress-api-key')).toBe('fixture');
 	expect(headers.get('authorization')).toBeNull();
 	expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-		t.args.body,
+		t.args.body === undefined
+			? undefined
+			: JSON.parse(
+					JSON.stringify(t.args.body, (_, v: unknown) =>
+						typeof v === 'boolean' ? Number(v) : v,
+					),
+				),
 	);
 });
 const first = wire.find((t) => t.id === 'memberships.list')!;
@@ -201,11 +209,11 @@ it('returns the totals WordPress puts in the headers', async () => {
 		total_pages: 4,
 	});
 });
-it('takes password hashes out of every member record and keeps custom fields', async () => {
+it('drops a password field from member records and keeps custom fields', async () => {
 	const member = {
 		id: 1,
 		email: 'a@example.org',
-		password: '$P$Bhash',
+		password: 'hash-1',
 		profile: { password: 'their own field', mepr_token: 't' },
 	};
 	const mock = intercept();
@@ -216,8 +224,8 @@ it('takes password hashes out of every member record and keeps custom fields', a
 				{
 					id: '7',
 					member,
-					parent: { id: 2, password: '$P$x' },
-					membership: { id: 4, author: { id: 3, password: '$P$y' } },
+					parent: { id: 2, password: 'hash-2' },
+					membership: { id: 4, author: { id: 3, password: 'hash-3' } },
 				},
 			]),
 		)
@@ -233,10 +241,10 @@ it('takes password hashes out of every member record and keeps custom fields', a
 	});
 	expect(
 		JSON.stringify(await app.memberpress.api.transactions.list({})),
-	).not.toContain('$P$');
+	).not.toContain('hash-');
 	expect(
 		JSON.stringify(await app.memberpress.api.events.list({})),
-	).not.toContain('$P$');
+	).not.toContain('hash-');
 });
 it('reads the errors MemberPress sends as 500 for what they are', async () => {
 	for (const [code, status, text] of [
@@ -244,6 +252,7 @@ it('reads the errors MemberPress sends as 500 for what they are', async () => {
 		['mp_db_create_error', 422, 'refused the values'],
 	] as const) {
 		const mock = intercept();
+		mock.mockResolvedValueOnce(Response.json({ id: 9 }));
 		mock.mockResolvedValueOnce(
 			Response.json(
 				{
@@ -266,6 +275,7 @@ it('reads the errors MemberPress sends as 500 for what they are', async () => {
 });
 it('warns that a failed refund may follow a finished cancellation', async () => {
 	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({ id: 7 }));
 	mock.mockResolvedValueOnce(
 		Response.json(
 			{ code: 'mp_db_create_error', message: 'private', data: null },
@@ -294,7 +304,9 @@ it('keeps emails, access and sign-in changes out of the plain writes', async () 
 	for (const [id, args] of refused)
 		expect(schemas[id].input.safeParse(args).success).toBe(false);
 	const mock = intercept();
-	mock.mockResolvedValueOnce(Response.json({ id: 1 }));
+	mock
+		.mockResolvedValueOnce(Response.json({ id: 1 }))
+		.mockResolvedValueOnce(Response.json({ id: 1 }));
 	await app.memberpress.api.members.update({
 		id: 1,
 		body: { first_name: 'Sam' },
@@ -305,6 +317,107 @@ it('keeps emails, access and sign-in changes out of the plain writes', async () 
 		mepr_company: 'Acme',
 	});
 });
+// MemberPress makes a new, published record when an update names an ID it doesn't have, and answers true
+// when a delete does. ID 0 reads as the first record of the list.
+it('changes nothing when the ID does not exist', async () => {
+	const guarded = wire.filter(
+		(t) => t.method !== 'GET' && 'id' in t.args && t.id !== 'webhooks.remove',
+	);
+	expect(guarded.map((t) => t.id)).toEqual(
+		expect.arrayContaining([
+			'memberships.updateText',
+			'groups.updateText',
+			'rules.update',
+			'coupons.update',
+			'reminders.update',
+			'transactions.update',
+			'subscriptions.expire',
+			'rules.remove',
+		]),
+	);
+	for (const t of guarded) {
+		for (const reply of [
+			() =>
+				Response.json(
+					{ code: 'mp_no_records_found', message: 'private', data: null },
+					{ status: 500 },
+				),
+			() => Response.json({ id: 456 }),
+		]) {
+			const mock = intercept();
+			mock.mockResolvedValueOnce(reply());
+			const before = mock.mock.calls.length;
+			await expect(call(t.id, { ...t.args, id: 0 })).rejects.toMatchObject({
+				status: 404,
+			});
+			expect(
+				mock.mock.calls.slice(before).map(([, init]) => init?.method),
+			).toEqual(['GET']);
+			mock.mockRestore();
+		}
+	}
+});
+it('turns a setting off with 0, because the add-on reads false as an empty value and refuses it', async () => {
+	const cases: [Id, { id: number; body: object }, object][] = [
+		[
+			'groups.update',
+			{ id: 77, body: { is_upgrade_path: false } },
+			{ is_upgrade_path: 0 },
+		],
+		[
+			'memberships.update',
+			{ id: 456, body: { trial: false, allow_renewal: true } },
+			{ trial: 0, allow_renewal: 1 },
+		],
+		[
+			'coupons.update',
+			{ id: 99, body: { should_expire: false } },
+			{ should_expire: 0 },
+		],
+		[
+			'rules.update',
+			{ id: 88, body: { drip_enabled: false } },
+			{ drip_enabled: 0 },
+		],
+		[
+			'subscriptions.update',
+			{ id: 9, body: { limit_cycles: false } },
+			{ limit_cycles: 0 },
+		],
+	];
+	for (const [id, args, sent] of cases) {
+		const mock = intercept();
+		const t = wire.find((x) => x.id === id)!;
+		mock
+			.mockResolvedValueOnce(Response.json({ id: args.id }))
+			.mockResolvedValueOnce(Response.json(t.response));
+		await call(id, args);
+		expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))).toEqual(sent);
+		mock.mockRestore();
+	}
+});
+it('refuses what MemberPress ignores or cannot store', () => {
+	expect(
+		schemas['members.updateEmail'].input.safeParse({
+			id: 1,
+			body: { email: 'a@example.org', username: 'new' },
+		}).success,
+	).toBe(false);
+	for (const body of [
+		{ period_type: 'days' },
+		{ period: 13 },
+		{ pricing_display: 'other' },
+	])
+		expect(
+			schemas['memberships.update'].input.safeParse({ id: 1, body }).success,
+		).toBe(false);
+	expect(
+		schemas['subscriptions.update'].input.safeParse({
+			id: 1,
+			body: { period_type: 'days' },
+		}).success,
+	).toBe(false);
+});
 it('only sorts by known columns, because the add-on puts them straight into SQL', () => {
 	for (const order of ['ID; DROP TABLE x', '(SELECT 1)', 'user_pass'])
 		expect(schemas['members.list'].input.safeParse({ order }).success).toBe(
@@ -313,4 +426,24 @@ it('only sorts by known columns, because the add-on puts them straight into SQL'
 	expect(
 		schemas['members.list'].input.safeParse({ order_dir: 'ASC, 1' }).success,
 	).toBe(false);
+});
+
+it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
+	const check = wire.find((t) => t.id === 'memberships.list')!;
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				code: 'rest_forbidden',
+				message: 'Sorry, you are not allowed to do that.',
+				data: { status: 401 },
+			},
+			{ status: 401 },
+		),
+	);
+	await expect(call(check.id, check.args)).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
+	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
 });
