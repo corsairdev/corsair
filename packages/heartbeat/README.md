@@ -22,7 +22,7 @@ pnpm add @corsair-dev/heartbeat
 | `channels.update` | `heartbeat.api.channels.update` | `destructive` | Change a channel, including who can see it and who can post. restrictedTo replaces the list of members and groups, and null opens the channel to everyone. |
 | `channels.updateDetails` | `heartbeat.api.channels.updateDetails` | `write` | Rename a channel or edit its description. |
 | `chatMessages.list` | `heartbeat.api.chatMessages.list` | `read` | List messages in a chat channel. Pass the last ID as startingAfter while hasMore is true. |
-| `chatMessages.send` | `heartbeat.api.chatMessages.send` | `destructive` | Send a message to a chat channel as an admin. |
+| `chatMessages.send` | `heartbeat.api.chatMessages.send` | `destructive` | Send a message to a chat channel. It comes from the person who made the key unless from names another admin. |
 | `comments.create` | `heartbeat.api.comments.create` | `destructive` | Reply to a thread, or to a comment by passing parentCommentID. Pass null there to answer the thread itself. |
 | `courses.list` | `heartbeat.api.courses.list` | `read` | List courses with their cohorts, modules and lesson names. Lesson, module and cohort IDs come from here. |
 | `customFields.list` | `heartbeat.api.customFields.list` | `read` | List the custom fields you can read and set, with their options. Empty when the community has custom fields turned off. |

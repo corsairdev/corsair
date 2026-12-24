@@ -564,6 +564,7 @@ export const heartbeatEndpointInputSchemas = {
 				.describe('See the Rich Text page to learn more about formatting'),
 			from: z
 				.string()
+				.optional()
 				.describe(
 					'The user id of the sender. Only an admin user can be chosen. If this field is not provided, the user that created the API key will be used.',
 				),

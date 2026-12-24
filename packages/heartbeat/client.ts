@@ -26,7 +26,9 @@ export async function send(
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
 	const body = args.body === undefined ? undefined : JSON.stringify(args.body);
+	// The reply is unknown until the schema of this operation has read it.
 	const run = async (): Promise<unknown> => {
+		let accepted = false;
 		const authorization = 'Bearer ' + key;
 		const headers = new Headers({
 			Accept: 'application/json',
@@ -42,6 +44,7 @@ export async function send(
 				redirect: 'error',
 				signal: AbortSignal.timeout(60000),
 			});
+			accepted = res.ok && route.riskLevel !== 'read';
 			// Error replies and successful records have different envelopes.
 			const text = await read(res).catch((error) => {
 				if (res.ok) throw error;
@@ -53,6 +56,7 @@ export async function send(
 			if (!res.ok || info.failed) {
 				const status = res.ok ? info.status : res.status;
 				const secrets = [key, authorization, authorization.split(' ').at(-1)];
+				// Error bodies vary: a code can be text, a number or missing.
 				const word = (value: unknown) => {
 					const text = String(value ?? '');
 					return /^[A-Za-z0-9_.:[\]-]{1,96}$/.test(text) &&
@@ -98,10 +102,29 @@ export async function send(
 					{ retryAfter: retryAfter(res) },
 				);
 			}
-			// Heartbeat documents a bare success here, with no body.
-			if ('noReply' in route) return null;
-			if (route.empty && data === undefined) return null;
+			// Blank is fine where the vendor sends nothing back. Text that can't be read leaves the outcome open.
+			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
+			if ('noReply' in route) {
+				// Any other JSON means it worked, because the vendor documents no reply here.
+				const said =
+					data && typeof data === 'object'
+						? (data as {
+								error?: object | string | boolean;
+								errors?: object;
+								success?: boolean;
+							})
+						: {};
+				if (
+					said.error ||
+					said.success === false ||
+					(Array.isArray(said.errors) && said.errors.length)
+				) {
+					accepted = false;
+					throw new Error();
+				}
+				return null;
+			}
 			// An invitation code lets anyone join, so only invitations.create returns one.
 			if (id === 'invitations.list' && Array.isArray(data))
 				for (const row of data)
@@ -110,6 +133,13 @@ export async function send(
 			return data;
 		} catch (e) {
 			if (e instanceof ApiError) throw e;
+			if (accepted)
+				throw new Error(
+					'Heartbeat accepted ' +
+						id +
+						", but its reply couldn't be read." +
+						warning,
+				);
 			throw new Error(
 				'Heartbeat ' +
 					id +
@@ -131,6 +161,7 @@ function parseJson(text: string): unknown {
 	}
 }
 // Heartbeat sends error: true and a sentence without a code. The sentence can quote member data, so it isn't used.
+// Any JSON can arrive, so it is unknown here.
 function errorInfo(data: unknown): {
 	failed: boolean;
 	code?: string;
@@ -139,7 +170,7 @@ function errorInfo(data: unknown): {
 } {
 	const e =
 		data && typeof data === 'object'
-			? (data as { error?: unknown })
+			? (data as { error?: boolean })
 			: undefined;
 	return { failed: e?.error === true, status: 400 };
 }

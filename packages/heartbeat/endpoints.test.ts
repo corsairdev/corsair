@@ -77,7 +77,7 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
-	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
+	const e = await call(first.id, {}).catch((err) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
 	expect(e.message).not.toContain('private');
@@ -148,24 +148,21 @@ it('does not repeat a custom field key in an error', async () => {
 		}),
 	).rejects.toThrow(/input at body\.customFields$/);
 });
-it('takes any body after a finished change as success, because Heartbeat documents none', async () => {
-	const quiet = wire.filter((t) => t.response === null && t.risk !== 'read');
-	expect(quiet).toHaveLength(28);
-	for (const t of quiet)
-		for (const body of ['OK', '{}', '{"id":"u1"}', '']) {
-			const mock = intercept();
-			mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
-			expect(await call(t.id, t.args)).toBeNull();
-			mock.mockRestore();
-		}
-	const t = quiet[0]!;
+it('sends a chat message from the key owner when from is left out', async () => {
 	const mock = intercept();
-	mock.mockResolvedValueOnce(
-		Response.json({ error: true, message: 'private' }),
-	);
-	await expect(call(t.id, t.args)).rejects.toThrow(ApiError);
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	expect(
+		await app.heartbeat.api.chatMessages.send({
+			channelID: 'c1',
+			body: { text: '<p>Hi</p>' },
+		}),
+	).toBeNull();
+	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))).toEqual({
+		text: '<p>Hi</p>',
+	});
 });
 it('drafts a lesson unless lessons.create is used', async () => {
+	// Each operation takes its own fields, so a fixture is read as names and values.
 	const { publishStatus: _, ...body } = wire.find(
 		(x) => x.id === 'lessons.createDraft',
 	)!.args.body as Record<string, unknown>;
@@ -235,4 +232,102 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 	});
 	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
 	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+
+it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
+	const reply = async (t: Sample, body: string) => {
+		const mock = intercept();
+
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		return call(t.id, t.args).finally(() => mock.mockRestore());
+	};
+	const writes = wire.filter((t) => t.risk !== 'read');
+	// Cut off or not JSON: the change may have gone through.
+	for (const t of writes)
+		for (const body of ['<html>', '{"id":'])
+			await expect(reply(t, body)).rejects.toThrow(
+				/ accepted .+, but its reply couldn't be read\. Check the outcome before retrying/,
+			);
+	// Readable, but not what the reference describes.
+	for (const t of writes.filter(
+		(t) =>
+			!schemas[t.id].output.safeParse([[]]).success &&
+			![
+				'users.create',
+				'users.update',
+				'users.completeLessons',
+				'users.remove',
+				'users.reactivate',
+				'groups.create',
+				'groups.update',
+				'groups.updateDetails',
+				'groups.remove',
+				'groups.addUsers',
+				'groups.removeUsers',
+				'channels.create',
+				'channels.update',
+				'channels.updateDetails',
+				'channels.remove',
+				'voiceChannels.create',
+				'voiceChannels.update',
+				'voiceChannels.updateDetails',
+				'channelCategories.update',
+				'channelCategories.remove',
+				'chatMessages.send',
+				'directMessages.send',
+				'events.create',
+				'events.remove',
+				'events.addRsvp',
+				'events.removeRsvp',
+				'invitations.addUsers',
+				'webhooks.remove',
+			].includes(t.id),
+	))
+		await expect(reply(t, '[[]]')).rejects.toThrow(
+			/ accepted .+Check the outcome before retrying/,
+		);
+	// No documented reply: blank or any JSON is a finished change.
+	for (const t of writes.filter((t) =>
+		[
+			'users.create',
+			'users.update',
+			'users.completeLessons',
+			'users.remove',
+			'users.reactivate',
+			'groups.create',
+			'groups.update',
+			'groups.updateDetails',
+			'groups.remove',
+			'groups.addUsers',
+			'groups.removeUsers',
+			'channels.create',
+			'channels.update',
+			'channels.updateDetails',
+			'channels.remove',
+			'voiceChannels.create',
+			'voiceChannels.update',
+			'voiceChannels.updateDetails',
+			'channelCategories.update',
+			'channelCategories.remove',
+			'chatMessages.send',
+			'directMessages.send',
+			'events.create',
+			'events.remove',
+			'events.addRsvp',
+			'events.removeRsvp',
+			'invitations.addUsers',
+			'webhooks.remove',
+		].includes(t.id),
+	))
+		for (const body of ['', '{}', 'true', '{"id":"1"}'])
+			expect(await reply(t, body)).toBeNull();
+});
+
+it('does not take an error in a success reply for a finished change', async () => {
+	const t = wire.find((x) => x.id === 'users.create')!;
+	for (const body of [{ error: 'private' }, { success: false }]) {
+		const mock = intercept();
+		mock.mockResolvedValueOnce(Response.json(body));
+		await expect(call(t.id, t.args)).rejects.toThrow();
+	}
 });

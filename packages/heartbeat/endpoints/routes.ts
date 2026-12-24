@@ -358,7 +358,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/chatChannel/{channelID}/message',
 		query: [],
-		description: 'Send a message to a chat channel as an admin.',
+		description:
+			'Send a message to a chat channel. It comes from the person who made the key unless from names another admin.',
 		riskLevel: 'destructive',
 		empty: true,
 		noReply: true,
