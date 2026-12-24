@@ -653,6 +653,20 @@ describe('error handlers', () => {
 		},
 	);
 
+	it.each([
+		[{ errors: 'connection lost' }, undefined],
+		[
+			{ errors: { name: ['invalid', { message: 'connection lost' }] } },
+			'name invalid',
+		],
+		[
+			{ errors: { a: 0, b: 0, c: 0, d: 0, e: 0, connection: ['lost'] } },
+			undefined,
+		],
+	])('read what they read before from %j', (body, before) => {
+		expect(providerReason(body, [], false)).toBe(before);
+	});
+
 	it('see a list of strings, as they always did', async () => {
 		respondWith(400, { errors: ['connection lost'] }, 'Bad Request');
 		const error = await failure();

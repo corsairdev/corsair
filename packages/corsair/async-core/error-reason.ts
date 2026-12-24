@@ -109,12 +109,19 @@ const errorEntries = (errors: unknown): string[] => {
 		});
 };
 
-// The part of `errors` that says something by itself: strings, alone or per
-// field. This is what error handlers saw before details were added.
-const plainErrors = (errors: unknown): unknown => {
-	if (!isFields(errors)) return errors;
-	const plain = Object.entries(errors).filter(([, value]) => asText(value));
-	return errorEntries(Object.fromEntries(plain));
+// What error handlers read, unchanged since before details were added, so a new
+// shape can't change what is retried.
+// Rails-style field errors: `{"errors": {"title": ["is too long"]}}` reads
+// "title is too long". A plain list of strings is joined. At most five fields.
+const fieldErrors = (errors: unknown): string | undefined => {
+	if (Array.isArray(errors)) return asText(errors);
+	if (!isFields(errors)) return undefined;
+	const parts: string[] = [];
+	for (const [field, value] of Object.entries(errors).slice(0, 5)) {
+		const text = asText(value);
+		if (text) parts.push(`${field} ${text.replace(/; /g, ', ')}`);
+	}
+	return parts.length > 0 ? parts.join('; ') : undefined;
 };
 
 // A message often names only the kind of problem ("Arguments Caused Error",
@@ -189,7 +196,7 @@ export function providerReason(
 		[full(body.detail, body.errors), body],
 		[firstError?.message, firstError],
 		[full(body.title, body.errors), body],
-		[details ? errorEntries(body.errors) : plainErrors(body.errors), undefined],
+		[details ? errorEntries(body.errors) : fieldErrors(body.errors), undefined],
 	];
 
 	for (const [value, holder] of candidates) {
