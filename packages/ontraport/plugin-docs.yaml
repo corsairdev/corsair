@@ -24,11 +24,11 @@ overviewNote: |-
 
   Contacts have object type 0, and your own custom objects start at 10000. `objects.getFields` lists the fields of any type by their real name, such as `f1500`, and `objects.count` counts records. Send fields that have no input of their own in `custom_fields` (contacts) or `fields` (other objects). A list field takes option IDs written like `*/*1*/*2*/*`.
 
-  Lists return 50 records at most. Raise `start` by 50 for the next page. Filter with `condition`, for example `[{"field":{"field":"email"},"op":"=","value":{"value":"alex@example.org"}}]`.
+  Lists return 50 records at most. Raise `start` by 50 for the next page. `forms.listBlocks` takes `page` instead, from 0, and `conversations.listMessages` has its own inputs. Filter with `condition`, for example `[{"field":{"field":"email"},"op":"=","value":{"value":"alex@example.org"}}]`.
 
-  Saving a contact, adding a tag or finishing a task can start your automations, which may send messages. Bulk calls need `ids`, or `performAll: 1` with a group, condition or search, so a forgotten filter can't touch every record. Consent to bulk email and texts has its own operation, `contacts.setConsent`, which asks for approval.
+  Saving a contact, adding a tag or finishing a task can start your automations, which may send messages. Bulk calls need `ids`, or `performAll: 1` with a group, condition or search, so a forgotten filter can't touch every record. `contacts.setConsent` can stop bulk email and texts for a contact. Ontraport doesn't let the API opt anyone in.
 
-  Card numbers are never accepted. Charge a saved card with `cc_id`, or a card token made by Ontraport's own form. Ontraport allows 180 requests a minute.
+  Never send a card number. Charge a saved card with `cc_id`, or a card token made by Ontraport's own form. Ontraport allows 180 requests a minute.
 
   Ontraport doesn't sign its webhooks, so this plugin can list and create them but doesn't receive them.
 
@@ -157,13 +157,13 @@ apiExamples:
       objectID: 0
       name: Contact Information
       fields:
-      - - field: f1558
+      - - field: 'f1558'
           alias: Changed New Field
           type: longtext
   objects.deleteField:
     args:
       objectID: 0
-      field: f1234
+      field: 'f1234'
   objects.addTags:
     args:
       objectID: 0
@@ -434,7 +434,7 @@ apiExamples:
       lastname: Lopez
       email: alopez@ontraport.com
       custom_fields:
-        f1500: '*/*1*/*'
+        'f1500': '*/*1*/*'
   contacts.update:
     args:
       id: 29
@@ -448,7 +448,7 @@ apiExamples:
   contacts.setConsent:
     args:
       id: 29
-      bulk_mail: 1
+      bulk_mail: 0
   contacts.delete:
     args:
       id: 2
@@ -622,7 +622,7 @@ apiExamples:
     args:
       id: 102
       draft_version: 99f559d2e1bd7b1790b965c9633da72c
-      review_token: 5d0b1f2e6c3a49f8b7e1a2c4d6f80913
+      review_token: '5d0b1f2e6c3a49f8b7e1a2c4d6f80913'
   spamConversations.restore:
     args:
       ids:

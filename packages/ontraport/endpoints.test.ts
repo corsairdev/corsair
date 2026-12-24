@@ -139,6 +139,19 @@ describe('errors', () => {
 		expect(String(failure)).not.toContain('alex@example.org');
 	});
 
+	it('keeps the status when the text of an error breaks off', async () => {
+		const broken = new ReadableStream({
+			start: (stream) => stream.error(new Error('cut off')),
+		});
+		mock.mockResolvedValueOnce(
+			new Response(broken, { status: 429, headers: { 'Retry-After': '75' } }),
+		);
+		await expect(call(read.id, read.args)).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 75_000,
+		});
+	});
+
 	it('retries a throttled read, not a change', async () => {
 		mock
 			.mockResolvedValueOnce(
@@ -217,6 +230,15 @@ describe('Ontraport behaviour', () => {
 			invoice_id: 1,
 			payer: { ccnumber: '4111111111111111' },
 		});
+	});
+
+	it('only takes consent away, and refuses a blank search as a target', () => {
+		accepts('contacts.setConsent', { id: 1, bulk_mail: 0, bulk_sms: -3 });
+		refuses('contacts.setConsent', { id: 1, bulk_mail: 1 });
+		refuses('contacts.setConsent', { id: 1, bulk_sms: 2 });
+		refuses('contacts.deleteMany', { performAll: 1, search: ' ' });
+		refuses('contacts.deleteMany', { performAll: 1, condition: [] });
+		accepts('contacts.deleteMany', { performAll: 1, search: 'test' });
 	});
 
 	it('writes custom fields next to the known ones', async () => {

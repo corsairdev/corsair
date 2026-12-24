@@ -1135,7 +1135,8 @@ export const routes = {
 		method: 'GET',
 		path: '/WebhookLogs',
 		riskLevel: 'read',
-		description: 'List webhook deliveries, with their header values hidden.',
+		description:
+			'List webhook deliveries, with their custom request header values hidden.',
 		query: [
 			'ids',
 			'start',
@@ -1155,7 +1156,8 @@ export const routes = {
 		method: 'GET',
 		path: '/WebhookLog',
 		riskLevel: 'read',
-		description: 'Get a webhook delivery, with its header values hidden.',
+		description:
+			'Get a webhook delivery, with its custom request header values hidden.',
 		query: ['id'],
 	},
 	'contacts.create': {
@@ -1193,7 +1195,7 @@ export const routes = {
 		path: '/Contacts',
 		riskLevel: 'destructive',
 		description:
-			"Record a contact's consent to bulk email or texts, or take it away. Only record an opt-in the person really gave.",
+			"Stop bulk email or texts for a contact. The API can't opt anyone back in.",
 		query: [],
 		contentType: 'application/x-www-form-urlencoded',
 	},

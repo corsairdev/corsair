@@ -39,6 +39,8 @@ const fieldValues = z
 	.refine((fields) => !reserved.some((name) => name in fields), {
 		message: `Not here: ${reserved.join(', ')}`,
 	});
+const filled = (value: unknown) =>
+	value !== undefined && !['', '[]'].includes(String(value).trim());
 /** Bulk calls name their records. Without a target Ontraport would take every one. */
 const targeted = (input: {
 	ids?: unknown;
@@ -50,8 +52,8 @@ const targeted = (input: {
 	input.ids !== undefined ||
 	(input.performAll === 1 &&
 		(Boolean(Number(input.group_id)) ||
-			input.condition !== undefined ||
-			input.search !== undefined));
+			filled(input.condition) ||
+			filled(input.search)));
 const target = {
 	message: 'Send ids, or performAll 1 with a group_id, condition or search',
 	path: ['ids'],
@@ -2077,13 +2079,10 @@ export const ontraportEndpointInputSchemas = {
 	'contacts.setConsent': z.strictObject({
 		id: identifier,
 		bulk_mail: z
-			.union([z.literal(0), z.literal(1), z.literal(2)])
-			.describe('0 transactional only, 1 opted in, 2 double opt-in')
+			.literal(0)
+			.describe('0 leaves only transactional email')
 			.optional(),
-		bulk_sms: z
-			.union([z.literal(0), z.literal(1), z.literal(2)])
-			.describe('0 one-to-one only, 1 pending confirmation, 2 opted in')
-			.optional(),
+		bulk_sms: z.literal(-3).describe('-3 unsubscribes from texts').optional(),
 	}),
 	'contacts.delete': z.strictObject({ id: identifier }),
 	'contacts.deleteMany': z
