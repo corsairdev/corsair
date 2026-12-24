@@ -1,0 +1,194 @@
+---
+title: "Rocket.Chat API: Files"
+sidebarTitle: "Files"
+description: "Rocket.Chat API reference for Files: 3 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## remove
+
+`files.remove`
+
+Delete an uploaded file and take it out of its message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.files.remove({ fileId: '699e6b8a8eddae7c5eaed9c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | File ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedFiles` | `string[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## send
+
+`files.send`
+
+Send a file uploaded with files.upload to its room, with an optional message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.files.send({
+	rid: 'ByehQjC44FwMeiLbX',
+	fileId: 'a1b2c3d4',
+	description: 'file upload description parameter',
+	emoji: ':one:',
+	groupable: false,
+	msg: 'file upload message parameter',
+	tmid: 'ZSnsznbWKqppnRny5',
+	avatar: 'https://picsum.photos/200',
+	alias: 'test',
+	customFields: '{"priority": "low"}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+| `fileId` | `string` | Yes | The file ID from files.upload. |
+| `description` | `string` | No | A file description. |
+| `fileName` | `string` | No | Overrides the file name stored during upload. |
+| `emoji` | `string` | No | The emoji you enter will be displayed as the avatar when the message is sent. |
+| `groupable` | `boolean` | No | Whether or not multiple messages can be grouped. |
+| `msg` | `string` | No | A message to be sent with the file. |
+| `tmid` | `string` | No | If you want to send the file to a thread, enter the thread ID here. |
+| `avatar` | `string` | No | The avatar that will be displayed when the message is sent. You need the message-impersonate permission. |
+| `alias` | `string` | No | The alias that will be used instead of your username when sending the message. You need the message-impersonate permission. |
+| `customFields` | `string` | No | Custom fields by name, as defined in the workspace settings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  ts?: string | null,
+  msg?: string | null,
+  file?: {
+    _id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    size?: number | null,
+    format?: string | null
+  } | null,
+  files?: {
+    _id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    size?: number | null,
+    format?: string | null
+  }[] | null,
+  attachments?: JsonValue | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  urls?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file for a room. Nobody sees it until files.send.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.files.upload({
+	rid: 'ByehQjC44FwMeiLbX',
+	file: { url: 'https://example.com/plan.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  _id?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

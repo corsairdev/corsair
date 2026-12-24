@@ -1,0 +1,196 @@
+---
+title: "Rocket.Chat API: Livechat Managers"
+sidebarTitle: "Livechat Managers"
+description: "Rocket.Chat API reference for Livechat Managers: 4 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`livechatManagers.add`
+
+Make a user a livechat manager.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatManagers.add({ username: 'john.doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The user name that you want to register. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`livechatManagers.get`
+
+Read one livechat manager.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatManagers.get({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The user ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  status?: string | null,
+  statusLivechat?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: string | null
+  }[] | null,
+  livechat?: {
+    maxNumberSimultaneousChat?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`livechatManagers.list`
+
+List the livechat managers.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatManagers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `onlyAvailable` | `boolean` | No | When set to true, it only list agents whose livechat status (statusLivechat) is available. |
+| `showIdleAgents` | `boolean` | No | When set to false, offline agents will be excluded from the response. This filter does not apply to bots. All bot agents will be returned in the response. |
+| `excludeId` | `string` | No | The ID of a specific agent to exclude from the list. |
+| `text` | `string` | No | The text you want to filter the search result with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  status?: string | null,
+  statusLivechat?: string | null,
+  name?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: boolean | null
+  }[] | null,
+  livechat?: string | {
+    maxNumberSimultaneousChat?: string | null
+  } | null,
+  departments?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`livechatManagers.remove`
+
+Take the livechat manager role away from a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatManagers.remove({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The user ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

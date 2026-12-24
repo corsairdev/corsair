@@ -1,0 +1,513 @@
+---
+title: "Rocket.Chat API: Integrations"
+sidebarTitle: "Integrations"
+description: "Rocket.Chat API reference for Integrations: 9 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clearHistory
+
+`integrations.clearHistory`
+
+Delete the run history of an outgoing webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.integrations.clearHistory({ integrationId: 'nvdQuJQ6tE9HRFBzd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | The ID of the integration whose history you want to clear. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## createIncoming
+
+`integrations.createIncoming`
+
+Create an incoming webhook that posts into a channel. Its script runs on the server. Read its address in Rocket.Chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.integrations.createIncoming({
+	username: 'test.cat',
+	channel: '#general',
+	scriptEnabled: true,
+	name: 'test.cat',
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username to post this the messages as. |
+| `channel` | `string` | Yes | Where it works: #channel, @username or a private group. all_public_channels, all_private_groups and all_direct_messages also work. Separate several with commas. |
+| `scriptEnabled` | `boolean` | Yes | Run the script |
+| `script` | `string` | No | JavaScript that runs on the Rocket.Chat server for each call |
+| `name` | `string` | Yes | The name of the integration. |
+| `enabled` | `boolean` | Yes | Whether this integration should be enabled or not. |
+| `alias` | `string` | No | The alias which should be applied to messages when this integration is processed. |
+| `avatar` | `string` | No | The logo to apply to the messages that this integration sends. For example, http://res.guggy.com/logo_128.png |
+| `emoji` | `string` | No | Emoji shown as the picture of its messages, such as :ghost: |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="integration full type">
+
+```text
+{
+  type?: string | null,
+  username?: string | null,
+  channel?: string[] | null,
+  scriptEnabled?: boolean | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  scriptEngine?: string | null,
+  overrideDestinationChannelEnabled?: boolean | null,
+  token?: string | null,
+  userId?: string | null,
+  _createdAt?: string | null,
+  _createdBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOutgoing
+
+`integrations.createOutgoing`
+
+Create an outgoing webhook that sends messages of a channel to your URLs. Its script runs on the server.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.integrations.createOutgoing({
+	username: 'test.cat',
+	channel: '#general',
+	scriptEnabled: true,
+	name: 'test.cat',
+	enabled: true,
+	event: 'event',
+	urls: ['https://example.com/page'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username to post this the messages as. |
+| `channel` | `string` | Yes | Where it works: #channel, @username or a private group. all_public_channels, all_private_groups and all_direct_messages also work. Separate several with commas. |
+| `scriptEnabled` | `boolean` | Yes | Run the script |
+| `script` | `string` | No | JavaScript that runs on the Rocket.Chat server for each call |
+| `name` | `string` | Yes | The name of the integration. |
+| `enabled` | `boolean` | Yes | Whether this integration should be enabled or not. |
+| `alias` | `string` | No | The alias which should be applied to messages when this integration is processed. |
+| `avatar` | `string` | No | The logo to apply to the messages that this integration sends. For example, http://res.guggy.com/logo_128.png |
+| `emoji` | `string` | No | Emoji shown as the picture of its messages, such as :ghost: |
+| `event` | `string` | Yes | What starts it: sendMessage, fileUploaded, roomArchived, roomCreated, roomJoined, roomLeft or userCreated |
+| `urls` | `string[]` | Yes | The addresses to call |
+| `triggerWords` | `string` | No | Words that start the webhook, separated by commas |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="integration full type">
+
+```text
+{
+  type?: string | null,
+  username?: string | null,
+  channel?: string[] | null,
+  scriptEnabled?: boolean | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  scriptEngine?: string | null,
+  overrideDestinationChannelEnabled?: boolean | null,
+  token?: string | null,
+  userId?: string | null,
+  _createdAt?: string | null,
+  _createdBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`integrations.get`
+
+Read one webhook. Its token is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.integrations.get({ integrationId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | The integration ID. |
+| `createdBy` | `string` | No | The user ID who created the integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="integration full type">
+
+```text
+{
+  _id?: string | null,
+  type?: string | null,
+  username?: string | null,
+  channel?: string[] | null,
+  scriptEnabled?: boolean | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  event?: string | null,
+  urls?: JsonValue | null,
+  scriptEngine?: string | null,
+  userId?: string | null,
+  _createdAt?: string | null,
+  _createdBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`integrations.list`
+
+List the incoming and outgoing webhooks. Their tokens are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.integrations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `name` | `string` | No | Filter list by the name of the integration. |
+| `type` | `string` | No | Filter list by the type of the integration. It can be webhook-outgoing or webhook-incoming. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrations` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `items` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+{
+  _id?: string | null,
+  enabled?: boolean | null,
+  username?: string | null,
+  alias?: string | null,
+  avatar?: string | null,
+  name?: string | null,
+  triggerWords?: string[] | null,
+  urls?: JsonValue | null,
+  token?: string | null,
+  script?: string | null,
+  scriptEnabled?: boolean | null,
+  impersonateUser?: boolean | null,
+  scriptCompiled?: string | null,
+  scriptError?: string | null,
+  type?: string | null,
+  userId?: string | null,
+  channel?: Record<string, JsonValue>[] | null,
+  _createdAt?: string | null,
+  _createdBy?: {
+    username?: string | null,
+    _id?: string | null
+  } | null,
+  _updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`integrations.listHistory`
+
+List the runs of an outgoing webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.integrations.listHistory({ id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The integration ID. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history` | `Record<string, JsonValue>[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `items` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## remove
+
+`integrations.remove`
+
+Delete a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.integrations.remove({ integrationId: 'oNLthAt9RwMw39N2B', type: 'webhook-outgoing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | The integration ID to remove. |
+| `type` | `string` | Yes | The type of integration. The possible values are: webhook-outgoing webhook-incoming |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="integration full type">
+
+```text
+{
+  type?: string | null,
+  username?: string | null,
+  channel?: boolean | JsonValue[] | null,
+  scriptEnabled?: string | boolean | null,
+  name?: string | null,
+  enabled?: string | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replay
+
+`integrations.replay`
+
+Send a past call of an outgoing webhook again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.integrations.replay({ integrationId: 'nvdQuJQ6tE9HRFBzd', historyId: '8G2GfBz3prSampleId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | The ID of the outgoing integration. |
+| `historyId` | `string` | Yes | The ID of the integration history to replay. integrations.listHistory shows them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## updateIncoming
+
+`integrations.updateIncoming`
+
+Change an incoming webhook. Send every setting it should keep. For an outgoing one, remove it and create it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.integrations.updateIncoming({
+	name: 'Test',
+	enabled: false,
+	username: 'rocket.cat',
+	scriptEnabled: false,
+	channel: '#test',
+	integrationId: 'x3tPXa9XXRqW6Xp2M',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the integration. |
+| `enabled` | `boolean` | Yes | Whether this integration should be enabled or not. |
+| `username` | `string` | Yes | The username to post this the messages as. |
+| `scriptEnabled` | `boolean` | Yes | Run the script |
+| `channel` | `string` | Yes | Where it works: #channel, @username or a private group. all_public_channels, all_private_groups and all_direct_messages also work. Separate several with commas. |
+| `integrationId` | `string` | Yes | The integration ID. |
+| `alias` | `string` | No | The alias which should be applied to messages when this integration is processed. |
+| `avatar` | `string` | No | The logo to apply to the messages that this integration sends. |
+| `emoji` | `string` | No | Emoji shown as the picture of its messages, such as :ghost: |
+| `script` | `string` | No | JavaScript that runs on the Rocket.Chat server for each call |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="integration full type">
+
+```text
+{
+  _id?: string | null,
+  enabled?: boolean | null,
+  channel?: string[] | null,
+  username?: string | null,
+  name?: string | null,
+  alias?: string | null,
+  avatarUrl?: string | null,
+  emoji?: string | null,
+  scriptEnabled?: boolean | null,
+  script?: string | null,
+  type?: string | null,
+  token?: string | null,
+  userId?: string | null,
+  _createdAt?: string | null,
+  _createdBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  _updatedBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

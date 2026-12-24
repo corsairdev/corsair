@@ -1,0 +1,682 @@
+---
+title: "Rocket.Chat API: Livechat Departments"
+sidebarTitle: "Livechat Departments"
+description: "Rocket.Chat API reference for Livechat Departments: 11 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`livechatDepartments.archive`
+
+Archive a department, so it takes no new conversations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatDepartments.archive({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The department ID that you want to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## create
+
+`livechatDepartments.create`
+
+Create a department. Visitors of the website can choose it if showOnRegistration is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatDepartments.create({
+	department: {
+		enabled: false,
+		showOnRegistration: true,
+		name: 'new from api',
+		email: 'john@doe.com',
+		showOnOfflineForm: true,
+	},
+	agents: [{ agentId: 'SQafHvoFPuB57NmBD' }],
+	departmentUnit: { _id: '66f46dc59a0766c20712d698' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department` | `object` | Yes | The settings of the department |
+| `agents` | `object[]` | No | The agents of the department |
+| `departmentUnit` | `object` | No | The business unit it belongs to |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  enabled: boolean,
+  showOnRegistration: boolean,
+  name: string,
+  email: string,
+  showOnOfflineForm: boolean,
+  description?: string
+}
+```
+</Accordion>
+
+<Accordion title="agents full type">
+
+```text
+{
+  agentId?: string,
+  order?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="departmentUnit full type">
+
+```text
+{
+  _id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department` | `object \| null` | No | — |
+| `agents` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  enabled?: boolean | null,
+  name?: string | null,
+  numAgents?: number | null,
+  showOnRegistration?: boolean | null,
+  _updatedAt?: string | null,
+  _id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="agents full type">
+
+```text
+{
+  agentId?: string | null,
+  count?: number | null,
+  order?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`livechatDepartments.get`
+
+Read one department with its agents.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatDepartments.get({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeAgents` | `boolean` | No | If agents should be included in the result. By default, the value is true and the list of agents is returned. The agents field will only be returned if the user has the view-livechat-departments permission. |
+| `_id` | `string` | Yes | The department ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department` | `object \| null` | No | — |
+| `agents` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  _id?: string | null,
+  enabled?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  numAgents?: number | null,
+  showOnRegistration?: boolean | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="agents full type">
+
+```text
+{
+  _id?: string | null,
+  agentId?: string | null,
+  departmentId?: string | null,
+  username?: string | null,
+  count?: number | null,
+  order?: number | null,
+  _updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`livechatDepartments.getMany`
+
+Read several departments by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatDepartments.getMany({
+	ids: ['66f46dc59a0766c20712d698'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Department IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  _id?: string | null,
+  enabled?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  showOnRegistration?: boolean | null,
+  showOnOfflineForm?: boolean | null,
+  requestTagBeforeClosingChat?: boolean | null,
+  email?: string | null,
+  chatClosingTags?: Record<string, JsonValue>[] | null,
+  offlineMessageChannelName?: string | null,
+  abandonedRoomsCloseCustomMessage?: string | null,
+  waitingQueueMessage?: string | null,
+  departmentsAllowedToForward?: string | null,
+  _updatedAt?: string | null,
+  numAgents?: number | null,
+  ancestors?: string[] | null,
+  maxNumberSimultaneousChat?: string | null,
+  type?: string | null,
+  visitorInactivityTimeoutInSeconds?: string | null,
+  parentId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`livechatDepartments.list`
+
+List the livechat departments.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatDepartments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | Filter the result with any text. |
+| `enabled` | `boolean` | No | Filter the result to only show enabled departments. |
+| `showArchived` | `boolean` | No | You can include the archived departments in the result. |
+| `onlyMyDepartments` | `boolean` | No | This field is for users with managers or admin roles. It only displays the departments that you are an agent of. |
+| `excludeDepartmentId` | `string` | No | The department ID that you want to exclude from the result. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  _id?: string | null,
+  enabled?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  showOnRegistration?: boolean | null,
+  showOnOfflineForm?: boolean | null,
+  requestTagBeforeClosingChat?: boolean | null,
+  email?: string | null,
+  chatClosingTags?: Record<string, JsonValue>[] | null,
+  offlineMessageChannelName?: string | null,
+  abandonedRoomsCloseCustomMessage?: string | null,
+  waitingQueueMessage?: string | null,
+  departmentsAllowedToForward?: Record<string, JsonValue>[] | null,
+  fallbackForwardDepartment?: string | null,
+  _updatedAt?: string | null,
+  numAgents?: number | null,
+  type?: string | null,
+  businessHourId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAgents
+
+`livechatDepartments.listAgents`
+
+List the agents of a department.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatDepartments.listAgents({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The department ID. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  _id?: string | null,
+  agentId?: string | null,
+  departmentId?: string | null,
+  _updatedAt?: string | null,
+  count?: number | null,
+  departmentEnabled?: boolean | null,
+  order?: number | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listArchived
+
+`livechatDepartments.listArchived`
+
+List the archived departments.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatDepartments.listArchived({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  _id?: string | null,
+  enabled?: boolean | null,
+  showOnRegistration?: boolean | null,
+  name?: string | null,
+  email?: string | null,
+  showOnOfflineForm?: boolean | null,
+  type?: string | null,
+  _updatedAt?: string | null,
+  abandonedRoomsCloseCustomMessage?: string | null,
+  allowReceiveForwardOffline?: boolean | null,
+  chatClosingTags?: Record<string, JsonValue>[] | null,
+  departmentsAllowedToForward?: Record<string, JsonValue>[] | null,
+  description?: string | null,
+  fallbackForwardDepartment?: string | null,
+  offlineMessageChannelName?: string | null,
+  requestTagBeforeClosingChat?: boolean | null,
+  waitingQueueMessage?: string | null,
+  numAgents?: number | null,
+  ancestors?: string[] | null,
+  parentId?: string | null,
+  archived?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`livechatDepartments.remove`
+
+Delete a department.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatDepartments.remove({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The department ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## unarchive
+
+`livechatDepartments.unarchive`
+
+Bring an archived department back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatDepartments.unarchive({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The department ID that you want to unarchive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`livechatDepartments.update`
+
+Change a department. Send every setting it should keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatDepartments.update({
+	_id: 'a1b2c3d4',
+	department: {
+		enabled: true,
+		name: 'new from api - live',
+		showOnRegistration: true,
+		email: 'test@test.com',
+		showOnOfflineForm: false,
+	},
+	agents: [{ agentId: 'SQafHvoFPuB57NmBD', username: 'john.doe' }],
+	departmentUnit: { _id: '66f46dc59a0766c20712d698' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The department ID. |
+| `department` | `object` | Yes | The settings of the department |
+| `agents` | `object[]` | No | The agents of the department |
+| `departmentUnit` | `object` | No | The business unit it belongs to |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  enabled: boolean,
+  showOnRegistration: boolean,
+  name: string,
+  email: string,
+  showOnOfflineForm: boolean,
+  description?: string
+}
+```
+</Accordion>
+
+<Accordion title="agents full type">
+
+```text
+{
+  agentId?: string,
+  count?: string,
+  order?: string,
+  username?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="departmentUnit full type">
+
+```text
+{
+  _id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department` | `object \| null` | No | — |
+| `agents` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  _id?: string | null,
+  enabled?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  numAgents?: number | null,
+  showOnRegistration?: boolean | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="agents full type">
+
+```text
+{
+  _id?: string | null,
+  agentId?: string | null,
+  departmentId?: string | null,
+  username?: string | null,
+  count?: number | null,
+  order?: number | null,
+  _updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAgents
+
+`livechatDepartments.updateAgents`
+
+Add agents to a department or remove them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatDepartments.updateAgents({
+	_id: 'a1b2c3d4',
+	upsert: [{ agentId: '6529401b024dde05d3f1cd85', username: 'kim' }],
+	remove: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The department ID. |
+| `upsert` | `object[]` | Yes | The object that contains the agent details. |
+| `remove` | `Record<string, JsonValue>[]` | Yes | The object containing the details of the agent that you want to remove. |
+
+<AccordionGroup>
+<Accordion title="upsert full type">
+
+```text
+{
+  agentId: string,
+  username: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

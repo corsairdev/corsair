@@ -1,0 +1,148 @@
+---
+title: "Rocket.Chat API: Translation"
+sidebarTitle: "Translation"
+description: "Rocket.Chat API reference for Translation: 3 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listLanguages
+
+`translation.listLanguages`
+
+List the languages messages can be translated to.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.translation.listLanguages({ targetLanguage: 'targetLanguage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetLanguage` | `string` | Yes | Language in which the language names will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languages` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+{
+  name?: string | null,
+  supports_formality?: boolean | null,
+  language?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setForRoom
+
+`translation.setForRoom`
+
+Turn automatic translation of a room on or off for yourself.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.translation.setForRoom({
+	roomId: '7aDSXtjMA3KPLxLjt',
+	field: 'autoTranslate',
+	value: true,
+	defaultLanguage: 'en',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `field` | `string` | Yes | autoTranslate to turn it on or off, autoTranslateLanguage to choose the language |
+| `value` | `boolean \| string` | Yes | True or false for autoTranslate, a language such as en for autoTranslateLanguage |
+| `defaultLanguage` | `string` | No | The default language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## translateMessage
+
+`translation.translateMessage`
+
+Translate a message. The translation is saved with it, and your translation service can charge for it.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.translation.translateMessage({ messageId: 'Fq7sQNSnDEfzj8qoS', targetLanguage: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message's id to be translated. |
+| `targetLanguage` | `string` | No | The target language that the message will be translated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  translations?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,566 @@
+---
+title: "Rocket.Chat API: Calls"
+sidebarTitle: "Calls"
+description: "Rocket.Chat API reference for Calls: 12 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addParticipants
+
+`calls.addParticipants`
+
+Add people to a call, and ring them if you want.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.calls.addParticipants({
+	callId: '697887e3c8b0533020781a4a',
+	users: ['sam.okafor', 'lee.chen'],
+	ring: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | The video conference call ID. |
+| `users` | `string[]` | Yes | The usernames (not user IDs) of the people to add. Enter between 1 and 10 usernames. |
+| `ring` | `boolean` | No | Whether to ring the people being added. Defaults to false. Ringing also requires the videoconf-ring-users permission; without it, the users are added without being rung. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added` | `string[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## cancel
+
+`calls.cancel`
+
+Cancel a call you started.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.calls.cancel({ callId: '697887e3c8b0533020781a4a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | The call ID that you want to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## decline
+
+`calls.decline`
+
+Decline a call. The caller sees it.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.calls.decline({ callId: '697887e3c8b0533020781a4a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | The video conference call ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`calls.get`
+
+Read one call with who joined.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.calls.get({ callId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | The call ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+| `messages` | `object \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `anonymousUsers` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `providerName` | `string \| null` | No | — |
+| `ringing` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `rid` | `string \| null` | No | — |
+| `createdBy` | `object \| null` | No | — |
+| `_updatedAt` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `chatAccess` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  avatarETag?: string | null,
+  ts?: string | null,
+  joined?: boolean | null,
+  joinedAt?: string | null,
+  declined?: boolean | null,
+  declinedAt?: string | null,
+  leftAt?: string | null,
+  leftReason?: string | null,
+  lastSeenAt?: string | null,
+  ringingAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  started?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  mic?: boolean | null,
+  cam?: boolean | null,
+  title?: boolean | null,
+  persistentChat?: boolean | null,
+  embedded?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chatAccess full type">
+
+```text
+{
+  rid?: string | null,
+  name?: string | null,
+  type?: string | null,
+  membersWithoutAccess?: string[] | null,
+  canInvite?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJoinUrl
+
+`calls.getJoinUrl`
+
+Join a call and get its address to open in a browser.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.calls.getJoinUrl({
+	callId: '697887e3c8b0533020781a4a',
+	state: { mic: true, cam: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | The video conference call ID that you want to join. |
+| `state` | `object` | No | Whether your microphone and camera start on |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  mic?: boolean,
+  cam?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `providerName` | `string \| null` | No | — |
+| `callId` | `string \| null` | No | — |
+| `rid` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## leave
+
+`calls.leave`
+
+Leave a call.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.calls.leave({ callId: '697887e3c8b0533020781a4a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | The video conference call ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`calls.list`
+
+List the calls of a room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.calls.list({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  type?: string | null,
+  users?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    avatarETag?: string | null,
+    ts?: string | null
+  }[] | null,
+  messages?: {
+    started?: string | null
+  } | null,
+  status?: number | null,
+  anonymousUsers?: number | null,
+  createdAt?: string | null,
+  providerName?: string | null,
+  ringing?: boolean | null,
+  title?: string | null,
+  rid?: string | null,
+  createdBy?: {
+    _id?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  url?: string | null,
+  endedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJoinable
+
+`calls.listJoinable`
+
+List the calls you can join now.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.calls.listJoinable({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calls` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="calls full type">
+
+```text
+{
+  callId?: string | null,
+  name?: string | null,
+  createdAt?: string | null,
+  usersCount?: number | null,
+  participants?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  }[] | null,
+  joined?: boolean | null,
+  declined?: boolean | null,
+  ringingAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`calls.rename`
+
+Rename a call.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.calls.rename({ callId: '697887e3c8b0533020781a4a', title: 'Sprint planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | The video conference call ID. |
+| `title` | `string` | Yes | The new conference title. Leading and trailing spaces are removed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## ring
+
+`calls.ring`
+
+Ring someone for a call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.calls.ring({ callId: '697887e3c8b0533020781a4a', userId: 'kP3wQz8LmNvT5rXyB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | The video conference call ID. |
+| `userId` | `string` | Yes | The user ID (not the username) of the conference member to ring. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rang` | `boolean \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## shareChat
+
+`calls.shareChat`
+
+Let the people of a call read its chat, by adding them to the room or in a new discussion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.calls.shareChat({ callId: '697887e3c8b0533020781a4a', mode: 'discussion' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | The video conference call ID. |
+| `mode` | `invite \| discussion` | Yes | How to give members access to the call chat: invite: Add the members without access to the room that holds the chat. Not available for rooms that cannot take new members, such as direct messages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## start
+
+`calls.start`
+
+Start a call in a room. A message shows there, and in a direct message it can ring.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.calls.start({ roomId: '674eca3e43725ce31dd9a2e8', title: 'Test Call', allowRinging: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `title` | `string` | No | A title for the video call. |
+| `allowRinging` | `boolean` | No | Whether to enable ringing for direct calls (requires videoconf-ring-users permission; by default admin, users, moderators, and owners have this permission). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  callId?: string | null,
+  rid?: string | null,
+  providerName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,429 @@
+---
+title: "Rocket.Chat API: Roles"
+sidebarTitle: "Roles"
+description: "Rocket.Chat API reference for Roles: 9 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUser
+
+`roles.addUser`
+
+Give a user a role, in the workspace or in one room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.roles.addUser({ roleId: '6579adcf2dd9f9d9514f6', username: 'test.fun', roomId: '64adb09baa5ad4273bfc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | No | The ID of an existing role. |
+| `username` | `string` | Yes | The user name. |
+| `roomId` | `string` | No | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  _id?: string | null,
+  scope?: string | null,
+  description?: string | null,
+  mandatory2fa?: boolean | null,
+  name?: string | null,
+  protected?: boolean | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`roles.create`
+
+Create a role. It needs a paid plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.roles.create({
+	name: 'Test Role',
+	scope: 'Users',
+	description: 'Testing Role for API',
+	mandatory2fa: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The new role's name. |
+| `scope` | `string` | No | The new role's scope. The scope can either be Users (user level) or Subscriptions (room level). The default value is Users. |
+| `description` | `string` | No | A description for the new role. |
+| `mandatory2fa` | `boolean` | No | Users with this role must sign in with two factors |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  description?: string | null,
+  protected?: boolean | null,
+  mandatory2fa?: boolean | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`roles.list`
+
+List the roles of the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.roles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  _id?: string | null,
+  description?: string | null,
+  mandatory2fa?: boolean | null,
+  protected?: boolean | null,
+  scope?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPublic
+
+`roles.listPublic`
+
+List the users whose roles everyone can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.roles.listPublic({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  roles?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`roles.listUsers`
+
+List the users with a role.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.roles.listUsers({ role: 'role' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string` | Yes | The ID of the role |
+| `roomId` | `string` | No | Room ID |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  type?: string | null,
+  status?: string | null,
+  active?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`roles.remove`
+
+Delete a role. It must have no users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.roles.remove({ roleId: '6579adcf2dd9f9d9514f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | The ID of an existing role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## removeUser
+
+`roles.removeUser`
+
+Take a role away from a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.roles.removeUser({ roleId: '6579adcf2dd9f9d9514f6', username: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | The ID of an existing role. |
+| `username` | `string` | Yes | The username for which you want to remove the role. |
+| `scope` | `string` | No | Optionally, you can also provide the role scope. The options are Users and Subscriptions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## sync
+
+`roles.sync`
+
+Read which roles changed or were deleted since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.roles.sync({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updatedSince` | `string` | No | Only what changed since this time, in ISO 8601 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  update?: {
+    _id?: string | null,
+    name?: string | null,
+    scope?: string | null,
+    description?: string | null,
+    mandatory2fa?: boolean | null,
+    protected?: boolean | null,
+    _updatedAt?: string | null
+  }[] | null,
+  remove?: {
+    _id?: string | null,
+    name?: string | null,
+    scope?: string | null,
+    description?: string | null,
+    mandatory2fa?: boolean | null,
+    protected?: boolean | null,
+    __collection__?: string | null,
+    _deletedAt?: string | null,
+    _updatedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`roles.update`
+
+Change a role. It needs a paid plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.roles.update({
+	roleId: '646c431fa8c3a3ba32d0e1c4',
+	name: 'Test Role',
+	scope: 'Users',
+	description: 'Testing Role for API',
+	mandatory2fa: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | The role ID that you want to update. |
+| `name` | `string` | Yes | The updated name of the role. |
+| `scope` | `string` | No | The updated scope of the role. The scope can either be Users (user level) or Subscriptions (room level). The default value is Users. |
+| `description` | `string` | No | Updated description for the role. |
+| `mandatory2fa` | `boolean` | No | Users with this role must sign in with two factors |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  description?: string | null,
+  protected?: boolean | null,
+  mandatory2fa?: boolean | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

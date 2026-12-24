@@ -1,0 +1,1148 @@
+---
+title: "Rocket.Chat API: Teams"
+sidebarTitle: "Teams"
+description: "Rocket.Chat API reference for Teams: 18 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`teams.addMembers`
+
+Add people to a team, with their roles.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.teams.addMembers({
+	teamId: '63f3efc4b000b6b6d86704b2',
+	members: [{
+		userId: 'rYhzFRd2QZjNwAAXX',
+		roles: ['member'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Team ID |
+| `members` | `object[]` | Yes | The users (IDs and roles) to add to the team. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  userId?: string,
+  roles?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## addRooms
+
+`teams.addRooms`
+
+Move rooms into a team. Team members can then find them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.teams.addRooms({
+	teamId: '607e0d9b49d493189836bfac',
+	rooms: ['8Z7eRsibvD5AANfmK'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Team ID |
+| `rooms` | `string[]` | Yes | The IDs of the rooms to be added to the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rooms` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  _id?: string | null,
+  fname?: string | null,
+  customFields?: JsonValue | null,
+  description?: string | null,
+  broadcast?: boolean | null,
+  encrypted?: boolean | null,
+  federated?: boolean | null,
+  name?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  default?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null,
+  lm?: string | null,
+  lastMessage?: {
+    _id?: string | null,
+    t?: string | null,
+    msg?: string | null,
+    groupable?: boolean | null,
+    blocks?: {
+      type?: string | null,
+      blockId?: string | null,
+      callId?: string | null,
+      appId?: string | null
+    }[] | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    rid?: string | null,
+    _updatedAt?: string | null,
+    urls?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null
+  } | null,
+  teamId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## convertToChannel
+
+`teams.convertToChannel`
+
+Turn a team back into a channel. Its other rooms leave the team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.teams.convertToChannel({ teamId: '612b8ae982d286c3d1f5db31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Team ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## create
+
+`teams.create`
+
+Create a team with you as its owner. Add people with teams.addMembers.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.teams.create({
+	name: 'support',
+	type: 1,
+	room: { readOnly: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The team name. |
+| `type` | `0 \| 1` | Yes | Privacy of the team (0 - Public, 1 - Private). Any other value is rejected with a 400 error. |
+| `room` | `object` | No | — |
+| `sidepanel` | `object` | No | What the side panel lists: channels, discussions or both |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+  id?: string,
+  readOnly?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sidepanel full type">
+
+```text
+{
+  items?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `object \| null` | No | — |
+| `skippedMembers` | `string[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  type?: number | null,
+  createdAt?: string | null,
+  createdBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  roomId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Read one team by ID or name.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.teams.get({ teamName: 'support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team ID. Give this or teamName. |
+| `teamName` | `string` | No | Team name. Give this or teamId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamInfo` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="teamInfo full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  type?: number | null,
+  createdAt?: string | null,
+  createdBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  roomId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leave
+
+`teams.leave`
+
+Leave a team, and the rooms you name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.teams.leave({
+	teamId: '5fb4eab8c3b0a5f6f8a0e1d2',
+	rooms: ['ByehQjC44FwMeiLbX'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Team ID |
+| `rooms` | `string[]` | Yes | The team room IDs to remove the user from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List the teams you are in.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  type?: number | null,
+  createdAt?: string | null,
+  createdBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  roomId?: string | null,
+  rooms?: number | null,
+  numberOfUsers?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`teams.listAll`
+
+List every team of the workspace. It needs an admin permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.teams.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  type?: number | null,
+  createdAt?: string | null,
+  createdBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  roomId?: string | null,
+  rooms?: number | null,
+  numberOfUsers?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChildren
+
+`teams.listChildren`
+
+List the rooms and discussions of a team.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.teams.listChildren({
+	teamName: 'support',
+	sort: { name: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamName` | `string` | No | Team name. Give this or teamId. |
+| `teamId` | `string` | No | Team ID. Give this or teamName. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `filter` | `string` | No | Filter the results using the text you want to find. |
+| `type` | `string` | No | You can choose the type of rooms you want in the response. Enter the value as channels or discussions. If you don't enter any value, both types are returned. |
+| `roomId` | `string` | No | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  fname?: string | null,
+  _updatedAt?: string | null,
+  topic?: string | null,
+  broadcast?: boolean | null,
+  encrypted?: boolean | null,
+  name?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  default?: boolean | null,
+  sysMes?: boolean | null,
+  teamId?: string | null,
+  teamMain?: boolean | null,
+  lastMessage?: {
+    _id?: string | null,
+    rid?: string | null,
+    msg?: string | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    _updatedAt?: string | null,
+    urls?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null,
+    md?: JsonValue | null
+  } | null,
+  lm?: string | null,
+  customFields?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`teams.listMembers`
+
+List the members of a team.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.teams.listMembers({
+	teamName: 'support',
+	status: ['online', 'away'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamName` | `string` | No | Team name. Give this or teamId. |
+| `teamId` | `string` | No | Team ID. Give this or teamName. |
+| `name` | `string` | No | Search filter for the user's name |
+| `username` | `string` | No | Search filter for the user's username |
+| `status` | `string[]` | No | Only members who are online, away, busy or offline |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  user?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    status?: string | null,
+    settings?: JsonValue | null
+  } | null,
+  roles?: string[] | null,
+  createdBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRooms
+
+`teams.listRooms`
+
+List the rooms of a team.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.teams.listRooms({ teamName: 'support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team ID. Give this or teamName. |
+| `teamName` | `string` | No | Team name. Give this or teamId. |
+| `type` | `string` | No | The room's type (search filter). |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rooms` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  _id?: string | null,
+  fname?: string | null,
+  customFields?: JsonValue | null,
+  description?: string | null,
+  broadcast?: boolean | null,
+  encrypted?: boolean | null,
+  federated?: boolean | null,
+  name?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  default?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null,
+  lm?: string | null,
+  lastMessage?: {
+    _id?: string | null,
+    t?: string | null,
+    msg?: string | null,
+    groupable?: boolean | null,
+    blocks?: {
+      type?: string | null,
+      blockId?: string | null,
+      callId?: string | null,
+      appId?: string | null
+    }[] | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    rid?: string | null,
+    _updatedAt?: string | null,
+    urls?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null
+  } | null,
+  teamId?: string | null,
+  teamDefault?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoomsOfUser
+
+`teams.listRoomsOfUser`
+
+List the rooms of a team that one user is in.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.teams.listRoomsOfUser({ teamName: 'support', userId: 'BsNr28znDkG8aeo7W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamName` | `string` | No | Team name. Give this or teamId. |
+| `teamId` | `string` | No | Team ID. Give this or teamName. |
+| `userId` | `string` | Yes | The user ID. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rooms` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  _id?: string | null,
+  fname?: string | null,
+  customFields?: JsonValue | null,
+  description?: string | null,
+  broadcast?: boolean | null,
+  encrypted?: boolean | null,
+  federated?: boolean | null,
+  name?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  default?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null,
+  lm?: string | null,
+  lastMessage?: {
+    _id?: string | null,
+    t?: string | null,
+    msg?: string | null,
+    groupable?: boolean | null,
+    blocks?: {
+      type?: string | null,
+      blockId?: string | null,
+      callId?: string | null,
+      appId?: string | null
+    }[] | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    rid?: string | null,
+    _updatedAt?: string | null,
+    urls?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null
+  } | null,
+  teamId?: string | null,
+  teamDefault?: boolean | null,
+  isLastOwner?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`teams.remove`
+
+Delete a team, and the rooms you name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.teams.remove({
+	teamId: 'mLGZGywfmLGZGywf',
+	roomsToRemove: ['8dugqGhuRvCBLdZft'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamName` | `string` | No | Team name. Give this or teamId. |
+| `teamId` | `string` | No | Team ID. Give this or teamName. |
+| `roomsToRemove` | `string[]` | No | The room IDs to delete along with the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## removeMember
+
+`teams.removeMember`
+
+Remove someone from a team, and from the rooms you name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.teams.removeMember({
+	teamId: '63f3efc4b000b6b6d86704b2',
+	userId: 'rYhzFRd2QZjNwAAXX',
+	rooms: ['JKa7R9zu2DinBhBN9'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Team ID |
+| `userId` | `string` | Yes | User ID |
+| `rooms` | `string[]` | No | The rooms (IDs) from which the user should be removed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## removeRoom
+
+`teams.removeRoom`
+
+Take a room out of a team. The room stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.teams.removeRoom({ teamId: '63f3efc4b000b6b6d86704b2', roomId: 'JKa7R9zu2DinBhBN9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamName` | `string` | No | Team name. Give this or teamId. |
+| `teamId` | `string` | No | Team ID. Give this or teamName. |
+| `roomId` | `string` | No | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+  _id?: string | null,
+  fname?: string | null,
+  customFields?: JsonValue | null,
+  description?: string | null,
+  broadcast?: boolean | null,
+  encrypted?: boolean | null,
+  federated?: boolean | null,
+  name?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  default?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null,
+  lm?: string | null,
+  lastMessage?: {
+    _id?: string | null,
+    t?: string | null,
+    msg?: string | null,
+    groupable?: boolean | null,
+    blocks?: {
+      type?: string | null,
+      blockId?: string | null,
+      callId?: string | null,
+      appId?: string | null
+    }[] | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    rid?: string | null,
+    _updatedAt?: string | null,
+    urls?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Rename a team or make it public or private.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.teams.update({
+	teamId: 'ByehQjC44FwMeiLbX',
+	data: { name: 'newTeamName', type: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Team ID |
+| `data` | `object` | Yes | The fields to change |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  type?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## updateMember
+
+`teams.updateMember`
+
+Change the roles of a team member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.teams.updateMember({
+	teamId: '63f3efc4b000b6b6d86704b2',
+	member: {
+		userId: 'rYhzFRd2QZjNwAAXX',
+		roles: ['owner', 'leader'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | Team ID |
+| `member` | `object` | Yes | The users (IDs and roles) to add or update in the team. |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  userId?: string,
+  roles?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## updateRoom
+
+`teams.updateRoom`
+
+Set whether team members join a room automatically.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.teams.updateRoom({ roomId: 'JKa7R9zu2DinBhBN9', isDefault: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `isDefault` | `boolean` | Yes | Sets the room as auto-join (true) or not (false). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+  _id?: string | null,
+  fname?: string | null,
+  customFields?: JsonValue | null,
+  description?: string | null,
+  broadcast?: boolean | null,
+  encrypted?: boolean | null,
+  federated?: boolean | null,
+  name?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  default?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null,
+  lm?: string | null,
+  lastMessage?: {
+    _id?: string | null,
+    t?: string | null,
+    msg?: string | null,
+    groupable?: boolean | null,
+    blocks?: {
+      type?: string | null,
+      blockId?: string | null,
+      callId?: string | null,
+      appId?: string | null
+    }[] | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    rid?: string | null,
+    _updatedAt?: string | null,
+    urls?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null
+  } | null,
+  teamId?: string | null,
+  teamDefault?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

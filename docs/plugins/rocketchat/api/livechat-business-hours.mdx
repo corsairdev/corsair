@@ -1,0 +1,269 @@
+---
+title: "Rocket.Chat API: Livechat Business Hours"
+sidebarTitle: "Livechat Business Hours"
+description: "Rocket.Chat API reference for Livechat Business Hours: 4 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDefault
+
+`livechatBusinessHours.getDefault`
+
+Read the default business hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatBusinessHours.getDefault({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessHour` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="businessHour full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  active?: boolean | null,
+  type?: string | null,
+  ts?: string | null,
+  workHours?: {
+    day?: string | null,
+    start?: {
+      time?: string | null,
+      utc?: {
+        dayOfWeek?: string | null,
+        time?: string | null
+      } | null,
+      cron?: {
+        dayOfWeek?: string | null,
+        time?: string | null
+      } | null
+    } | null,
+    finish?: {
+      time?: string | null,
+      utc?: {
+        dayOfWeek?: string | null,
+        time?: string | null
+      } | null,
+      cron?: {
+        dayOfWeek?: string | null,
+        time?: string | null
+      } | null
+    } | null,
+    code?: number | null,
+    open?: boolean | null
+  }[] | null,
+  timezone?: {
+    name?: string | null,
+    utc?: string | null
+  } | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`livechatBusinessHours.list`
+
+List the business hours. It needs a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatBusinessHours.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the business hour. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessHours` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="businessHours full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  active?: boolean | null,
+  type?: string | null,
+  ts?: string | null,
+  workHours?: {
+    day?: string | null,
+    start?: {
+      time?: string | null,
+      utc?: {
+        dayOfWeek?: string | null,
+        time?: string | null
+      } | null,
+      cron?: {
+        dayOfWeek?: string | null,
+        time?: string | null
+      } | null
+    } | null,
+    finish?: {
+      time?: string | null,
+      utc?: {
+        dayOfWeek?: string | null,
+        time?: string | null
+      } | null,
+      cron?: {
+        dayOfWeek?: string | null,
+        time?: string | null
+      } | null
+    } | null,
+    open?: boolean | null
+  }[] | null,
+  timezone?: {
+    name?: string | null,
+    utc?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  departmentsToApplyBusinessHour?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`livechatBusinessHours.remove`
+
+Delete business hours. It needs a paid plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatBusinessHours.remove({ _id: '6953aca46ff48667974be88c', type: 'custom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The business hour ID that you want to delete. |
+| `type` | `string` | Yes | The type of the business hour. It can be default or custom. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## save
+
+`livechatBusinessHours.save`
+
+Create business hours, or change them with their _id. They decide when visitors can chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatBusinessHours.save({
+	name: 'api-BH',
+	timezoneName: 'Asia/Bangkok',
+	daysOpen: ['Monday', 'Wednesday'],
+	departmentsToApplyBusinessHour: 'TEST-DEPT',
+	active: true,
+	type: 'custom',
+	workHours: [{
+		day: 'Monday',
+		start: '08:00:00',
+		finish: '16:00:00',
+		open: true,
+	}, {
+		day: 'Wednesday',
+		start: '08:00:00',
+		finish: '16:00:00',
+		open: true,
+	}],
+	_id: '6953b3bc6ff48667974be88e',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A name for the business hour. |
+| `timezoneName` | `string` | Yes | The timezone for the business hour. You can view the list of time zones from the Business Hours settings in the workspace. |
+| `daysOpen` | `string[]` | Yes | The days of the week that the business hour will apply to. |
+| `departmentsToApplyBusinessHour` | `string` | Yes | The department ID to which the business hour must be applied. |
+| `active` | `boolean` | Yes | Whether or not the business hour must be active as soon as it is created. |
+| `type` | `string` | Yes | The type of the business hour. It can be default or custom. |
+| `workHours` | `object[]` | Yes | The work hours for each open day. Make sure to include the day you have added to the daysOpen field. Otherwise, it will not be included in the business hour. |
+| `_id` | `string` | No | ID of the business hour to change |
+
+<AccordionGroup>
+<Accordion title="workHours full type">
+
+```text
+{
+  day: string,
+  start: string,
+  finish: string,
+  open: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

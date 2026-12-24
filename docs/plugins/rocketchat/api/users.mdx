@@ -1,0 +1,896 @@
+---
+title: "Rocket.Chat API: Users"
+sidebarTitle: "Users"
+description: "Rocket.Chat API reference for Users: 19 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkUsername
+
+`users.checkUsername`
+
+Check if a username is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.users.checkUsername({ username: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username to check for availability |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## create
+
+`users.create`
+
+Create a user. Rocket.Chat makes a password and emails it to them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.users.create({
+	name: 'Kim Okafor',
+	email: 'kim@example.com',
+	username: 'kim',
+	joinDefaultChannels: true,
+	roles: ['user'],
+	sendWelcomeEmail: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The display name of the user. |
+| `email` | `string` | Yes | The email address for the user. |
+| `username` | `string` | Yes | The username for the user. |
+| `active` | `boolean` | No | The users' active status. If the user is deactivated, they can not login. By default, the user is active. |
+| `nickname` | `string` | No | The nickname for the user. |
+| `bio` | `string` | No | The bio for the user. |
+| `joinDefaultChannels` | `boolean` | No | Select whether users should automatically join default channels once they are created. By default, it is set to true. |
+| `statusText` | `string` | No | The status text of the user. |
+| `roles` | `string[]` | No | The roles to be assigned to this user. If it is not specified, the user role is assigned by default. For custom roles, the name and ID are different. |
+| `sendWelcomeEmail` | `boolean` | No | Should the user get a welcome email? It is set to true by default. |
+| `sipExtension` | `string` | No | The user's SIP extension (formerly freeSwitchExtension). |
+| `phones` | `object[]` | No | The user's phone numbers. Up to 10 numbers, each with an optional label. |
+| `verified` | `boolean` | No | Should the user's email address be verified when created? It is set to false by default. |
+| `customFields` | `Record<string, JsonValue>` | No | Custom fields by name, as defined in the workspace settings |
+
+<AccordionGroup>
+<Accordion title="phones full type">
+
+```text
+{
+  number: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  createdAt?: string | null,
+  username?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: boolean | null
+  }[] | null,
+  type?: string | null,
+  roles?: string[] | null,
+  status?: string | null,
+  active?: boolean | null,
+  _updatedAt?: string | null,
+  bio?: string | null,
+  name?: string | null,
+  nickname?: string | null,
+  requirePasswordChange?: boolean | null,
+  settings?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivateIdle
+
+`users.deactivateIdle`
+
+Turn off the accounts that nobody used for a number of days.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.users.deactivateIdle({ daysIdle: 2, role: 'user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `daysIdle` | `number` | Yes | The number of days that the user is idle. |
+| `role` | `string` | No | The user role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Read one user by ID, username or email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.users.get({ username: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | The userId of the user. |
+| `username` | `string` | No | The username of the user. |
+| `importId` | `string` | No | The import ID of the user. |
+| `includeUserRooms` | `string` | No | Whether to include the list of rooms the user is a member of. |
+| `email` | `string` | No | Filter the results by entering the user's email. |
+| `sipExtension` | `string` | No | The SIP extension assigned to the user (formerly freeSwitchExtension). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  createdAt?: string | null,
+  username?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: boolean | null
+  }[] | null,
+  type?: string | null,
+  status?: string | null,
+  active?: boolean | null,
+  roles?: string[] | null,
+  name?: string | null,
+  requirePasswordChange?: boolean | null,
+  lastLogin?: string | null,
+  statusConnection?: string | null,
+  utcOffset?: number | null,
+  sipExtension?: string | null,
+  phones?: {
+    number?: string | null,
+    label?: string | null
+  }[] | null,
+  canViewAllInfo?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPresence
+
+`users.getPresence`
+
+Read whether a user is online.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.users.getPresence({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | The user ID. If not provided, the user who sending the request is retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presence` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## getStatus
+
+`users.getStatus`
+
+Read the status and status text of a user, or your own.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.users.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | The userId of the user. If the value is not provided, the authenticated user is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `connectionStatus` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statusSource` | `string \| null` | No | — |
+| `statusExpiresAt` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## inviteByEmail
+
+`users.inviteByEmail`
+
+Email people an invitation to join the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.users.inviteByEmail({
+	emails: ['example@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | The list of emails to which you want to send the invitation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List the users of the workspace, with filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.users.list({
+	count: 20,
+	sort: { name: 1 },
+	customFields: { department: 'Sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `email` | `string \| null` | No | Filter users by email address. Minimum length: 1 character. |
+| `username` | `string \| null` | No | Filter users whose username contains this value. The match is not case-sensitive and checks the username only, not the display name. Regular expression characters are matched literally. Minimum length: 1 character. |
+| `customFields` | `Record<string, string>` | No | Custom field values to match exactly, by name |
+| `includeCustomFields` | `boolean` | No | Also return the custom fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: boolean | null
+  }[] | null,
+  type?: string | null,
+  status?: string | null,
+  active?: boolean | null,
+  roles?: string[] | null,
+  name?: string | null,
+  lastLogin?: string | null,
+  nameInsensitive?: string | null,
+  avatarETag?: string | null,
+  customFields?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByStatus
+
+`users.listByStatus`
+
+List active or deactivated users.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.users.listByStatus({
+	status: 'active',
+	roles: ['bot'],
+	count: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `status` | `string` | No | Filter users based on their activation status. It can either be active or deactivated |
+| `hasLoggedIn` | `boolean` | No | Filter the users who have logged into their accounts for the first time. |
+| `type` | `string` | No | Filter the type of users to be returned. For example, 'bot', 'user', 'app', etc. |
+| `roles` | `string[]` | No | Only users with these roles |
+| `searchTerm` | `string` | No | Filter the list of users returned based on a search term |
+| `inactiveReason` | `string[]` | No | Why the account is off: idle_too_long, deactivated or pending_approval |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: boolean | null
+  }[] | null,
+  type?: string | null,
+  roles?: string[] | null,
+  status?: string | null,
+  active?: boolean | null,
+  name?: string | null,
+  lastLogin?: string | null,
+  avatarETag?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPresence
+
+`users.listPresence`
+
+Read whether several users are online.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.users.listPresence({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | The last date when the status was changed. Format: ISO 8601 datetime. Timezone, milliseconds and seconds are optional. |
+| `ids` | `string` | No | IDs, separated by commas |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+| `full` | `boolean \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  status?: string | null,
+  utcOffset?: number | null,
+  statusText?: string | null,
+  statusSource?: string | null,
+  statusExpiresAt?: string | null,
+  avatarETag?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTeams
+
+`users.listTeams`
+
+List the teams of a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.users.listTeams({ userId: 'BsNr28znDkG8aeo7W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The userId of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  type?: number | null,
+  createdAt?: string | null,
+  createdBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  roomId?: string | null,
+  isOwner?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logOut
+
+`users.logOut`
+
+Sign a user out everywhere.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.users.logOut({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | No | The user ID to be logged out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## remove
+
+`users.remove`
+
+Delete a user. What happens to their messages depends on the workspace settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.users.remove({ userId: 'BsNr28znDkG8aeo7W', confirmRelinquish: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID |
+| `confirmRelinquish` | `boolean` | No | Go on even if the user is the last owner of a room |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `deletedRooms` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## resetAvatar
+
+`users.resetAvatar`
+
+Remove a profile picture, so the initials show again.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.users.resetAvatar({ userId: 'BsNr28znDkG8aeo7W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The user ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## sendWelcomeEmail
+
+`users.sendWelcomeEmail`
+
+Send a user the welcome email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.users.sendWelcomeEmail({ email: 'test@email.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The user's email address to which you want to send the welcome email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setActive
+
+`users.setActive`
+
+Turn a user's account on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.users.setActive({ activeStatus: true, userId: 'BsNr28znDkG8aeo7W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeStatus` | `boolean` | Yes | The value of the active status. |
+| `userId` | `string` | Yes | The user ID whose status value is to be changed. |
+| `confirmRelinquish` | `boolean` | No | Go on even if the user is the last owner of a room |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  active?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAvatar
+
+`users.setAvatar`
+
+Set your profile picture from a URL, or someone else's if you may.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.users.setAvatar({ avatarUrl: 'http://domain.tld/to/my/own/avatar.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatarUrl` | `string` | Yes | The image URL you want to set as the user avatar. |
+| `userId` | `string` | No | The ID or username of the user. If not provided, the avatar of the user who is sending the request is updated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setStatus
+
+`users.setStatus`
+
+Set your status and status text, or someone else's if you may.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.users.setStatus({ message: 'In a meeting', status: 'busy', expiresAt: '2026-12-01T18:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | No | The user's status message. At least one of the message or status fields is required. |
+| `status` | `string` | No | The user's status like online, away, busy, or offline. At least one of the message or status fields is required. |
+| `expiresAt` | `string` | No | Date as an ISO 8601 string. Sets an expiration time for the status. When this time passes, the presence engine restores the user's previous status. Must be a future date. Omit this field to keep the status until it is changed again. |
+| `userId` | `string` | No | The user ID for which you want to set the status. You don't need to add this if you are setting the status for yourself. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Change a user's name, email address, username, roles or access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.users.update({
+	userId: 'BsNr28znDkG8aeo7W',
+	data: {
+		name: 'Kim Lee',
+		customFields: { team: 'Queen' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The user ID to update. This value must not be empty. |
+| `data` | `object` | Yes | The fields to change |
+| `confirmRelinquish` | `boolean` | No | Go on even if the user is the last owner of a room |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  email?: string,
+  username?: string,
+  active?: boolean,
+  roles?: string[],
+  sendWelcomeEmail?: boolean,
+  sipExtension?: string,
+  phones?: {
+    number: string,
+    label?: string
+  }[],
+  verified?: boolean,
+  customFields?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  createdAt?: string | null,
+  username?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: boolean | null
+  }[] | null,
+  type?: string | null,
+  roles?: string[] | null,
+  status?: string | null,
+  active?: boolean | null,
+  inactiveReason?: string | null,
+  name?: string | null,
+  _updatedAt?: string | null,
+  __rooms?: string[] | null,
+  requirePasswordChange?: boolean | null,
+  settings?: JsonValue | null,
+  statusText?: string | null,
+  livechatStatusSystemModified?: boolean | null,
+  statusLivechat?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

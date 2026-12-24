@@ -1,0 +1,200 @@
+---
+title: "Rocket.Chat API: Emoji"
+sidebarTitle: "Emoji"
+description: "Rocket.Chat API reference for Emoji: 4 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`emoji.create`
+
+Add a custom emoji from a picture.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.emoji.create({
+	name: 'party-cat',
+	image: { url: 'https://example.com/cat.png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name, without colons |
+| `aliases` | `string` | No | Other names, separated by commas |
+| `image` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`emoji.list`
+
+List the custom emoji, or only what changed since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.emoji.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updatedSince` | `string` | No | Only what changed since this time, in ISO 8601 |
+| `_updatedAt` | `string` | No | — |
+| `_id` | `string` | No | Filter list by custom emoji id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emojis` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="emojis full type">
+
+```text
+{
+  update?: {
+    _id?: string | null,
+    name?: string | null,
+    aliases?: Record<string, JsonValue>[] | null,
+    extension?: string | null,
+    _updatedAt?: string | null
+  }[] | null,
+  remove?: {
+    _id?: string | null,
+    name?: string | null,
+    aliases?: Record<string, JsonValue>[] | null,
+    extension?: string | null,
+    _updatedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`emoji.remove`
+
+Delete a custom emoji.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.emoji.remove({ emojiId: '6542e83aa2f73c7460e18efb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emojiId` | `string` | Yes | The emoji ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`emoji.update`
+
+Change a custom emoji.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.emoji.update({ _id: 'AG7DSB2H32YHS', name: 'party-cat', aliases: 'cat' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | Emoji ID, from emoji.list |
+| `name` | `string` | Yes | Name, without colons |
+| `aliases` | `string` | No | Other names, separated by commas |
+| `image` | `string \| object` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

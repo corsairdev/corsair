@@ -1,0 +1,394 @@
+---
+title: "Rocket.Chat API: Livechat Units"
+sidebarTitle: "Livechat Units"
+description: "Rocket.Chat API reference for Livechat Units: 7 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`livechatUnits.create`
+
+Create a business unit. Its monitors can then see its conversations. It needs a paid plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatUnits.create({
+	unitData: { name: 'unitxx2', visibility: 'public' },
+	unitMonitors: [{ monitorId: 'GT67Tv6x5p5y5xZWN', username: 'testerio' }],
+	unitDepartments: [{ departmentId: 'CgM4vfNNtj8t4QEMd' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitData` | `object` | Yes | Name and visibility, public or private |
+| `unitMonitors` | `object[]` | Yes | The monitors of the unit |
+| `unitDepartments` | `object[]` | Yes | The departments of the unit |
+
+<AccordionGroup>
+<Accordion title="unitData full type">
+
+```text
+{
+  name: string,
+  visibility: string
+}
+```
+</Accordion>
+
+<Accordion title="unitMonitors full type">
+
+```text
+{
+  monitorId: string,
+  username: string
+}[]
+```
+</Accordion>
+
+<Accordion title="unitDepartments full type">
+
+```text
+{
+  departmentId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `numMonitors` | `number \| null` | No | — |
+| `numDepartments` | `number \| null` | No | — |
+| `_updatedAt` | `string \| null` | No | — |
+| `_id` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`livechatUnits.get`
+
+Read one business unit. It needs a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatUnits.get({ id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unit ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `numMonitors` | `number \| null` | No | — |
+| `numDepartments` | `number \| null` | No | — |
+| `_updatedAt` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`livechatUnits.list`
+
+List the business units. It needs a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatUnits.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | Some text to filter the results. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `units` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="units full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  visibility?: string | null,
+  type?: string | null,
+  numMonitors?: number | null,
+  numDepartments?: number | null,
+  _updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepartments
+
+`livechatUnits.listDepartments`
+
+List the departments of a business unit. It needs a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatUnits.listDepartments({ unitId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitId` | `string` | Yes | The unit ID. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  _id?: string | null,
+  enabled?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  showOnRegistration?: boolean | null,
+  showOnOfflineForm?: boolean | null,
+  requestTagBeforeClosingChat?: boolean | null,
+  email?: string | null,
+  chatClosingTags?: string[] | null,
+  offlineMessageChannelName?: string | null,
+  maxNumberSimultaneousChat?: string | null,
+  visitorInactivityTimeoutInSeconds?: string | null,
+  abandonedRoomsCloseCustomMessage?: string | null,
+  waitingQueueMessage?: string | null,
+  departmentsAllowedToForward?: string | null,
+  _updatedAt?: string | null,
+  numAgents?: number | null,
+  ancestors?: string[] | null,
+  parentId?: string | null,
+  fallbackForwardDepartment?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMonitors
+
+`livechatUnits.listMonitors`
+
+List the monitors of a business unit. It needs a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatUnits.listMonitors({ unitId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitId` | `string` | Yes | The unit ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitors` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="monitors full type">
+
+```text
+{
+  _id?: string | null,
+  monitorId?: string | null,
+  unitId?: string | null,
+  _updatedAt?: string | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`livechatUnits.remove`
+
+Delete a business unit. It needs a paid plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatUnits.remove({ id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unit ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`livechatUnits.update`
+
+Change a business unit. The monitors and departments replace the ones before.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatUnits.update({
+	id: 'a1b2c3d4',
+	unitData: { name: 'unitxx2', visibility: 'private' },
+	unitMonitors: [{ monitorId: 'GT67Tv6x5p5y5xZWN', username: 'testerio' }],
+	unitDepartments: [{ departmentId: 'CgM4vfNNtj8t4QEMd' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unit ID. |
+| `unitData` | `object` | Yes | Name and visibility, public or private |
+| `unitMonitors` | `object[]` | Yes | The monitors of the unit |
+| `unitDepartments` | `object[]` | Yes | The departments of the unit |
+
+<AccordionGroup>
+<Accordion title="unitData full type">
+
+```text
+{
+  name: string,
+  visibility: string
+}
+```
+</Accordion>
+
+<Accordion title="unitMonitors full type">
+
+```text
+{
+  monitorId: string,
+  username: string
+}[]
+```
+</Accordion>
+
+<Accordion title="unitDepartments full type">
+
+```text
+{
+  departmentId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `numMonitors` | `number \| null` | No | — |
+| `numDepartments` | `number \| null` | No | — |
+| `_updatedAt` | `string \| null` | No | — |
+| `_id` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

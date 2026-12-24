@@ -1,0 +1,383 @@
+---
+title: "Rocket.Chat API: Contacts"
+sidebarTitle: "Contacts"
+description: "Rocket.Chat API reference for Contacts: 6 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Add a personal contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.contacts.create({
+	givenName: 'John',
+	surname: 'Doe',
+	companyName: 'Example Corp',
+	emails: [{ address: 'john.doe@example.com', label: 'work' }],
+	phones: [{ raw: '+1 555 0100', label: 'mobile' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `givenName` | `string` | Yes | The contact's given name. |
+| `surname` | `string` | No | The contact's surname. |
+| `companyName` | `string` | No | The contact's company name. |
+| `emails` | `object[]` | No | Up to 10 email addresses. |
+| `phones` | `object[]` | No | Up to 10 phone numbers. When raw includes a resolvable country code, the response also includes e164. |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  address: string,
+  label?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  raw: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  _id?: string | null,
+  source?: string | null,
+  displayName?: string | null,
+  givenName?: string | null,
+  surname?: string | null,
+  companyName?: string | null,
+  officeLocation?: string | null,
+  emails?: {
+    address?: string | null,
+    label?: string | null
+  }[] | null,
+  phones?: {
+    raw?: string | null,
+    e164?: string | null,
+    label?: string | null
+  }[] | null,
+  categories?: string[] | null,
+  favorite?: boolean | null,
+  syncProvider?: string | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Read one of your personal contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.contacts.get({ contactId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  _id?: string | null,
+  source?: string | null,
+  displayName?: string | null,
+  givenName?: string | null,
+  surname?: string | null,
+  companyName?: string | null,
+  officeLocation?: string | null,
+  emails?: {
+    address?: string | null,
+    label?: string | null
+  }[] | null,
+  phones?: {
+    raw?: string | null,
+    e164?: string | null,
+    label?: string | null
+  }[] | null,
+  categories?: string[] | null,
+  favorite?: boolean | null,
+  syncProvider?: string | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List your personal contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `text` | `string` | No | Filter contacts by free-text search. |
+| `favorite` | `boolean` | No | When true, return only favorite contacts. When false, return only contacts that are not favorites. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `syncedTotal` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  _id?: string | null,
+  source?: string | null,
+  displayName?: string | null,
+  givenName?: string | null,
+  surname?: string | null,
+  companyName?: string | null,
+  officeLocation?: string | null,
+  emails?: {
+    address?: string | null,
+    label?: string | null
+  }[] | null,
+  phones?: {
+    raw?: string | null,
+    e164?: string | null,
+    label?: string | null
+  }[] | null,
+  categories?: string[] | null,
+  favorite?: boolean | null,
+  syncProvider?: string | null,
+  _updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`contacts.remove`
+
+Delete a personal contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.contacts.remove({ contactId: '690c2b2d4e7e8bcf6985b3d8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setFavorite
+
+`contacts.setFavorite`
+
+Mark a personal contact as a favorite, or unmark it.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.contacts.setFavorite({ contactId: '690c2b2d4e7e8bcf6985b3d8', favorite: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact ID. |
+| `favorite` | `boolean` | Yes | True to favorite the contact, or false to remove the favorite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change a personal contact. Fields you leave out are cleared.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.contacts.update({ contactId: '690c2b2d4e7e8bcf6985b3d8', givenName: 'John', surname: 'Renamed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact ID to update. |
+| `givenName` | `string` | Yes | The contact's given name. |
+| `surname` | `string` | No | The contact's surname. Omit the field to clear it. |
+| `companyName` | `string` | No | The contact's company name. |
+| `emails` | `object[]` | No | — |
+| `phones` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  address: string,
+  label?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  raw: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  _id?: string | null,
+  source?: string | null,
+  displayName?: string | null,
+  givenName?: string | null,
+  surname?: string | null,
+  companyName?: string | null,
+  officeLocation?: string | null,
+  emails?: {
+    address?: string | null,
+    label?: string | null
+  }[] | null,
+  phones?: {
+    raw?: string | null,
+    e164?: string | null,
+    label?: string | null
+  }[] | null,
+  categories?: string[] | null,
+  favorite?: boolean | null,
+  syncProvider?: string | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

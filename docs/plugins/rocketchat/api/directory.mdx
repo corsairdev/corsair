@@ -1,0 +1,123 @@
+---
+title: "Rocket.Chat API: Directory"
+sidebarTitle: "Directory"
+description: "Rocket.Chat API reference for Directory: 2 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## lookup
+
+`directory.lookup`
+
+Find users and rooms by part of their name.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.directory.lookup({ query: 'query' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The term to be searched. Supports '#' for channels and '@' for users |
+| `usernames` | `string` | No | Comma-separated list of usernames to exclude from the user results. |
+| `type` | `string` | No | Restricts the search to a single result type. Accepts users or rooms. |
+| `rid` | `string` | No | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+| `rooms` | `Record<string, JsonValue>[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  status?: string | null,
+  avatarETag?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`directory.search`
+
+Search the workspace directory for channels, users or teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.directory.search({
+	text: 'rocket',
+	type: 'users',
+	sort: { username: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | The search term to be filtered |
+| `type` | `string` | No | It can be channels or users. When type is users you can send an additional workspace field, that can be local (default) or all. Workspace=all will work only if federation is enabled. |
+| `workspace` | `string` | No | It can be local or all( if federation is enabled). It is local by default. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  _id?: string | null,
+  createdAt?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: boolean | null
+  }[] | null,
+  name?: string | null,
+  username?: string | null,
+  avatarETag?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

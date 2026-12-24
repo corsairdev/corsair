@@ -1,0 +1,747 @@
+---
+title: "Rocket.Chat API: Livechat"
+sidebarTitle: "Livechat"
+description: "Rocket.Chat API reference for Livechat: 16 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelTranscriptEmail
+
+`livechat.cancelTranscriptEmail`
+
+Take back the request for a transcript email.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechat.cancelTranscriptEmail({ rid: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## clearPriority
+
+`livechat.clearPriority`
+
+Remove the priority of a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechat.clearPriority({ rid: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## close
+
+`livechat.close`
+
+End a conversation with a visitor. It can also email them the transcript.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechat.close({
+	rid: '8ceKgWvo5qT5TrCRN',
+	comment: 'close via API',
+	tags: ['abc', 'abc'],
+	transcriptEmail: {
+		sendToVisitor: true,
+		requestData: { email: 'test@example.com', subject: 'transcript' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+| `comment` | `string` | No | Add a description for closing the room. It is required when the Request comment when closing conversation setting is enabled. |
+| `forceClose` | `boolean` | No | Use this field to forcefully close a room. Before using this field, make sure to enable the Force Close Conversation API setting in Manage &gt; Workspace &gt; Settings &gt; Omnichannel &gt; API. |
+| `tags` | `string[]` | No | Add tags. |
+| `generateTranscriptPdf` | `boolean` | No | Whether you want to generate a conversation transcript PDF. |
+| `transcriptEmail` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="transcriptEmail full type">
+
+```text
+{
+  sendToVisitor?: boolean,
+  requestData?: {
+    email?: string,
+    subject?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## forward
+
+`livechat.forward`
+
+Move a conversation to another agent or department. The visitor sees the new agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechat.forward({ roomId: 'XFzMqgn33DcsQkpJp', userId: 'iNKE8a6k6cjbqWhWd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `userId` | `string` | No | The new agent ID. |
+| `departmentId` | `string` | No | The new department ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## hold
+
+`livechat.hold`
+
+Put a conversation on hold until the visitor writes again.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechat.hold({ roomId: 'Z7223PfNPwH7ihQPh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## join
+
+`livechat.join`
+
+Join a customer conversation as an agent. A notice shows in it.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechat.join({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## listMessages
+
+`livechat.listMessages`
+
+List the messages of a customer conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechat.listMessages({ rid: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `searchTerm` | `string` | No | A term that you want to search in the messages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  ts?: string | null,
+  msg?: string | null,
+  groupable?: boolean | null,
+  file?: {
+    _id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    size?: number | null,
+    format?: string | null
+  } | null,
+  files?: {
+    _id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    size?: number | null,
+    format?: string | null
+  }[] | null,
+  attachments?: JsonValue | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  urls?: JsonValue | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  md?: JsonValue | null,
+  token?: string | null,
+  alias?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRooms
+
+`livechat.listRooms`
+
+List conversations with website visitors and other customers, with filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechat.listRooms({
+	open: true,
+	agents: ['BsNr28znDkG8aeo7W'],
+	createdAt: { start: '2026-12-01T00:00:00.000Z', end: '2026-12-08T00:00:00.000Z' },
+	sort: { ts: -1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `string[]` | No | A list of agent IDs. |
+| `departmentId` | `string` | No | Department ID, from livechatDepartments.list |
+| `open` | `boolean` | No | If it should filter by open/closed rooms. |
+| `createdAt` | `object` | No | When the conversation started |
+| `closedAt` | `object` | No | When the conversation ended |
+| `tags` | `string[]` | No | Only conversations with these tags |
+| `customFields` | `Record<string, JsonValue>` | No | Custom field values to match, by name |
+| `roomName` | `string` | No | Room name. Give this or roomId. |
+| `onhold` | `boolean` | No | Whether you want to include rooms that are on hold or not. |
+| `queued` | `boolean` | No | Include waiting conversations |
+| `units` | `string[]` | No | The unit IDs you want to include as an array of string values. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+<AccordionGroup>
+<Accordion title="createdAt full type">
+
+```text
+{
+  start?: string,
+  end?: string
+}
+```
+</Accordion>
+
+<Accordion title="closedAt full type">
+
+```text
+{
+  start?: string,
+  end?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rooms` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  _id?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  lm?: string | null,
+  fname?: string | null,
+  t?: string | null,
+  ts?: string | null,
+  v?: {
+    _id?: string | null,
+    username?: string | null,
+    token?: string | null,
+    status?: string | null
+  } | null,
+  servedBy?: {
+    _id?: string | null,
+    username?: string | null,
+    ts?: string | null
+  } | null,
+  cl?: boolean | null,
+  open?: boolean | null,
+  waitingResponse?: boolean | null,
+  departmentId?: string | null,
+  _updatedAt?: string | null,
+  lastMessage?: {
+    _id?: string | null,
+    rid?: string | null,
+    msg?: string | null,
+    token?: string | null,
+    alias?: string | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    _updatedAt?: string | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null,
+    newRoom?: boolean | null,
+    showConnecting?: boolean | null
+  } | null,
+  metrics?: {
+    v?: {
+      lq?: string | null
+    } | null
+  } | null,
+  livechatData?: JsonValue | null,
+  tags?: string[] | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransfers
+
+`livechat.listTransfers`
+
+List how a conversation moved between departments and agents.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechat.listTransfers({ rid: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history` | `Record<string, JsonValue>[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  history?: {
+    transferredBy?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    ts?: string | null,
+    scope?: string | null,
+    previousDepartment?: string | null,
+    nextDepartment?: {
+      _id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  count?: number | null,
+  offset?: number | null,
+  total?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`livechat.remove`
+
+Delete an ended conversation with its messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechat.remove({ roomId: 'nXHYnNu38qKRRtZDi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## removeAllClosed
+
+`livechat.removeAllClosed`
+
+Delete every ended conversation of the workspace. It can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechat.removeAllClosed({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removedRooms` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## requestTranscriptEmail
+
+`livechat.requestTranscriptEmail`
+
+Email the visitor the transcript when their conversation ends.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechat.requestTranscriptEmail({ rid: 'ByehQjC44FwMeiLbX', email: 'email@test.com', subject: 'Livechat Transcript' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+| `email` | `string` | Yes | The email address where the transcript should be sent. |
+| `subject` | `string` | Yes | The subject of the email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## requestTranscriptPdf
+
+`livechat.requestTranscriptPdf`
+
+Make a PDF of an ended conversation. Rocket.Chat sends it to you. It needs a paid plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechat.requestTranscriptPdf({ rid: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## resume
+
+`livechat.resume`
+
+Take a conversation off hold.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechat.resume({ roomId: 'dCBiZX3XPWyPsa6pt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setPriority
+
+`livechat.setPriority`
+
+Set the priority of a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechat.setPriority({ rid: 'ByehQjC44FwMeiLbX', priorityId: '64007cc2fa0ed7dd905092e6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+| `priorityId` | `string` | Yes | The ID of the priority to set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`livechat.update`
+
+Change the topic, tags, priority or custom fields of a conversation, or the details of its visitor.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechat.update({
+	guestData: { _id: 'rbAXPnMktTFbNpwtJ' },
+	roomData: {
+		_id: 'nf52k8bpJ8y7oHmwk',
+		topic: 'Hmm',
+		tags: ['testtags'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestData` | `object` | No | — |
+| `roomData` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="guestData full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  email?: string,
+  phone?: string,
+  livechatData?: Record<string, JsonValue>
+}
+```
+</Accordion>
+
+<Accordion title="roomData full type">
+
+```text
+{
+  _id: string,
+  topic?: string,
+  tags?: string[],
+  priorityId?: string,
+  slaId?: string,
+  livechatData?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

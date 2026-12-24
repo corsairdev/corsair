@@ -1,0 +1,319 @@
+---
+title: "Rocket.Chat API: Threads"
+sidebarTitle: "Threads"
+description: "Rocket.Chat API reference for Threads: 5 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`threads.list`
+
+List the threads of a room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.threads.list({ rid: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `rid` | `string` | Yes | Room ID |
+| `type` | `string` | No | Filter the thread by type. It can either be: - unread: returns the threads you follow which has unread messages. - following: returns all the thread you follow. |
+| `text` | `string` | No | Filter the thread list by search term. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  urls?: JsonValue | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  md?: JsonValue | null,
+  pinned?: boolean | null,
+  pinnedAt?: string | null,
+  pinnedBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  reactions?: JsonValue | null,
+  starred?: Record<string, JsonValue>[] | null,
+  replies?: string[] | null,
+  tcount?: number | null,
+  tlm?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`threads.listMessages`
+
+List the replies in a thread.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.threads.listMessages({ tmid: '7aDSXtjMA3KPLxLjt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `tmid` | `string` | Yes | The thread message ID. |
+| `aroundId` | `string` | No | The ID of the thread's main message or one of its replies. The operation returns a page of replies surrounding this message. When you provide this field, the server calculates the page offset and ignores the requested offset value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  replies?: string[] | null,
+  tcount?: number | null,
+  tlm?: string | null,
+  tmid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`threads.markRead`
+
+Mark a thread as read for yourself.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.threads.markRead({ tmid: '7aDSXtjMA3KPLxLjt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmid` | `string` | Yes | The ID of the thread's main message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## syncList
+
+`threads.syncList`
+
+Read which threads of a room changed since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.threads.syncList({ rid: 'ByehQjC44FwMeiLbX', updatedSince: '2026-12-01T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `rid` | `string` | Yes | Room ID |
+| `updatedSince` | `string` | Yes | Only what changed since this time, in ISO 8601 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+{
+  update?: {
+    _id?: string | null,
+    rid?: string | null,
+    msg?: string | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    _updatedAt?: string | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null,
+    replies?: string[] | null,
+    tcount?: number | null,
+    tlm?: string | null
+  }[] | null,
+  remove?: {
+    _id?: string | null,
+    rid?: string | null,
+    msg?: string | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    _updatedAt?: string | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null,
+    replies?: string[] | null,
+    tcount?: number | null,
+    tlm?: string | null,
+    _deletedAt?: string | null,
+    __collection__?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncMessages
+
+`threads.syncMessages`
+
+Read which replies of a thread changed since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.threads.syncMessages({ updatedSince: '2026-12-01T00:00:00.000Z', tmid: '7aDSXtjMA3KPLxLjt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `updatedSince` | `string` | Yes | Only what changed since this time, in ISO 8601 |
+| `tmid` | `string` | Yes | Thread's message ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  update?: {
+    _id?: string | null,
+    rid?: string | null,
+    tmid?: string | null,
+    msg?: string | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    _updatedAt?: string | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null
+  }[] | null,
+  remove?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

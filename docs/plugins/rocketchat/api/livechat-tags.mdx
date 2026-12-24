@@ -1,0 +1,185 @@
+---
+title: "Rocket.Chat API: Livechat Tags"
+sidebarTitle: "Livechat Tags"
+description: "Rocket.Chat API reference for Livechat Tags: 4 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`livechatTags.get`
+
+Read one conversation tag. It needs a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatTags.get({ tagId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string` | Yes | The tag ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `numDepartments` | `number \| null` | No | — |
+| `departments` | `string[] \| null` | No | — |
+| `_updatedAt` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`livechatTags.list`
+
+List the conversation tags. It needs a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatTags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `text` | `string` | No | Filter the search result with the text. |
+| `department` | `string` | No | The department ID. |
+| `viewAll` | `boolean` | No | Select whether you want to view all tags. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  numDepartments?: number | null,
+  departments?: string[] | null,
+  _updatedAt?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`livechatTags.remove`
+
+Delete a conversation tag. It needs a paid plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatTags.remove({ id: '682223ba30c9c71254e46012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The tag ID that you want to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## save
+
+`livechatTags.save`
+
+Create a conversation tag, or change one with its _id. It needs a paid plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechatTags.save({
+	tagData: { name: 'apiTag', description: 'testing' },
+	tagDepartments: ['TEST-DEPT'],
+	_id: '69536b7a6ff48667974be86b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagData` | `object` | Yes | — |
+| `tagDepartments` | `string[]` | No | The department IDs that can use this tag. |
+| `_id` | `string` | No | ID of the tag to change |
+
+<AccordionGroup>
+<Accordion title="tagData full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `numDepartments` | `number \| null` | No | — |
+| `departments` | `string[] \| null` | No | — |
+| `_id` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

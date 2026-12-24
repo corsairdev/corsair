@@ -1,0 +1,209 @@
+---
+title: "Rocket.Chat API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Rocket.Chat API reference for Subscriptions: 4 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`subscriptions.get`
+
+Read your unread count and settings for one room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.subscriptions.get({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  _id?: string | null,
+  open?: boolean | null,
+  alert?: boolean | null,
+  unread?: number | null,
+  userMentions?: number | null,
+  groupMentions?: number | null,
+  ts?: string | null,
+  rid?: string | null,
+  name?: string | null,
+  fname?: string | null,
+  t?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  ls?: string | null,
+  E2EKey?: string | null,
+  draft?: string | null,
+  threadDrafts?: Record<string, string | null> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List your rooms with unread counts and your settings for each.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updatedSince` | `string` | No | Only what changed since this time, in ISO 8601 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `update` | `object[] \| null` | No | — |
+| `remove` | `Record<string, JsonValue>[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="update full type">
+
+```text
+{
+  _id?: string | null,
+  open?: boolean | null,
+  alert?: boolean | null,
+  unread?: number | null,
+  userMentions?: number | null,
+  groupMentions?: number | null,
+  ts?: string | null,
+  rid?: string | null,
+  name?: string | null,
+  fname?: string | null,
+  t?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  ls?: string | null,
+  E2EKey?: string | null,
+  draft?: string | null,
+  threadDrafts?: Record<string, string | null> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`subscriptions.markRead`
+
+Mark a room as read for yourself.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.subscriptions.markRead({ roomId: 'L6su9mxwdDkvdSaT9hvzu8z6mHFigiXy6Y' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `readThreads` | `boolean` | No | Also mark its threads as read |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## markUnread
+
+`subscriptions.markUnread`
+
+Mark a room, or everything from one message on, as unread for yourself.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.subscriptions.markUnread({ roomId: 'L6su9mxwdDkvdSaT9hvzu8z6mHFigiXy6Y' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | No | Room ID. Give this or firstUnreadMessage. |
+| `firstUnreadMessage` | `object` | No | The first message to mark as unread |
+
+<AccordionGroup>
+<Accordion title="firstUnreadMessage full type">
+
+```text
+{
+  _id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

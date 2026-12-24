@@ -1,0 +1,1288 @@
+---
+title: "Rocket.Chat API: Rooms"
+sidebarTitle: "Rooms"
+description: "Rocket.Chat API reference for Rooms: 25 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clearHistory
+
+`rooms.clearHistory`
+
+Delete the messages or files of a room between two times, for everyone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.rooms.clearHistory({ roomId: 'ByehQjC44FwMeiLbX', latest: '2026-12-09T13:42:25.304Z', oldest: '2026-08-30T13:42:25.304Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `latest` | `string` | Yes | End of the time range, in ISO 8601 |
+| `oldest` | `string` | Yes | Start of the time range, in ISO 8601 |
+| `inclusive` | `boolean` | No | Whether messages which land on the latest and oldest dates should be included. By default, the value is false. |
+| `excludePinned` | `boolean` | No | Whether pinned messages should be deleted. By default, the value is false. |
+| `filesOnly` | `boolean` | No | Whether to only delete files and keep messages intact. By default, the value is false. |
+| `users` | `string[]` | No | Specific set of users whose content to delete. By default, the value is [], that is, everyone. |
+| `limit` | `number` | No | The amount of messages to prune. By default, the value is 0 (all). |
+| `ignoreDiscussion` | `boolean` | No | If true, discussions aren't pruned. By default, the value is false. |
+| `ignoreDiscussionOrigin` | `boolean` | No | If true, keeps the message each discussion started from, and its file. Takes effect only when ignoreDiscussion is true. Applies to discussions started after the workspace was updated; older discussions are pruned as before. |
+| `ignoreThreads` | `boolean` | No | If true, threads aren't pruned. By default, the value is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## createDiscussion
+
+`rooms.createDiscussion`
+
+Start a discussion in a room. A notice shows in the parent room. Add people with groups.invite.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.rooms.createDiscussion({ prid: 'GENERAL', t_name: 'Discussion Name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prid` | `string` | Yes | Parent room ID of the discussion. |
+| `t_name` | `string` | Yes | Discussion name. |
+| `pmid` | `string` | No | Parent message ID (if the discussion comes from a message). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discussion` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="discussion full type">
+
+```text
+{
+  rid?: string | null,
+  name?: string | null,
+  fname?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  topic?: string | null,
+  prid?: string | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  sysMes?: boolean | null,
+  default?: boolean | null,
+  _updatedAt?: string | null,
+  _id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportToEmail
+
+`rooms.exportToEmail`
+
+Email messages of a room to users or email addresses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.rooms.exportToEmail({
+	rid: 'ByehQjC44FwMeiLbX',
+	toEmails: ['sam@example.com'],
+	messages: ['7aDSXtjMA3KPLxLjt'],
+	subject: 'Launch notes',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+| `toUsers` | `string[]` | No | Usernames to send it to |
+| `toEmails` | `string[]` | No | Email addresses to send it to |
+| `messages` | `string[]` | Yes | IDs of the messages |
+| `subject` | `string` | No | Subject of the email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## exportToFile
+
+`rooms.exportToFile`
+
+Export a room to a file. Rocket.Chat sends you the download link.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.rooms.exportToFile({
+	rid: 'ByehQjC44FwMeiLbX',
+	dateFrom: '2026-11-01',
+	dateTo: '2026-11-30',
+	format: 'html',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+| `dateFrom` | `string` | No | First day, as YYYY-MM-DD |
+| `dateTo` | `string` | No | Last day, as YYYY-MM-DD |
+| `format` | `html \| json` | Yes | Format of the file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`rooms.get`
+
+Read one room of any kind by ID or name.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.rooms.get({ roomName: 'general' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | No | Room ID. Give this or roomName. |
+| `roomName` | `string` | No | Room name. Give this or roomId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `object \| null` | No | — |
+| `classificationBanner` | `object \| null` | No | — |
+| `abacRequiredAttributes` | `string[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+  _id?: string | null,
+  ts?: string | null,
+  t?: string | null,
+  name?: string | null,
+  usernames?: Record<string, JsonValue>[] | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  _updatedAt?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  default?: boolean | null,
+  lastMessage?: {
+    _id?: string | null,
+    t?: string | null,
+    rid?: string | null,
+    ts?: string | null,
+    msg?: string | null,
+    alias?: string | null,
+    attachments?: JsonValue | null,
+    file?: {
+      _id?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    groupable?: boolean | null,
+    drid?: string | null,
+    _updatedAt?: string | null
+  } | null,
+  lm?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="classificationBanner full type">
+
+```text
+{
+  style?: string | null,
+  uppercase?: boolean | null,
+  monospace?: boolean | null,
+  text?: string | null,
+  segments?: {
+    attrId?: string | null,
+    text?: string | null
+  }[] | null,
+  backgroundColor?: string | null,
+  color?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAsAdmin
+
+`rooms.getAsAdmin`
+
+Read any room with its admin settings. It needs an admin permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.rooms.getAsAdmin({ rid: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `fname` | `string \| null` | No | — |
+| `t` | `string \| null` | No | — |
+| `msgs` | `number \| null` | No | — |
+| `usersCount` | `number \| null` | No | — |
+| `u` | `object \| null` | No | — |
+| `ro` | `boolean \| null` | No | — |
+| `default` | `boolean \| null` | No | — |
+| `customFields` | `JsonValue \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="u full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`rooms.getHistory`
+
+Read the messages of a room of any kind, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.rooms.getHistory({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `previous` | `string` | No | The cursor.previous value from a previous response. Returns the messages older than that position. If cursor.previous is null, there are no older messages. Cannot be combined with next or aroundId. |
+| `next` | `string` | No | The cursor.next value from a previous response. Returns the messages newer than that position. If cursor.next is null, there are no newer messages. Cannot be combined with previous or aroundId. |
+| `aroundId` | `string` | No | The ID of a message in the room. It loads messages centered around that message, including the message itself. Use it to jump to a specific message, such as a quoted message or a search result. Cannot be combined with next or previous. |
+| `lastSeen` | `string` | No | An ISO 8601 date-time for the user's last-read position. It does not limit the returned messages. When the oldest returned message is newer than this value, the response includes firstUnread and unreadNotLoaded. |
+| `showThreadMessages` | `boolean` | No | Whether to include thread replies that were not also sent to the room. The default is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `cursor` | `object \| null` | No | — |
+| `firstUnread` | `Record<string, JsonValue> \| null` | No | — |
+| `unreadNotLoaded` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cursor full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hide
+
+`rooms.hide`
+
+Hide a room from your own list.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.rooms.hide({ roomId: '6759dea438288929cff551c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | No | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## isMember
+
+`rooms.isMember`
+
+Check if someone is a member of a room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.rooms.isMember({ roomId: 'ByehQjC44FwMeiLbX', userId: 'BsNr28znDkG8aeo7W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `userId` | `string` | Yes | The user ID that you want to check. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isMember` | `boolean \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## join
+
+`rooms.join`
+
+Join a room by ID or name.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.rooms.join({ roomName: 'general' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | No | Room ID. Give this or roomName. |
+| `roomName` | `string` | No | Room name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  fname?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  default?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rooms.list`
+
+List the rooms you are in, or only what changed since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.rooms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updatedSince` | `string` | No | Only what changed since this time, in ISO 8601 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `update` | `object[] \| null` | No | — |
+| `remove` | `Record<string, JsonValue>[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="update full type">
+
+```text
+{
+  _id?: string | null,
+  ts?: string | null,
+  t?: string | null,
+  name?: string | null,
+  usernames?: string[] | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  _updatedAt?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  default?: boolean | null,
+  lastMessage?: {
+    _id?: string | null,
+    t?: string | null,
+    rid?: string | null,
+    ts?: string | null,
+    msg?: string | null,
+    alias?: string | null,
+    attachments?: JsonValue | null,
+    file?: {
+      _id?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    groupable?: boolean | null,
+    drid?: string | null,
+    _updatedAt?: string | null,
+    urls?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null,
+    md?: JsonValue | null
+  } | null,
+  lm?: string | null,
+  uids?: string[] | null,
+  ro?: boolean | null,
+  sysMes?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`rooms.listAll`
+
+List every room of the workspace. It needs an admin permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.rooms.listAll({
+	types: ['c', 'p'],
+	count: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `types` | `string[]` | No | Kinds of rooms: d direct messages, c channels, p private groups, l livechat, discussions, teams |
+| `filter` | `string` | No | The rooms name |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rooms` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  _id?: string | null,
+  fname?: string | null,
+  description?: string | null,
+  broadcast?: boolean | null,
+  federated?: boolean | null,
+  name?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ro?: boolean | null,
+  default?: boolean | null,
+  topic?: string | null,
+  announcement?: string | null,
+  customFields?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDiscussions
+
+`rooms.listDiscussions`
+
+List the discussions of a room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.rooms.listDiscussions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomName` | `string` | No | Room name. Give this or roomId. |
+| `roomId` | `string` | No | Room ID. Give this or roomName. |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discussions` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="discussions full type">
+
+```text
+{
+  _id?: string | null,
+  fname?: string | null,
+  _updatedAt?: string | null,
+  topic?: string | null,
+  prid?: string | null,
+  encrypted?: boolean | null,
+  name?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  default?: boolean | null,
+  sysMes?: boolean | null,
+  lastMessage?: {
+    rid?: string | null,
+    msg?: string | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    md?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null,
+    urls?: JsonValue | null,
+    _updatedAt?: string | null,
+    _id?: string | null
+  } | null,
+  lm?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listImages
+
+`rooms.listImages`
+
+List the images shared in a room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.rooms.listImages({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `startingFromId` | `string` | No | Filter images using the file ID. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  size?: number | null,
+  type?: string | null,
+  rid?: string | null,
+  userId?: string | null,
+  store?: string | null,
+  _updatedAt?: string | null,
+  identify?: {
+    format?: string | null,
+    size?: {
+      width?: number | null,
+      height?: number | null
+    } | null
+  } | null,
+  complete?: boolean | null,
+  etag?: string | null,
+  path?: string | null,
+  progress?: number | null,
+  token?: string | null,
+  uploadedAt?: string | null,
+  uploading?: boolean | null,
+  url?: string | null,
+  typeGroup?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`rooms.listMembers`
+
+List the members of a channel or group, owners and moderators first.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.rooms.listMembers({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `roomName` | `string` | No | Room name. Give this or roomId. |
+| `filter` | `string` | No | Filter the results by using the text that you want to view. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `status` | `string[]` | No | Only members who are online, away, busy or offline |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  status?: string | null,
+  _updatedAt?: string | null,
+  name?: string | null,
+  roles?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoles
+
+`rooms.listRoles`
+
+List who has a role in a room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.rooms.listRoles({ rid: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  roles?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## muteUser
+
+`rooms.muteUser`
+
+Stop someone from posting in a room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.rooms.muteUser({ userId: 'BsNr28znDkG8aeo7W', roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID |
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## nameExists
+
+`rooms.nameExists`
+
+Check if a room name is taken.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.rooms.nameExists({ roomName: 'roomName' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomName` | `string` | Yes | Room name. Give this or roomId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## open
+
+`rooms.open`
+
+Show a room in your own list again.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.rooms.open({ roomId: 'GENERAL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## remove
+
+`rooms.remove`
+
+Delete a room with all its messages and files. It can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.rooms.remove({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## saveDraft
+
+`rooms.saveDraft`
+
+Save the text you have not sent yet in a room. An empty text clears it.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.rooms.saveDraft({ rid: 'GENERAL', draft: 'Remember to share the report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+| `draft` | `string` | Yes | The draft text. Send an empty string to clear the draft. |
+| `tmid` | `string` | No | The ID of the thread's main message. Omit this field to save or clear the main room draft. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setFavorite
+
+`rooms.setFavorite`
+
+Mark a room as a favorite for yourself, or unmark it.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.rooms.setFavorite({ roomId: 'GENERAL', favorite: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `favorite` | `boolean` | Yes | Whether mark the room as favourite or not. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setNotifications
+
+`rooms.setNotifications`
+
+Set your own notifications for a room.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.rooms.setNotifications({
+	roomId: '5of4weEXaH7yncxz9',
+	notifications: {
+		desktopNotifications: 'all',
+		disableNotifications: 0,
+		emailNotifications: 'nothing',
+		audioNotificationValue: 'beep',
+		desktopNotificationDuration: '2',
+		audioNotifications: 'all',
+		unreadAlert: 'nothing',
+		hideUnreadStatus: 0,
+		mobilePushNotifications: 'mentions',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `notifications` | `object` | Yes | The settings to change |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  desktopNotifications?: string,
+  disableNotifications?: string | number,
+  emailNotifications?: string,
+  audioNotificationValue?: string,
+  desktopNotificationDuration?: string,
+  audioNotifications?: string,
+  unreadAlert?: string,
+  hideUnreadStatus?: string | number,
+  mobilePushNotifications?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## unmuteUser
+
+`rooms.unmuteUser`
+
+Let someone post in a room again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.rooms.unmuteUser({ userId: 'BsNr28znDkG8aeo7W', roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID |
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## updateSettings
+
+`rooms.updateSettings`
+
+Change the settings of a room, such as its privacy, read-only mode or how long messages are kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.rooms.updateSettings({ rid: 'JZ8Y2dLfYhsg323Rf', roomName: 'Test-Save-Room', roomDescription: 'This is a test room.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+| `roomName` | `string` | No | The name of the room. |
+| `roomDescription` | `string` | No | The description of the room. |
+| `roomAvatar` | `string` | No | The base64 image. |
+| `featured` | `boolean` | No | Whether the room is featured or not. |
+| `roomTopic` | `string` | No | The topic of the room. |
+| `roomAnnouncement` | `string` | No | The announcement of the room. |
+| `roomCustomFields` | `Record<string, JsonValue>` | No | Custom fields by name |
+| `roomType` | `string` | No | The type of the room. It could be c for public rooms or p for private rooms. |
+| `readOnly` | `boolean` | No | Only owners and moderators can post |
+| `reactWhenReadOnly` | `boolean` | No | Whether users can react when the room is read-only. |
+| `systemMessages` | `string[]` | No | The system messages that the room supports. |
+| `default` | `boolean` | No | New users join it automatically |
+| `streamingOptions` | `Record<string, JsonValue>` | No | Livestream settings |
+| `retentionEnabled` | `boolean` | No | Whether retention is enabled for the room or not. |
+| `retentionMaxAge` | `string` | No | The maximum age (in days) of messages to be retained in the room. |
+| `retentionExcludePinned` | `boolean` | No | Whether to exclude pinned messages from retention or not. |
+| `retentionFilesOnly` | `boolean` | No | Whether to retain only files in the room or not. |
+| `retentionIgnoreThreads` | `boolean` | No | Whether to ignore threads when retaining messages or not. |
+| `retentionOverrideGlobal` | `boolean` | No | Whether to override the global retention settings for the room or not. |
+| `favorite` | `Record<string, JsonValue>` | No | The favorite settings of the room. Whether the room is marked as favorite and whether it is set as the default room. |
+| `sidepanel` | `object` | No | What the side panel lists: channels, discussions or both |
+
+<AccordionGroup>
+<Accordion title="sidepanel full type">
+
+```text
+{
+  items?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
