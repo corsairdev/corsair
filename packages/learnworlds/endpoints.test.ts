@@ -110,8 +110,8 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
-	const e = await call(first.id, {}).catch((err) => err);
-	expect(e).toBeInstanceOf(ApiError);
+	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
+	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
 	expect(e.message).toContain('slow_down');
 	expect(e.message).not.toContain('private');

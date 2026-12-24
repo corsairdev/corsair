@@ -34,13 +34,38 @@ const events = {
 	userTagAdded: 'users.tagAdded',
 	userTagDeleted: 'users.tagRemoved',
 	paymentCreated: 'payments.created',
-	userRegistered: 'users.registered',
 } as const;
 type Event = keyof typeof events;
+const about: Record<Event, string> = {
+	userUpdated: 'A learner registered or their profile changed.',
+	productBought: 'A learner bought a course, bundle or other product.',
+	enrolledFreeCourse: 'A learner enrolled in a free course.',
+	leadCreated:
+		'A visitor left their email. The event has no lead ID, so call leads.list for the details.',
+	awardedCertificate: 'A learner earned a certificate.',
+	courseCompleted: 'A learner completed a course.',
+	learningProgramCompleted: 'A learner completed a learning program.',
+	subscriptionPaymentPlanBought:
+		'A subscription or installment payment went through.',
+	subscriptionPaymentPlanCanceled:
+		'A subscription or installment was canceled.',
+	subscriptionTrialStarted: 'A subscription trial started.',
+	subscriptionTrialWillEnd: 'A subscription trial ends in three days.',
+	previewedFree: 'A learner opened a free preview section.',
+	subscriptionUpdated: 'A learner moved to another subscription plan.',
+	userUnenrolledFromProduct: 'A learner lost access to a product.',
+	userTagAdded: 'Tags were added to a learner.',
+	userTagDeleted: 'Tags were removed from a learner.',
+	paymentCreated: 'A payment was recorded.',
+};
 const ref = z.union([z.number(), z.string()]);
 const maybeId = ref.nullish().catch(undefined);
 
 const linked = z.object({ id: maybeId }).nullish().catch(undefined);
+const product = z
+	.object({ id: maybeId, type: z.string().nullish().catch(undefined) })
+	.nullish()
+	.catch(undefined);
 const incoming = z.object({
 	type: z.string(),
 	school_id: ref,
@@ -48,14 +73,24 @@ const incoming = z.object({
 	data: z.object({
 		id: maybeId,
 		course: linked,
-		user: linked,
+		// Subscription payments nest the learner one level deeper.
+		user: z.object({ id: maybeId, user: linked }).nullish().catch(undefined),
 		payment: z
-			.object({ id: maybeId, user_id: maybeId, transaction_id: maybeId })
-			.nullish(),
-		certificate: z.object({ id: maybeId, course_id: maybeId }).nullish(),
+			.object({
+				id: maybeId,
+				user_id: maybeId,
+				transaction_id: maybeId,
+				product,
+			})
+			.nullish()
+			.catch(undefined),
+		certificate: z
+			.object({ id: maybeId, course_id: maybeId })
+			.nullish()
+			.catch(undefined),
 		learningProgram: linked,
 		subscription: linked,
-		product: linked,
+		product,
 		plan: linked,
 		new_plan: linked,
 	}),
@@ -71,6 +106,7 @@ const normalized = z.object({
 	programId: maybeId,
 	subscriptionId: maybeId,
 	productId: maybeId,
+	productType: z.string().nullish(),
 	planId: maybeId,
 	newPlanId: maybeId,
 });
@@ -85,17 +121,23 @@ function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
 		);
 		if (!Object.hasOwn(events, v.type)) return;
 		const kind = v.type as Event;
+		const bought = v.data.product ?? v.data.payment?.product;
 		return normalized.parse({
 			kind,
 			schoolId: v.school_id,
-			userId: v.data.user?.id ?? v.data.payment?.user_id ?? v.data.id,
+			userId:
+				v.data.user?.id ??
+				v.data.user?.user?.id ??
+				v.data.payment?.user_id ??
+				v.data.id,
 			courseId: v.data.course?.id ?? v.data.certificate?.course_id,
 			paymentId: v.data.payment?.id,
 			transactionId: v.data.payment?.transaction_id,
 			certificateId: v.data.certificate?.id,
 			programId: v.data.learningProgram?.id,
 			subscriptionId: v.data.subscription?.id,
-			productId: v.data.product?.id,
+			productId: bought?.id,
+			productType: bought?.type,
 			planId: v.data.plan?.id,
 			newPlanId: v.data.new_plan?.id,
 		});
@@ -164,7 +206,6 @@ export const webhooks = {
 		unenrolled: receive('userUnenrolledFromProduct'),
 		tagAdded: receive('userTagAdded'),
 		tagRemoved: receive('userTagDeleted'),
-		registered: receive('userRegistered'),
 	},
 	products: { purchased: receive('productBought') },
 	courses: {
@@ -190,8 +231,7 @@ export const webhookSchemas = Object.fromEntries(
 		{
 			payload: incoming.extend({ type: z.literal(event) }),
 			response: normalized,
-			description:
-				'Signed LearnWorlds ' + event.replaceAll('_', ' ') + ' notification.',
+			description: about[event as Event],
 		},
 	]),
 );

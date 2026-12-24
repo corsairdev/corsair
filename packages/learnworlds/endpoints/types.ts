@@ -234,25 +234,25 @@ export const learnworldsEndpointInputSchemas = {
 				username: z.string().nullish(),
 				fields: z
 					.looseObject({
-						bio: z.string().optional(),
-						location: z.string().optional(),
-						url: z.string().optional(),
-						fb: z.string().optional(),
-						twitter: z.string().optional(),
-						instagram: z.string().optional(),
-						linkedin: z.string().optional(),
-						skype: z.string().optional(),
-						behance: z.string().optional(),
-						dribbble: z.string().optional(),
-						github: z.string().optional(),
-						phone: z.string().optional(),
-						address: z.string().optional(),
-						country: z.string().optional(),
-						birthday: z.string().optional(),
-						company: z.string().optional(),
-						company_size: z.string().optional(),
-						university: z.string().optional(),
-						graduation_year: z.string().optional(),
+						bio: z.string().nullish(),
+						location: z.string().nullish(),
+						url: z.string().nullish(),
+						fb: z.string().nullish(),
+						twitter: z.string().nullish(),
+						instagram: z.string().nullish(),
+						linkedin: z.string().nullish(),
+						skype: z.string().nullish(),
+						behance: z.string().nullish(),
+						dribbble: z.string().nullish(),
+						github: z.string().nullish(),
+						phone: z.string().nullish(),
+						address: z.string().nullish(),
+						country: z.string().nullish(),
+						birthday: z.string().nullish(),
+						company: z.string().nullish(),
+						company_size: z.string().nullish(),
+						university: z.string().nullish(),
+						graduation_year: z.string().nullish(),
 					})
 					.nullish(),
 			})
@@ -989,27 +989,54 @@ export const learnworldsEndpointOutputSchemas = {
 	'courses.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				title: z.json().nullish(),
-				expires: z.json().nullish(),
-				expiresType: z.json().nullish(),
-				afterPurchase: z.json().nullish(),
-				categories: z.json().nullish(),
-				description: z.json().nullish(),
-				label: z.json().nullish(),
-				author: z.json().nullish(),
-				courseImage: z.json().nullish(),
-				language: z.json().nullish(),
-				languageIcon: z.json().nullish(),
-				original_price: z.json().nullish(),
-				discount_price: z.json().nullish(),
-				final_price: z.json().nullish(),
-				dripFeed: z.json().nullish(),
-				identifiers: z.json().nullish(),
-				taxSettings: z.json().nullish(),
-				access: z.json().nullish(),
-				created: z.json().nullish(),
-				modified: z.json().nullish(),
+				id: identifier.nullish(),
+				title: z.string().nullish(),
+				expires: z.union([z.number(), z.string()]).nullish(),
+				expiresType: z.string().nullish(),
+				afterPurchase: z
+					.looseObject({
+						navigationType: z.json().nullish(),
+						type: z.json().nullish(),
+						settings: z
+							.looseObject({
+								url: z.string().nullish(),
+								page: z.string().nullish(),
+							})
+							.nullish(),
+					})
+					.nullish(),
+				categories: z.array(z.string()).nullish(),
+				description: z.string().nullish(),
+				label: z.string().nullish(),
+				author: z
+					.looseObject({
+						name: z.string().nullish(),
+						image: z.string().nullish(),
+					})
+					.nullish(),
+				courseImage: z.string().nullish(),
+				language: z.string().nullish(),
+				languageIcon: z.string().nullish(),
+				original_price: z.union([z.number(), z.string()]).nullish(),
+				discount_price: z.union([z.number(), z.string()]).nullish(),
+				final_price: z.union([z.number(), z.string()]).nullish(),
+				dripFeed: z.string().nullish(),
+				identifiers: z
+					.looseObject({
+						google_store_id: identifier.nullish(),
+						apple_store_id: identifier.nullish(),
+						slug: z.string().nullish(),
+					})
+					.nullish(),
+				taxSettings: z
+					.looseObject({
+						taxExemptionMode: z.string().nullish(),
+						taxExemptionRegulationReference: z.string().nullish(),
+					})
+					.nullish(),
+				access: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				modified: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 		meta: z
@@ -1031,7 +1058,10 @@ export const learnworldsEndpointOutputSchemas = {
 				navigationType: z.json().nullish(),
 				type: z.json().nullish(),
 				settings: z
-					.looseObject({ url: z.json().nullish(), page: z.json().nullish() })
+					.looseObject({
+						url: z.string().nullish(),
+						page: z.string().nullish(),
+					})
 					.nullish(),
 			})
 			.nullish(),
@@ -1075,7 +1105,10 @@ export const learnworldsEndpointOutputSchemas = {
 				navigationType: z.json().nullish(),
 				type: z.json().nullish(),
 				settings: z
-					.looseObject({ url: z.json().nullish(), page: z.json().nullish() })
+					.looseObject({
+						url: z.string().nullish(),
+						page: z.string().nullish(),
+					})
 					.nullish(),
 			})
 			.nullish(),
@@ -1119,7 +1152,10 @@ export const learnworldsEndpointOutputSchemas = {
 				navigationType: z.json().nullish(),
 				type: z.json().nullish(),
 				settings: z
-					.looseObject({ url: z.json().nullish(), page: z.json().nullish() })
+					.looseObject({
+						url: z.string().nullish(),
+						page: z.string().nullish(),
+					})
 					.nullish(),
 			})
 			.nullish(),
@@ -1163,7 +1199,10 @@ export const learnworldsEndpointOutputSchemas = {
 				navigationType: z.json().nullish(),
 				type: z.json().nullish(),
 				settings: z
-					.looseObject({ url: z.json().nullish(), page: z.json().nullish() })
+					.looseObject({
+						url: z.string().nullish(),
+						page: z.string().nullish(),
+					})
 					.nullish(),
 			})
 			.nullish(),
@@ -1222,18 +1261,63 @@ export const learnworldsEndpointOutputSchemas = {
 	'bundles.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				title: z.json().nullish(),
-				products: z.json().nullish(),
-				image: z.json().nullish(),
-				description: z.json().nullish(),
-				access: z.json().nullish(),
-				created: z.json().nullish(),
-				modified: z.json().nullish(),
-				afterPurchase: z.json().nullish(),
-				price: z.json().nullish(),
-				paymentPlans: z.json().nullish(),
-				taxSettings: z.json().nullish(),
+				id: identifier.nullish(),
+				title: z.string().nullish(),
+				products: z
+					.looseObject({ courses: z.array(z.string()).nullish() })
+					.nullish(),
+				image: z.string().nullish(),
+				description: z.string().nullish(),
+				access: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				modified: z.union([z.number(), z.string()]).nullish(),
+				afterPurchase: z
+					.looseObject({
+						navigationType: z.json().nullish(),
+						type: z.json().nullish(),
+						settings: z
+							.looseObject({
+								url: z.string().nullish(),
+								page: z.string().nullish(),
+							})
+							.nullish(),
+					})
+					.nullish(),
+				price: z.union([z.number(), z.string()]).nullish(),
+				paymentPlans: z
+					.array(
+						z.looseObject({
+							name: z.string().nullish(),
+							description: z.string().nullish(),
+							type: z.json().nullish(),
+							order: z.union([z.number(), z.string()]).nullish(),
+							firstAmount: z.union([z.number(), z.string()]).nullish(),
+							amount: z.union([z.number(), z.string()]).nullish(),
+							paymentsCount: z.union([z.number(), z.string()]).nullish(),
+							subscriptionTrialType: z.json().nullish(),
+							subscriptionIntervalType: z.json().nullish(),
+							status: z.json().nullish(),
+							isCancelable: z.boolean().nullish(),
+							validFrom: z.union([z.number(), z.string()]).nullish(),
+							validTo: z.union([z.number(), z.string()]).nullish(),
+							subscriptionTrialDays: z
+								.union([z.number(), z.string()])
+								.nullish(),
+							subscriptionTrialDate: z
+								.union([z.number(), z.string()])
+								.nullish(),
+							nameOverride: z.boolean().nullish(),
+							paymentPlanNameOverride: z.string().nullish(),
+							id: identifier.nullish(),
+						}),
+					)
+					.nullish(),
+				taxSettings: z
+					.looseObject({
+						taxExemptionMode: z.string().nullish(),
+						taxExemptionRegulationReference: z.string().nullish(),
+					})
+					.nullish(),
 			}),
 		),
 		meta: z
@@ -1248,7 +1332,9 @@ export const learnworldsEndpointOutputSchemas = {
 	'bundles.get': z.looseObject({
 		id: identifier.nullish(),
 		title: z.string().nullish(),
-		products: z.looseObject({ courses: z.array(z.json()).nullish() }).nullish(),
+		products: z
+			.looseObject({ courses: z.array(z.string()).nullish() })
+			.nullish(),
 		image: z.string().nullish(),
 		description: z.string().nullish(),
 		access: z.string().nullish(),
@@ -1259,7 +1345,10 @@ export const learnworldsEndpointOutputSchemas = {
 				navigationType: z.json().nullish(),
 				type: z.json().nullish(),
 				settings: z
-					.looseObject({ url: z.json().nullish(), page: z.json().nullish() })
+					.looseObject({
+						url: z.string().nullish(),
+						page: z.string().nullish(),
+					})
 					.nullish(),
 			})
 			.nullish(),
@@ -1267,24 +1356,24 @@ export const learnworldsEndpointOutputSchemas = {
 		paymentPlans: z
 			.array(
 				z.looseObject({
-					name: z.json().nullish(),
-					description: z.json().nullish(),
+					name: z.string().nullish(),
+					description: z.string().nullish(),
 					type: z.json().nullish(),
-					order: z.json().nullish(),
-					firstAmount: z.json().nullish(),
-					amount: z.json().nullish(),
-					paymentsCount: z.json().nullish(),
+					order: z.union([z.number(), z.string()]).nullish(),
+					firstAmount: z.union([z.number(), z.string()]).nullish(),
+					amount: z.union([z.number(), z.string()]).nullish(),
+					paymentsCount: z.union([z.number(), z.string()]).nullish(),
 					subscriptionTrialType: z.json().nullish(),
 					subscriptionIntervalType: z.json().nullish(),
 					status: z.json().nullish(),
-					isCancelable: z.json().nullish(),
-					validFrom: z.json().nullish(),
-					validTo: z.json().nullish(),
-					subscriptionTrialDays: z.json().nullish(),
-					subscriptionTrialDate: z.json().nullish(),
-					nameOverride: z.json().nullish(),
-					paymentPlanNameOverride: z.json().nullish(),
-					id: z.json().nullish(),
+					isCancelable: z.boolean().nullish(),
+					validFrom: z.union([z.number(), z.string()]).nullish(),
+					validTo: z.union([z.number(), z.string()]).nullish(),
+					subscriptionTrialDays: z.union([z.number(), z.string()]).nullish(),
+					subscriptionTrialDate: z.union([z.number(), z.string()]).nullish(),
+					nameOverride: z.boolean().nullish(),
+					paymentPlanNameOverride: z.string().nullish(),
+					id: identifier.nullish(),
 				}),
 			)
 			.nullish(),
@@ -1298,20 +1387,33 @@ export const learnworldsEndpointOutputSchemas = {
 	'subscriptionPlans.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				title: z.json().nullish(),
-				stripePlanId: z.json().nullish(),
-				description: z.json().nullish(),
-				products: z.json().nullish(),
-				image: z.json().nullish(),
-				interval: z.json().nullish(),
-				interval_type: z.json().nullish(),
-				trial_period_days: z.json().nullish(),
-				afterPurchase: z.json().nullish(),
-				access: z.json().nullish(),
-				created: z.json().nullish(),
-				modified: z.json().nullish(),
-				price: z.json().nullish(),
+				id: identifier.nullish(),
+				title: z.string().nullish(),
+				stripePlanId: identifier.nullish(),
+				description: z.string().nullish(),
+				products: z
+					.looseObject({ courses: z.array(z.string()).nullish() })
+					.nullish(),
+				image: z.string().nullish(),
+				interval: z.union([z.number(), z.string()]).nullish(),
+				interval_type: z.string().nullish(),
+				trial_period_days: z.union([z.number(), z.string()]).nullish(),
+				afterPurchase: z
+					.looseObject({
+						navigationType: z.json().nullish(),
+						type: z.json().nullish(),
+						settings: z
+							.looseObject({
+								url: z.string().nullish(),
+								page: z.string().nullish(),
+							})
+							.nullish(),
+					})
+					.nullish(),
+				access: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				modified: z.union([z.number(), z.string()]).nullish(),
+				price: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 		meta: z
@@ -1328,7 +1430,9 @@ export const learnworldsEndpointOutputSchemas = {
 		title: z.string().nullish(),
 		stripePlanId: identifier.nullish(),
 		description: z.string().nullish(),
-		products: z.looseObject({ courses: z.array(z.json()).nullish() }).nullish(),
+		products: z
+			.looseObject({ courses: z.array(z.string()).nullish() })
+			.nullish(),
 		image: z.string().nullish(),
 		interval: z.union([z.number(), z.string()]).nullish(),
 		interval_type: z.string().nullish(),
@@ -1338,7 +1442,10 @@ export const learnworldsEndpointOutputSchemas = {
 				navigationType: z.json().nullish(),
 				type: z.json().nullish(),
 				settings: z
-					.looseObject({ url: z.json().nullish(), page: z.json().nullish() })
+					.looseObject({
+						url: z.string().nullish(),
+						page: z.string().nullish(),
+					})
 					.nullish(),
 			})
 			.nullish(),
@@ -1350,14 +1457,24 @@ export const learnworldsEndpointOutputSchemas = {
 	'subscriptions.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				user_id: z.json().nullish(),
-				email: z.json().nullish(),
-				plan_id: z.json().nullish(),
-				created: z.json().nullish(),
-				expires_at: z.json().nullish(),
-				status: z.json().nullish(),
-				provider: z.json().nullish(),
-				provider_meta: z.json().nullish(),
+				user_id: identifier.nullish(),
+				email: z.string().nullish(),
+				plan_id: identifier.nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				expires_at: z.union([z.number(), z.string()]).nullish(),
+				status: z.string().nullish(),
+				provider: z.string().nullish(),
+				provider_meta: z
+					.looseObject({
+						id: identifier.nullish(),
+						customer_id: identifier.nullish(),
+						plan: z.string().nullish(),
+						trial_start: z.union([z.number(), z.string()]).nullish(),
+						trial_end: z.union([z.number(), z.string()]).nullish(),
+						current_period_start: z.union([z.number(), z.string()]).nullish(),
+						current_period_end: z.union([z.number(), z.string()]).nullish(),
+					})
+					.nullish(),
 			}),
 		),
 		meta: z
@@ -1372,27 +1489,27 @@ export const learnworldsEndpointOutputSchemas = {
 	'installments.listActive': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				user_id: z.json().nullish(),
-				email: z.json().nullish(),
-				id: z.json().nullish(),
-				plan_id: z.json().nullish(),
-				productId: z.json().nullish(),
-				productType: z.json().nullish(),
-				ends_at: z.json().nullish(),
-				current_period_start: z.json().nullish(),
-				current_period_end: z.json().nullish(),
-				name: z.json().nullish(),
-				type: z.json().nullish(),
-				status: z.json().nullish(),
-				firstAmount: z.json().nullish(),
-				amount: z.json().nullish(),
-				paymentsCount: z.json().nullish(),
-				paymentsPayed: z.json().nullish(),
-				isCancelable: z.json().nullish(),
-				installmentIntervalType: z.json().nullish(),
-				firstInstallmentType: z.json().nullish(),
-				firstInstallmentlDays: z.json().nullish(),
-				firstInstallmentDate: z.json().nullish(),
+				user_id: identifier.nullish(),
+				email: z.string().nullish(),
+				id: identifier.nullish(),
+				plan_id: identifier.nullish(),
+				productId: identifier.nullish(),
+				productType: z.string().nullish(),
+				ends_at: z.union([z.number(), z.string()]).nullish(),
+				current_period_start: z.union([z.number(), z.string()]).nullish(),
+				current_period_end: z.union([z.number(), z.string()]).nullish(),
+				name: z.string().nullish(),
+				type: z.string().nullish(),
+				status: z.string().nullish(),
+				firstAmount: z.union([z.number(), z.string()]).nullish(),
+				amount: z.union([z.number(), z.string()]).nullish(),
+				paymentsCount: z.union([z.number(), z.string()]).nullish(),
+				paymentsPayed: z.union([z.number(), z.string()]).nullish(),
+				isCancelable: z.boolean().nullish(),
+				installmentIntervalType: z.string().nullish(),
+				firstInstallmentType: z.string().nullish(),
+				firstInstallmentlDays: z.union([z.number(), z.string()]).nullish(),
+				firstInstallmentDate: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 		meta: z
@@ -1407,40 +1524,95 @@ export const learnworldsEndpointOutputSchemas = {
 	'school.listEvents': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				title: z.json().nullish(),
-				startDate: z.json().nullish(),
-				productId: z.json().nullish(),
-				type: z.json().nullish(),
-				bookingDetails: z.json().nullish(),
+				title: z.string().nullish(),
+				startDate: z.union([z.number(), z.string()]).nullish(),
+				productId: identifier.nullish(),
+				type: z.string().nullish(),
+				bookingDetails: z
+					.looseObject({
+						learnerUserId: identifier.nullish(),
+						hostUserId: identifier.nullish(),
+						status: z.string().nullish(),
+						type: z.string().nullish(),
+						providerName: z.string().nullish(),
+						providerData: z.record(z.string(), z.json()).nullish(),
+					})
+					.nullish(),
 			}),
 		),
 	}),
 	'users.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				email: z.json().nullish(),
-				username: z.json().nullish(),
-				first_name: z.json().nullish(),
-				last_name: z.json().nullish(),
-				subscribed_for_marketing_emails: z.json().nullish(),
-				eu_customer: z.json().nullish(),
-				is_admin: z.json().nullish(),
-				is_instructor: z.json().nullish(),
-				is_suspended: z.json().nullish(),
-				is_reporter: z.json().nullish(),
-				role: z.json().nullish(),
-				is_affiliate: z.json().nullish(),
-				referrer_id: z.json().nullish(),
-				last_login: z.json().nullish(),
-				signup_approval_status: z.json().nullish(),
-				created: z.json().nullish(),
-				fields: z.json().nullish(),
-				tags: z.json().nullish(),
-				utms: z.json().nullish(),
-				billing_info: z.json().nullish(),
-				nps_score: z.json().nullish(),
-				nps_comment: z.json().nullish(),
+				id: identifier.nullish(),
+				email: z.string().nullish(),
+				username: z.string().nullish(),
+				first_name: z.string().nullish(),
+				last_name: z.string().nullish(),
+				subscribed_for_marketing_emails: z.boolean().nullish(),
+				eu_customer: z.boolean().nullish(),
+				is_admin: z.boolean().nullish(),
+				is_instructor: z.boolean().nullish(),
+				is_suspended: z.boolean().nullish(),
+				is_reporter: z.boolean().nullish(),
+				role: z
+					.looseObject({
+						level: z.json().nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+				is_affiliate: z.boolean().nullish(),
+				referrer_id: identifier.nullish(),
+				last_login: z.union([z.number(), z.string()]).nullish(),
+				signup_approval_status: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				fields: z
+					.looseObject({
+						bio: z.string().nullish(),
+						location: z.string().nullish(),
+						url: z.string().nullish(),
+						fb: z.string().nullish(),
+						twitter: z.string().nullish(),
+						instagram: z.string().nullish(),
+						linkedin: z.string().nullish(),
+						skype: z.string().nullish(),
+						behance: z.string().nullish(),
+						dribbble: z.string().nullish(),
+						github: z.string().nullish(),
+						phone: z.string().nullish(),
+						address: z.string().nullish(),
+						country: z.string().nullish(),
+						birthday: z.string().nullish(),
+						company: z.string().nullish(),
+						company_size: z.string().nullish(),
+						university: z.string().nullish(),
+						graduation_year: z.string().nullish(),
+					})
+					.nullish(),
+				tags: z.array(z.string()).nullish(),
+				utms: z
+					.looseObject({
+						fc_utm_source: z.string().nullish(),
+						fc_utm_medium: z.string().nullish(),
+						fc_utm_campaign: z.string().nullish(),
+						fc_utm_term: z.string().nullish(),
+						fc_utm_content: z.string().nullish(),
+						fc_landing: z.string().nullish(),
+						fc_referrer: z.string().nullish(),
+						fc_country: z.string().nullish(),
+						lc_utm_source: z.string().nullish(),
+						lc_utm_medium: z.string().nullish(),
+						lc_utm_campaign: z.string().nullish(),
+						lc_utm_term: z.string().nullish(),
+						lc_utm_content: z.string().nullish(),
+						lc_landing: z.string().nullish(),
+						lc_referrer: z.string().nullish(),
+						lc_country: z.string().nullish(),
+					})
+					.nullish(),
+				billing_info: z.record(z.string(), z.json()).nullish(),
+				nps_score: z.union([z.number(), z.string()]).nullish(),
+				nps_comment: z.string().nullish(),
 			}),
 		),
 		meta: z
@@ -1727,16 +1899,67 @@ export const learnworldsEndpointOutputSchemas = {
 	'users.listCourses': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				created: z.json().nullish(),
-				expires: z.json().nullish(),
-				due_date: z.json().nullish(),
-				original_price: z.json().nullish(),
-				discount_price: z.json().nullish(),
-				final_price: z.json().nullish(),
-				type: z.json().nullish(),
-				interval: z.json().nullish(),
-				intervalType: z.json().nullish(),
-				course: z.json().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				expires: z.union([z.number(), z.string()]).nullish(),
+				due_date: z.union([z.number(), z.string()]).nullish(),
+				original_price: z.union([z.number(), z.string()]).nullish(),
+				discount_price: z.union([z.number(), z.string()]).nullish(),
+				final_price: z.union([z.number(), z.string()]).nullish(),
+				type: z.string().nullish(),
+				interval: z.union([z.number(), z.string()]).nullish(),
+				intervalType: z.string().nullish(),
+				course: z
+					.looseObject({
+						id: identifier.nullish(),
+						title: z.string().nullish(),
+						expires: z.union([z.number(), z.string()]).nullish(),
+						expiresType: z.string().nullish(),
+						afterPurchase: z
+							.looseObject({
+								navigationType: z.json().nullish(),
+								type: z.json().nullish(),
+								settings: z
+									.looseObject({
+										url: z.json().nullish(),
+										page: z.json().nullish(),
+									})
+									.nullish(),
+							})
+							.nullish(),
+						categories: z.array(z.string()).nullish(),
+						description: z.string().nullish(),
+						label: z.string().nullish(),
+						author: z
+							.looseObject({
+								name: z.string().nullish(),
+								image: z.string().nullish(),
+							})
+							.nullish(),
+						courseImage: z.string().nullish(),
+						language: z.string().nullish(),
+						languageIcon: z.string().nullish(),
+						original_price: z.union([z.number(), z.string()]).nullish(),
+						discount_price: z.union([z.number(), z.string()]).nullish(),
+						final_price: z.union([z.number(), z.string()]).nullish(),
+						dripFeed: z.string().nullish(),
+						identifiers: z
+							.looseObject({
+								google_store_id: identifier.nullish(),
+								apple_store_id: identifier.nullish(),
+								slug: z.string().nullish(),
+							})
+							.nullish(),
+						taxSettings: z
+							.looseObject({
+								taxExemptionMode: z.string().nullish(),
+								taxExemptionRegulationReference: z.string().nullish(),
+							})
+							.nullish(),
+						access: z.string().nullish(),
+						created: z.union([z.number(), z.string()]).nullish(),
+						modified: z.union([z.number(), z.string()]).nullish(),
+					})
+					.nullish(),
 			}),
 		),
 		meta: z
@@ -1751,29 +1974,75 @@ export const learnworldsEndpointOutputSchemas = {
 	'courses.listUsers': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				email: z.json().nullish(),
-				username: z.json().nullish(),
-				first_name: z.json().nullish(),
-				last_name: z.json().nullish(),
-				subscribed_for_marketing_emails: z.json().nullish(),
-				eu_customer: z.json().nullish(),
-				is_admin: z.json().nullish(),
-				is_instructor: z.json().nullish(),
-				is_suspended: z.json().nullish(),
-				is_reporter: z.json().nullish(),
-				role: z.json().nullish(),
-				is_affiliate: z.json().nullish(),
-				referrer_id: z.json().nullish(),
-				last_login: z.json().nullish(),
-				signup_approval_status: z.json().nullish(),
-				created: z.json().nullish(),
-				fields: z.json().nullish(),
-				tags: z.json().nullish(),
-				utms: z.json().nullish(),
-				billing_info: z.json().nullish(),
-				nps_score: z.json().nullish(),
-				nps_comment: z.json().nullish(),
+				id: identifier.nullish(),
+				email: z.string().nullish(),
+				username: z.string().nullish(),
+				first_name: z.string().nullish(),
+				last_name: z.string().nullish(),
+				subscribed_for_marketing_emails: z.boolean().nullish(),
+				eu_customer: z.boolean().nullish(),
+				is_admin: z.boolean().nullish(),
+				is_instructor: z.boolean().nullish(),
+				is_suspended: z.boolean().nullish(),
+				is_reporter: z.boolean().nullish(),
+				role: z
+					.looseObject({
+						level: z.json().nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+				is_affiliate: z.boolean().nullish(),
+				referrer_id: identifier.nullish(),
+				last_login: z.union([z.number(), z.string()]).nullish(),
+				signup_approval_status: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				fields: z
+					.looseObject({
+						bio: z.string().nullish(),
+						location: z.string().nullish(),
+						url: z.string().nullish(),
+						fb: z.string().nullish(),
+						twitter: z.string().nullish(),
+						instagram: z.string().nullish(),
+						linkedin: z.string().nullish(),
+						skype: z.string().nullish(),
+						behance: z.string().nullish(),
+						dribbble: z.string().nullish(),
+						github: z.string().nullish(),
+						phone: z.string().nullish(),
+						address: z.string().nullish(),
+						country: z.string().nullish(),
+						birthday: z.string().nullish(),
+						company: z.string().nullish(),
+						company_size: z.string().nullish(),
+						university: z.string().nullish(),
+						graduation_year: z.string().nullish(),
+					})
+					.nullish(),
+				tags: z.array(z.string()).nullish(),
+				utms: z
+					.looseObject({
+						fc_utm_source: z.string().nullish(),
+						fc_utm_medium: z.string().nullish(),
+						fc_utm_campaign: z.string().nullish(),
+						fc_utm_term: z.string().nullish(),
+						fc_utm_content: z.string().nullish(),
+						fc_landing: z.string().nullish(),
+						fc_referrer: z.string().nullish(),
+						fc_country: z.string().nullish(),
+						lc_utm_source: z.string().nullish(),
+						lc_utm_medium: z.string().nullish(),
+						lc_utm_campaign: z.string().nullish(),
+						lc_utm_term: z.string().nullish(),
+						lc_utm_content: z.string().nullish(),
+						lc_landing: z.string().nullish(),
+						lc_referrer: z.string().nullish(),
+						lc_country: z.string().nullish(),
+					})
+					.nullish(),
+				billing_info: z.record(z.string(), z.json()).nullish(),
+				nps_score: z.union([z.number(), z.string()]).nullish(),
+				nps_comment: z.string().nullish(),
 			}),
 		),
 		meta: z
@@ -1791,12 +2060,31 @@ export const learnworldsEndpointOutputSchemas = {
 		sections: z
 			.array(
 				z.looseObject({
-					id: z.json().nullish(),
-					title: z.json().nullish(),
-					description: z.json().nullish(),
-					access: z.json().nullish(),
-					drip: z.json().nullish(),
-					learningUnits: z.json().nullish(),
+					id: identifier.nullish(),
+					title: z.string().nullish(),
+					description: z.string().nullish(),
+					access: z.string().nullish(),
+					drip: z
+						.looseObject({
+							type: z.string().nullish(),
+							date: z.union([z.number(), z.string()]).nullish(),
+							days: z.union([z.number(), z.string()]).nullish(),
+							notify: z.boolean().nullish(),
+							subject: z.string().nullish(),
+							body: z.string().nullish(),
+						})
+						.nullish(),
+					learningUnits: z
+						.array(
+							z.looseObject({
+								type: z.string().nullish(),
+								id: identifier.nullish(),
+								icon: z.string().nullish(),
+								title: z.string().nullish(),
+								subtitle: z.string().nullish(),
+							}),
+						)
+						.nullish(),
 				}),
 			)
 			.nullish(),
@@ -1804,28 +2092,65 @@ export const learnworldsEndpointOutputSchemas = {
 	'payments.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				transaction_id: z.json().nullish(),
-				type: z.json().nullish(),
-				product: z.json().nullish(),
-				price: z.json().nullish(),
-				discount: z.json().nullish(),
-				refund_at: z.json().nullish(),
-				user_id: z.json().nullish(),
-				paid_at: z.json().nullish(),
-				invoice: z.json().nullish(),
-				billing_info: z.json().nullish(),
-				coupon: z.json().nullish(),
-				instructors: z.json().nullish(),
-				instructors_total_percentage: z.json().nullish(),
-				tax_amount: z.json().nullish(),
-				tax_percentage: z.json().nullish(),
-				affiliate: z.json().nullish(),
-				period: z.json().nullish(),
-				payment_plan_current_payment: z.json().nullish(),
-				payment_plan_total_payments: z.json().nullish(),
-				gateway: z.json().nullish(),
-				created: z.json().nullish(),
+				id: identifier.nullish(),
+				transaction_id: identifier.nullish(),
+				type: z.string().nullish(),
+				product: z
+					.looseObject({
+						id: identifier.nullish(),
+						type: z.string().nullish(),
+						name: z.string().nullish(),
+						description: z.string().nullish(),
+						image: z.string().nullish(),
+						trial_days: z.union([z.number(), z.string()]).nullish(),
+						original_price: z.union([z.number(), z.string()]).nullish(),
+						discount_price: z.union([z.number(), z.string()]).nullish(),
+						final_price: z.union([z.number(), z.string()]).nullish(),
+					})
+					.nullish(),
+				price: z.union([z.number(), z.string()]).nullish(),
+				discount: z.union([z.number(), z.string()]).nullish(),
+				refund_at: z.union([z.number(), z.string()]).nullish(),
+				user_id: identifier.nullish(),
+				paid_at: z.union([z.number(), z.string()]).nullish(),
+				invoice: z.string().nullish(),
+				billing_info: z.record(z.string(), z.json()).nullish(),
+				coupon: z.string().nullish(),
+				instructors: z
+					.array(
+						z.union([
+							identifier,
+							z.looseObject({
+								id: identifier.nullish(),
+								percentage: z.union([z.number(), z.string()]).nullish(),
+							}),
+						]),
+					)
+					.nullish(),
+				instructors_total_percentage: z
+					.union([z.number(), z.string()])
+					.nullish(),
+				tax_amount: z.union([z.number(), z.string()]).nullish(),
+				tax_percentage: z.union([z.number(), z.string()]).nullish(),
+				affiliate: z
+					.looseObject({
+						id: identifier.nullish(),
+						username: z.string().nullish(),
+						code: z.string().nullish(),
+						commission_percentage: z.union([z.number(), z.string()]).nullish(),
+						commission_amount: z.union([z.number(), z.string()]).nullish(),
+						payment_status: z.string().nullish(),
+					})
+					.nullish(),
+				period: z.string().nullish(),
+				payment_plan_current_payment: z
+					.union([z.number(), z.string()])
+					.nullish(),
+				payment_plan_total_payments: z
+					.union([z.number(), z.string()])
+					.nullish(),
+				gateway: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 		meta: z
@@ -1864,10 +2189,13 @@ export const learnworldsEndpointOutputSchemas = {
 		coupon: z.string().nullish(),
 		instructors: z
 			.array(
-				z.looseObject({
-					id: z.json().nullish(),
-					percentage: z.json().nullish(),
-				}),
+				z.union([
+					identifier,
+					z.looseObject({
+						id: identifier.nullish(),
+						percentage: z.union([z.number(), z.string()]).nullish(),
+					}),
+				]),
 			)
 			.nullish(),
 		instructors_total_percentage: z.union([z.number(), z.string()]).nullish(),
@@ -1895,12 +2223,31 @@ export const learnworldsEndpointOutputSchemas = {
 		sections: z
 			.array(
 				z.looseObject({
-					id: z.json().nullish(),
-					title: z.json().nullish(),
-					description: z.json().nullish(),
-					access: z.json().nullish(),
-					drip: z.json().nullish(),
-					learningUnits: z.json().nullish(),
+					id: identifier.nullish(),
+					title: z.string().nullish(),
+					description: z.string().nullish(),
+					access: z.string().nullish(),
+					drip: z
+						.looseObject({
+							type: z.string().nullish(),
+							date: z.union([z.number(), z.string()]).nullish(),
+							days: z.union([z.number(), z.string()]).nullish(),
+							notify: z.boolean().nullish(),
+							subject: z.string().nullish(),
+							body: z.string().nullish(),
+						})
+						.nullish(),
+					learningUnits: z
+						.array(
+							z.looseObject({
+								type: z.string().nullish(),
+								id: identifier.nullish(),
+								icon: z.string().nullish(),
+								title: z.string().nullish(),
+								subtitle: z.string().nullish(),
+							}),
+						)
+						.nullish(),
 				}),
 			)
 			.nullish(),
@@ -1908,18 +2255,69 @@ export const learnworldsEndpointOutputSchemas = {
 	'leads.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				email: z.json().nullish(),
-				first_name: z.json().nullish(),
-				last_name: z.json().nullish(),
-				tags: z.json().nullish(),
-				subscribed_for_marketing_emails: z.json().nullish(),
-				eu_customer: z.json().nullish(),
-				created: z.json().nullish(),
-				utms: z.json().nullish(),
-				page_submitted: z.json().nullish(),
-				user_registered_at: z.json().nullish(),
-				user_id: z.json().nullish(),
-				submissions: z.json().nullish(),
+				email: z.string().nullish(),
+				first_name: z.string().nullish(),
+				last_name: z.string().nullish(),
+				tags: z.array(z.string()).nullish(),
+				subscribed_for_marketing_emails: z.boolean().nullish(),
+				eu_customer: z.boolean().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				utms: z
+					.looseObject({
+						fc_utm_source: z.string().nullish(),
+						fc_utm_medium: z.string().nullish(),
+						fc_utm_campaign: z.string().nullish(),
+						fc_utm_term: z.string().nullish(),
+						fc_utm_content: z.string().nullish(),
+						fc_landing: z.string().nullish(),
+						fc_referrer: z.string().nullish(),
+						fc_country: z.string().nullish(),
+						lc_utm_source: z.string().nullish(),
+						lc_utm_medium: z.string().nullish(),
+						lc_utm_campaign: z.string().nullish(),
+						lc_utm_term: z.string().nullish(),
+						lc_utm_content: z.string().nullish(),
+						lc_landing: z.string().nullish(),
+						lc_referrer: z.string().nullish(),
+						lc_country: z.string().nullish(),
+					})
+					.nullish(),
+				page_submitted: z.string().nullish(),
+				user_registered_at: z.union([z.number(), z.string()]).nullish(),
+				user_id: identifier.nullish(),
+				submissions: z
+					.array(
+						z.looseObject({
+							first_name: z.string().nullish(),
+							last_name: z.string().nullish(),
+							tags: z.array(z.json()).nullish(),
+							subscribed_for_marketing_emails: z.boolean().nullish(),
+							eu_customer: z.boolean().nullish(),
+							created: z.union([z.number(), z.string()]).nullish(),
+							utms: z
+								.looseObject({
+									fc_utm_source: z.json().nullish(),
+									fc_utm_medium: z.json().nullish(),
+									fc_utm_campaign: z.json().nullish(),
+									fc_utm_term: z.json().nullish(),
+									fc_utm_content: z.json().nullish(),
+									fc_landing: z.json().nullish(),
+									fc_referrer: z.json().nullish(),
+									fc_country: z.json().nullish(),
+									lc_utm_source: z.json().nullish(),
+									lc_utm_medium: z.json().nullish(),
+									lc_utm_campaign: z.json().nullish(),
+									lc_utm_term: z.json().nullish(),
+									lc_utm_content: z.json().nullish(),
+									lc_landing: z.json().nullish(),
+									lc_referrer: z.json().nullish(),
+									lc_country: z.json().nullish(),
+								})
+								.nullish(),
+							page_submitted: z.string().nullish(),
+						}),
+					)
+					.nullish(),
 			}),
 		),
 		meta: z
@@ -1934,11 +2332,11 @@ export const learnworldsEndpointOutputSchemas = {
 	'users.listProducts': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				title: z.json().nullish(),
-				type: z.json().nullish(),
-				created: z.json().nullish(),
-				expires_at: z.json().nullish(),
+				id: identifier.nullish(),
+				title: z.string().nullish(),
+				type: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				expires_at: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 	}),
@@ -2013,12 +2411,12 @@ export const learnworldsEndpointOutputSchemas = {
 	'promotions.listCoupons': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				code: z.json().nullish(),
-				quantity: z.json().nullish(),
-				expires: z.json().nullish(),
-				bulk: z.json().nullish(),
-				prefix: z.json().nullish(),
-				times_used: z.json().nullish(),
+				code: z.string().nullish(),
+				quantity: z.union([z.number(), z.string()]).nullish(),
+				expires: z.string().nullish(),
+				bulk: z.boolean().nullish(),
+				prefix: z.string().nullish(),
+				times_used: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 	}),
@@ -2044,28 +2442,67 @@ export const learnworldsEndpointOutputSchemas = {
 		payments: z
 			.array(
 				z.looseObject({
-					id: z.json().nullish(),
-					transaction_id: z.json().nullish(),
-					type: z.json().nullish(),
-					product: z.json().nullish(),
-					price: z.json().nullish(),
-					discount: z.json().nullish(),
-					refund_at: z.json().nullish(),
-					user_id: z.json().nullish(),
-					paid_at: z.json().nullish(),
-					invoice: z.json().nullish(),
-					billing_info: z.json().nullish(),
-					coupon: z.json().nullish(),
-					instructors: z.json().nullish(),
-					instructors_total_percentage: z.json().nullish(),
-					tax_amount: z.json().nullish(),
-					tax_percentage: z.json().nullish(),
-					affiliate: z.json().nullish(),
-					period: z.json().nullish(),
-					payment_plan_current_payment: z.json().nullish(),
-					payment_plan_total_payments: z.json().nullish(),
-					gateway: z.json().nullish(),
-					created: z.json().nullish(),
+					id: identifier.nullish(),
+					transaction_id: identifier.nullish(),
+					type: z.string().nullish(),
+					product: z
+						.looseObject({
+							id: identifier.nullish(),
+							type: z.string().nullish(),
+							name: z.string().nullish(),
+							description: z.string().nullish(),
+							image: z.string().nullish(),
+							trial_days: z.union([z.number(), z.string()]).nullish(),
+							original_price: z.union([z.number(), z.string()]).nullish(),
+							discount_price: z.union([z.number(), z.string()]).nullish(),
+							final_price: z.union([z.number(), z.string()]).nullish(),
+						})
+						.nullish(),
+					price: z.union([z.number(), z.string()]).nullish(),
+					discount: z.union([z.number(), z.string()]).nullish(),
+					refund_at: z.union([z.number(), z.string()]).nullish(),
+					user_id: identifier.nullish(),
+					paid_at: z.union([z.number(), z.string()]).nullish(),
+					invoice: z.string().nullish(),
+					billing_info: z.record(z.string(), z.json()).nullish(),
+					coupon: z.string().nullish(),
+					instructors: z
+						.array(
+							z.union([
+								identifier,
+								z.looseObject({
+									id: identifier.nullish(),
+									percentage: z.number().nullish(),
+								}),
+							]),
+						)
+						.nullish(),
+					instructors_total_percentage: z
+						.union([z.number(), z.string()])
+						.nullish(),
+					tax_amount: z.union([z.number(), z.string()]).nullish(),
+					tax_percentage: z.union([z.number(), z.string()]).nullish(),
+					affiliate: z
+						.looseObject({
+							id: identifier.nullish(),
+							username: z.string().nullish(),
+							code: z.string().nullish(),
+							commission_percentage: z
+								.union([z.number(), z.string()])
+								.nullish(),
+							commission_amount: z.union([z.number(), z.string()]).nullish(),
+							payment_status: z.string().nullish(),
+						})
+						.nullish(),
+					period: z.string().nullish(),
+					payment_plan_current_payment: z
+						.union([z.number(), z.string()])
+						.nullish(),
+					payment_plan_total_payments: z
+						.union([z.number(), z.string()])
+						.nullish(),
+					gateway: z.string().nullish(),
+					created: z.union([z.number(), z.string()]).nullish(),
 				}),
 			)
 			.nullish(),
@@ -2088,24 +2525,24 @@ export const learnworldsEndpointOutputSchemas = {
 	'affiliates.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				email: z.json().nullish(),
-				username: z.json().nullish(),
-				first_name: z.json().nullish(),
-				last_name: z.json().nullish(),
-				code: z.json().nullish(),
-				paymentMethod: z.json().nullish(),
-				paymentNotes: z.json().nullish(),
-				date: z.json().nullish(),
-				clicks: z.json().nullish(),
-				sales: z.json().nullish(),
-				commissions: z.json().nullish(),
-				leads: z.json().nullish(),
-				customers: z.json().nullish(),
-				payouts: z.json().nullish(),
-				pending: z.json().nullish(),
-				due: z.json().nullish(),
-				commission_percentage: z.json().nullish(),
+				id: identifier.nullish(),
+				email: z.string().nullish(),
+				username: z.string().nullish(),
+				first_name: z.string().nullish(),
+				last_name: z.string().nullish(),
+				code: z.string().nullish(),
+				paymentMethod: z.string().nullish(),
+				paymentNotes: z.string().nullish(),
+				date: z.union([z.number(), z.string()]).nullish(),
+				clicks: z.union([z.number(), z.string()]).nullish(),
+				sales: z.union([z.number(), z.string()]).nullish(),
+				commissions: z.union([z.number(), z.string()]).nullish(),
+				leads: z.union([z.number(), z.string()]).nullish(),
+				customers: z.union([z.number(), z.string()]).nullish(),
+				payouts: z.union([z.number(), z.string()]).nullish(),
+				pending: z.union([z.number(), z.string()]).nullish(),
+				due: z.union([z.number(), z.string()]).nullish(),
+				commission_percentage: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 		meta: z
@@ -2120,29 +2557,75 @@ export const learnworldsEndpointOutputSchemas = {
 	'affiliates.listLeads': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				email: z.json().nullish(),
-				username: z.json().nullish(),
-				first_name: z.json().nullish(),
-				last_name: z.json().nullish(),
-				subscribed_for_marketing_emails: z.json().nullish(),
-				eu_customer: z.json().nullish(),
-				is_admin: z.json().nullish(),
-				is_instructor: z.json().nullish(),
-				is_suspended: z.json().nullish(),
-				is_reporter: z.json().nullish(),
-				role: z.json().nullish(),
-				is_affiliate: z.json().nullish(),
-				referrer_id: z.json().nullish(),
-				last_login: z.json().nullish(),
-				signup_approval_status: z.json().nullish(),
-				created: z.json().nullish(),
-				fields: z.json().nullish(),
-				tags: z.json().nullish(),
-				utms: z.json().nullish(),
-				billing_info: z.json().nullish(),
-				nps_score: z.json().nullish(),
-				nps_comment: z.json().nullish(),
+				id: identifier.nullish(),
+				email: z.string().nullish(),
+				username: z.string().nullish(),
+				first_name: z.string().nullish(),
+				last_name: z.string().nullish(),
+				subscribed_for_marketing_emails: z.boolean().nullish(),
+				eu_customer: z.boolean().nullish(),
+				is_admin: z.boolean().nullish(),
+				is_instructor: z.boolean().nullish(),
+				is_suspended: z.boolean().nullish(),
+				is_reporter: z.boolean().nullish(),
+				role: z
+					.looseObject({
+						level: z.json().nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+				is_affiliate: z.boolean().nullish(),
+				referrer_id: identifier.nullish(),
+				last_login: z.union([z.number(), z.string()]).nullish(),
+				signup_approval_status: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				fields: z
+					.looseObject({
+						bio: z.string().nullish(),
+						location: z.string().nullish(),
+						url: z.string().nullish(),
+						fb: z.string().nullish(),
+						twitter: z.string().nullish(),
+						instagram: z.string().nullish(),
+						linkedin: z.string().nullish(),
+						skype: z.string().nullish(),
+						behance: z.string().nullish(),
+						dribbble: z.string().nullish(),
+						github: z.string().nullish(),
+						phone: z.string().nullish(),
+						address: z.string().nullish(),
+						country: z.string().nullish(),
+						birthday: z.string().nullish(),
+						company: z.string().nullish(),
+						company_size: z.string().nullish(),
+						university: z.string().nullish(),
+						graduation_year: z.string().nullish(),
+					})
+					.nullish(),
+				tags: z.array(z.string()).nullish(),
+				utms: z
+					.looseObject({
+						fc_utm_source: z.string().nullish(),
+						fc_utm_medium: z.string().nullish(),
+						fc_utm_campaign: z.string().nullish(),
+						fc_utm_term: z.string().nullish(),
+						fc_utm_content: z.string().nullish(),
+						fc_landing: z.string().nullish(),
+						fc_referrer: z.string().nullish(),
+						fc_country: z.string().nullish(),
+						lc_utm_source: z.string().nullish(),
+						lc_utm_medium: z.string().nullish(),
+						lc_utm_campaign: z.string().nullish(),
+						lc_utm_term: z.string().nullish(),
+						lc_utm_content: z.string().nullish(),
+						lc_landing: z.string().nullish(),
+						lc_referrer: z.string().nullish(),
+						lc_country: z.string().nullish(),
+					})
+					.nullish(),
+				billing_info: z.record(z.string(), z.json()).nullish(),
+				nps_score: z.union([z.number(), z.string()]).nullish(),
+				nps_comment: z.string().nullish(),
 			}),
 		),
 		meta: z
@@ -2183,15 +2666,33 @@ export const learnworldsEndpointOutputSchemas = {
 	'promotions.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				coupons: z.json().nullish(),
-				applies_to_all: z.json().nullish(),
-				products: z.json().nullish(),
-				type: z.json().nullish(),
-				value: z.json().nullish(),
-				created: z.json().nullish(),
-				modified: z.json().nullish(),
+				id: identifier.nullish(),
+				name: z.string().nullish(),
+				coupons: z
+					.array(
+						z.looseObject({
+							code: z.string().nullish(),
+							quantity: z.union([z.number(), z.string()]).nullish(),
+							expires: z.string().nullish(),
+							bulk: z.boolean().nullish(),
+							prefix: z.string().nullish(),
+							times_used: z.union([z.number(), z.string()]).nullish(),
+						}),
+					)
+					.nullish(),
+				applies_to_all: z.array(z.string()).nullish(),
+				products: z
+					.array(
+						z.looseObject({
+							type: z.string().nullish(),
+							id: identifier.nullish(),
+						}),
+					)
+					.nullish(),
+				type: z.string().nullish(),
+				value: z.union([z.number(), z.string()]).nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				modified: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 		meta: z
@@ -2210,7 +2711,7 @@ export const learnworldsEndpointOutputSchemas = {
 		applies_to_all: z.array(z.string()).nullish(),
 		products: z
 			.array(
-				z.looseObject({ type: z.json().nullish(), id: z.json().nullish() }),
+				z.looseObject({ type: z.string().nullish(), id: identifier.nullish() }),
 			)
 			.nullish(),
 		type: z.string().nullish(),
@@ -2221,29 +2722,75 @@ export const learnworldsEndpointOutputSchemas = {
 	'affiliates.listCustomers': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				email: z.json().nullish(),
-				username: z.json().nullish(),
-				first_name: z.json().nullish(),
-				last_name: z.json().nullish(),
-				subscribed_for_marketing_emails: z.json().nullish(),
-				eu_customer: z.json().nullish(),
-				is_admin: z.json().nullish(),
-				is_instructor: z.json().nullish(),
-				is_suspended: z.json().nullish(),
-				is_reporter: z.json().nullish(),
-				role: z.json().nullish(),
-				is_affiliate: z.json().nullish(),
-				referrer_id: z.json().nullish(),
-				last_login: z.json().nullish(),
-				signup_approval_status: z.json().nullish(),
-				created: z.json().nullish(),
-				fields: z.json().nullish(),
-				tags: z.json().nullish(),
-				utms: z.json().nullish(),
-				billing_info: z.json().nullish(),
-				nps_score: z.json().nullish(),
-				nps_comment: z.json().nullish(),
+				id: identifier.nullish(),
+				email: z.string().nullish(),
+				username: z.string().nullish(),
+				first_name: z.string().nullish(),
+				last_name: z.string().nullish(),
+				subscribed_for_marketing_emails: z.boolean().nullish(),
+				eu_customer: z.boolean().nullish(),
+				is_admin: z.boolean().nullish(),
+				is_instructor: z.boolean().nullish(),
+				is_suspended: z.boolean().nullish(),
+				is_reporter: z.boolean().nullish(),
+				role: z
+					.looseObject({
+						level: z.json().nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+				is_affiliate: z.boolean().nullish(),
+				referrer_id: identifier.nullish(),
+				last_login: z.union([z.number(), z.string()]).nullish(),
+				signup_approval_status: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				fields: z
+					.looseObject({
+						bio: z.string().nullish(),
+						location: z.string().nullish(),
+						url: z.string().nullish(),
+						fb: z.string().nullish(),
+						twitter: z.string().nullish(),
+						instagram: z.string().nullish(),
+						linkedin: z.string().nullish(),
+						skype: z.string().nullish(),
+						behance: z.string().nullish(),
+						dribbble: z.string().nullish(),
+						github: z.string().nullish(),
+						phone: z.string().nullish(),
+						address: z.string().nullish(),
+						country: z.string().nullish(),
+						birthday: z.string().nullish(),
+						company: z.string().nullish(),
+						company_size: z.string().nullish(),
+						university: z.string().nullish(),
+						graduation_year: z.string().nullish(),
+					})
+					.nullish(),
+				tags: z.array(z.string()).nullish(),
+				utms: z
+					.looseObject({
+						fc_utm_source: z.string().nullish(),
+						fc_utm_medium: z.string().nullish(),
+						fc_utm_campaign: z.string().nullish(),
+						fc_utm_term: z.string().nullish(),
+						fc_utm_content: z.string().nullish(),
+						fc_landing: z.string().nullish(),
+						fc_referrer: z.string().nullish(),
+						fc_country: z.string().nullish(),
+						lc_utm_source: z.string().nullish(),
+						lc_utm_medium: z.string().nullish(),
+						lc_utm_campaign: z.string().nullish(),
+						lc_utm_term: z.string().nullish(),
+						lc_utm_content: z.string().nullish(),
+						lc_landing: z.string().nullish(),
+						lc_referrer: z.string().nullish(),
+						lc_country: z.string().nullish(),
+					})
+					.nullish(),
+				billing_info: z.record(z.string(), z.json()).nullish(),
+				nps_score: z.union([z.number(), z.string()]).nullish(),
+				nps_comment: z.string().nullish(),
 			}),
 		),
 		meta: z
@@ -2258,28 +2805,65 @@ export const learnworldsEndpointOutputSchemas = {
 	'affiliates.listPayments': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				transaction_id: z.json().nullish(),
-				type: z.json().nullish(),
-				product: z.json().nullish(),
-				price: z.json().nullish(),
-				discount: z.json().nullish(),
-				refund_at: z.json().nullish(),
-				user_id: z.json().nullish(),
-				paid_at: z.json().nullish(),
-				invoice: z.json().nullish(),
-				billing_info: z.json().nullish(),
-				coupon: z.json().nullish(),
-				instructors: z.json().nullish(),
-				instructors_total_percentage: z.json().nullish(),
-				tax_amount: z.json().nullish(),
-				tax_percentage: z.json().nullish(),
-				affiliate: z.json().nullish(),
-				period: z.json().nullish(),
-				payment_plan_current_payment: z.json().nullish(),
-				payment_plan_total_payments: z.json().nullish(),
-				gateway: z.json().nullish(),
-				created: z.json().nullish(),
+				id: identifier.nullish(),
+				transaction_id: identifier.nullish(),
+				type: z.string().nullish(),
+				product: z
+					.looseObject({
+						id: identifier.nullish(),
+						type: z.string().nullish(),
+						name: z.string().nullish(),
+						description: z.string().nullish(),
+						image: z.string().nullish(),
+						trial_days: z.union([z.number(), z.string()]).nullish(),
+						original_price: z.union([z.number(), z.string()]).nullish(),
+						discount_price: z.union([z.number(), z.string()]).nullish(),
+						final_price: z.union([z.number(), z.string()]).nullish(),
+					})
+					.nullish(),
+				price: z.union([z.number(), z.string()]).nullish(),
+				discount: z.union([z.number(), z.string()]).nullish(),
+				refund_at: z.union([z.number(), z.string()]).nullish(),
+				user_id: identifier.nullish(),
+				paid_at: z.union([z.number(), z.string()]).nullish(),
+				invoice: z.string().nullish(),
+				billing_info: z.record(z.string(), z.json()).nullish(),
+				coupon: z.string().nullish(),
+				instructors: z
+					.array(
+						z.union([
+							identifier,
+							z.looseObject({
+								id: identifier.nullish(),
+								percentage: z.number().nullish(),
+							}),
+						]),
+					)
+					.nullish(),
+				instructors_total_percentage: z
+					.union([z.number(), z.string()])
+					.nullish(),
+				tax_amount: z.union([z.number(), z.string()]).nullish(),
+				tax_percentage: z.union([z.number(), z.string()]).nullish(),
+				affiliate: z
+					.looseObject({
+						id: identifier.nullish(),
+						username: z.string().nullish(),
+						code: z.string().nullish(),
+						commission_percentage: z.union([z.number(), z.string()]).nullish(),
+						commission_amount: z.union([z.number(), z.string()]).nullish(),
+						payment_status: z.string().nullish(),
+					})
+					.nullish(),
+				period: z.string().nullish(),
+				payment_plan_current_payment: z
+					.union([z.number(), z.string()])
+					.nullish(),
+				payment_plan_total_payments: z
+					.union([z.number(), z.string()])
+					.nullish(),
+				gateway: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 		meta: z
@@ -2323,10 +2907,13 @@ export const learnworldsEndpointOutputSchemas = {
 		coupon: z.string().nullish(),
 		instructors: z
 			.array(
-				z.looseObject({
-					id: z.json().nullish(),
-					percentage: z.json().nullish(),
-				}),
+				z.union([
+					identifier,
+					z.looseObject({
+						id: identifier.nullish(),
+						percentage: z.number().nullish(),
+					}),
+				]),
 			)
 			.nullish(),
 		instructors_total_percentage: z.union([z.number(), z.string()]).nullish(),
@@ -2359,8 +2946,22 @@ export const learnworldsEndpointOutputSchemas = {
 		progress_per_section_unit: z
 			.array(
 				z.looseObject({
-					section_id: z.json().nullish(),
-					units: z.json().nullish(),
+					section_id: identifier.nullish(),
+					units: z
+						.array(
+							z.looseObject({
+								unit_section_name: z.string().nullish(),
+								unit_id: identifier.nullish(),
+								unit_name: z.string().nullish(),
+								unit_type: z.string().nullish(),
+								unit_status: z.string().nullish(),
+								unit_duration: z.union([z.number(), z.string()]).nullish(),
+								time_on_unit: z.union([z.number(), z.string()]).nullish(),
+								score_on_unit: z.union([z.number(), z.string()]).nullish(),
+								unit_progress_rate: z.union([z.number(), z.string()]).nullish(),
+							}),
+						)
+						.nullish(),
 				}),
 			)
 			.nullish(),
@@ -2368,9 +2969,9 @@ export const learnworldsEndpointOutputSchemas = {
 	'users.listSegments': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				description: z.json().nullish(),
+				id: identifier.nullish(),
+				name: z.string().nullish(),
+				description: z.string().nullish(),
 			}),
 		),
 	}),
@@ -2516,11 +3117,11 @@ export const learnworldsEndpointOutputSchemas = {
 		sections: z
 			.array(
 				z.looseObject({
-					key: z.json().nullish(),
-					text: z.json().nullish(),
-					origin: z.json().nullish(),
-					updatedAt: z.json().nullish(),
-					legacy: z.json().nullish(),
+					key: z.string().nullish(),
+					text: z.string().nullish(),
+					origin: z.string().nullish(),
+					updatedAt: z.union([z.number(), z.string()]).nullish(),
+					legacy: z.boolean().nullish(),
 				}),
 			)
 			.nullish(),
@@ -2531,11 +3132,11 @@ export const learnworldsEndpointOutputSchemas = {
 		sections: z
 			.array(
 				z.looseObject({
-					key: z.json().nullish(),
-					text: z.json().nullish(),
-					origin: z.json().nullish(),
-					updatedAt: z.json().nullish(),
-					legacy: z.json().nullish(),
+					key: z.string().nullish(),
+					text: z.string().nullish(),
+					origin: z.string().nullish(),
+					updatedAt: z.union([z.number(), z.string()]).nullish(),
+					legacy: z.boolean().nullish(),
 				}),
 			)
 			.nullish(),
@@ -2546,11 +3147,11 @@ export const learnworldsEndpointOutputSchemas = {
 		sections: z
 			.array(
 				z.looseObject({
-					key: z.json().nullish(),
-					text: z.json().nullish(),
-					origin: z.json().nullish(),
-					updatedAt: z.json().nullish(),
-					legacy: z.json().nullish(),
+					key: z.string().nullish(),
+					text: z.string().nullish(),
+					origin: z.string().nullish(),
+					updatedAt: z.union([z.number(), z.string()]).nullish(),
+					legacy: z.boolean().nullish(),
 				}),
 			)
 			.nullish(),
@@ -2561,11 +3162,11 @@ export const learnworldsEndpointOutputSchemas = {
 		sections: z
 			.array(
 				z.looseObject({
-					key: z.json().nullish(),
-					text: z.json().nullish(),
-					origin: z.json().nullish(),
-					updatedAt: z.json().nullish(),
-					legacy: z.json().nullish(),
+					key: z.string().nullish(),
+					text: z.string().nullish(),
+					origin: z.string().nullish(),
+					updatedAt: z.union([z.number(), z.string()]).nullish(),
+					legacy: z.boolean().nullish(),
 				}),
 			)
 			.nullish(),
@@ -2573,20 +3174,31 @@ export const learnworldsEndpointOutputSchemas = {
 	'certificates.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				title: z.json().nullish(),
-				issued: z.json().nullish(),
-				attempts: z.json().nullish(),
-				type: z.json().nullish(),
-				status: z.json().nullish(),
-				score: z.json().nullish(),
-				short_url: z.json().nullish(),
-				provider: z.json().nullish(),
-				external_url: z.json().nullish(),
-				expires_on: z.json().nullish(),
-				form: z.json().nullish(),
-				user: z.json().nullish(),
-				course_id: z.json().nullish(),
+				id: identifier.nullish(),
+				title: z.string().nullish(),
+				issued: z.union([z.number(), z.string()]).nullish(),
+				attempts: z.union([z.number(), z.string()]).nullish(),
+				type: z.string().nullish(),
+				status: z.string().nullish(),
+				score: z.string().nullish(),
+				short_url: z.string().nullish(),
+				provider: z.string().nullish(),
+				external_url: z.string().nullish(),
+				expires_on: z.union([z.number(), z.string()]).nullish(),
+				form: z
+					.looseObject({
+						firstname: z.string().nullish(),
+						lastname: z.string().nullish(),
+						ptin: z.string().nullish(),
+					})
+					.nullish(),
+				user: z
+					.looseObject({
+						id: identifier.nullish(),
+						email: z.string().nullish(),
+					})
+					.nullish(),
+				course_id: identifier.nullish(),
 			}),
 		),
 		meta: z
@@ -2604,19 +3216,19 @@ export const learnworldsEndpointOutputSchemas = {
 		coupons: z
 			.array(
 				z.looseObject({
-					code: z.json().nullish(),
-					quantity: z.json().nullish(),
-					expires: z.json().nullish(),
-					bulk: z.json().nullish(),
-					prefix: z.json().nullish(),
-					times_used: z.json().nullish(),
+					code: z.string().nullish(),
+					quantity: z.union([z.number(), z.string()]).nullish(),
+					expires: z.string().nullish(),
+					bulk: z.boolean().nullish(),
+					prefix: z.string().nullish(),
+					times_used: z.union([z.number(), z.string()]).nullish(),
 				}),
 			)
 			.nullish(),
 		applies_to_all: z.array(z.string()).nullish(),
 		products: z
 			.array(
-				z.looseObject({ type: z.json().nullish(), id: z.json().nullish() }),
+				z.looseObject({ type: z.string().nullish(), id: identifier.nullish() }),
 			)
 			.nullish(),
 		type: z.string().nullish(),
@@ -2627,29 +3239,75 @@ export const learnworldsEndpointOutputSchemas = {
 	'users.listBySegment': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				email: z.json().nullish(),
-				username: z.json().nullish(),
-				first_name: z.json().nullish(),
-				last_name: z.json().nullish(),
-				subscribed_for_marketing_emails: z.json().nullish(),
-				eu_customer: z.json().nullish(),
-				is_admin: z.json().nullish(),
-				is_instructor: z.json().nullish(),
-				is_suspended: z.json().nullish(),
-				is_reporter: z.json().nullish(),
-				role: z.json().nullish(),
-				is_affiliate: z.json().nullish(),
-				referrer_id: z.json().nullish(),
-				last_login: z.json().nullish(),
-				signup_approval_status: z.json().nullish(),
-				created: z.json().nullish(),
-				fields: z.json().nullish(),
-				tags: z.json().nullish(),
-				utms: z.json().nullish(),
-				billing_info: z.json().nullish(),
-				nps_score: z.json().nullish(),
-				nps_comment: z.json().nullish(),
+				id: identifier.nullish(),
+				email: z.string().nullish(),
+				username: z.string().nullish(),
+				first_name: z.string().nullish(),
+				last_name: z.string().nullish(),
+				subscribed_for_marketing_emails: z.boolean().nullish(),
+				eu_customer: z.boolean().nullish(),
+				is_admin: z.boolean().nullish(),
+				is_instructor: z.boolean().nullish(),
+				is_suspended: z.boolean().nullish(),
+				is_reporter: z.boolean().nullish(),
+				role: z
+					.looseObject({
+						level: z.json().nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+				is_affiliate: z.boolean().nullish(),
+				referrer_id: identifier.nullish(),
+				last_login: z.union([z.number(), z.string()]).nullish(),
+				signup_approval_status: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				fields: z
+					.looseObject({
+						bio: z.string().nullish(),
+						location: z.string().nullish(),
+						url: z.string().nullish(),
+						fb: z.string().nullish(),
+						twitter: z.string().nullish(),
+						instagram: z.string().nullish(),
+						linkedin: z.string().nullish(),
+						skype: z.string().nullish(),
+						behance: z.string().nullish(),
+						dribbble: z.string().nullish(),
+						github: z.string().nullish(),
+						phone: z.string().nullish(),
+						address: z.string().nullish(),
+						country: z.string().nullish(),
+						birthday: z.string().nullish(),
+						company: z.string().nullish(),
+						company_size: z.string().nullish(),
+						university: z.string().nullish(),
+						graduation_year: z.string().nullish(),
+					})
+					.nullish(),
+				tags: z.array(z.string()).nullish(),
+				utms: z
+					.looseObject({
+						fc_utm_source: z.string().nullish(),
+						fc_utm_medium: z.string().nullish(),
+						fc_utm_campaign: z.string().nullish(),
+						fc_utm_term: z.string().nullish(),
+						fc_utm_content: z.string().nullish(),
+						fc_landing: z.string().nullish(),
+						fc_referrer: z.string().nullish(),
+						fc_country: z.string().nullish(),
+						lc_utm_source: z.string().nullish(),
+						lc_utm_medium: z.string().nullish(),
+						lc_utm_campaign: z.string().nullish(),
+						lc_utm_term: z.string().nullish(),
+						lc_utm_content: z.string().nullish(),
+						lc_landing: z.string().nullish(),
+						lc_referrer: z.string().nullish(),
+						lc_country: z.string().nullish(),
+					})
+					.nullish(),
+				billing_info: z.record(z.string(), z.json()).nullish(),
+				nps_score: z.union([z.number(), z.string()]).nullish(),
+				nps_comment: z.string().nullish(),
 			}),
 		),
 		meta: z
@@ -2664,29 +3322,75 @@ export const learnworldsEndpointOutputSchemas = {
 	'users.listByProduct': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				email: z.json().nullish(),
-				username: z.json().nullish(),
-				first_name: z.json().nullish(),
-				last_name: z.json().nullish(),
-				subscribed_for_marketing_emails: z.json().nullish(),
-				eu_customer: z.json().nullish(),
-				is_admin: z.json().nullish(),
-				is_instructor: z.json().nullish(),
-				is_suspended: z.json().nullish(),
-				is_reporter: z.json().nullish(),
-				role: z.json().nullish(),
-				is_affiliate: z.json().nullish(),
-				referrer_id: z.json().nullish(),
-				last_login: z.json().nullish(),
-				signup_approval_status: z.json().nullish(),
-				created: z.json().nullish(),
-				fields: z.json().nullish(),
-				tags: z.json().nullish(),
-				utms: z.json().nullish(),
-				billing_info: z.json().nullish(),
-				nps_score: z.json().nullish(),
-				nps_comment: z.json().nullish(),
+				id: identifier.nullish(),
+				email: z.string().nullish(),
+				username: z.string().nullish(),
+				first_name: z.string().nullish(),
+				last_name: z.string().nullish(),
+				subscribed_for_marketing_emails: z.boolean().nullish(),
+				eu_customer: z.boolean().nullish(),
+				is_admin: z.boolean().nullish(),
+				is_instructor: z.boolean().nullish(),
+				is_suspended: z.boolean().nullish(),
+				is_reporter: z.boolean().nullish(),
+				role: z
+					.looseObject({
+						level: z.json().nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+				is_affiliate: z.boolean().nullish(),
+				referrer_id: identifier.nullish(),
+				last_login: z.union([z.number(), z.string()]).nullish(),
+				signup_approval_status: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				fields: z
+					.looseObject({
+						bio: z.string().nullish(),
+						location: z.string().nullish(),
+						url: z.string().nullish(),
+						fb: z.string().nullish(),
+						twitter: z.string().nullish(),
+						instagram: z.string().nullish(),
+						linkedin: z.string().nullish(),
+						skype: z.string().nullish(),
+						behance: z.string().nullish(),
+						dribbble: z.string().nullish(),
+						github: z.string().nullish(),
+						phone: z.string().nullish(),
+						address: z.string().nullish(),
+						country: z.string().nullish(),
+						birthday: z.string().nullish(),
+						company: z.string().nullish(),
+						company_size: z.string().nullish(),
+						university: z.string().nullish(),
+						graduation_year: z.string().nullish(),
+					})
+					.nullish(),
+				tags: z.array(z.string()).nullish(),
+				utms: z
+					.looseObject({
+						fc_utm_source: z.string().nullish(),
+						fc_utm_medium: z.string().nullish(),
+						fc_utm_campaign: z.string().nullish(),
+						fc_utm_term: z.string().nullish(),
+						fc_utm_content: z.string().nullish(),
+						fc_landing: z.string().nullish(),
+						fc_referrer: z.string().nullish(),
+						fc_country: z.string().nullish(),
+						lc_utm_source: z.string().nullish(),
+						lc_utm_medium: z.string().nullish(),
+						lc_utm_campaign: z.string().nullish(),
+						lc_utm_term: z.string().nullish(),
+						lc_utm_content: z.string().nullish(),
+						lc_landing: z.string().nullish(),
+						lc_referrer: z.string().nullish(),
+						lc_country: z.string().nullish(),
+					})
+					.nullish(),
+				billing_info: z.record(z.string(), z.json()).nullish(),
+				nps_score: z.union([z.number(), z.string()]).nullish(),
+				nps_comment: z.string().nullish(),
 			}),
 		),
 		meta: z
@@ -2701,33 +3405,102 @@ export const learnworldsEndpointOutputSchemas = {
 	'affiliates.listUpcomingPayouts': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				affiliateId: z.json().nullish(),
-				amount: z.json().nullish(),
-				paymentMethod: z.json().nullish(),
-				paymentNotes: z.json().nullish(),
+				affiliateId: identifier.nullish(),
+				amount: z.union([z.number(), z.string()]).nullish(),
+				paymentMethod: z.string().nullish(),
+				paymentNotes: z.string().nullish(),
 			}),
 		),
 	}),
 	'affiliates.listDuePayouts': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				affiliateId: z.json().nullish(),
-				amount: z.json().nullish(),
-				paymentMethod: z.json().nullish(),
-				paymentNotes: z.json().nullish(),
+				affiliateId: identifier.nullish(),
+				amount: z.union([z.number(), z.string()]).nullish(),
+				paymentMethod: z.string().nullish(),
+				paymentNotes: z.string().nullish(),
 			}),
 		),
 	}),
 	'affiliates.listCompletedPayouts': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				amount: z.json().nullish(),
-				paymentMethod: z.json().nullish(),
-				paymentNotes: z.json().nullish(),
-				created: z.json().nullish(),
-				payments: z.json().nullish(),
-				completedBy: z.json().nullish(),
+				id: identifier.nullish(),
+				amount: z.union([z.number(), z.string()]).nullish(),
+				paymentMethod: z.string().nullish(),
+				paymentNotes: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				payments: z
+					.array(
+						z.looseObject({
+							id: identifier.nullish(),
+							transaction_id: identifier.nullish(),
+							type: z.string().nullish(),
+							product: z
+								.looseObject({
+									id: z.json().nullish(),
+									type: z.json().nullish(),
+									name: z.json().nullish(),
+									description: z.json().nullish(),
+									image: z.json().nullish(),
+									trial_days: z.json().nullish(),
+									original_price: z.json().nullish(),
+									discount_price: z.json().nullish(),
+									final_price: z.json().nullish(),
+								})
+								.nullish(),
+							price: z.union([z.number(), z.string()]).nullish(),
+							discount: z.union([z.number(), z.string()]).nullish(),
+							refund_at: z.union([z.number(), z.string()]).nullish(),
+							user_id: identifier.nullish(),
+							paid_at: z.union([z.number(), z.string()]).nullish(),
+							invoice: z.string().nullish(),
+							billing_info: z.record(z.string(), z.json()).nullish(),
+							coupon: z.string().nullish(),
+							instructors: z
+								.array(
+									z.union([
+										identifier,
+										z.looseObject({
+											id: identifier.nullish(),
+											percentage: z.number().nullish(),
+										}),
+									]),
+								)
+								.nullish(),
+							instructors_total_percentage: z
+								.union([z.number(), z.string()])
+								.nullish(),
+							tax_amount: z.union([z.number(), z.string()]).nullish(),
+							tax_percentage: z.union([z.number(), z.string()]).nullish(),
+							affiliate: z
+								.looseObject({
+									id: z.json().nullish(),
+									username: z.json().nullish(),
+									code: z.json().nullish(),
+									commission_percentage: z.json().nullish(),
+									commission_amount: z.json().nullish(),
+									payment_status: z.json().nullish(),
+								})
+								.nullish(),
+							period: z.string().nullish(),
+							payment_plan_current_payment: z
+								.union([z.number(), z.string()])
+								.nullish(),
+							payment_plan_total_payments: z
+								.union([z.number(), z.string()])
+								.nullish(),
+							gateway: z.string().nullish(),
+							created: z.union([z.number(), z.string()]).nullish(),
+						}),
+					)
+					.nullish(),
+				completedBy: z
+					.looseObject({
+						id: identifier.nullish(),
+						username: z.string().nullish(),
+					})
+					.nullish(),
 			}),
 		),
 		meta: z
@@ -2752,12 +3525,17 @@ export const learnworldsEndpointOutputSchemas = {
 	'events.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				user: z.json().nullish(),
-				created: z.json().nullish(),
-				activity: z.json().nullish(),
-				description: z.json().nullish(),
-				type: z.json().nullish(),
-				additional_info: z.json().nullish(),
+				user: z
+					.looseObject({
+						id: identifier.nullish(),
+						username: z.string().nullish(),
+					})
+					.nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				activity: z.string().nullish(),
+				description: z.string().nullish(),
+				type: z.string().nullish(),
+				additional_info: z.record(z.string(), z.json()).nullish(),
 			}),
 		),
 		meta: z
@@ -2796,15 +3574,22 @@ export const learnworldsEndpointOutputSchemas = {
 	'users.getProgress': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				course_id: z.json().nullish(),
-				status: z.json().nullish(),
-				progress_rate: z.json().nullish(),
-				average_score_rate: z.json().nullish(),
-				time_on_course: z.json().nullish(),
-				total_units: z.json().nullish(),
-				completed_units: z.json().nullish(),
-				completed_at: z.json().nullish(),
-				progress_per_section_unit: z.json().nullish(),
+				course_id: identifier.nullish(),
+				status: z.string().nullish(),
+				progress_rate: z.union([z.number(), z.string()]).nullish(),
+				average_score_rate: z.union([z.number(), z.string()]).nullish(),
+				time_on_course: z.union([z.number(), z.string()]).nullish(),
+				total_units: z.union([z.number(), z.string()]).nullish(),
+				completed_units: z.union([z.number(), z.string()]).nullish(),
+				completed_at: z.union([z.number(), z.string()]).nullish(),
+				progress_per_section_unit: z
+					.array(
+						z.looseObject({
+							section_id: identifier.nullish(),
+							units: z.array(z.json()).nullish(),
+						}),
+					)
+					.nullish(),
 			}),
 		),
 		meta: z
@@ -2819,14 +3604,21 @@ export const learnworldsEndpointOutputSchemas = {
 	'courses.listGrades': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				user_id: z.json().nullish(),
-				email: z.json().nullish(),
-				grade: z.json().nullish(),
-				created: z.json().nullish(),
-				modified: z.json().nullish(),
-				submittedTimestamp: z.json().nullish(),
-				learningUnit: z.json().nullish(),
+				id: identifier.nullish(),
+				user_id: identifier.nullish(),
+				email: z.string().nullish(),
+				grade: z.union([z.number(), z.string()]).nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				modified: z.union([z.number(), z.string()]).nullish(),
+				submittedTimestamp: z.union([z.number(), z.string()]).nullish(),
+				learningUnit: z
+					.looseObject({
+						id: identifier.nullish(),
+						type: z.string().nullish(),
+						icon: z.string().nullish(),
+						subtitle: z.string().nullish(),
+					})
+					.nullish(),
 			}),
 		),
 		meta: z
@@ -2841,16 +3633,29 @@ export const learnworldsEndpointOutputSchemas = {
 	'assessments.listResponses': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				user_id: z.json().nullish(),
-				email: z.json().nullish(),
-				grade: z.json().nullish(),
-				passed: z.json().nullish(),
-				created: z.json().nullish(),
-				modified: z.json().nullish(),
-				submittedTimestamp: z.json().nullish(),
-				answers: z.json().nullish(),
-				generalFeedback: z.json().nullish(),
+				id: identifier.nullish(),
+				user_id: identifier.nullish(),
+				email: z.string().nullish(),
+				grade: z.union([z.number(), z.string()]).nullish(),
+				passed: z.boolean().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				modified: z.union([z.number(), z.string()]).nullish(),
+				submittedTimestamp: z.union([z.number(), z.string()]).nullish(),
+				answers: z
+					.array(
+						z.looseObject({
+							blockId: identifier.nullish(),
+							blockType: z.string().nullish(),
+							description: z.string().nullish(),
+							answer: z.json().nullish(),
+							points: z.union([z.number(), z.string()]).nullish(),
+							blockMaxScore: z.union([z.number(), z.string()]).nullish(),
+							answerData: z.json().nullish(),
+							feedback: z.string().nullish(),
+						}),
+					)
+					.nullish(),
+				generalFeedback: z.string().nullish(),
 			}),
 		),
 		meta: z
@@ -2865,16 +3670,29 @@ export const learnworldsEndpointOutputSchemas = {
 	'forms.listResponses': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				user_id: z.json().nullish(),
-				email: z.json().nullish(),
-				grade: z.json().nullish(),
-				passed: z.json().nullish(),
-				created: z.json().nullish(),
-				modified: z.json().nullish(),
-				submittedTimestamp: z.json().nullish(),
-				answers: z.json().nullish(),
-				generalFeedback: z.json().nullish(),
+				id: identifier.nullish(),
+				user_id: identifier.nullish(),
+				email: z.string().nullish(),
+				grade: z.union([z.number(), z.string()]).nullish(),
+				passed: z.boolean().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				modified: z.union([z.number(), z.string()]).nullish(),
+				submittedTimestamp: z.union([z.number(), z.string()]).nullish(),
+				answers: z
+					.array(
+						z.looseObject({
+							blockId: identifier.nullish(),
+							blockType: z.string().nullish(),
+							description: z.string().nullish(),
+							answer: z.json().nullish(),
+							points: z.union([z.number(), z.string()]).nullish(),
+							blockMaxScore: z.union([z.number(), z.string()]).nullish(),
+							answerData: z.json().nullish(),
+							feedback: z.string().nullish(),
+						}),
+					)
+					.nullish(),
+				generalFeedback: z.string().nullish(),
 			}),
 		),
 		meta: z
@@ -2897,7 +3715,9 @@ export const learnworldsEndpointOutputSchemas = {
 	'jobs.get': z.looseObject({
 		action: z.string().nullish(),
 		state: z.json().nullish(),
-		errors: z.array(z.record(z.string(), z.json())).nullish(),
+		errors: z
+			.array(z.union([z.string(), z.record(z.string(), z.json())]))
+			.nullish(),
 		results: z.record(z.string(), z.json()).nullish(),
 		summary: z
 			.looseObject({
@@ -2910,11 +3730,11 @@ export const learnworldsEndpointOutputSchemas = {
 		user_results: z
 			.array(
 				z.looseObject({
-					user: z.json().nullish(),
-					target: z.json().nullish(),
-					target_type: z.json().nullish(),
-					status: z.json().nullish(),
-					error: z.json().nullish(),
+					user: z.string().nullish(),
+					target: z.string().nullish(),
+					target_type: z.string().nullish(),
+					status: z.string().nullish(),
+					error: z.string().nullish(),
 				}),
 			)
 			.nullish(),
@@ -2974,19 +3794,33 @@ export const learnworldsEndpointOutputSchemas = {
 	'seats.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				title: z.json().nullish(),
-				description: z.json().nullish(),
-				products: z.json().nullish(),
-				number_of_seats: z.json().nullish(),
-				available_seats: z.json().nullish(),
-				max_number_of_users: z.json().nullish(),
-				seat_managers: z.json().nullish(),
-				tags: z.json().nullish(),
-				total_enrollments: z.json().nullish(),
-				access: z.json().nullish(),
-				created: z.json().nullish(),
-				modified: z.json().nullish(),
+				id: identifier.nullish(),
+				title: z.string().nullish(),
+				description: z.string().nullish(),
+				products: z
+					.looseObject({
+						courses: z.array(z.string()).nullish(),
+						learning_programs: z.array(z.string()).nullish(),
+					})
+					.nullish(),
+				number_of_seats: z.union([z.number(), z.string()]).nullish(),
+				available_seats: z.union([z.number(), z.string()]).nullish(),
+				max_number_of_users: z.union([z.number(), z.string()]).nullish(),
+				seat_managers: z
+					.array(
+						z.looseObject({
+							id: identifier.nullish(),
+							username: z.string().nullish(),
+							email: z.string().nullish(),
+							role_id: identifier.nullish(),
+						}),
+					)
+					.nullish(),
+				tags: z.array(z.string()).nullish(),
+				total_enrollments: z.union([z.number(), z.string()]).nullish(),
+				access: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				modified: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 		meta: z
@@ -3004,8 +3838,8 @@ export const learnworldsEndpointOutputSchemas = {
 		description: z.string().nullish(),
 		products: z
 			.looseObject({
-				courses: z.array(z.json()).nullish(),
-				learning_programs: z.array(z.json()).nullish(),
+				courses: z.array(z.string()).nullish(),
+				learning_programs: z.array(z.string()).nullish(),
 			})
 			.nullish(),
 		number_of_seats: z.union([z.number(), z.string()]).nullish(),
@@ -3014,10 +3848,10 @@ export const learnworldsEndpointOutputSchemas = {
 		seat_managers: z
 			.array(
 				z.looseObject({
-					id: z.json().nullish(),
-					username: z.json().nullish(),
-					email: z.json().nullish(),
-					role_id: z.json().nullish(),
+					id: identifier.nullish(),
+					username: z.string().nullish(),
+					email: z.string().nullish(),
+					role_id: identifier.nullish(),
 				}),
 			)
 			.nullish(),
@@ -3033,8 +3867,8 @@ export const learnworldsEndpointOutputSchemas = {
 		description: z.string().nullish(),
 		products: z
 			.looseObject({
-				courses: z.array(z.json()).nullish(),
-				learning_programs: z.array(z.json()).nullish(),
+				courses: z.array(z.string()).nullish(),
+				learning_programs: z.array(z.string()).nullish(),
 			})
 			.nullish(),
 		number_of_seats: z.union([z.number(), z.string()]).nullish(),
@@ -3043,10 +3877,10 @@ export const learnworldsEndpointOutputSchemas = {
 		seat_managers: z
 			.array(
 				z.looseObject({
-					id: z.json().nullish(),
-					username: z.json().nullish(),
-					email: z.json().nullish(),
-					role_id: z.json().nullish(),
+					id: identifier.nullish(),
+					username: z.string().nullish(),
+					email: z.string().nullish(),
+					role_id: identifier.nullish(),
 				}),
 			)
 			.nullish(),
@@ -3062,8 +3896,8 @@ export const learnworldsEndpointOutputSchemas = {
 		description: z.string().nullish(),
 		products: z
 			.looseObject({
-				courses: z.array(z.json()).nullish(),
-				learning_programs: z.array(z.json()).nullish(),
+				courses: z.array(z.string()).nullish(),
+				learning_programs: z.array(z.string()).nullish(),
 			})
 			.nullish(),
 		number_of_seats: z.union([z.number(), z.string()]).nullish(),
@@ -3072,10 +3906,10 @@ export const learnworldsEndpointOutputSchemas = {
 		seat_managers: z
 			.array(
 				z.looseObject({
-					id: z.json().nullish(),
-					username: z.json().nullish(),
-					email: z.json().nullish(),
-					role_id: z.json().nullish(),
+					id: identifier.nullish(),
+					username: z.string().nullish(),
+					email: z.string().nullish(),
+					role_id: identifier.nullish(),
 				}),
 			)
 			.nullish(),
@@ -3162,28 +3996,50 @@ export const learnworldsEndpointOutputSchemas = {
 	'seats.addUser': z.looseObject({ success: z.boolean().nullish() }),
 	'seats.removeUser': z.null(),
 	'users.listSeats': z
-		.array(
+		.union([
+			z.array(
+				z.looseObject({
+					id: identifier.nullish(),
+					title: z.string().nullish(),
+					active: z.boolean().nullish(),
+					got_seat_on: z.union([z.number(), z.string()]).nullish(),
+				}),
+			),
 			z.looseObject({
 				id: identifier.nullish(),
 				title: z.string().nullish(),
 				active: z.boolean().nullish(),
 				got_seat_on: z.union([z.number(), z.string()]).nullish(),
 			}),
-		)
+		])
 		.nullable(),
 	'groups.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				title: z.json().nullish(),
-				description: z.json().nullish(),
-				products: z.json().nullish(),
-				max_number_of_users: z.json().nullish(),
-				enroll_users_on_courses: z.json().nullish(),
-				group_managers: z.json().nullish(),
-				tags: z.json().nullish(),
-				created: z.json().nullish(),
-				modified: z.json().nullish(),
+				id: identifier.nullish(),
+				title: z.string().nullish(),
+				description: z.string().nullish(),
+				products: z
+					.looseObject({
+						courses: z.array(z.string()).nullish(),
+						learning_programs: z.array(z.string()).nullish(),
+					})
+					.nullish(),
+				max_number_of_users: z.union([z.number(), z.string()]).nullish(),
+				enroll_users_on_courses: z.boolean().nullish(),
+				group_managers: z
+					.array(
+						z.looseObject({
+							id: identifier.nullish(),
+							username: z.string().nullish(),
+							email: z.string().nullish(),
+							role_id: identifier.nullish(),
+						}),
+					)
+					.nullish(),
+				tags: z.array(z.string()).nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				modified: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 		meta: z
@@ -3201,8 +4057,8 @@ export const learnworldsEndpointOutputSchemas = {
 		description: z.string().nullish(),
 		products: z
 			.looseObject({
-				courses: z.array(z.json()).nullish(),
-				learning_programs: z.array(z.json()).nullish(),
+				courses: z.array(z.string()).nullish(),
+				learning_programs: z.array(z.string()).nullish(),
 			})
 			.nullish(),
 		max_number_of_users: z.union([z.number(), z.string()]).nullish(),
@@ -3210,10 +4066,10 @@ export const learnworldsEndpointOutputSchemas = {
 		group_managers: z
 			.array(
 				z.looseObject({
-					id: z.json().nullish(),
-					username: z.json().nullish(),
-					email: z.json().nullish(),
-					role_id: z.json().nullish(),
+					id: identifier.nullish(),
+					username: z.string().nullish(),
+					email: z.string().nullish(),
+					role_id: identifier.nullish(),
 				}),
 			)
 			.nullish(),
@@ -3227,8 +4083,8 @@ export const learnworldsEndpointOutputSchemas = {
 		description: z.string().nullish(),
 		products: z
 			.looseObject({
-				courses: z.array(z.json()).nullish(),
-				learning_programs: z.array(z.json()).nullish(),
+				courses: z.array(z.string()).nullish(),
+				learning_programs: z.array(z.string()).nullish(),
 			})
 			.nullish(),
 		max_number_of_users: z.union([z.number(), z.string()]).nullish(),
@@ -3236,10 +4092,10 @@ export const learnworldsEndpointOutputSchemas = {
 		group_managers: z
 			.array(
 				z.looseObject({
-					id: z.json().nullish(),
-					username: z.json().nullish(),
-					email: z.json().nullish(),
-					role_id: z.json().nullish(),
+					id: identifier.nullish(),
+					username: z.string().nullish(),
+					email: z.string().nullish(),
+					role_id: identifier.nullish(),
 				}),
 			)
 			.nullish(),
@@ -3253,8 +4109,8 @@ export const learnworldsEndpointOutputSchemas = {
 		description: z.string().nullish(),
 		products: z
 			.looseObject({
-				courses: z.array(z.json()).nullish(),
-				learning_programs: z.array(z.json()).nullish(),
+				courses: z.array(z.string()).nullish(),
+				learning_programs: z.array(z.string()).nullish(),
 			})
 			.nullish(),
 		max_number_of_users: z.union([z.number(), z.string()]).nullish(),
@@ -3262,10 +4118,10 @@ export const learnworldsEndpointOutputSchemas = {
 		group_managers: z
 			.array(
 				z.looseObject({
-					id: z.json().nullish(),
-					username: z.json().nullish(),
-					email: z.json().nullish(),
-					role_id: z.json().nullish(),
+					id: identifier.nullish(),
+					username: z.string().nullish(),
+					email: z.string().nullish(),
+					role_id: identifier.nullish(),
 				}),
 			)
 			.nullish(),
@@ -3280,29 +4136,75 @@ export const learnworldsEndpointOutputSchemas = {
 	'groups.listUsers': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				email: z.json().nullish(),
-				username: z.json().nullish(),
-				first_name: z.json().nullish(),
-				last_name: z.json().nullish(),
-				subscribed_for_marketing_emails: z.json().nullish(),
-				eu_customer: z.json().nullish(),
-				is_admin: z.json().nullish(),
-				is_instructor: z.json().nullish(),
-				is_suspended: z.json().nullish(),
-				is_reporter: z.json().nullish(),
-				role: z.json().nullish(),
-				is_affiliate: z.json().nullish(),
-				referrer_id: z.json().nullish(),
-				last_login: z.json().nullish(),
-				signup_approval_status: z.json().nullish(),
-				created: z.json().nullish(),
-				fields: z.json().nullish(),
-				tags: z.json().nullish(),
-				utms: z.json().nullish(),
-				billing_info: z.json().nullish(),
-				nps_score: z.json().nullish(),
-				nps_comment: z.json().nullish(),
+				id: identifier.nullish(),
+				email: z.string().nullish(),
+				username: z.string().nullish(),
+				first_name: z.string().nullish(),
+				last_name: z.string().nullish(),
+				subscribed_for_marketing_emails: z.boolean().nullish(),
+				eu_customer: z.boolean().nullish(),
+				is_admin: z.boolean().nullish(),
+				is_instructor: z.boolean().nullish(),
+				is_suspended: z.boolean().nullish(),
+				is_reporter: z.boolean().nullish(),
+				role: z
+					.looseObject({
+						level: z.json().nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+				is_affiliate: z.boolean().nullish(),
+				referrer_id: identifier.nullish(),
+				last_login: z.union([z.number(), z.string()]).nullish(),
+				signup_approval_status: z.string().nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				fields: z
+					.looseObject({
+						bio: z.string().nullish(),
+						location: z.string().nullish(),
+						url: z.string().nullish(),
+						fb: z.string().nullish(),
+						twitter: z.string().nullish(),
+						instagram: z.string().nullish(),
+						linkedin: z.string().nullish(),
+						skype: z.string().nullish(),
+						behance: z.string().nullish(),
+						dribbble: z.string().nullish(),
+						github: z.string().nullish(),
+						phone: z.string().nullish(),
+						address: z.string().nullish(),
+						country: z.string().nullish(),
+						birthday: z.string().nullish(),
+						company: z.string().nullish(),
+						company_size: z.string().nullish(),
+						university: z.string().nullish(),
+						graduation_year: z.string().nullish(),
+					})
+					.nullish(),
+				tags: z.array(z.string()).nullish(),
+				utms: z
+					.looseObject({
+						fc_utm_source: z.string().nullish(),
+						fc_utm_medium: z.string().nullish(),
+						fc_utm_campaign: z.string().nullish(),
+						fc_utm_term: z.string().nullish(),
+						fc_utm_content: z.string().nullish(),
+						fc_landing: z.string().nullish(),
+						fc_referrer: z.string().nullish(),
+						fc_country: z.string().nullish(),
+						lc_utm_source: z.string().nullish(),
+						lc_utm_medium: z.string().nullish(),
+						lc_utm_campaign: z.string().nullish(),
+						lc_utm_term: z.string().nullish(),
+						lc_utm_content: z.string().nullish(),
+						lc_landing: z.string().nullish(),
+						lc_referrer: z.string().nullish(),
+						lc_country: z.string().nullish(),
+					})
+					.nullish(),
+				billing_info: z.record(z.string(), z.json()).nullish(),
+				nps_score: z.union([z.number(), z.string()]).nullish(),
+				nps_comment: z.string().nullish(),
 			}),
 		),
 		meta: z
@@ -3317,16 +4219,27 @@ export const learnworldsEndpointOutputSchemas = {
 	'groups.addUser': z.looseObject({ success: z.boolean().nullish() }),
 	'groups.removeUser': z.null(),
 	'users.listGroups': z.looseObject({
-		data: z.looseObject({ user_groups: z.array(z.json()).nullish() }).nullish(),
+		data: z
+			.looseObject({
+				user_groups: z
+					.array(
+						z.looseObject({
+							id: identifier.nullish(),
+							title: z.string().nullish(),
+						}),
+					)
+					.nullish(),
+			})
+			.nullish(),
 	}),
 	'roles.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				title: z.json().nullish(),
-				description: z.json().nullish(),
+				id: identifier.nullish(),
+				title: z.string().nullish(),
+				description: z.string().nullish(),
 				access_level: z.json().nullish(),
-				custom_role: z.json().nullish(),
+				custom_role: z.boolean().nullish(),
 			}),
 		),
 	}),
@@ -3345,8 +4258,8 @@ export const learnworldsEndpointOutputSchemas = {
 		assigned_courses: z
 			.array(
 				z.looseObject({
-					course_id: z.json().nullish(),
-					revenue_share_percentage: z.json().nullish(),
+					course_id: identifier.nullish(),
+					revenue_share_percentage: z.union([z.number(), z.string()]).nullish(),
 				}),
 			)
 			.nullish(),
@@ -3370,8 +4283,8 @@ export const learnworldsEndpointOutputSchemas = {
 		assigned_courses: z
 			.array(
 				z.looseObject({
-					course_id: z.json().nullish(),
-					revenue_share_percentage: z.json().nullish(),
+					course_id: identifier.nullish(),
+					revenue_share_percentage: z.union([z.number(), z.string()]).nullish(),
 				}),
 			)
 			.nullish(),
@@ -3383,41 +4296,54 @@ export const learnworldsEndpointOutputSchemas = {
 	'community.listCollections': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				name: z.json().nullish(),
-				description: z.json().nullish(),
-				display_order: z.json().nullish(),
-				space_ids: z.json().nullish(),
-				created: z.json().nullish(),
-				modified: z.json().nullish(),
+				id: identifier.nullish(),
+				name: z.string().nullish(),
+				description: z.string().nullish(),
+				display_order: z.union([z.number(), z.string()]).nullish(),
+				space_ids: z.array(identifier).nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				modified: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 	}),
 	'spaces.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				title: z.json().nullish(),
-				description: z.json().nullish(),
+				id: identifier.nullish(),
+				title: z.string().nullish(),
+				description: z.string().nullish(),
 				access: z.json().nullish(),
-				owner: z.json().nullish(),
-				usages: z.json().nullish(),
-				hidden_from_community: z.json().nullish(),
-				is_invitation_required: z.json().nullish(),
-				is_members_allowed_to_view_members: z.json().nullish(),
-				is_members_allowed_to_post: z.json().nullish(),
-				is_members_allowed_to_poll: z.json().nullish(),
-				is_members_allowed_to_comment: z.json().nullish(),
-				is_members_allowed_to_upvote: z.json().nullish(),
-				is_members_allowed_to_like: z.json().nullish(),
-				is_members_allowed_to_share: z.json().nullish(),
-				is_members_allowed_to_sort_posts: z.json().nullish(),
-				is_members_allowed_to_sort_posts_copy: z.json().nullish(),
-				is_members_allowed_to_upload_files: z.json().nullish(),
-				is_members_allowed_to_upload_images: z.json().nullish(),
-				is_members_allowed_to_upload_videos: z.json().nullish(),
-				is_members_allowed_to_mention_members: z.json().nullish(),
-				collectionId: z.json().nullish(),
+				owner: z
+					.looseObject({
+						id: identifier.nullish(),
+						username: z.string().nullish(),
+					})
+					.nullish(),
+				usages: z
+					.array(
+						z.looseObject({
+							type: z.json().nullish(),
+							courseId: identifier.nullish(),
+							unitId: identifier.nullish(),
+						}),
+					)
+					.nullish(),
+				hidden_from_community: z.boolean().nullish(),
+				is_invitation_required: z.boolean().nullish(),
+				is_members_allowed_to_view_members: z.boolean().nullish(),
+				is_members_allowed_to_post: z.boolean().nullish(),
+				is_members_allowed_to_poll: z.boolean().nullish(),
+				is_members_allowed_to_comment: z.boolean().nullish(),
+				is_members_allowed_to_upvote: z.boolean().nullish(),
+				is_members_allowed_to_like: z.boolean().nullish(),
+				is_members_allowed_to_share: z.boolean().nullish(),
+				is_members_allowed_to_sort_posts: z.boolean().nullish(),
+				is_members_allowed_to_sort_posts_copy: z.boolean().nullish(),
+				is_members_allowed_to_upload_files: z.boolean().nullish(),
+				is_members_allowed_to_upload_images: z.boolean().nullish(),
+				is_members_allowed_to_upload_videos: z.boolean().nullish(),
+				is_members_allowed_to_mention_members: z.boolean().nullish(),
+				collectionId: identifier.nullish(),
 				default_post_sorting: z.json().nullish(),
 			}),
 		),
@@ -3442,8 +4368,8 @@ export const learnworldsEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					type: z.json().nullish(),
-					courseId: z.json().nullish(),
-					unitId: z.json().nullish(),
+					courseId: identifier.nullish(),
+					unitId: identifier.nullish(),
 				}),
 			)
 			.nullish(),
@@ -3477,8 +4403,8 @@ export const learnworldsEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					type: z.json().nullish(),
-					courseId: z.json().nullish(),
-					unitId: z.json().nullish(),
+					courseId: identifier.nullish(),
+					unitId: identifier.nullish(),
 				}),
 			)
 			.nullish(),
@@ -3512,8 +4438,8 @@ export const learnworldsEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					type: z.json().nullish(),
-					courseId: z.json().nullish(),
-					unitId: z.json().nullish(),
+					courseId: identifier.nullish(),
+					unitId: identifier.nullish(),
 				}),
 			)
 			.nullish(),
@@ -3547,8 +4473,8 @@ export const learnworldsEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					type: z.json().nullish(),
-					courseId: z.json().nullish(),
-					unitId: z.json().nullish(),
+					courseId: identifier.nullish(),
+					unitId: identifier.nullish(),
 				}),
 			)
 			.nullish(),
@@ -3574,8 +4500,8 @@ export const learnworldsEndpointOutputSchemas = {
 	'spaces.listUsers': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				username: z.json().nullish(),
+				id: identifier.nullish(),
+				username: z.string().nullish(),
 				status: z.json().nullish(),
 			}),
 		),
@@ -3592,7 +4518,15 @@ export const learnworldsEndpointOutputSchemas = {
 		data: z
 			.looseObject({
 				invitation: z.boolean().nullish(),
-				users: z.array(z.json()).nullish(),
+				users: z
+					.array(
+						z.looseObject({
+							id: identifier.nullish(),
+							username: z.string().nullish(),
+							status: z.json().nullish(),
+						}),
+					)
+					.nullish(),
 			})
 			.nullish(),
 	}),
@@ -3602,15 +4536,29 @@ export const learnworldsEndpointOutputSchemas = {
 	'posts.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				posted_in: z.json().nullish(),
-				user: z.json().nullish(),
-				text: z.json().nullish(),
-				mentions: z.json().nullish(),
-				likes: z.json().nullish(),
-				upvotes: z.json().nullish(),
-				items: z.json().nullish(),
-				created: z.json().nullish(),
+				id: identifier.nullish(),
+				posted_in: z
+					.looseObject({ type: z.json().nullish(), id: identifier.nullish() })
+					.nullish(),
+				user: z
+					.looseObject({
+						id: identifier.nullish(),
+						username: z.string().nullish(),
+					})
+					.nullish(),
+				text: z.string().nullish(),
+				mentions: z.array(z.record(z.string(), z.json())).nullish(),
+				likes: z.array(z.record(z.string(), z.json())).nullish(),
+				upvotes: z.array(z.record(z.string(), z.json())).nullish(),
+				items: z
+					.array(
+						z.looseObject({
+							type: z.json().nullish(),
+							data: z.record(z.string(), z.json()).nullish(),
+						}),
+					)
+					.nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
 		meta: z
@@ -3635,7 +4583,10 @@ export const learnworldsEndpointOutputSchemas = {
 		likes: z.array(z.record(z.string(), z.json())).nullish(),
 		upvotes: z.array(z.record(z.string(), z.json())).nullish(),
 		items: z.array(
-			z.looseObject({ type: z.json().nullish(), data: z.json().nullish() }),
+			z.looseObject({
+				type: z.json().nullish(),
+				data: z.record(z.string(), z.json()).nullish(),
+			}),
 		),
 		created: z.union([z.number(), z.string()]).nullish(),
 	}),
@@ -3651,14 +4602,14 @@ export const learnworldsEndpointOutputSchemas = {
 		answers: z
 			.array(
 				z.looseObject({
-					blockId: z.json().nullish(),
-					blockType: z.json().nullish(),
-					description: z.json().nullish(),
+					blockId: identifier.nullish(),
+					blockType: z.string().nullish(),
+					description: z.string().nullish(),
 					answer: z.json().nullish(),
-					points: z.json().nullish(),
-					blockMaxScore: z.json().nullish(),
+					points: z.union([z.number(), z.string()]).nullish(),
+					blockMaxScore: z.union([z.number(), z.string()]).nullish(),
 					answerData: z.json().nullish(),
-					feedback: z.json().nullish(),
+					feedback: z.string().nullish(),
 				}),
 			)
 			.nullish(),
@@ -3678,12 +4629,12 @@ export const learnworldsEndpointOutputSchemas = {
 			.nullish(),
 		data: z.array(
 			z.looseObject({
-				id: z.json().nullish(),
-				comment: z.json().nullish(),
-				resource_id: z.json().nullish(),
-				created: z.json().nullish(),
-				modified: z.json().nullish(),
-				created_by: z.json().nullish(),
+				id: identifier.nullish(),
+				comment: z.string().nullish(),
+				resource_id: identifier.nullish(),
+				created: z.union([z.number(), z.string()]).nullish(),
+				modified: z.union([z.number(), z.string()]).nullish(),
+				created_by: z.string().nullish(),
 			}),
 		),
 	}),

@@ -653,8 +653,8 @@ export const routes = {
 		path: '/v2/bulk-actions/add-tags',
 		query: [],
 		description:
-			'Add tags to many users. Queues a job. Pass job_id to jobs.get to check the result.',
-		riskLevel: 'destructive',
+			'Add tags to many users. Queues a job. Pass job_id to jobs.get to check the result. A tag change can start automations that message learners.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'bulk.removeTags': {
@@ -662,8 +662,8 @@ export const routes = {
 		path: '/v2/bulk-actions/remove-tags',
 		query: [],
 		description:
-			'Remove tags from many users. Queues a job. Pass job_id to jobs.get to check the result.',
-		riskLevel: 'destructive',
+			'Remove tags from many users. Queues a job. Pass job_id to jobs.get to check the result. A tag change can start automations that message learners.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'bulk.editExpiration': {
