@@ -164,6 +164,32 @@ it('swaps a setup code for the real key once, and refuses every other caller', a
 				.response,
 		).toMatchObject({ success: true });
 		expect(await saved()).toBe(secret);
+		// A second webhook gets its own key, and the first one works all the while.
+		const again = 'fixture-setup-code-3',
+			next = 'c2543fff3bfa6f144c2f06a7de6cd10c';
+		await app.lessannoyingcrm.keys.set_webhook_signature(
+			secret + ' setup:' + again,
+		);
+		expect(contract.verify(req(body, sign(body)), (await saved())!)).toBe(true);
+		expect(
+			(
+				await processWebhook(app, { 'x-hook-secret': next }, '{}', {
+					lacrm_setup: again,
+				})
+			).response,
+		).toMatchObject({ success: true });
+		expect(await saved()).toBe(secret + ' ' + next);
+		expect(contract.verify(req(body, sign(body)), (await saved())!)).toBe(true);
+		expect(
+			contract.verify(
+				req(body, {
+					'x-hook-signature': createHmac('sha256', next)
+						.update(body)
+						.digest('hex'),
+				}),
+				(await saved())!,
+			),
+		).toBe(true);
 	} finally {
 		cleanup();
 	}

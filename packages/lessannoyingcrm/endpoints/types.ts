@@ -1099,7 +1099,9 @@ export const lessannoyingcrmEndpointInputSchemas = {
 		IsSingleLink: z
 			.boolean()
 			.optional()
-			.describe('For field types that support multiple items (e.g.'),
+			.describe(
+				'For field types that support multiple items (e.g. Contact link, Email, Phone, Address, and Website fields), indicates whether to restrict the field to a single...',
+			),
 		HideTypeLabels: z
 			.boolean()
 			.optional()
@@ -1252,7 +1254,9 @@ export const lessannoyingcrmEndpointInputSchemas = {
 			.boolean()
 			.nullable()
 			.optional()
-			.describe('For field types that support multiple items (e.g.'),
+			.describe(
+				'For field types that support multiple items (e.g. Contact link, Email, Phone, Address, and Website fields), indicates whether to restrict the field to a single...',
+			),
 		HideTypeLabels: z
 			.boolean()
 			.nullable()

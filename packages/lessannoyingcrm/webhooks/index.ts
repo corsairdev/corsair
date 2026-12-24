@@ -123,27 +123,28 @@ const same = (a: string, b: string) => {
 		y = Buffer.from(b);
 	return x.length === y.length && timingSafeEqual(x, y);
 };
+// Each webhook has its own key. They are saved together with spaces between, next to a setup code that still waits.
+const PENDING = 'setup:';
+const saved = (secret: string) => secret.split(/\s+/).filter(Boolean);
+const keysOf = (secret: string) =>
+	saved(secret).filter((k) => !k.startsWith(PENDING));
 function verify(
 	request: { headers: RawWebhookRequest['headers']; rawBody?: string },
 	secret: string,
 ) {
 	const given = header(request.headers, 'x-hook-signature');
-	if (
-		!request.rawBody ||
-		!secret ||
-		secret.startsWith(PENDING) ||
-		!given ||
-		!/^[a-f0-9]{64}$/i.test(given)
-	)
+	if (!request.rawBody || !secret || !given || !/^[a-f0-9]{64}$/i.test(given))
 		return false;
-	return same(
-		given.toLowerCase(),
-		createHmac('sha256', secret).update(request.rawBody).digest('hex'),
+	const { rawBody } = request;
+	return keysOf(secret).some((key) =>
+		same(
+			given.toLowerCase(),
+			createHmac('sha256', key).update(rawBody).digest('hex'),
+		),
 	);
 }
 // The setup call. The owner saves "setup:<code>" as the signing key and puts the code in the webhook address,
-// so only a caller who knows the code can turn it into a real key, and only once.
-const PENDING = 'setup:';
+// so only a caller who knows the code can turn it into a real key, and only once. Keys already saved stay.
 const handshake: CorsairWebhook<
 	LessAnnoyingCRMContext,
 	Record<string, unknown>,
@@ -164,15 +165,13 @@ const handshake: CorsairWebhook<
 				statusCode: 400,
 				error: 'Missing or invalid X-Hook-Secret',
 			};
-		const saved = await ctx.keys?.get_webhook_signature?.();
-		if (
-			saved?.startsWith(PENDING) &&
-			code &&
-			same(saved, PENDING + code) &&
-			ctx.keys?.set_webhook_signature
-		)
-			await ctx.keys.set_webhook_signature(key);
-		else if (!saved || !same(saved, key))
+		const all = saved((await ctx.keys?.get_webhook_signature?.()) ?? '');
+		const waiting = all.find((k) => code && same(k, PENDING + code));
+		if (waiting && ctx.keys?.set_webhook_signature)
+			await ctx.keys.set_webhook_signature(
+				[...new Set(all.map((k) => (k === waiting ? key : k)))].join(' '),
+			);
+		else if (!keysOf(all.join(' ')).some((k) => same(k, key)))
 			return {
 				success: false,
 				statusCode: 403,
@@ -266,7 +265,7 @@ export const webhookContract: PluginWebhookContract = {
 	handshake(request, secret) {
 		const key = header(request.headers, 'x-hook-secret');
 		if (!key || header(request.headers, 'x-hook-signature')) return null;
-		return same(key, secret)
+		return keysOf(secret).some((k) => same(k, key))
 			? { status: 200, headers: { 'x-hook-secret': key } }
 			: { status: 403, body: { error: 'Unknown signing key' } };
 	},
