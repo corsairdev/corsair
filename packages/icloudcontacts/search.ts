@@ -1,9 +1,9 @@
 // Finding people the way someone asks for them. iCloud can search too, but it
 // looks for "Zoe" and misses "Zoë", and for 4155550199 and misses (415) 555-0199.
 //
-// An agent may write to or call whoever comes back, so a full email address or
-// phone number finds only the people who have it, and words match from the
-// start of a word: "ana" is not a manager.
+// An agent may write to or call whoever comes back, so a full email address finds
+// only the people who have it, a phone number may differ by no more than a missing
+// country or area code, and words match from the start: "ana" is not a manager.
 import type { Contact } from './vcard';
 
 /** Letters that Unicode doesn't take apart into a plain one and a mark. */

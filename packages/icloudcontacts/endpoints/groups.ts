@@ -121,8 +121,8 @@ export const groups = {
 		...schemas.groupsRemoveContacts,
 		riskLevel: 'write',
 		description:
-			'Take contacts out of a group. The contacts themselves stay. For someone who was deleted, send the uid that contacts.delete returned',
-		run: async (key, { groupId, contactIds }) => {
+			'Take contacts out of a group. The contacts themselves stay. For someone who was deleted, send the uid that contacts.delete returned, in uids',
+		run: async (key, { groupId, contactIds = [], uids: given = [] }) => {
 			const ids = [...new Set(contactIds)];
 			const unreadable: string[] = [];
 			const known = new Map(
@@ -148,18 +148,21 @@ export const groups = {
 							const uids = ids.map((id) => {
 								const uid = known.get(id);
 								if (uid) return uid;
-								// Someone who was deleted is still a member, by their uid.
-								if (members.has(sameUid(id))) return id;
-								// The file of a card is mostly named by its uid. Only a UUID can't
-								// also be the uid of somebody else.
+								// The card is gone. Its file was named by its uid when that is a UUID.
 								const name = id.replace(/\.vcf$/i, '');
 								if (isUuid(name) && members.has(sameUid(name))) return name;
 								throw new ICloudContactsError(
-									'Nothing was changed: one of these ids is neither a contact nor a member of the group. For a deleted contact, send its uid.',
+									'Nothing was changed: one of contactIds is not a contact. For a deleted contact, send its uid in uids.',
 									'not_found',
 								);
 							});
-							return changeMembers(card, [], uids);
+							// Never looked up as an id: somebody else's card can have that name.
+							if (!given.every((uid) => members.has(sameUid(uid))))
+								throw new ICloudContactsError(
+									'Nothing was changed: one of uids is not in the group.',
+									'not_found',
+								);
+							return changeMembers(card, [], [...uids, ...given]);
 						},
 					),
 				),

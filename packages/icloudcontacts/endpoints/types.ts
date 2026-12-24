@@ -234,7 +234,7 @@ export const schemas = {
 				.array(z.string())
 				.nullable()
 				.describe(
-					'Ids of groups that could not be read or changed, so they may still count this contact. Take it out with groups.removeContacts and the uid. null: iCloud did not say which groups there are.',
+					'Ids of groups that could not be read or changed, so they may still count this contact. Take it out with groups.removeContacts and its uid in uids. null: iCloud did not say which groups there are.',
 				),
 		}),
 	},
@@ -319,7 +319,26 @@ export const schemas = {
 		output: z.object({ deleted: z.literal(true), groupId: z.string() }),
 	},
 	groupsAddContacts: { input: members, output: group },
-	groupsRemoveContacts: { input: members, output: group },
+	groupsRemoveContacts: {
+		input: z
+			.strictObject({
+				groupId,
+				contactIds: members.shape.contactIds.optional(),
+				uids: z
+					.array(z.string().min(1))
+					.min(1)
+					.max(200)
+					.optional()
+					.describe(
+						'People to take out by the uid on their card, for a contact that was deleted: contacts.delete returns it.',
+					),
+			})
+			.refine(
+				(input) => Boolean(input.contactIds || input.uids),
+				'send contactIds or uids',
+			),
+		output: group,
+	},
 } as const;
 
 type Schemas = typeof schemas;

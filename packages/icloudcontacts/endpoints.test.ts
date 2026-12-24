@@ -539,7 +539,7 @@ describe('what CodeRabbit found', () => {
 		]);
 		await api.groups.removeContacts({
 			groupId: 'g.vcf',
-			contactIds: [uid as string],
+			uids: [uid as string],
 		});
 		expect(await count()).toEqual([
 			['Friends', 0],
@@ -550,7 +550,7 @@ describe('what CodeRabbit found', () => {
 				groupId: 'g.vcf',
 				contactIds: ['nobody.vcf'],
 			}),
-		).rejects.toThrow(/neither a contact nor a member/);
+		).rejects.toThrow(/not a contact/);
 		icloud.queue.push(({ body }) =>
 			body.includes('KIND') ? new Response(null, { status: 500 }) : null,
 		);
@@ -575,10 +575,13 @@ describe('what CodeRabbit found', () => {
 			'g.vcf',
 			group('g', 'Friends', 'member-1', 'ana-01', 'person.vcf', gone),
 		);
-		const left = async (contactId: string) => {
+		const left = async (
+			contactId: string,
+			field: 'contactIds' | 'uids' = 'contactIds',
+		) => {
 			await api.groups.removeContacts({
 				groupId: 'g.vcf',
-				contactIds: [contactId],
+				[field]: [contactId],
 			});
 			return icloud
 				.vcf('g.vcf')
@@ -591,13 +594,21 @@ describe('what CodeRabbit found', () => {
 		icloud.cards.delete('member-1.vcf');
 		await expect(left('member-1.vcf')).rejects.toThrow(/send its uid/);
 		// Another spelling is another uid, unless it is a UUID.
-		await expect(left('ANA-01')).rejects.toThrow(/neither/);
-		expect(await left('person.vcf')).toEqual(['member-1', 'ana-01', gone]);
-		expect(await left(`${gone.toLowerCase()}.vcf`)).toEqual([
+		await expect(left('ANA-01', 'uids')).rejects.toThrow(/not in the group/);
+		await expect(left('ana-01')).rejects.toThrow(/not a contact/);
+		// A uid can look like the file of somebody else, who is in the group too.
+		icloud.put('person.vcf', vcf('member-1', 'Not Person'));
+		expect(await left('person.vcf', 'uids')).toEqual([
 			'member-1',
 			'ana-01',
+			gone,
 		]);
-		expect(await left('member-1')).toEqual(['ana-01']);
+		expect(await left('person.vcf')).toEqual(['ana-01', gone]);
+		expect(await left(`${gone.toLowerCase()}.vcf`)).toEqual(['ana-01']);
+		expect(await left('ana-01', 'uids')).toBeUndefined();
+		await expect(
+			api.groups.removeContacts({ groupId: 'g.vcf' }),
+		).rejects.toThrow(/contactIds or uids/);
 	});
 
 	it('a card that says something else is not proof, whatever its stamp', async () => {

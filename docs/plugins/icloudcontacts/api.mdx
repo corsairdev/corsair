@@ -219,7 +219,7 @@ await corsair.icloudcontacts.api.contacts.delete({ contactId: '5EE84432-9B5A-47B
 | `deleted` | `true` | Yes | — |
 | `contactId` | `string` | Yes | — |
 | `uid` | `string \| null` | Yes | — |
-| `stillInGroups` | `string[] \| null` | Yes | Ids of groups that could not be read or changed, so they may still count this contact. Take it out with groups.removeContacts and the uid. null: iCloud did not say which groups there are. |
+| `stillInGroups` | `string[] \| null` | Yes | Ids of groups that could not be read or changed, so they may still count this contact. Take it out with groups.removeContacts and its uid in uids. null: iCloud did not say which groups there are. |
 
 
 
@@ -661,7 +661,7 @@ await corsair.icloudcontacts.api.contacts.list({ limit: 100 });
 
 `contacts.search`
 
-Find contacts by name, email, phone number, company, place or note. Accents, case and phone formats do not matter. A full email or phone number finds only who has it. Check the name before you write to or call someone
+Find contacts by name, email, phone number, company, place or note. Accents, case and phone formats do not matter. A full email finds only who has it. A full phone number also finds one that differs only by a missing country or area code. Check the name before you write to or call someone
 
 **Risk:** `read`
 
@@ -1213,7 +1213,7 @@ await corsair.icloudcontacts.api.groups.list({});
 
 `groups.removeContacts`
 
-Take contacts out of a group. The contacts themselves stay. For someone who was deleted, send the uid that contacts.delete returned
+Take contacts out of a group. The contacts themselves stay. For someone who was deleted, send the uid that contacts.delete returned, in uids
 
 **Risk:** `write`
 
@@ -1229,7 +1229,8 @@ await corsair.icloudcontacts.api.groups.removeContacts({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `groupId` | `string` | Yes | Group id from groups.list. |
-| `contactIds` | `string[]` | Yes | — |
+| `contactIds` | `string[]` | No | — |
+| `uids` | `string[]` | No | People to take out by the uid on their card, for a contact that was deleted: contacts.delete returns it. |
 
 
 

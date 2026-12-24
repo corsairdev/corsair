@@ -293,7 +293,8 @@ function png(size: number): Buffer {
 			[contactId, second].sort(),
 		);
 		expect(nextCursor).toBeNull();
-		await api.groups.removeContacts({ groupId, contactIds: [second] });
+		const { uid } = (await api.contacts.get({ contactId: second })).contact;
+		await api.groups.removeContacts({ groupId, uids: [uid as string] });
 		expect(
 			(await api.contacts.list({ groupId })).contacts.map(({ id }) => id),
 		).toEqual([contactId]);
