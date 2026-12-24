@@ -69,9 +69,9 @@ pnpm add @corsair-dev/mautic
 | `contacts.listSegments` | `mautic.api.contacts.listSegments` | `read` | List the segments a contact is in. |
 | `contacts.removeUtmTags` | `mautic.api.contacts.removeUtmTags` | `write` | Remove a set of tracking tags from a contact. |
 | `contacts.stopMessages` | `mautic.api.contacts.stopMessages` | `write` | Put a contact on the do-not-contact list of a channel, so Mautic stops sending there. |
-| `contacts.update` | `mautic.api.contacts.update` | `write` | Change a contact's fields, tags or owner. Another contact with the same value in a unique field you made is merged into this one for good. The account's automations may message the customer. |
+| `contacts.update` | `mautic.api.contacts.update` | `write` | Change a contact's fields, tags or owner. Fields that identify a contact, such as email, are refused here. The account's automations may message the customer. |
 | `contacts.updateAndMerge` | `mautic.api.contacts.updateAndMerge` | `destructive` | Change a contact, email address included. If another contact has the same address, Mautic merges it into this one for good. The account's automations may message the customer. |
-| `contacts.updateMany` | `mautic.api.contacts.updateMany` | `write` | Change up to 200 contacts at once. Email addresses can't be changed here. The account's automations may message the customer. Check statusCodes for the ones that failed. |
+| `contacts.updateMany` | `mautic.api.contacts.updateMany` | `write` | Change up to 200 contacts at once. Fields that identify a contact, such as email, are refused here. The account's automations may message the customer. Check statusCodes for the ones that failed. |
 | `customFields.create` | `mautic.api.customFields.create` | `write` | Create a contact or company field. |
 | `customFields.delete` | `mautic.api.customFields.delete` | `destructive` | Delete a field with its values on every record. |
 | `customFields.get` | `mautic.api.customFields.get` | `read` | Get one contact or company field. |

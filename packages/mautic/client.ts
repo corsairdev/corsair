@@ -238,12 +238,50 @@ async function request(
 	}
 }
 
+// A plain update must not merge contacts, and the owner decides which fields identify one.
+async function refuseUniqueFields(key: string, id: string, args: unknown) {
+	const { fields, contacts } = args as {
+		fields?: object;
+		contacts?: { fields?: object }[];
+	};
+	const used = new Set(
+		[fields, ...(contacts ?? []).map((row) => row.fields)].flatMap((row) =>
+			Object.keys(row ?? {}),
+		),
+	);
+	for (let start = 0; used.size; start += 100) {
+		const reply = (await send(key, 'customFields.list', {
+			object: 'contact',
+			start,
+			limit: 100,
+		})) as {
+			fields?: Record<string, { alias?: string; isUniqueIdentifier?: unknown }>;
+		} | null;
+		if (!reply?.fields)
+			throw new Error(
+				`Mautic ${id}: could not check which fields identify a contact.`,
+			);
+		const rows = Object.values(reply.fields);
+		const unique = rows.find(
+			(row) =>
+				used.has(String(row.alias)) && Boolean(Number(row.isUniqueIdentifier)),
+		);
+		if (unique)
+			throw new Error(
+				`Mautic ${id}: ${unique.alias} identifies a contact here, and Mautic merges contacts that share it. Use contacts.updateAndMerge.`,
+			);
+		if (rows.length < 100) return;
+	}
+}
+
 export async function send(
 	key: string,
 	id: keyof typeof routes,
 	// The operation's own input schema has already checked these values.
 	args: Record<string, unknown>,
-) {
+): Promise<unknown> {
+	if (id === 'contacts.update' || id === 'contacts.updateMany')
+		await refuseUniqueFields(key, id, args);
 	const connection: Connection = JSON.parse(key);
 	const { credentials } = connection;
 	if (!credentials)

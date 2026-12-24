@@ -1300,7 +1300,7 @@ export const mauticEndpointInputSchemas = {
 		id: segment,
 		fields: plainValues
 			.describe(
-				'Field values by alias, such as firstname or email. Mautic skips a value of 0',
+				'Field values by alias, such as firstname. Fields that identify a contact, such as email, go through contacts.updateAndMerge. Mautic skips a value of 0',
 			)
 			.optional(),
 		tags: z
@@ -1761,7 +1761,7 @@ export const mauticEndpointInputSchemas = {
 	'campaigns.get': z.strictObject({ id: segment }),
 	'campaigns.create': z
 		.strictObject({
-			name: z.string().describe('Campaign name is the only required field'),
+			name: z.string().describe('Name of the campaign'),
 			alias: z
 				.string()
 				.describe('Used to generate the URL for the Campaign')
@@ -1794,10 +1794,7 @@ export const mauticEndpointInputSchemas = {
 	'campaigns.update': z
 		.strictObject({
 			id: segment,
-			name: z
-				.string()
-				.describe('Campaign name is the only required field')
-				.optional(),
+			name: z.string().describe('Name of the campaign').optional(),
 			alias: z
 				.string()
 				.describe('Used to generate the URL for the Campaign')
@@ -2795,9 +2792,13 @@ export const mauticEndpointInputSchemas = {
 				)
 				.optional(),
 		})
-		.refine((v) => !v.file || (v.storageLocation && v.title), {
-			message: 'Send storageLocation and title with file',
-		}),
+		.refine(
+			(v) =>
+				!v.file ||
+				v.storageLocation === 'local' ||
+				(v.storageLocation === 'remote' && v.title),
+			{ message: 'Send storageLocation with file, and title too for remote' },
+		),
 	'assets.delete': z.strictObject({ id: segment }),
 	'files.list': z.strictObject({
 		dir: segment.describe(

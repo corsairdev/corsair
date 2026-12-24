@@ -2530,14 +2530,14 @@ await corsair.mautic.api.contacts.stopMessages({
 
 `contacts.update`
 
-Change a contact's fields, tags or owner. Another contact with the same value in a unique field you made is merged into this one for good. The account's automations may message the customer.
+Change a contact's fields, tags or owner. Fields that identify a contact, such as email, are refused here. The account's automations may message the customer.
 
 **Risk:** `write`
 
 ```ts
 await corsair.mautic.api.contacts.update({
 	id: 47,
-	fields: { city: 'Boston' },
+	tags: ['webinar'],
 });
 ```
 
@@ -2546,7 +2546,7 @@ await corsair.mautic.api.contacts.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
-| `fields` | `Record<string, string \| number \| boolean \| null \| (string \| number)[]>` | No | Field values by alias, such as firstname or email. Mautic skips a value of 0 |
+| `fields` | `Record<string, string \| number \| boolean \| null \| (string \| number)[]>` | No | Field values by alias, such as firstname. Fields that identify a contact, such as email, go through contacts.updateAndMerge. Mautic skips a value of 0 |
 | `tags` | `string[]` | No | Tags to add. A minus in front removes one, such as -lead |
 | `owner` | `string \| number` | No | User ID of the owner. An ID that does not exist clears the owner |
 | `ipAddress` | `string` | No | — |
@@ -2832,7 +2832,7 @@ await corsair.mautic.api.contacts.updateAndMerge({
 
 `contacts.updateMany`
 
-Change up to 200 contacts at once. Email addresses can't be changed here. The account's automations may message the customer. Check statusCodes for the ones that failed.
+Change up to 200 contacts at once. Fields that identify a contact, such as email, are refused here. The account's automations may message the customer. Check statusCodes for the ones that failed.
 
 **Risk:** `write`
 
@@ -2840,7 +2840,7 @@ Change up to 200 contacts at once. Email addresses can't be changed here. The ac
 await corsair.mautic.api.contacts.updateMany({
 	contacts: [{
 		id: 47,
-		fields: { city: 'Boston' },
+		tags: ['webinar'],
 	}],
 });
 ```

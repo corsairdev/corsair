@@ -62,7 +62,7 @@ export const routes = {
 		path: '/contacts/{id}/edit',
 		riskLevel: 'write',
 		description:
-			"Change a contact's fields, tags or owner. Another contact with the same value in a unique field you made is merged into this one for good. The account's automations may message the customer.",
+			"Change a contact's fields, tags or owner. Fields that identify a contact, such as email, are refused here. The account's automations may message the customer.",
 		query: [],
 		spread: 'fields',
 	},
@@ -97,7 +97,7 @@ export const routes = {
 		path: '/contacts/batch/edit',
 		riskLevel: 'write',
 		description:
-			"Change up to 200 contacts at once. Email addresses can't be changed here. The account's automations may message the customer. Check statusCodes for the ones that failed.",
+			"Change up to 200 contacts at once. Fields that identify a contact, such as email, are refused here. The account's automations may message the customer. Check statusCodes for the ones that failed.",
 		query: [],
 		raw: 'contacts',
 		rows: true,

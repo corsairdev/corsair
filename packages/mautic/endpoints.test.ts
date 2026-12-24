@@ -230,6 +230,36 @@ describe('Mautic behaviour', () => {
 		}
 	});
 
+	it('refuses a field that identifies contacts, and saves any other', async () => {
+		const field = (alias: string, isUniqueIdentifier: unknown) => ({
+			alias,
+			isUniqueIdentifier,
+		});
+		const list = { total: 2, fields: [field('city', 0), field('member', 1)] };
+		mock.mockResolvedValueOnce(vendorReply(list));
+		await expect(
+			app.mautic.api.contacts.update({ id: 47, fields: { member: 'M1' } }),
+		).rejects.toThrow('Use contacts.updateAndMerge');
+		expect(mock).toHaveBeenCalledTimes(1);
+		mock.mockResolvedValueOnce(new Response('', { status: 403 }));
+		await expect(
+			app.mautic.api.contacts.updateMany({
+				contacts: [{ id: 47, fields: { member: 'M1' } }],
+			}),
+		).rejects.toMatchObject({ status: 403 });
+		mock
+			.mockReset()
+			.mockResolvedValueOnce(vendorReply(list))
+			.mockResolvedValueOnce(vendorReply(row('contacts.update').response));
+		await app.mautic.api.contacts.update({
+			id: 47,
+			fields: { city: 'Boston' },
+		});
+		expect(JSON.parse(String(mock.mock.calls[1]?.[1]?.body))).toEqual({
+			city: 'Boston',
+		});
+	});
+
 	it('asks for what Mautic needs to save a campaign or user', () => {
 		const { lists: _, ...noSource } = row('campaigns.create').args as {
 			lists: object[];
