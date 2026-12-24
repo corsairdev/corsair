@@ -5,6 +5,7 @@ import type {
 	RawWebhookRequest,
 } from 'corsair/core';
 import { z } from 'zod';
+import type { Unchecked } from './client';
 import { events } from './events';
 import type { SallaContext, SallaPluginOptions } from './index';
 import { subscribe, unsubscribe } from './subscribe';
@@ -21,7 +22,7 @@ function header(headers: Headers, name: string) {
 	return found.length === 1 && typeof value === 'string' ? value : undefined;
 }
 // The body is untrusted until the signature is checked.
-function json(body: unknown): unknown {
+function json(body: Unchecked): Unchecked {
 	if (typeof body !== 'string') return body;
 	try {
 		return JSON.parse(body);
@@ -58,9 +59,9 @@ const response = z.object({
 		.describe('The ID of the order, product, customer or other record.'),
 	orderId: id.optional(),
 });
-const typeOf = (_: Headers, body: unknown) =>
+const typeOf = (_: Headers, body: Unchecked) =>
 	payload.safeParse(body).data?.event;
-const dataOf = (_: Headers, body: unknown) => {
+const dataOf = (_: Headers, body: Unchecked) => {
 	const found = payload.safeParse(body).data;
 	return (
 		found && {
@@ -89,7 +90,7 @@ function verify({ headers, rawBody }: Delivery, secret: string) {
 type Event = keyof typeof events;
 type Data = z.infer<typeof response>;
 
-function eventOf(headers: Headers, body: unknown): Event | undefined {
+function eventOf(headers: Headers, body: Unchecked): Event | undefined {
 	const type = typeOf(headers, json(body));
 	return (Object.keys(events) as Event[]).find((name) => events[name] === type);
 }

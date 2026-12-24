@@ -66,7 +66,7 @@ const uploads: Record<
 		path: string;
 		/** The form field Salla reads the file from. */
 		field: 'file' | 'photo';
-		riskLevel: 'write' | 'destructive';
+		riskLevel: 'destructive';
 		description: string;
 	}
 > = {
@@ -101,29 +101,30 @@ const uploads: Record<
 	'productMedia.addImage': {
 		path: '/products/{product}/images',
 		field: 'photo',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add an image to a product. A product can have 10. A new product that is set to sell appears in the store after its first image.',
+			'Add an image to a product. A product can have 10. A product that is set to sell appears in the store after its first image.',
 	},
 	'productMedia.addImageBySku': {
 		path: '/products/sku/{sku}/images',
 		field: 'photo',
-		riskLevel: 'write',
-		description: 'Add an image to a product by its SKU.',
+		riskLevel: 'destructive',
+		description:
+			'Add an image to a product by its SKU. A product that is set to sell appears in the store after its first image.',
 	},
 	'productMedia.updateImage': {
 		path: '/products/images/{image}',
 		field: 'photo',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Replace a product image, its place or its text. products.get returns the image ID.',
 	},
 	'digital.addFile': {
 		path: '/products/{product}/digital-files',
 		field: 'file',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add a file of up to 25 MB that buyers of a digital product get.',
+			'Add a file of up to 25 MB that buyers of a digital product get. A downloaded file cannot be taken back.',
 	},
 };
 const names = Object.keys(inputs) as Name[];
@@ -137,7 +138,7 @@ const uploadMeta = Object.fromEntries(
 		const { description, riskLevel } = uploads[name];
 		return [name, { description, riskLevel }];
 	}),
-) as Record<Name, { description: string; riskLevel: 'write' | 'destructive' }>;
+) as Record<Name, { description: string; riskLevel: 'destructive' }>;
 const uploadSchemas = Object.fromEntries(
 	names.map((name) => [name, { input: inputs[name], output: done }]),
 ) as { [K in Name]: { input: (typeof inputs)[K]; output: typeof done } };
@@ -195,9 +196,9 @@ function uploader<K extends Name>(
 		const output = done.safeParse(raw);
 		if (!output.success)
 			throw new Error(
-				'Invalid or empty Salla ' +
+				'Salla accepted ' +
 					name +
-					' response. Check the outcome before retrying.',
+					', but its reply was unexpected. Check the outcome before retrying.',
 			);
 		return output.data;
 	};

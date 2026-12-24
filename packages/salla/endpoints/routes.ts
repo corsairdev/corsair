@@ -15,6 +15,8 @@ export type Route = {
 	host?: string;
 	/** Media type of a reply that is not JSON. It comes back as text. */
 	accept?: string;
+	/** The reply says nothing beyond success. The operation returns null. */
+	empty?: true;
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -349,7 +351,7 @@ export const routes = {
 		method: 'POST',
 		path: '/products/{product}/digital-codes',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Add codes to a product that sells codes. Buyers get one each.',
 	},
@@ -403,7 +405,8 @@ export const routes = {
 		path: '/categories',
 		query: [],
 		riskLevel: 'write',
-		description: 'Create a category.',
+		description: 'Create a hidden category. Show it with categories.update.',
+		fixed: { status: 'hidden' },
 	},
 	'categories.update': {
 		method: 'PUT',
@@ -815,14 +818,16 @@ export const routes = {
 		path: '/customers',
 		query: [],
 		riskLevel: 'write',
-		description: 'Add a customer.',
+		description:
+			'Add a customer. Put them in a group with customerGroups.addCustomers.',
 	},
 	'customers.update': {
 		method: 'PUT',
 		path: '/customers/{customer}',
 		query: [],
 		riskLevel: 'write',
-		description: 'Edit a customer. Fields left out keep their values.',
+		description:
+			'Edit a customer. Fields left out keep their values. Use customerGroups.addCustomers for groups.',
 	},
 	'customers.delete': {
 		method: 'DELETE',
@@ -842,7 +847,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/customers/blacklist/{customer}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Let a banned customer place orders again.',
 	},
 	'customerGroups.list': {
@@ -858,14 +863,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a customer group with conditions for who belongs to it.',
+			'Create a customer group with conditions for who belongs to it. Set its payment and shipping methods with customerGroups.update.',
 	},
 	'customerGroups.update': {
 		method: 'PUT',
 		path: '/customers/groups/{group}',
 		query: [],
-		riskLevel: 'write',
-		description: 'Change the name or conditions of a customer group.',
+		riskLevel: 'destructive',
+		description:
+			'Change the name, conditions, payment methods or shipping of a customer group. This decides who belongs to it and how they can pay and get orders.',
 	},
 	'customerGroups.delete': {
 		method: 'DELETE',
@@ -878,8 +884,9 @@ export const routes = {
 		method: 'POST',
 		path: '/customers/groups/add_customers',
 		query: [],
-		riskLevel: 'write',
-		description: 'Add customers to a group.',
+		riskLevel: 'destructive',
+		description:
+			'Add customers to a group. They get its payment and shipping methods.',
 	},
 	'customerGroups.updateDefault': {
 		method: 'POST',

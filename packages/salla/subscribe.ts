@@ -5,6 +5,7 @@ import type {
 import { WebhookSubscribeError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
+import type { Unchecked } from './client';
 import { send, withRenewal } from './client';
 import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
@@ -29,13 +30,16 @@ const page = z.looseObject({
 		})
 		.nullish(),
 });
+const catalog = z.looseObject({
+	data: z.array(z.looseObject({ event: z.string().nullish() })),
+});
 const removeAll: Route = { ...routes['webhooks.delete'], query: ['url'] };
 
 async function call(
 	ctx: Context,
 	name: string,
 	route: Route,
-	args: Record<string, unknown>,
+	args: Record<string, Unchecked>,
 ) {
 	try {
 		return await withRenewal(ctx, 'destructive', (key) =>
@@ -74,6 +78,15 @@ export async function subscribe(
 	ctx: Context,
 	{ target, secret }: WebhookSubscribeRequest,
 ): Promise<WebhookSubscription> {
+	// A store takes only the events on this list. The add-ons it has decide the rest.
+	const { data: offered } = catalog.parse(
+		await call(ctx, 'webhooks.listEvents', routes['webhooks.listEvents'], {}),
+	);
+	const wanted = Object.values(events).filter((name) =>
+		offered.some(({ event }) => event === name),
+	);
+	if (!wanted.length)
+		throw new Error('Salla lists none of the events this plugin handles.');
 	const signing = { security_strategy: 'signature', secret };
 	const have = await ours(ctx, target);
 	const names = new Set(have.map(({ event }) => event));
@@ -87,7 +100,7 @@ export async function subscribe(
 						body: { url: target, ...signing },
 					}),
 		),
-		...Object.values(events)
+		...wanted
 			.filter((event) => !names.has(event))
 			.map(
 				(event) => () =>
@@ -110,6 +123,16 @@ export async function subscribe(
 		// Nothing is still on its way when this fails and Hub tries again.
 		for (const one of done) if (one.status === 'rejected') throw one.reason;
 	}
+	// Salla's page can be read as one webhook for each address, so look again.
+	const saved = new Set((await ours(ctx, target)).map(({ event }) => event));
+	const missing = wanted.filter((event) => !saved.has(event));
+	if (missing.length)
+		throw new Error(
+			'Salla did not keep the webhooks for ' +
+				missing.slice(0, 5).join(', ') +
+				(missing.length > 5 ? ' and ' + (missing.length - 5) + ' more' : '') +
+				'.',
+		);
 	return { vendorId: target };
 }
 

@@ -41,7 +41,7 @@ pnpm add @corsair-dev/salla
 | `brands.update` | `salla.api.brands.update` | `write` | Edit a brand. Fields left out keep their values. |
 | `carts.getAbandoned` | `salla.api.carts.getAbandoned` | `read` | Read one abandoned cart with its items and customer. |
 | `carts.listAbandoned` | `salla.api.carts.listAbandoned` | `read` | List carts that shoppers left without paying. |
-| `categories.create` | `salla.api.categories.create` | `write` | Create a category. |
+| `categories.create` | `salla.api.categories.create` | `write` | Create a hidden category. Show it with categories.update. |
 | `categories.delete` | `salla.api.categories.delete` | `destructive` | Delete a category. |
 | `categories.get` | `salla.api.categories.get` | `read` | Read one category. |
 | `categories.list` | `salla.api.categories.list` | `read` | List categories. Filter by keyword or status. |
@@ -63,20 +63,20 @@ pnpm add @corsair-dev/salla
 | `currencies.activate` | `salla.api.currencies.activate` | `destructive` | Turn currencies on or off for shoppers. |
 | `currencies.list` | `salla.api.currencies.list` | `read` | List the currencies of the store. |
 | `currencies.listAvailable` | `salla.api.currencies.listAvailable` | `read` | List all the currencies a store can use. |
-| `customerGroups.addCustomers` | `salla.api.customerGroups.addCustomers` | `write` | Add customers to a group. |
-| `customerGroups.create` | `salla.api.customerGroups.create` | `write` | Create a customer group with conditions for who belongs to it. |
+| `customerGroups.addCustomers` | `salla.api.customerGroups.addCustomers` | `destructive` | Add customers to a group. They get its payment and shipping methods. |
+| `customerGroups.create` | `salla.api.customerGroups.create` | `write` | Create a customer group with conditions for who belongs to it. Set its payment and shipping methods with customerGroups.update. |
 | `customerGroups.delete` | `salla.api.customerGroups.delete` | `destructive` | Delete a customer group. Its customers stay. |
 | `customerGroups.list` | `salla.api.customerGroups.list` | `read` | List customer groups. |
-| `customerGroups.update` | `salla.api.customerGroups.update` | `write` | Change the name or conditions of a customer group. |
+| `customerGroups.update` | `salla.api.customerGroups.update` | `destructive` | Change the name, conditions, payment methods or shipping of a customer group. This decides who belongs to it and how they can pay and get orders. |
 | `customerGroups.updateDefault` | `salla.api.customerGroups.updateDefault` | `destructive` | Change the payment and shipping methods that customers in the default group can use. |
 | `customers.ban` | `salla.api.customers.ban` | `destructive` | Stop a customer from placing orders. |
-| `customers.create` | `salla.api.customers.create` | `write` | Add a customer. |
+| `customers.create` | `salla.api.customers.create` | `write` | Add a customer. Put them in a group with customerGroups.addCustomers. |
 | `customers.delete` | `salla.api.customers.delete` | `destructive` | Delete a customer. |
 | `customers.get` | `salla.api.customers.get` | `read` | Read one customer. |
 | `customers.importFile` | `salla.api.customers.importFile` | `destructive` | Add and change customers from an Excel file of up to 25 MB. Salla works through it in the background. |
 | `customers.list` | `salla.api.customers.list` | `read` | List customers. Filter by keyword or date. Salla allows 500 customer calls in 10 minutes. |
-| `customers.unban` | `salla.api.customers.unban` | `write` | Let a banned customer place orders again. |
-| `customers.update` | `salla.api.customers.update` | `write` | Edit a customer. Fields left out keep their values. |
+| `customers.unban` | `salla.api.customers.unban` | `destructive` | Let a banned customer place orders again. |
+| `customers.update` | `salla.api.customers.update` | `write` | Edit a customer. Fields left out keep their values. Use customerGroups.addCustomers for groups. |
 | `customUrls.exportFile` | `salla.api.customUrls.exportFile` | `read` | Download the web addresses of store pages as an Excel file. Edit it and pass it to customUrls.importFile. |
 | `customUrls.importFile` | `salla.api.customUrls.importFile` | `destructive` | Change the web addresses of store pages from the file customUrls.exportFile returns. Old links can break. |
 | `deliveryPromises.get` | `salla.api.deliveryPromises.get` | `read` | Read one delivery promise. |
@@ -87,8 +87,8 @@ pnpm add @corsair-dev/salla
 | `deliveryZones.get` | `salla.api.deliveryZones.get` | `read` | Read one delivery area. Only apps that Salla allows can do this. |
 | `deliveryZones.list` | `salla.api.deliveryZones.list` | `read` | List the areas each branch delivers to. Only apps that Salla allows can do this. |
 | `deliveryZones.update` | `salla.api.deliveryZones.update` | `destructive` | Change an area that a branch delivers to. Only apps that Salla allows can do this. |
-| `digital.addCodes` | `salla.api.digital.addCodes` | `write` | Add codes to a product that sells codes. Buyers get one each. |
-| `digital.addFile` | `salla.api.digital.addFile` | `write` | Add a file of up to 25 MB that buyers of a digital product get. |
+| `digital.addCodes` | `salla.api.digital.addCodes` | `destructive` | Add codes to a product that sells codes. Buyers get one each. |
+| `digital.addFile` | `salla.api.digital.addFile` | `destructive` | Add a file of up to 25 MB that buyers of a digital product get. A downloaded file cannot be taken back. |
 | `digital.deleteFile` | `salla.api.digital.deleteFile` | `destructive` | Delete a file from a digital product. |
 | `dns.create` | `salla.api.dns.create` | `destructive` | Add a DNS record to the store domain. A wrong record can take the store or its email offline. |
 | `dns.delete` | `salla.api.dns.delete` | `destructive` | Delete a DNS record of the store domain. This can take the store or its email offline. |
@@ -165,12 +165,12 @@ pnpm add @corsair-dev/salla
 | `payments.getBank` | `salla.api.payments.getBank` | `read` | Read one bank account that receives payments. |
 | `payments.listBanks` | `salla.api.payments.listBanks` | `read` | List the bank accounts that receive payments. |
 | `payments.listMethods` | `salla.api.payments.listMethods` | `read` | List the payment methods of the store. |
-| `productMedia.addImage` | `salla.api.productMedia.addImage` | `write` | Add an image to a product. A product can have 10. A new product that is set to sell appears in the store after its first image. |
-| `productMedia.addImageBySku` | `salla.api.productMedia.addImageBySku` | `write` | Add an image to a product by its SKU. |
+| `productMedia.addImage` | `salla.api.productMedia.addImage` | `destructive` | Add an image to a product. A product can have 10. A product that is set to sell appears in the store after its first image. |
+| `productMedia.addImageBySku` | `salla.api.productMedia.addImageBySku` | `destructive` | Add an image to a product by its SKU. A product that is set to sell appears in the store after its first image. |
 | `productMedia.addVideo` | `salla.api.productMedia.addVideo` | `write` | Add a YouTube video to a product. |
 | `productMedia.addVideoBySku` | `salla.api.productMedia.addVideoBySku` | `write` | Add a YouTube video to a product by its SKU. |
 | `productMedia.delete` | `salla.api.productMedia.delete` | `destructive` | Delete an image from a product. |
-| `productMedia.updateImage` | `salla.api.productMedia.updateImage` | `write` | Replace a product image, its place or its text. products.get returns the image ID. |
+| `productMedia.updateImage` | `salla.api.productMedia.updateImage` | `destructive` | Replace a product image, its place or its text. products.get returns the image ID. |
 | `productOptions.addValue` | `salla.api.productOptions.addValue` | `destructive` | Add a value to a product option. This creates a new variant. |
 | `productOptions.create` | `salla.api.productOptions.create` | `destructive` | Add an option such as size or color to a product. New variants need a price before they can sell. |
 | `productOptions.delete` | `salla.api.productOptions.delete` | `destructive` | Delete a product option with its values and variants. |

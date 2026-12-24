@@ -3292,16 +3292,6 @@ const outCustomer = z.looseObject({
 	total_points: numeric.nullish(),
 	wallet_balance: numeric.nullish(),
 });
-const inCustomerRequestBody = z.strictObject({
-	first_name: z.string().optional(),
-	last_name: z.string().optional(),
-	mobile: z.string().optional(),
-	mobile_code_country: z.string().optional(),
-	email: z.string().optional(),
-	gender: z.enum(['male', 'female']).optional(),
-	birthday: z.string().optional(),
-	groups: z.array(z.union([z.number().int(), z.string()])).optional(),
-});
 const outCustomerResponseBody = z.looseObject({
 	status: numeric.nullish(),
 	success: z.boolean().nullish(),
@@ -3324,6 +3314,11 @@ const outCustomerGroup = z.looseObject({
 		})
 		.nullish(),
 });
+const outCustomerGroupResponseBody = z.looseObject({
+	status: numeric.nullish(),
+	success: z.boolean().nullish(),
+	data: outCustomerGroup.nullish(),
+});
 const inCustomerGroupRequestBody = z.strictObject({
 	name: z.string().optional(),
 	conditions: z
@@ -3343,11 +3338,6 @@ const inCustomerGroupRequestBody = z.strictObject({
 			shipping: z.array(z.string()).optional(),
 		})
 		.optional(),
-});
-const outCustomerGroupResponseBody = z.looseObject({
-	status: numeric.nullish(),
-	success: z.boolean().nullish(),
-	data: outCustomerGroup.nullish(),
 });
 const inAddCustomerGroupRequestBody = z.strictObject({
 	group_id: identifier.optional(),
@@ -6513,7 +6503,6 @@ export const sallaEndpointInputSchemas = {
 	'categories.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string(),
-			status: z.enum(['active', 'hidden']).optional(),
 			image: z.string().optional(),
 			metadata_title: z.string().optional(),
 			metadata_description: z.string().optional(),
@@ -6957,10 +6946,28 @@ export const sallaEndpointInputSchemas = {
 		customer: segment,
 		fields: z.array(z.string()).optional(),
 	}),
-	'customers.create': z.strictObject({ body: inCustomerRequestBody }),
+	'customers.create': z.strictObject({
+		body: z.strictObject({
+			first_name: z.string().optional(),
+			last_name: z.string().optional(),
+			mobile: z.string().optional(),
+			mobile_code_country: z.string().optional(),
+			email: z.string().optional(),
+			gender: z.enum(['male', 'female']).optional(),
+			birthday: z.string().optional(),
+		}),
+	}),
 	'customers.update': z.strictObject({
 		customer: segment,
-		body: inCustomerRequestBody,
+		body: z.strictObject({
+			first_name: z.string().optional(),
+			last_name: z.string().optional(),
+			mobile: z.string().optional(),
+			mobile_code_country: z.string().optional(),
+			email: z.string().optional(),
+			gender: z.enum(['male', 'female']).optional(),
+			birthday: z.string().optional(),
+		}),
 	}),
 	'customers.delete': z.strictObject({ customer: segment }),
 	'customers.ban': z.strictObject({
@@ -6969,7 +6976,22 @@ export const sallaEndpointInputSchemas = {
 	}),
 	'customers.unban': z.strictObject({ customer: segment }),
 	'customerGroups.list': z.strictObject({ page: z.number().int().optional() }),
-	'customerGroups.create': z.strictObject({ body: inCustomerGroupRequestBody }),
+	'customerGroups.create': z.strictObject({
+		body: z.strictObject({
+			name: z.string().optional(),
+			conditions: z
+				.array(
+					z.strictObject({
+						type: z.string().optional(),
+						symbol: z.enum(['>', '<', 'between']).optional(),
+						value: z.number().optional(),
+						min_value: z.number().optional(),
+						max_value: z.number().optional(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
 	'customerGroups.update': z.strictObject({
 		group: segment,
 		body: inCustomerGroupRequestBody,

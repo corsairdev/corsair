@@ -64,7 +64,7 @@ it.each([
 	const run = (
 		endpoints[group] as unknown as Record<
 			string,
-			(ctx: never, args: object) => Promise<unknown>
+			(ctx: never, args: object) => Promise<object | null>
 		>
 	)[action]!;
 	expect(await run(ctx, { ...args, file })).toEqual(accepted);
@@ -163,16 +163,26 @@ describe('webhook setup', () => {
 	const all = Object.values(events);
 	const rows = (list: string[], url = target) =>
 		list.map((event) => ({ id: event, event, url }));
-	function store(pages: object[][]) {
+	// Salla lists an event once it is made, unless `keeps` says it forgets some.
+	function store(
+		pages: object[][],
+		offered: string[] = all,
+		keeps = Number.MAX_VALUE,
+	) {
 		const made: { event: string; secret: string }[] = [];
 		const removed: string[] = [];
 		const changed: [string, object][] = [];
 		mock().mockImplementation(async (input, init) => {
 			const url = new URL(String(input));
+			if (url.pathname.endsWith('/webhooks/events'))
+				return Response.json({ ...accepted, data: rows(offered) });
 			if (init?.method === 'GET')
 				return Response.json({
 					...accepted,
-					data: pages[Number(url.searchParams.get('page')) - 1] ?? [],
+					data: [
+						...(pages[Number(url.searchParams.get('page')) - 1] ?? []),
+						...rows(made.map((m) => m.event)).slice(-keeps),
+					],
 					pagination: { totalPages: pages.length },
 				});
 			if (init?.method === 'DELETE') {
@@ -231,6 +241,15 @@ describe('webhook setup', () => {
 				secret: 'changed',
 			});
 		expect(made.map((m) => m.event)).toEqual(all.slice(-1));
+	});
+	it('asks only for the events the store offers', async () => {
+		const { made } = store([[]], ['order.created', 'app.installed']);
+		await subscribe(ctx, request);
+		expect(made.map((m) => m.event)).toEqual(['order.created']);
+	});
+	it('fails when Salla keeps one webhook for the address', async () => {
+		store([[]], all, 1);
+		await expect(subscribe(ctx, request)).rejects.toThrow('did not keep');
 	});
 	it('says which scope is missing', async () => {
 		mock().mockResolvedValueOnce(Response.json({}, { status: 403 }));

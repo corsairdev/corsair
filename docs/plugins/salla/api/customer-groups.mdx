@@ -13,9 +13,9 @@ Part of the [Salla API reference](/plugins/salla/api), which lists every operati
 
 `customerGroups.addCustomers`
 
-Add customers to a group.
+Add customers to a group. They get its payment and shipping methods.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.salla.api.customerGroups.addCustomers({
@@ -62,7 +62,7 @@ await corsair.salla.api.customerGroups.addCustomers({
 
 `customerGroups.create`
 
-Create a customer group with conditions for who belongs to it.
+Create a customer group with conditions for who belongs to it. Set its payment and shipping methods with customerGroups.update.
 
 **Risk:** `write`
 
@@ -71,10 +71,6 @@ await corsair.salla.api.customerGroups.create({
 	body: {
 		name: 'VIPCustomers',
 		conditions: [{ type: 'total_sales', symbol: '>', value: 100 }],
-		features: {
-			payment_method: ['credit_card', 'mada', 'bank', 'cod', 'apple_pay', 'stc_pay'],
-			shipping: ['all'],
-		},
 	},
 });
 ```
@@ -96,11 +92,7 @@ await corsair.salla.api.customerGroups.create({
       type?: string,
       symbol?:
     > | < | between, value?: number, min_value?: number, max_value?: number}
-  )[],
-  features?: {
-    payment_method?: string[],
-    shipping?: string[]
-  }
+  )[]
 }
 ```
 </Accordion>
@@ -259,9 +251,9 @@ await corsair.salla.api.customerGroups.list({ page: 1 });
 
 `customerGroups.update`
 
-Change the name or conditions of a customer group.
+Change the name, conditions, payment methods or shipping of a customer group. This decides who belongs to it and how they can pay and get orders.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.salla.api.customerGroups.update({
