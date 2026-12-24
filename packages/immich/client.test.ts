@@ -1,4 +1,5 @@
 import { send, server } from './client';
+import { immichEndpointOutputSchemas } from './endpoints/types';
 import { immich } from './index';
 
 const options = JSON.stringify({
@@ -246,4 +247,15 @@ test('deletes for good only when asked to', async () => {
 		JSON.stringify({ ids: [id] }),
 		JSON.stringify({ ids: [id], force: true }),
 	]);
+});
+
+test('does not call a new key done without its secret', async () => {
+	replies = [json({ id, secret: '' }, 201), json({ id, secret: 'new' }, 201)];
+	const output = immichEndpointOutputSchemas['apiKeys.rotate'];
+	const blank = await send(options, 'apiKeys.rotate', { id });
+	expect(output.safeParse(blank).success).toBe(false);
+	await expect(send(options, 'apiKeys.rotate', { id })).resolves.toEqual({
+		id,
+		secret: 'new',
+	});
 });

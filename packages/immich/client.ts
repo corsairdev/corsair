@@ -141,6 +141,9 @@ function clean(id: string, reply: unknown) {
 	if (/^sharedLinks\.(list|get|create|update)$/.test(id))
 		for (const link of Array.isArray(reply) ? reply : [reply])
 			hide(link, 'password');
+	// A key without its secret is of no use, so the reply must not pass as complete.
+	if (/^apiKeys\.(create|rotate)$/.test(id) && !Object(reply).secret)
+		return { ...Object(reply), secret: undefined };
 	// Addresses of notification services hold their tokens.
 	if (/^(users|adminUsers)\.(get|update)Preferences$/.test(id))
 		hide(appriseNotifications, 'urls');

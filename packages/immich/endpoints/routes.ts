@@ -687,7 +687,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Settle groups of duplicates: keep some assets and move the others to the trash, or delete them for good on a server with the trash switched off. Name every asset of a group. When one asset is kept, it takes over the albums, tags, rating, description, place and visibility of the others.',
+			'Settle groups of duplicates: keep some assets and move the others to the trash, or delete them for good on a server with the trash switched off. Name every asset of a group. When one asset is kept, it takes over the albums, tags, rating and description of the others. It gets a place only when all assets with a place agree, and becomes locked or archived when one of them is.',
 	},
 	'duplicates.dismiss': {
 		method: 'DELETE',
@@ -1339,7 +1339,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the password, end date, slug or rights of a shared link. Only the fields sent are changed. With password null anyone who has the link can open it, and with expiresAt null it never ends.',
+			'Change the password, end date, slug or rights of a shared link. Only the fields sent are changed. Without a slug the link is read first to keep the one it has, which needs the sharedLink.read permission. With password null anyone who has the link can open it, and with expiresAt null it never ends.',
 	},
 	'sharedLinks.delete': {
 		method: 'DELETE',
