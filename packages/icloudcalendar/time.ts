@@ -1,0 +1,365 @@
+// Calendar times. iCalendar stores what the clock on the wall says plus the name
+// of a time zone, so that is what is kept here; real instants are worked out from
+// the zone rules built into Node (Intl), which follow every law change.
+import ICAL from 'ical.js';
+import { ICloudCalendarError } from './dav';
+
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+export const DAY = 24 * 60 * MINUTE;
+
+/** Wall-clock readings are numbers too: the reading as if it were UTC, so adding a day is adding DAY. */
+export type Zone = {
+	/** An IANA name (Europe/Berlin), "UTC", or the name a calendar file made up. */
+	id: string;
+	toUtc(wall: number): number;
+	toWall(utc: number): number;
+};
+
+export type When =
+	| { allDay: true; wall: number }
+	/** No zone: a "floating" time, the same reading wherever you are. */
+	| { allDay: false; wall: number; zone: Zone | null };
+
+const clocks = new Map<string, Intl.DateTimeFormat>();
+function clock(id: string): Intl.DateTimeFormat {
+	let format = clocks.get(id);
+	if (!format) {
+		format = new Intl.DateTimeFormat('en-US', {
+			timeZone: id,
+			calendar: 'gregory',
+			numberingSystem: 'latn',
+			hourCycle: 'h23',
+			year: 'numeric',
+			month: 'numeric',
+			day: 'numeric',
+			hour: 'numeric',
+			minute: 'numeric',
+			second: 'numeric',
+		});
+		clocks.set(id, format);
+	}
+	return format;
+}
+
+function wallIn(id: string, utc: number): number {
+	const at: Record<string, number> = {};
+	for (const { type, value } of clock(id).formatToParts(utc))
+		if (type !== 'literal') at[type] = Number(value);
+	return Date.UTC(
+		at.year ?? 0,
+		(at.month ?? 1) - 1,
+		at.day,
+		at.hour,
+		at.minute,
+		at.second,
+	);
+}
+
+export const UTC: Zone = {
+	id: 'UTC',
+	toUtc: (wall) => wall,
+	toWall: (utc) => utc,
+};
+
+/** A time zone by its IANA name, or null when there is none by that name. */
+export function namedZone(id: string): Zone | null {
+	if (/^(utc|gmt|z|etc\/utc|etc\/gmt)$/i.test(id)) return UTC;
+	// Intl also takes bare offsets such as "+05:30", which have no summer time and no name.
+	if (!/^[A-Za-z]/.test(id)) return null;
+	try {
+		clock(id);
+	} catch {
+		return null;
+	}
+	const offset = (utc: number) =>
+		wallIn(id, utc) - Math.floor(utc / SECOND) * SECOND;
+	return {
+		id,
+		toWall: (utc) => utc + offset(utc),
+		toUtc: (wall) => {
+			const before = offset(wall - DAY);
+			if (offset(wall - before) === before) return wall - before;
+			const after = offset(wall + DAY);
+			if (offset(wall - after) === after) return wall - after;
+			// The clocks skipped this time. RFC 5545 reads it with the offset from before the change.
+			return wall - before;
+		},
+	};
+}
+
+export function zoneOrThrow(id: string): Zone {
+	const zone = namedZone(id);
+	if (!zone)
+		throw new ICloudCalendarError(
+			'timeZone is not a time zone name. Use one like America/New_York or Asia/Kolkata.',
+			'invalid',
+		);
+	return zone;
+}
+
+const pad = (n: number, width = 2) => String(n).padStart(width, '0');
+
+export function icalTime(wall: number, allDay: boolean): ICAL.Time {
+	const at = new Date(wall);
+	return new ICAL.Time(
+		{
+			year: at.getUTCFullYear(),
+			month: at.getUTCMonth() + 1,
+			day: at.getUTCDate(),
+			hour: allDay ? 0 : at.getUTCHours(),
+			minute: allDay ? 0 : at.getUTCMinutes(),
+			second: allDay ? 0 : at.getUTCSeconds(),
+			isDate: allDay,
+		},
+		ICAL.Timezone.localTimezone,
+	);
+}
+
+export const wallOf = (time: ICAL.Time) =>
+	Date.UTC(
+		time.year,
+		time.month - 1,
+		time.day,
+		time.isDate ? 0 : time.hour,
+		time.isDate ? 0 : time.minute,
+		time.isDate ? 0 : time.second,
+	);
+
+/** A zone a calendar file defines for itself, such as Outlook's "Eastern Standard Time". */
+function definedZone(component: ICAL.Component, id: string): Zone {
+	const rules = new ICAL.Timezone({ component, tzid: id });
+	const offset = (wall: number) =>
+		rules.utcOffset(icalTime(wall, false)) * SECOND;
+	return {
+		id,
+		toUtc: (wall) => wall - offset(wall),
+		toWall: (utc) => {
+			const guess = utc + offset(utc);
+			return utc + offset(guess);
+		},
+	};
+}
+
+/** The zone a TZID stands for: a real name first, then the file's own definition. */
+export function zoneFor(tzid: string, file: ICAL.Component): Zone | null {
+	const direct = namedZone(tzid);
+	if (direct) return direct;
+	// Some apps prefix the name: /mozilla.org/20050126_1/Europe/Berlin.
+	const tail = /([A-Z][A-Za-z_]+\/[A-Za-z_+\-/0-9]+)$/.exec(tzid)?.[1];
+	const inside = tail ? namedZone(tail) : null;
+	if (inside) return inside;
+	const own = file
+		.getAllSubcomponents('vtimezone')
+		.find((zone) => zone.getFirstPropertyValue('tzid') === tzid);
+	return own ? definedZone(own, tzid) : null;
+}
+
+/** When something happens as a real instant. Dates and floating times are read in `fallback`. */
+export const instant = (when: When, fallback: Zone) =>
+	(when.allDay ? fallback : (when.zone ?? fallback)).toUtc(when.wall);
+
+const isoDate = (wall: number) => new Date(wall).toISOString().slice(0, 10);
+
+/**
+ * What a caller reads: 2026-12-24 for a whole day, 2026-12-24T09:30:00-05:00
+ * for a time (in `show`, or in the event's own zone), and no offset at all for
+ * a floating one.
+ */
+export function format(when: When, show?: Zone): string {
+	if (when.allDay) return isoDate(when.wall);
+	if (!when.zone) return new Date(when.wall).toISOString().slice(0, 19);
+	const zone = show ?? when.zone;
+	const utc = when.zone.toUtc(when.wall);
+	const wall = zone.toWall(utc);
+	const text = new Date(wall).toISOString().slice(0, 19);
+	if (zone.id === 'UTC') return `${text}Z`;
+	const minutes = Math.round((wall - utc) / MINUTE);
+	const size = Math.abs(minutes);
+	return `${text}${minutes < 0 ? '-' : '+'}${pad(Math.floor(size / 60))}:${pad(size % 60)}`;
+}
+
+const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const DATE_TIME =
+	/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/i;
+
+function wallFromDate(text: string, field: string): number {
+	const wall = Date.parse(`${text}T00:00:00Z`);
+	// Date.parse turns 2026-02-30 into 2 March; a caller's typo should be heard.
+	if (!Number.isFinite(wall) || isoDate(wall) !== text)
+		throw new ICloudCalendarError(`${field} is not a real date.`, 'invalid');
+	return wall;
+}
+
+/**
+ * Reads a time a caller gave. With an offset it is an instant, shown on the clock
+ * of `zone`; without one it is what the clock in `zone` says.
+ */
+export function readWhen(text: string, field: string, zone: Zone | null): When {
+	if (DATE.test(text)) return { allDay: true, wall: wallFromDate(text, field) };
+	const match = DATE_TIME.exec(text);
+	const [, date, hour, minute, second = '0', offset] = match ?? [];
+	if (
+		!date ||
+		Number(hour) > 23 ||
+		Number(minute) > 59 ||
+		Number(second) > 59
+	)
+		throw new ICloudCalendarError(
+			`${field} is not a time. Use 2026-01-15T09:30:00 with timeZone, 2026-01-15T09:30:00-05:00, or 2026-01-15 for a whole day.`,
+			'invalid',
+		);
+	const wall =
+		wallFromDate(date, field) +
+		Number(hour) * 60 * MINUTE +
+		Number(minute) * MINUTE +
+		Number(second) * SECOND;
+	if (!offset) {
+		if (!zone)
+			throw new ICloudCalendarError(
+				`${field} has no time zone. Add timeZone, such as America/New_York, or an offset such as -05:00.`,
+				'invalid',
+			);
+		return { allDay: false, wall, zone };
+	}
+	const [hours = 0, minutes = 0] = /^z$/i.test(offset)
+		? []
+		: [Number(offset.slice(1, 3)), Number(offset.slice(-2))];
+	const ahead = (hours * 60 + minutes) * MINUTE;
+	const utc = wall - (offset.startsWith('-') ? -ahead : ahead);
+	const kept = zone ?? UTC;
+	return { allDay: false, wall: kept.toWall(utc), zone: kept };
+}
+
+// ── VTIMEZONE ───────────────────────────────────────────────────────────────
+
+type Change = { utc: number; from: number; to: number };
+
+/** Every time the zone's offset changes between two instants, to the second. */
+function changes(zone: Zone, start: number, end: number): Change[] {
+	const offset = (utc: number) => zone.toWall(utc) - utc;
+	const found: Change[] = [];
+	for (let at = start; at < end; at += DAY) {
+		const from = offset(at);
+		const to = offset(at + DAY);
+		if (from === to) continue;
+		let low = at;
+		let high = at + DAY;
+		while (high - low > SECOND) {
+			const middle = Math.floor((low + high) / 2 / SECOND) * SECOND;
+			if (offset(middle) === from) low = middle;
+			else high = middle;
+		}
+		found.push({ utc: high, from, to });
+	}
+	return found;
+}
+
+const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+
+/** "The last Sunday of October" as an RRULE, when every one of these changes fits it. */
+function yearlyRule(sameKind: Change[]): string | null {
+	const days = sameKind.map(({ utc, from }) => new Date(utc + from));
+	const first = days[0];
+	if (!first || days.length < 4) return null;
+	const month = first.getUTCMonth();
+	const weekday = first.getUTCDay();
+	const time = first.getTime() % DAY;
+	if (
+		!days.every(
+			(d) =>
+				d.getUTCMonth() === month &&
+				d.getUTCDay() === weekday &&
+				d.getTime() % DAY === time,
+		)
+	)
+		return null;
+	const length = (d: Date) =>
+		new Date(Date.UTC(d.getUTCFullYear(), month + 1, 0)).getUTCDate();
+	const nth = Math.ceil(first.getUTCDate() / 7);
+	const which = days.every((d) => d.getUTCDate() + 7 > length(d))
+		? '-1'
+		: days.every((d) => Math.ceil(d.getUTCDate() / 7) === nth)
+			? String(nth)
+			: null;
+	return which
+		? `FREQ=YEARLY;BYMONTH=${month + 1};BYDAY=${which}${WEEKDAYS[weekday]}`
+		: null;
+}
+
+function observance(
+	kind: 'standard' | 'daylight',
+	from: number,
+	to: number,
+	startWall: number,
+	rule: string | null,
+): ICAL.Component {
+	const part = new ICAL.Component(kind);
+	const offset = (ms: number) => {
+		const minutes = Math.round(ms / MINUTE);
+		return new ICAL.UtcOffset({
+			factor: minutes < 0 ? -1 : 1,
+			hours: Math.floor(Math.abs(minutes) / 60),
+			minutes: Math.abs(minutes) % 60,
+		});
+	};
+	part.addPropertyWithValue('tzoffsetfrom', offset(from));
+	part.addPropertyWithValue('tzoffsetto', offset(to));
+	part.addPropertyWithValue('dtstart', icalTime(startWall, false));
+	if (rule) part.addPropertyWithValue('rrule', ICAL.Recur.fromString(rule));
+	return part;
+}
+
+/**
+ * The VTIMEZONE a file must carry for each zone it names, so a guest's Outlook
+ * reads the same times. A zone with regular summer time gets yearly rules; one
+ * without a pattern (Morocco) gets its changes listed for the next ten years.
+ */
+export function vtimezone(zone: Zone, around: number): ICAL.Component {
+	const component = new ICAL.Component('vtimezone');
+	component.addPropertyWithValue('tzid', zone.id);
+	const year = new Date(around).getUTCFullYear();
+	const start = Date.UTC(year - 1, 0, 1);
+	const offset = (utc: number) => zone.toWall(utc) - utc;
+	const near = changes(zone, start, Date.UTC(year + 5, 0, 1));
+	const kindOf = (change: Change) =>
+		change.to > change.from ? 'daylight' : 'standard';
+	const forward = near.filter((c) => kindOf(c) === 'daylight');
+	const back = near.filter((c) => kindOf(c) === 'standard');
+	const forwardRule = yearlyRule(forward);
+	const backRule = yearlyRule(back);
+	const [firstForward] = forward;
+	const [firstBack] = back;
+	if (forwardRule && backRule && firstForward && firstBack) {
+		for (const [change, rule] of [
+			[firstForward, forwardRule],
+			[firstBack, backRule],
+		] as const)
+			component.addSubcomponent(
+				observance(
+					kindOf(change),
+					change.from,
+					change.to,
+					change.utc + change.from,
+					rule,
+				),
+			);
+		return component;
+	}
+	const base = offset(start);
+	component.addSubcomponent(
+		observance('standard', base, base, start + base, null),
+	);
+	if (near.length)
+		for (const change of changes(zone, start, Date.UTC(year + 11, 0, 1)))
+			component.addSubcomponent(
+				observance(
+					kindOf(change),
+					change.from,
+					change.to,
+					change.utc + change.from,
+					null,
+				),
+			);
+	return component;
+}
