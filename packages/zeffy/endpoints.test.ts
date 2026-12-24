@@ -153,6 +153,13 @@ it('names the refused field and what to do next', async () => {
 		'Zeffy payments.create permission denied 403 (organization_not_verified, field campaign_id). Finish the Stripe verification in Zeffy',
 	);
 });
+it('does not take an unreadable reply for a finished delete', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(new Response('unavailable', { status: 200 }));
+	await expect(call('contacts.remove', { id: 'c1' })).rejects.toThrow(
+		/unreadable.*Check the outcome before retrying/,
+	);
+});
 it('pages with the returned cursor and accepts an empty list', async () => {
 	const mock = intercept();
 	const next = 'pf8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d';
