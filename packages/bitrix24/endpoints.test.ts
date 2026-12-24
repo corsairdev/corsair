@@ -253,6 +253,21 @@ it('opens nothing and invites nobody from a plain write', async () => {
 		fields: { opened: true },
 	});
 });
+it('keeps the pipelines of a new process closed', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(wire.find((c) => c.id === 'smartProcesses.create')!.response),
+	);
+	await call('smartProcesses.create', {
+		fields: { title: 'Private CRM', isCategoriesEnabled: true },
+	});
+	expect(JSON.parse(String(mock.mock.calls[0]![1]!.body))).toEqual({
+		fields: {
+			title: 'Private CRM',
+			isCategoriesEnabled: true,
+			isSetOpenPermissions: false,
+		},
+	});
+});
 it('says the address changed and does not send the credential on', async () => {
 	mock.mockResolvedValueOnce(
 		new Response(null, {

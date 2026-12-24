@@ -223,7 +223,7 @@ pnpm add @corsair-dev/bitrix24
 | `notifications.search` | `bitrix24.api.notifications.search` | `read` | Searches the current user's notifications by text, type, date, and author. |
 | `notifications.sendPersonal` | `bitrix24.api.notifications.sendPersonal` | `destructive` | Sends a personal notification on behalf of the current user. |
 | `notifications.sendSystem` | `bitrix24.api.notifications.sendSystem` | `destructive` | Sends a system notification to a user. |
-| `notifications.setRead` | `bitrix24.api.notifications.setRead` | `write` | Marks the current user's notifications as read or unread. Without ONLY_CURRENT set to Y, every later notification changes too, and ID 0 marks them all as read. |
+| `notifications.setRead` | `bitrix24.api.notifications.setRead` | `write` | Marks the current user's notifications as read or unread. Without ONLY_CURRENT set to Y, every later notification changes too. ID 0 changes them all: to read, or to unread when ACTION is N. |
 | `openChannelChats.get` | `bitrix24.api.openChannelChats.get` | `read` | Returns an Open Channel chat bound to a CRM item: direction, Open Channel, channel, session, chat, and client rating. The method does not return activities of other kinds, such as calls and meetings. |
 | `openChannelChats.list` | `bitrix24.api.openChannelChats.list` | `read` | Returns Open Channel chats bound to a single CRM item, with the Open Channel, channel, session, chat, and client rating. The list includes only Open Channel chats: the method skips activities of other kinds, and they do not take up space on the page. |
 | `permissionFields.list` | `bitrix24.api.permissionFields.list` | `read` | Returns a list of the response fields of permissions.get, which returns the current user's permissions for a CRM item. |
@@ -287,7 +287,7 @@ pnpm add @corsair-dev/bitrix24
 | `settings.get` | `bitrix24.api.settings.get` | `read` | Returns a CRM setting by its id identifier: the current value and the schema of allowed values. |
 | `settings.list` | `bitrix24.api.settings.list` | `read` | Returns the CRM settings available to the user, with their current values and a schema of allowed values. |
 | `settings.set` | `bitrix24.api.settings.set` | `destructive` | Updates the value of a single CRM setting and returns the setting with the new value. |
-| `smartProcesses.create` | `bitrix24.api.smartProcesses.create` | `write` | Creates an SPA type and returns its entityTypeId. Use smartProcesses.update to open its pipelines to everyone. |
+| `smartProcesses.create` | `bitrix24.api.smartProcesses.create` | `write` | Creates an SPA type and returns its entityTypeId. Its pipelines are not opened to everyone. smartProcesses.update can change that for new ones. |
 | `smartProcesses.delete` | `bitrix24.api.smartProcesses.delete` | `destructive` | Deletes an SPA type by its entityTypeId. |
 | `smartProcesses.get` | `bitrix24.api.smartProcesses.get` | `read` | Returns the settings of an SPA type by its entityTypeId. |
 | `smartProcesses.list` | `bitrix24.api.smartProcesses.list` | `read` | Returns SPA types with filtering, sorting, and pagination. |

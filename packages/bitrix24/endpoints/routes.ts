@@ -1164,7 +1164,7 @@ export const routes = {
 		defaults: false,
 		riskLevel: 'write',
 		description:
-			'Creates an SPA type and returns its entityTypeId. Use smartProcesses.update to open its pipelines to everyone.',
+			'Creates an SPA type and returns its entityTypeId. Its pipelines are not opened to everyone. smartProcesses.update can change that for new ones.',
 	},
 	'smartProcesses.delete': {
 		method: 'crm.smartprocess.delete',
@@ -2950,7 +2950,7 @@ export const routes = {
 		defaults: false,
 		riskLevel: 'write',
 		description:
-			"Marks the current user's notifications as read or unread. Without ONLY_CURRENT set to Y, every later notification changes too, and ID 0 marks them all as read.",
+			"Marks the current user's notifications as read or unread. Without ONLY_CURRENT set to Y, every later notification changes too. ID 0 changes them all: to read, or to unread when ACTION is N.",
 	},
 	'notifications.listTypes': {
 		method: 'im.notify.schema.get',

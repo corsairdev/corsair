@@ -325,6 +325,12 @@ export async function send(
 			fields.data = { NAME: f.filename };
 		fields.fileContent = [f.filename, Buffer.from(f.bytes).toString('base64')];
 	}
+	// Bitrix24 opens new pipelines to everyone unless this is sent as false.
+	if (id === 'smartProcesses.create')
+		fields.fields = {
+			...(fields.fields as Record<string, unknown>),
+			isSetOpenPermissions: false,
+		};
 	try {
 		const data = await call(
 			resolved,
