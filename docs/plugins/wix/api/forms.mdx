@@ -27,7 +27,8 @@ await corsair.wix.api.forms.bulkDeleteSchemas({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `formIds` | `string[]` | Yes | — |
+| `formIds` | `string[]` | Yes | IDs of the form schemas to delete |
+| `permanent` | `boolean` | No | Whether to permanently delete the form schemas, bypassing the trash bin. Default: 'false' |
 
 
 
@@ -35,17 +36,45 @@ await corsair.wix.api.forms.bulkDeleteSchemas({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null,
+  item?: {
+    id?: string | number | null,
+    formFields?: JsonValue[] | null,
+    steps?: JsonValue[] | null,
+    revision?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null,
+    deletedFormFields?: JsonValue[] | null,
+    extendedFields?: JsonValue | null,
+    namespace?: string | number | null,
+    mediaFolderId?: string | number | null,
+    limitationRule?: JsonValue | null,
+    spamFilterProtectionLevel?: string | number | null,
+    requiredIndicatorProperties?: JsonValue | null,
+    submitSettings?: JsonValue | null,
+    disabledFormMessage?: JsonValue | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    formRules?: JsonValue[] | null,
+    tags?: JsonValue | null,
+    quizSettings?: JsonValue | null,
+    autoFillContact?: string | number | null,
+    submissionAccess?: string | number | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -53,10 +82,10 @@ await corsair.wix.api.forms.bulkDeleteSchemas({});
 
 ```text
 {
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -86,6 +115,7 @@ await corsair.wix.api.forms.queryDeletedForms({});
 | `filter` | `Record<string, JsonValue>` | Yes | — |
 | `sort` | `object[]` | No | — |
 | `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `fields` | `string[]` | No | — |
@@ -109,6 +139,16 @@ await corsair.wix.api.forms.queryDeletedForms({});
 {
   limit?: number,
   offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
 }
 ```
 </Accordion>
@@ -174,6 +214,7 @@ await corsair.wix.api.forms.queryFormsSubmissions({});
 | `filter` | `Record<string, JsonValue>` | Yes | — |
 | `sort` | `object[]` | No | — |
 | `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `fields` | `string[]` | No | — |
@@ -197,6 +238,16 @@ await corsair.wix.api.forms.queryFormsSubmissions({});
 {
   limit?: number,
   offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
 }
 ```
 </Accordion>
@@ -262,6 +313,7 @@ await corsair.wix.api.forms.querySubmissionsByNamespace({});
 | `filter` | `Record<string, JsonValue>` | Yes | — |
 | `sort` | `object[]` | No | — |
 | `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `fields` | `string[]` | No | — |
@@ -285,6 +337,16 @@ await corsair.wix.api.forms.querySubmissionsByNamespace({});
 {
   limit?: number,
   offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
 }
 ```
 </Accordion>

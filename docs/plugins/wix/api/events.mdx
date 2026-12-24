@@ -1,7 +1,7 @@
 ---
 title: "Wix API: Events"
 sidebarTitle: "Events"
-description: "Wix API reference for Events: 12 `wix.api.*` operations with input and output types."
+description: "Wix API reference for Events: 11 `wix.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -28,6 +28,21 @@ await corsair.wix.api.events.bulkDeleteRsvpsByFilter({});
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
 | `filter` | `Record<string, JsonValue>` | Yes | — |
+| `search` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  mode?: string,
+  expression?: string,
+  fields?: string[],
+  fuzzy?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -35,31 +50,7 @@ await corsair.wix.api.events.bulkDeleteRsvpsByFilter({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```text
-{
-  id?: string,
-  revision?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="bulkActionMetadata full type">
-
-```text
-{
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
-```
-</Accordion>
-</AccordionGroup>
+| `jobId` | `string \| number \| null` | No | — |
 
 
 
@@ -87,36 +78,7 @@ await corsair.wix.api.events.bulkDeleteTicketDefinitions({});
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```text
-{
-  id?: string,
-  revision?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="bulkActionMetadata full type">
-
-```text
-{
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
+**Output:** _empty object_
 
 
 ---
@@ -139,12 +101,52 @@ await corsair.wix.api.events.bulkUnassignFromCategories({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `eventId` | `string` | Yes | — |
-| `categoryIds` | `string[]` | Yes | — |
+| `categoryId` | `string[]` | Yes | A list of category GUIDs |
+| `eventId` | `string[]` | No | A list of events GUIDs |
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null,
+  item?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    createdDate?: string | number | null,
+    counts?: JsonValue | null,
+    states?: (string | number)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -167,8 +169,8 @@ await corsair.wix.api.events.deleteScheduleBookmark({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `scheduleId` | `string` | Yes | — |
-| `bookmarkId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+| `eventId` | `string` | Yes | Event GUID to which the schedule item belongs |
 
 
 
@@ -195,8 +197,8 @@ await corsair.wix.api.events.deleteScheduleItem({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `eventId` | `string` | Yes | — |
-| `scheduleItemIds` | `string[]` | No | — |
+| `eventId` | `string` | Yes | Event GUID to which the schedule item belongs |
+| `itemIds` | `string[]` | No | Schedule items to delete |
 
 
 
@@ -223,12 +225,61 @@ await corsair.wix.api.events.deleteTicketCheckIn({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `eventId` | `string` | No | — |
-| `ticketIds` | `string[]` | No | — |
+| `eventId` | `string` | Yes | Event GUID to which the ticket belongs |
+| `ticketNumber` | `string` | No | Ticket numbers to delete check-ins for |
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tickets full type">
+
+```text
+{
+  ticketNumber?: string | number | null,
+  orderNumber?: string | number | null,
+  ticketDefinitionId?: string | number | null,
+  name?: string | number | null,
+  price?: {
+    currency?: string | number | null,
+    value?: string | number | null
+  } | null,
+  free?: boolean | null,
+  policy?: string | number | null,
+  checkIn?: {
+    created?: string | number | null
+  } | null,
+  orderStatus?: string | number | null,
+  orderArchived?: boolean | null,
+  orderFullName?: string | number | null,
+  guestFullName?: string | number | null,
+  guestDetails?: {
+    guestAssigned?: boolean | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    email?: string | number | null,
+    form?: JsonValue | null,
+    contactId?: string | number | null,
+    phone?: string | number | null
+  } | null,
+  archived?: boolean | null,
+  memberId?: string | number | null,
+  anonymized?: boolean | null,
+  checkInUrl?: string | number | null,
+  ticketPdfUrl?: string | number | null,
+  channel?: string | number | null,
+  walletPassUrl?: string | number | null,
+  canceled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -251,11 +302,58 @@ await corsair.wix.api.events.deleteTicketReservation({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `reservationId` | `string` | Yes | — |
+| `ticketReservationId` | `string` | Yes | — |
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketReservation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ticketReservation full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  expirationDate?: string | number | null,
+  status?: string | number | null,
+  memberId?: string | number | null,
+  visitorId?: string | number | null,
+  tickets?: {
+    ticketLineItemId?: string | number | null,
+    eventId?: string | number | null,
+    ticketDefinitionId?: string | number | null,
+    quantity?: number | string | null,
+    ticketInfo?: JsonValue | null,
+    eventSettingsSnapshot?: JsonValue | null,
+    removedQuantity?: number | string | null,
+    policy?: string | number | null,
+    ticketName?: string | number | null,
+    price?: JsonValue | null,
+    subTotal?: JsonValue | null
+  }[] | null,
+  additionalReservationSettings?: {
+    disableTicketLimitValidation?: boolean | null,
+    enableHiddenTicketReservation?: boolean | null
+  } | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null,
+  tags?: {
+    privateTags?: JsonValue | null,
+    tags?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -278,7 +376,7 @@ await corsair.wix.api.events.discardDraft({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `eventId` | `string` | Yes | — |
+| `eventId` | `string` | Yes | Event GUID to which the draft schedule item belongs |
 
 
 
@@ -306,6 +404,7 @@ await corsair.wix.api.events.find({});
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
 | `eventId` | `string` | Yes | — |
+| `fields` | `string[]` | No | Predefined sets of fields to return. One of: DETAILS, TEXTS, REGISTRATION, URLS, FORM, DASHBOARD, FEED, ONLINE_CONFERENCING_SESSION, SEO_SETTINGS, AGENDA, CATEGORIES |
 
 
 
@@ -313,9 +412,104 @@ await corsair.wix.api.events.find({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | — |
-| `slug` | `string` | No | — |
-| `title` | `string` | No | — |
+| `event` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null,
+  location?: {
+    name?: string | number | null,
+    type?: string | number | null,
+    address?: JsonValue | null,
+    locationTbd?: boolean | null
+  } | null,
+  dateAndTimeSettings?: {
+    dateAndTimeTbd?: boolean | null,
+    dateAndTimeTbdMessage?: string | number | null,
+    startDate?: string | number | null,
+    endDate?: string | number | null,
+    timeZoneId?: string | number | null,
+    hideEndDate?: boolean | null,
+    showTimeZone?: boolean | null,
+    recurrenceStatus?: string | number | null,
+    recurringEvents?: JsonValue | null,
+    formatted?: JsonValue | null
+  } | null,
+  title?: string | number | null,
+  shortDescription?: string | number | null,
+  mainImage?: {
+    id?: string | number | null,
+    url?: string | number | null,
+    height?: number | string | null,
+    width?: number | string | null,
+    altText?: string | number | null
+  } | null,
+  slug?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  status?: string | number | null,
+  registration?: {
+    type?: string | number | null,
+    status?: string | number | null,
+    rsvp?: JsonValue | null,
+    tickets?: JsonValue | null,
+    external?: JsonValue | null,
+    allowedGuestTypes?: string | number | null,
+    initialType?: string | number | null,
+    registrationPaused?: boolean | null,
+    registrationDisabled?: boolean | null
+  } | null,
+  calendarUrls?: {
+    google?: string | number | null,
+    ics?: string | number | null
+  } | null,
+  eventPageUrl?: {
+    base?: string | number | null,
+    path?: string | number | null
+  } | null,
+  form?: {
+    controls?: JsonValue[] | null,
+    messages?: JsonValue | null
+  } | null,
+  summaries?: {
+    rsvps?: JsonValue | null,
+    tickets?: JsonValue | null,
+    cancellation?: JsonValue | null
+  } | null,
+  instanceId?: string | number | null,
+  guestListSettings?: {
+    displayedPublicly?: boolean | null
+  } | null,
+  userId?: string | number | null,
+  onlineConferencing?: {
+    enabled?: boolean | null,
+    providerId?: string | number | null,
+    type?: string | number | null,
+    session?: JsonValue | null
+  } | null,
+  seoSettings?: {
+    slug?: string | number | null,
+    advancedSeoData?: JsonValue | null,
+    hidden?: boolean | null
+  } | null,
+  contactLabel?: string | number | null,
+  agendaSettings?: {
+    enabled?: boolean | null,
+    pageUrl?: JsonValue | null
+  } | null,
+  eventDisplaySettings?: {
+    hideEventDetailsButton?: boolean | null,
+    hideEventDetailsPage?: boolean | null
+  } | null,
+  description?: JsonValue | null,
+  publishedDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -339,46 +533,11 @@ await corsair.wix.api.events.publishDraft({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `eventId` | `string` | Yes | — |
+| `eventId` | `string` | Yes | Event GUID to which the draft schedule item belongs |
 
 
 
 **Output:** _empty object_
-
-
----
-
-## queryEventsGraphql
-
-`events.queryEventsGraphql`
-
-Tool to query events using the deprecated eventsEvents GraphQL endpoint. Returns event items and pagination info. Note: This endpoint is deprecated and will be replaced with Events V3 Query Events endpoint.
-
-**Risk:** `read`
-
-```ts
-await corsair.wix.api.events.queryEventsGraphql({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `siteId` | `string` | No | — |
-| `accountId` | `string` | No | — |
-| `query` | `string` | Yes | — |
-| `variables` | `Record<string, JsonValue>` | No | — |
-| `filter` | `Record<string, JsonValue>` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `Record<string, JsonValue>` | No | — |
-| `errors` | `Record<string, JsonValue>[]` | No | — |
-
 
 
 ---
@@ -401,8 +560,9 @@ await corsair.wix.api.events.rescheduleDraft({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `eventId` | `string` | Yes | — |
-| `timeZone` | `string` | No | — |
+| `eventId` | `string` | Yes | Event GUID to which the draft schedule item belongs |
+| `timeSlotOffset` | `string` | No | Offset added or subtracted from schedule item start & end times |
+| `timeZoneId` | `string` | Yes | Time zone GUID in TZ database format, e.g., '"EST"', '"America/Los_Angeles"' |
 
 
 

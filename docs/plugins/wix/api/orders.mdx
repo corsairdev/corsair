@@ -27,7 +27,7 @@ await corsair.wix.api.orders.bulkDeleteAbandonedCheckouts({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `ids` | `string[]` | Yes | — |
+| `abandonedCheckoutIds` | `string[]` | Yes | Abandoned checkout GUIDs to be deleted |
 
 
 
@@ -35,17 +35,21 @@ await corsair.wix.api.orders.bulkDeleteAbandonedCheckouts({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -53,10 +57,10 @@ await corsair.wix.api.orders.bulkDeleteAbandonedCheckouts({});
 
 ```text
 {
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -154,9 +158,33 @@ await corsair.wix.api.orders.bulkUpdateTags({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `orderIds` | `string[]` | Yes | — |
-| `assignTags` | `string[]` | No | — |
-| `unassignTags` | `string[]` | No | — |
+| `assignTags` | `object` | No | Common object for tags |
+| `orderIds` | `string[]` | Yes | IDs of orders to update tags for |
+| `unassignTags` | `object` | No | Common object for tags |
+
+<AccordionGroup>
+<Accordion title="assignTags full type">
+
+```text
+{
+  privateTags?: {
+    tagIds?: string[]
+  },
+  tags?: JsonValue
+}
+```
+</Accordion>
+
+<Accordion title="unassignTags full type">
+
+```text
+{
+  privateTags?: JsonValue,
+  tags?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -164,16 +192,32 @@ await corsair.wix.api.orders.bulkUpdateTags({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -247,6 +291,7 @@ await corsair.wix.api.orders.query({});
 | `filter` | `Record<string, JsonValue>` | No | — |
 | `sort` | `object[]` | No | — |
 | `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `fields` | `string[]` | No | — |
@@ -270,6 +315,16 @@ await corsair.wix.api.orders.query({});
 {
   limit?: number,
   offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
 }
 ```
 </Accordion>
@@ -331,7 +386,7 @@ await corsair.wix.api.orders.removeTip({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `orderId` | `string` | Yes | — |
+| `orderId` | `string` | No | GUID of the order from which to remove the tip |
 
 
 
@@ -339,8 +394,23 @@ await corsair.wix.api.orders.removeTip({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | — |
-| `revision` | `string` | No | — |
+| `orderInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderInfo full type">
+
+```text
+{
+  orderId?: string | number | null,
+  additionalFeeId?: string | number | null,
+  additionalFeePrice?: {
+    amount?: string | number | null,
+    formattedAmount?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 

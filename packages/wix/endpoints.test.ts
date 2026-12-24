@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { AuthMissingError, logEventFromContext } from 'corsair/core';
 import { z } from 'zod';
 import { makeWixRequest } from './client';
@@ -26,12 +28,12 @@ jest.mock('corsair/core', () => ({
 const mockMakeWixRequest = makeWixRequest as jest.Mock;
 const mockLogEvent = logEventFromContext as jest.Mock;
 
-// plugin endpoint trees and sample inputs are json bags across 143 ops;
+// plugin endpoint trees and sample inputs are json bags across 141 ops;
 // a per-operation union is not practical in shared test helpers
 type JsonBag = Record<string, unknown>;
 
 // unused mock-call fields stay unknown: tests assert a few keys only, and
-// each of the 143 request bodies has a different shape
+// each of the 141 request bodies has a different shape
 type Unused = unknown;
 
 type InputSchemaKey = keyof typeof WixEndpointInputSchemas;
@@ -44,6 +46,23 @@ function inputSchema(key: string) {
 function outputSchema(key: string) {
 	return WixEndpointOutputSchemas[key as OutputSchemaKey];
 }
+
+/**
+ * What Wix's own docs say each operation is: its method and address, and for
+ * most of them a call with the inputs it needs and the request that must leave.
+ * Written from the docs, not from this plugin, so the two are really compared.
+ */
+type DocumentedRequest = {
+	key: string;
+	method: string;
+	path: string;
+	doc: string;
+	input?: JsonBag;
+	sent?: { path: string; query?: JsonBag; body?: JsonBag };
+};
+const documented: DocumentedRequest[] = JSON.parse(
+	readFileSync(join(__dirname, 'documented-requests.json'), 'utf8'),
+);
 
 type TestCtx = {
 	key: string;
@@ -59,7 +78,7 @@ const mockCtx: TestCtx = {
 };
 
 // endpoints is a nested binder map; tests only need (ctx, input) so the
-// tree is walked as json bags instead of the 143-operation handler union
+// tree is walked as json bags instead of the 141-operation handler union
 function endpointFn(group: string, name: string) {
 	const plugin = wix();
 	const tree = plugin.endpoints as Record<string, JsonBag>;
@@ -71,8 +90,10 @@ function endpointFn(group: string, name: string) {
 }
 
 // required fields differ per route; a single sample bag is filled and
-// trimmed by the per-op zod schema rather than a 143-member input union
+// trimmed by the per-op zod schema rather than a 141-member input union
 function sampleInput(route: (typeof wixRoutes)[number]): JsonBag {
+	const fromDocs = documented.find(({ key }) => key === route.key)?.input;
+	if (fromDocs) return { siteId: 'test-site-id', ...fromDocs };
 	const input: JsonBag = {
 		siteId: 'test-site-id',
 		filter: { id: { $exists: true } },
@@ -115,27 +136,10 @@ function sampleInput(route: (typeof wixRoutes)[number]): JsonBag {
 		limit: 5,
 		offset: 0,
 	};
-	// GraphQL routes require a non-empty GraphQL document.
-	if (route.graphql) input.query = 'query Events { events { id } }';
 	for (const param of route.pathParams ?? []) {
 		if (input[param] === undefined) input[param] = `test-${param}`;
 	}
 	return input;
-}
-
-function expectedPath(
-	route: (typeof wixRoutes)[number],
-	input: JsonBag,
-): string {
-	let index = 0;
-	return (route.path.split('?')[0] ?? route.path).replace(
-		/\{([^}]+)\}/g,
-		() => {
-			const key = route.pathParams?.[index];
-			index += 1;
-			return encodeURIComponent(String(key ? input[key] : ''));
-		},
-	);
 }
 
 function requiredShapeKeys(key: string): string[] {
@@ -152,7 +156,7 @@ function requiredShapeKeys(key: string): string[] {
 }
 
 describe('Wix plugin shape', () => {
-	it('exposes all 143 operations with schemas and no webhooks', () => {
+	it('exposes all 141 operations with schemas and no webhooks', () => {
 		const plugin = wix();
 		const endpoints = plugin.endpoints as JsonBag;
 
@@ -168,10 +172,10 @@ describe('Wix plugin shape', () => {
 		};
 		collect(endpoints);
 
-		expect(wixRoutes).toHaveLength(143);
-		expect(leaves).toHaveLength(143);
-		expect(Object.keys(plugin.endpointMeta ?? {})).toHaveLength(143);
-		expect(Object.keys(wixEndpointSchemas)).toHaveLength(143);
+		expect(wixRoutes).toHaveLength(141);
+		expect(leaves).toHaveLength(141);
+		expect(Object.keys(plugin.endpointMeta ?? {})).toHaveLength(141);
+		expect(Object.keys(wixEndpointSchemas)).toHaveLength(141);
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(
 			leaves.sort(),
 		);
@@ -182,7 +186,7 @@ describe('Wix plugin shape', () => {
 
 	it('covers every oss spec op code exactly once', () => {
 		const codes = wixRoutes.map((route) => route.specCode);
-		expect(new Set(codes).size).toBe(143);
+		expect(new Set(codes).size).toBe(141);
 		expect(codes).toContain('WIX_QUERY_CONTACTS');
 		expect(codes).toContain('WIX_SEARCH_PRODUCTS');
 		expect(codes).toContain('WIX_QUERY_E_COMMERCE_ORDERS');
@@ -193,8 +197,8 @@ describe('Wix plugin shape', () => {
 			expect(inputSchema(route.key)).toBeDefined();
 			expect(outputSchema(route.key)).toBeDefined();
 		}
-		expect(Object.keys(WixEndpointInputSchemas)).toHaveLength(143);
-		expect(Object.keys(WixEndpointOutputSchemas)).toHaveLength(143);
+		expect(Object.keys(WixEndpointInputSchemas)).toHaveLength(141);
+		expect(Object.keys(WixEndpointOutputSchemas)).toHaveLength(141);
 	});
 });
 
@@ -205,42 +209,58 @@ describe('Wix endpoints', () => {
 		mockLogEvent.mockClear();
 	});
 
+	it('has the method and address Wix documents for every operation', () => {
+		const shape = (path: string) => path.replace(/\{[^}]+\}/g, '{}');
+		const wrong = documented.flatMap(({ key, method, path }) => {
+			const route = getRoute(key);
+			return route.method === method && shape(route.path) === shape(path)
+				? []
+				: [`${key}: ${route.method} ${route.path}, docs ${method} ${path}`];
+		});
+		expect(wrong).toEqual([]);
+
+		// Wix documents a search for orders. This query is not in its docs, but it
+		// answers with the site's orders.
+		const known = new Set(documented.map(({ key }) => key));
+		expect(
+			wixRoutes.filter(({ key }) => !known.has(key)).map(({ key }) => key),
+		).toEqual(['queryEcomOrders']);
+	});
+
+	it.each(
+		documented.flatMap((d) =>
+			d.input && d.sent ? [[d.key, d.input, d.sent] as const] : [],
+		),
+	)('%s sends the request Wix documents', async (key, input, sent) => {
+		const route = getRoute(key);
+		await endpointFn(route.group, route.name)(mockCtx, input);
+
+		const [path, , options] = mockMakeWixRequest.mock.calls[0] as [
+			string,
+			string,
+			{ query?: JsonBag; body?: JsonBag },
+		];
+		expect(path).toBe(sent.path);
+		expect(options.query).toEqual(sent.query);
+		expect(options.body).toEqual(sent.body);
+	});
+
 	it.each(wixRoutes.map((route) => [route.key, route] as const))(
-		'%s calls the documented method and exact path',
+		'%s sends its method, token and site, and logs the call',
 		async (_key, route) => {
-			const fn = endpointFn(route.group, route.name);
-			expect(typeof fn).toBe('function');
-
-			const input = sampleInput(route);
-			inputSchema(route.key).parse(input);
-
-			await fn(mockCtx, input);
+			await endpointFn(route.group, route.name)(mockCtx, sampleInput(route));
 
 			expect(mockMakeWixRequest).toHaveBeenCalledTimes(1);
 			const [path, token, options] = mockMakeWixRequest.mock.calls[0] as [
 				string,
 				string,
-				{
-					method: string;
-					body?: Unused;
-					query?: Unused;
-					siteId?: string;
-				},
+				{ method: string; siteId?: string },
 			];
+			expect(path).not.toMatch(/[{}]|undefined/);
 			expect(token).toBe('test-api-key');
 			expect(options.method).toBe(route.method);
-			expect(path).toBe(expectedPath(route, input));
 			expect(options.siteId).toBe('test-site-id');
-			if (route.queryBody) {
-				expect(options.body).toHaveProperty('query');
-			}
-			if (route.searchBody) {
-				expect(options.body).toHaveProperty('search');
-			}
-
-			const parsed = outputSchema(route.key).parse({ success: true });
-			expect(parsed).toBeDefined();
-
+			expect(outputSchema(route.key).parse({})).toBeDefined();
 			expect(mockLogEvent).toHaveBeenCalledWith(
 				expect.anything(),
 				`wix.${route.group}.${route.name}`,
@@ -249,6 +269,55 @@ describe('Wix endpoints', () => {
 			);
 		},
 	);
+
+	describe('pages of a list', () => {
+		const sent = () =>
+			mockMakeWixRequest.mock.calls[0]?.[2] as {
+				query?: JsonBag;
+				body?: JsonBag;
+			};
+
+		// Wix ignores a bare `offset` here, so page 2 was page 1 again.
+		it.each([
+			['contacts', 'list'],
+			['contacts', 'listFacets'],
+			['members', 'listCustomFields'],
+			['marketing', 'listCampaigns'],
+		])('%s.%s sends limit and offset as paging', async (group, name) => {
+			await endpointFn(group, name)(mockCtx, { limit: 5, offset: 10 });
+			expect(sent().query).toEqual({ 'paging.limit': 5, 'paging.offset': 10 });
+		});
+
+		it('sends an object of a GET as dotted names', async () => {
+			await endpointFn('contacts', 'list')(mockCtx, {
+				paging: { limit: 5 },
+				sort: { fieldName: 'createdDate', order: 'DESC' },
+				fields: ['info.name'],
+			});
+			expect(sent().query).toEqual({
+				'paging.limit': 5,
+				'sort.fieldName': 'createdDate',
+				'sort.order': 'DESC',
+				fields: ['info.name'],
+			});
+		});
+
+		it('sends a cursor inside the query', async () => {
+			const cursorPaging = { limit: 5, cursor: 'next-page' };
+			await endpointFn('stores', 'queryInventory')(mockCtx, { cursorPaging });
+			expect(sent().body).toEqual({ query: { cursorPaging } });
+
+			mockMakeWixRequest.mockClear();
+			await endpointFn('stores', 'searchProducts')(mockCtx, { cursorPaging });
+			expect(sent().body).toEqual({ search: { cursorPaging } });
+		});
+
+		it('sends the facets filter and paging outside a query', async () => {
+			const input = { filter: { facetType: 'EMAIL' }, paging: { limit: 2 } };
+			await endpointFn('contacts', 'queryFacets')(mockCtx, input);
+			expect(sent().body).toEqual(input);
+		});
+	});
 
 	it.each(
 		wixRoutes
@@ -477,7 +546,7 @@ describe('Wix endpoints', () => {
 			formIds: ['form-1'],
 		});
 		expect(mockMakeWixRequest.mock.calls[0]?.[0]).toBe(
-			'/forms/v4/bulk/forms/delete',
+			'/form-schema-service/v4/bulk/forms/delete',
 		);
 		expect(
 			(
@@ -698,7 +767,7 @@ describe('Wix endpoints', () => {
 		await expect(inventory(mockCtx, { siteId: 's' })).rejects.toThrow();
 
 		mockMakeWixRequest.mockResolvedValueOnce({
-			coupons: [{ id: 'c1', specification: { code: 123 } }],
+			coupons: [{ id: 'c1', specification: { code: {} } }],
 		});
 		const coupons = endpointFn('stores', 'queryCoupons');
 		await expect(coupons(mockCtx, { siteId: 's' })).rejects.toThrow();
@@ -726,7 +795,7 @@ describe('Wix endpoints', () => {
 			{ body?: Unused; query?: JsonBag },
 		];
 		expect(options.body).toBeUndefined();
-		expect(options.query).toMatchObject({ limit: 5, offset: 0 });
+		expect(options.query).toEqual({ 'paging.limit': 5, 'paging.offset': 0 });
 	});
 
 	it('passes accountId through for account-level calls', async () => {
@@ -839,50 +908,12 @@ describe('Wix endpoints', () => {
 		expect(mockMakeWixRequest).not.toHaveBeenCalled();
 	});
 
-	it('rejects GraphQL mutations on the read-only events query', async () => {
-		const fn = endpointFn('events', 'queryEventsGraphql');
-		await expect(
-			fn(mockCtx, {
-				siteId: 's',
-				query: 'mutation Wipe { deleteEvent(id: "1") { id } }',
-			}),
-		).rejects.toThrow();
-		expect(mockMakeWixRequest).not.toHaveBeenCalled();
-	});
-
 	it('rejects siteId and accountId together before transport', async () => {
 		const fn = endpointFn('contacts', 'list');
 		await expect(
 			fn(mockCtx, { siteId: 's', accountId: 'a', limit: 1 }),
 		).rejects.toThrow('mutually exclusive');
 		expect(mockMakeWixRequest).not.toHaveBeenCalled();
-	});
-
-	it('sends the GraphQL body contract for queryEventsGraphql', async () => {
-		const fn = endpointFn('events', 'queryEventsGraphql');
-		await fn(mockCtx, {
-			siteId: 's',
-			query: 'query Events { events { id } }',
-			filter: { status: 'PUBLISHED' },
-		} as never);
-
-		const [, , options] = mockMakeWixRequest.mock.calls[0] as [
-			string,
-			string,
-			{
-				body?: {
-					query?: Unused;
-					variables?: { filter?: Unused };
-				};
-				query?: JsonBag;
-			},
-		];
-		expect(typeof options.body?.query).toBe('string');
-		expect(options.body?.variables?.filter).toEqual({
-			status: 'PUBLISHED',
-		});
-		expect(options.query).toBeUndefined();
-		expect((mockMakeWixRequest.mock.calls[0] as [string])[0]).toBe('/graphql');
 	});
 
 	it('sends a top-level filter for countExtendedBookings (no query envelope)', async () => {
@@ -900,12 +931,11 @@ describe('Wix endpoints', () => {
 
 describe('Wix route helpers', () => {
 	it('resolvePath substitutes every placeholder', () => {
-		const route = getRoute('deleteBookingsAddOnGroup');
-		const path = resolvePath(route.path, {
+		const path = resolvePath('/services/{serviceId}/groups/{addOnGroupId}', {
 			serviceId: 'svc-1',
 			addOnGroupId: 'addon-1',
 		});
-		expect(path).toBe('/bookings/v1/services/svc-1/add-on-groups/addon-1');
+		expect(path).toBe('/services/svc-1/groups/addon-1');
 	});
 
 	it('resolvePath throws on missing path params', () => {
@@ -940,9 +970,9 @@ describe('Wix plugin registration', () => {
 
 	const plugin = wix();
 
-	it('exposes all 143 operations across 19 groups', () => {
+	it('exposes all 141 operations across 19 groups', () => {
 		const ops = flattenEndpoints(plugin);
-		expect(ops).toHaveLength(143);
+		expect(ops).toHaveLength(141);
 		expect(ops).toContain('contacts.query');
 		expect(ops).toContain('stores.searchProducts');
 		expect(ops).toContain('orders.query');

@@ -6,7 +6,7 @@ import type { WixRoute } from './routes';
 import { wixRoutes } from './routes';
 import { WixEndpointInputSchemas, WixEndpointOutputSchemas } from './types';
 
-// shared handler input is a json bag across 143 operations; per-op zod
+// shared handler input is a json bag across 141 operations; per-op zod
 // schemas validate at the boundary, so a single union type is not practical
 export type WixEndpointInput = Record<string, unknown>;
 
@@ -31,6 +31,7 @@ const QUERY_BODY_KEYS = new Set([
 	'filter',
 	'sort',
 	'paging',
+	'cursorPaging',
 	'limit',
 	'offset',
 	'fields',
@@ -46,7 +47,7 @@ function camelToSnake(value: string): string {
 }
 
 // path segments come from the shared input bag; ids are strings or
-// numbers, but naming them tighter requires a 143-operation union
+// numbers, but naming them tighter requires a 141-operation union
 function encodePathPart(value: unknown): string {
 	if (value === undefined || value === null || value === '') {
 		throw new Error('[wix] missing required path parameter');
@@ -57,6 +58,14 @@ function encodePathPart(value: unknown): string {
 // values are looked up by string key on the shared bag, so the return
 // stays unknown until encodePathPart stringifies it
 function resolvePathParam(input: WixEndpointInput, pathKey: string): unknown {
+	// `receiptPreset.id` is the id of the object sent in the body.
+	const [head, ...rest] = pathKey.split('.');
+	if (head && rest.length > 0) {
+		const parent = input[head];
+		return typeof parent === 'object' && parent !== null
+			? (parent as Record<string, unknown>)[rest.join('.')]
+			: undefined;
+	}
 	const snake = camelToSnake(pathKey);
 	const candidates = [pathKey, snake];
 	for (const candidate of candidates) {
@@ -85,21 +94,41 @@ export function resolvePath(
 	});
 }
 
+/**
+ * Adds a value to the address. Wix reads an object there as dotted names:
+ * `{ paging: { limit: 5 } }` is `paging.limit=5`.
+ */
+function addToQuery(
+	query: Record<string, unknown>,
+	name: string,
+	// one input value of any operation, checked by its zod schema before this
+	value: unknown,
+) {
+	if (value === undefined || value === null) return;
+	if (typeof value !== 'object' || Array.isArray(value)) {
+		query[name] = value;
+		return;
+	}
+	for (const [key, inner] of Object.entries(value)) {
+		addToQuery(query, `${name}.${key}`, inner);
+	}
+}
+
 function buildQuery(route: WixRoute, input: WixEndpointInput) {
-	// For queryBody and graphql routes the query options belong in the POST
-	// body (`{ query: {...} }` or the GraphQL document), not in the URL
-	// query string. For graphql routes `input.query` is the GraphQL document
-	// itself and must never leak into URL parameters.
-	const queryBag =
-		route.queryBody || route.graphql || route.searchBody
-			? {}
-			: // query bags are parsed json records; the factory cannot name
-				// 143 per-operation query shapes without collapsing them here
-				((input.query ?? {}) as Record<string, unknown>);
-	const query: Record<string, unknown> = { ...queryBag };
+	const query: Record<string, unknown> = {};
+	// For queryBody and searchBody routes the query options belong in the POST
+	// body (`{ query: {...} }`), not in the URL query string.
+	if (!route.queryBody && !route.searchBody) {
+		for (const [key, value] of Object.entries(input.query ?? {})) {
+			addToQuery(query, key, value);
+		}
+	}
 	for (const key of route.queryParams ?? []) {
-		const value = input[key] ?? input[camelToSnake(key)];
-		if (value !== undefined) query[key] = value;
+		addToQuery(query, key, input[key] ?? input[camelToSnake(key)]);
+	}
+	// `limit` and `offset` alone would be ignored: page 2 would be page 1 again.
+	if (route.queryParams?.includes('paging')) {
+		addToQuery(query, 'paging', { limit: input.limit, offset: input.offset });
 	}
 	return Object.keys(query).length > 0 ? query : undefined;
 }
@@ -114,6 +143,7 @@ function buildQueryBody(input: WixEndpointInput): Record<string, unknown> {
 	};
 	if (input.filter !== undefined) query.filter = input.filter;
 	if (input.sort !== undefined) query.sort = input.sort;
+	if (input.cursorPaging !== undefined) query.cursorPaging = input.cursorPaging;
 	const paging = input.paging;
 	if (paging !== undefined) {
 		query.paging = paging;
@@ -149,6 +179,9 @@ function buildSearchBody(input: WixEndpointInput): Record<string, unknown> {
 	}
 	if (input.filter !== undefined) search.filter = input.filter;
 	if (input.sort !== undefined) search.sort = input.sort;
+	if (input.cursorPaging !== undefined) {
+		search.cursorPaging = input.cursorPaging;
+	}
 	const paging = input.paging;
 	if (paging !== undefined) {
 		search.paging = paging;
@@ -163,27 +196,11 @@ function buildSearchBody(input: WixEndpointInput): Record<string, unknown> {
 	return body;
 }
 
-/**
- * GraphQL endpoints speak `{ query: <document string>, variables: {...} }`.
- * The caller supplies the GraphQL document; any legacy `filter` input is
- * forwarded as a variable so existing call sites keep working.
- */
-function buildGraphqlBody(input: WixEndpointInput): Record<string, unknown> {
-	const body: Record<string, unknown> = {};
-	if (input.query !== undefined) body.query = input.query;
-	// graphql variables are an open json map; wix validates them server-side
-	// and a per-document variables type cannot be named in this factory
-	const variables: Record<string, unknown> = {
-		...((input.variables ?? {}) as Record<string, unknown>),
-	};
-	if (input.filter !== undefined) variables.filter = input.filter;
-	if (Object.keys(variables).length > 0) body.variables = variables;
-	return body;
-}
-
 // assembled from the shared input bag after zod parse; each route's body
 // shape differs, so the return stays unknown until the transport serializes it
 function requestBody(route: WixRoute, input: WixEndpointInput): unknown {
+	// A GET sends everything in its address.
+	if (route.method === 'GET') return undefined;
 	// resolvePath accepts both camelCase and snake_case path parameters, so
 	// both forms must be excluded from the request body.
 	const pathParams = new Set(
@@ -192,10 +209,6 @@ function requestBody(route: WixRoute, input: WixEndpointInput): unknown {
 	const queryParams = new Set(
 		(route.queryParams ?? []).flatMap((key) => [key, camelToSnake(key)]),
 	);
-
-	if (route.graphql) {
-		return buildGraphqlBody(input);
-	}
 
 	if (route.searchBody) {
 		const body = buildSearchBody(input);
@@ -297,7 +310,7 @@ export async function requestWixOperation(
 	const inputSchema =
 		WixEndpointInputSchemas[route.key as keyof typeof WixEndpointInputSchemas];
 	// parse returns a per-operation inferred type; the factory continues
-	// as the shared bag because it cannot switch on 143 schema outputs
+	// as the shared bag because it cannot switch on 141 schema outputs
 	const validated = (
 		inputSchema ? inputSchema.parse(input ?? {}) : input
 	) as WixEndpointInput;
@@ -313,7 +326,7 @@ export async function requestWixOperation(
 	}
 	const path = resolvePath(route.path, validated, route);
 	// headers/siteId/accountId are string fields on ops that accept them;
-	// the shared bag cannot name those fields without a 143-op union
+	// the shared bag cannot name those fields without a 141-op union
 	const headers =
 		(validated.headers as Record<string, string> | undefined) ?? undefined;
 	// Site-level scoping: an explicit per-call siteId always wins. When the
