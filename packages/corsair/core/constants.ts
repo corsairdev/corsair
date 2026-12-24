@@ -991,6 +991,7 @@ export const BaseProviders = [
 	'memberstack',
 	'memberspot',
 	'membervault',
+	'mendeley',
 	'mercury',
 	'merriamwebsterdict',
 	'meshy',
@@ -2756,6 +2757,7 @@ export const ProviderDisplayNames = {
 	memberstack: 'Memberstack',
 	memberspot: 'MemberSpot',
 	membervault: 'MemberVault',
+	mendeley: 'Mendeley',
 	mercury: 'Mercury',
 	merriamwebsterdict: 'Merriam-Webster Dictionary',
 	meshy: 'Meshy',
@@ -4528,6 +4530,7 @@ export type AllProviders =
 	| 'memberstack'
 	| 'memberspot'
 	| 'membervault'
+	| 'mendeley'
 	| 'mercury'
 	| 'merriamwebsterdict'
 	| 'meshy'
