@@ -87,7 +87,7 @@ const incoming = z.object({
 	data: z
 		.object({
 			object: record.nullish(),
-			previous: z.record(z.string(), z.unknown()).nullish().catch(undefined),
+			previous: z.record(z.string(), z.json()).nullish().catch(undefined),
 		})
 		.nullish(),
 });
@@ -242,7 +242,8 @@ export const webhooks = {
 		updated: receive('supporter.updated'),
 	},
 	connection: { pinged: receive('ping') },
-}; // A before hook gets this flat record, never the delivery itself.
+};
+// A before hook gets this flat record, never the delivery itself.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,

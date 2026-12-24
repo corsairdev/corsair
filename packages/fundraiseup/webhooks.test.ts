@@ -206,7 +206,7 @@ it('routes all fourteen events, by the Audit Log name or the dashboard label', (
 });
 
 it('publishes the record a before hook receives, for every event', async () => {
-	const bodies: unknown[] = [
+	const bodies = [
 		'donation.created',
 		'donation.success',
 		'donation.pending_scheduled',

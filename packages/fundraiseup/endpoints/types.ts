@@ -9589,22 +9589,27 @@ export const fundraiseupEndpointOutputSchemas = {
 				designation_mode: z.string().nullish(),
 				designations: z
 					.array(
-						z.union([
-							z.looseObject({
-								code: z.string().nullish(),
-								frequencies: z.array(z.string().nullable()).nullish(),
-								id: identifier.nullish(),
-								is_default: z.boolean().nullish(),
-								name: z.string().nullish(),
-								type: z.string().nullish(),
-							}),
-							z.looseObject({
-								children: z.array(z.json()).nullish(),
-								id: identifier.nullish(),
-								name: z.string().nullish(),
-								type: z.string().nullish(),
-							}),
-						]),
+						z.looseObject({
+							code: z.string().nullish(),
+							frequencies: z.array(z.string().nullable()).nullish(),
+							id: identifier.nullish(),
+							is_default: z.boolean().nullish(),
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+							children: z
+								.array(
+									z.looseObject({
+										code: z.string().nullish(),
+										frequencies: z.array(z.json().nullable()).nullish(),
+										id: identifier.nullish(),
+										is_default: z.boolean().nullish(),
+										name: z.string().nullish(),
+										type: z.string().nullish(),
+										children: z.array(z.json()).nullish(),
+									}),
+								)
+								.nullish(),
+						}),
 					)
 					.nullish(),
 				end_date: z.string().nullish(),
@@ -9698,41 +9703,39 @@ export const fundraiseupEndpointOutputSchemas = {
 		designation_mode: z.string().nullish(),
 		designations: z
 			.array(
-				z.union([
-					z.looseObject({
-						code: z.string().nullish(),
-						frequencies: z.array(z.string().nullable()).nullish(),
-						id: identifier.nullish(),
-						is_default: z.boolean().nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-					z.looseObject({
-						children: z
-							.array(
-								z.union([
-									z.looseObject({
-										code: z.string().nullish(),
-										frequencies: z.array(z.json().nullable()).nullish(),
-										id: identifier.nullish(),
-										is_default: z.boolean().nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-									z.looseObject({
-										children: z.array(z.json()).nullish(),
-										id: identifier.nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-								]),
-							)
-							.nullish(),
-						id: identifier.nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-				]),
+				z.looseObject({
+					code: z.string().nullish(),
+					frequencies: z.array(z.string().nullable()).nullish(),
+					id: identifier.nullish(),
+					is_default: z.boolean().nullish(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					children: z
+						.array(
+							z.looseObject({
+								code: z.string().nullish(),
+								frequencies: z.array(z.string().nullable()).nullish(),
+								id: identifier.nullish(),
+								is_default: z.boolean().nullish(),
+								name: z.string().nullish(),
+								type: z.string().nullish(),
+								children: z
+									.array(
+										z.looseObject({
+											code: z.string().nullish(),
+											frequencies: z.array(z.json().nullable()).nullish(),
+											id: identifier.nullish(),
+											is_default: z.boolean().nullish(),
+											name: z.string().nullish(),
+											type: z.string().nullish(),
+											children: z.array(z.json()).nullish(),
+										}),
+									)
+									.nullish(),
+							}),
+						)
+						.nullish(),
+				}),
 			)
 			.nullish(),
 		end_date: z.string().nullish(),
@@ -10021,41 +10024,39 @@ export const fundraiseupEndpointOutputSchemas = {
 		designation_mode: z.string().nullish(),
 		designations: z
 			.array(
-				z.union([
-					z.looseObject({
-						code: z.string().nullish(),
-						frequencies: z.array(z.string().nullable()).nullish(),
-						id: identifier.nullish(),
-						is_default: z.boolean().nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-					z.looseObject({
-						children: z
-							.array(
-								z.union([
-									z.looseObject({
-										code: z.string().nullish(),
-										frequencies: z.array(z.json().nullable()).nullish(),
-										id: identifier.nullish(),
-										is_default: z.boolean().nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-									z.looseObject({
-										children: z.array(z.json()).nullish(),
-										id: identifier.nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-								]),
-							)
-							.nullish(),
-						id: identifier.nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-				]),
+				z.looseObject({
+					code: z.string().nullish(),
+					frequencies: z.array(z.string().nullable()).nullish(),
+					id: identifier.nullish(),
+					is_default: z.boolean().nullish(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					children: z
+						.array(
+							z.looseObject({
+								code: z.string().nullish(),
+								frequencies: z.array(z.string().nullable()).nullish(),
+								id: identifier.nullish(),
+								is_default: z.boolean().nullish(),
+								name: z.string().nullish(),
+								type: z.string().nullish(),
+								children: z
+									.array(
+										z.looseObject({
+											code: z.string().nullish(),
+											frequencies: z.array(z.json().nullable()).nullish(),
+											id: identifier.nullish(),
+											is_default: z.boolean().nullish(),
+											name: z.string().nullish(),
+											type: z.string().nullish(),
+											children: z.array(z.json()).nullish(),
+										}),
+									)
+									.nullish(),
+							}),
+						)
+						.nullish(),
+				}),
 			)
 			.nullish(),
 		end_date: z.string().nullish(),
@@ -10344,41 +10345,39 @@ export const fundraiseupEndpointOutputSchemas = {
 		designation_mode: z.string().nullish(),
 		designations: z
 			.array(
-				z.union([
-					z.looseObject({
-						code: z.string().nullish(),
-						frequencies: z.array(z.string().nullable()).nullish(),
-						id: identifier.nullish(),
-						is_default: z.boolean().nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-					z.looseObject({
-						children: z
-							.array(
-								z.union([
-									z.looseObject({
-										code: z.string().nullish(),
-										frequencies: z.array(z.json().nullable()).nullish(),
-										id: identifier.nullish(),
-										is_default: z.boolean().nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-									z.looseObject({
-										children: z.array(z.json()).nullish(),
-										id: identifier.nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-								]),
-							)
-							.nullish(),
-						id: identifier.nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-				]),
+				z.looseObject({
+					code: z.string().nullish(),
+					frequencies: z.array(z.string().nullable()).nullish(),
+					id: identifier.nullish(),
+					is_default: z.boolean().nullish(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					children: z
+						.array(
+							z.looseObject({
+								code: z.string().nullish(),
+								frequencies: z.array(z.string().nullable()).nullish(),
+								id: identifier.nullish(),
+								is_default: z.boolean().nullish(),
+								name: z.string().nullish(),
+								type: z.string().nullish(),
+								children: z
+									.array(
+										z.looseObject({
+											code: z.string().nullish(),
+											frequencies: z.array(z.json().nullable()).nullish(),
+											id: identifier.nullish(),
+											is_default: z.boolean().nullish(),
+											name: z.string().nullish(),
+											type: z.string().nullish(),
+											children: z.array(z.json()).nullish(),
+										}),
+									)
+									.nullish(),
+							}),
+						)
+						.nullish(),
+				}),
 			)
 			.nullish(),
 		end_date: z.string().nullish(),
@@ -10667,41 +10666,39 @@ export const fundraiseupEndpointOutputSchemas = {
 		designation_mode: z.string().nullish(),
 		designations: z
 			.array(
-				z.union([
-					z.looseObject({
-						code: z.string().nullish(),
-						frequencies: z.array(z.string().nullable()).nullish(),
-						id: identifier.nullish(),
-						is_default: z.boolean().nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-					z.looseObject({
-						children: z
-							.array(
-								z.union([
-									z.looseObject({
-										code: z.string().nullish(),
-										frequencies: z.array(z.json().nullable()).nullish(),
-										id: identifier.nullish(),
-										is_default: z.boolean().nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-									z.looseObject({
-										children: z.array(z.json()).nullish(),
-										id: identifier.nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-								]),
-							)
-							.nullish(),
-						id: identifier.nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-				]),
+				z.looseObject({
+					code: z.string().nullish(),
+					frequencies: z.array(z.string().nullable()).nullish(),
+					id: identifier.nullish(),
+					is_default: z.boolean().nullish(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					children: z
+						.array(
+							z.looseObject({
+								code: z.string().nullish(),
+								frequencies: z.array(z.string().nullable()).nullish(),
+								id: identifier.nullish(),
+								is_default: z.boolean().nullish(),
+								name: z.string().nullish(),
+								type: z.string().nullish(),
+								children: z
+									.array(
+										z.looseObject({
+											code: z.string().nullish(),
+											frequencies: z.array(z.json().nullable()).nullish(),
+											id: identifier.nullish(),
+											is_default: z.boolean().nullish(),
+											name: z.string().nullish(),
+											type: z.string().nullish(),
+											children: z.array(z.json()).nullish(),
+										}),
+									)
+									.nullish(),
+							}),
+						)
+						.nullish(),
+				}),
 			)
 			.nullish(),
 		end_date: z.string().nullish(),
@@ -10990,41 +10987,39 @@ export const fundraiseupEndpointOutputSchemas = {
 		designation_mode: z.string().nullish(),
 		designations: z
 			.array(
-				z.union([
-					z.looseObject({
-						code: z.string().nullish(),
-						frequencies: z.array(z.string().nullable()).nullish(),
-						id: identifier.nullish(),
-						is_default: z.boolean().nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-					z.looseObject({
-						children: z
-							.array(
-								z.union([
-									z.looseObject({
-										code: z.string().nullish(),
-										frequencies: z.array(z.json().nullable()).nullish(),
-										id: identifier.nullish(),
-										is_default: z.boolean().nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-									z.looseObject({
-										children: z.array(z.json()).nullish(),
-										id: identifier.nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-								]),
-							)
-							.nullish(),
-						id: identifier.nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-				]),
+				z.looseObject({
+					code: z.string().nullish(),
+					frequencies: z.array(z.string().nullable()).nullish(),
+					id: identifier.nullish(),
+					is_default: z.boolean().nullish(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					children: z
+						.array(
+							z.looseObject({
+								code: z.string().nullish(),
+								frequencies: z.array(z.string().nullable()).nullish(),
+								id: identifier.nullish(),
+								is_default: z.boolean().nullish(),
+								name: z.string().nullish(),
+								type: z.string().nullish(),
+								children: z
+									.array(
+										z.looseObject({
+											code: z.string().nullish(),
+											frequencies: z.array(z.json().nullable()).nullish(),
+											id: identifier.nullish(),
+											is_default: z.boolean().nullish(),
+											name: z.string().nullish(),
+											type: z.string().nullish(),
+											children: z.array(z.json()).nullish(),
+										}),
+									)
+									.nullish(),
+							}),
+						)
+						.nullish(),
+				}),
 			)
 			.nullish(),
 		end_date: z.string().nullish(),
@@ -11313,41 +11308,39 @@ export const fundraiseupEndpointOutputSchemas = {
 		designation_mode: z.string().nullish(),
 		designations: z
 			.array(
-				z.union([
-					z.looseObject({
-						code: z.string().nullish(),
-						frequencies: z.array(z.string().nullable()).nullish(),
-						id: identifier.nullish(),
-						is_default: z.boolean().nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-					z.looseObject({
-						children: z
-							.array(
-								z.union([
-									z.looseObject({
-										code: z.string().nullish(),
-										frequencies: z.array(z.json().nullable()).nullish(),
-										id: identifier.nullish(),
-										is_default: z.boolean().nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-									z.looseObject({
-										children: z.array(z.json()).nullish(),
-										id: identifier.nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-								]),
-							)
-							.nullish(),
-						id: identifier.nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-				]),
+				z.looseObject({
+					code: z.string().nullish(),
+					frequencies: z.array(z.string().nullable()).nullish(),
+					id: identifier.nullish(),
+					is_default: z.boolean().nullish(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					children: z
+						.array(
+							z.looseObject({
+								code: z.string().nullish(),
+								frequencies: z.array(z.string().nullable()).nullish(),
+								id: identifier.nullish(),
+								is_default: z.boolean().nullish(),
+								name: z.string().nullish(),
+								type: z.string().nullish(),
+								children: z
+									.array(
+										z.looseObject({
+											code: z.string().nullish(),
+											frequencies: z.array(z.json().nullable()).nullish(),
+											id: identifier.nullish(),
+											is_default: z.boolean().nullish(),
+											name: z.string().nullish(),
+											type: z.string().nullish(),
+											children: z.array(z.json()).nullish(),
+										}),
+									)
+									.nullish(),
+							}),
+						)
+						.nullish(),
+				}),
 			)
 			.nullish(),
 		end_date: z.string().nullish(),
@@ -11636,41 +11629,39 @@ export const fundraiseupEndpointOutputSchemas = {
 		designation_mode: z.string().nullish(),
 		designations: z
 			.array(
-				z.union([
-					z.looseObject({
-						code: z.string().nullish(),
-						frequencies: z.array(z.string().nullable()).nullish(),
-						id: identifier.nullish(),
-						is_default: z.boolean().nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-					z.looseObject({
-						children: z
-							.array(
-								z.union([
-									z.looseObject({
-										code: z.string().nullish(),
-										frequencies: z.array(z.json().nullable()).nullish(),
-										id: identifier.nullish(),
-										is_default: z.boolean().nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-									z.looseObject({
-										children: z.array(z.json()).nullish(),
-										id: identifier.nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-								]),
-							)
-							.nullish(),
-						id: identifier.nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-				]),
+				z.looseObject({
+					code: z.string().nullish(),
+					frequencies: z.array(z.string().nullable()).nullish(),
+					id: identifier.nullish(),
+					is_default: z.boolean().nullish(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					children: z
+						.array(
+							z.looseObject({
+								code: z.string().nullish(),
+								frequencies: z.array(z.string().nullable()).nullish(),
+								id: identifier.nullish(),
+								is_default: z.boolean().nullish(),
+								name: z.string().nullish(),
+								type: z.string().nullish(),
+								children: z
+									.array(
+										z.looseObject({
+											code: z.string().nullish(),
+											frequencies: z.array(z.json().nullable()).nullish(),
+											id: identifier.nullish(),
+											is_default: z.boolean().nullish(),
+											name: z.string().nullish(),
+											type: z.string().nullish(),
+											children: z.array(z.json()).nullish(),
+										}),
+									)
+									.nullish(),
+							}),
+						)
+						.nullish(),
+				}),
 			)
 			.nullish(),
 		end_date: z.string().nullish(),
@@ -11959,41 +11950,39 @@ export const fundraiseupEndpointOutputSchemas = {
 		designation_mode: z.string().nullish(),
 		designations: z
 			.array(
-				z.union([
-					z.looseObject({
-						code: z.string().nullish(),
-						frequencies: z.array(z.string().nullable()).nullish(),
-						id: identifier.nullish(),
-						is_default: z.boolean().nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-					z.looseObject({
-						children: z
-							.array(
-								z.union([
-									z.looseObject({
-										code: z.string().nullish(),
-										frequencies: z.array(z.json().nullable()).nullish(),
-										id: identifier.nullish(),
-										is_default: z.boolean().nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-									z.looseObject({
-										children: z.array(z.json()).nullish(),
-										id: identifier.nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-								]),
-							)
-							.nullish(),
-						id: identifier.nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-				]),
+				z.looseObject({
+					code: z.string().nullish(),
+					frequencies: z.array(z.string().nullable()).nullish(),
+					id: identifier.nullish(),
+					is_default: z.boolean().nullish(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					children: z
+						.array(
+							z.looseObject({
+								code: z.string().nullish(),
+								frequencies: z.array(z.string().nullable()).nullish(),
+								id: identifier.nullish(),
+								is_default: z.boolean().nullish(),
+								name: z.string().nullish(),
+								type: z.string().nullish(),
+								children: z
+									.array(
+										z.looseObject({
+											code: z.string().nullish(),
+											frequencies: z.array(z.json().nullable()).nullish(),
+											id: identifier.nullish(),
+											is_default: z.boolean().nullish(),
+											name: z.string().nullish(),
+											type: z.string().nullish(),
+											children: z.array(z.json()).nullish(),
+										}),
+									)
+									.nullish(),
+							}),
+						)
+						.nullish(),
+				}),
 			)
 			.nullish(),
 		end_date: z.string().nullish(),
@@ -12383,6 +12372,12 @@ export const fundraiseupEndpointOutputSchemas = {
 						updated_at: z.string().nullish(),
 					})
 					.nullish(),
+				error: z
+					.looseObject({
+						code: z.string().nullish(),
+						message: z.string().nullish(),
+					})
+					.nullish(),
 			}),
 		),
 		status: z.string().nullish(),
@@ -12437,20 +12432,23 @@ export const fundraiseupEndpointOutputSchemas = {
 			z.looseObject({
 				children: z
 					.array(
-						z.union([
-							z.looseObject({
-								code: z.string().nullish(),
-								id: identifier.nullish(),
-								name: z.string().nullish(),
-								type: z.string().nullish(),
-							}),
-							z.looseObject({
-								children: z.array(z.json()).nullish(),
-								id: identifier.nullish(),
-								name: z.string().nullish(),
-								type: z.string().nullish(),
-							}),
-						]),
+						z.looseObject({
+							code: z.string().nullish(),
+							id: identifier.nullish(),
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+							children: z
+								.array(
+									z.looseObject({
+										code: z.string().nullish(),
+										id: identifier.nullish(),
+										name: z.string().nullish(),
+										type: z.string().nullish(),
+										children: z.array(z.json()).nullish(),
+									}),
+								)
+								.nullish(),
+						}),
 					)
 					.nullish(),
 				id: identifier.nullish(),
@@ -12462,37 +12460,33 @@ export const fundraiseupEndpointOutputSchemas = {
 	'designationGroups.get': z.looseObject({
 		children: z
 			.array(
-				z.union([
-					z.looseObject({
-						code: z.string().nullish(),
-						id: identifier.nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-					z.looseObject({
-						children: z
-							.array(
-								z.union([
-									z.looseObject({
-										code: z.string().nullish(),
-										id: identifier.nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-									z.looseObject({
-										children: z.array(z.json()).nullish(),
-										id: identifier.nullish(),
-										name: z.string().nullish(),
-										type: z.string().nullish(),
-									}),
-								]),
-							)
-							.nullish(),
-						id: identifier.nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-				]),
+				z.looseObject({
+					code: z.string().nullish(),
+					id: identifier.nullish(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					children: z
+						.array(
+							z.looseObject({
+								code: z.string().nullish(),
+								id: identifier.nullish(),
+								name: z.string().nullish(),
+								type: z.string().nullish(),
+								children: z
+									.array(
+										z.looseObject({
+											code: z.string().nullish(),
+											id: identifier.nullish(),
+											name: z.string().nullish(),
+											type: z.string().nullish(),
+											children: z.array(z.json()).nullish(),
+										}),
+									)
+									.nullish(),
+							}),
+						)
+						.nullish(),
+				}),
 			)
 			.nullish(),
 		id: identifier,
@@ -12540,40 +12534,37 @@ export const fundraiseupEndpointOutputSchemas = {
 		amount_in_default_currency: z.string().nullish(),
 		anonymous: z.boolean().nullish(),
 		benefit: z
-			.union([
-				z.looseObject({ state: z.string().nullish() }),
-				z.looseObject({
-					code: z.string().nullish(),
-					fair_market_value: z.string().nullish(),
-					fair_market_value_currency: z.string().nullish(),
-					id: identifier.nullish(),
-					name: z.string().nullish(),
-					option: z
-						.looseObject({
-							code: z.string().nullish(),
-							name: z.string().nullish(),
-							value: z.string().nullish(),
-						})
-						.nullish(),
-					shipping: z
-						.looseObject({
-							address: z
-								.looseObject({
-									city: z.string().nullish(),
-									country: z.string().nullish(),
-									line1: z.string().nullish(),
-									line2: z.string().nullish(),
-									postal_code: z.string().nullish(),
-									region: z.string().nullish(),
-								})
-								.nullish(),
-							recipient_first_name: z.string().nullish(),
-							recipient_last_name: z.string().nullish(),
-						})
-						.nullish(),
-					state: z.string().nullish(),
-				}),
-			])
+			.looseObject({
+				state: z.string().nullish(),
+				code: z.string().nullish(),
+				fair_market_value: z.string().nullish(),
+				fair_market_value_currency: z.string().nullish(),
+				id: identifier.nullish(),
+				name: z.string().nullish(),
+				option: z
+					.looseObject({
+						code: z.string().nullish(),
+						name: z.string().nullish(),
+						value: z.string().nullish(),
+					})
+					.nullish(),
+				shipping: z
+					.looseObject({
+						address: z
+							.looseObject({
+								city: z.string().nullish(),
+								country: z.string().nullish(),
+								line1: z.string().nullish(),
+								line2: z.string().nullish(),
+								postal_code: z.string().nullish(),
+								region: z.string().nullish(),
+							})
+							.nullish(),
+						recipient_first_name: z.string().nullish(),
+						recipient_last_name: z.string().nullish(),
+					})
+					.nullish(),
+			})
 			.nullish(),
 		campaign: z
 			.looseObject({
@@ -12811,40 +12802,37 @@ export const fundraiseupEndpointOutputSchemas = {
 				amount_in_default_currency: z.string().nullish(),
 				anonymous: z.boolean().nullish(),
 				benefit: z
-					.union([
-						z.looseObject({ state: z.string().nullish() }),
-						z.looseObject({
-							code: z.string().nullish(),
-							fair_market_value: z.string().nullish(),
-							fair_market_value_currency: z.string().nullish(),
-							id: identifier.nullish(),
-							name: z.string().nullish(),
-							option: z
-								.looseObject({
-									code: z.string().nullish(),
-									name: z.string().nullish(),
-									value: z.string().nullish(),
-								})
-								.nullish(),
-							shipping: z
-								.looseObject({
-									address: z
-										.looseObject({
-											city: z.string().nullish(),
-											country: z.string().nullish(),
-											line1: z.string().nullish(),
-											line2: z.string().nullish(),
-											postal_code: z.string().nullish(),
-											region: z.string().nullish(),
-										})
-										.nullish(),
-									recipient_first_name: z.string().nullish(),
-									recipient_last_name: z.string().nullish(),
-								})
-								.nullish(),
-							state: z.string().nullish(),
-						}),
-					])
+					.looseObject({
+						state: z.string().nullish(),
+						code: z.string().nullish(),
+						fair_market_value: z.string().nullish(),
+						fair_market_value_currency: z.string().nullish(),
+						id: identifier.nullish(),
+						name: z.string().nullish(),
+						option: z
+							.looseObject({
+								code: z.string().nullish(),
+								name: z.string().nullish(),
+								value: z.string().nullish(),
+							})
+							.nullish(),
+						shipping: z
+							.looseObject({
+								address: z
+									.looseObject({
+										city: z.string().nullish(),
+										country: z.string().nullish(),
+										line1: z.string().nullish(),
+										line2: z.string().nullish(),
+										postal_code: z.string().nullish(),
+										region: z.string().nullish(),
+									})
+									.nullish(),
+								recipient_first_name: z.string().nullish(),
+								recipient_last_name: z.string().nullish(),
+							})
+							.nullish(),
+					})
 					.nullish(),
 				campaign: z
 					.looseObject({
@@ -13085,40 +13073,37 @@ export const fundraiseupEndpointOutputSchemas = {
 		amount_in_default_currency: z.string().nullish(),
 		anonymous: z.boolean().nullish(),
 		benefit: z
-			.union([
-				z.looseObject({ state: z.string().nullish() }),
-				z.looseObject({
-					code: z.string().nullish(),
-					fair_market_value: z.string().nullish(),
-					fair_market_value_currency: z.string().nullish(),
-					id: identifier.nullish(),
-					name: z.string().nullish(),
-					option: z
-						.looseObject({
-							code: z.string().nullish(),
-							name: z.string().nullish(),
-							value: z.string().nullish(),
-						})
-						.nullish(),
-					shipping: z
-						.looseObject({
-							address: z
-								.looseObject({
-									city: z.string().nullish(),
-									country: z.string().nullish(),
-									line1: z.string().nullish(),
-									line2: z.string().nullish(),
-									postal_code: z.string().nullish(),
-									region: z.string().nullish(),
-								})
-								.nullish(),
-							recipient_first_name: z.string().nullish(),
-							recipient_last_name: z.string().nullish(),
-						})
-						.nullish(),
-					state: z.string().nullish(),
-				}),
-			])
+			.looseObject({
+				state: z.string().nullish(),
+				code: z.string().nullish(),
+				fair_market_value: z.string().nullish(),
+				fair_market_value_currency: z.string().nullish(),
+				id: identifier.nullish(),
+				name: z.string().nullish(),
+				option: z
+					.looseObject({
+						code: z.string().nullish(),
+						name: z.string().nullish(),
+						value: z.string().nullish(),
+					})
+					.nullish(),
+				shipping: z
+					.looseObject({
+						address: z
+							.looseObject({
+								city: z.string().nullish(),
+								country: z.string().nullish(),
+								line1: z.string().nullish(),
+								line2: z.string().nullish(),
+								postal_code: z.string().nullish(),
+								region: z.string().nullish(),
+							})
+							.nullish(),
+						recipient_first_name: z.string().nullish(),
+						recipient_last_name: z.string().nullish(),
+					})
+					.nullish(),
+			})
 			.nullish(),
 		campaign: z
 			.looseObject({
@@ -13354,40 +13339,37 @@ export const fundraiseupEndpointOutputSchemas = {
 		amount_in_default_currency: z.string().nullish(),
 		anonymous: z.boolean().nullish(),
 		benefit: z
-			.union([
-				z.looseObject({ state: z.string().nullish() }),
-				z.looseObject({
-					code: z.string().nullish(),
-					fair_market_value: z.string().nullish(),
-					fair_market_value_currency: z.string().nullish(),
-					id: identifier.nullish(),
-					name: z.string().nullish(),
-					option: z
-						.looseObject({
-							code: z.string().nullish(),
-							name: z.string().nullish(),
-							value: z.string().nullish(),
-						})
-						.nullish(),
-					shipping: z
-						.looseObject({
-							address: z
-								.looseObject({
-									city: z.string().nullish(),
-									country: z.string().nullish(),
-									line1: z.string().nullish(),
-									line2: z.string().nullish(),
-									postal_code: z.string().nullish(),
-									region: z.string().nullish(),
-								})
-								.nullish(),
-							recipient_first_name: z.string().nullish(),
-							recipient_last_name: z.string().nullish(),
-						})
-						.nullish(),
-					state: z.string().nullish(),
-				}),
-			])
+			.looseObject({
+				state: z.string().nullish(),
+				code: z.string().nullish(),
+				fair_market_value: z.string().nullish(),
+				fair_market_value_currency: z.string().nullish(),
+				id: identifier.nullish(),
+				name: z.string().nullish(),
+				option: z
+					.looseObject({
+						code: z.string().nullish(),
+						name: z.string().nullish(),
+						value: z.string().nullish(),
+					})
+					.nullish(),
+				shipping: z
+					.looseObject({
+						address: z
+							.looseObject({
+								city: z.string().nullish(),
+								country: z.string().nullish(),
+								line1: z.string().nullish(),
+								line2: z.string().nullish(),
+								postal_code: z.string().nullish(),
+								region: z.string().nullish(),
+							})
+							.nullish(),
+						recipient_first_name: z.string().nullish(),
+						recipient_last_name: z.string().nullish(),
+					})
+					.nullish(),
+			})
 			.nullish(),
 		campaign: z
 			.looseObject({
@@ -13675,183 +13657,125 @@ export const fundraiseupEndpointOutputSchemas = {
 	}),
 	'fundraisers.list': z.looseObject({
 		data: z.array(
-			z.union([
-				z.looseObject({
-					campaign: z
-						.looseObject({
-							code: z.string().nullish(),
-							id: identifier.nullish(),
-							name: z.string().nullish(),
-							type: z.string().nullish(),
-						})
-						.nullish(),
-					code: z.string().nullish(),
-					created_at: z.string().nullish(),
-					currency: z.string().nullish(),
-					description: z.string().nullish(),
-					designation: z
-						.looseObject({
-							code: z.string().nullish(),
-							id: identifier.nullish(),
-							name: z.string().nullish(),
-						})
-						.nullish(),
-					goal: z
-						.looseObject({
-							amount: z.string().nullish(),
-							end_date: z.string().nullish(),
-						})
-						.nullish(),
-					id: identifier.nullish(),
-					image: z.looseObject({ preview_url: z.string().nullish() }).nullish(),
-					name: z.string().nullish(),
-					slug: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-				z.looseObject({
-					campaign: z
-						.looseObject({
-							code: z.string().nullish(),
-							id: identifier.nullish(),
-							name: z.string().nullish(),
-							type: z.string().nullish(),
-						})
-						.nullish(),
-					code: z.string().nullish(),
-					created_at: z.string().nullish(),
-					currency: z.string().nullish(),
-					description: z.string().nullish(),
-					designation: z
-						.looseObject({
-							code: z.string().nullish(),
-							id: identifier.nullish(),
-							name: z.string().nullish(),
-						})
-						.nullish(),
-					donation_count_offline: z.union([z.number(), z.string()]).nullish(),
-					donation_count_online: z.union([z.number(), z.string()]).nullish(),
-					has_public_page: z.boolean().nullish(),
-					id: identifier.nullish(),
-					image: z.looseObject({ preview_url: z.string().nullish() }).nullish(),
-					locale: z.string().nullish(),
-					media_provider: z.string().nullish(),
-					name: z.string().nullish(),
-					parent_id: identifier.nullish(),
-					raised_offline: z.string().nullish(),
-					raised_online: z.string().nullish(),
-					slug: z.string().nullish(),
-					status: z.string().nullish(),
-					supporter_id: identifier.nullish(),
-					target_amount: z.string().nullish(),
-					target_date: z.string().nullish(),
-					team_avatar: z
-						.looseObject({ preview_url: z.string().nullish() })
-						.nullish(),
-					team_name: z.string().nullish(),
-					team_raised_total: z.string().nullish(),
-					template_type: z.string().nullish(),
-					tribute_name: z.string().nullish(),
-					type: z.string().nullish(),
-					updated_at: z.string().nullish(),
-					video: z
-						.looseObject({
-							provider: z.string().nullish(),
-							thumbnail_url: z.string().nullish(),
-							url: z.string().nullish(),
-						})
-						.nullish(),
-				}),
-			]),
+			z.looseObject({
+				campaign: z
+					.looseObject({
+						code: z.string().nullish(),
+						id: identifier.nullish(),
+						name: z.string().nullish(),
+						type: z.string().nullish(),
+					})
+					.nullish(),
+				code: z.string().nullish(),
+				created_at: z.string().nullish(),
+				currency: z.string().nullish(),
+				description: z.string().nullish(),
+				designation: z
+					.looseObject({
+						code: z.string().nullish(),
+						id: identifier.nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+				goal: z
+					.looseObject({
+						amount: z.string().nullish(),
+						end_date: z.string().nullish(),
+					})
+					.nullish(),
+				id: identifier.nullish(),
+				image: z.looseObject({ preview_url: z.string().nullish() }).nullish(),
+				name: z.string().nullish(),
+				slug: z.string().nullish(),
+				status: z.string().nullish(),
+				donation_count_offline: z.union([z.number(), z.string()]).nullish(),
+				donation_count_online: z.union([z.number(), z.string()]).nullish(),
+				has_public_page: z.boolean().nullish(),
+				locale: z.string().nullish(),
+				media_provider: z.string().nullish(),
+				parent_id: identifier.nullish(),
+				raised_offline: z.string().nullish(),
+				raised_online: z.string().nullish(),
+				supporter_id: identifier.nullish(),
+				target_amount: z.string().nullish(),
+				target_date: z.string().nullish(),
+				team_avatar: z
+					.looseObject({ preview_url: z.string().nullish() })
+					.nullish(),
+				team_name: z.string().nullish(),
+				team_raised_total: z.string().nullish(),
+				template_type: z.string().nullish(),
+				tribute_name: z.string().nullish(),
+				type: z.string().nullish(),
+				updated_at: z.string().nullish(),
+				video: z
+					.looseObject({
+						provider: z.string().nullish(),
+						thumbnail_url: z.string().nullish(),
+						url: z.string().nullish(),
+					})
+					.nullish(),
+			}),
 		),
 		has_more: z.boolean().nullish(),
 	}),
-	'fundraisers.get': z.union([
-		z.looseObject({
-			campaign: z
-				.looseObject({
-					code: z.string().nullish(),
-					id: identifier.nullish(),
-					name: z.string().nullish(),
-					type: z.string().nullish(),
-				})
-				.nullish(),
-			code: z.string().nullish(),
-			created_at: z.string().nullish(),
-			currency: z.string().nullish(),
-			description: z.string().nullish(),
-			designation: z
-				.looseObject({
-					code: z.string().nullish(),
-					id: identifier.nullish(),
-					name: z.string().nullish(),
-				})
-				.nullish(),
-			goal: z
-				.looseObject({
-					amount: z.string().nullish(),
-					end_date: z.string().nullish(),
-				})
-				.nullish(),
-			id: identifier.nullish(),
-			image: z.looseObject({ preview_url: z.string().nullish() }).nullish(),
-			name: z.string().nullish(),
-			slug: z.string().nullish(),
-			status: z.string().nullish(),
-		}),
-		z.looseObject({
-			campaign: z
-				.looseObject({
-					code: z.string().nullish(),
-					id: identifier.nullish(),
-					name: z.string().nullish(),
-					type: z.string().nullish(),
-				})
-				.nullish(),
-			code: z.string().nullish(),
-			created_at: z.string().nullish(),
-			currency: z.string().nullish(),
-			description: z.string().nullish(),
-			designation: z
-				.looseObject({
-					code: z.string().nullish(),
-					id: identifier.nullish(),
-					name: z.string().nullish(),
-				})
-				.nullish(),
-			donation_count_offline: z.union([z.number(), z.string()]).nullish(),
-			donation_count_online: z.union([z.number(), z.string()]).nullish(),
-			has_public_page: z.boolean().nullish(),
-			id: identifier.nullish(),
-			image: z.looseObject({ preview_url: z.string().nullish() }).nullish(),
-			locale: z.string().nullish(),
-			media_provider: z.string().nullish(),
-			name: z.string().nullish(),
-			parent_id: identifier.nullish(),
-			raised_offline: z.string().nullish(),
-			raised_online: z.string().nullish(),
-			slug: z.string().nullish(),
-			status: z.string().nullish(),
-			supporter_id: identifier.nullish(),
-			target_amount: z.string().nullish(),
-			target_date: z.string().nullish(),
-			team_avatar: z
-				.looseObject({ preview_url: z.string().nullish() })
-				.nullish(),
-			team_name: z.string().nullish(),
-			team_raised_total: z.string().nullish(),
-			template_type: z.string().nullish(),
-			tribute_name: z.string().nullish(),
-			type: z.string().nullish(),
-			updated_at: z.string().nullish(),
-			video: z
-				.looseObject({
-					provider: z.string().nullish(),
-					thumbnail_url: z.string().nullish(),
-					url: z.string().nullish(),
-				})
-				.nullish(),
-		}),
-	]),
+	'fundraisers.get': z.looseObject({
+		campaign: z
+			.looseObject({
+				code: z.string().nullish(),
+				id: identifier.nullish(),
+				name: z.string().nullish(),
+				type: z.string().nullish(),
+			})
+			.nullish(),
+		code: z.string().nullish(),
+		created_at: z.string().nullish(),
+		currency: z.string().nullish(),
+		description: z.string().nullish(),
+		designation: z
+			.looseObject({
+				code: z.string().nullish(),
+				id: identifier.nullish(),
+				name: z.string().nullish(),
+			})
+			.nullish(),
+		goal: z
+			.looseObject({
+				amount: z.string().nullish(),
+				end_date: z.string().nullish(),
+			})
+			.nullish(),
+		id: identifier,
+		image: z.looseObject({ preview_url: z.string().nullish() }).nullish(),
+		name: z.string().nullish(),
+		slug: z.string().nullish(),
+		status: z.string().nullish(),
+		donation_count_offline: z.union([z.number(), z.string()]).nullish(),
+		donation_count_online: z.union([z.number(), z.string()]).nullish(),
+		has_public_page: z.boolean().nullish(),
+		locale: z.string().nullish(),
+		media_provider: z.string().nullish(),
+		parent_id: identifier.nullish(),
+		raised_offline: z.string().nullish(),
+		raised_online: z.string().nullish(),
+		supporter_id: identifier.nullish(),
+		target_amount: z.string().nullish(),
+		target_date: z.string().nullish(),
+		team_avatar: z.looseObject({ preview_url: z.string().nullish() }).nullish(),
+		team_name: z.string().nullish(),
+		team_raised_total: z.string().nullish(),
+		template_type: z.string().nullish(),
+		tribute_name: z.string().nullish(),
+		type: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		video: z
+			.looseObject({
+				provider: z.string().nullish(),
+				thumbnail_url: z.string().nullish(),
+				url: z.string().nullish(),
+			})
+			.nullish(),
+	}),
 	'fundraisers.update': z.looseObject({
 		campaign: z
 			.looseObject({
@@ -13900,40 +13824,37 @@ export const fundraiseupEndpointOutputSchemas = {
 				amount_in_default_currency: z.string().nullish(),
 				anonymous: z.boolean().nullish(),
 				benefit: z
-					.union([
-						z.looseObject({ state: z.string().nullish() }),
-						z.looseObject({
-							code: z.string().nullish(),
-							fair_market_value: z.string().nullish(),
-							fair_market_value_currency: z.string().nullish(),
-							id: identifier.nullish(),
-							name: z.string().nullish(),
-							option: z
-								.looseObject({
-									code: z.string().nullish(),
-									name: z.string().nullish(),
-									value: z.string().nullish(),
-								})
-								.nullish(),
-							shipping: z
-								.looseObject({
-									address: z
-										.looseObject({
-											city: z.string().nullish(),
-											country: z.string().nullish(),
-											line1: z.string().nullish(),
-											line2: z.string().nullish(),
-											postal_code: z.string().nullish(),
-											region: z.string().nullish(),
-										})
-										.nullish(),
-									recipient_first_name: z.string().nullish(),
-									recipient_last_name: z.string().nullish(),
-								})
-								.nullish(),
-							state: z.string().nullish(),
-						}),
-					])
+					.looseObject({
+						state: z.string().nullish(),
+						code: z.string().nullish(),
+						fair_market_value: z.string().nullish(),
+						fair_market_value_currency: z.string().nullish(),
+						id: identifier.nullish(),
+						name: z.string().nullish(),
+						option: z
+							.looseObject({
+								code: z.string().nullish(),
+								name: z.string().nullish(),
+								value: z.string().nullish(),
+							})
+							.nullish(),
+						shipping: z
+							.looseObject({
+								address: z
+									.looseObject({
+										city: z.string().nullish(),
+										country: z.string().nullish(),
+										line1: z.string().nullish(),
+										line2: z.string().nullish(),
+										postal_code: z.string().nullish(),
+										region: z.string().nullish(),
+									})
+									.nullish(),
+								recipient_first_name: z.string().nullish(),
+								recipient_last_name: z.string().nullish(),
+							})
+							.nullish(),
+					})
 					.nullish(),
 				campaign: z
 					.looseObject({
@@ -14138,40 +14059,37 @@ export const fundraiseupEndpointOutputSchemas = {
 		amount_in_default_currency: z.string().nullish(),
 		anonymous: z.boolean().nullish(),
 		benefit: z
-			.union([
-				z.looseObject({ state: z.string().nullish() }),
-				z.looseObject({
-					code: z.string().nullish(),
-					fair_market_value: z.string().nullish(),
-					fair_market_value_currency: z.string().nullish(),
-					id: identifier.nullish(),
-					name: z.string().nullish(),
-					option: z
-						.looseObject({
-							code: z.string().nullish(),
-							name: z.string().nullish(),
-							value: z.string().nullish(),
-						})
-						.nullish(),
-					shipping: z
-						.looseObject({
-							address: z
-								.looseObject({
-									city: z.string().nullish(),
-									country: z.string().nullish(),
-									line1: z.string().nullish(),
-									line2: z.string().nullish(),
-									postal_code: z.string().nullish(),
-									region: z.string().nullish(),
-								})
-								.nullish(),
-							recipient_first_name: z.string().nullish(),
-							recipient_last_name: z.string().nullish(),
-						})
-						.nullish(),
-					state: z.string().nullish(),
-				}),
-			])
+			.looseObject({
+				state: z.string().nullish(),
+				code: z.string().nullish(),
+				fair_market_value: z.string().nullish(),
+				fair_market_value_currency: z.string().nullish(),
+				id: identifier.nullish(),
+				name: z.string().nullish(),
+				option: z
+					.looseObject({
+						code: z.string().nullish(),
+						name: z.string().nullish(),
+						value: z.string().nullish(),
+					})
+					.nullish(),
+				shipping: z
+					.looseObject({
+						address: z
+							.looseObject({
+								city: z.string().nullish(),
+								country: z.string().nullish(),
+								line1: z.string().nullish(),
+								line2: z.string().nullish(),
+								postal_code: z.string().nullish(),
+								region: z.string().nullish(),
+							})
+							.nullish(),
+						recipient_first_name: z.string().nullish(),
+						recipient_last_name: z.string().nullish(),
+					})
+					.nullish(),
+			})
 			.nullish(),
 		campaign: z
 			.looseObject({

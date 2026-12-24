@@ -97,7 +97,7 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
-	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
+	const e = await call(first.id, {}).catch((err) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
 	expect(e.message).toContain('slow_down');
@@ -169,6 +169,7 @@ it('reads live data by default and makes donations.create choose', async () => {
 	expect(String(mock.mock.calls.at(-1)![0])).toBe(
 		'https://api.fundraiseup.com/v1/supporters?livemode=true',
 	);
+	// Each operation takes its own fields, so a fixture is read as names and values.
 	const { livemode: _, ...body } = wire.find(
 		(x) => x.id === 'donations.create',
 	)!.args.body as Record<string, unknown>;
@@ -210,22 +211,69 @@ it('sends the retry key as a header, never in the body', async () => {
 });
 it('keeps results when only part of a batch worked', async () => {
 	const mock = intercept();
+	const designation = { id: 'EABCDEFG', name: 'Books' };
+	const error = {
+		code: 'designation_not_found',
+		message: 'Designation not found.',
+	};
 	const reply = {
 		status: 'partial',
 		results: [
-			{ id: 'EABCDEFG', success: true },
-			{
-				success: false,
-				error: { code: 'parameter_invalid', message: 'Name is too long' },
-			},
+			{ id: 'EABCDEFG', designation, error: null },
+			{ id: 'EXXXXXXX', designation: null, error },
 		],
 	};
-	mock.mockResolvedValueOnce(Response.json(reply));
-	expect(
-		await app.fundraiseup.api.designations.createMany({
-			body: { items: [{ name: 'Books' }, { name: 'Meals' }] },
+	mock.mockResolvedValueOnce(Response.json(reply)).mockResolvedValueOnce(
+		Response.json({
+			status: 'partial',
+			results: [{ designation }, { designation: null, error }],
 		}),
-	).toEqual(reply);
+	);
+	const updated = await app.fundraiseup.api.designations.updateMany({
+		body: {
+			items: [
+				{ id: 'EABCDEFG', name: 'Books' },
+				{ id: 'EXXXXXXX', name: 'Meals' },
+			],
+		},
+	});
+	expect(updated).toEqual(reply);
+	// Typed as text, so a caller can switch on the code.
+	const code: string | null | undefined = updated.results[1]?.error?.code;
+	expect(code).toBe('designation_not_found');
+	const created = await app.fundraiseup.api.designations.createMany({
+		body: { items: [{ name: 'Books' }, { name: 'Meals' }] },
+	});
+	const name: string | null | undefined = created.results[0]?.designation?.name;
+	expect([name, created.results[1]?.error?.message]).toEqual([
+		'Books',
+		'Designation not found.',
+	]);
+});
+it('types and checks the fields of a version 2 fundraiser', async () => {
+	const page = {
+		id: 'FABCDEFG',
+		name: 'Run for books',
+		raised_online: '120.00',
+		donation_count_online: 3,
+		team_raised_total: null,
+		has_public_page: true,
+	};
+	const mock = intercept();
+	mock
+		.mockResolvedValueOnce(Response.json(page))
+		.mockResolvedValueOnce(
+			Response.json({ ...page, raised_online: { amount: 1 } }),
+		);
+	const got = await app.fundraiseup.api.fundraisers.get({
+		id: 'FABCDEFG',
+		version: 2,
+	});
+	const raised: string | null | undefined = got.raised_online;
+	expect(raised).toBe('120.00');
+	await expect(
+		app.fundraiseup.api.fundraisers.get({ id: 'FABCDEFG', version: 2 }),
+	).rejects.toThrow();
 });
 it('refuses price, format and visibility changes in the details operation', () => {
 	for (const extra of [{ settings: {} }, { formats: [] }, { end_date: null }])
@@ -259,4 +307,27 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 	});
 	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
 	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+
+it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
+	const reply = async (t: Sample, body: string) => {
+		const mock = intercept();
+
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		return call(t.id, t.args).finally(() => mock.mockRestore());
+	};
+	const writes = wire.filter((t) => t.risk !== 'read');
+	// Cut off or not JSON: the change may have gone through.
+	for (const t of writes)
+		for (const body of ['<html>', '{"id":'])
+			await expect(reply(t, body)).rejects.toThrow(
+				/ accepted .+, but its reply couldn't be read\. Check the outcome before retrying/,
+			);
+	// Readable, but not what the reference describes.
+	for (const t of writes.filter(
+		(t) => !schemas[t.id].output.safeParse([[]]).success,
+	))
+		await expect(reply(t, '[[]]')).rejects.toThrow(
+			/ accepted .+Check the outcome before retrying/,
+		);
 });
