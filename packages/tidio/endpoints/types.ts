@@ -889,11 +889,10 @@ export const tidioEndpointInputSchemas = {
 						'Determines if product should be recommended by lyro or not.',
 					),
 				price: z
-					.number()
-					.min(0)
+					.union([z.number().min(0), z.string().regex(/^\d+(\.\d+)?$/)])
 					.nullable()
 					.describe(
-						'Product price as a float number. String format is also supported, as well as null.',
+						'Price as a number or as text such as 10.00. Null means no price.',
 					),
 				sku: z
 					.string()

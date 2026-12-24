@@ -18,9 +18,11 @@ overviewNote: |
 
   `articles.create`, `articles.addTranslation` and `articles.saveDraft` keep articles as drafts. `articles.updateTranslation` publishes them. Changes to Lyro take effect with visitors at once.
 
-  Lists return `meta.cursor`. Pass it back as `cursor`; null means there are no more pages. Analytics filters take an operator and a value, such as `created_at: ["gte.2026-12-01", "lt.2026-12-08"]` or `status: "eq.open"`. Long analytics IDs come back as text so they stay exact.
+  Lists of live records return `meta.cursor`. Pass it back as `cursor`; null means there are no more pages. Analytics lists take `offset` and `limit` instead, with `order` so rows keep their place. Analytics filters take an operator and a value, such as `created_at: ["gte.2026-12-01", "lt.2026-12-08"]` or `status: "eq.open"`. Long analytics IDs come back as text so they stay exact.
 
   Corsair checks 12 signed events. Add the webhook in Tidio under **Settings > Developer > Webhooks** and store its secret as `webhook_signature`. Tidio sends no events for changes made through the API. It can send one twice, so skip a `deliveryId` you have handled.
+
+  In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin.
 
   [API reference](https://developers.tidio.com/reference)
 examples:
@@ -112,7 +114,7 @@ apiExamples:
   categories.create:
     args: {"siteId": "01JHMZH0VGQRE89TNXPJXSQ3MY", "language": "en", "name": "Getting started", "description": "Everything you need to set up your account", "icon": "rocket", "parent_id": "01JHN0A6P2W8K3R9T5Y7B1C4DE", "position": 0}
   categories.move:
-    args: {"categoryId": "01JHN0A6P2W8K3R9T5Y7B1C4DE", "parent_id": "01JHN0A6P2W8K3R9T5Y7B1C4DE", "position": 0}
+    args: {"categoryId": "01JHN0A6P2W8K3R9T5Y7B1C4DE", "parent_id": "01JHN0B9R4T6Y8U0I2O4P6A8SD", "position": 0}
   categories.setTranslation:
     args: {"categoryId": "01JHN0A6P2W8K3R9T5Y7B1C4DE", "language": "en", "name": "Getting started", "description": "Everything you need to set up your account"}
   categories.remove:

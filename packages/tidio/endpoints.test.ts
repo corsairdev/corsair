@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
+import type { ZodType } from 'zod';
 import { endpointMeta } from './endpoints';
 import { tidio, tidioEndpointSchemas } from './index';
 
@@ -83,11 +84,14 @@ it('accepts the other request and reply examples in the vendor reference', () =>
 	const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
 		readFileSync(join(__dirname, 'examples.json'), 'utf8'),
 	);
+	// With this many operations the union of all schemas is too large for TypeScript.
+	const schemas: Record<
+		string,
+		Record<'input' | 'output', ZodType>
+	> = tidioEndpointSchemas;
 	for (const example of examples) {
 		const side = 'input' in example ? 'input' : 'output';
-		const parsed = tidioEndpointSchemas[example.id][side].safeParse(
-			example[side],
-		);
+		const parsed = schemas[example.id]![side].safeParse(example[side]);
 		expect([example.id, side, parsed.error?.issues]).toEqual([
 			example.id,
 			side,
@@ -140,6 +144,21 @@ it('says what went wrong with the status and short code, without vendor text', a
 		'not allowed to do that (403, api_access_disabled)',
 	);
 	await expect(refused).rejects.not.toThrow('private');
+});
+
+it('reports a refused key as a 401 and an empty answer as a failure', async () => {
+	const check = () => call('project.get', {});
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ errors: [{ code: 'unauthorized', message: 'private' }] },
+			{ status: 401 },
+		),
+	);
+	const refused = check();
+	await expect(refused).rejects.toMatchObject({ status: 401 });
+	await expect(refused).rejects.toThrow('the sign-in was refused (401');
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(check()).rejects.toThrow('not valid JSON');
 });
 
 it('asks to check the outcome only when a change may have gone through', async () => {

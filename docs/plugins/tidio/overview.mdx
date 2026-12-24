@@ -14,9 +14,11 @@ Tidio's API cannot answer a live chat as an operator. `contacts.sendMessage` pos
 
 `articles.create`, `articles.addTranslation` and `articles.saveDraft` keep articles as drafts. `articles.updateTranslation` publishes them. Changes to Lyro take effect with visitors at once.
 
-Lists return `meta.cursor`. Pass it back as `cursor`; null means there are no more pages. Analytics filters take an operator and a value, such as `created_at: ["gte.2026-12-01", "lt.2026-12-08"]` or `status: "eq.open"`. Long analytics IDs come back as text so they stay exact.
+Lists of live records return `meta.cursor`. Pass it back as `cursor`; null means there are no more pages. Analytics lists take `offset` and `limit` instead, with `order` so rows keep their place. Analytics filters take an operator and a value, such as `created_at: ["gte.2026-12-01", "lt.2026-12-08"]` or `status: "eq.open"`. Long analytics IDs come back as text so they stay exact.
 
 Corsair checks 12 signed events. Add the webhook in Tidio under **Settings &gt; Developer &gt; Webhooks** and store its secret as `webhook_signature`. Tidio sends no events for changes made through the API. It can send one twice, so skip a `deliveryId` you have handled.
+
+In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin.
 
 [API reference](https://developers.tidio.com/reference)
 

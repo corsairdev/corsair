@@ -20,7 +20,7 @@ export const routes = {
 		method: 'POST',
 		path: '/contacts',
 		description:
-			'Create a contact. Needs distinct_id, your own ID for the person, and at least one of email, first_name, last_name or phone. The same distinct_id cannot be used twice.',
+			"Create a contact. Needs distinct_id, your own ID for the person, and at least one of email, first_name, last_name or phone. The same distinct_id cannot be used twice. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json; version=1',
 	},
@@ -28,7 +28,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/contacts/{contactId}',
 		description:
-			'Change a contact. Only the fields given change. Custom properties must exist in the Tidio panel first. email_consent records whether the person agreed to a newsletter, so set it only when they did.',
+			"Change a contact. Only the fields given change. Custom properties must exist in the Tidio panel first. email_consent records whether the person agreed to a newsletter, so set it only when they did. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json; version=1',
 		empty: true,
@@ -43,14 +43,16 @@ export const routes = {
 	'contacts.createMany': {
 		method: 'POST',
 		path: '/contacts/batch',
-		description: 'Create up to 100 contacts. If one is invalid, none is saved.',
+		description:
+			"Create up to 100 contacts. If one is invalid, none is saved. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json; version=1',
 	},
 	'contacts.updateMany': {
 		method: 'PATCH',
 		path: '/contacts/batch',
-		description: 'Change up to 100 contacts. If one is invalid, none is saved.',
+		description:
+			"Change up to 100 contacts. If one is invalid, none is saved. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json; version=1',
 		empty: true,
@@ -105,7 +107,7 @@ export const routes = {
 		method: 'POST',
 		path: '/tickets/as-contact',
 		description:
-			'Open a ticket in the name of a contact, by email address. Operators see it as a message from that person.',
+			"Open a ticket in the name of a contact, by email address. Operators see it as a message from that person. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		type: 'application/json; version=1',
 	},
@@ -113,7 +115,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/tickets/{ticketId}',
 		description:
-			"Change a ticket's status, priority, assignee, tags or custom fields. tag_ids replaces all tags. custom_fields changes only the fields given.",
+			"Change a ticket's status, priority, assignee, tags or custom fields. tag_ids replaces all tags. custom_fields changes only the fields given. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json; version=1',
 		empty: true,
@@ -246,7 +248,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/help-center/articles/{articleId}',
 		description:
-			'Move an article to another category of its site. A null category_id takes it out of any category, which a published article does not allow.',
+			'Move an article to another category of its site. A null category_id takes it out of any category, which a published article does not allow. Visitors of a published site see the change.',
 		riskLevel: 'write',
 		type: 'application/json; version=1',
 		empty: true,
@@ -306,7 +308,7 @@ export const routes = {
 		method: 'POST',
 		path: '/help-center/sites/{siteId}/categories',
 		description:
-			'Create a category in one language, at the top level or under a parent. Categories nest up to 3 levels.',
+			'Create a category in one language, at the top level or under a parent. Categories nest up to 3 levels. Visitors of a published site see it.',
 		riskLevel: 'write',
 		type: 'application/json; version=1',
 	},
@@ -314,7 +316,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/help-center/categories/{categoryId}/parent',
 		description:
-			'Move a category, with its subcategories and articles, under another parent or to the top level.',
+			'Move a category, with its subcategories and articles, under another parent or to the top level. Visitors of a published site see the change.',
 		riskLevel: 'write',
 		type: 'application/json; version=1',
 		empty: true,
@@ -323,7 +325,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/help-center/categories/{categoryId}/translations/{language}',
 		description:
-			'Set the name and description of a category in one language. Leaving out description clears it.',
+			'Set the name and description of a category in one language. Leaving out description clears it. Visitors of a published site see the change.',
 		riskLevel: 'write',
 		type: 'application/json; version=1',
 		empty: true,

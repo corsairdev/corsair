@@ -67,7 +67,10 @@ const incoming = z.object({
 			})
 			.nullish()
 			.catch(undefined),
-		messages: z.array(reply).nullish().catch(undefined),
+		messages: z
+			.array(reply.nullish().catch(undefined))
+			.nullish()
+			.catch(undefined),
 		type: text,
 		score: z.number().nullish().catch(undefined),
 		source: text,
@@ -195,7 +198,9 @@ function parse(
 							createdAt:
 								typeof one.created_at === 'string' ? one.created_at : undefined,
 						},
-			messages: content.messages?.map(fromTicket),
+			messages: content.messages?.flatMap((item) =>
+				item ? [fromTicket(item)] : [],
+			),
 			rating:
 				value.topic === 'customer_satisfaction.rated'
 					? {
@@ -293,12 +298,13 @@ export const webhooks = {
 	},
 };
 
+// A before hook receives the event as this plugin reads it, not the raw delivery.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: incoming,
-			response: normalized,
+			payload: normalized.extend({ kind: z.literal(event as Event) }),
+			response: normalized.extend({ kind: z.literal(event as Event) }),
 			description: descriptions[event as Event],
 		},
 	]),

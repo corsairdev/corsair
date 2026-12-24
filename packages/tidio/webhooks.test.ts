@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { tidio } from './index';
-import { webhookContract as contract } from './webhooks';
+import { webhookContract as contract, webhookSchemas } from './webhooks';
 
 const secret = 'fixture-secret';
 // The "content" examples from https://developers.tidio.com/reference/events, by topic.
@@ -108,12 +108,13 @@ const request = (rawBody: string, signature: string) => ({
 
 it.each(deliveries)('verifies and reads %s', async (topic, name, data) => {
 	const [group, action] = name.split('.');
+	const before = jest.fn((ctx, args) => ({ ctx, args, continue: true }));
 	const after = jest.fn();
 	const app = createCorsair({
 		plugins: [
 			tidio({
 				webhookSecret: secret,
-				webhookHooks: { [group!]: { [action!]: { after } } },
+				webhookHooks: { [group!]: { [action!]: { before, after } } },
 			}),
 		],
 	});
@@ -123,10 +124,34 @@ it.each(deliveries)('verifies and reads %s', async (topic, name, data) => {
 	expect(await contract.verify(signed, secret)).toBe(true);
 	expect(contract.eventName(signed)).toBe(name);
 	const result = await processWebhook(app, signed.headers, rawBody);
+	// The published schema describes exactly what a before hook gets.
+	const { payload: got } = before.mock.calls[0]![1];
+	expect(webhookSchemas[name!]!.payload.strict().parse(got)).toEqual(got);
 	expect(result.response).toMatchObject({ success: true });
 	expect(after.mock.calls[0]?.[1]).toMatchObject({
 		data: { ...data, deliveryId: '7307ac4d-2c74-4d32-b7f9-f7d037ed2ebb' },
 	});
+});
+
+it('leaves out an empty item in a list of messages', async () => {
+	const after = jest.fn();
+	const app = createCorsair({
+		plugins: [
+			tidio({
+				webhookSecret: secret,
+				webhookHooks: { tickets: { created: { after } } },
+			}),
+		],
+	});
+	const whole = JSON.parse(wrap('ticket.created'));
+	const count = whole.content.messages.length;
+	whole.content.messages.unshift(null);
+	const rawBody = JSON.stringify(whole);
+	const time = now();
+	const { headers } = request(rawBody, `t=${time},s=${sign(rawBody, time)}`);
+	const result = await processWebhook(app, headers, rawBody);
+	expect(result.response).toMatchObject({ success: true });
+	expect(after.mock.calls[0]?.[1].data.messages).toHaveLength(count);
 });
 
 it('takes either signature after a secret is rotated and refuses anything else', async () => {
