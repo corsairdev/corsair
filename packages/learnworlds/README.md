@@ -139,7 +139,7 @@ pnpm add @corsair-dev/learnworlds
 
 ## Auth
 
-On a Learning Center or High Volume plan, open Settings → Developers → API. Use the client secret as the API key, the client ID and the original school address ending in .learnworlds.com.
+On a Learning Center or High Volume plan, open Settings → Developers → API. Use the client secret as the API key, the client ID and the full original address of the school, ending in .learnworlds.com or .mylearnworlds.com.
 
 ## Webhooks
 

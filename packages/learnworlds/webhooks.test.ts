@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { learnworlds } from './index';
-import { webhookContract as contract } from './webhooks';
+import { webhookContract as contract, webhookSchemas } from './webhooks';
 
 const secret = randomBytes(24).toString('hex');
 it('checks the documented signature before running hooks', async () => {
@@ -138,11 +138,12 @@ it.each(examples)('delivers the published $type example', async (event) => {
 	const [path, ids] = expected[event.type]!;
 	const [group, action] = path.split('.');
 	const after = jest.fn();
+	const before = jest.fn(async (ctx, args) => ({ ctx, args }));
 	const app = createCorsair({
 		plugins: [
 			learnworlds({
 				webhookSecret: secret,
-				webhookHooks: { [group!]: { [action!]: { after } } },
+				webhookHooks: { [group!]: { [action!]: { before, after } } },
 			}),
 		],
 	});
@@ -156,6 +157,10 @@ it.each(examples)('delivers the published $type example', async (event) => {
 	const { data } = after.mock.calls[0]![1];
 	expect(data).toMatchObject({ schoolId: event.school_id, ...ids });
 	expect(JSON.stringify(data)).not.toContain('@');
+	// The published payload schema describes what a before hook receives.
+	const { payload } = before.mock.calls[0]![1];
+	expect(webhookSchemas[path]!.payload.parse(payload)).toEqual(payload);
+	expect(payload).toMatchObject({ kind: event.type, ...ids });
 });
 it('covers every published example', () =>
 	expect(examples.map((e) => e.type).sort()).toEqual(

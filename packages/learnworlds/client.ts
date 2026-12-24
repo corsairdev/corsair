@@ -4,8 +4,11 @@ import { z } from 'zod';
 import { routes } from './endpoints/routes';
 
 function schoolRoot(value: string) {
-	const invalid = new Error('Use the original LearnWorlds school address.');
+	const invalid = new Error(
+		'Use the full original school address, ending in .learnworlds.com or .mylearnworlds.com.',
+	);
 	if (/[\\@\x00-\x20]/.test(value.split(/[?#]/)[0] ?? '')) throw invalid;
+	// LearnWorlds hosts schools on two domains. A bare name can only mean the first.
 	const raw = /^[a-z0-9-]+$/i.test(value) ? value + '.learnworlds.com' : value;
 	let u: URL;
 	try {
@@ -18,10 +21,51 @@ function schoolRoot(value: string) {
 		u.username ||
 		u.password ||
 		u.port ||
-		!/^([a-z0-9][a-z0-9-]*)\.learnworlds\.com$/.test(u.hostname)
+		!/^([a-z0-9][a-z0-9-]*)\.(my)?learnworlds\.com$/.test(u.hostname)
 	)
 		throw invalid;
 	return u.origin;
+}
+// Many refusals hold only a sentence, which can quote a learner's email or a field name.
+// The usual ones get a fixed hint, and the sentence itself is never passed on.
+const refusals: [RegExp, string][] = [
+	[
+		/applicable to (your )?school's plan|^Package not eligible/i,
+		"The school's plan doesn't include this.",
+	],
+	[
+		/unfinished bulk actions/i,
+		'The school already has its limit of unfinished bulk actions, 2 by default. Try again when one has finished.',
+	],
+	[
+		/first chunk could not be queued/i,
+		"The job couldn't be queued and no row ran.",
+	],
+	[
+		/^Unknown fields/i,
+		"The school has no custom field with one of those names. Compare them with a learner's fields.",
+	],
+	[
+		/^The expiration time is not valid/i,
+		'An expiry date is in the past or not valid.',
+	],
+	[/^A call can have at most/i, 'Too many rows or tags in one call. Split it.'],
+	[
+		/^Please wait before sending another email/i,
+		'This learner was emailed a moment ago. Wait before sending another.',
+	],
+	[/^User is suspended/i, 'The learner is suspended.'],
+	[
+		/^The enrollment has expired/i,
+		'The enrollment has expired. Enroll the learner again.',
+	],
+	[/^Learner memory is turned off/i, 'Learner memory is off for this school.'],
+	[/^Turn learner memory off/i, 'Turn learner memory off for them first.'],
+];
+function hint(sentence: unknown) {
+	if (typeof sentence !== 'string') return '';
+	const found = refusals.find(([pattern]) => pattern.test(sentence));
+	return found ? '. ' + found[1] : '';
 }
 type Token = { id: string; value: string; until: number };
 const tokens = new Map<string, Token>();
@@ -215,6 +259,7 @@ export async function send(
 						' ' +
 						status +
 						suffix +
+						hint(info.sentence) +
 						(status >= 500 || status === 408 ? warning : ''),
 					{ retryAfter: retryAfter(res) },
 				);
@@ -253,6 +298,7 @@ function errorInfo(data: unknown) {
 					code?: string;
 					statusCode?: number;
 					success?: boolean;
+					error?: unknown;
 					errors?: { context?: string; code?: number }[];
 				})
 			: undefined;
@@ -263,6 +309,7 @@ function errorInfo(data: unknown) {
 			v?.code ??
 			v?.statusCode ??
 			v?.errors?.[0]?.code,
+		sentence: v?.error,
 		status: v?.errors?.[0]?.code ?? v?.statusCode ?? 400,
 	};
 }

@@ -225,11 +225,12 @@ export const webhooks = {
 	},
 	payments: { created: receive('paymentCreated') },
 };
+// A before hook gets the flat record below, never the delivery itself.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: incoming.extend({ type: z.literal(event) }),
+			payload: normalized.extend({ kind: z.literal(event as Event) }),
 			response: normalized,
 			description: about[event as Event],
 		},

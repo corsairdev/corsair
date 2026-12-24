@@ -205,12 +205,73 @@ it('shares one form exchange and renews once for an expired grant', async () => 
 	await expect(other.courses.list({})).rejects.toMatchObject({ status: 401 });
 	expect(mock).toHaveBeenCalledTimes(7);
 });
+it('connects a school on mylearnworlds.com from a pasted address', async () => {
+	const other = createCorsair({
+		plugins: [
+			learnworlds({
+				...opts,
+				school: 'https://karen-r.mylearnworlds.com/courses?page=2',
+			}),
+		],
+	}).learnworlds.api;
+	const mock = jest.spyOn(globalThis, 'fetch');
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				success: true,
+				tokenData: { access_token: 'my', expires_in: 3600 },
+			}),
+		)
+		.mockResolvedValueOnce(Response.json(first.response));
+	await other.courses.list({});
+	expect(mock.mock.calls.map(([url]) => String(url))).toEqual([
+		'https://karen-r.mylearnworlds.com/admin/api/oauth2/access_token',
+		'https://karen-r.mylearnworlds.com/admin/api/v2/courses',
+	]);
+});
+// Sentences from LearnWorlds' published error examples.
+it.each([
+	[422, "Bulk actions are not applicable to your school's plan", 'plan'],
+	[422, "Seats not applicable to school's plan.", 'plan'],
+	[
+		422,
+		'Package not eligible for marking progress as complete/ reset progress',
+		'plan',
+	],
+	[
+		429,
+		'The school already has 2 unfinished bulk actions. Try again when one has finished.',
+		'unfinished bulk actions, 2 by default',
+	],
+	[
+		422,
+		'The expiration time is not valid. Affected users: a@example.com, b@example.com',
+		'expiry date',
+	],
+	[
+		422,
+		'Unknown fields: favorite_color. This school accepts: company',
+		'no custom field',
+	],
+])('explains a %i that holds only a sentence', async (status, error, text) => {
+	const mock = intercept();
+	const t = wire.find((x) => x.id === 'bulk.addTags')!;
+	mock.mockResolvedValueOnce(Response.json({ error }, { status }));
+	const e: unknown = await call(t.id, t.args).catch((err: unknown) => err);
+	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
+	expect(e.status).toBe(status);
+	expect(e.message).toContain(text);
+	expect(e.message).not.toMatch(/example\.com|favorite_color/);
+});
 it('does not send school credentials to another host', async () => {
 	for (const school of [
 		'http://a.learnworlds.com',
 		'https://a.learnworlds.com.example.org',
 		'https://a@b.learnworlds.com',
 		'evil.com',
+		'https://a.mylearnworlds.com.example.org',
+		'https://a.notmylearnworlds.com',
+		'https://mylearnworlds.com',
 		'https://foo\\.learnworlds.com',
 	]) {
 		await expect(
