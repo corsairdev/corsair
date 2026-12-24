@@ -253,7 +253,7 @@ export const routes = {
 		path: '/api/v2/messages/attachment',
 		description:
 			'Upload a file of up to 10 MB to link in a message. Anyone with the link can open it. Put https://my.textmagic.com/ before the returned href.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'multipart/form-data',
 		file: 'file',
 	},
