@@ -85,9 +85,9 @@ export function onClock(utc: number, zone: Zone): When & { allDay: false } {
 		: { allDay: false, wall: utc, zone: UTC };
 }
 
-/** Zones asked for by name, and days remembered for each. A ten-year range has 3,653. */
+/** Zones asked for by name, and days remembered for each: enough for the 28 years keptZone compares. */
 const MAX_ZONES = 100;
-const MAX_DAYS = 5_000;
+const MAX_DAYS = 11_000;
 const zones = new Map<string, Zone>();
 
 /**
@@ -164,26 +164,35 @@ const STAND_INS: Record<string, string> = {
 
 /** One for each clock in use, by the name most people know it by. */
 const COMMON =
-	'America/New_York America/Chicago America/Denver America/Phoenix America/Los_Angeles America/Anchorage Pacific/Honolulu America/Halifax America/St_Johns America/Mexico_City America/Bogota America/Caracas America/Santiago America/Sao_Paulo America/Havana Atlantic/Azores Europe/London Africa/Lagos Europe/Berlin Africa/Johannesburg Africa/Cairo Asia/Jerusalem Asia/Beirut Europe/Athens Europe/Moscow Asia/Tehran Asia/Dubai Asia/Kabul Asia/Karachi Asia/Kolkata Asia/Kathmandu Asia/Dhaka Asia/Yangon Asia/Bangkok Asia/Shanghai Asia/Tokyo Australia/Adelaide Australia/Darwin Australia/Brisbane Australia/Sydney Australia/Lord_Howe Pacific/Noumea Pacific/Auckland Pacific/Chatham Pacific/Tongatapu Pacific/Kiritimati'.split(
+	'UTC America/New_York America/Chicago America/Denver America/Phoenix America/Los_Angeles America/Anchorage Pacific/Honolulu America/Halifax America/St_Johns America/Mexico_City America/Bogota America/Caracas America/Santiago America/Sao_Paulo America/Havana Atlantic/Azores Europe/London Africa/Lagos Europe/Berlin Africa/Johannesburg Africa/Cairo Asia/Jerusalem Asia/Beirut Europe/Athens Europe/Moscow Asia/Tehran Asia/Dubai Asia/Kabul Asia/Karachi Asia/Kolkata Asia/Kathmandu Asia/Dhaka Asia/Yangon Asia/Bangkok Asia/Shanghai Asia/Tokyo Australia/Adelaide Australia/Darwin Australia/Brisbane Australia/Sydney Australia/Lord_Howe Pacific/Noumea Pacific/Auckland Pacific/Chatham Pacific/Tongatapu Pacific/Kiritimati'.split(
 		' ',
 	);
 
-/** This zone by a name iCloud keeps, or one whose clock reads the same in the three years from an instant on. */
+/** After 28 years the days of the week fall on the same dates again, and so do yearly rules. */
+const AGREE = 28 * 366 * DAY;
+/** What a zone was found to be, and from when on. A calendar file asks for each of its events. */
+const agreed = new WeakMap<Zone, { from: number; named: Zone }>();
+
+/** This zone by a name iCloud keeps, or one whose clock reads the same from an instant on. */
 export function keptZone(zone: Zone, from: number): Zone | null {
 	const standIn = STAND_INS[zone.id];
 	const named = standIn ? null : namedZone(zone.id);
 	if (named) return named;
+	const before = agreed.get(zone);
+	if (before && from >= before.from) return before.named;
 	const clockOf = (one: Zone) =>
-		JSON.stringify(changes(one, from, from + 3 * 366 * DAY));
-	const wanted = clockOf(zone);
+		JSON.stringify(changes(one, from, from + AGREE));
+	/** Four looks a year for two years leave one or two zones to compare in full. */
+	const looks = Array.from({ length: 9 }, (_, i) => from + i * 91 * DAY);
+	let wanted: string | undefined;
 	for (const id of standIn ? [standIn, ...COMMON] : COMMON) {
 		const known = namedZone(id);
-		if (
-			known &&
-			known.toWall(from) === zone.toWall(from) &&
-			clockOf(known) === wanted
-		)
-			return known;
+		if (!known || looks.some((at) => known.toWall(at) !== zone.toWall(at)))
+			continue;
+		wanted ??= clockOf(zone);
+		if (clockOf(known) !== wanted) continue;
+		agreed.set(zone, { from, named: known });
+		return known;
 	}
 	return null;
 }

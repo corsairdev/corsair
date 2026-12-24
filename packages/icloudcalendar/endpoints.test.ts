@@ -495,6 +495,22 @@ describe('writing events', () => {
 		).rejects.toThrow(/already in that calendar/);
 	});
 
+	it('events.move leaves an event that changed since it was read', async () => {
+		const old = icloud.put('home', 'moving.ics', lunch);
+		const etag = icloud.put('home', 'moving.ics', `${lunch}\r\n`);
+		const move = (version: string) =>
+			api.events.move({
+				calendarId: 'home',
+				eventId: 'moving.ics',
+				toCalendarId: 'work',
+				etag: version,
+			});
+		await expect(move(old)).rejects.toThrow(/changed since you read it/);
+		expect(icloud.ics('home', 'moving.ics')).not.toBe('');
+		await move(etag);
+		expect(icloud.ics('work', 'moving.ics')).not.toBe('');
+	});
+
 	it('events.import adds each event once and says which failed', async () => {
 		const file = {
 			base64: Buffer.from(

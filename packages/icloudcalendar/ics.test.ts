@@ -884,23 +884,88 @@ describe('importing', () => {
 		expect(flight).toContain('DTSTART;TZID=America/New_York:20260701T100000');
 		expect(flight).toContain('DTEND;TZID=America/New_York:20260701T110000');
 		expect(flight).not.toContain('Customized');
-		// New York had other rules in 2005. The file only knows those of today.
 		expect(
 			made(
 				eastern,
-				at('DTSTART', '20050601T100000'),
+				at('DTSTART', '20260601T100000'),
 				'RRULE:FREQ=WEEKLY',
-				at('EXDATE', '20260107T100000'),
+				at('EXDATE', '20260608T100000'),
 			),
-		).toMatch(/EXDATE;TZID=America\/New_York:20260107T100000/);
+		).toMatch(/EXDATE;TZID=America\/New_York:20260608T100000/);
+		// New York had other rules in March 2005, so its name would move these dates.
+		expect(() =>
+			made(eastern, at('DTSTART', '20050320T100000'), 'RRULE:FREQ=DAILY'),
+		).toThrow(/time zone iCloud does not know/);
 		// Nobody lives by this clock: 7 hours 13 minutes ahead.
 		const odd: [string, string] = ['+0713', '+0813'];
-		expect(made(odd, at('DTSTART', '20260101T100000'))).toContain(
-			'DTSTART:20260101T024700Z',
+		const alone = made(
+			odd,
+			at('DTSTART', '20260101T100000'),
+			at('DTEND', '20260101T110000'),
+			'SUMMARY:x',
 		);
+		expect(alone).toContain('DTSTART:20260101T024700Z');
+		expect(alone).toContain('DTEND:20260101T034700Z');
+		expect(alone).not.toContain('Customized');
 		expect(() =>
 			made(odd, at('DTSTART', '20260101T100000'), 'RRULE:FREQ=DAILY'),
 		).toThrow(/time zone iCloud does not know/);
+	});
+
+	it('takes a zone for another only when the clocks agree for good', () => {
+		const made = (zone: string[], tzid = 'Mine', start = '20260110T100000') => {
+			const [part] = splitForImport(
+				parseFiles(
+					calendar(
+						'BEGIN:VTIMEZONE',
+						`TZID:${tzid}`,
+						...zone,
+						'END:VTIMEZONE',
+						'BEGIN:VEVENT',
+						'UID:x',
+						`DTSTART;TZID=${tzid}:${start}`,
+						'RRULE:FREQ=YEARLY;COUNT=6',
+						'END:VEVENT',
+					),
+				),
+				10,
+			);
+			return part?.make().toString() ?? '';
+		};
+		const from = (start: string, before: string, after: string) => [
+			'BEGIN:STANDARD',
+			`DTSTART:${start}`,
+			`TZOFFSETFROM:${before}`,
+			`TZOFFSETTO:${after}`,
+			'END:STANDARD',
+		];
+		const always = from('19700101T000000', '+0100', '+0100');
+		expect(made(always)).toContain('DTSTART;TZID=Africa/Lagos:');
+		// Lagos too, but only until 2030.
+		expect(() =>
+			made([...always, ...from('20300101T000000', '+0100', '+0200')]),
+		).toThrow(/time zone iCloud does not know/);
+		expect(made(from('19700101T000000', '+0000', '+0000'))).toContain(
+			'DTSTART;TZID=UTC:',
+		);
+		// Outlook's own names stay when only their history differs: iCloud has the real one.
+		const kept = made(
+			[
+				...from('16010101T020000', '-0400', '-0500').slice(0, -1),
+				'RRULE:FREQ=YEARLY;BYDAY=1SU;BYMONTH=11',
+				'END:STANDARD',
+				'BEGIN:DAYLIGHT',
+				'DTSTART:16010101T020000',
+				'TZOFFSETFROM:-0500',
+				'TZOFFSETTO:-0400',
+				'RRULE:FREQ=YEARLY;BYDAY=2SU;BYMONTH=3',
+				'END:DAYLIGHT',
+			],
+			'Eastern Standard Time',
+			'20050320T100000',
+		);
+		expect(kept).toContain('DTSTART;TZID=Eastern Standard Time:');
+		expect(kept.match(/TZID:Eastern Standard Time/g)).toHaveLength(1);
 	});
 
 	it('gives an event without a uid the same one every time', () => {

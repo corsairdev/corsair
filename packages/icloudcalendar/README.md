@@ -29,7 +29,7 @@ pnpm add @corsair-dev/icloudcalendar
 | `events.respond` | `icloudcalendar.api.events.respond` | `destructive` | Accept, decline or tentatively accept an invitation. iCloud tells the organizer |
 | `events.uninvite` | `icloudcalendar.api.events.uninvite` | `destructive` | Take guests off an event. iCloud emails each one a cancellation, but does not report whether it could |
 | `events.update` | `icloudcalendar.api.events.update` | `write` | Change an event, its whole series, or one date of it. Only the fields you send change. Dates of a series that were changed on their own keep their own values. Refuses an event with guests: use events.updateAndNotify for those |
-| `events.updateAndNotify` | `icloudcalendar.api.events.updateAndNotify` | `destructive` | Change an event that has guests. iCloud emails them about the change, and notified on each guest says whether it could |
+| `events.updateAndNotify` | `icloudcalendar.api.events.updateAndNotify` | `destructive` | Change an event that has guests. iCloud normally emails them about it, and notified on each guest says whether it did. The change is saved either way, so when notified is false or null, do not count on them knowing |
 
 ## Auth
 

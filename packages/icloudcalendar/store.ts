@@ -252,6 +252,12 @@ export async function saveEvent(
 	}
 }
 
+const changed = () =>
+	new ICloudCalendarError(
+		'The event changed since you read it, so nothing was saved. Read it again and repeat the change.',
+		'changed',
+	);
+
 /**
  * Reads an event, changes it and saves it, refusing when someone else changed
  * it in between. Returns the event as it now is.
@@ -265,10 +271,7 @@ export async function editEvent(
 	const me = await account(key);
 	const current = await readEvent(key, op, where.calendarId, where.eventId);
 	if (where.etag && current.etag && where.etag !== current.etag)
-		throw new ICloudCalendarError(
-			'The event changed since you read it, so nothing was saved. Read it again and repeat the change.',
-			'changed',
-		);
+		throw changed();
 	if (!current.etag)
 		throw new ICloudCalendarError(
 			'iCloud gave no version for this event, so it was left alone.',
@@ -329,9 +332,20 @@ export async function deleteEvent(
 
 export async function moveEvent(
 	key: string,
-	from: { calendarId: string; eventId: string },
+	from: { calendarId: string; eventId: string; etag?: string },
 	toCalendarId: string,
 ) {
+	// iCloud moves an event whatever If-Match says (measured 2026-12-24), so the
+	// version is compared here, right before.
+	if (from.etag) {
+		const now = await readEvent(
+			key,
+			'events.move',
+			from.calendarId,
+			from.eventId,
+		);
+		if (now.etag !== from.etag) throw changed();
+	}
 	await dav(key, {
 		op: 'events.move',
 		method: 'MOVE',

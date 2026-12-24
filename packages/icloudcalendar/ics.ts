@@ -1280,25 +1280,33 @@ export function splitForImport(files: File[], most: number): ToImport[] {
 	});
 }
 
+/** Outlook's own names. iCloud knows these (134 of 138, measured 2026-12-24), history and all. */
+const OUTLOOK_ZONE =
+	/^(?!Volgograd|Qyzylorda|South Sudan|Yukon)(.+ Standard Time( \(Mexico\))?|Russia Time Zone \d+|UTC[+-]\d\d)$/;
+
 /**
  * iCloud throws away the definition of a zone it has no name for, and the event
  * would lose its real time. So a zone the file made up becomes one with a name and
  * the same clock, or UTC when there is none and the event is on a single date.
  */
-function nameZones(event: Part, file: File, repeats: boolean) {
+function nameZones(event: Part, file: File, repeats: boolean, into: File) {
 	const from = instant(startOf(event, file), UTC);
-	for (const property of event.getAllProperties()) {
+	// A copy of the list: setTime takes the property out and puts a new one at the end.
+	for (const property of [...event.getAllProperties()]) {
 		const tzid = property.getFirstParameter('tzid');
 		const zone = tzid ? zoneFor(tzid, file) : null;
-		if (!zone || zone === UTC) continue;
-		const named =
-			keptZone(zone, from) ??
-			// An old series, in a file that only knows the rules of today.
-			(repeats && !namedZone(zone.id) ? keptZone(zone, Date.now()) : null);
+		if (!tzid || !zone || zone === UTC) continue;
+		const named = keptZone(zone, from);
 		if (named) property.setParameter('tzid', named.id);
-		else if (repeats)
+		else if (OUTLOOK_ZONE.test(tzid)) {
+			// Outlook writes only today's rules beside the name. For an old event the name
+			// is right, and iCloud puts the zone's real history in place of the rules.
+			const own = definitionOf(tzid, file);
+			if (own && !definitionOf(tzid, into))
+				into.addSubcomponent(new ICAL.Component(structuredClone(own.toJSON())));
+		} else if (repeats)
 			throw new ICloudCalendarError(
-				'This event repeats in a time zone iCloud does not know, and no other one had the same clock on all its dates. Give it one like America/New_York.',
+				'This event repeats in a time zone iCloud does not know, and no other one has the same clock on all its dates. Give it one like America/New_York.',
 				'bad_file',
 			);
 		else if (['dtstart', 'dtend'].includes(property.name)) {
@@ -1307,6 +1315,10 @@ function nameZones(event: Part, file: File, repeats: boolean) {
 		}
 	}
 }
+const definitionOf = (tzid: string, file: File) =>
+	file
+		.getAllSubcomponents('vtimezone')
+		.find((zone) => text(zone, 'tzid') === tzid);
 
 /** What would make iCloud mail someone is taken off: guests, the organizer and email alerts. */
 function fileFor(uid: string, sources: Source[]): File {
@@ -1323,7 +1335,7 @@ function fileFor(uid: string, sources: Source[]): File {
 				copy.removeSubcomponent(alarm);
 		copy.updatePropertyWithValue('uid', uid);
 		// Also says so when there is no start, where iCloud would refuse it without a word.
-		nameZones(copy, file, repeats);
+		nameZones(copy, file, repeats, one);
 		one.addSubcomponent(copy);
 		if (!copy.hasProperty('dtstamp')) setTime(copy, 'dtstamp', now());
 	}

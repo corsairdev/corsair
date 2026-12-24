@@ -362,7 +362,7 @@ export const events = {
 		...schemas.eventsUpdateAndNotify,
 		riskLevel: 'destructive',
 		description:
-			'Change an event that has guests. iCloud emails them about the change, and notified on each guest says whether it could',
+			'Change an event that has guests. iCloud normally emails them about it, and notified on each guest says whether it did. The change is saved either way, so when notified is false or null, do not count on them knowing',
 		run: (key, input) => change(key, 'events.updateAndNotify', input),
 	}),
 	move: operation({
@@ -370,10 +370,10 @@ export const events = {
 		riskLevel: 'write',
 		description:
 			'Move an event to another calendar in the same account. People who share that calendar can then see it',
-		run: async (key, { calendarId, eventId, toCalendarId }) => {
+		run: async (key, { calendarId, eventId, toCalendarId, etag }) => {
 			if (calendarId === toCalendarId)
 				throw invalid('The event is already in that calendar.');
-			await moveEvent(key, { calendarId, eventId }, toCalendarId);
+			await moveEvent(key, { calendarId, eventId, etag }, toCalendarId);
 			return { eventId, calendarId: toCalendarId };
 		},
 	}),

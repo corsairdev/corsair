@@ -290,6 +290,7 @@ export const schemas = {
 			toCalendarId: calendarId.describe(
 				'Calendar to move it to, from calendars.list.',
 			),
+			etag,
 		}),
 		output: z.object({
 			eventId: z.string(),
