@@ -447,13 +447,20 @@ const catchErrorCodes = (
 	// accessible by integration"), one line and redacted. A bare status word
 	// sends the reader looking for the wrong cause.
 	const reason = providerReason(result.body, knownSecrets);
+	const shortReason = providerReason(result.body, knownSecrets, false);
 
 	if (statusWord) {
-		const message =
-			reason && reason.toLowerCase() !== statusWord.toLowerCase()
-				? `${statusWord}: ${reason}`
+		const withStatus = (text: string | undefined) =>
+			text && text.toLowerCase() !== statusWord.toLowerCase()
+				? `${statusWord}: ${text}`
 				: statusWord;
-		throw new ApiError(options, result, message, rateLimitInfo);
+		throw new ApiError(
+			options,
+			result,
+			withStatus(reason),
+			rateLimitInfo,
+			withStatus(shortReason),
+		);
 	}
 
 	// Any other failing status. The body stays on `error.body`; it is not
@@ -462,7 +469,7 @@ const catchErrorCodes = (
 		reason ??
 		`Generic Error: status: ${result.status ?? 'unknown'}; status text: ${result.statusText || 'unknown'}`;
 
-	throw new ApiError(options, result, errorMessage, rateLimitInfo);
+	throw new ApiError(options, result, errorMessage, rateLimitInfo, shortReason);
 };
 
 export interface RequestOptions {

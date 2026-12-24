@@ -1,8 +1,9 @@
-import type { ApiError } from '../async-core/ApiError';
+import { ApiError } from '../async-core/ApiError';
 import { cleanReason, providerReason } from '../async-core/error-reason';
 import type { OpenAPIConfig } from '../async-core/OpenAPI';
 import { DEFAULT_RATE_LIMIT_CONFIG } from '../async-core/rate-limit';
 import { request } from '../async-core/request';
+import { handleCorsairError } from '../core/errors/handler';
 
 // A failed call's ApiError message carries the provider's own reason after
 // the status word, so an agent reading "Bad Request" learns why. The body,
@@ -468,6 +469,18 @@ describe('providerReason', () => {
 			{ message: 'Validation failed', errors: { age: { message: 'too low' } } },
 			'Validation failed; age too low',
 		],
+		// "Invalid" does not name the field `id`.
+		[
+			{ message: 'Bad request', errors: { id: ['Invalid value'] } },
+			'Bad request; id Invalid value',
+		],
+		[
+			{
+				message: 'Validation failed',
+				errors: ['Name missing', { reason: 'x' }, ' Name missing '],
+			},
+			'Validation failed; Name missing',
+		],
 		// Google repeats its message in the list.
 		[
 			{
@@ -540,6 +553,21 @@ describe('providerReason', () => {
 		expect(providerReason(body)).toBe(expected);
 	});
 
+	it('redacts a credential with a semicolon in a field error', () => {
+		const body = {
+			message: 'Invalid request',
+			errors: { password: ['abc; def is invalid', 'is old'] },
+		};
+		expect(providerReason(body, ['abc; def'])).toBe(
+			'Invalid request; password [redacted] is invalid, is old',
+		);
+	});
+
+	it('leaves the details out when asked', () => {
+		const body = { message: 'Validation Failed', errors: ['name is required'] };
+		expect(providerReason(body, [], false)).toBe('Validation Failed');
+	});
+
 	it('keeps the code when the only mention of it is cut off', () => {
 		const reason = providerReason({
 			error: {
@@ -559,5 +587,50 @@ describe('providerReason', () => {
 		});
 		expect(reason?.endsWith('… (quota_exceeded)')).toBe(true);
 		expect(reason?.length).toBe(300);
+	});
+});
+
+describe('error handlers', () => {
+	const handlers = {
+		NETWORK_ERROR: {
+			match: (error: Error) => error.message.includes('connection'),
+			handler: async () => ({ maxRetries: 3 }),
+		},
+		DEFAULT: {
+			match: () => true,
+			handler: jest.fn(async (_error: Error) => ({ maxRetries: 0 })),
+		},
+	};
+
+	it('do not retry because of a word in the details', async () => {
+		respondWith(
+			400,
+			{ message: 'Validation Failed', errors: ['connection is required'] },
+			'Bad Request',
+		);
+		const error = await failure();
+		expect(error.message).toBe(
+			'Bad Request: Validation Failed; connection is required',
+		);
+
+		const strategy = await handleCorsairError(error, 'x', 'y', {}, handlers);
+
+		expect(strategy.maxRetries).toBe(0);
+		const seen = handlers.DEFAULT.handler.mock.calls[0]![0] as ApiError;
+		expect(seen).toBeInstanceOf(ApiError);
+		expect(seen.message).toBe('Bad Request: Validation Failed');
+		expect(seen.status).toBe(400);
+	});
+
+	it('still see the words of the message itself', async () => {
+		respondWith(400, { message: 'connection lost', errors: ['a'] }, 'Bad');
+		const strategy = await handleCorsairError(
+			await failure(),
+			'x',
+			'y',
+			{},
+			handlers,
+		);
+		expect(strategy.maxRetries).toBe(3);
 	});
 });

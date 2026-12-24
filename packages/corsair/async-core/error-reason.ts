@@ -98,10 +98,14 @@ const errorEntries = (errors: unknown): string[] => {
 	return Object.entries(errors)
 		.slice(0, 5)
 		.flatMap(([field, value]) => {
-			const text = entryText(value)?.replace(/; /g, ', ');
+			const text = Array.isArray(value)
+				? value.flatMap((item) => entryText(item) ?? []).join(', ')
+				: entryText(value);
 			if (!text) return [];
-			const name = field.replace(/_/g, ' ').toLowerCase();
-			return text.toLowerCase().includes(name) ? text : `${field} ${text}`;
+			// The whole name: "Invalid value" does not name the field `id`.
+			const name = escapeRegExp(field.replace(/_/g, ' ').toLowerCase());
+			const named = new RegExp(`(?<![a-z0-9])${name}(?![a-z0-9])`);
+			return named.test(text.toLowerCase()) ? text : `${field} ${text}`;
 		});
 };
 
@@ -135,6 +139,9 @@ const withDetails = (message: unknown, errors: unknown): string | undefined => {
  * `error` next to its description, the code follows in brackets: `insufficient
  * balance (insufficient_balance)`.
  *
+ * With `details` false, the entries next to a message, detail or title are left
+ * out.
+ *
  * The result is one line, at most MAX_REASON_LENGTH characters, with email
  * addresses, key-like values and `knownSecrets` (the call's own key or token,
  * which some providers echo back) replaced. Nothing else from the body is used.
@@ -142,6 +149,7 @@ const withDetails = (message: unknown, errors: unknown): string | undefined => {
 export function providerReason(
 	body: unknown,
 	knownSecrets: readonly string[] = [],
+	details = true,
 ): string | undefined {
 	if (typeof body === 'string') {
 		const text = body.trim();
@@ -157,15 +165,17 @@ export function providerReason(
 			? body.errors[0]
 			: undefined;
 
+	const full = (message: unknown, errors: unknown) =>
+		details ? withDetails(message, errors) : message;
 	const candidates: Array<[unknown, Fields | undefined]> = [
-		[withDetails(nested?.message, nested?.errors), nested],
-		[withDetails(body.message, body.errors), body],
+		[full(nested?.message, nested?.errors), nested],
+		[full(body.message, body.errors), body],
 		[body.error_description, body],
 		[body.error, body],
 		[nested?.detail, nested],
-		[withDetails(body.detail, body.errors), body],
+		[full(body.detail, body.errors), body],
 		[firstError?.message, firstError],
-		[withDetails(body.title, body.errors), body],
+		[full(body.title, body.errors), body],
 		[errorEntries(body.errors), undefined],
 	];
 

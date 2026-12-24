@@ -124,6 +124,12 @@ export class ApiError extends Error {
 	public readonly rateLimitReset?: number;
 	public readonly rateLimitRemaining?: number;
 	public readonly rateLimitLimit?: number;
+	/**
+	 * The message without the details the app listed next to it, when it listed
+	 * any. Error handlers read this one: they pick a retry by words in the
+	 * message, and the details can hold any words.
+	 */
+	public readonly shortMessage?: string;
 
 	constructor(
 		request: ApiRequestOptions,
@@ -135,6 +141,7 @@ export class ApiError extends Error {
 			rateLimitRemaining?: number;
 			rateLimitLimit?: number;
 		},
+		shortMessage?: string,
 	) {
 		super(message);
 
@@ -148,6 +155,9 @@ export class ApiError extends Error {
 		this.rateLimitReset = rateLimitInfo?.rateLimitReset;
 		this.rateLimitRemaining = rateLimitInfo?.rateLimitRemaining;
 		this.rateLimitLimit = rateLimitInfo?.rateLimitLimit;
+		if (shortMessage !== undefined && shortMessage !== message) {
+			this.shortMessage = shortMessage;
+		}
 	}
 
 	public isRateLimitError(): boolean {
