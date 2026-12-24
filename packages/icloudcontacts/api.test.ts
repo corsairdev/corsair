@@ -67,6 +67,10 @@ function png(size: number): Buffer {
 		).toEqual([]);
 	});
 
+	it('knows whose account it is', async () => {
+		expect((await api.account.get({})).name).toBeTruthy();
+	});
+
 	it('creates a contact once, with everything in it', async () => {
 		const input = {
 			uid: `corsair-live-${run}`,

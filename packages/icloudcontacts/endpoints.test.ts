@@ -57,6 +57,10 @@ const png = Buffer.from('89504e470d0a1a0a0001', 'hex');
 describe('reading', () => {
 	beforeEach(fill);
 
+	it('account.get names the owner', async () => {
+		expect(await api.account.get({})).toEqual({ name: 'Ana Silva' });
+	});
+
 	it('contacts.search ranks people, never groups, and counts them all', async () => {
 		const { contacts, total } = await api.contacts.search({
 			query: 'zoe',
@@ -730,6 +734,7 @@ it('marks what cannot be undone as destructive', () => {
 		'groups.delete',
 	]);
 	expect(named('read')).toEqual([
+		'account.get',
 		'contacts.export',
 		'contacts.get',
 		'contacts.getPhoto',
