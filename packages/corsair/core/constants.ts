@@ -741,6 +741,7 @@ export const BaseProviders = [
 	'bitrise',
 	'confluent',
 	'meraki',
+	'onfleet',
 	'ovhcloud',
 	'signoz',
 	'strapi',
@@ -2525,6 +2526,7 @@ export const ProviderDisplayNames = {
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
 	meraki: 'Cisco Meraki',
+	onfleet: 'Onfleet',
 	ovhcloud: 'OVHcloud',
 	signoz: 'SigNoz',
 	strapi: 'Strapi',
@@ -4316,6 +4318,7 @@ export type AllProviders =
 	| 'bitrise'
 	| 'confluent'
 	| 'meraki'
+	| 'onfleet'
 	| 'ovhcloud'
 	| 'signoz'
 	| 'strapi'

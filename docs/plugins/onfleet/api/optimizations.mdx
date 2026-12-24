@@ -1,0 +1,333 @@
+---
+title: "Onfleet API: Optimizations"
+sidebarTitle: "Optimizations"
+description: "Onfleet API reference for Optimizations: 5 `onfleet.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Onfleet API reference](/plugins/onfleet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## abort
+
+`optimizations.abort`
+
+Stop a calculation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.optimizations.abort({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## apply
+
+`optimizations.apply`
+
+Assign the tasks to the drivers as calculated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.optimizations.apply({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getStatus
+
+`optimizations.getStatus`
+
+See how far the calculation is.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.optimizations.getStatus({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## schedule
+
+`optimizations.schedule`
+
+Set up a route optimization. The reply has its id and warnings; without an id, fix the errors in issues first. Then call optimizations.start. Give serviceTime, maxViolationTime, maxTasksPerRoute, schedulingMethod and mode unless the organization has a default profile. Needs an Enterprise plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.optimizations.schedule({
+	tasks: ['atnk3APxhJrgfx9mgWaRhByQ', '4kA7bOH*Kz7K0YA6~NpqWDke'],
+	teams: {
+		'5y1jHFp7OBfFU6SekbwwwRfL': ['GLlLB2123ABCkXOJAHPklMPZ', '~jCf16ZaT07pdtf~oFb~XAH9'],
+	},
+	date: 1718728193838,
+	timezone: 'America/Toronto',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `string[]` | Yes | Ids of unassigned tasks |
+| `teams` | `Record<string, string[]>` | Yes | Driver ids by team id |
+| `date` | `number` | Yes | Day to plan. Unix time in milliseconds. |
+| `timezone` | `string` | Yes | Such as America/Los_Angeles |
+| `mode` | `number` | No | 0 least distance, 1 always on time, 2 batch linked tasks, 3 balance of distance and time. Give mode or costParams, not both |
+| `costParams` | `object` | No | Own cost model instead of mode. Needs route optimization v3 |
+| `serviceTime` | `number` | No | Minutes at each stop |
+| `maxViolationTime` | `number` | No | Minutes a task may be late |
+| `maxTasksPerRoute` | `number` | No | — |
+| `schedulingMethod` | `number` | No | 1 for defaultSchedule, 2 for the schedules of the drivers |
+| `defaultSchedule` | `object[]` | No | Working hours. Needed for schedulingMethod 1 |
+| `defaultScheduleTimestamps` | `number[][]` | No | Start and end of working hours. Used instead of defaultSchedule. Unix time in milliseconds. |
+| `routeStart` | `string` | No | teams://DEFAULT for the hub of the team, workers://ROUTING_ADDRESS for the address of the driver, or hub:// and a hub id. Give routeStart, routeEnd or both |
+| `routeEnd` | `string` | No | Same values as routeStart |
+| `jobType` | `DEFAULT \| ON-DEMAND` | No | ON-DEMAND adds tasks to routes that have started |
+| `optimizationType` | `VEHICLES` | No | Plan for vehicle types instead of drivers. Needs optimizationByVehicle |
+| `optimizationByVehicle` | `object` | No | — |
+| `autoApplyAssignment` | `boolean` | No | Assign the tasks to the drivers as soon as the calculation ends, without optimizations.apply |
+| `avoidTolls` | `boolean` | No | — |
+| `allowMissingLinkedTasks` | `boolean` | No | Plan a pickup or dropoff even when the task it is linked to is missing here |
+| `createEndRouteTask` | `boolean` | No | Add an end task at the hub |
+| `balanceRoutes` | `boolean` | No | Give every driver a route of about the same time |
+| `clusteringLevel` | `LOW \| MEDIUM \| HIGH` | No | — |
+| `minimizeCrossing` | `main_road \| rivers` | No | Cross these as little as possible. Needs route optimization v3 |
+| `maxDistance` | `number` | No | Longest route, in the distance unit of the organization. Needs route optimization v3 |
+| `maxDistanceBetweenStops` | `number` | No | Longest drive between two stops, in the distance unit of the organization. Needs route optimization v3 |
+| `maxDistanceBetweenStopTypes` | `PICKUP \| DROPOFF \| ALL` | No | Stops maxDistanceBetweenStops counts for |
+| `boundaries` | `object[]` | No | Leave out tasks outside these areas. Needs route optimization v3 |
+| `bypassManualAssignments` | `boolean` | No | Leave out tasks a dispatcher assigned by hand. Only for ON-DEMAND |
+| `optimizationServiceArea` | `string` | No | Service area id |
+| `osaRouteZoneCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="costParams full type">
+
+```text
+{
+  costPerOrder?: number,
+  costPerPickup?: number,
+  costPerDropoff?: number,
+  costPerUnitTime?: number,
+  costPerUnitDistance?: number,
+  costPerUnitLateTime?: number,
+  costPerOverorder?: number,
+  costPerUnitOvertime?: number,
+  costPerUnitOverdistance?: number,
+  overAdjacentDistanceCost?: number,
+  fixedCost?: number,
+  overorderStart?: number,
+  overtimeStart?: number,
+  overdistanceStart?: number,
+  overAdjacentDistanceStart?: number
+}
+```
+</Accordion>
+
+<Accordion title="defaultSchedule full type">
+
+```text
+{
+  date: number,
+  slots: {
+    start: string,
+    end: string
+  }[],
+  owner: string,
+  timezone: string
+}[]
+```
+</Accordion>
+
+<Accordion title="optimizationByVehicle full type">
+
+```text
+{
+  team?: string | null,
+  vehicleTypes?: {
+    walking?: {
+      selected: boolean,
+      count?: number | null,
+      maxTasksPerRoute?: number | null,
+      capacity?: number | null,
+      maxDistance?: number,
+      routeEnd?: string
+    },
+    bicycle?: {
+      selected: boolean,
+      count?: number | null,
+      maxTasksPerRoute?: number | null,
+      capacity?: number | null,
+      maxDistance?: number,
+      routeEnd?: string
+    },
+    motorcycle?: {
+      selected: boolean,
+      count?: number | null,
+      maxTasksPerRoute?: number | null,
+      capacity?: number | null,
+      maxDistance?: number,
+      routeEnd?: string
+    },
+    car?: {
+      selected: boolean,
+      count?: number | null,
+      maxTasksPerRoute?: number | null,
+      capacity?: number | null,
+      maxDistance?: number,
+      routeEnd?: string
+    },
+    truck?: {
+      selected: boolean,
+      count?: number | null,
+      maxTasksPerRoute?: number | null,
+      capacity?: number | null,
+      maxDistance?: number,
+      routeEnd?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="boundaries full type">
+
+```text
+{
+  name: string,
+  polygon: {
+    lat: number,
+    lon: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `issues` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `shortId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  type?: string | number | null,
+  message?: string | number | null,
+  entityType?: string | number | null,
+  entityId?: string | number | null,
+  shortId?: string | number | null,
+  reason?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  workers?: {
+    count?: number | string | null
+  } | null,
+  tasks?: {
+    count?: number | string | null,
+    cost?: number | string | null
+  } | null,
+  routeZones?: {
+    count?: number | string | null
+  } | null,
+  total?: number | string | null,
+  vehicles?: {
+    bicycle?: number | string | null,
+    car?: number | string | null,
+    motorcycle?: number | string | null,
+    truck?: number | string | null,
+    walking?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`optimizations.start`
+
+Start the calculation. With autoApplyAssignment the drivers get their tasks when it ends.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.optimizations.start({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+

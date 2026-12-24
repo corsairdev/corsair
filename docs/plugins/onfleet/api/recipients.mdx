@@ -1,0 +1,304 @@
+---
+title: "Onfleet API: Recipients"
+sidebarTitle: "Recipients"
+description: "Onfleet API reference for Recipients: 6 `onfleet.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Onfleet API reference](/plugins/onfleet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`recipients.create`
+
+Add a recipient. The phone number identifies a person: for a number that is already stored, the new name and notes replace the old ones. Nothing is sent to them.
+
+**Risk:** `write`
+
+```ts
+await corsair.onfleet.api.recipients.create({ name: 'Boris Foster', phone: '650-555-1133' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `phone` | `string` | Yes | Phone number. With a leading + it can be from any country |
+| `notes` | `string` | No | — |
+| `skipSMSNotifications` | `boolean` | No | Send this person no text messages |
+| `skipPhoneNumberValidation` | `boolean` | No | Accept any number that starts with + |
+| `useLongCodeForText` | `boolean` | No | Text from a toll-free long number. Canadian organizations only |
+| `metadata` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name: string,
+  type: boolean | number | string | object | array,
+  subtype?: boolean | number | string | object,
+  visibility?: (api | dashboard | worker)[],
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `organization` | `string \| number \| null` | No | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `skipSMSNotifications` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## findByName
+
+`recipients.findByName`
+
+Find a recipient by exact name.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.recipients.findByName({ name: 'Sam Lee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | The exact name. Capitals do not matter |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `organization` | `string \| number \| null` | No | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `skipSMSNotifications` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## findByPhone
+
+`recipients.findByPhone`
+
+Find a recipient by phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.recipients.findByPhone({ phone: '+16505551133' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string \| number` | Yes | The exact phone number |
+| `skipPhoneNumberValidation` | `boolean` | No | Needed for a number that was stored without a check |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `organization` | `string \| number \| null` | No | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `skipSMSNotifications` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`recipients.get`
+
+Get one recipient.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.recipients.get({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `organization` | `string \| number \| null` | No | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `skipSMSNotifications` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## searchMetadata
+
+`recipients.searchMetadata`
+
+Find recipients by metadata. All entries you give must match.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.recipients.searchMetadata({
+	body: [{ name: 'hasDog', type: 'boolean', value: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: boolean | number | string | object | array,
+  subtype?: boolean | number | string | object,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  organization?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  name?: string | number | null,
+  phone?: string | number | null,
+  notes?: string | number | null,
+  skipSMSNotifications?: boolean | number | string | null,
+  metadata?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`recipients.update`
+
+Change the name, notes, text message setting or metadata of a recipient. A phone number cannot be changed: add a new recipient instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.onfleet.api.recipients.update({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `name` | `string` | No | — |
+| `notes` | `string` | No | — |
+| `skipSMSNotifications` | `boolean` | No | Send this person no text messages |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  $set: {
+    name: string,
+    type: boolean | number | string | object | array,
+    subtype?: boolean | number | string | object,
+    visibility?: (api | dashboard | worker)[],
+    value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `organization` | `string \| number \| null` | No | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `skipSMSNotifications` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

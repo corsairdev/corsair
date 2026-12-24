@@ -1,0 +1,147 @@
+---
+title: "Onfleet plugin"
+sidebarTitle: "Overview"
+description: "Run deliveries with Onfleet: create and assign tasks, plan routes, follow drivers, and manage orders, recipients, teams and hubs."
+---
+
+Use **Onfleet** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In the Onfleet dashboard, open Configuration &gt; API & Webhooks and create an API key. Only an administrator with full access can do that.
+
+A task is one stop: a pickup or a dropoff at a destination, for at most one recipient. It sits in the container of a driver, a team or the organization, and assigning it means moving it there. Drivers are called workers in the API. Times are Unix times in milliseconds unless a field says seconds, and a location is longitude first, then latitude. Task lists give a lastId as long as there may be more: send it back to get the next page. Route optimization takes four steps: optimizations.schedule, optimizations.start, optimizations.getStatus and optimizations.apply. To receive events, copy the webhook secret from Configuration &gt; API & Webhooks &gt; Show Secret into webhook_signature, then add one webhook per trigger there or with webhooks.create. All of them can use the same address. Onfleet first sends a GET request to a new address and expects the value of its check parameter back as plain text, so a handler in your own app must answer that too.
+
+[Onfleet API reference](https://docs.onfleet.com/reference/introduction)
+
+**What you get:**
+
+- 85 typed API operations
+- 30 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/onfleet better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/onfleet better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/onfleet better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/onfleet better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { onfleet } from '@corsair-dev/onfleet';
+
+export const corsair = createCorsair({
+	plugins: [
+		onfleet({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Onfleet credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+onfleet({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'onfleet',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List tasks since a time**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.onfleet.api.tasks.list({ from: 1455072025000 });
+```
+
+
+**Add a recipient**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.onfleet.api.recipients.create({ name: 'Boris Foster', phone: '+16505551133', notes: 'Always orders our GSC special' });
+```
+
+
+See the full list on the [API](/plugins/onfleet/api) page.
+
+## Webhooks
+
+This plugin registers **30** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/onfleet/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/onfleet/api">
+    Every `onfleet.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/onfleet/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

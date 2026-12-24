@@ -1,0 +1,54 @@
+import { onfleet } from './index';
+
+const plugin = onfleet({ key: 'fixture' });
+const answer = (status: number, body: object) =>
+	jest.spyOn(globalThis, 'fetch').mockImplementation(
+		async () =>
+			new Response(JSON.stringify(body), {
+				status,
+				headers: { 'content-type': 'application/json' },
+			}),
+	);
+const call = (group: string, name: string, args: object) =>
+	// The tree is read by name here.
+	Reflect.get(Reflect.get(plugin.endpoints!, group), name)(
+		{ key: JSON.stringify({ key: 'fixture' }), options: {} },
+		args,
+	);
+afterEach(() => jest.restoreAllMocks());
+
+it('puts the place in the list before the task ids', async () => {
+	const fetch = answer(200, { id: 'a', timeCreated: 1, tasks: ['a~1'] });
+	await call('containers', 'insertTasks', {
+		type: 'teams',
+		id: 'K3FXFtJj2FtaO2~H60evRrDc',
+		index: -1,
+		taskIds: ['a~1'],
+	});
+	const [url, init] = fetch.mock.calls[0]!;
+	expect(String(url)).toBe(
+		'https://onfleet.com/api/v2/containers/teams/K3FXFtJj2FtaO2~H60evRrDc',
+	);
+	expect(init!.body).toBe('{"tasks":[-1,"a~1"]}');
+});
+
+it('says what an error number means and keeps the values of the request out', async () => {
+	// Onfleet's own example of a duplicate, which repeats the phone number.
+	answer(400, {
+		code: 'InvalidContent',
+		message: {
+			error: 1004,
+			message: 'The value of a parameter must be unique.',
+			cause: { type: 'duplicateKey', key: 'phone', value: '+14155552299' },
+			request: '6e2ed8a5',
+		},
+	});
+	const error = await call('teams', 'create', {
+		name: 'A',
+		workers: [],
+		managers: [],
+	}).catch((e: Error) => e);
+	expect(error).toMatchObject({ status: 400 });
+	expect(error.message).toMatch(/1004.*already one.*Check phone/);
+	expect(error.message).not.toContain('+14155552299');
+});

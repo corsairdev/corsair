@@ -1,0 +1,492 @@
+displayName: Onfleet
+domain: onfleet.com
+description: 'Run deliveries with Onfleet: create and assign tasks, plan routes, follow drivers, and manage orders,
+  recipients, teams and hubs.'
+category: commerce
+readmeAuthLine: In the Onfleet dashboard, open Configuration > API & Webhooks and create an API key. Only an administrator
+  with full access can do that.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+  check:
+    op: auth.test
+overviewNote: 'In the Onfleet dashboard, open Configuration > API & Webhooks and create an API key. Only an administrator
+  with full access can do that.
+
+
+  A task is one stop: a pickup or a dropoff at a destination, for at most one recipient. It sits in the container
+  of a driver, a team or the organization, and assigning it means moving it there. Drivers are called workers in
+  the API. Times are Unix times in milliseconds unless a field says seconds, and a location is longitude first,
+  then latitude. Task lists give a lastId as long as there may be more: send it back to get the next page. Route
+  optimization takes four steps: optimizations.schedule, optimizations.start, optimizations.getStatus and optimizations.apply.
+  To receive events, copy the webhook secret from Configuration > API & Webhooks > Show Secret into webhook_signature,
+  then add one webhook per trigger there or with webhooks.create. All of them can use the same address. Onfleet
+  first sends a GET request to a new address and expects the value of its check parameter back as plain text, so
+  a handler in your own app must answer that too.
+
+
+  [Onfleet API reference](https://docs.onfleet.com/reference/introduction)'
+examples:
+  read:
+    path: tasks.list
+    title: List tasks since a time
+    args:
+      from: 1455072025000
+  write:
+    path: recipients.create
+    title: Add a recipient
+    args:
+      name: Boris Foster
+      phone: '+16505551133'
+      notes: Always orders our GSC special
+apiExamples:
+  auth.test:
+    args: {}
+  organization.get:
+    args: {}
+  organization.getConnected:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  admins.list:
+    args: {}
+  admins.create:
+    args:
+      name: Chelsea M
+      email: cm@onf.lt
+  admins.update:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  admins.delete:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  admins.searchMetadata:
+    args:
+      body:
+      - name: hasDog
+        type: boolean
+        value: true
+  recipients.create:
+    args:
+      name: Boris Foster
+      phone: 650-555-1133
+  recipients.get:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  recipients.update:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  recipients.findByName:
+    args:
+      name: Sam Lee
+  recipients.findByPhone:
+    args:
+      phone: '+16505551133'
+  recipients.searchMetadata:
+    args:
+      body:
+      - name: hasDog
+        type: boolean
+        value: true
+  hubs.list:
+    args: {}
+  hubs.create:
+    args:
+      name: VIP customer
+      address:
+        apartment: ''
+        state: California
+        postalCode: '92806'
+        number: '2695'
+        street: East Katella Avenue
+        city: Anaheim
+        country: United States
+        name: VIP customer
+  hubs.update:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  workers.list:
+    args: {}
+  workers.create:
+    args:
+      name: A Swartz
+      teams:
+      - nz1nG1Hpx9EHjQCJsT2VAs~o
+      phone: 619-555-8853
+  workers.get:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  workers.update:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  workers.delete:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  workers.findNearby:
+    args:
+      longitude: -122.41275787353516
+      latitude: 37.78998061344339
+  workers.getSchedule:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  workers.setSchedule:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+      entries:
+      - date: '2017-07-16'
+        shifts:
+        - - 1500213600000
+          - 1500249600000
+        timezone: America/Los_Angeles
+      - date: '2017-07-20'
+        shifts:
+        - - 1500591600000
+          - 1500613200000
+        timezone: America/Los_Angeles
+      - date: '2017-07-17'
+        shifts:
+        - - 1500307200000
+          - 1500314400000
+        - - 1500323100000
+          - 1500336000000
+        timezone: America/Los_Angeles
+      - date: '2016-07-17'
+        shifts:
+        - - 1500307200000
+          - 1500314400000
+        - - 1500323100000
+          - 1500336000000
+        timezone: America/Los_Angeles
+  workers.listTasks:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  workers.searchMetadata:
+    args:
+      body:
+      - name: hasDog
+        type: boolean
+        value: true
+  workers.getManifest:
+    args:
+      hubId: abc123
+      workerId: kn~q7Hq0Cw2ZJwNZYn5VkZ3X
+  teams.list:
+    args: {}
+  teams.create:
+    args:
+      name: Sunset
+      workers:
+      - 1LjhGUWdxFbvdsTAAXs0TFos
+      - F8WPCqGmQYWpCkQ2c8zJTCpW
+      managers:
+      - Mrq7aKqzPFKX22pmjdLx*ohM
+  teams.get:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  teams.update:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  teams.delete:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  teams.listTasks:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  teams.estimate:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+      dropoffLocation:
+      - -122.42
+      - 37.78
+  teams.dispatch:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  teams.searchMetadata:
+    args:
+      body:
+      - name: hasDog
+        type: boolean
+        value: true
+  destinations.create:
+    args:
+      address:
+        unparsed: 666 Post St, SF, CA, USA
+  destinations.get:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  destinations.searchMetadata:
+    args:
+      body:
+      - name: hasDog
+        type: boolean
+        value: true
+  tasks.create:
+    args:
+      destination:
+        address:
+          unparsed: 2829 Vallejo St, SF, CA, USA
+        notes: Small green door by garage door has pin pad, enter *4821*
+      recipients:
+      - name: Blas Silkovich
+        phone: 650-555-4481
+        notes: Knows Neiman, VIP status.
+  tasks.deleteMany:
+    args:
+      tasks:
+      - NGfCixTxAe6TyVxvMxEPAE~9
+      - lCkJLRkrfmZAd79mpdJ5fHu8
+  tasks.list:
+    args:
+      from: 1455072025000
+  tasks.get:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  tasks.update:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  tasks.delete:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  tasks.getByShortId:
+    args:
+      shortId: 8f983639
+  tasks.clone:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  tasks.complete:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+      completionDetails:
+        success: true
+  tasks.createBatch:
+    args:
+      tasks:
+      - destination:
+          address:
+            unparsed: 2829 Vallejo St, SF, CA, USA
+          notes: Small green door by garage door has pin pad, enter *4821*
+        recipients:
+        - name: Blas Silkovich
+          phone: 650-555-4481
+          notes: Knows Neiman, VIP status.
+        notes: 'Order 332: 24oz Stumptown Finca El Puente, 10 x Aji de Gallina Empanadas, 13-inch Lelenitas Tres
+          Leches'
+      - destination:
+          address:
+            number: '1264'
+            street: 'W. Augusta Blvd. '
+            apartment: ''
+            city: Chicago
+            state: IL
+            country: USA
+        notes: 12 x 2016 Getariako Txakolina (Rosé)
+        pickupTask: true
+        metadata:
+        - name: caseId
+          type: number
+          value: 33162
+        recipients: []
+      - destination:
+          address:
+            number: '420'
+            street: Infinite Loop
+            city: Redmond
+            state: WA
+            country: USA
+        recipients:
+        - name: S.N.
+          phone: 206-341-8826
+  tasks.getBatch:
+    args:
+      jobId: C1i7NK46Jtxod2WIkZDGf1~1
+  tasks.autoAssign:
+    args:
+      tasks:
+      - 11z1BbsQUZFHD1XAd~emDDeK
+      - kc8SS1tzuZ~jqjlebKGrUmpe
+  tasks.searchMetadata:
+    args:
+      body:
+      - name: hasDog
+        type: boolean
+        value: true
+  tasks.searchCustomFields:
+    args:
+      body:
+      - key: c1
+        value: hello
+  containers.get:
+    args:
+      type: workers
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  containers.insertTasks:
+    args:
+      type: workers
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+      index: 25
+      taskIds:
+      - abc123
+  containers.replaceTasks:
+    args:
+      workerId: kn~q7Hq0Cw2ZJwNZYn5VkZ3X
+      tasks:
+      - b3F~z2sU7H*auNKkM6LoiXzP
+      - 1ry863mrjoQaqMNxnrD5YvxH
+      - l33lg5WLrja3Tft*MO383Gub
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      url: https://11ec4a02.ngrok.com/onfleet/taskStart
+      name: Started tasks
+      trigger: 0
+  webhooks.update:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  webhooks.delete:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  orders.create:
+    args:
+      pickupTask:
+        destination:
+          address:
+            unparsed: honda center
+        recipients: []
+      dropoffTask:
+        destination:
+          address:
+            unparsed: dodgers stadium
+        recipients: []
+  orders.get:
+    args:
+      shortId: 8f983639
+  orders.update:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+      pickupTask:
+        notes: hello
+      dropoffTask:
+        notes: hello
+  orders.cancel:
+    args:
+      orderIds:
+      - bShwrO6F7wQ4aqz9xAjhmzE4
+  orders.clone:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  orders.reject:
+    args:
+      shortId: 8f983639
+      reason: This is a test order
+  orders.setLineItems:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+      lineItems:
+      - name: New Item
+        cost: 15
+  orders.quote:
+    args:
+      readyBy: 1757941200000
+      quantity: 1
+      weight:
+        value: 3
+        units: lb
+      pickup:
+        location:
+        - -73.96321329999999
+        - 40.6710689
+        address:
+          number: '200'
+          street: Eastern Parkway
+          city: Brooklyn
+          state: New York
+          postalCode: '11238'
+          country: United States
+          apartment: ''
+      dropoff:
+        location:
+        - -73.96321329999999
+        - 40.6710689
+        address:
+          number: '200'
+          street: Eastern Parkway
+          city: Brooklyn
+          state: New York
+          postalCode: '11238'
+          country: United States
+          apartment: ''
+  routePlans.list:
+    args: {}
+  routePlans.create:
+    args:
+      name: Tuesday Route
+      startTime: 1711495000000
+  routePlans.get:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  routePlans.update:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  routePlans.delete:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  routePlans.setTasks:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+      tasks:
+      - Qur4QbKBP1MgpRGCAMIQ~rho
+      - p3UHDHUk7BMAanM6HsK*Dg*x
+      - 178IyAxfAh8bzzpgWZbMMJYJ
+      - T615F6M~HlOx9qNJQnD2*JJo
+  optimizations.schedule:
+    args:
+      tasks:
+      - atnk3APxhJrgfx9mgWaRhByQ
+      - 4kA7bOH*Kz7K0YA6~NpqWDke
+      teams:
+        5y1jHFp7OBfFU6SekbwwwRfL:
+        - GLlLB2123ABCkXOJAHPklMPZ
+        - ~jCf16ZaT07pdtf~oFb~XAH9
+      date: 1718728193838
+      timezone: America/Toronto
+  optimizations.start:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  optimizations.getStatus:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  optimizations.abort:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  optimizations.apply:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  taskTemplates.list:
+    args: {}
+  taskTemplates.create:
+    args:
+      name: test templates 2
+      contextSaveConditions:
+      - fieldName: pickupTask
+        comparison: equal_to
+        targetValue: true
+      fields:
+      - test
+  taskTemplates.update:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+      fields:
+      - newTest
+      - c1
+  taskTemplates.delete:
+    args:
+      id: kc8SS1tzuZ~jqjlebKGrUmpe
+  taskTemplates.listFields:
+    args:
+      conditions:
+      - fieldName: pickupTask
+        comparison: equal_to
+        targetValue: true

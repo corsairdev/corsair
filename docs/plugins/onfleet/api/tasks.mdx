@@ -1,0 +1,4148 @@
+---
+title: "Onfleet API: Tasks"
+sidebarTitle: "Tasks"
+description: "Onfleet API reference for Tasks: 14 `onfleet.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Onfleet API reference](/plugins/onfleet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autoAssign
+
+`tasks.autoAssign`
+
+Assign tasks to drivers on duty, by distance or by load.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.tasks.autoAssign({
+	tasks: ['11z1BbsQUZFHD1XAd~emDDeK', 'kc8SS1tzuZ~jqjlebKGrUmpe'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `string[]` | Yes | Task ids |
+| `options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  mode: distance | load,
+  teams?: string[],
+  restrictAutoAssignmentToTeam?: boolean,
+  maxAssignedTaskCount?: number,
+  considerDependencies?: boolean,
+  excludedWorkerIds?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedTasksCount` | `number \| string \| null` | No | — |
+| `assignedTasks` | `Record<string, string \| number> \| null` | No | — |
+
+
+
+---
+
+## clone
+
+`tasks.clone`
+
+Copy a task, with other values where you give them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.tasks.clone({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  includeMetadata?: boolean,
+  includeBarcodes?: boolean,
+  includeDependencies?: boolean,
+  overrides?: {
+    destination?: string | {
+      address?: {
+        unparsed?: string,
+        name?: string,
+        number?: string,
+        street?: string,
+        apartment?: string,
+        city?: string,
+        state?: string,
+        postalCode?: string,
+        country?: string
+      },
+      location?: number[],
+      notes?: string
+    },
+    recipients?: (string | {
+      name: string,
+      phone?: string,
+      notes?: string,
+      skipSMSNotifications?: boolean,
+      skipPhoneNumberValidation?: boolean,
+      useLongCodeForText?: boolean
+    })[],
+    notes?: string,
+    pickupTask?: boolean,
+    serviceTime?: number,
+    metadata?: {
+      name: string,
+      type: boolean | number | string | object | array,
+      subtype?: boolean | number | string | object,
+      visibility?: (api | dashboard | worker)[],
+      value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+    }[],
+    completeAfter?: number | null,
+    completeBefore?: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `shortId` | `string \| number \| null` | No | — |
+| `orderShortId` | `string \| number \| null` | No | — |
+| `trackingURL` | `string \| number \| null` | No | — |
+| `worker` | `string \| number \| null` | No | — |
+| `merchant` | `string \| number \| null` | No | — |
+| `executor` | `string \| number \| null` | No | — |
+| `creator` | `string \| number \| null` | No | — |
+| `dependencies` | `(string \| number)[] \| null` | No | — |
+| `state` | `number \| string \| null` | No | — |
+| `completeAfter` | `number \| string \| null` | No | — |
+| `completeBefore` | `number \| string \| null` | No | — |
+| `pickupTask` | `boolean \| number \| string \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `completionDetails` | `object \| null` | No | — |
+| `feedback` | `JsonValue[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `additionalQuantities` | `object \| null` | No | — |
+| `serviceTime` | `number \| string \| null` | No | — |
+| `identity` | `object \| null` | No | — |
+| `appearance` | `object \| null` | No | — |
+| `scanOnlyRequiredBarcodes` | `boolean \| number \| string \| null` | No | — |
+| `customFieldGroup` | `JsonValue \| null` | No | — |
+| `customRequirements` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `container` | `object \| null` | No | — |
+| `trackingViewed` | `boolean \| number \| string \| null` | No | — |
+| `packages` | `object[] \| null` | No | — |
+| `delayTime` | `number \| string \| null` | No | — |
+| `estimatedCompletionTime` | `number \| string \| null` | No | — |
+| `estimatedArrivalTime` | `number \| string \| null` | No | — |
+| `eta` | `JsonValue \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `order` | `object \| null` | No | — |
+| `destination` | `JsonValue \| null` | No | — |
+| `barcodes` | `object \| null` | No | — |
+| `routePlan` | `string \| number \| null` | No | — |
+| `assignmentHistory` | `object[] \| null` | No | — |
+| `didAutoAssign` | `boolean \| number \| string \| null` | No | — |
+| `sourceTaskId` | `string \| number \| null` | No | — |
+| `priority` | `JsonValue \| null` | No | — |
+| `group` | `JsonValue \| null` | No | — |
+| `bulkTasks` | `JsonValue[] \| null` | No | — |
+| `requirements` | `object \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `commConfig` | `object \| null` | No | — |
+| `computed` | `object \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `isFulfilled` | `boolean \| number \| string \| null` | No | — |
+| `attachments` | `JsonValue[] \| null` | No | — |
+| `recipientFirstViewedTime` | `JsonValue \| null` | No | — |
+| `recipientFeedbackTime` | `JsonValue \| null` | No | — |
+| `startTime` | `JsonValue \| null` | No | — |
+| `completionPreference` | `number \| string \| null` | No | — |
+| `optimizationId` | `JsonValue \| null` | No | — |
+| `isSelfAssigned` | `boolean \| number \| string \| null` | No | — |
+| `isSelfAssignable` | `boolean \| number \| string \| null` | No | — |
+| `weight` | `object \| null` | No | — |
+| `pinVerification` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="completionDetails full type">
+
+```text
+{
+  failureNotes?: string | number | null,
+  successNotes?: string | number | null,
+  failureReason?: string | number | null,
+  events?: {
+    name?: string | number | null,
+    time?: number | string | null,
+    location?: (number | string)[] | null
+  }[] | null,
+  actions?: JsonValue[] | null,
+  time?: number | string | null,
+  signatureUploadId?: string | number | null,
+  photoUploadId?: string | number | null,
+  photoUploadIds?: JsonValue[] | null,
+  firstLocation?: (number | string)[] | null,
+  lastLocation?: (number | string)[] | null,
+  unavailableAttachments?: JsonValue[] | null,
+  notes?: string | number | null,
+  success?: boolean | number | string | null,
+  distance?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  visibility?: (string | number)[] | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  subtype?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  recipientSkipSMSNotifications?: JsonValue | null,
+  recipientNotes?: JsonValue | null,
+  recipientName?: string | number | null,
+  useMerchantForProxy?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalQuantities full type">
+
+```text
+{
+  quantityA?: number | string | null,
+  quantityB?: number | string | null,
+  quantityC?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identity full type">
+
+```text
+{
+  failedScanCount?: number | string | null,
+  checksum?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appearance full type">
+
+```text
+{
+  triangleColor?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customRequirements full type">
+
+```text
+{
+  key?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  asArray?: boolean | number | string | null,
+  contexts?: {
+    name?: string | number | null,
+    isRequired?: boolean | number | string | null,
+    conditions?: {
+      fieldName?: JsonValue | null,
+      comparison?: JsonValue | null,
+      targetValue?: JsonValue | null
+    }[] | null
+  }[] | null,
+  visibility?: (string | number)[] | null,
+  editability?: (string | number)[] | null,
+  fieldRules?: {
+    taskCompletionField?: boolean | number | string | null
+  } | null,
+  requiredOnSuccess?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  description?: string | number | null,
+  asArray?: boolean | number | string | null,
+  visibility?: (string | number)[] | null,
+  editability?: (string | number)[] | null,
+  key?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  contexts?: {
+    isRequired?: boolean | number | string | null,
+    conditions?: JsonValue[] | null,
+    name?: string | number | null
+  }[] | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="container full type">
+
+```text
+{
+  type?: string | number | null,
+  organization?: string | number | null,
+  worker?: string | number | null,
+  team?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  organization?: string | number | null,
+  pickupTask?: string | number | null,
+  dropoffTask?: string | number | null,
+  barcode?: JsonValue | null,
+  pickupCompletionStatus?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  capturedBarcode?: {
+    symbology?: string | number | null,
+    data?: string | number | null,
+    location?: (number | string)[] | null,
+    time?: string | number | null,
+    deviceId?: string | number | null,
+    platform?: string | number | null,
+    wasRequested?: boolean | number | string | null,
+    id?: string | number | null
+  } | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  organization?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  name?: string | number | null,
+  phone?: string | number | null,
+  notes?: string | number | null,
+  skipSMSNotifications?: boolean | number | string | null,
+  metadata?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  shortId?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  source?: string | number | null,
+  events?: JsonValue[] | null,
+  pickupTask?: string | number | null,
+  dropoffTask?: string | number | null,
+  organization?: string | number | null,
+  deliveryService?: string | number | null,
+  orchestrationDetails?: JsonValue | null,
+  price?: number | string | null,
+  priceBreakdown?: {
+    name?: string | number | null,
+    ratingType?: string | number | null,
+    isBaseRate?: boolean | number | string | null,
+    cost?: number | string | null,
+    id?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  deliveryServiceInvoice?: JsonValue | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="barcodes full type">
+
+```text
+{
+  required?: {
+    data?: string | number | null,
+    blockCompletion?: boolean | number | string | null,
+    id?: string | number | null,
+    noBarcode?: boolean | number | string | null,
+    dropoffTask?: string | number | null,
+    pickupCompletionStatus?: string | number | null
+  }[] | null,
+  captured?: {
+    id?: string | number | null,
+    symbology?: string | number | null,
+    data?: string | number | null,
+    wasRequested?: boolean | number | string | null,
+    time?: number | string | null,
+    location?: (number | string)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignmentHistory full type">
+
+```text
+{
+  actionContext?: {
+    type?: string | number | null,
+    id?: string | number | null
+  } | null,
+  containerDescription?: {
+    type?: string | number | null,
+    organization?: string | number | null,
+    worker?: string | number | null
+  } | null,
+  time?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  signature?: boolean | number | string | null,
+  notes?: boolean | number | string | null,
+  photo?: boolean | number | string | null,
+  minimumAge?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="commConfig full type">
+
+```text
+{
+  doProxy?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="computed full type">
+
+```text
+{
+  arrival?: {
+    location?: JsonValue[] | null
+  } | null,
+  departure?: {
+    location?: JsonValue[] | null
+  } | null,
+  firstLocation?: JsonValue[] | null,
+  lastLocation?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weight full type">
+
+```text
+{
+  value?: JsonValue | null,
+  units?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## complete
+
+`tasks.complete`
+
+Complete an active task by force, as a success or a failure. The recipient can get a text message, and a completed task cannot be changed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.onfleet.api.tasks.complete({
+	id: 'kc8SS1tzuZ~jqjlebKGrUmpe',
+	completionDetails: { success: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `completionDetails` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="completionDetails full type">
+
+```text
+{
+  success: boolean,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`tasks.create`
+
+Create a pickup or dropoff. Without container and autoAssign it stays unassigned. A driver who gets it is told in the app, and the recipient gets the text messages the organization has set up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.tasks.create({
+	destination: {
+		address: { unparsed: '2829 Vallejo St, SF, CA, USA' },
+		notes: 'Small green door by garage door has pin pad, enter *4821*',
+	},
+	recipients: [{ name: 'Blas Silkovich', phone: '650-555-4481', notes: 'Knows Neiman, VIP status.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination` | `string \| object` | Yes | Id of a stored destination, or the address of a new one |
+| `recipients` | `object[]` | Yes | Nobody, or one recipient: the id of a stored one or the details of a new one. A phone number that is already stored updates that recipient |
+| `pickupTask` | `boolean` | No | true for a pickup, false for a dropoff |
+| `completeAfter` | `number \| null` | No | Earliest time. Unix time in milliseconds. |
+| `completeBefore` | `number \| null` | No | Latest time. Unix time in milliseconds. |
+| `notes` | `string` | No | Up to 10,000 characters |
+| `container` | `object` | No | Who gets the task: a driver, a team, or the organization (unassigned) |
+| `dependencies` | `string[]` | No | Tasks to complete first, such as the pickup of a dropoff |
+| `merchant` | `string` | No | Organization shown to the recipient |
+| `executor` | `string` | No | Organization that delivers. Your own by default |
+| `quantity` | `number` | No | Units dropped off, for route optimization |
+| `additionalQuantities` | `object` | No | — |
+| `serviceTime` | `number` | No | Minutes at the stop |
+| `recipientName` | `string` | No | Name shown for this task only |
+| `recipientNotes` | `string` | No | Notes shown for this task only |
+| `recipientSkipSMSNotifications` | `boolean` | No | Send the recipient no text messages for this task |
+| `useMerchantForProxy` | `boolean` | No | — |
+| `requirements` | `object` | No | What the driver must collect to complete the task |
+| `barcodes` | `object[]` | No | Barcodes the driver must scan |
+| `scanOnlyRequiredBarcodes` | `boolean` | No | — |
+| `appearance` | `object` | No | — |
+| `customFields` | `object[]` | No | — |
+| `customFieldGroup` | `string` | No | Task template id |
+| `priority` | `number` | No | Lower goes earlier in the route |
+| `group` | `string` | No | Tasks of one group go on the same route. Up to 100 characters |
+| `autoAssign` | `object` | No | Assign to a driver on duty. Cannot go with container |
+| `metadata` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="destination full type">
+
+```text
+string | {
+  address?: {
+    unparsed?: string,
+    name?: string,
+    number?: string,
+    street?: string,
+    apartment?: string,
+    city?: string,
+    state?: string,
+    postalCode?: string,
+    country?: string
+  },
+  location?: number[],
+  notes?: string
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+(string | {
+  name: string,
+  phone?: string,
+  notes?: string,
+  skipSMSNotifications?: boolean,
+  skipPhoneNumberValidation?: boolean,
+  useLongCodeForText?: boolean
+})[]
+```
+</Accordion>
+
+<Accordion title="container full type">
+
+```text
+{
+  type: WORKER | TEAM | ORGANIZATION,
+  worker?: string,
+  team?: string
+}
+```
+</Accordion>
+
+<Accordion title="additionalQuantities full type">
+
+```text
+{
+  quantityA?: number,
+  quantityB?: number,
+  quantityC?: number
+}
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  signature?: boolean,
+  photo?: boolean,
+  notes?: boolean,
+  minimumAge?: number,
+  pin?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="barcodes full type">
+
+```text
+{
+  data?: string,
+  blockCompletion?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="appearance full type">
+
+```text
+{
+  triangleColor?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  key: string,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="autoAssign full type">
+
+```text
+{
+  mode: distance | load,
+  team?: string,
+  maxAssignedTaskCount?: number,
+  considerDependencies?: boolean,
+  excludedWorkerIds?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  name: string,
+  type: boolean | number | string | object | array,
+  subtype?: boolean | number | string | object,
+  visibility?: (api | dashboard | worker)[],
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `shortId` | `string \| number \| null` | No | — |
+| `orderShortId` | `string \| number \| null` | No | — |
+| `trackingURL` | `string \| number \| null` | No | — |
+| `worker` | `string \| number \| null` | No | — |
+| `merchant` | `string \| number \| null` | No | — |
+| `executor` | `string \| number \| null` | No | — |
+| `creator` | `string \| number \| null` | No | — |
+| `dependencies` | `(string \| number)[] \| null` | No | — |
+| `state` | `number \| string \| null` | No | — |
+| `completeAfter` | `number \| string \| null` | No | — |
+| `completeBefore` | `number \| string \| null` | No | — |
+| `pickupTask` | `boolean \| number \| string \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `completionDetails` | `object \| null` | No | — |
+| `feedback` | `JsonValue[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `additionalQuantities` | `object \| null` | No | — |
+| `serviceTime` | `number \| string \| null` | No | — |
+| `identity` | `object \| null` | No | — |
+| `appearance` | `object \| null` | No | — |
+| `scanOnlyRequiredBarcodes` | `boolean \| number \| string \| null` | No | — |
+| `customFieldGroup` | `JsonValue \| null` | No | — |
+| `customRequirements` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `container` | `object \| null` | No | — |
+| `trackingViewed` | `boolean \| number \| string \| null` | No | — |
+| `packages` | `object[] \| null` | No | — |
+| `delayTime` | `number \| string \| null` | No | — |
+| `estimatedCompletionTime` | `number \| string \| null` | No | — |
+| `estimatedArrivalTime` | `number \| string \| null` | No | — |
+| `eta` | `JsonValue \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `order` | `object \| null` | No | — |
+| `destination` | `JsonValue \| null` | No | — |
+| `barcodes` | `object \| null` | No | — |
+| `routePlan` | `string \| number \| null` | No | — |
+| `assignmentHistory` | `object[] \| null` | No | — |
+| `didAutoAssign` | `boolean \| number \| string \| null` | No | — |
+| `sourceTaskId` | `string \| number \| null` | No | — |
+| `priority` | `JsonValue \| null` | No | — |
+| `group` | `JsonValue \| null` | No | — |
+| `bulkTasks` | `JsonValue[] \| null` | No | — |
+| `requirements` | `object \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `commConfig` | `object \| null` | No | — |
+| `computed` | `object \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `isFulfilled` | `boolean \| number \| string \| null` | No | — |
+| `attachments` | `JsonValue[] \| null` | No | — |
+| `recipientFirstViewedTime` | `JsonValue \| null` | No | — |
+| `recipientFeedbackTime` | `JsonValue \| null` | No | — |
+| `startTime` | `JsonValue \| null` | No | — |
+| `completionPreference` | `number \| string \| null` | No | — |
+| `optimizationId` | `JsonValue \| null` | No | — |
+| `isSelfAssigned` | `boolean \| number \| string \| null` | No | — |
+| `isSelfAssignable` | `boolean \| number \| string \| null` | No | — |
+| `weight` | `object \| null` | No | — |
+| `pinVerification` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="completionDetails full type">
+
+```text
+{
+  failureNotes?: string | number | null,
+  successNotes?: string | number | null,
+  failureReason?: string | number | null,
+  events?: {
+    name?: string | number | null,
+    time?: number | string | null,
+    location?: (number | string)[] | null
+  }[] | null,
+  actions?: JsonValue[] | null,
+  time?: number | string | null,
+  signatureUploadId?: string | number | null,
+  photoUploadId?: string | number | null,
+  photoUploadIds?: JsonValue[] | null,
+  firstLocation?: (number | string)[] | null,
+  lastLocation?: (number | string)[] | null,
+  unavailableAttachments?: JsonValue[] | null,
+  notes?: string | number | null,
+  success?: boolean | number | string | null,
+  distance?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  visibility?: (string | number)[] | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  subtype?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  recipientSkipSMSNotifications?: JsonValue | null,
+  recipientNotes?: JsonValue | null,
+  recipientName?: string | number | null,
+  useMerchantForProxy?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalQuantities full type">
+
+```text
+{
+  quantityA?: number | string | null,
+  quantityB?: number | string | null,
+  quantityC?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identity full type">
+
+```text
+{
+  failedScanCount?: number | string | null,
+  checksum?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appearance full type">
+
+```text
+{
+  triangleColor?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customRequirements full type">
+
+```text
+{
+  key?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  asArray?: boolean | number | string | null,
+  contexts?: {
+    name?: string | number | null,
+    isRequired?: boolean | number | string | null,
+    conditions?: {
+      fieldName?: JsonValue | null,
+      comparison?: JsonValue | null,
+      targetValue?: JsonValue | null
+    }[] | null
+  }[] | null,
+  visibility?: (string | number)[] | null,
+  editability?: (string | number)[] | null,
+  fieldRules?: {
+    taskCompletionField?: boolean | number | string | null
+  } | null,
+  requiredOnSuccess?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  description?: string | number | null,
+  asArray?: boolean | number | string | null,
+  visibility?: (string | number)[] | null,
+  editability?: (string | number)[] | null,
+  key?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  contexts?: {
+    isRequired?: boolean | number | string | null,
+    conditions?: JsonValue[] | null,
+    name?: string | number | null
+  }[] | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="container full type">
+
+```text
+{
+  type?: string | number | null,
+  organization?: string | number | null,
+  worker?: string | number | null,
+  team?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  organization?: string | number | null,
+  pickupTask?: string | number | null,
+  dropoffTask?: string | number | null,
+  barcode?: JsonValue | null,
+  pickupCompletionStatus?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  capturedBarcode?: {
+    symbology?: string | number | null,
+    data?: string | number | null,
+    location?: (number | string)[] | null,
+    time?: string | number | null,
+    deviceId?: string | number | null,
+    platform?: string | number | null,
+    wasRequested?: boolean | number | string | null,
+    id?: string | number | null
+  } | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  organization?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  name?: string | number | null,
+  phone?: string | number | null,
+  notes?: string | number | null,
+  skipSMSNotifications?: boolean | number | string | null,
+  metadata?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  shortId?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  source?: string | number | null,
+  events?: JsonValue[] | null,
+  pickupTask?: string | number | null,
+  dropoffTask?: string | number | null,
+  organization?: string | number | null,
+  deliveryService?: string | number | null,
+  orchestrationDetails?: JsonValue | null,
+  price?: number | string | null,
+  priceBreakdown?: {
+    name?: string | number | null,
+    ratingType?: string | number | null,
+    isBaseRate?: boolean | number | string | null,
+    cost?: number | string | null,
+    id?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  deliveryServiceInvoice?: JsonValue | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="barcodes full type">
+
+```text
+{
+  required?: {
+    data?: string | number | null,
+    blockCompletion?: boolean | number | string | null,
+    id?: string | number | null,
+    noBarcode?: boolean | number | string | null,
+    dropoffTask?: string | number | null,
+    pickupCompletionStatus?: string | number | null
+  }[] | null,
+  captured?: {
+    id?: string | number | null,
+    symbology?: string | number | null,
+    data?: string | number | null,
+    wasRequested?: boolean | number | string | null,
+    time?: number | string | null,
+    location?: (number | string)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignmentHistory full type">
+
+```text
+{
+  actionContext?: {
+    type?: string | number | null,
+    id?: string | number | null
+  } | null,
+  containerDescription?: {
+    type?: string | number | null,
+    organization?: string | number | null,
+    worker?: string | number | null
+  } | null,
+  time?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  signature?: boolean | number | string | null,
+  notes?: boolean | number | string | null,
+  photo?: boolean | number | string | null,
+  minimumAge?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="commConfig full type">
+
+```text
+{
+  doProxy?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="computed full type">
+
+```text
+{
+  arrival?: {
+    location?: JsonValue[] | null
+  } | null,
+  departure?: {
+    location?: JsonValue[] | null
+  } | null,
+  firstLocation?: JsonValue[] | null,
+  lastLocation?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weight full type">
+
+```text
+{
+  value?: JsonValue | null,
+  units?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBatch
+
+`tasks.createBatch`
+
+Create up to 500 tasks in the background. Follow the job with tasks.getBatch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.tasks.createBatch({
+	tasks: [{
+		destination: {
+			address: { unparsed: '2829 Vallejo St, SF, CA, USA' },
+			notes: 'Small green door by garage door has pin pad, enter *4821*',
+		},
+		recipients: [{ name: 'Blas Silkovich', phone: '650-555-4481', notes: 'Knows Neiman, VIP status.' }],
+		notes: 'Order 332: 24oz Stumptown Finca El Puente, 10 x Aji de Gallina Empanadas, 13-inch Lelenitas Tres Leches',
+	}, {
+		destination: {
+			address: {
+				number: '1264',
+				street: 'W. Augusta Blvd. ',
+				apartment: '',
+				city: 'Chicago',
+				state: 'IL',
+				country: 'USA',
+			},
+		},
+		notes: '12 x 2016 Getariako Txakolina (Rosé)',
+		pickupTask: true,
+		metadata: [{ name: 'caseId', type: 'number', value: 33162 }],
+		recipients: [],
+	}, {
+		destination: {
+			address: {
+				number: '420',
+				street: 'Infinite Loop',
+				city: 'Redmond',
+				state: 'WA',
+				country: 'USA',
+			},
+		},
+		recipients: [{ name: 'S.N.', phone: '206-341-8826' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  destination: string | {
+    address?: {
+      unparsed?: string,
+      name?: string,
+      number?: string,
+      street?: string,
+      apartment?: string,
+      city?: string,
+      state?: string,
+      postalCode?: string,
+      country?: string
+    },
+    location?: number[],
+    notes?: string
+  },
+  recipients: (string | {
+    name: string,
+    phone?: string,
+    notes?: string,
+    skipSMSNotifications?: boolean,
+    skipPhoneNumberValidation?: boolean,
+    useLongCodeForText?: boolean
+  })[],
+  pickupTask?: boolean,
+  completeAfter?: number | null,
+  completeBefore?: number | null,
+  notes?: string,
+  container?: {
+    type: WORKER | TEAM | ORGANIZATION,
+    worker?: string,
+    team?: string
+  },
+  dependencies?: string[],
+  merchant?: string,
+  executor?: string,
+  quantity?: number,
+  additionalQuantities?: {
+    quantityA?: number,
+    quantityB?: number,
+    quantityC?: number
+  },
+  serviceTime?: number,
+  recipientName?: string,
+  recipientNotes?: string,
+  recipientSkipSMSNotifications?: boolean,
+  useMerchantForProxy?: boolean,
+  requirements?: {
+    signature?: boolean,
+    photo?: boolean,
+    notes?: boolean,
+    minimumAge?: number,
+    pin?: boolean
+  },
+  barcodes?: {
+    data?: string,
+    blockCompletion?: boolean
+  }[],
+  scanOnlyRequiredBarcodes?: boolean,
+  appearance?: {
+    triangleColor?: number | null
+  },
+  customFields?: {
+    key: string,
+    value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+  }[],
+  customFieldGroup?: string,
+  priority?: number,
+  group?: string,
+  metadata?: {
+    name: string,
+    type: boolean | number | string | object | array,
+    subtype?: boolean | number | string | object,
+    visibility?: (api | dashboard | worker)[],
+    value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete a task that is not active or completed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.onfleet.api.tasks.delete({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMany
+
+`tasks.deleteMany`
+
+Delete several tasks. Active and completed ones stay: compare totalTasksRemoved with the number you sent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.onfleet.api.tasks.deleteMany({
+	tasks: ['NGfCixTxAe6TyVxvMxEPAE~9', 'lCkJLRkrfmZAd79mpdJ5fHu8'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `string[]` | Yes | Task ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| null` | No | — |
+| `totalTasksRemoved` | `number \| string \| null` | No | — |
+| `totalTasksAlreadyRemoved` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get one task with its driver, arrival time, recipient and proof of delivery. A photo is at https://uploads.us.prod.onfleet.com/ID/800x.png and a signature at https://uploads.us.prod.onfleet.com/ID/282x.png, with photoUploadId or signatureUploadId as the ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.tasks.get({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `assignmentHistory` | `boolean` | No | Also show which drivers, teams and organizations held the task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `shortId` | `string \| number \| null` | No | — |
+| `orderShortId` | `string \| number \| null` | No | — |
+| `trackingURL` | `string \| number \| null` | No | — |
+| `worker` | `string \| number \| null` | No | — |
+| `merchant` | `string \| number \| null` | No | — |
+| `executor` | `string \| number \| null` | No | — |
+| `creator` | `string \| number \| null` | No | — |
+| `dependencies` | `(string \| number)[] \| null` | No | — |
+| `state` | `number \| string \| null` | No | — |
+| `completeAfter` | `number \| string \| null` | No | — |
+| `completeBefore` | `number \| string \| null` | No | — |
+| `pickupTask` | `boolean \| number \| string \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `completionDetails` | `object \| null` | No | — |
+| `feedback` | `JsonValue[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `additionalQuantities` | `object \| null` | No | — |
+| `serviceTime` | `number \| string \| null` | No | — |
+| `identity` | `object \| null` | No | — |
+| `appearance` | `object \| null` | No | — |
+| `scanOnlyRequiredBarcodes` | `boolean \| number \| string \| null` | No | — |
+| `customFieldGroup` | `JsonValue \| null` | No | — |
+| `customRequirements` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `container` | `object \| null` | No | — |
+| `trackingViewed` | `boolean \| number \| string \| null` | No | — |
+| `packages` | `object[] \| null` | No | — |
+| `delayTime` | `number \| string \| null` | No | — |
+| `estimatedCompletionTime` | `number \| string \| null` | No | — |
+| `estimatedArrivalTime` | `number \| string \| null` | No | — |
+| `eta` | `JsonValue \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `order` | `object \| null` | No | — |
+| `destination` | `JsonValue \| null` | No | — |
+| `barcodes` | `object \| null` | No | — |
+| `routePlan` | `string \| number \| null` | No | — |
+| `assignmentHistory` | `object[] \| null` | No | — |
+| `didAutoAssign` | `boolean \| number \| string \| null` | No | — |
+| `sourceTaskId` | `string \| number \| null` | No | — |
+| `priority` | `JsonValue \| null` | No | — |
+| `group` | `JsonValue \| null` | No | — |
+| `bulkTasks` | `JsonValue[] \| null` | No | — |
+| `requirements` | `object \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `commConfig` | `object \| null` | No | — |
+| `computed` | `object \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `isFulfilled` | `boolean \| number \| string \| null` | No | — |
+| `attachments` | `JsonValue[] \| null` | No | — |
+| `recipientFirstViewedTime` | `JsonValue \| null` | No | — |
+| `recipientFeedbackTime` | `JsonValue \| null` | No | — |
+| `startTime` | `JsonValue \| null` | No | — |
+| `completionPreference` | `number \| string \| null` | No | — |
+| `optimizationId` | `JsonValue \| null` | No | — |
+| `isSelfAssigned` | `boolean \| number \| string \| null` | No | — |
+| `isSelfAssignable` | `boolean \| number \| string \| null` | No | — |
+| `weight` | `object \| null` | No | — |
+| `pinVerification` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="completionDetails full type">
+
+```text
+{
+  failureNotes?: string | number | null,
+  successNotes?: string | number | null,
+  failureReason?: string | number | null,
+  events?: {
+    name?: string | number | null,
+    time?: number | string | null,
+    location?: (number | string)[] | null
+  }[] | null,
+  actions?: JsonValue[] | null,
+  time?: number | string | null,
+  signatureUploadId?: string | number | null,
+  photoUploadId?: string | number | null,
+  photoUploadIds?: JsonValue[] | null,
+  firstLocation?: (number | string)[] | null,
+  lastLocation?: (number | string)[] | null,
+  unavailableAttachments?: JsonValue[] | null,
+  notes?: string | number | null,
+  success?: boolean | number | string | null,
+  distance?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  visibility?: (string | number)[] | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  subtype?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  recipientSkipSMSNotifications?: JsonValue | null,
+  recipientNotes?: JsonValue | null,
+  recipientName?: string | number | null,
+  useMerchantForProxy?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalQuantities full type">
+
+```text
+{
+  quantityA?: number | string | null,
+  quantityB?: number | string | null,
+  quantityC?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identity full type">
+
+```text
+{
+  failedScanCount?: number | string | null,
+  checksum?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appearance full type">
+
+```text
+{
+  triangleColor?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customRequirements full type">
+
+```text
+{
+  key?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  asArray?: boolean | number | string | null,
+  contexts?: {
+    name?: string | number | null,
+    isRequired?: boolean | number | string | null,
+    conditions?: {
+      fieldName?: JsonValue | null,
+      comparison?: JsonValue | null,
+      targetValue?: JsonValue | null
+    }[] | null
+  }[] | null,
+  visibility?: (string | number)[] | null,
+  editability?: (string | number)[] | null,
+  fieldRules?: {
+    taskCompletionField?: boolean | number | string | null
+  } | null,
+  requiredOnSuccess?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  description?: string | number | null,
+  asArray?: boolean | number | string | null,
+  visibility?: (string | number)[] | null,
+  editability?: (string | number)[] | null,
+  key?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  contexts?: {
+    isRequired?: boolean | number | string | null,
+    conditions?: JsonValue[] | null,
+    name?: string | number | null
+  }[] | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="container full type">
+
+```text
+{
+  type?: string | number | null,
+  organization?: string | number | null,
+  worker?: string | number | null,
+  team?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  organization?: string | number | null,
+  pickupTask?: string | number | null,
+  dropoffTask?: string | number | null,
+  barcode?: JsonValue | null,
+  pickupCompletionStatus?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  capturedBarcode?: {
+    symbology?: string | number | null,
+    data?: string | number | null,
+    location?: (number | string)[] | null,
+    time?: string | number | null,
+    deviceId?: string | number | null,
+    platform?: string | number | null,
+    wasRequested?: boolean | number | string | null,
+    id?: string | number | null
+  } | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  organization?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  name?: string | number | null,
+  phone?: string | number | null,
+  notes?: string | number | null,
+  skipSMSNotifications?: boolean | number | string | null,
+  metadata?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  shortId?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  source?: string | number | null,
+  events?: JsonValue[] | null,
+  pickupTask?: string | number | null,
+  dropoffTask?: string | number | null,
+  organization?: string | number | null,
+  deliveryService?: string | number | null,
+  orchestrationDetails?: JsonValue | null,
+  price?: number | string | null,
+  priceBreakdown?: {
+    name?: string | number | null,
+    ratingType?: string | number | null,
+    isBaseRate?: boolean | number | string | null,
+    cost?: number | string | null,
+    id?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  deliveryServiceInvoice?: JsonValue | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="barcodes full type">
+
+```text
+{
+  required?: {
+    data?: string | number | null,
+    blockCompletion?: boolean | number | string | null,
+    id?: string | number | null,
+    noBarcode?: boolean | number | string | null,
+    dropoffTask?: string | number | null,
+    pickupCompletionStatus?: string | number | null
+  }[] | null,
+  captured?: {
+    id?: string | number | null,
+    symbology?: string | number | null,
+    data?: string | number | null,
+    wasRequested?: boolean | number | string | null,
+    time?: number | string | null,
+    location?: (number | string)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignmentHistory full type">
+
+```text
+{
+  actionContext?: {
+    type?: string | number | null,
+    id?: string | number | null
+  } | null,
+  containerDescription?: {
+    type?: string | number | null,
+    organization?: string | number | null,
+    worker?: string | number | null
+  } | null,
+  time?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  signature?: boolean | number | string | null,
+  notes?: boolean | number | string | null,
+  photo?: boolean | number | string | null,
+  minimumAge?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="commConfig full type">
+
+```text
+{
+  doProxy?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="computed full type">
+
+```text
+{
+  arrival?: {
+    location?: JsonValue[] | null
+  } | null,
+  departure?: {
+    location?: JsonValue[] | null
+  } | null,
+  firstLocation?: JsonValue[] | null,
+  lastLocation?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weight full type">
+
+```text
+{
+  value?: JsonValue | null,
+  units?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBatch
+
+`tasks.getBatch`
+
+Get the state of a batch, with the tasks that were made and the ones that failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.tasks.getBatch({ jobId: 'C1i7NK46Jtxod2WIkZDGf1~1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | jobId from tasks.createBatch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number` | Yes | — |
+| `submitted` | `string \| number \| null` | No | — |
+| `tasksReceived` | `number \| string \| null` | No | — |
+| `tasksCreated` | `number \| string \| null` | No | — |
+| `tasksErrored` | `number \| string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `failedTasks` | `object[] \| null` | No | — |
+| `newTasks` | `object[] \| null` | No | — |
+| `newTasksWithWarnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  statusCode?: number | string | null,
+  errorCode?: number | string | null,
+  message?: string | number | null,
+  cause?: string | number | null,
+  taskData?: {
+    destination?: {
+      address?: {
+        number?: string | number | null,
+        street?: string | number | null,
+        city?: string | number | null,
+        state?: string | number | null,
+        country?: string | number | null
+      } | null
+    } | null,
+    recipients?: {
+      name?: string | number | null,
+      phone?: string | number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failedTasks full type">
+
+```text
+{
+  destination?: {
+    address?: {
+      number?: string | number | null,
+      street?: string | number | null,
+      city?: string | number | null,
+      state?: string | number | null,
+      country?: string | number | null
+    } | null
+  } | null,
+  recipients?: {
+    name?: string | number | null,
+    phone?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="newTasks full type">
+
+```text
+{
+  id?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  organization?: string | number | null,
+  shortId?: string | number | null,
+  orderShortId?: string | number | null,
+  trackingURL?: string | number | null,
+  worker?: string | number | null,
+  merchant?: string | number | null,
+  executor?: string | number | null,
+  creator?: string | number | null,
+  dependencies?: (string | number)[] | null,
+  state?: number | string | null,
+  completeAfter?: number | string | null,
+  completeBefore?: number | string | null,
+  pickupTask?: boolean | number | string | null,
+  type?: number | string | null,
+  notes?: string | number | null,
+  completionDetails?: {
+    failureNotes?: string | number | null,
+    successNotes?: string | number | null,
+    failureReason?: string | number | null,
+    events?: {
+      name?: string | number | null,
+      time?: number | string | null,
+      location?: (number | string)[] | null
+    }[] | null,
+    actions?: JsonValue[] | null,
+    time?: number | string | null,
+    signatureUploadId?: string | number | null,
+    photoUploadId?: string | number | null,
+    photoUploadIds?: JsonValue[] | null,
+    firstLocation?: (number | string)[] | null,
+    lastLocation?: (number | string)[] | null,
+    unavailableAttachments?: JsonValue[] | null,
+    notes?: string | number | null,
+    success?: boolean | number | string | null,
+    distance?: number | string | null
+  } | null,
+  feedback?: JsonValue[] | null,
+  metadata?: {
+    visibility?: (string | number)[] | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    subtype?: string | number | null,
+    value?: JsonValue | null
+  }[] | null,
+  overrides?: {
+    recipientSkipSMSNotifications?: JsonValue | null,
+    recipientNotes?: JsonValue | null,
+    recipientName?: string | number | null,
+    useMerchantForProxy?: JsonValue | null
+  } | null,
+  quantity?: number | string | null,
+  additionalQuantities?: {
+    quantityA?: number | string | null,
+    quantityB?: number | string | null,
+    quantityC?: number | string | null
+  } | null,
+  serviceTime?: number | string | null,
+  identity?: {
+    failedScanCount?: number | string | null,
+    checksum?: JsonValue | null
+  } | null,
+  appearance?: {
+    triangleColor?: JsonValue | null
+  } | null,
+  scanOnlyRequiredBarcodes?: boolean | number | string | null,
+  customFieldGroup?: JsonValue | null,
+  customRequirements?: {
+    key?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    asArray?: boolean | number | string | null,
+    contexts?: {
+      name?: string | number | null,
+      isRequired?: boolean | number | string | null,
+      conditions?: {
+        fieldName?: JsonValue | null,
+        comparison?: JsonValue | null,
+        targetValue?: JsonValue | null
+      }[] | null
+    }[] | null,
+    visibility?: (string | number)[] | null,
+    editability?: (string | number)[] | null,
+    fieldRules?: {
+      taskCompletionField?: boolean | number | string | null
+    } | null,
+    requiredOnSuccess?: boolean | number | string | null
+  }[] | null,
+  customFields?: {
+    description?: string | number | null,
+    asArray?: boolean | number | string | null,
+    visibility?: (string | number)[] | null,
+    editability?: (string | number)[] | null,
+    key?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    contexts?: {
+      isRequired?: boolean | number | string | null,
+      conditions?: JsonValue[] | null,
+      name?: string | number | null
+    }[] | null,
+    value?: JsonValue | null
+  }[] | null,
+  container?: {
+    type?: string | number | null,
+    organization?: string | number | null,
+    worker?: string | number | null,
+    team?: string | number | null
+  } | null,
+  trackingViewed?: boolean | number | string | null,
+  packages?: {
+    organization?: string | number | null,
+    pickupTask?: string | number | null,
+    dropoffTask?: string | number | null,
+    barcode?: JsonValue | null,
+    pickupCompletionStatus?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    capturedBarcode?: {
+      symbology?: string | number | null,
+      data?: string | number | null,
+      location?: (number | string)[] | null,
+      time?: string | number | null,
+      deviceId?: string | number | null,
+      platform?: string | number | null,
+      wasRequested?: boolean | number | string | null,
+      id?: string | number | null
+    } | null,
+    id?: string | number | null
+  }[] | null,
+  delayTime?: number | string | null,
+  estimatedCompletionTime?: number | string | null,
+  estimatedArrivalTime?: number | string | null,
+  eta?: JsonValue | null,
+  recipients?: {
+    id?: string | number | null,
+    organization?: string | number | null,
+    timeCreated?: number | string | null,
+    timeLastModified?: number | string | null,
+    name?: string | number | null,
+    phone?: string | number | null,
+    notes?: string | number | null,
+    skipSMSNotifications?: boolean | number | string | null,
+    metadata?: JsonValue[] | null
+  }[] | null,
+  order?: {
+    id?: string | number | null,
+    shortId?: string | number | null,
+    timeCreated?: number | string | null,
+    timeLastModified?: number | string | null,
+    source?: string | number | null,
+    events?: JsonValue[] | null,
+    pickupTask?: string | number | null,
+    dropoffTask?: string | number | null,
+    organization?: string | number | null,
+    deliveryService?: string | number | null,
+    orchestrationDetails?: JsonValue | null,
+    price?: number | string | null,
+    priceBreakdown?: {
+      name?: string | number | null,
+      ratingType?: string | number | null,
+      isBaseRate?: boolean | number | string | null,
+      cost?: number | string | null,
+      id?: string | number | null
+    }[] | null,
+    currency?: string | number | null,
+    deliveryServiceInvoice?: JsonValue | null,
+    status?: string | number | null
+  } | null,
+  destination?: JsonValue | null,
+  barcodes?: {
+    required?: {
+      data?: string | number | null,
+      blockCompletion?: boolean | number | string | null,
+      id?: string | number | null,
+      noBarcode?: boolean | number | string | null,
+      dropoffTask?: string | number | null,
+      pickupCompletionStatus?: string | number | null
+    }[] | null,
+    captured?: {
+      id?: string | number | null,
+      symbology?: string | number | null,
+      data?: string | number | null,
+      wasRequested?: boolean | number | string | null,
+      time?: number | string | null,
+      location?: (number | string)[] | null
+    }[] | null
+  } | null,
+  routePlan?: string | number | null,
+  assignmentHistory?: {
+    actionContext?: {
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    containerDescription?: {
+      type?: string | number | null,
+      organization?: string | number | null,
+      worker?: string | number | null
+    } | null,
+    time?: number | string | null
+  }[] | null,
+  didAutoAssign?: boolean | number | string | null,
+  sourceTaskId?: string | number | null,
+  priority?: JsonValue | null,
+  group?: JsonValue | null,
+  bulkTasks?: JsonValue[] | null,
+  requirements?: {
+    signature?: boolean | number | string | null,
+    notes?: boolean | number | string | null,
+    photo?: boolean | number | string | null,
+    minimumAge?: number | string | null
+  } | null,
+  isActive?: boolean | number | string | null,
+  commConfig?: {
+    doProxy?: boolean | number | string | null
+  } | null,
+  computed?: {
+    arrival?: {
+      location?: JsonValue[] | null
+    } | null,
+    departure?: {
+      location?: JsonValue[] | null
+    } | null,
+    firstLocation?: JsonValue[] | null,
+    lastLocation?: JsonValue[] | null
+  } | null,
+  lastModifiedBy?: string | number | null,
+  isFulfilled?: boolean | number | string | null,
+  attachments?: JsonValue[] | null,
+  recipientFirstViewedTime?: JsonValue | null,
+  recipientFeedbackTime?: JsonValue | null,
+  startTime?: JsonValue | null,
+  completionPreference?: number | string | null,
+  optimizationId?: JsonValue | null,
+  isSelfAssigned?: boolean | number | string | null,
+  isSelfAssignable?: boolean | number | string | null,
+  weight?: {
+    value?: JsonValue | null,
+    units?: string | number | null
+  } | null,
+  pinVerification?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="newTasksWithWarnings full type">
+
+```text
+{
+  id?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  organization?: string | number | null,
+  shortId?: string | number | null,
+  orderShortId?: string | number | null,
+  trackingURL?: string | number | null,
+  worker?: string | number | null,
+  merchant?: string | number | null,
+  executor?: string | number | null,
+  creator?: string | number | null,
+  dependencies?: (string | number)[] | null,
+  state?: number | string | null,
+  completeAfter?: number | string | null,
+  completeBefore?: number | string | null,
+  pickupTask?: boolean | number | string | null,
+  type?: number | string | null,
+  notes?: string | number | null,
+  completionDetails?: {
+    failureNotes?: string | number | null,
+    successNotes?: string | number | null,
+    failureReason?: string | number | null,
+    events?: {
+      name?: string | number | null,
+      time?: number | string | null,
+      location?: (number | string)[] | null
+    }[] | null,
+    actions?: JsonValue[] | null,
+    time?: number | string | null,
+    signatureUploadId?: string | number | null,
+    photoUploadId?: string | number | null,
+    photoUploadIds?: JsonValue[] | null,
+    firstLocation?: (number | string)[] | null,
+    lastLocation?: (number | string)[] | null,
+    unavailableAttachments?: JsonValue[] | null,
+    notes?: string | number | null,
+    success?: boolean | number | string | null,
+    distance?: number | string | null
+  } | null,
+  feedback?: JsonValue[] | null,
+  metadata?: {
+    visibility?: (string | number)[] | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    subtype?: string | number | null,
+    value?: JsonValue | null
+  }[] | null,
+  overrides?: {
+    recipientSkipSMSNotifications?: JsonValue | null,
+    recipientNotes?: JsonValue | null,
+    recipientName?: string | number | null,
+    useMerchantForProxy?: JsonValue | null
+  } | null,
+  quantity?: number | string | null,
+  additionalQuantities?: {
+    quantityA?: number | string | null,
+    quantityB?: number | string | null,
+    quantityC?: number | string | null
+  } | null,
+  serviceTime?: number | string | null,
+  identity?: {
+    failedScanCount?: number | string | null,
+    checksum?: JsonValue | null
+  } | null,
+  appearance?: {
+    triangleColor?: JsonValue | null
+  } | null,
+  scanOnlyRequiredBarcodes?: boolean | number | string | null,
+  customFieldGroup?: JsonValue | null,
+  customRequirements?: {
+    key?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    asArray?: boolean | number | string | null,
+    contexts?: {
+      name?: string | number | null,
+      isRequired?: boolean | number | string | null,
+      conditions?: {
+        fieldName?: JsonValue | null,
+        comparison?: JsonValue | null,
+        targetValue?: JsonValue | null
+      }[] | null
+    }[] | null,
+    visibility?: (string | number)[] | null,
+    editability?: (string | number)[] | null,
+    fieldRules?: {
+      taskCompletionField?: boolean | number | string | null
+    } | null,
+    requiredOnSuccess?: boolean | number | string | null
+  }[] | null,
+  customFields?: {
+    description?: string | number | null,
+    asArray?: boolean | number | string | null,
+    visibility?: (string | number)[] | null,
+    editability?: (string | number)[] | null,
+    key?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    contexts?: {
+      isRequired?: boolean | number | string | null,
+      conditions?: JsonValue[] | null,
+      name?: string | number | null
+    }[] | null,
+    value?: JsonValue | null
+  }[] | null,
+  container?: {
+    type?: string | number | null,
+    organization?: string | number | null,
+    worker?: string | number | null,
+    team?: string | number | null
+  } | null,
+  trackingViewed?: boolean | number | string | null,
+  packages?: {
+    organization?: string | number | null,
+    pickupTask?: string | number | null,
+    dropoffTask?: string | number | null,
+    barcode?: JsonValue | null,
+    pickupCompletionStatus?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    capturedBarcode?: {
+      symbology?: string | number | null,
+      data?: string | number | null,
+      location?: (number | string)[] | null,
+      time?: string | number | null,
+      deviceId?: string | number | null,
+      platform?: string | number | null,
+      wasRequested?: boolean | number | string | null,
+      id?: string | number | null
+    } | null,
+    id?: string | number | null
+  }[] | null,
+  delayTime?: number | string | null,
+  estimatedCompletionTime?: number | string | null,
+  estimatedArrivalTime?: number | string | null,
+  eta?: JsonValue | null,
+  recipients?: {
+    id?: string | number | null,
+    organization?: string | number | null,
+    timeCreated?: number | string | null,
+    timeLastModified?: number | string | null,
+    name?: string | number | null,
+    phone?: string | number | null,
+    notes?: string | number | null,
+    skipSMSNotifications?: boolean | number | string | null,
+    metadata?: JsonValue[] | null
+  }[] | null,
+  order?: {
+    id?: string | number | null,
+    shortId?: string | number | null,
+    timeCreated?: number | string | null,
+    timeLastModified?: number | string | null,
+    source?: string | number | null,
+    events?: JsonValue[] | null,
+    pickupTask?: string | number | null,
+    dropoffTask?: string | number | null,
+    organization?: string | number | null,
+    deliveryService?: string | number | null,
+    orchestrationDetails?: JsonValue | null,
+    price?: number | string | null,
+    priceBreakdown?: {
+      name?: string | number | null,
+      ratingType?: string | number | null,
+      isBaseRate?: boolean | number | string | null,
+      cost?: number | string | null,
+      id?: string | number | null
+    }[] | null,
+    currency?: string | number | null,
+    deliveryServiceInvoice?: JsonValue | null,
+    status?: string | number | null
+  } | null,
+  destination?: JsonValue | null,
+  barcodes?: {
+    required?: {
+      data?: string | number | null,
+      blockCompletion?: boolean | number | string | null,
+      id?: string | number | null,
+      noBarcode?: boolean | number | string | null,
+      dropoffTask?: string | number | null,
+      pickupCompletionStatus?: string | number | null
+    }[] | null,
+    captured?: {
+      id?: string | number | null,
+      symbology?: string | number | null,
+      data?: string | number | null,
+      wasRequested?: boolean | number | string | null,
+      time?: number | string | null,
+      location?: (number | string)[] | null
+    }[] | null
+  } | null,
+  routePlan?: string | number | null,
+  assignmentHistory?: {
+    actionContext?: {
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    containerDescription?: {
+      type?: string | number | null,
+      organization?: string | number | null,
+      worker?: string | number | null
+    } | null,
+    time?: number | string | null
+  }[] | null,
+  didAutoAssign?: boolean | number | string | null,
+  sourceTaskId?: string | number | null,
+  priority?: JsonValue | null,
+  group?: JsonValue | null,
+  bulkTasks?: JsonValue[] | null,
+  requirements?: {
+    signature?: boolean | number | string | null,
+    notes?: boolean | number | string | null,
+    photo?: boolean | number | string | null,
+    minimumAge?: number | string | null
+  } | null,
+  isActive?: boolean | number | string | null,
+  commConfig?: {
+    doProxy?: boolean | number | string | null
+  } | null,
+  computed?: {
+    arrival?: {
+      location?: JsonValue[] | null
+    } | null,
+    departure?: {
+      location?: JsonValue[] | null
+    } | null,
+    firstLocation?: JsonValue[] | null,
+    lastLocation?: JsonValue[] | null
+  } | null,
+  lastModifiedBy?: string | number | null,
+  isFulfilled?: boolean | number | string | null,
+  attachments?: JsonValue[] | null,
+  recipientFirstViewedTime?: JsonValue | null,
+  recipientFeedbackTime?: JsonValue | null,
+  startTime?: JsonValue | null,
+  completionPreference?: number | string | null,
+  optimizationId?: JsonValue | null,
+  isSelfAssigned?: boolean | number | string | null,
+  isSelfAssignable?: boolean | number | string | null,
+  weight?: {
+    value?: JsonValue | null,
+    units?: string | number | null
+  } | null,
+  pinVerification?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByShortId
+
+`tasks.getByShortId`
+
+Get one task by its short id.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.tasks.getByShortId({ shortId: '8f983639' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shortId` | `string \| number` | Yes | The 8 characters shown in the dashboard and at the start of the tracking link |
+| `assignmentHistory` | `boolean` | No | Also show which drivers, teams and organizations held the task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `shortId` | `string \| number \| null` | No | — |
+| `orderShortId` | `string \| number \| null` | No | — |
+| `trackingURL` | `string \| number \| null` | No | — |
+| `worker` | `string \| number \| null` | No | — |
+| `merchant` | `string \| number \| null` | No | — |
+| `executor` | `string \| number \| null` | No | — |
+| `creator` | `string \| number \| null` | No | — |
+| `dependencies` | `(string \| number)[] \| null` | No | — |
+| `state` | `number \| string \| null` | No | — |
+| `completeAfter` | `number \| string \| null` | No | — |
+| `completeBefore` | `number \| string \| null` | No | — |
+| `pickupTask` | `boolean \| number \| string \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `completionDetails` | `object \| null` | No | — |
+| `feedback` | `JsonValue[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `additionalQuantities` | `object \| null` | No | — |
+| `serviceTime` | `number \| string \| null` | No | — |
+| `identity` | `object \| null` | No | — |
+| `appearance` | `object \| null` | No | — |
+| `scanOnlyRequiredBarcodes` | `boolean \| number \| string \| null` | No | — |
+| `customFieldGroup` | `JsonValue \| null` | No | — |
+| `customRequirements` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `container` | `object \| null` | No | — |
+| `trackingViewed` | `boolean \| number \| string \| null` | No | — |
+| `packages` | `object[] \| null` | No | — |
+| `delayTime` | `number \| string \| null` | No | — |
+| `estimatedCompletionTime` | `number \| string \| null` | No | — |
+| `estimatedArrivalTime` | `number \| string \| null` | No | — |
+| `eta` | `JsonValue \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `order` | `object \| null` | No | — |
+| `destination` | `JsonValue \| null` | No | — |
+| `barcodes` | `object \| null` | No | — |
+| `routePlan` | `string \| number \| null` | No | — |
+| `assignmentHistory` | `object[] \| null` | No | — |
+| `didAutoAssign` | `boolean \| number \| string \| null` | No | — |
+| `sourceTaskId` | `string \| number \| null` | No | — |
+| `priority` | `JsonValue \| null` | No | — |
+| `group` | `JsonValue \| null` | No | — |
+| `bulkTasks` | `JsonValue[] \| null` | No | — |
+| `requirements` | `object \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `commConfig` | `object \| null` | No | — |
+| `computed` | `object \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `isFulfilled` | `boolean \| number \| string \| null` | No | — |
+| `attachments` | `JsonValue[] \| null` | No | — |
+| `recipientFirstViewedTime` | `JsonValue \| null` | No | — |
+| `recipientFeedbackTime` | `JsonValue \| null` | No | — |
+| `startTime` | `JsonValue \| null` | No | — |
+| `completionPreference` | `number \| string \| null` | No | — |
+| `optimizationId` | `JsonValue \| null` | No | — |
+| `isSelfAssigned` | `boolean \| number \| string \| null` | No | — |
+| `isSelfAssignable` | `boolean \| number \| string \| null` | No | — |
+| `weight` | `object \| null` | No | — |
+| `pinVerification` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="completionDetails full type">
+
+```text
+{
+  failureNotes?: string | number | null,
+  successNotes?: string | number | null,
+  failureReason?: string | number | null,
+  events?: {
+    name?: string | number | null,
+    time?: number | string | null,
+    location?: (number | string)[] | null
+  }[] | null,
+  actions?: JsonValue[] | null,
+  time?: number | string | null,
+  signatureUploadId?: string | number | null,
+  photoUploadId?: string | number | null,
+  photoUploadIds?: JsonValue[] | null,
+  firstLocation?: (number | string)[] | null,
+  lastLocation?: (number | string)[] | null,
+  unavailableAttachments?: JsonValue[] | null,
+  notes?: string | number | null,
+  success?: boolean | number | string | null,
+  distance?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  visibility?: (string | number)[] | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  subtype?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  recipientSkipSMSNotifications?: JsonValue | null,
+  recipientNotes?: JsonValue | null,
+  recipientName?: string | number | null,
+  useMerchantForProxy?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalQuantities full type">
+
+```text
+{
+  quantityA?: number | string | null,
+  quantityB?: number | string | null,
+  quantityC?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identity full type">
+
+```text
+{
+  failedScanCount?: number | string | null,
+  checksum?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appearance full type">
+
+```text
+{
+  triangleColor?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customRequirements full type">
+
+```text
+{
+  key?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  asArray?: boolean | number | string | null,
+  contexts?: {
+    name?: string | number | null,
+    isRequired?: boolean | number | string | null,
+    conditions?: {
+      fieldName?: JsonValue | null,
+      comparison?: JsonValue | null,
+      targetValue?: JsonValue | null
+    }[] | null
+  }[] | null,
+  visibility?: (string | number)[] | null,
+  editability?: (string | number)[] | null,
+  fieldRules?: {
+    taskCompletionField?: boolean | number | string | null
+  } | null,
+  requiredOnSuccess?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  description?: string | number | null,
+  asArray?: boolean | number | string | null,
+  visibility?: (string | number)[] | null,
+  editability?: (string | number)[] | null,
+  key?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  contexts?: {
+    isRequired?: boolean | number | string | null,
+    conditions?: JsonValue[] | null,
+    name?: string | number | null
+  }[] | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="container full type">
+
+```text
+{
+  type?: string | number | null,
+  organization?: string | number | null,
+  worker?: string | number | null,
+  team?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  organization?: string | number | null,
+  pickupTask?: string | number | null,
+  dropoffTask?: string | number | null,
+  barcode?: JsonValue | null,
+  pickupCompletionStatus?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  capturedBarcode?: {
+    symbology?: string | number | null,
+    data?: string | number | null,
+    location?: (number | string)[] | null,
+    time?: string | number | null,
+    deviceId?: string | number | null,
+    platform?: string | number | null,
+    wasRequested?: boolean | number | string | null,
+    id?: string | number | null
+  } | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  organization?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  name?: string | number | null,
+  phone?: string | number | null,
+  notes?: string | number | null,
+  skipSMSNotifications?: boolean | number | string | null,
+  metadata?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  shortId?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  source?: string | number | null,
+  events?: JsonValue[] | null,
+  pickupTask?: string | number | null,
+  dropoffTask?: string | number | null,
+  organization?: string | number | null,
+  deliveryService?: string | number | null,
+  orchestrationDetails?: JsonValue | null,
+  price?: number | string | null,
+  priceBreakdown?: {
+    name?: string | number | null,
+    ratingType?: string | number | null,
+    isBaseRate?: boolean | number | string | null,
+    cost?: number | string | null,
+    id?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  deliveryServiceInvoice?: JsonValue | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="barcodes full type">
+
+```text
+{
+  required?: {
+    data?: string | number | null,
+    blockCompletion?: boolean | number | string | null,
+    id?: string | number | null,
+    noBarcode?: boolean | number | string | null,
+    dropoffTask?: string | number | null,
+    pickupCompletionStatus?: string | number | null
+  }[] | null,
+  captured?: {
+    id?: string | number | null,
+    symbology?: string | number | null,
+    data?: string | number | null,
+    wasRequested?: boolean | number | string | null,
+    time?: number | string | null,
+    location?: (number | string)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignmentHistory full type">
+
+```text
+{
+  actionContext?: {
+    type?: string | number | null,
+    id?: string | number | null
+  } | null,
+  containerDescription?: {
+    type?: string | number | null,
+    organization?: string | number | null,
+    worker?: string | number | null
+  } | null,
+  time?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  signature?: boolean | number | string | null,
+  notes?: boolean | number | string | null,
+  photo?: boolean | number | string | null,
+  minimumAge?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="commConfig full type">
+
+```text
+{
+  doProxy?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="computed full type">
+
+```text
+{
+  arrival?: {
+    location?: JsonValue[] | null
+  } | null,
+  departure?: {
+    location?: JsonValue[] | null
+  } | null,
+  firstLocation?: JsonValue[] | null,
+  lastLocation?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weight full type">
+
+```text
+{
+  value?: JsonValue | null,
+  units?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List tasks from a time range, up to 64 at a time. The reply has lastId as long as there may be more.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.tasks.list({ from: 1455072025000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `number` | Yes | Start of the time range: tasks created or completed since then. Unix time in milliseconds. |
+| `to` | `number` | No | End of the time range. Unix time in milliseconds. Now by default |
+| `lastId` | `string \| number` | No | lastId of the previous page |
+| `state` | `number[]` | No | 0 unassigned, 1 assigned, 2 active, 3 completed |
+| `worker` | `string` | No | Driver who holds or completed the tasks |
+| `containers` | `string[]` | No | Driver, team or organization ids. Has no effect together with worker or state |
+| `dependencies` | `string[]` | No | Tasks that depend on one of these tasks |
+| `completeBeforeBefore` | `number` | No | Only tasks whose completeBefore is before this. Unix time in milliseconds. |
+| `completeAfterAfter` | `number` | No | Only tasks whose completeAfter is after this. Unix time in milliseconds. |
+| `assignmentHistory` | `boolean` | No | Also show which drivers, teams and organizations held the task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastId` | `string \| number \| null` | No | — |
+| `tasks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  organization?: string | number | null,
+  shortId?: string | number | null,
+  orderShortId?: string | number | null,
+  trackingURL?: string | number | null,
+  worker?: string | number | null,
+  merchant?: string | number | null,
+  executor?: string | number | null,
+  creator?: string | number | null,
+  dependencies?: (string | number)[] | null,
+  state?: number | string | null,
+  completeAfter?: number | string | null,
+  completeBefore?: number | string | null,
+  pickupTask?: boolean | number | string | null,
+  type?: number | string | null,
+  notes?: string | number | null,
+  completionDetails?: {
+    failureNotes?: string | number | null,
+    successNotes?: string | number | null,
+    failureReason?: string | number | null,
+    events?: {
+      name?: string | number | null,
+      time?: number | string | null,
+      location?: (number | string)[] | null
+    }[] | null,
+    actions?: JsonValue[] | null,
+    time?: number | string | null,
+    signatureUploadId?: string | number | null,
+    photoUploadId?: string | number | null,
+    photoUploadIds?: JsonValue[] | null,
+    firstLocation?: (number | string)[] | null,
+    lastLocation?: (number | string)[] | null,
+    unavailableAttachments?: JsonValue[] | null,
+    notes?: string | number | null,
+    success?: boolean | number | string | null,
+    distance?: number | string | null
+  } | null,
+  feedback?: JsonValue[] | null,
+  metadata?: {
+    visibility?: (string | number)[] | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    subtype?: string | number | null,
+    value?: JsonValue | null
+  }[] | null,
+  overrides?: {
+    recipientSkipSMSNotifications?: JsonValue | null,
+    recipientNotes?: JsonValue | null,
+    recipientName?: string | number | null,
+    useMerchantForProxy?: JsonValue | null
+  } | null,
+  quantity?: number | string | null,
+  additionalQuantities?: {
+    quantityA?: number | string | null,
+    quantityB?: number | string | null,
+    quantityC?: number | string | null
+  } | null,
+  serviceTime?: number | string | null,
+  identity?: {
+    failedScanCount?: number | string | null,
+    checksum?: JsonValue | null
+  } | null,
+  appearance?: {
+    triangleColor?: JsonValue | null
+  } | null,
+  scanOnlyRequiredBarcodes?: boolean | number | string | null,
+  customFieldGroup?: JsonValue | null,
+  customRequirements?: {
+    key?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    asArray?: boolean | number | string | null,
+    contexts?: {
+      name?: string | number | null,
+      isRequired?: boolean | number | string | null,
+      conditions?: {
+        fieldName?: JsonValue | null,
+        comparison?: JsonValue | null,
+        targetValue?: JsonValue | null
+      }[] | null
+    }[] | null,
+    visibility?: (string | number)[] | null,
+    editability?: (string | number)[] | null,
+    fieldRules?: {
+      taskCompletionField?: boolean | number | string | null
+    } | null,
+    requiredOnSuccess?: boolean | number | string | null
+  }[] | null,
+  customFields?: {
+    description?: string | number | null,
+    asArray?: boolean | number | string | null,
+    visibility?: (string | number)[] | null,
+    editability?: (string | number)[] | null,
+    key?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    contexts?: {
+      isRequired?: boolean | number | string | null,
+      conditions?: JsonValue[] | null,
+      name?: string | number | null
+    }[] | null,
+    value?: JsonValue | null
+  }[] | null,
+  container?: {
+    type?: string | number | null,
+    organization?: string | number | null,
+    worker?: string | number | null,
+    team?: string | number | null
+  } | null,
+  trackingViewed?: boolean | number | string | null,
+  packages?: {
+    organization?: string | number | null,
+    pickupTask?: string | number | null,
+    dropoffTask?: string | number | null,
+    barcode?: JsonValue | null,
+    pickupCompletionStatus?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    capturedBarcode?: {
+      symbology?: string | number | null,
+      data?: string | number | null,
+      location?: (number | string)[] | null,
+      time?: string | number | null,
+      deviceId?: string | number | null,
+      platform?: string | number | null,
+      wasRequested?: boolean | number | string | null,
+      id?: string | number | null
+    } | null,
+    id?: string | number | null
+  }[] | null,
+  delayTime?: number | string | null,
+  estimatedCompletionTime?: number | string | null,
+  estimatedArrivalTime?: number | string | null,
+  eta?: JsonValue | null,
+  recipients?: {
+    id?: string | number | null,
+    organization?: string | number | null,
+    timeCreated?: number | string | null,
+    timeLastModified?: number | string | null,
+    name?: string | number | null,
+    phone?: string | number | null,
+    notes?: string | number | null,
+    skipSMSNotifications?: boolean | number | string | null,
+    metadata?: JsonValue[] | null
+  }[] | null,
+  order?: {
+    id?: string | number | null,
+    shortId?: string | number | null,
+    timeCreated?: number | string | null,
+    timeLastModified?: number | string | null,
+    source?: string | number | null,
+    events?: JsonValue[] | null,
+    pickupTask?: string | number | null,
+    dropoffTask?: string | number | null,
+    organization?: string | number | null,
+    deliveryService?: string | number | null,
+    orchestrationDetails?: JsonValue | null,
+    price?: number | string | null,
+    priceBreakdown?: {
+      name?: string | number | null,
+      ratingType?: string | number | null,
+      isBaseRate?: boolean | number | string | null,
+      cost?: number | string | null,
+      id?: string | number | null
+    }[] | null,
+    currency?: string | number | null,
+    deliveryServiceInvoice?: JsonValue | null,
+    status?: string | number | null
+  } | null,
+  destination?: JsonValue | null,
+  barcodes?: {
+    required?: {
+      data?: string | number | null,
+      blockCompletion?: boolean | number | string | null,
+      id?: string | number | null,
+      noBarcode?: boolean | number | string | null,
+      dropoffTask?: string | number | null,
+      pickupCompletionStatus?: string | number | null
+    }[] | null,
+    captured?: {
+      id?: string | number | null,
+      symbology?: string | number | null,
+      data?: string | number | null,
+      wasRequested?: boolean | number | string | null,
+      time?: number | string | null,
+      location?: (number | string)[] | null
+    }[] | null
+  } | null,
+  routePlan?: string | number | null,
+  assignmentHistory?: {
+    actionContext?: {
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    containerDescription?: {
+      type?: string | number | null,
+      organization?: string | number | null,
+      worker?: string | number | null
+    } | null,
+    time?: number | string | null
+  }[] | null,
+  didAutoAssign?: boolean | number | string | null,
+  sourceTaskId?: string | number | null,
+  priority?: JsonValue | null,
+  group?: JsonValue | null,
+  bulkTasks?: JsonValue[] | null,
+  requirements?: {
+    signature?: boolean | number | string | null,
+    notes?: boolean | number | string | null,
+    photo?: boolean | number | string | null,
+    minimumAge?: number | string | null
+  } | null,
+  isActive?: boolean | number | string | null,
+  commConfig?: {
+    doProxy?: boolean | number | string | null
+  } | null,
+  computed?: {
+    arrival?: {
+      location?: JsonValue[] | null
+    } | null,
+    departure?: {
+      location?: JsonValue[] | null
+    } | null,
+    firstLocation?: JsonValue[] | null,
+    lastLocation?: JsonValue[] | null
+  } | null,
+  lastModifiedBy?: string | number | null,
+  isFulfilled?: boolean | number | string | null,
+  attachments?: JsonValue[] | null,
+  recipientFirstViewedTime?: JsonValue | null,
+  recipientFeedbackTime?: JsonValue | null,
+  startTime?: JsonValue | null,
+  completionPreference?: number | string | null,
+  optimizationId?: JsonValue | null,
+  isSelfAssigned?: boolean | number | string | null,
+  isSelfAssignable?: boolean | number | string | null,
+  weight?: {
+    value?: JsonValue | null,
+    units?: string | number | null
+  } | null,
+  pinVerification?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchCustomFields
+
+`tasks.searchCustomFields`
+
+Find tasks by the values of custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.tasks.searchCustomFields({
+	body: [{ key: 'c1', value: 'hello' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  organization?: string | number | null,
+  shortId?: string | number | null,
+  orderShortId?: string | number | null,
+  trackingURL?: string | number | null,
+  worker?: string | number | null,
+  merchant?: string | number | null,
+  executor?: string | number | null,
+  creator?: string | number | null,
+  dependencies?: (string | number)[] | null,
+  state?: number | string | null,
+  completeAfter?: number | string | null,
+  completeBefore?: number | string | null,
+  pickupTask?: boolean | number | string | null,
+  type?: number | string | null,
+  notes?: string | number | null,
+  completionDetails?: {
+    failureNotes?: string | number | null,
+    successNotes?: string | number | null,
+    failureReason?: string | number | null,
+    events?: {
+      name?: string | number | null,
+      time?: number | string | null,
+      location?: (number | string)[] | null
+    }[] | null,
+    actions?: JsonValue[] | null,
+    time?: number | string | null,
+    signatureUploadId?: string | number | null,
+    photoUploadId?: string | number | null,
+    photoUploadIds?: JsonValue[] | null,
+    firstLocation?: (number | string)[] | null,
+    lastLocation?: (number | string)[] | null,
+    unavailableAttachments?: JsonValue[] | null,
+    notes?: string | number | null,
+    success?: boolean | number | string | null,
+    distance?: number | string | null
+  } | null,
+  feedback?: JsonValue[] | null,
+  metadata?: {
+    visibility?: (string | number)[] | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    subtype?: string | number | null,
+    value?: JsonValue | null
+  }[] | null,
+  overrides?: {
+    recipientSkipSMSNotifications?: JsonValue | null,
+    recipientNotes?: JsonValue | null,
+    recipientName?: string | number | null,
+    useMerchantForProxy?: JsonValue | null
+  } | null,
+  quantity?: number | string | null,
+  additionalQuantities?: {
+    quantityA?: number | string | null,
+    quantityB?: number | string | null,
+    quantityC?: number | string | null
+  } | null,
+  serviceTime?: number | string | null,
+  identity?: {
+    failedScanCount?: number | string | null,
+    checksum?: JsonValue | null
+  } | null,
+  appearance?: {
+    triangleColor?: JsonValue | null
+  } | null,
+  scanOnlyRequiredBarcodes?: boolean | number | string | null,
+  customFieldGroup?: JsonValue | null,
+  customRequirements?: {
+    key?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    asArray?: boolean | number | string | null,
+    contexts?: {
+      name?: string | number | null,
+      isRequired?: boolean | number | string | null,
+      conditions?: {
+        fieldName?: JsonValue | null,
+        comparison?: JsonValue | null,
+        targetValue?: JsonValue | null
+      }[] | null
+    }[] | null,
+    visibility?: (string | number)[] | null,
+    editability?: (string | number)[] | null,
+    fieldRules?: {
+      taskCompletionField?: boolean | number | string | null
+    } | null,
+    requiredOnSuccess?: boolean | number | string | null
+  }[] | null,
+  customFields?: {
+    description?: string | number | null,
+    asArray?: boolean | number | string | null,
+    visibility?: (string | number)[] | null,
+    editability?: (string | number)[] | null,
+    key?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    contexts?: {
+      isRequired?: boolean | number | string | null,
+      conditions?: JsonValue[] | null,
+      name?: string | number | null
+    }[] | null,
+    value?: JsonValue | null
+  }[] | null,
+  container?: {
+    type?: string | number | null,
+    organization?: string | number | null,
+    worker?: string | number | null,
+    team?: string | number | null
+  } | null,
+  trackingViewed?: boolean | number | string | null,
+  packages?: {
+    organization?: string | number | null,
+    pickupTask?: string | number | null,
+    dropoffTask?: string | number | null,
+    barcode?: JsonValue | null,
+    pickupCompletionStatus?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    capturedBarcode?: {
+      symbology?: string | number | null,
+      data?: string | number | null,
+      location?: (number | string)[] | null,
+      time?: string | number | null,
+      deviceId?: string | number | null,
+      platform?: string | number | null,
+      wasRequested?: boolean | number | string | null,
+      id?: string | number | null
+    } | null,
+    id?: string | number | null
+  }[] | null,
+  delayTime?: number | string | null,
+  estimatedCompletionTime?: number | string | null,
+  estimatedArrivalTime?: number | string | null,
+  eta?: JsonValue | null,
+  recipients?: {
+    id?: string | number | null,
+    organization?: string | number | null,
+    timeCreated?: number | string | null,
+    timeLastModified?: number | string | null,
+    name?: string | number | null,
+    phone?: string | number | null,
+    notes?: string | number | null,
+    skipSMSNotifications?: boolean | number | string | null,
+    metadata?: JsonValue[] | null
+  }[] | null,
+  order?: {
+    id?: string | number | null,
+    shortId?: string | number | null,
+    timeCreated?: number | string | null,
+    timeLastModified?: number | string | null,
+    source?: string | number | null,
+    events?: JsonValue[] | null,
+    pickupTask?: string | number | null,
+    dropoffTask?: string | number | null,
+    organization?: string | number | null,
+    deliveryService?: string | number | null,
+    orchestrationDetails?: JsonValue | null,
+    price?: number | string | null,
+    priceBreakdown?: {
+      name?: string | number | null,
+      ratingType?: string | number | null,
+      isBaseRate?: boolean | number | string | null,
+      cost?: number | string | null,
+      id?: string | number | null
+    }[] | null,
+    currency?: string | number | null,
+    deliveryServiceInvoice?: JsonValue | null,
+    status?: string | number | null
+  } | null,
+  destination?: JsonValue | null,
+  barcodes?: {
+    required?: {
+      data?: string | number | null,
+      blockCompletion?: boolean | number | string | null,
+      id?: string | number | null,
+      noBarcode?: boolean | number | string | null,
+      dropoffTask?: string | number | null,
+      pickupCompletionStatus?: string | number | null
+    }[] | null,
+    captured?: {
+      id?: string | number | null,
+      symbology?: string | number | null,
+      data?: string | number | null,
+      wasRequested?: boolean | number | string | null,
+      time?: number | string | null,
+      location?: (number | string)[] | null
+    }[] | null
+  } | null,
+  routePlan?: string | number | null,
+  assignmentHistory?: {
+    actionContext?: {
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    containerDescription?: {
+      type?: string | number | null,
+      organization?: string | number | null,
+      worker?: string | number | null
+    } | null,
+    time?: number | string | null
+  }[] | null,
+  didAutoAssign?: boolean | number | string | null,
+  sourceTaskId?: string | number | null,
+  priority?: JsonValue | null,
+  group?: JsonValue | null,
+  bulkTasks?: JsonValue[] | null,
+  requirements?: {
+    signature?: boolean | number | string | null,
+    notes?: boolean | number | string | null,
+    photo?: boolean | number | string | null,
+    minimumAge?: number | string | null
+  } | null,
+  isActive?: boolean | number | string | null,
+  commConfig?: {
+    doProxy?: boolean | number | string | null
+  } | null,
+  computed?: {
+    arrival?: {
+      location?: JsonValue[] | null
+    } | null,
+    departure?: {
+      location?: JsonValue[] | null
+    } | null,
+    firstLocation?: JsonValue[] | null,
+    lastLocation?: JsonValue[] | null
+  } | null,
+  lastModifiedBy?: string | number | null,
+  isFulfilled?: boolean | number | string | null,
+  attachments?: JsonValue[] | null,
+  recipientFirstViewedTime?: JsonValue | null,
+  recipientFeedbackTime?: JsonValue | null,
+  startTime?: JsonValue | null,
+  completionPreference?: number | string | null,
+  optimizationId?: JsonValue | null,
+  isSelfAssigned?: boolean | number | string | null,
+  isSelfAssignable?: boolean | number | string | null,
+  weight?: {
+    value?: JsonValue | null,
+    units?: string | number | null
+  } | null,
+  pinVerification?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchMetadata
+
+`tasks.searchMetadata`
+
+Find tasks by metadata. All entries you give must match.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.tasks.searchMetadata({
+	body: [{ name: 'hasDog', type: 'boolean', value: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: boolean | number | string | object | array,
+  subtype?: boolean | number | string | object,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  organization?: string | number | null,
+  shortId?: string | number | null,
+  orderShortId?: string | number | null,
+  trackingURL?: string | number | null,
+  worker?: string | number | null,
+  merchant?: string | number | null,
+  executor?: string | number | null,
+  creator?: string | number | null,
+  dependencies?: (string | number)[] | null,
+  state?: number | string | null,
+  completeAfter?: number | string | null,
+  completeBefore?: number | string | null,
+  pickupTask?: boolean | number | string | null,
+  type?: number | string | null,
+  notes?: string | number | null,
+  completionDetails?: {
+    failureNotes?: string | number | null,
+    successNotes?: string | number | null,
+    failureReason?: string | number | null,
+    events?: {
+      name?: string | number | null,
+      time?: number | string | null,
+      location?: (number | string)[] | null
+    }[] | null,
+    actions?: JsonValue[] | null,
+    time?: number | string | null,
+    signatureUploadId?: string | number | null,
+    photoUploadId?: string | number | null,
+    photoUploadIds?: JsonValue[] | null,
+    firstLocation?: (number | string)[] | null,
+    lastLocation?: (number | string)[] | null,
+    unavailableAttachments?: JsonValue[] | null,
+    notes?: string | number | null,
+    success?: boolean | number | string | null,
+    distance?: number | string | null
+  } | null,
+  feedback?: JsonValue[] | null,
+  metadata?: {
+    visibility?: (string | number)[] | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    subtype?: string | number | null,
+    value?: JsonValue | null
+  }[] | null,
+  overrides?: {
+    recipientSkipSMSNotifications?: JsonValue | null,
+    recipientNotes?: JsonValue | null,
+    recipientName?: string | number | null,
+    useMerchantForProxy?: JsonValue | null
+  } | null,
+  quantity?: number | string | null,
+  additionalQuantities?: {
+    quantityA?: number | string | null,
+    quantityB?: number | string | null,
+    quantityC?: number | string | null
+  } | null,
+  serviceTime?: number | string | null,
+  identity?: {
+    failedScanCount?: number | string | null,
+    checksum?: JsonValue | null
+  } | null,
+  appearance?: {
+    triangleColor?: JsonValue | null
+  } | null,
+  scanOnlyRequiredBarcodes?: boolean | number | string | null,
+  customFieldGroup?: JsonValue | null,
+  customRequirements?: {
+    key?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    asArray?: boolean | number | string | null,
+    contexts?: {
+      name?: string | number | null,
+      isRequired?: boolean | number | string | null,
+      conditions?: {
+        fieldName?: JsonValue | null,
+        comparison?: JsonValue | null,
+        targetValue?: JsonValue | null
+      }[] | null
+    }[] | null,
+    visibility?: (string | number)[] | null,
+    editability?: (string | number)[] | null,
+    fieldRules?: {
+      taskCompletionField?: boolean | number | string | null
+    } | null,
+    requiredOnSuccess?: boolean | number | string | null
+  }[] | null,
+  customFields?: {
+    description?: string | number | null,
+    asArray?: boolean | number | string | null,
+    visibility?: (string | number)[] | null,
+    editability?: (string | number)[] | null,
+    key?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    contexts?: {
+      isRequired?: boolean | number | string | null,
+      conditions?: JsonValue[] | null,
+      name?: string | number | null
+    }[] | null,
+    value?: JsonValue | null
+  }[] | null,
+  container?: {
+    type?: string | number | null,
+    organization?: string | number | null,
+    worker?: string | number | null,
+    team?: string | number | null
+  } | null,
+  trackingViewed?: boolean | number | string | null,
+  packages?: {
+    organization?: string | number | null,
+    pickupTask?: string | number | null,
+    dropoffTask?: string | number | null,
+    barcode?: JsonValue | null,
+    pickupCompletionStatus?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    capturedBarcode?: {
+      symbology?: string | number | null,
+      data?: string | number | null,
+      location?: (number | string)[] | null,
+      time?: string | number | null,
+      deviceId?: string | number | null,
+      platform?: string | number | null,
+      wasRequested?: boolean | number | string | null,
+      id?: string | number | null
+    } | null,
+    id?: string | number | null
+  }[] | null,
+  delayTime?: number | string | null,
+  estimatedCompletionTime?: number | string | null,
+  estimatedArrivalTime?: number | string | null,
+  eta?: JsonValue | null,
+  recipients?: {
+    id?: string | number | null,
+    organization?: string | number | null,
+    timeCreated?: number | string | null,
+    timeLastModified?: number | string | null,
+    name?: string | number | null,
+    phone?: string | number | null,
+    notes?: string | number | null,
+    skipSMSNotifications?: boolean | number | string | null,
+    metadata?: JsonValue[] | null
+  }[] | null,
+  order?: {
+    id?: string | number | null,
+    shortId?: string | number | null,
+    timeCreated?: number | string | null,
+    timeLastModified?: number | string | null,
+    source?: string | number | null,
+    events?: JsonValue[] | null,
+    pickupTask?: string | number | null,
+    dropoffTask?: string | number | null,
+    organization?: string | number | null,
+    deliveryService?: string | number | null,
+    orchestrationDetails?: JsonValue | null,
+    price?: number | string | null,
+    priceBreakdown?: {
+      name?: string | number | null,
+      ratingType?: string | number | null,
+      isBaseRate?: boolean | number | string | null,
+      cost?: number | string | null,
+      id?: string | number | null
+    }[] | null,
+    currency?: string | number | null,
+    deliveryServiceInvoice?: JsonValue | null,
+    status?: string | number | null
+  } | null,
+  destination?: JsonValue | null,
+  barcodes?: {
+    required?: {
+      data?: string | number | null,
+      blockCompletion?: boolean | number | string | null,
+      id?: string | number | null,
+      noBarcode?: boolean | number | string | null,
+      dropoffTask?: string | number | null,
+      pickupCompletionStatus?: string | number | null
+    }[] | null,
+    captured?: {
+      id?: string | number | null,
+      symbology?: string | number | null,
+      data?: string | number | null,
+      wasRequested?: boolean | number | string | null,
+      time?: number | string | null,
+      location?: (number | string)[] | null
+    }[] | null
+  } | null,
+  routePlan?: string | number | null,
+  assignmentHistory?: {
+    actionContext?: {
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    containerDescription?: {
+      type?: string | number | null,
+      organization?: string | number | null,
+      worker?: string | number | null
+    } | null,
+    time?: number | string | null
+  }[] | null,
+  didAutoAssign?: boolean | number | string | null,
+  sourceTaskId?: string | number | null,
+  priority?: JsonValue | null,
+  group?: JsonValue | null,
+  bulkTasks?: JsonValue[] | null,
+  requirements?: {
+    signature?: boolean | number | string | null,
+    notes?: boolean | number | string | null,
+    photo?: boolean | number | string | null,
+    minimumAge?: number | string | null
+  } | null,
+  isActive?: boolean | number | string | null,
+  commConfig?: {
+    doProxy?: boolean | number | string | null
+  } | null,
+  computed?: {
+    arrival?: {
+      location?: JsonValue[] | null
+    } | null,
+    departure?: {
+      location?: JsonValue[] | null
+    } | null,
+    firstLocation?: JsonValue[] | null,
+    lastLocation?: JsonValue[] | null
+  } | null,
+  lastModifiedBy?: string | number | null,
+  isFulfilled?: boolean | number | string | null,
+  attachments?: JsonValue[] | null,
+  recipientFirstViewedTime?: JsonValue | null,
+  recipientFeedbackTime?: JsonValue | null,
+  startTime?: JsonValue | null,
+  completionPreference?: number | string | null,
+  optimizationId?: JsonValue | null,
+  isSelfAssigned?: boolean | number | string | null,
+  isSelfAssignable?: boolean | number | string | null,
+  weight?: {
+    value?: JsonValue | null,
+    units?: string | number | null
+  } | null,
+  pinVerification?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tasks.update`
+
+Change a task that is not completed. The driver sees the change, and container moves the task to another driver or team. barcodes and dependencies replace the whole list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.tasks.update({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `destination` | `string \| object` | No | Id of a stored destination, or the address of a new one |
+| `recipients` | `object[]` | No | Nobody, or one recipient: the id of a stored one or the details of a new one. A phone number that is already stored updates that recipient |
+| `pickupTask` | `boolean` | No | true for a pickup, false for a dropoff |
+| `completeAfter` | `number \| null` | No | Earliest time. Unix time in milliseconds. |
+| `completeBefore` | `number \| null` | No | Latest time. Unix time in milliseconds. |
+| `notes` | `string` | No | Up to 10,000 characters |
+| `container` | `object` | No | Who gets the task: a driver, a team, or the organization (unassigned) |
+| `dependencies` | `string[]` | No | Tasks to complete first, such as the pickup of a dropoff |
+| `merchant` | `string` | No | Organization shown to the recipient |
+| `executor` | `string` | No | Organization that delivers. Your own by default |
+| `quantity` | `number` | No | Units dropped off, for route optimization |
+| `additionalQuantities` | `object` | No | — |
+| `serviceTime` | `number` | No | Minutes at the stop |
+| `recipientName` | `string` | No | Name shown for this task only |
+| `recipientNotes` | `string` | No | Notes shown for this task only |
+| `recipientSkipSMSNotifications` | `boolean` | No | Send the recipient no text messages for this task |
+| `useMerchantForProxy` | `boolean` | No | — |
+| `requirements` | `object` | No | What the driver must collect to complete the task |
+| `barcodes` | `object[]` | No | Barcodes the driver must scan. Replaces the earlier ones |
+| `scanOnlyRequiredBarcodes` | `boolean` | No | — |
+| `appearance` | `object` | No | — |
+| `customFields` | `object[]` | No | — |
+| `customFieldGroup` | `string` | No | Task template id |
+| `priority` | `number` | No | Lower goes earlier in the route |
+| `group` | `string` | No | Tasks of one group go on the same route. Up to 100 characters |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="destination full type">
+
+```text
+string | {
+  address?: {
+    unparsed?: string,
+    name?: string,
+    number?: string,
+    street?: string,
+    apartment?: string,
+    city?: string,
+    state?: string,
+    postalCode?: string,
+    country?: string
+  },
+  location?: number[],
+  notes?: string
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+(string | {
+  name: string,
+  phone?: string,
+  notes?: string,
+  skipSMSNotifications?: boolean,
+  skipPhoneNumberValidation?: boolean,
+  useLongCodeForText?: boolean
+})[]
+```
+</Accordion>
+
+<Accordion title="container full type">
+
+```text
+{
+  type: WORKER | TEAM | ORGANIZATION,
+  worker?: string,
+  team?: string
+}
+```
+</Accordion>
+
+<Accordion title="additionalQuantities full type">
+
+```text
+{
+  quantityA?: number,
+  quantityB?: number,
+  quantityC?: number
+}
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  signature?: boolean,
+  photo?: boolean,
+  notes?: boolean,
+  minimumAge?: number,
+  pin?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="barcodes full type">
+
+```text
+{
+  data?: string,
+  blockCompletion?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="appearance full type">
+
+```text
+{
+  triangleColor?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  key: string,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  $set?: {
+    name: string,
+    type: boolean | number | string | object | array,
+    subtype?: boolean | number | string | object,
+    visibility?: (api | dashboard | worker)[],
+    value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+  }[],
+  $pop?: {
+    name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `shortId` | `string \| number \| null` | No | — |
+| `orderShortId` | `string \| number \| null` | No | — |
+| `trackingURL` | `string \| number \| null` | No | — |
+| `worker` | `string \| number \| null` | No | — |
+| `merchant` | `string \| number \| null` | No | — |
+| `executor` | `string \| number \| null` | No | — |
+| `creator` | `string \| number \| null` | No | — |
+| `dependencies` | `(string \| number)[] \| null` | No | — |
+| `state` | `number \| string \| null` | No | — |
+| `completeAfter` | `number \| string \| null` | No | — |
+| `completeBefore` | `number \| string \| null` | No | — |
+| `pickupTask` | `boolean \| number \| string \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `completionDetails` | `object \| null` | No | — |
+| `feedback` | `JsonValue[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `additionalQuantities` | `object \| null` | No | — |
+| `serviceTime` | `number \| string \| null` | No | — |
+| `identity` | `object \| null` | No | — |
+| `appearance` | `object \| null` | No | — |
+| `scanOnlyRequiredBarcodes` | `boolean \| number \| string \| null` | No | — |
+| `customFieldGroup` | `JsonValue \| null` | No | — |
+| `customRequirements` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `container` | `object \| null` | No | — |
+| `trackingViewed` | `boolean \| number \| string \| null` | No | — |
+| `packages` | `object[] \| null` | No | — |
+| `delayTime` | `number \| string \| null` | No | — |
+| `estimatedCompletionTime` | `number \| string \| null` | No | — |
+| `estimatedArrivalTime` | `number \| string \| null` | No | — |
+| `eta` | `JsonValue \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `order` | `object \| null` | No | — |
+| `destination` | `JsonValue \| null` | No | — |
+| `barcodes` | `object \| null` | No | — |
+| `routePlan` | `string \| number \| null` | No | — |
+| `assignmentHistory` | `object[] \| null` | No | — |
+| `didAutoAssign` | `boolean \| number \| string \| null` | No | — |
+| `sourceTaskId` | `string \| number \| null` | No | — |
+| `priority` | `JsonValue \| null` | No | — |
+| `group` | `JsonValue \| null` | No | — |
+| `bulkTasks` | `JsonValue[] \| null` | No | — |
+| `requirements` | `object \| null` | No | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `commConfig` | `object \| null` | No | — |
+| `computed` | `object \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `isFulfilled` | `boolean \| number \| string \| null` | No | — |
+| `attachments` | `JsonValue[] \| null` | No | — |
+| `recipientFirstViewedTime` | `JsonValue \| null` | No | — |
+| `recipientFeedbackTime` | `JsonValue \| null` | No | — |
+| `startTime` | `JsonValue \| null` | No | — |
+| `completionPreference` | `number \| string \| null` | No | — |
+| `optimizationId` | `JsonValue \| null` | No | — |
+| `isSelfAssigned` | `boolean \| number \| string \| null` | No | — |
+| `isSelfAssignable` | `boolean \| number \| string \| null` | No | — |
+| `weight` | `object \| null` | No | — |
+| `pinVerification` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="completionDetails full type">
+
+```text
+{
+  failureNotes?: string | number | null,
+  successNotes?: string | number | null,
+  failureReason?: string | number | null,
+  events?: {
+    name?: string | number | null,
+    time?: number | string | null,
+    location?: (number | string)[] | null
+  }[] | null,
+  actions?: JsonValue[] | null,
+  time?: number | string | null,
+  signatureUploadId?: string | number | null,
+  photoUploadId?: string | number | null,
+  photoUploadIds?: JsonValue[] | null,
+  firstLocation?: (number | string)[] | null,
+  lastLocation?: (number | string)[] | null,
+  unavailableAttachments?: JsonValue[] | null,
+  notes?: string | number | null,
+  success?: boolean | number | string | null,
+  distance?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  visibility?: (string | number)[] | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  subtype?: string | number | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  recipientSkipSMSNotifications?: JsonValue | null,
+  recipientNotes?: JsonValue | null,
+  recipientName?: string | number | null,
+  useMerchantForProxy?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalQuantities full type">
+
+```text
+{
+  quantityA?: number | string | null,
+  quantityB?: number | string | null,
+  quantityC?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identity full type">
+
+```text
+{
+  failedScanCount?: number | string | null,
+  checksum?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appearance full type">
+
+```text
+{
+  triangleColor?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customRequirements full type">
+
+```text
+{
+  key?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  asArray?: boolean | number | string | null,
+  contexts?: {
+    name?: string | number | null,
+    isRequired?: boolean | number | string | null,
+    conditions?: {
+      fieldName?: JsonValue | null,
+      comparison?: JsonValue | null,
+      targetValue?: JsonValue | null
+    }[] | null
+  }[] | null,
+  visibility?: (string | number)[] | null,
+  editability?: (string | number)[] | null,
+  fieldRules?: {
+    taskCompletionField?: boolean | number | string | null
+  } | null,
+  requiredOnSuccess?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  description?: string | number | null,
+  asArray?: boolean | number | string | null,
+  visibility?: (string | number)[] | null,
+  editability?: (string | number)[] | null,
+  key?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  contexts?: {
+    isRequired?: boolean | number | string | null,
+    conditions?: JsonValue[] | null,
+    name?: string | number | null
+  }[] | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="container full type">
+
+```text
+{
+  type?: string | number | null,
+  organization?: string | number | null,
+  worker?: string | number | null,
+  team?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  organization?: string | number | null,
+  pickupTask?: string | number | null,
+  dropoffTask?: string | number | null,
+  barcode?: JsonValue | null,
+  pickupCompletionStatus?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  capturedBarcode?: {
+    symbology?: string | number | null,
+    data?: string | number | null,
+    location?: (number | string)[] | null,
+    time?: string | number | null,
+    deviceId?: string | number | null,
+    platform?: string | number | null,
+    wasRequested?: boolean | number | string | null,
+    id?: string | number | null
+  } | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | number | null,
+  organization?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  name?: string | number | null,
+  phone?: string | number | null,
+  notes?: string | number | null,
+  skipSMSNotifications?: boolean | number | string | null,
+  metadata?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  shortId?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  source?: string | number | null,
+  events?: JsonValue[] | null,
+  pickupTask?: string | number | null,
+  dropoffTask?: string | number | null,
+  organization?: string | number | null,
+  deliveryService?: string | number | null,
+  orchestrationDetails?: JsonValue | null,
+  price?: number | string | null,
+  priceBreakdown?: {
+    name?: string | number | null,
+    ratingType?: string | number | null,
+    isBaseRate?: boolean | number | string | null,
+    cost?: number | string | null,
+    id?: string | number | null
+  }[] | null,
+  currency?: string | number | null,
+  deliveryServiceInvoice?: JsonValue | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="barcodes full type">
+
+```text
+{
+  required?: {
+    data?: string | number | null,
+    blockCompletion?: boolean | number | string | null,
+    id?: string | number | null,
+    noBarcode?: boolean | number | string | null,
+    dropoffTask?: string | number | null,
+    pickupCompletionStatus?: string | number | null
+  }[] | null,
+  captured?: {
+    id?: string | number | null,
+    symbology?: string | number | null,
+    data?: string | number | null,
+    wasRequested?: boolean | number | string | null,
+    time?: number | string | null,
+    location?: (number | string)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignmentHistory full type">
+
+```text
+{
+  actionContext?: {
+    type?: string | number | null,
+    id?: string | number | null
+  } | null,
+  containerDescription?: {
+    type?: string | number | null,
+    organization?: string | number | null,
+    worker?: string | number | null
+  } | null,
+  time?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  signature?: boolean | number | string | null,
+  notes?: boolean | number | string | null,
+  photo?: boolean | number | string | null,
+  minimumAge?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="commConfig full type">
+
+```text
+{
+  doProxy?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="computed full type">
+
+```text
+{
+  arrival?: {
+    location?: JsonValue[] | null
+  } | null,
+  departure?: {
+    location?: JsonValue[] | null
+  } | null,
+  firstLocation?: JsonValue[] | null,
+  lastLocation?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weight full type">
+
+```text
+{
+  value?: JsonValue | null,
+  units?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
