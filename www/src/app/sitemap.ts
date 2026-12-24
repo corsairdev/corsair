@@ -6,6 +6,10 @@ import { indexableClientPageParams } from '@/lib/client-pages';
 import { getComboCanonicalUrls } from '@/lib/combined-integrations';
 import { COMPARE_SLUGS } from '@/lib/compare-pages';
 import { getGatewayContent } from '@/lib/gateway-content';
+import {
+	integrationsPageCount,
+	integrationsPagePath,
+} from '@/lib/integrations-listing';
 import { USE_CASES } from '@/lib/use-cases';
 import { getCatalogIntegrationIds } from '@/server/catalog-integration-cache';
 
@@ -15,6 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		getCatalogIntegrationIds(),
 		getGatewayContent(),
 	]);
+	// The listing shows the same catalog rows as these ids.
+	const listingPages = integrationsPageCount(integrationIds.length);
 
 	return [
 		{
@@ -70,6 +76,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 			changeFrequency: 'weekly',
 			priority: 0.9,
 		},
+		// The listing's later pages (/integrations/page/2 and on).
+		...Array.from({ length: listingPages - 1 }, (_, i) => ({
+			url: `https://corsair.dev${integrationsPagePath(i + 2)}`,
+			changeFrequency: 'weekly' as const,
+			priority: 0.6,
+		})),
 		{
 			url: 'https://corsair.dev/developers',
 			changeFrequency: 'monthly',
