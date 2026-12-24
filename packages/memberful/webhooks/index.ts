@@ -47,7 +47,7 @@ const about: Record<Event, string> = {
 	'member.deleted': 'A member was deleted.',
 	'tax_id.updated': 'A member added, changed or removed their tax ID.',
 	'custom_fields.updated':
-		'A member answered or changed their custom fields. The answers are in the event only, since the API leaves out newer custom fields.',
+		'A member answered or changed their custom fields. The event does not pass on the answers, and the API leaves out fields made since July 2021, so read those in Memberful.',
 	'subscription.created':
 		'A member got a subscription, bought, gifted or added by staff.',
 	'subscription.updated':
@@ -100,8 +100,6 @@ const incoming = z.object({
 		.nullish()
 		.catch(undefined),
 	product: linked,
-	// The answers have no other source: the API leaves out custom fields made since July 2021.
-	custom_fields: z.json().optional(),
 	changed: z.record(z.string(), z.json()).nullish().catch(undefined),
 });
 const normalized = z.object({
@@ -114,7 +112,6 @@ const normalized = z.object({
 	orderUuid: z.string().nullish(),
 	status: z.string().nullish(),
 	downloadId: maybeId,
-	customFields: z.json().optional(),
 	changedFields: z.array(z.string()).optional(),
 });
 
@@ -144,7 +141,6 @@ function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
 			orderUuid: v.order?.uuid,
 			status: v.order?.status,
 			downloadId: v.product?.id,
-			customFields: v.custom_fields,
 			changedFields: v.changed ? Object.keys(v.changed) : undefined,
 		});
 	} catch {
@@ -177,6 +173,7 @@ export function match(req: RawWebhookRequest) {
 		header(req.headers, 'x-memberful-webhook-signature') && parse(req.body),
 	);
 }
+// Requests protectHooks already verified. A slow before hook must not make them look stale.
 const transformed = new WeakMap<WebhookRequest, Payload>();
 function receive(
 	event: Event,
@@ -184,7 +181,11 @@ function receive(
 	return {
 		match: (req) => match(req) && parse(req.body)?.kind === event,
 		handler: async (ctx, request) => {
-			if (request.hubVerified !== true && !verify(request, ctx.key))
+			if (
+				request.hubVerified !== true &&
+				!transformed.has(request) &&
+				!verify(request, ctx.key)
+			)
 				return {
 					success: false,
 					statusCode: 401,

@@ -148,9 +148,6 @@ it('names all 22 events and passes on the right IDs', async () => {
 	});
 	expect(seen.plan).toMatchObject({ planId: 0 });
 	expect(seen.download).toMatchObject({ downloadId: 0 });
-	expect(seen.fields).toMatchObject({
-		memberId: 9,
-		customFields: [{ label: 'Shirt', value: ['M'] }],
-	});
+	expect(seen.fields).toEqual({ kind: 'custom_fields.updated', memberId: 9 });
 	expect(JSON.stringify(seen)).not.toContain('@');
 });
