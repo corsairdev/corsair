@@ -135,7 +135,7 @@ export const routes = {
 		path: '/v2/users',
 		query: [],
 		description:
-			'Create a user. May grant admin rights and send a registration email.',
+			"Create a user. May grant admin rights and send a registration email. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -144,7 +144,7 @@ export const routes = {
 		path: '/v2/users/{id}',
 		query: [],
 		description:
-			'Update a user. Can change email, tags, admin access and marketing consent.',
+			"Update a user. Can change email, tags, admin access and marketing consent. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -276,7 +276,7 @@ export const routes = {
 		path: '/v2/users/{id}/enrollment',
 		query: [],
 		description:
-			'Enroll user to product. Changes access and can send an enrollment email.',
+			"Enroll user to product. Changes access and can send an enrollment email. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -284,7 +284,8 @@ export const routes = {
 		method: 'DELETE',
 		path: '/v2/users/{id}/enrollment',
 		query: [],
-		description: 'Unenroll user from product.',
+		description:
+			"Unenroll user from product. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -292,7 +293,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/v2/users/{id}/enrollment',
 		query: [],
-		description: 'Change the expiry of an enrollment.',
+		description:
+			"Change the expiry of an enrollment. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -316,7 +318,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/v2/certificates/{id}',
 		query: [],
-		description: 'Update a certificate (Reissue).',
+		description:
+			"Update a certificate (Reissue). The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -381,7 +384,7 @@ export const routes = {
 		path: '/v2/off-platform-payments/{transactionId}/mark-paid',
 		query: [],
 		description:
-			'Mark off-platform payment as paid. The transaction becomes successful and can grant product access.',
+			"Mark off-platform payment as paid. The transaction becomes successful and can grant product access. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -405,7 +408,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/v2/users/{id}/suspend',
 		query: [],
-		description: 'Suspend a user.',
+		description:
+			"Suspend a user. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -413,7 +417,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/v2/users/{id}/unsuspend',
 		query: [],
-		description: 'Unsuspend a user.',
+		description:
+			"Unsuspend a user. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -534,7 +539,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/affiliates/{id}',
 		query: [],
-		description: 'Make an affiliate.',
+		description:
+			"Make an affiliate. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -582,7 +588,7 @@ export const routes = {
 		path: '/v2/users/{id}/courses/{cid}/complete',
 		query: [],
 		description:
-			'Mark as complete. An empty units list completes the entire course and the email flag can notify the user. Queues a job. Pass job_id to jobs.get to check the result.',
+			"Mark as complete. An empty units list completes the entire course and the email flag can notify the user. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -591,7 +597,7 @@ export const routes = {
 		path: '/v2/users/{id}/courses/{cid}/reset',
 		query: [],
 		description:
-			'Reset user progress. An empty units list resets the whole course. Can also delete certificates. Queues a job. Pass job_id to jobs.get to check the result.',
+			"Reset user progress. An empty units list resets the whole course. Can also delete certificates. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -608,7 +614,7 @@ export const routes = {
 		path: '/v2/bulk-actions/add-users',
 		query: [],
 		description:
-			'Add many users. Queues a job. Pass job_id to jobs.get to check the result. Can email learners.',
+			"Add many users. Queues a job. Pass job_id to jobs.get to check the result. Can email learners. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -617,7 +623,7 @@ export const routes = {
 		path: '/v2/bulk-actions/enroll',
 		query: [],
 		description:
-			'Enroll many users. Queues a job. Pass job_id to jobs.get to check the result. Can email learners.',
+			"Enroll many users. Queues a job. Pass job_id to jobs.get to check the result. Can email learners. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -626,7 +632,7 @@ export const routes = {
 		path: '/v2/bulk-actions/unenroll',
 		query: [],
 		description:
-			'Unenroll many users. Queues a job. Pass job_id to jobs.get to check the result.',
+			"Unenroll many users. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -635,7 +641,7 @@ export const routes = {
 		path: '/v2/bulk-actions/complete-progress',
 		query: [],
 		description:
-			'Mark the progress of many users as complete. Queues a job. Pass job_id to jobs.get to check the result. Can email learners.',
+			"Mark the progress of many users as complete. Queues a job. Pass job_id to jobs.get to check the result. Can email learners. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -644,7 +650,7 @@ export const routes = {
 		path: '/v2/bulk-actions/reset-progress',
 		query: [],
 		description:
-			'Reset the progress of many users. Queues a job. Pass job_id to jobs.get to check the result. Can also delete certificates.',
+			"Reset the progress of many users. Queues a job. Pass job_id to jobs.get to check the result. Can also delete certificates. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -671,7 +677,7 @@ export const routes = {
 		path: '/v2/bulk-actions/edit-expiration',
 		query: [],
 		description:
-			"Change the expiry of many users' enrollments. Queues a job. Pass job_id to jobs.get to check the result.",
+			"Change the expiry of many users' enrollments. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -680,7 +686,7 @@ export const routes = {
 		path: '/v2/bulk-actions/add-to-user-group',
 		query: [],
 		description:
-			'Add many users to a user group. Queues a job. Pass job_id to jobs.get to check the result.',
+			"Add many users to a user group. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -689,7 +695,7 @@ export const routes = {
 		path: '/v2/bulk-actions/remove-from-user-group',
 		query: [],
 		description:
-			'Remove many users from a user group. Queues a job. Pass job_id to jobs.get to check the result.',
+			"Remove many users from a user group. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -698,7 +704,7 @@ export const routes = {
 		path: '/v2/bulk-actions/add-to-seat-offering',
 		query: [],
 		description:
-			'Add many users to a seat offering. Queues a job. Pass job_id to jobs.get to check the result.',
+			"Add many users to a seat offering. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -707,7 +713,7 @@ export const routes = {
 		path: '/v2/bulk-actions/remove-from-seat-offering',
 		query: [],
 		description:
-			'Remove many users from a seat offering. Queues a job. Pass job_id to jobs.get to check the result.',
+			"Remove many users from a seat offering. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -716,7 +722,7 @@ export const routes = {
 		path: '/v2/bulk-actions/occupy-seat',
 		query: [],
 		description:
-			'Give a seat to many members of a seat offering. Queues a job. Pass job_id to jobs.get to check the result.',
+			"Give a seat to many members of a seat offering. Queues a job. Pass job_id to jobs.get to check the result. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -773,7 +779,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/seats/{id}/users/{uid}',
 		query: [],
-		description: 'Add a user to a seat offering.',
+		description:
+			"Add a user to a seat offering. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -781,7 +788,8 @@ export const routes = {
 		method: 'DELETE',
 		path: '/v2/seats/{id}/users/{uid}',
 		query: [],
-		description: 'Remove user from a seat.',
+		description:
+			"Remove user from a seat. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -847,7 +855,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/user_groups/{id}/users/{uid}',
 		query: [],
-		description: 'Add a user to a user group.',
+		description:
+			"Add a user to a user group. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -855,7 +864,8 @@ export const routes = {
 		method: 'DELETE',
 		path: '/v2/user_groups/{id}/users/{uid}',
 		query: [],
-		description: 'Remove user from a user group.',
+		description:
+			"Remove user from a user group. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: true,
 	},
@@ -888,7 +898,7 @@ export const routes = {
 		path: '/v2/users/{id}/user-role',
 		query: [],
 		description:
-			'Update user role of a user. Changes permissions and assignments.',
+			"Update user role of a user. Changes permissions and assignments. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -961,7 +971,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/community/spaces/{id}/users',
 		query: [],
-		description: 'Add/Invite users to a community space. May send invitations.',
+		description:
+			"Add/Invite users to a community space. May send invitations. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1001,7 +1012,7 @@ export const routes = {
 		path: '/v2/assessments/scores/{id}/review',
 		query: [],
 		description:
-			"Review the submission of a user's assessment submission. Applies grades and feedback to the learner submission.",
+			"Review the submission of a user's assessment submission. Applies grades and feedback to the learner submission. The school's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},

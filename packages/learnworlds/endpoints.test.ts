@@ -229,6 +229,40 @@ it('connects a school on mylearnworlds.com from a pasted address', async () => {
 		'https://karen-r.mylearnworlds.com/admin/api/v2/courses',
 	]);
 });
+// The answer LearnWorlds gives a client ID it doesn't know.
+const unknownClient = {
+	errors: [
+		{
+			code: 400,
+			context: 'client_id',
+			message: 'Missing client_id or client cannot be found.',
+		},
+	],
+	success: false,
+};
+it('reports refused credentials as 401 and leaves other 400s alone', async () => {
+	const school = 'refused';
+	const other = createCorsair({
+		plugins: [learnworlds({ ...opts, school })],
+	}).learnworlds.api;
+	const mock = jest.spyOn(globalThis, 'fetch');
+	mock.mockResolvedValueOnce(Response.json(unknownClient, { status: 400 }));
+	await expect(other.courses.list({})).rejects.toMatchObject({ status: 401 });
+	const t = wire.find((x) => x.id === 'courses.list')!;
+	intercept().mockResolvedValueOnce(
+		Response.json(unknownClient, { status: 400 }),
+	);
+	await expect(call(t.id, t.args)).rejects.toMatchObject({ status: 401 });
+	intercept().mockResolvedValueOnce(
+		Response.json(
+			{ success: false, errors: [{ code: 400, context: 'page' }] },
+			{ status: 400 },
+		),
+	);
+	await expect(call(t.id, t.args)).rejects.toMatchObject({ status: 400 });
+	intercept().mockResolvedValueOnce(new Response('', { status: 200 }));
+	await expect(call(t.id, t.args)).rejects.toThrow('unreadable');
+});
 // Sentences from LearnWorlds' published error examples.
 it.each([
 	[422, "Bulk actions are not applicable to your school's plan", 'plan'],

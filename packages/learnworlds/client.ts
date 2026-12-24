@@ -110,7 +110,8 @@ async function getToken(base: string, clientId: string, key: string) {
 			const data = parseJson(await read(res));
 			const parsed = reply.safeParse(data);
 			if (!res.ok || !parsed.success) {
-				const status = res.ok ? 401 : res.status;
+				// This request holds nothing but the two credentials, so a 400 refuses them.
+				const status = res.ok || res.status === 400 ? 401 : res.status;
 				const code = String(errorInfo(data).code ?? '');
 				const detail =
 					/^[a-zA-Z0-9_.:-]{1,96}$/.test(code) &&
@@ -223,8 +224,14 @@ export async function send(
 				return run(true);
 			}
 			if (!res.ok || info.failed) {
-				const status = res.ok ? info.status : res.status;
 				const code = String(info.code ?? '');
+				// LearnWorlds answers 400 to an unknown client ID and to a refused token.
+				const status =
+					code === 'client_id' || denied
+						? 401
+						: res.ok
+							? info.status
+							: res.status;
 				const suffix =
 					/^[A-Za-z0-9_.:-]{1,96}$/.test(code) &&
 					![

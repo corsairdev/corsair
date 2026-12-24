@@ -119,9 +119,22 @@ export const learnworldsEndpointInputSchemas = {
 			email: z.string(),
 			username: z.string(),
 			password: z.string().optional(),
-			subscribed_for_marketing_emails: z.boolean().nullable().optional(),
-			send_registration_email: z.boolean().nullable().optional(),
-			is_admin: z.boolean().optional(),
+			subscribed_for_marketing_emails: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe(
+					'Whether they agreed to receive marketing emails. true means the school may send them.',
+				),
+			send_registration_email: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('true emails the learner. false sends nothing.'),
+			is_admin: z
+				.boolean()
+				.optional()
+				.describe('true makes this person an administrator of the school.'),
 			signup_validation_rules: z.boolean().optional(),
 			fields: z
 				.looseObject({
@@ -176,8 +189,17 @@ export const learnworldsEndpointInputSchemas = {
 		body: z.strictObject({
 			email: z.string().optional(),
 			username: z.string().optional(),
-			subscribed_for_marketing_emails: z.boolean().nullable().optional(),
-			is_admin: z.boolean().optional(),
+			subscribed_for_marketing_emails: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe(
+					'Whether they agreed to receive marketing emails. true means the school may send them.',
+				),
+			is_admin: z
+				.boolean()
+				.optional()
+				.describe('true makes this person an administrator of the school.'),
 			signup_validation_rules: z.boolean().optional(),
 			fields: z
 				.looseObject({
@@ -334,11 +356,19 @@ export const learnworldsEndpointInputSchemas = {
 			price: z.number(),
 			duration_type: z.enum(['months', 'weeks', 'days']).optional(),
 			duration: z.number().int().min(1).optional(),
-			send_enrollment_email: z.boolean().nullable().optional(),
+			send_enrollment_email: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('true emails the learner. false sends nothing.'),
 			expiration_type: z
 				.enum(['product_default', 'never', 'on_date'])
 				.optional(),
-			expires_at: z.number().int().optional(),
+			expires_at: z
+				.number()
+				.int()
+				.optional()
+				.describe('Unix time when access ends.'),
 		}),
 	}),
 	'users.unenroll': z.strictObject({
@@ -353,7 +383,11 @@ export const learnworldsEndpointInputSchemas = {
 		body: z.strictObject({
 			productId: identifier,
 			productType: z.enum(['course', 'bundle', 'subscription']),
-			expiration_type: z.enum(['never', 'on_date']),
+			expiration_type: z
+				.enum(['never', 'on_date'])
+				.describe(
+					'never keeps access open for good. on_date ends it at expires_at.',
+				),
 			expires_at: z.number().int().optional(),
 		}),
 	}),
@@ -429,7 +463,12 @@ export const learnworldsEndpointInputSchemas = {
 		id: segment,
 		body: z.strictObject({
 			enabled: z.boolean(),
-			deleteMemory: z.boolean().optional(),
+			deleteMemory: z
+				.boolean()
+				.optional()
+				.describe(
+					'true also deletes everything memory holds about the user. It only works when enabled is false.',
+				),
 		}),
 	}),
 	'certificates.list': z.strictObject({
@@ -514,7 +553,14 @@ export const learnworldsEndpointInputSchemas = {
 		id: segment,
 		body: z
 			.strictObject({
-				commission_percentage: z.number().min(0).max(100).optional(),
+				commission_percentage: z
+					.number()
+					.min(0)
+					.max(100)
+					.optional()
+					.describe(
+						'Replaces the default commission of the affiliate program.',
+					),
 				paymentMethod: z
 					.enum(['paypal', 'other', 'bank_transfer', 'none'])
 					.optional(),
@@ -554,16 +600,31 @@ export const learnworldsEndpointInputSchemas = {
 		id: segment,
 		cid: segment,
 		body: z.strictObject({
-			send_course_complete_email: z.boolean(),
-			units: z.array(z.string()),
+			send_course_complete_email: z
+				.boolean()
+				.describe('true emails the learner. false sends nothing.'),
+			units: z
+				.array(z.string())
+				.describe(
+					'Activities to complete. An empty list completes the whole course.',
+				),
 		}),
 	}),
 	'users.resetProgress': z.strictObject({
 		id: segment,
 		cid: segment,
 		body: z.strictObject({
-			units: z.array(z.string()),
-			delete_certificates: z.boolean().optional(),
+			units: z
+				.array(z.string())
+				.describe(
+					'Activities to reset. An empty list resets the whole course.',
+				),
+			delete_certificates: z
+				.boolean()
+				.optional()
+				.describe(
+					"true also deletes the learner's certificates for the course.",
+				),
 		}),
 	}),
 	'jobs.get': z.strictObject({ id: segment }),
@@ -582,8 +643,14 @@ export const learnworldsEndpointInputSchemas = {
 				)
 				.min(1)
 				.max(1000),
-			send_registration_email: z.boolean().optional(),
-			subscribed_for_marketing_emails: z.boolean().optional(),
+			send_registration_email: z
+				.boolean()
+				.optional()
+				.describe('true emails each new user a link to set their password.'),
+			subscribed_for_marketing_emails: z
+				.boolean()
+				.optional()
+				.describe('Whether they agreed to receive marketing emails.'),
 		}),
 	}),
 	'bulk.enroll': z.strictObject({
@@ -618,7 +685,11 @@ export const learnworldsEndpointInputSchemas = {
 				.min(1)
 				.max(10),
 			justification: z.string().optional(),
-			send_enrollment_email: z.boolean().nullable().optional(),
+			send_enrollment_email: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('true emails every learner in the list.'),
 		}),
 	}),
 	'bulk.unenroll': z.strictObject({
@@ -644,12 +715,19 @@ export const learnworldsEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						course_id: identifier.nullable(),
-						units: z.array(z.string()).max(100).nullable().optional(),
+						units: z
+							.array(z.string())
+							.max(100)
+							.nullable()
+							.optional()
+							.describe('Empty or missing completes the whole course.'),
 					}),
 				)
 				.min(1)
 				.max(10),
-			send_course_complete_email: z.boolean(),
+			send_course_complete_email: z
+				.boolean()
+				.describe('true emails every learner in the list.'),
 		}),
 	}),
 	'bulk.resetProgress': z.strictObject({
@@ -659,12 +737,22 @@ export const learnworldsEndpointInputSchemas = {
 				.array(
 					z.strictObject({
 						course_id: identifier.nullable(),
-						units: z.array(z.string()).max(100).nullable().optional(),
+						units: z
+							.array(z.string())
+							.max(100)
+							.nullable()
+							.optional()
+							.describe('Empty or missing resets the whole course.'),
 					}),
 				)
 				.min(1)
 				.max(10),
-			delete_certificates: z.boolean().optional(),
+			delete_certificates: z
+				.boolean()
+				.optional()
+				.describe(
+					'true also deletes the certificates these learners were issued for each course.',
+				),
 		}),
 	}),
 	'bulk.addTags': z.strictObject({
@@ -689,7 +777,12 @@ export const learnworldsEndpointInputSchemas = {
 						productType: z
 							.enum(['course', 'bundle', 'subscription'])
 							.nullable(),
-						expiration_type: z.enum(['never', 'on_date', 'shift']).nullable(),
+						expiration_type: z
+							.enum(['never', 'on_date', 'shift'])
+							.nullable()
+							.describe(
+								"never removes the expiry, on_date sets expires_at, and shift moves each learner's own expiry by shift.",
+							),
 						expires_at: z.number().int().nullable().optional(),
 						shift: z
 							.strictObject({
@@ -730,7 +823,11 @@ export const learnworldsEndpointInputSchemas = {
 		body: z.strictObject({
 			users: z.array(z.string()).min(1).max(1000),
 			seat_offering_id: identifier,
-			remove_from_seat_offering: z.boolean(),
+			remove_from_seat_offering: z
+				.boolean()
+				.describe(
+					'true removes the member from the offering entirely. false only frees the seat.',
+				),
 		}),
 	}),
 	'bulk.occupySeat': z.strictObject({
@@ -763,8 +860,20 @@ export const learnworldsEndpointInputSchemas = {
 			description: z.string().nullable().optional(),
 			products: z
 				.strictObject({
-					courses: z.array(z.string()).nullable().optional(),
-					learning_programs: z.array(z.string()).nullable().optional(),
+					courses: z
+						.array(z.string())
+						.nullable()
+						.optional()
+						.describe(
+							'The whole new list. An empty list removes them all. Leave it out to keep the current ones.',
+						),
+					learning_programs: z
+						.array(z.string())
+						.nullable()
+						.optional()
+						.describe(
+							'The whole new list. An empty list removes them all. Leave it out to keep the current ones.',
+						),
 				})
 				.optional(),
 			number_of_seats: z.number().int(),
@@ -790,7 +899,12 @@ export const learnworldsEndpointInputSchemas = {
 		id: segment,
 		uid: segment,
 		body: z
-			.strictObject({ remove_from_seat_offering: z.boolean().optional() })
+			.strictObject({
+				remove_from_seat_offering: z
+					.boolean()
+					.optional()
+					.describe('true also removes the user from the seat offering.'),
+			})
 			.optional(),
 	}),
 	'users.listSeats': z.strictObject({ id: segment }),
@@ -858,10 +972,27 @@ export const learnworldsEndpointInputSchemas = {
 						revenue_share_percentage: z.number().nullable().optional(),
 					}),
 				)
-				.optional(),
-			assigned_seat_offering_ids: z.array(identifier).optional(),
-			assigned_user_group_ids: z.array(identifier).optional(),
-			assigned_segment_id: identifier.optional(),
+				.optional()
+				.describe(
+					'The whole new list. An empty list takes every course away from the instructor.',
+				),
+			assigned_seat_offering_ids: z
+				.array(identifier)
+				.optional()
+				.describe(
+					'The whole new list. An empty list takes every seat offering away from the seat manager.',
+				),
+			assigned_user_group_ids: z
+				.array(identifier)
+				.optional()
+				.describe(
+					'The whole new list. An empty list takes every user group away from the group manager.',
+				),
+			assigned_segment_id: identifier
+				.optional()
+				.describe(
+					"The reporter's segment. Left empty, their current segment is taken away.",
+				),
 		}),
 	}),
 	'community.listCollections': z.strictObject({}),
