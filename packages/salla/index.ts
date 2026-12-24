@@ -60,6 +60,7 @@ export type SallaPlugin<T extends SallaPluginOptions> = CorsairPlugin<
 export { endpointSchemas as sallaEndpointSchemas };
 
 export function salla<const T extends SallaPluginOptions>(
+	// Every option can be left out, so an empty object fits any T.
 	incoming: SallaPluginOptions & T = {} as SallaPluginOptions & T,
 ): SallaPlugin<T> {
 	const options = {

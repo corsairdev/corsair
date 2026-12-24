@@ -127,6 +127,7 @@ const uploads: Record<
 			'Add a file of up to 25 MB that buyers of a digital product get. A downloaded file cannot be taken back.',
 	},
 };
+// Object.keys and Object.fromEntries widen the names to string. Both maps are built from inputs.
 const names = Object.keys(inputs) as Name[];
 const exportMeta = {
 	description:
@@ -152,6 +153,15 @@ export const fileSchemas = {
 	},
 };
 
+const refuse = (name: string, issue?: { path: PropertyKey[] }) =>
+	new Error(
+		'Invalid Salla ' +
+			name +
+			' input at ' +
+			(issue?.path.map(String).join('.') || 'request') +
+			'.',
+	);
+
 function uploader<K extends Name>(
 	name: K,
 ): CorsairEndpoint<
@@ -169,16 +179,10 @@ function uploader<K extends Name>(
 	};
 	return async (ctx, args) => {
 		const input = inputs[name].safeParse(args);
-		if (!input.success)
-			throw new Error(
-				'Invalid Salla ' +
-					name +
-					' input at ' +
-					(input.error.issues[0]?.path.map(String).join('.') || 'request') +
-					'.',
-			);
+		if (!input.success) throw refuse(name, input.error.issues[0]);
 		const { file: source, ...fields } = input.data;
 		const resolved = await resolveFileInput(source, {
+			httpsOnly: true,
 			maxBytes: 25 * 1024 * 1024,
 		});
 		const raw = await withRenewal(ctx, riskLevel, (key) => {
@@ -216,8 +220,10 @@ export const exportUrls: CorsairEndpoint<
 	SallaContext,
 	Record<string, never>,
 	z.output<typeof FileOutputSchema>
-> = async (ctx) => {
+> = async (ctx, args) => {
 	const name = 'customUrls.exportFile';
+	const input = fileSchemas[name].input.safeParse(args);
+	if (!input.success) throw refuse(name, input.error.issues[0]);
 	// Reading a file is a POST here, so core's read retry does not cover it.
 	const bytes = await withRenewal(ctx, 'write', (key) =>
 		send(

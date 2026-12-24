@@ -63,22 +63,34 @@ function refusedFields(value: Unchecked) {
 		.filter(
 			(group) => group && typeof group === 'object' && !Array.isArray(group),
 		)
+		// The filter above leaves objects only, which TypeScript can't carry over.
 		.flatMap((group) => Object.keys(group as object))
 		.filter((name) => /^[\w.]{1,80}$/.test(name));
 	return names.length ? '. Fields: ' + names.slice(0, 8).join(', ') : '';
 }
 
-// A 200 can still hold a refusal.
-function saysNo(value: Unchecked) {
-	if (!value || typeof value !== 'object') return false;
-	return (
-		('success' in value && value.success === false) ||
+const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
+// A 200 can still hold a refusal: success is false, or there is nothing but an
+// error in it. An error beside a record belongs to that record.
+function saysNo(value: Unchecked, empty = false) {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if ('success' in value && typeof value.success === 'boolean')
+		return !value.success;
+	const errors = 'errors' in value ? value.errors : undefined;
+	const failed =
 		('error' in value && Boolean(value.error)) ||
-		('errors' in value &&
-			(Array.isArray(value.errors)
-				? value.errors.length > 0
-				: Boolean(value.errors)))
+		(Array.isArray(errors) ? errors.length > 0 : Boolean(errors));
+	return (
+		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
+}
+/** The status inside such a reply, such as {"status":422,"success":false}. */
+function innerStatus(value: Unchecked) {
+	const status =
+		value && typeof value === 'object' && 'status' in value
+			? Number(value.status)
+			: 400;
+	return status >= 400 && status < 600 ? status : 400;
 }
 
 // "The access token should have access to one of those scopes: products.read_write"
@@ -172,7 +184,11 @@ export async function send(
 	if (args.body instanceof FormData) body = args.body;
 	else {
 		const content = route.fixed
-			? { ...route.fixed, ...(args.body as object | undefined) }
+			? {
+					...route.fixed,
+					// Routes with fixed values have an object body, checked by its schema.
+					...(args.body as object | undefined),
+				}
 			: args.body;
 		if (content !== undefined) body = JSON.stringify(content);
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
@@ -214,11 +230,16 @@ export async function send(
 	} catch {
 		malformed = true;
 	}
-	if (!response.ok) {
+	const refused = response.ok && saysNo(value, route.empty);
+	if (!response.ok || refused) {
 		const scopes = missingScopes(value);
 		// Salla answers a missing scope with 401. A new token has the same scopes, and
 		// Salla's refresh tokens work once, so this is reported as 403 instead.
-		const status = scopes ? 403 : response.status;
+		const status = scopes
+			? 403
+			: refused
+				? innerStatus(value)
+				: response.status;
 		throw new ApiError(
 			{ method: route.method, url: id },
 			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
@@ -247,10 +268,7 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) {
-		if (saysNo(value)) throw new Error('Salla refused ' + id + '.' + warning);
-		return null;
-	}
+	if (route.empty) return null;
 	return id.startsWith('webhooks.') ? hideHeaders(value) : value;
 }
 

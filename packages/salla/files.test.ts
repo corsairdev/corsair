@@ -265,3 +265,24 @@ describe('webhook setup', () => {
 		);
 	});
 });
+
+it('takes files over https only', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	const file = 'http://files.invalid/x.png';
+	for (const upload of [
+		() => endpoints.customers.importFile(ctx, { file }),
+		() => endpoints.productMedia.addImage(ctx, { product: 1, file }),
+		() => endpoints.digital.addFile(ctx, { product: 1, file }),
+	])
+		await expect(upload()).rejects.toThrow('must stay on https');
+	expect(spy).not.toHaveBeenCalled();
+});
+it('checks the input of the web address export', async () => {
+	const spy = mock();
+	for (const bad of [null, { nope: 1 }])
+		await expect(
+			// The types refuse these, but a plain JavaScript caller can send them.
+			endpoints.customUrls.exportFile(ctx, bad as never),
+		).rejects.toThrow('Invalid Salla customUrls.exportFile input');
+	expect(spy).not.toHaveBeenCalled();
+});
