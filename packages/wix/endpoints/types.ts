@@ -277,7 +277,7 @@ const BulkActionMetadataSchema = z
 /**
  * Generic fallback for bulk-operation `results[]` and deprecated aliases.
  * These are operation outcomes, not domain resources: the only stable
- * contract across all 141 operations is an optional string `id`/`revision`
+ * contract across all 144 operations is an optional string `id`/`revision`
  * plus JSON-encodable values. Domain queries use dedicated typed schemas
  * below; this stays intentionally narrow so new Wix fields never break
  * existing callers. The two dead v1 endpoints (`sessions`, `catalogs`,
@@ -2311,6 +2311,143 @@ const ListInvoicesByOrderIdsResponseSchema = z.looseObject({
 });
 export type ListInvoicesByOrderIdsResponse = z.infer<
 	typeof ListInvoicesByOrderIdsResponseSchema
+>;
+
+// A shipment as Wix sends it back. Wix leaves out what was not given.
+const FulfillmentReplySchema = z.looseObject({
+	id: WixReplyTextSchema.nullish(),
+	createdDate: WixReplyTextSchema.nullish(),
+	status: WixReplyTextSchema.nullish(),
+	completed: z.boolean().nullish(),
+	lineItems: z.array(WixItemSchema).nullish(),
+	trackingInfo: z
+		.looseObject({
+			trackingNumber: WixReplyTextSchema.nullish(),
+			shippingProvider: WixReplyTextSchema.nullish(),
+			trackingLink: WixReplyTextSchema.nullish(),
+		})
+		.nullish(),
+});
+const OrderWithFulfillmentsSchema = z.looseObject({
+	orderId: WixReplyTextSchema.nullish(),
+	fulfillments: z.array(FulfillmentReplySchema).nullish(),
+});
+const FulfillmentOrderIdSchema = z
+	.string()
+	.min(1)
+	.describe("The order's ID from orders.query, not its number");
+const ShippingProviderSchema = z
+	.string()
+	.min(1)
+	.max(100)
+	.describe(
+		'fedex, ups, usps, dhl, canadaPost or hermes, and Wix makes the tracking link. For any other carrier, write its name and set trackingLink',
+	);
+const TrackingNumberSchema = z.string().min(1).max(100);
+const TrackingLinkSchema = z
+	.url()
+	.max(2048)
+	.optional()
+	.describe('Page where the buyer can follow the parcel');
+const FulfillmentStateFields = {
+	status: z
+		.enum(['Pending', 'Accepted', 'Ready', 'In_Delivery', 'Fulfilled'])
+		.optional()
+		.describe('How far the shipment is'),
+	completed: z
+		.boolean()
+		.optional()
+		.describe(
+			"false keeps these items out of the order's fulfillmentStatus. Left out, they count as fulfilled",
+		),
+} as const;
+const FulfillmentQuantitySchema = z.number().int().min(1).max(100000);
+
+const CreateOrderFulfillmentInputSchema = z.looseObject({
+	...SiteScopeFields,
+	orderId: FulfillmentOrderIdSchema,
+	fulfillment: z.looseObject({
+		lineItems: z
+			.array(
+				z.looseObject({
+					id: z.string().describe("The ID of one of the order's lineItems"),
+					quantity: FulfillmentQuantitySchema.optional().describe(
+						'How many ship now. Left out, all that have not shipped yet',
+					),
+				}),
+			)
+			.min(1)
+			.max(300)
+			.describe('The items in this shipment'),
+		trackingInfo: z
+			.looseObject({
+				trackingNumber: TrackingNumberSchema,
+				shippingProvider: ShippingProviderSchema,
+				trackingLink: TrackingLinkSchema,
+			})
+			.optional(),
+		...FulfillmentStateFields,
+	}),
+});
+export type CreateOrderFulfillmentInput = z.infer<
+	typeof CreateOrderFulfillmentInputSchema
+>;
+const CreateOrderFulfillmentResponseSchema = z.looseObject({
+	fulfillmentId: WixReplyTextSchema.nullish(),
+	orderWithFulfillments: OrderWithFulfillmentsSchema.nullish(),
+});
+export type CreateOrderFulfillmentResponse = z.infer<
+	typeof CreateOrderFulfillmentResponseSchema
+>;
+
+const UpdateOrderFulfillmentInputSchema = z.looseObject({
+	...SiteScopeFields,
+	orderId: FulfillmentOrderIdSchema,
+	fulfillment: z.looseObject({
+		id: z.string().min(1).describe('The shipment to change'),
+		lineItems: z
+			.array(
+				z.looseObject({
+					id: z.string(),
+					quantity: FulfillmentQuantitySchema,
+				}),
+			)
+			.min(1)
+			.max(300)
+			.optional()
+			.describe('Cannot be changed once the shipment is completed'),
+		trackingInfo: z
+			.looseObject({
+				trackingNumber: TrackingNumberSchema.optional(),
+				shippingProvider: ShippingProviderSchema.optional(),
+				trackingLink: TrackingLinkSchema,
+			})
+			.optional(),
+		...FulfillmentStateFields,
+	}),
+});
+export type UpdateOrderFulfillmentInput = z.infer<
+	typeof UpdateOrderFulfillmentInputSchema
+>;
+const UpdateOrderFulfillmentResponseSchema = z.looseObject({
+	orderWithFulfillments: OrderWithFulfillmentsSchema.nullish(),
+});
+export type UpdateOrderFulfillmentResponse = z.infer<
+	typeof UpdateOrderFulfillmentResponseSchema
+>;
+
+const ListOrderFulfillmentsInputSchema = z.looseObject({
+	...SiteScopeFields,
+	orderId: FulfillmentOrderIdSchema,
+});
+export type ListOrderFulfillmentsInput = z.infer<
+	typeof ListOrderFulfillmentsInputSchema
+>;
+const ListOrderFulfillmentsResponseSchema = z.looseObject({
+	orderWithFulfillments: OrderWithFulfillmentsSchema.nullish(),
+});
+export type ListOrderFulfillmentsResponse = z.infer<
+	typeof ListOrderFulfillmentsResponseSchema
 >;
 
 // ── bookings ───────────────────────────────────────────────────────────────
@@ -6695,6 +6832,9 @@ export const WixEndpointInputSchemas = {
 	removeTipFromOrder: RemoveTipFromOrderInputSchema,
 	bulkDeleteAbandonedCheckouts: BulkDeleteAbandonedCheckoutsInputSchema,
 	listInvoicesByOrderIds: ListInvoicesByOrderIdsInputSchema,
+	createOrderFulfillment: CreateOrderFulfillmentInputSchema,
+	updateOrderFulfillment: UpdateOrderFulfillmentInputSchema,
+	listOrderFulfillments: ListOrderFulfillmentsInputSchema,
 	queryBookingsCategories: QueryBookingsCategoriesInputSchema,
 	deleteBookingsService: DeleteBookingsServiceInputSchema,
 	bulkDeleteBookingsServices: BulkDeleteBookingsServicesInputSchema,
@@ -6845,6 +6985,9 @@ export const WixEndpointOutputSchemas = {
 	removeTipFromOrder: RemoveTipFromOrderResponseSchema,
 	bulkDeleteAbandonedCheckouts: BulkDeleteAbandonedCheckoutsResponseSchema,
 	listInvoicesByOrderIds: ListInvoicesByOrderIdsResponseSchema,
+	createOrderFulfillment: CreateOrderFulfillmentResponseSchema,
+	updateOrderFulfillment: UpdateOrderFulfillmentResponseSchema,
+	listOrderFulfillments: ListOrderFulfillmentsResponseSchema,
 	queryBookingsCategories: QueryBookingsCategoriesResponseSchema,
 	deleteBookingsService: DeleteBookingsServiceResponseSchema,
 	bulkDeleteBookingsServices: BulkDeleteBookingsServicesResponseSchema,

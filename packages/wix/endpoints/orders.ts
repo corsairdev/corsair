@@ -8,6 +8,9 @@ export const bulkDeleteAbandonedCheckouts = defineOp(
 	'bulkDeleteAbandonedCheckouts',
 );
 export const listInvoicesByOrderIds = defineOp('listInvoicesByOrderIds');
+export const createFulfillment = defineOp('createOrderFulfillment');
+export const updateFulfillment = defineOp('updateOrderFulfillment');
+export const listFulfillments = defineOp('listOrderFulfillments');
 
 export const OrdersEndpoints = {
 	query,
@@ -16,4 +19,7 @@ export const OrdersEndpoints = {
 	removeTip,
 	bulkDeleteAbandonedCheckouts,
 	listInvoicesByOrderIds,
+	createFulfillment,
+	updateFulfillment,
+	listFulfillments,
 } as const;

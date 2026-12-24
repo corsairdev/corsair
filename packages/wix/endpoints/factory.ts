@@ -6,7 +6,7 @@ import type { WixRoute } from './routes';
 import { wixRoutes } from './routes';
 import { WixEndpointInputSchemas, WixEndpointOutputSchemas } from './types';
 
-// shared handler input is a json bag across 141 operations; per-op zod
+// shared handler input is a json bag across 144 operations; per-op zod
 // schemas validate at the boundary, so a single union type is not practical
 export type WixEndpointInput = Record<string, unknown>;
 
@@ -47,7 +47,7 @@ function camelToSnake(value: string): string {
 }
 
 // path segments come from the shared input bag; ids are strings or
-// numbers, but naming them tighter requires a 141-operation union
+// numbers, but naming them tighter requires a 144-operation union
 function encodePathPart(value: unknown): string {
 	if (value === undefined || value === null || value === '') {
 		throw new Error('[wix] missing required path parameter');
@@ -311,7 +311,7 @@ export async function requestWixOperation(
 	const inputSchema =
 		WixEndpointInputSchemas[route.key as keyof typeof WixEndpointInputSchemas];
 	// parse returns a per-operation inferred type; the factory continues
-	// as the shared bag because it cannot switch on 141 schema outputs
+	// as the shared bag because it cannot switch on 144 schema outputs
 	const validated = (
 		inputSchema ? inputSchema.parse(input ?? {}) : input
 	) as WixEndpointInput;
@@ -327,7 +327,7 @@ export async function requestWixOperation(
 	}
 	const path = resolvePath(route.path, validated, route);
 	// headers/siteId/accountId are string fields on ops that accept them;
-	// the shared bag cannot name those fields without a 141-op union
+	// the shared bag cannot name those fields without a 144-op union
 	const headers =
 		(validated.headers as Record<string, string> | undefined) ?? undefined;
 	// Site-level scoping: an explicit per-call siteId always wins. When the

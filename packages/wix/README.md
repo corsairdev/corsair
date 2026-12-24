@@ -103,9 +103,12 @@ pnpm add @corsair-dev/wix
 | `orders.bulkDeleteAbandonedCheckouts` | `wix.api.orders.bulkDeleteAbandonedCheckouts` | `destructive` | Tool to bulk delete abandoned checkouts from Wix e-commerce. Use when you need to remove multiple abandoned checkouts by their IDs. |
 | `orders.bulkUpdate` | `wix.api.orders.bulkUpdate` | `write` | Tool to bulk update properties of up to 100 e-commerce orders. Use when you need to update order fields like archived status, buyer information, billing/shipping addresses, or custom fields. To remove a field, pass null; note that buyerInfo and contactDetails cannot be removed. |
 | `orders.bulkUpdateTags` | `wix.api.orders.bulkUpdateTags` | `write` | Tool to synchronously update tags on multiple orders by list of order IDs. Use when you need to add or remove tags from multiple orders at once. If a tag appears in both assignTags and unassignTags, it will be assigned. |
+| `orders.createFulfillment` | `wix.api.orders.createFulfillment` | `write` | Tool to mark items of an order as shipped, with a tracking number if there is one. Use when an order, or part of it, has been sent. The order must be approved. Wix may email the buyer, depending on the site's settings. |
+| `orders.listFulfillments` | `wix.api.orders.listFulfillments` | `read` | Tool to list the shipments of an order, with their items and tracking. Use when you need to see what has been sent. The list is empty for an order someone marked as fulfilled in the Wix dashboard. |
 | `orders.listInvoicesByOrderIds` | `wix.api.orders.listInvoicesByOrderIds` | `read` | Tool to retrieve invoice IDs and external app IDs for multiple orders. Use when you need to get invoice information associated with one or more Wix eCommerce orders. |
 | `orders.query` | `wix.api.orders.query` | `read` | Tool to retrieve e-commerce orders with advanced filtering, sorting, and pagination. Use when you need to search for specific orders or retrieve order lists. Default behavior excludes orders with status 'INITIALIZED'. |
 | `orders.removeTip` | `wix.api.orders.removeTip` | `write` | Tool to remove a tip from an existing eCommerce order. Use when you need to remove tip charges that were previously added to an order. |
+| `orders.updateFulfillment` | `wix.api.orders.updateFulfillment` | `write` | Tool to change a shipment of an order, such as its tracking number, carrier or status. A tracking number can be changed but not removed. Wix may email the buyer when the tracking changes, depending on the site's settings. |
 | `portfolio.deleteProject` | `wix.api.portfolio.deleteProject` | `destructive` | Tool to delete a project from Wix Portfolio. Use when you need to remove a specific project by its ID. Note: This operation may return an empty success response when the Portfolio app is not installed. |
 | `portfolio.deleteProjectItem` | `wix.api.portfolio.deleteProjectItem` | `destructive` | Tool to delete a project item from the Wix Portfolio. Use when you need to permanently remove a portfolio project item by its ID. |
 | `restaurants.bulkDeleteModifiers` | `wix.api.restaurants.bulkDeleteModifiers` | `destructive` | Tool to bulk delete item modifiers from Wix Restaurants Menus. Use when you need to remove multiple item modifiers at once by providing their IDs. |
@@ -156,7 +159,7 @@ pnpm add @corsair-dev/wix
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
+Auth: API key, OAuth 2.0, Managed OAuth (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 

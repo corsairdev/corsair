@@ -1,7 +1,7 @@
 ---
 title: "Wix API: Orders"
 sidebarTitle: "Orders"
-description: "Wix API reference for Orders: 6 `wix.api.*` operations with input and output types."
+description: "Wix API reference for Orders: 9 `wix.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -226,6 +226,145 @@ await corsair.wix.api.orders.bulkUpdateTags({});
 
 ---
 
+## createFulfillment
+
+`orders.createFulfillment`
+
+Tool to mark items of an order as shipped, with a tracking number if there is one. Use when an order, or part of it, has been sent. The order must be approved. Wix may email the buyer, depending on the site's settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.orders.createFulfillment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+| `fulfillment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fulfillment full type">
+
+```text
+{
+  lineItems: {
+    id: string,
+    quantity?: number
+  }[],
+  trackingInfo?: {
+    trackingNumber: string,
+    shippingProvider: string,
+    trackingLink?: string
+  },
+  status?: Pending | Accepted | Ready | In_Delivery | Fulfilled,
+  completed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentId` | `string \| number \| null` | No | — |
+| `orderWithFulfillments` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderWithFulfillments full type">
+
+```text
+{
+  orderId?: string | number | null,
+  fulfillments?: {
+    id?: string | number | null,
+    createdDate?: string | number | null,
+    status?: string | number | null,
+    completed?: boolean | null,
+    lineItems?: {
+      id?: string,
+      revision?: string
+    }[] | null,
+    trackingInfo?: {
+      trackingNumber?: string | number | null,
+      shippingProvider?: string | number | null,
+      trackingLink?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFulfillments
+
+`orders.listFulfillments`
+
+Tool to list the shipments of an order, with their items and tracking. Use when you need to see what has been sent. The list is empty for an order someone marked as fulfilled in the Wix dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.orders.listFulfillments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderWithFulfillments` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderWithFulfillments full type">
+
+```text
+{
+  orderId?: string | number | null,
+  fulfillments?: {
+    id?: string | number | null,
+    createdDate?: string | number | null,
+    status?: string | number | null,
+    completed?: boolean | null,
+    lineItems?: {
+      id?: string,
+      revision?: string
+    }[] | null,
+    trackingInfo?: {
+      trackingNumber?: string | number | null,
+      shippingProvider?: string | number | null,
+      trackingLink?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## listInvoicesByOrderIds
 
 `orders.listInvoicesByOrderIds`
@@ -407,6 +546,87 @@ await corsair.wix.api.orders.removeTip({});
     amount?: string | number | null,
     formattedAmount?: string | number | null
   } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFulfillment
+
+`orders.updateFulfillment`
+
+Tool to change a shipment of an order, such as its tracking number, carrier or status. A tracking number can be changed but not removed. Wix may email the buyer when the tracking changes, depending on the site's settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.orders.updateFulfillment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+| `fulfillment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fulfillment full type">
+
+```text
+{
+  id: string,
+  lineItems?: {
+    id: string,
+    quantity: number
+  }[],
+  trackingInfo?: {
+    trackingNumber?: string,
+    shippingProvider?: string,
+    trackingLink?: string
+  },
+  status?: Pending | Accepted | Ready | In_Delivery | Fulfilled,
+  completed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderWithFulfillments` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderWithFulfillments full type">
+
+```text
+{
+  orderId?: string | number | null,
+  fulfillments?: {
+    id?: string | number | null,
+    createdDate?: string | number | null,
+    status?: string | number | null,
+    completed?: boolean | null,
+    lineItems?: {
+      id?: string,
+      revision?: string
+    }[] | null,
+    trackingInfo?: {
+      trackingNumber?: string | number | null,
+      shippingProvider?: string | number | null,
+      trackingLink?: string | number | null
+    } | null
+  }[] | null
 } | null
 ```
 </Accordion>

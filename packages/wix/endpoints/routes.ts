@@ -416,6 +416,42 @@ export const wixRoutes: WixRoute[] = [
 			'Tool to retrieve invoice IDs and external app IDs for multiple orders. Use when you need to get invoice information associated with one or more Wix eCommerce orders.',
 		riskLevel: 'read',
 	},
+	{
+		key: 'createOrderFulfillment',
+		group: 'orders',
+		name: 'createFulfillment',
+		method: 'POST',
+		path: '/ecom/v1/fulfillments/orders/{orderId}/create-fulfillment',
+		specCode: 'WIX_CREATE_ORDER_FULFILLMENT',
+		description:
+			"Tool to mark items of an order as shipped, with a tracking number if there is one. Use when an order, or part of it, has been sent. The order must be approved. Wix may email the buyer, depending on the site's settings.",
+		pathParams: ['orderId'],
+		riskLevel: 'write',
+	},
+	{
+		key: 'updateOrderFulfillment',
+		group: 'orders',
+		name: 'updateFulfillment',
+		method: 'PATCH',
+		path: '/ecom/v1/fulfillments/{fulfillment.id}/orders/{orderId}',
+		specCode: 'WIX_UPDATE_ORDER_FULFILLMENT',
+		description:
+			"Tool to change a shipment of an order, such as its tracking number, carrier or status. A tracking number can be changed but not removed. Wix may email the buyer when the tracking changes, depending on the site's settings.",
+		pathParams: ['fulfillment.id', 'orderId'],
+		riskLevel: 'write',
+	},
+	{
+		key: 'listOrderFulfillments',
+		group: 'orders',
+		name: 'listFulfillments',
+		method: 'GET',
+		path: '/ecom/v1/fulfillments/orders/{orderId}',
+		specCode: 'WIX_LIST_ORDER_FULFILLMENTS',
+		description:
+			'Tool to list the shipments of an order, with their items and tracking. Use when you need to see what has been sent. The list is empty for an order someone marked as fulfilled in the Wix dashboard.',
+		pathParams: ['orderId'],
+		riskLevel: 'read',
+	},
 	// ── bookings ──────────────────────────────────────────────────────────
 	{
 		key: 'queryBookingsCategories',
