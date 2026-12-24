@@ -3996,7 +3996,7 @@ export type DeleteTicketReservationResponse = z.infer<
 const DeleteScheduleItemInputSchema = z.looseObject({
 	...SiteScopeFields,
 	eventId: z.string().describe('Event GUID to which the schedule item belongs'),
-	itemIds: z.array(z.string()).optional().describe('Schedule items to delete'),
+	itemIds: z.array(z.string()).min(1).describe('Schedule items to delete'),
 });
 export type DeleteScheduleItemInput = z.infer<
 	typeof DeleteScheduleItemInputSchema

@@ -85,15 +85,9 @@ export const errorHandlers = {
 		},
 		handler: async (error: Error) => {
 			const headersRetryAfterMs = retryAfterMs(error);
-			if (!isSafeRetryMethod(error)) {
-				return {
-					maxRetries: 0,
-					...(headersRetryAfterMs !== undefined ? { headersRetryAfterMs } : {}),
-				};
-			}
 			return {
-				maxRetries: 5,
-				retryStrategy: 'exponential_backoff' as const,
+				// A read was tried again three times already, by makeWixRequest.
+				maxRetries: 0,
 				...(headersRetryAfterMs !== undefined ? { headersRetryAfterMs } : {}),
 			};
 		},

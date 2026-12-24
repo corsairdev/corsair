@@ -981,6 +981,17 @@ describe('Wix endpoints', () => {
 		expect(mockMakeWixRequest).toHaveBeenCalledTimes(1);
 	});
 
+	it.each([{}, { itemIds: [] }, { scheduleItemIds: ['i1'] }])(
+		'never deletes schedule items without naming them: %j',
+		async (input) => {
+			const remove = endpointFn('events', 'deleteScheduleItem');
+			await expect(
+				remove(mockCtx, { eventId: 'e1', ...input }),
+			).rejects.toThrow('itemIds');
+			expect(mockMakeWixRequest).not.toHaveBeenCalled();
+		},
+	);
+
 	it('rejects siteId and accountId together before transport', async () => {
 		const fn = endpointFn('contacts', 'list');
 		await expect(
