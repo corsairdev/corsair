@@ -44,6 +44,19 @@ it('changes one field of a post and keeps the others', async () => {
 	expect(body).toEqual({ ...post, text: 'New text' });
 });
 
+it('reads undefined as left out, and keeps false, null and empty lists', async () => {
+	answer({ data: { ...post, media: ['a'] } });
+	answer({ data: post });
+	await api.posts.update({
+		blogId: 5,
+		id: 7,
+		text: undefined,
+		draft: false,
+		media: [],
+	});
+	expect(call(1).body).toEqual({ ...post, draft: false, media: [] });
+});
+
 it('does the same for a library post and a smart link', async () => {
 	const kept = { id: 8, media: [{ url: 'https://example.org/a.jpg' }] };
 	answer({ data: { ...kept, saveExternalMediaFiles: false } });

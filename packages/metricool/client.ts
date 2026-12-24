@@ -62,6 +62,10 @@ export async function send(
 	// The reply is checked by the schema of this operation afterwards.
 ): Promise<unknown> {
 	const { key, userId } = JSON.parse(resolved);
+	// An argument given as undefined is one that was left out.
+	args = Object.fromEntries(
+		Object.entries(args).filter(([, value]) => value !== undefined),
+	);
 	if (!/^\d+$/.test(userId))
 		throw new Error('The Metricool user ID must be a number.');
 	const before = CURRENT[id];
