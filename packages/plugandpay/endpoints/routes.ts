@@ -43,7 +43,7 @@ export const routes = {
 		path: '/products',
 		riskLevel: 'write',
 		description:
-			'Create a product. Buyers can order it only once a checkout sells it.',
+			'Create a product. Buyers order it through a checkout that sells it.',
 		query: [],
 	},
 	'products.get': {
@@ -200,7 +200,7 @@ export const routes = {
 		path: '/orders/{id}',
 		riskLevel: 'write',
 		description:
-			"Replace an order's tags or your own stored values, or hide it in the admin. meta replaces all stored values. The customer sees none of this.",
+			"Replace an order's tags or hide it in the admin. orders.update takes your own stored values (meta), which it replaces as a whole.",
 		query: [],
 	},
 	'orders.delete': {
@@ -287,14 +287,15 @@ export const routes = {
 		path: '/rules/{id}',
 		riskLevel: 'destructive',
 		description:
-			'Change a rule. If you send action_data for a webhook, send its api_key again too, because reads leave it out.',
+			'Change a rule. If you send action_data for a webhook, send its api_key again too, because reads leave it out. Rules named Corsair ... deliver events to Corsair.',
 		query: [],
 	},
 	'rules.delete': {
 		method: 'DELETE',
 		path: '/rules/{id}',
 		riskLevel: 'destructive',
-		description: 'Delete a rule, so it stops running.',
+		description:
+			'Delete a rule, so it stops running. Rules named Corsair ... deliver events to Corsair.',
 		query: [],
 		empty: true,
 	},
@@ -593,7 +594,7 @@ export const routes = {
 	'checkoutContent.setValueStack': {
 		method: 'PATCH',
 		path: '/checkouts/{id}/value-stacks',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Replace the list of what buyers get and what it is worth. It changes no price.',
 		query: [],
@@ -681,7 +682,7 @@ export const routes = {
 	'checkoutContent.setSellingPoints': {
 		method: 'PATCH',
 		path: '/checkouts/{id}/usps',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: "Replace a checkout's selling points.",
 		query: [],
 	},

@@ -58,6 +58,15 @@ function errorCode(body: string) {
 	}
 }
 
+/** Whether a reply that should say nothing names an error after all. */
+function holdsError(reply: unknown) {
+	if (!reply || typeof reply !== 'object') return false;
+	const { error, errors, errorCode } = reply as Record<string, unknown>;
+	return Boolean(
+		error || errorCode || (Array.isArray(errors) ? errors.length : errors),
+	);
+}
+
 function reason(status: number) {
 	switch (status) {
 		case 409:
@@ -118,6 +127,7 @@ export async function send(
 	}
 	const unsure =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	let accepted = false;
 	try {
 		const response = await fetch(url, {
 			method: route.method,
@@ -126,6 +136,7 @@ export async function send(
 			redirect: 'error',
 			signal: AbortSignal.timeout(60_000),
 		});
+		accepted = response.ok && route.riskLevel !== 'read';
 		const read = readText(response);
 		// An error keeps its status even when its text can't be read.
 		const text = await (response.ok ? read : read.catch(() => ''));
@@ -143,6 +154,18 @@ export async function send(
 				{ retryAfter: retryAfter(response) },
 			);
 		if (!text.trim() && route.empty) return null;
+		if (route.empty && holdsError(JSON.parse(text)))
+			throw new ApiError(
+				{ method: route.method, url: id },
+				{
+					url: id,
+					ok: false,
+					status: 422,
+					statusText: 'Request failed',
+					body: undefined,
+				},
+				`Plug&Pay ${id}: the service refused the request (422${errorCode(text)}).`,
+			);
 		const reply = JSON.parse(text);
 		// A webhook rule holds the key that signs its deliveries.
 		if (id.startsWith('rules.'))
@@ -153,6 +176,11 @@ export async function send(
 		return reply;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
+		// The status said yes, so the change is made even if its reply is cut off or no JSON.
+		if (accepted)
+			throw new Error(
+				`Plug&Pay ${id}: the service accepted the change, but its reply couldn't be read.${unsure}`,
+			);
 		const problem =
 			error instanceof ReplyTooLarge
 				? 'the reply is larger than 25 MB. Ask for a smaller page or date range'

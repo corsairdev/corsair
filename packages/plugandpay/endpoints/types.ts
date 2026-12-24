@@ -1882,13 +1882,6 @@ export const plugandpayEndpointInputSchemas = {
 	'orders.setTags': z.strictObject({
 		id: segment,
 		is_hidden: z.boolean().optional(),
-		meta: z
-			.record(z.string(), z.string().max(255))
-			.nullable()
-			.describe(
-				'Your own data to store with the order. At most 100 keys, each value a string of at most 255 characters. Replaces the existing data.',
-			)
-			.optional(),
 		tags: z
 			.array(z.string())
 			.describe('An array of strings. Regex: ^[A-z0-9-_]+$')

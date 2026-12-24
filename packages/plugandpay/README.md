@@ -28,8 +28,8 @@ pnpm add @corsair-dev/plugandpay
 | `checkoutContent.setCountdown` | `plugandpay.api.checkoutContent.setCountdown` | `destructive` | Create or change the countdown timer. When it runs out it can close the checkout or send buyers elsewhere. |
 | `checkoutContent.setHeader` | `plugandpay.api.checkoutContent.setHeader` | `write` | Change a checkout's title and introduction. |
 | `checkoutContent.setPaymentButtonText` | `plugandpay.api.checkoutContent.setPaymentButtonText` | `write` | Change the short texts under the payment button. |
-| `checkoutContent.setSellingPoints` | `plugandpay.api.checkoutContent.setSellingPoints` | `write` | Replace a checkout's selling points. |
-| `checkoutContent.setValueStack` | `plugandpay.api.checkoutContent.setValueStack` | `write` | Replace the list of what buyers get and what it is worth. It changes no price. |
+| `checkoutContent.setSellingPoints` | `plugandpay.api.checkoutContent.setSellingPoints` | `destructive` | Replace a checkout's selling points. |
+| `checkoutContent.setValueStack` | `plugandpay.api.checkoutContent.setValueStack` | `destructive` | Replace the list of what buyers get and what it is worth. It changes no price. |
 | `checkoutContent.setVideo` | `plugandpay.api.checkoutContent.setVideo` | `write` | Show a video on a checkout by its address. |
 | `checkoutContent.unlinkMedia` | `plugandpay.api.checkoutContent.unlinkMedia` | `write` | Take a file off a checkout. It stays in the media library. |
 | `checkoutPrices.create` | `plugandpay.api.checkoutPrices.create` | `destructive` | Add a price to a checkout. It wins over the product's prices. |
@@ -60,7 +60,7 @@ pnpm add @corsair-dev/plugandpay
 | `orders.listComments` | `plugandpay.api.orders.listComments` | `read` | List the internal notes on an order. |
 | `orders.refund` | `plugandpay.api.orders.refund` | `destructive` | Refund an order to the customer and create its credit order. The order needs an invoice number and no earlier refund. It is accepted, not finished: check it with orders.getPayment. The account's automations may message the customer. |
 | `orders.setPaymentStatus` | `plugandpay.api.orders.setPaymentStatus` | `destructive` | Set an order's payment status by hand. It moves no money, but can start rules such as giving access. The account's automations may message the customer. |
-| `orders.setTags` | `plugandpay.api.orders.setTags` | `write` | Replace an order's tags or your own stored values, or hide it in the admin. meta replaces all stored values. The customer sees none of this. |
+| `orders.setTags` | `plugandpay.api.orders.setTags` | `write` | Replace an order's tags or hide it in the admin. orders.update takes your own stored values (meta), which it replaces as a whole. |
 | `orders.update` | `plugandpay.api.orders.update` | `destructive` | Change an order's billing or shipping details, debtor status, payment status or cancellation date. The account's automations may message the customer. |
 | `productPrices.create` | `plugandpay.api.productPrices.create` | `destructive` | Add a price to a product. Checkouts without their own prices offer it right away. |
 | `productPrices.delete` | `plugandpay.api.productPrices.delete` | `destructive` | Delete a product's price. |
@@ -68,7 +68,7 @@ pnpm add @corsair-dev/plugandpay
 | `productPrices.list` | `plugandpay.api.productPrices.list` | `read` | List a product's prices. Prices set on a checkout win over these. |
 | `productPrices.update` | `plugandpay.api.productPrices.update` | `destructive` | Change a product's price. |
 | `products.copy` | `plugandpay.api.products.copy` | `write` | Copy a product with its prices and custom fields. The copy is named "... - Copy" and has no checkout. |
-| `products.create` | `plugandpay.api.products.create` | `write` | Create a product. Buyers can order it only once a checkout sells it. |
+| `products.create` | `plugandpay.api.products.create` | `write` | Create a product. Buyers order it through a checkout that sells it. |
 | `products.delete` | `plugandpay.api.products.delete` | `destructive` | Delete a product. |
 | `products.editDetails` | `plugandpay.api.products.editDetails` | `write` | Change a product's titles, description, SKU, group or ledger number. Price, stock and link stay as they are. |
 | `products.get` | `plugandpay.api.products.get` | `read` | Get one product. |
@@ -80,10 +80,10 @@ pnpm add @corsair-dev/plugandpay
 | `promotions.list` | `plugandpay.api.promotions.list` | `read` | List discount promotions with their codes. |
 | `promotions.update` | `plugandpay.api.promotions.update` | `destructive` | Change a promotion's discount, code, limits or dates. |
 | `rules.create` | `plugandpay.api.rules.create` | `destructive` | Create a rule that is live right away, such as calling a webhook, giving access in Huddle or tagging in ActiveCampaign when something happens. |
-| `rules.delete` | `plugandpay.api.rules.delete` | `destructive` | Delete a rule, so it stops running. |
+| `rules.delete` | `plugandpay.api.rules.delete` | `destructive` | Delete a rule, so it stops running. Rules named Corsair ... deliver events to Corsair. |
 | `rules.get` | `plugandpay.api.rules.get` | `read` | Get one rule. Its webhook key is left out. |
 | `rules.list` | `plugandpay.api.rules.list` | `read` | List rules by product, checkout, form or driver. Webhook keys are left out. |
-| `rules.update` | `plugandpay.api.rules.update` | `destructive` | Change a rule. If you send action_data for a webhook, send its api_key again too, because reads leave it out. |
+| `rules.update` | `plugandpay.api.rules.update` | `destructive` | Change a rule. If you send action_data for a webhook, send its api_key again too, because reads leave it out. Rules named Corsair ... deliver events to Corsair. |
 | `subscriptions.addComment` | `plugandpay.api.subscriptions.addComment` | `write` | Add an internal note to a subscription. |
 | `subscriptions.cancel` | `plugandpay.api.subscriptions.cancel` | `destructive` | Cancel a subscription, now or from termination_at. Reason 99 is another reason, which goes in cancellation_reason. The account's automations may message the customer. |
 | `subscriptions.create` | `plugandpay.api.subscriptions.create` | `destructive` | Create a subscription that bills the customer from billing.schedule.next_at. notifications ["invoice"] forces the invoice email. The account's automations may message the customer. |
