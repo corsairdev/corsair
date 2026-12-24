@@ -32,7 +32,7 @@ export const routes = {
 		path: '/wp-json/mp/v1/members',
 		query: [],
 		description:
-			"Add a member and email them a password link, set their password, or put them on a membership at once with transaction. If MemberPress refuses the transaction, the member is still created and the reply doesn't say so, so check active_memberships. A connected mailing list hears about them too. The site's automations may message the member.",
+			"Add a member and email them a password link, set their password, or put them on a membership at once with transaction. If MemberPress refuses the transaction, the member is still created and the reply doesn't say so. A refused one is not stored, so look for it with transactions.list and the new member ID. A connected mailing list hears about them too. The site's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
