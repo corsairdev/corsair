@@ -29,8 +29,8 @@ overviewNote: 'Create an app in the [Salla Partners portal](https://salla.partne
   How many calls you can make depends on the store''s plan: 120 a minute on Plus, 360 on Pro and 720 on Special. Customer calls are limited to 500 in 10 minutes.
 
 
-  **Webhooks.** Salla signs events with the secret of the webhook. An event carries the ID of the record, not the customer''s details. The event with a customer''s login code
-  is left out on purpose.'
+  **Webhooks.** Salla signs events with the secret of the webhook. The data an event gives your handlers is the record''s ID, without the customer''s details. The raw request
+  still holds them, so don''t log it. The event with a customer''s login code is left out on purpose.'
 examples:
   read:
     path: store.get
@@ -42,6 +42,12 @@ examples:
     args:
       tag_name: Summer
 apiExamples:
+  employees.list:
+    args:
+      page: 1
+  scopes.list:
+    args:
+      page: 1
   scopes.get:
     args:
       scope: 2116149737
@@ -185,12 +191,14 @@ apiExamples:
           - digital
   stock.list:
     args:
-      branch: branch=43957834
+      branch: '43957834'
+      page: 1
   stock.listChanges:
     args:
       keyword: phones
       branch:
-      - branch=43957834
+      - '43957834'
+      page: 1
   stock.update:
     args:
       body:
@@ -223,6 +231,7 @@ apiExamples:
   variants.list:
     args:
       product: 2116149737
+      page: 1
   variants.get:
     args:
       variant: 2116149737
@@ -246,6 +255,9 @@ apiExamples:
         - branch: 989845784
           quantity: 89
           reason_id: 303342349
+  productTags.list:
+    args:
+      page: 1
   productTags.create:
     args:
       tag_name: Summer
@@ -312,6 +324,7 @@ apiExamples:
   optionTemplates.list:
     args:
       with: details
+      page: 1
   optionTemplates.get:
     args:
       id: 2116149737
@@ -398,9 +411,11 @@ apiExamples:
   categories.listProducts:
     args:
       id: 2116149737
+      page: 1
   categories.search:
     args:
       keyword: phones
+      page: 1
       ids:
       - 451690116
       - 451690117
@@ -462,17 +477,39 @@ apiExamples:
       with: translations
   brands.create:
     args:
-      body: "{\n    \"name\": \"ابل\",\n    \"logo\": \"\",\n    \"banner\": \"\",\n    \"description\": \"شركه ابل\",\n    \"metadata_title\": \"ابل\",\n    \"metadata_description\"\
-        : \"شركه ابل\",\n    \"metadata_url\": \"apple\",\n    \"translations\": {\n        \"en\": {\n            \"name\": \"Apple\",\n            \"description\": \"Apple\
-        \ brand\",\n            \"metadata_title\": \"Apple\",\n            \"metadata_description\": \"Apple brand\",\n            \"metadata_url\": \"apple\",\n        }\n\
-        \    }\n}"
+      body:
+        name: ابل
+        logo: ''
+        banner: ''
+        description: شركه ابل
+        metadata_title: ابل
+        metadata_description: شركه ابل
+        metadata_url: apple
+        translations:
+          en:
+            name: Apple
+            description: Apple brand
+            metadata_title: Apple
+            metadata_description: Apple brand
+            metadata_url: apple
   brands.update:
     args:
       brand: 2116149737
-      body: "{\n    \"name\": \"ابل\",\n    \"logo\": \"\",\n    \"banner\": \"\",\n    \"description\": \"شركه ابل\",\n    \"metadata_title\": \"ابل\",\n    \"metadata_description\"\
-        : \"شركه ابل\",\n    \"metadata_url\": \"apple\",\n    \"translations\": {\n        \"en\": {\n            \"name\": \"Apple\",\n            \"description\": \"Apple\
-        \ brand\",\n            \"metadata_title\": \"Apple\",\n            \"metadata_description\": \"Apple brand\",\n            \"metadata_url\": \"apple\",\n        }\n\
-        \    }\n}"
+      body:
+        name: ابل
+        logo: ''
+        banner: ''
+        description: شركه ابل
+        metadata_title: ابل
+        metadata_description: شركه ابل
+        metadata_url: apple
+        translations:
+          en:
+            name: Apple
+            description: Apple brand
+            metadata_title: Apple
+            metadata_description: Apple brand
+            metadata_url: apple
   brands.delete:
     args:
       brand: 2116149737
@@ -497,8 +534,8 @@ apiExamples:
   orders.createExternal:
     args:
       body:
-        external_order_id: sample
-        currency: sample
+        external_order_id: a1b2c3
+        currency: USD
         subtotal: 1
         tax:
           value: 1
@@ -508,19 +545,28 @@ apiExamples:
           tax:
             value: 1
         payment:
-          status: sample
-          method: sample
+          status: Status
+          method: Method
           gateway:
-            label: sample
-            reference_id: sample
+            label: Label
+            reference_id: a1b2c3
           cash_on_delivery:
             amount: 1
         receiver:
-          name: sample
-          phone: sample
-          country_code: sample
-          email: sample
+          name: Acme
+          phone: '+15550100'
+          country_code: Country code
+          email: Email
           notify: 1
+  orders.update:
+    args:
+      order_id: 2116149737
+      body:
+        customer:
+          id: 1209983424
+          name: new name
+          mobile: '+966566666666'
+          email: mail@mail.com
   orders.setStatus:
     args:
       order_id: 2116149737
@@ -572,7 +618,8 @@ apiExamples:
   orders.addNote:
     args:
       order_id: 2116149737
-      body: ''
+      body:
+        note: Call before delivery
   orderItems.list:
     args:
       order_id: 2116149737
@@ -740,6 +787,9 @@ apiExamples:
   orderAssignment.get:
     args:
       order_id: 2116149737
+  invoices.list:
+    args:
+      page: 1
   invoices.get:
     args:
       invoice_id: 2116149737
@@ -868,6 +918,7 @@ apiExamples:
   loyalty.list:
     args:
       customer_id: 2116149737
+      page: 1
   loyalty.update:
     args:
       body:
@@ -917,12 +968,14 @@ apiExamples:
       - 2026-01-01,2026-12-31
       expiration_date:
       - 2026-01-01,2026-12-31
+      page: 1
   coupons.get:
     args:
       coupon_id: 2116149737
   coupons.listCodes:
     args:
       coupon_id: 2116149737
+      page: 1
   coupons.getStatistics:
     args:
       coupon: 2116149737
@@ -1072,12 +1125,16 @@ apiExamples:
   specialOffers.delete:
     args:
       specialoffer: 2116149737
+  affiliates.list:
+    args:
+      page: 1
   affiliates.get:
     args:
       affiliates_id: 2116149737
   affiliates.listLinks:
     args:
       affiliates_id: 2116149737
+      page: 1
   affiliates.create:
     args:
       body:
@@ -1118,6 +1175,9 @@ apiExamples:
   affiliates.delete:
     args:
       affiliates_id: 2116149737
+  advertisements.list:
+    args:
+      page: 1
   advertisements.get:
     args:
       advertisements_id: 2116149737
@@ -1233,17 +1293,17 @@ apiExamples:
   branches.create:
     args:
       body:
-        name: sample
+        name: Acme
         type: branch
-        location: sample
+        location: Location
         country_id: 1
         city_id: 1
-        street: sample
-        address_description: sample
+        street: Main Street 1
+        address_description: Address description
         contacts:
-          phone: sample
-          whatsapp: sample
-          telephone: sample
+          phone: '+15550100'
+          whatsapp: Whatsapp
+          telephone: Telephone
         working_hours: {}
   branches.update:
     args:
@@ -1255,6 +1315,7 @@ apiExamples:
   branchAllocations.list:
     args:
       per_page: 20
+      page: 1
   branchAllocations.get:
     args:
       Id: 2116149737
@@ -1314,6 +1375,7 @@ apiExamples:
     args:
       branch_id: 566146469
       per_page: 20
+      page: 1
   deliveryZones.get:
     args:
       zone_id: 2116149737
@@ -1390,6 +1452,7 @@ apiExamples:
       ship_from_city_id: 566146469
       source: api
       per_page: 5
+      page: 1
   shipments.get:
     args:
       shipment_id: 2116149737
@@ -1507,6 +1570,9 @@ apiExamples:
     args:
       city_id: 2116149737
       country_id: 2116149737
+  shippingCompanies.listCities:
+    args:
+      page: 1
   shippingCompanies.create:
     args:
       body:
@@ -1532,6 +1598,9 @@ apiExamples:
   shippingCompanies.delete:
     args:
       company_id: 2116149737
+  shippingZones.list:
+    args:
+      page: 1
   shippingZones.get:
     args:
       zone_id: 2116149737
@@ -1582,6 +1651,7 @@ apiExamples:
   shippingRoutes.list:
     args:
       name: Branded Route
+      page: 1
   shippingRoutes.get:
     args:
       id: 2116149737
@@ -1824,6 +1894,9 @@ apiExamples:
           status: true
         - code: USD
           status: false
+  languages.list:
+    args:
+      page: 1
   languages.add:
     args:
       body:
@@ -1902,6 +1975,9 @@ apiExamples:
       body:
         type: product-sample
         format: xlsx
+  webhooks.list:
+    args:
+      page: 1
   products.create:
     args:
       body:

@@ -199,14 +199,19 @@ describe('webhook setup', () => {
 		});
 		expect(removed).toEqual([]);
 	});
-	it('adds only what is missing to a set that works, on every page', async () => {
+	it('makes the whole set again with a new secret, wherever the old one is listed', async () => {
 		const { made, removed } = store([
-			rows(all.slice(0, 30)),
-			rows(all.slice(30, -1)),
+			rows(['order.created'], 'https://a.example'),
+			rows(all),
 		]);
-		await subscribe(ctx, { ...request, current: { vendorId: target } });
-		expect(made.map((m) => m.event)).toEqual(all.slice(-1));
-		expect(removed).toEqual([]);
+		await subscribe(ctx, {
+			...request,
+			secret: 'changed',
+			current: { vendorId: target },
+		});
+		expect(removed).toEqual([target]);
+		expect(made).toHaveLength(all.length);
+		expect(new Set(made.map((m) => m.secret))).toEqual(new Set(['changed']));
 	});
 	it('starts over after a failed try and removes only its own address', async () => {
 		const { made, removed } = store([

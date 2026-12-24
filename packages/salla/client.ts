@@ -68,6 +68,8 @@ function hideHeaders(value: unknown): unknown {
 	const record: Record<string, unknown> = { ...value };
 	if ('data' in record) record.data = hideHeaders(record.data);
 	if ('secret' in record) record.secret = '***';
+	if (record.security && typeof record.security === 'object')
+		record.security = { ...record.security, secret: '***' };
 	if (Array.isArray(record.headers))
 		record.headers = record.headers.map((h) =>
 			h && typeof h === 'object' && 'value' in h ? { ...h, value: '***' } : h,
@@ -163,7 +165,10 @@ export async function send(
 	}
 	if (!bytes)
 		throw new Error(
-			'Salla ' + id + ' reply is over 32 MB. Ask for a smaller page.',
+			'Salla ' +
+				id +
+				' reply is over 32 MB, which is more than this can read.' +
+				warning,
 		);
 	const text = route.binary && response.ok ? '' : bytes.toString('utf8');
 	let value: unknown = null;
@@ -221,7 +226,9 @@ export async function withRenewal<T>(
 			riskLevel === 'read'
 		)
 			throw error;
-		return run(await ctx._refreshAuth());
+		// An upload takes several calls. The next one starts with the new token.
+		ctx.key = await ctx._refreshAuth();
+		return run(ctx.key);
 	}
 }
 export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>

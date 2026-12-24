@@ -18,7 +18,10 @@ Add a note to the history of an order.
 **Risk:** `write`
 
 ```ts
-await corsair.salla.api.orders.addNote({ order_id: 2116149737, body: '' });
+await corsair.salla.api.orders.addNote({
+	order_id: 2116149737,
+	body: { note: 'Call before delivery' },
+});
 ```
 
 **Input**
@@ -26,7 +29,7 @@ await corsair.salla.api.orders.addNote({ order_id: 2116149737, body: '' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `order_id` | `number \| string` | Yes | — |
-| `body` | `object \| string` | Yes | — |
+| `body` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -34,7 +37,7 @@ await corsair.salla.api.orders.addNote({ order_id: 2116149737, body: '' });
 ```text
 {
   note: string
-} | string
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -569,8 +572,8 @@ Record an order that was placed outside Salla. The customer can get a message.
 ```ts
 await corsair.salla.api.orders.createExternal({
 	body: {
-		external_order_id: 'sample',
-		currency: 'sample',
+		external_order_id: 'a1b2c3',
+		currency: 'USD',
 		subtotal: 1,
 		tax: { value: 1 },
 		customer: {},
@@ -579,16 +582,16 @@ await corsair.salla.api.orders.createExternal({
 			tax: { value: 1 },
 		}],
 		payment: {
-			status: 'sample',
-			method: 'sample',
-			gateway: { label: 'sample', reference_id: 'sample' },
+			status: 'Status',
+			method: 'Method',
+			gateway: { label: 'Label', reference_id: 'a1b2c3' },
 			cash_on_delivery: { amount: 1 },
 		},
 		receiver: {
-			name: 'sample',
-			phone: 'sample',
-			country_code: 'sample',
-			email: 'sample',
+			name: 'Acme',
+			phone: '+15550100',
+			country_code: 'Country code',
+			email: 'Email',
 			notify: 1,
 		},
 	},
@@ -2188,7 +2191,17 @@ Change the customer, address, delivery, payment or coupon of an order.
 **Risk:** `destructive`
 
 ```ts
-await corsair.salla.api.orders.update({});
+await corsair.salla.api.orders.update({
+	order_id: 2116149737,
+	body: {
+		customer: {
+			id: 1209983424,
+			name: 'new name',
+			mobile: '+966566666666',
+			email: 'mail@mail.com',
+		},
+	},
+});
 ```
 
 **Input**
@@ -2196,7 +2209,7 @@ await corsair.salla.api.orders.update({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `order_id` | `number \| string` | Yes | — |
-| `body` | `object \| string` | Yes | — |
+| `body` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -2227,9 +2240,9 @@ await corsair.salla.api.orders.update({});
     street_number: string,
     address_line: string,
     postal_code: string,
-    short_address: string,
-    building_number: string,
-    additional_number: string,
+    short_address?: string,
+    building_number?: string,
+    additional_number?: string,
     address?: string,
     geo_coordinates: {
       lat: number,
@@ -2249,7 +2262,7 @@ await corsair.salla.api.orders.update({});
   },
   coupon_code?: string,
   employees?: number[]
-} | string
+}
 ```
 </Accordion>
 </AccordionGroup>

@@ -38,14 +38,14 @@ export const routes = {
 	'employees.list': {
 		method: 'GET',
 		path: '/users',
-		query: [],
+		query: ['page'],
 		riskLevel: 'read',
 		description: 'List store employees.',
 	},
 	'scopes.list': {
 		method: 'GET',
 		path: '/scopes',
-		query: [],
+		query: ['page'],
 		riskLevel: 'read',
 		description: 'List the store scopes used to sell in several countries.',
 	},
@@ -169,7 +169,7 @@ export const routes = {
 	'stock.list': {
 		method: 'GET',
 		path: '/products/quantities',
-		query: ['branch'],
+		query: ['branch', 'page'],
 		riskLevel: 'read',
 		description:
 			'List the stock of products, for one branch if you give its ID.',
@@ -177,7 +177,7 @@ export const routes = {
 	'stock.listChanges': {
 		method: 'GET',
 		path: '/products/quantities/audit',
-		query: ['keyword', 'categories', 'brands', 'tags', 'branch'],
+		query: ['keyword', 'categories', 'brands', 'tags', 'branch', 'page'],
 		riskLevel: 'read',
 		description: 'List past changes in stock.',
 		lists: 'brackets',
@@ -199,7 +199,7 @@ export const routes = {
 	'variants.list': {
 		method: 'GET',
 		path: '/products/{product}/variants',
-		query: [],
+		query: ['page'],
 		riskLevel: 'read',
 		description: 'List the variants of a product.',
 	},
@@ -221,7 +221,7 @@ export const routes = {
 	'productTags.list': {
 		method: 'GET',
 		path: '/products/tags',
-		query: [],
+		query: ['page'],
 		riskLevel: 'read',
 		description: 'List product tags.',
 	},
@@ -292,7 +292,7 @@ export const routes = {
 	'optionTemplates.list': {
 		method: 'GET',
 		path: '/products/options/templates',
-		query: ['with'],
+		query: ['with', 'page'],
 		riskLevel: 'read',
 		description: 'List templates for product options.',
 	},
@@ -386,14 +386,14 @@ export const routes = {
 	'categories.listProducts': {
 		method: 'GET',
 		path: '/categories/{id}/products',
-		query: [],
+		query: ['page'],
 		riskLevel: 'read',
 		description: 'List the products of a category in their order.',
 	},
 	'categories.search': {
 		method: 'GET',
 		path: '/categories/search',
-		query: ['keyword', 'ids'],
+		query: ['keyword', 'ids', 'page'],
 		riskLevel: 'read',
 		description: 'Find categories by name or by IDs.',
 		lists: 'brackets',
@@ -754,7 +754,7 @@ export const routes = {
 	'invoices.list': {
 		method: 'GET',
 		path: '/orders/invoices',
-		query: ['from_date', 'to_date', 'order_id'],
+		query: ['from_date', 'to_date', 'order_id', 'page'],
 		riskLevel: 'read',
 		description: 'List order invoices by date or order.',
 	},
@@ -892,7 +892,7 @@ export const routes = {
 	'loyalty.list': {
 		method: 'GET',
 		path: '/customers/loyalty/points',
-		query: ['customer_id'],
+		query: ['customer_id', 'page'],
 		riskLevel: 'read',
 		description:
 			'List how the loyalty points of a customer changed. The store needs the Customer Loyalty app.',
@@ -938,7 +938,7 @@ export const routes = {
 	'coupons.list': {
 		method: 'GET',
 		path: '/coupons',
-		query: ['keyword', 'creation_date', 'expiration_date'],
+		query: ['keyword', 'creation_date', 'expiration_date', 'page'],
 		riskLevel: 'read',
 		description: 'List coupons. Filter by keyword or date.',
 		lists: 'brackets',
@@ -953,7 +953,7 @@ export const routes = {
 	'coupons.listCodes': {
 		method: 'GET',
 		path: '/coupons/codes',
-		query: ['coupon_id'],
+		query: ['coupon_id', 'page'],
 		riskLevel: 'read',
 		description: 'List the codes in a coupon group.',
 	},
@@ -1032,7 +1032,7 @@ export const routes = {
 	'affiliates.list': {
 		method: 'GET',
 		path: '/affiliates',
-		query: [],
+		query: ['page'],
 		riskLevel: 'read',
 		description: 'List marketing affiliates.',
 	},
@@ -1046,7 +1046,7 @@ export const routes = {
 	'affiliates.listLinks': {
 		method: 'GET',
 		path: '/affiliates/{affiliates_id}/links',
-		query: [],
+		query: ['page'],
 		riskLevel: 'read',
 		description: 'List the links of an affiliate.',
 	},
@@ -1074,7 +1074,7 @@ export const routes = {
 	'advertisements.list': {
 		method: 'GET',
 		path: '/advertisements',
-		query: [],
+		query: ['page'],
 		riskLevel: 'read',
 		description: 'List the banners shown on store pages.',
 	},
@@ -1238,7 +1238,7 @@ export const routes = {
 	'branchAllocations.list': {
 		method: 'GET',
 		path: '/branches/allocation',
-		query: ['per_page'],
+		query: ['per_page', 'page'],
 		riskLevel: 'read',
 		description:
 			'List the rules that choose a branch for an order. Only apps that Salla allows can do this.',
@@ -1286,7 +1286,7 @@ export const routes = {
 	'deliveryZones.list': {
 		method: 'GET',
 		path: '/branches/delivery-zones',
-		query: ['branch_id', 'per_page'],
+		query: ['branch_id', 'per_page', 'page'],
 		riskLevel: 'read',
 		description:
 			'List the areas each branch delivers to. Only apps that Salla allows can do this.',
@@ -1343,6 +1343,7 @@ export const routes = {
 			'ship_from_city_id',
 			'source',
 			'per_page',
+			'page',
 		],
 		riskLevel: 'read',
 		description: 'List shipments. Filter by order, courier, status or date.',
@@ -1439,7 +1440,7 @@ export const routes = {
 	'shippingCompanies.listCities': {
 		method: 'GET',
 		path: '/shipping/companies/cities',
-		query: ['country_id'],
+		query: ['country_id', 'page'],
 		riskLevel: 'read',
 		description:
 			'List the cities that the shipping company of this app covers.',
@@ -1477,7 +1478,7 @@ export const routes = {
 	'shippingZones.list': {
 		method: 'GET',
 		path: '/shipping/zones',
-		query: ['company'],
+		query: ['company', 'page'],
 		riskLevel: 'read',
 		description: 'List your own shipping zones with their fees.',
 	},
@@ -1513,7 +1514,7 @@ export const routes = {
 	'shippingRoutes.list': {
 		method: 'GET',
 		path: '/shipping/routes',
-		query: ['name'],
+		query: ['name', 'page'],
 		riskLevel: 'read',
 		description:
 			'List the rules that pick the shipping choices at checkout. Only apps that Salla allows can do this.',
@@ -1764,7 +1765,7 @@ export const routes = {
 	'languages.list': {
 		method: 'GET',
 		path: '/languages',
-		query: [],
+		query: ['page'],
 		riskLevel: 'read',
 		description: 'List the languages of the store.',
 	},
@@ -1886,7 +1887,7 @@ export const routes = {
 		method: 'POST',
 		path: '/exports/customers',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Export customers to a file. Salla emails it to the store account.',
 	},
@@ -1894,7 +1895,7 @@ export const routes = {
 		method: 'GET',
 		path: '/exports/orders',
 		query: ['filter_orders', 'template_id', 'format', 'from_date', 'to_date'],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Export orders to a file. Salla emails it to the store account.',
 	},
@@ -1902,14 +1903,14 @@ export const routes = {
 		method: 'POST',
 		path: '/exports/products',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Export products to a file. Salla emails it to the store account.',
 	},
 	'webhooks.list': {
 		method: 'GET',
 		path: '/webhooks',
-		query: [],
+		query: ['page'],
 		riskLevel: 'read',
 		description:
 			'List the active webhooks of the store. Header values are hidden.',

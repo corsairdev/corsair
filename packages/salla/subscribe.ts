@@ -12,12 +12,9 @@ import { events } from './events';
 
 type Context = Parameters<typeof withRenewal>[0];
 const page = z.looseObject({
-	data: z.array(
-		z.looseObject({ url: z.string().nullish(), event: z.string().nullish() }),
-	),
+	data: z.array(z.looseObject({ url: z.string().nullish() })),
 	pagination: z.looseObject({ totalPages: z.number().optional() }).nullish(),
 });
-const list: Route = { ...routes['webhooks.list'], query: ['page'] };
 const removeAll: Route = { ...routes['webhooks.delete'], query: ['url'] };
 
 async function call(
@@ -37,16 +34,16 @@ async function call(
 	}
 }
 
-/** The events our own address already gets. Other webhooks are left alone. */
-async function ours(ctx: Context, target: string) {
-	const found = new Set<string>();
+/** Whether our own address already gets events. Other webhooks are left alone. */
+async function exists(ctx: Context, target: string) {
 	for (let number = 1; ; number++) {
 		const { data, pagination } = page.parse(
-			await call(ctx, 'webhooks.list', list, { page: number }),
+			await call(ctx, 'webhooks.list', routes['webhooks.list'], {
+				page: number,
+			}),
 		);
-		for (const { url, event } of data)
-			if (url === target && event) found.add(event);
-		if (!data.length || number >= (pagination?.totalPages ?? 1)) return found;
+		if (data.some(({ url }) => url === target)) return true;
+		if (!data.length || number >= (pagination?.totalPages ?? 1)) return false;
 	}
 }
 
@@ -57,19 +54,15 @@ async function ours(ctx: Context, target: string) {
  */
 export async function subscribe(
 	ctx: Context,
-	{ target, secret, current }: WebhookSubscribeRequest,
+	{ target, secret }: WebhookSubscribeRequest,
 ): Promise<WebhookSubscription> {
-	let have = await ours(ctx, target);
-	if (!current && have.size) {
-		// Left by a try that failed halfway. Its secret is unknown.
-		await unsubscribe(ctx, { vendorId: target });
-		have = new Set();
-	}
-	const missing = Object.values(events).filter((event) => !have.has(event));
+	// Salla doesn't say which secret an old webhook signs with, so none are kept.
+	if (await exists(ctx, target)) await unsubscribe(ctx, { vendorId: target });
+	const names = Object.values(events);
 	// Four at a time stays under the 120 calls a minute of Salla's smallest plan.
-	for (let i = 0; i < missing.length; i += 4)
+	for (let i = 0; i < names.length; i += 4)
 		await Promise.all(
-			missing.slice(i, i + 4).map((event) =>
+			names.slice(i, i + 4).map((event) =>
 				call(ctx, 'webhooks.create', routes['webhooks.create'], {
 					body: {
 						name: 'Corsair',
