@@ -758,17 +758,6 @@ export const memberpressEndpointInputSchemas = {
 			page_button_class: z.string().optional(),
 			page_button_highlighted_class: z.string().optional(),
 			page_button_disabled_class: z.string().optional(),
-			pricing_page_disabled: z.boolean().optional(),
-			is_upgrade_path: z
-				.boolean()
-				.optional()
-				.describe(
-					'true lets members switch between its memberships, with proration.',
-				),
-			group_theme: z.string().optional(),
-			alternate_group_url: z.string().optional(),
-			use_custom_template: z.boolean().optional(),
-			custom_template: z.string().optional(),
 		}),
 	}),
 	'groups.updateText': z.strictObject({

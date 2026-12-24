@@ -12,6 +12,12 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+// Below these fields the keys are the customer's own words, so an error stops at the field.
+const ownKeys = new Set<PropertyKey>(['custom']);
+function place(path: PropertyKey[] = []) {
+	const end = path.findIndex((part) => ownKeys.has(part));
+	return (end < 0 ? path : path.slice(0, end + 1)).join('.');
+}
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<MemberPressContext, Input<K>, Output<K>> {
@@ -23,7 +29,7 @@ function operation<K extends Id>(
 				'Invalid MemberPress ' +
 					id +
 					' input at ' +
-					(input.error.issues[0]?.path.join('.') || 'request'),
+					(place(input.error.issues[0]?.path) || 'request'),
 			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);

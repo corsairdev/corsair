@@ -284,7 +284,7 @@ export const routes = {
 		path: '/wp-json/mp/v1/groups',
 		query: [],
 		description:
-			'Create an empty group. Its pricing page shows nothing until a membership has this group.',
+			'Create an empty group. Its pricing page shows nothing until a membership has this group. Use groups.update to let members switch between its memberships.',
 		riskLevel: 'write',
 		empty: false,
 	},
