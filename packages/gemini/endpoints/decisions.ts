@@ -11,10 +11,12 @@ import {
 export const create: GeminiEndpoints['createDecision'] = async (ctx, args) => {
 	const input = GeminiEndpointInputSchemas.createDecision.parse(args);
 	// A Files uri names a file in the key's project, which on Corsair's key may
-	// be another customer's. A public link is fine.
+	// be another customer's. A public link is fine, Cloud Storage included.
 	if (
 		typeof input.input !== 'string' &&
-		input.input.some((part) => /googleapis\.com|^files\//i.test(part.uri ?? ''))
+		input.input.some((part) =>
+			/generativelanguage\.googleapis\.com|^files\//i.test(part.uri ?? ''),
+		)
 	) {
 		ownKeyOnly(ctx, 'an uploaded file');
 	}

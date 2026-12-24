@@ -197,7 +197,7 @@ async function waitOnce(
 	key: string,
 	pollIntervalMs: number,
 	left: () => number,
-): Promise<WaitForVideoResponse> {
+): Promise<WaitForVideoResponse | { bytes: Uint8Array; mimeType: string }> {
 	let interaction = await readInteraction(interactionId, key, left());
 	while (videoState(interaction) === 'RUNNING' && pollIntervalMs <= left()) {
 		await sleep(pollIntervalMs);
@@ -240,19 +240,7 @@ async function waitOnce(
 			error: { code: 'FILE_UNAVAILABLE', message: read.gone },
 		};
 	}
-	return {
-		interactionId,
-		done: true,
-		data: {
-			video_file: {
-				mimeType: read.mimeType,
-				...toFileOutput(read.bytes, read.mimeType, {
-					filename: 'video.mp4',
-					maxBytes: VIDEO_MAX_BYTES,
-				}),
-			},
-		},
-	};
+	return read;
 }
 
 export const waitForVideo: GeminiEndpoints['waitForVideo'] = async (
@@ -264,17 +252,41 @@ export const waitForVideo: GeminiEndpoints['waitForVideo'] = async (
 	const deadline = Date.now() + input.timeoutMs;
 	const left = () => Math.max(1, deadline - Date.now());
 
-	let result: WaitForVideoResponse;
-	try {
-		result = await waitOnce(interactionId, ctx.key, pollIntervalMs, left);
-	} catch (error) {
-		// Out of time: the render goes on at Google, and the same id can be waited
-		// for again. Told by the clock, because a reply cut off halfway fails as
-		// bad JSON, not as a timeout.
-		if (!(error instanceof GeminiAPIError) || Date.now() < deadline)
+	// The render goes on at Google when the time is up: the same id can be waited
+	// for again. The clock decides, not the requests, because core pauses before
+	// it retries a 429, and a reply cut off halfway fails as bad JSON.
+	const pending = { interactionId, done: false };
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const timeUp = new Promise<typeof pending>((resolve) => {
+		timer = setTimeout(() => resolve(pending), left());
+	});
+	const waited = await Promise.race([
+		waitOnce(interactionId, ctx.key, pollIntervalMs, left).catch((error) => {
+			if (error instanceof GeminiAPIError && Date.now() >= deadline)
+				return pending;
 			throw error;
-		result = { interactionId, done: false };
-	}
+		}),
+		timeUp,
+	]).finally(() => clearTimeout(timer));
+
+	// Made into a file only here, so a download that ends too late isn't kept by
+	// the host with nobody to give it to.
+	const result: WaitForVideoResponse =
+		'bytes' in waited
+			? {
+					interactionId,
+					done: true,
+					data: {
+						video_file: {
+							mimeType: waited.mimeType,
+							...toFileOutput(waited.bytes, waited.mimeType, {
+								filename: 'video.mp4',
+								maxBytes: VIDEO_MAX_BYTES,
+							}),
+						},
+					},
+				}
+			: waited;
 
 	await logEventFromContext(
 		ctx,

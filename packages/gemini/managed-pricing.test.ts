@@ -98,6 +98,22 @@ describe('gemini on managed pricing', () => {
 		}
 	});
 
+	it('takes public links, and keeps image prompts out of the project log', async () => {
+		const { api, toGoogle, cleanup } = await managedGemini();
+		try {
+			const uri = 'https://storage.googleapis.com/public/spill.jpg';
+			await api.decisions.create({
+				input: [{ type: 'image', uri, mime_type: 'image/jpeg' }],
+				questions: { a: { type: 'noul', instructions: 'Is it a spill?' } },
+			});
+			await api.images.generateImage({ prompt: 'x' });
+			expect(toGoogle()[0]?.body).toMatchObject({ input: [{ uri }] });
+			expect(toGoogle()[1]?.body).toMatchObject({ store: false });
+		} finally {
+			cleanup();
+		}
+	});
+
 	it('keeps customers out of what the shared project stores', async () => {
 		const { api, toGoogle, cleanup } = await managedGemini();
 		const prompt = 'x';

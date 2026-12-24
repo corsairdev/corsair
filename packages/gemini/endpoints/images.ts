@@ -1,6 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import type { GeminiEndpoints } from '..';
 import { makeGeminiRequest, modelPath } from '../client';
+import { isManaged } from '../managed';
 import type { Candidate } from '../schema/content';
 import { resolveImage } from './image-input';
 import {
@@ -49,6 +50,9 @@ export const generateImage: GeminiEndpoints['generateImage'] = async (
 				},
 			],
 			generationConfig: buildImageGenerationConfig(input.generationConfig),
+			// Google logs requests in the project that owns the key. On Corsair's
+			// that would be every customer's prompts.
+			...(isManaged(ctx) ? { store: false } : {}),
 		},
 	});
 

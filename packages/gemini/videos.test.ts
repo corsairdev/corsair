@@ -151,6 +151,23 @@ describe('videos.waitForVideo', () => {
 		expect(out.data?.video_file?.contentBase64).toBe(video.toString('base64'));
 	});
 
+	it('gives up in time while core waits to retry a 429', async () => {
+		const { api } = geminiWith((s) =>
+			s.path.includes('interactions')
+				? withVideo({ uri: 'files/f-1:download' })
+				: Response.json(
+						{ error: { message: 'slow down' } },
+						{ status: 429, headers: { 'retry-after': '2' } },
+					),
+		);
+		const started = Date.now();
+		expect(await api.videos.waitForVideo({ ...input, timeoutMs: 60 })).toEqual({
+			interactionId: ID,
+			done: false,
+		});
+		expect(Date.now() - started).toBeLessThan(1_000);
+	});
+
 	it('ends with an error when the video file failed or is gone', async () => {
 		for (const file of [
 			{ name: 'files/f-1', state: 'FAILED' },
