@@ -53,7 +53,7 @@ export const routes = {
 		path: '/contacts/new',
 		riskLevel: 'write',
 		description:
-			'Create a contact. If a unique field such as email matches, Mautic updates that contact instead. It can start campaigns that send messages.',
+			"Create a contact. If a unique field such as email matches, Mautic updates that contact instead. The account's automations may message the customer.",
 		query: [],
 		spread: 'fields',
 	},
@@ -62,7 +62,7 @@ export const routes = {
 		path: '/contacts/{id}/edit',
 		riskLevel: 'write',
 		description:
-			"Change a contact's fields, tags or owner. It can start campaigns that send messages.",
+			"Change a contact's fields, tags or owner. Another contact with the same value in a unique field you made is merged into this one for good. The account's automations may message the customer.",
 		query: [],
 		spread: 'fields',
 	},
@@ -73,12 +73,21 @@ export const routes = {
 		description: 'Delete a contact for good.',
 		query: [],
 	},
+	'contacts.updateAndMerge': {
+		method: 'PATCH',
+		path: '/contacts/{id}/edit',
+		riskLevel: 'destructive',
+		description:
+			"Change a contact, email address included. If another contact has the same address, Mautic merges it into this one for good. The account's automations may message the customer.",
+		query: [],
+		spread: 'fields',
+	},
 	'contacts.createMany': {
 		method: 'POST',
 		path: '/contacts/batch/new',
 		riskLevel: 'write',
 		description:
-			'Create up to 200 contacts at once. Matching ones are updated instead. Check statusCodes: 201 created, 200 updated, anything else failed.',
+			"Create up to 200 contacts at once. Matching ones are updated instead. Check statusCodes: 201 created, 200 updated, anything else failed. The account's automations may message the customer.",
 		query: [],
 		raw: 'contacts',
 		rows: true,
@@ -88,7 +97,7 @@ export const routes = {
 		path: '/contacts/batch/edit',
 		riskLevel: 'write',
 		description:
-			'Change up to 200 contacts at once. Check statusCodes for the ones that failed.',
+			"Change up to 200 contacts at once. Email addresses can't be changed here. The account's automations may message the customer. Check statusCodes for the ones that failed.",
 		query: [],
 		raw: 'contacts',
 		rows: true,
@@ -122,7 +131,7 @@ export const routes = {
 		path: '/contacts/{id}/points/{operator}/{points}',
 		riskLevel: 'write',
 		description:
-			"Add or subtract a contact's points. It can start campaigns or point triggers.",
+			"Add or subtract a contact's points. It can start campaigns or point triggers. The account's automations may message the customer.",
 		query: [],
 	},
 	'contacts.changeGroupPoints': {
@@ -130,7 +139,7 @@ export const routes = {
 		path: '/contacts/{id}/points/groups/{groupId}/{operator}/{points}',
 		riskLevel: 'write',
 		description:
-			"Change a contact's points in one point group. It can start campaigns or point triggers.",
+			"Change a contact's points in one point group. It can start campaigns or point triggers. The account's automations may message the customer.",
 		query: [],
 	},
 	'contacts.listGroupPoints': {
@@ -222,7 +231,8 @@ export const routes = {
 		method: 'POST',
 		path: '/contacts/{id}/utm/add',
 		riskLevel: 'write',
-		description: 'Record campaign tracking tags for a contact.',
+		description:
+			"Record campaign tracking tags for a contact. The account's automations may message the customer.",
 		query: [],
 	},
 	'contacts.removeUtmTags': {
@@ -342,7 +352,7 @@ export const routes = {
 		path: '/segments/{id}/contact/{contactId}/add',
 		riskLevel: 'write',
 		description:
-			'Put a contact in a segment. Campaigns and emails that use the segment then reach them.',
+			"Put a contact in a segment. Campaigns and emails that use the segment then reach them. The account's automations may message the customer.",
 		query: [],
 	},
 	'segments.addContacts': {
@@ -350,14 +360,15 @@ export const routes = {
 		path: '/segments/{id}/contacts/add',
 		riskLevel: 'write',
 		description:
-			'Put several contacts in a segment. Check details for each one. Campaigns and emails that use the segment then reach them.',
+			"Put several contacts in a segment. Check details for each one. Campaigns and emails that use the segment then reach them. The account's automations may message the customer.",
 		query: [],
 	},
 	'segments.removeContact': {
 		method: 'POST',
 		path: '/segments/{id}/contact/{contactId}/remove',
 		riskLevel: 'write',
-		description: 'Take a contact out of a segment.',
+		description:
+			"Take a contact out of a segment. The account's automations may message the customer.",
 		query: [],
 	},
 	'campaigns.list': {
@@ -387,7 +398,7 @@ export const routes = {
 		path: '/campaigns/new',
 		riskLevel: 'write',
 		description:
-			'Create a campaign. It starts unpublished. Publish it with the matching update.',
+			'Create a campaign from its steps and at least one segment or form. It starts unpublished. Publish it with the matching update.',
 		query: [],
 		fixed: { isPublished: false },
 	},
@@ -550,7 +561,7 @@ export const routes = {
 		path: '/emails/{id}/send',
 		riskLevel: 'destructive',
 		description:
-			"Send a segment email to everyone in its segments who hasn't had it yet, or only to the segments in lists.",
+			"Send a segment email to everyone in its segments who hasn't had it yet, or only to the segments in lists. The email has to be published, or Mautic answers 404.",
 		query: [],
 	},
 	'emails.sendToContact': {
@@ -935,7 +946,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/forms/{id}/edit',
 		riskLevel: 'destructive',
-		description: 'Change a form. Fields you leave out stay.',
+		description:
+			'Change a form. Fields and actions with an id are changed, and ones without are added.',
 		query: [],
 	},
 	'forms.delete': {
@@ -1156,7 +1168,7 @@ export const routes = {
 		method: 'POST',
 		path: '/tags/new',
 		riskLevel: 'write',
-		description: 'Create a tag.',
+		description: 'Create a tag, or get the one that already has this name.',
 		query: [],
 	},
 	'tags.update': {
@@ -1220,14 +1232,16 @@ export const routes = {
 		method: 'POST',
 		path: '/stages/{id}/contact/{contactId}/add',
 		riskLevel: 'write',
-		description: 'Move a contact to a stage. It can start campaigns.',
+		description:
+			"Move a contact to a stage. It can start campaigns. The account's automations may message the customer.",
 		query: [],
 	},
 	'stages.removeContact': {
 		method: 'POST',
 		path: '/stages/{id}/contact/{contactId}/remove',
 		riskLevel: 'write',
-		description: 'Take a contact out of a stage.',
+		description:
+			"Clear a contact's stage, whichever stage it is in. The account's automations may message the customer.",
 		query: [],
 	},
 	'categories.list': {
@@ -1464,13 +1478,6 @@ export const routes = {
 		description: 'List the things a point trigger can do.',
 		query: [],
 	},
-	'pointTriggers.deleteEvents': {
-		method: 'DELETE',
-		path: '/points/triggers/{id}/events/delete',
-		riskLevel: 'destructive',
-		description: 'Delete actions from a point trigger.',
-		query: ['events'],
-	},
 	'pointGroups.list': {
 		method: 'GET',
 		path: '/points/groups',
@@ -1677,7 +1684,7 @@ export const routes = {
 		path: '/users/{id}/edit',
 		riskLevel: 'destructive',
 		description:
-			'Change a user, including role, password or whether they can sign in.',
+			"Change a user's name, email address, role or whether they can sign in. Mautic's API can't change a username or password.",
 		query: [],
 	},
 	'users.delete': {
@@ -1785,7 +1792,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/hooks/{id}/edit',
 		riskLevel: 'destructive',
-		description: 'Change a webhook. Fields you leave out stay.',
+		description:
+			'Change a webhook, including where it sends contact data. Triggers you pass are added and none are removed.',
 		query: [],
 	},
 	'webhooks.delete': {

@@ -48,12 +48,10 @@ await corsair.mautic.api.emails.create({
 | `emailType` | `string` | No | Type of the Email - list or template |
 | `publishUp` | `string` | No | Activation date and time for the Email |
 | `publishDown` | `string` | No | Deactivation date and time for the Email |
-| `publicPreview` | `boolean` | No | Public preview status |
 | `assetAttachments` | `(string \| number)[]` | No | Asset IDs to attach |
 | `unsubscribeForm` | `number` | No | ID of the Unsubscribe Form for the Email |
 | `dynamicContent` | `(string \| number \| Record<string, any>)[]` | No | Array of Dynamic Content variants |
 | `headers` | `Record<string, any>` | No | — |
-| `sendToDnc` | `boolean` | No | Do Not Contact send status - set to true to send the Email to Contacts with Unsubscribed or Manual status, while still respecting Bounced status. Defaults to false . |
 | `settings` | `Record<string, any>` | No | Associative array of per-Email settings stored as key-value pairs |
 
 
@@ -540,7 +538,7 @@ await corsair.mautic.api.emails.logReply({ trackingHash: '65a1b2c3d4e5f' });
 
 `emails.send`
 
-Send a segment email to everyone in its segments who hasn't had it yet, or only to the segments in lists.
+Send a segment email to everyone in its segments who hasn't had it yet, or only to the segments in lists. The email has to be published, or Mautic answers 404.
 
 **Risk:** `destructive`
 
@@ -633,7 +631,7 @@ await corsair.mautic.api.emails.update({ id: 1, subject: 'Autumn news' });
 | `subject` | `string` | No | Subject of the Email |
 | `language` | `string` | No | The language code for the Email, such as en , fr , and so on |
 | `lists` | `(string \| number)[]` | No | Segment IDs. Needed for emailType list |
-| `isPublished` | `boolean` | No | true publishes it, false takes it offline |
+| `isPublished` | `boolean` | No | true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply |
 | `category` | `string \| number` | No | Category ID |
 | `fromAddress` | `string` | No | From Email address |
 | `fromName` | `string` | No | From name |

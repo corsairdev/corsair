@@ -117,12 +117,32 @@ await corsair.mautic.api.campaigns.copy({ id: 3 });
 
 `campaigns.create`
 
-Create a campaign. It starts unpublished. Publish it with the matching update.
+Create a campaign from its steps and at least one segment or form. It starts unpublished. Publish it with the matching update.
 
 **Risk:** `write`
 
 ```ts
-await corsair.mautic.api.campaigns.create({ name: 'Welcome' });
+await corsair.mautic.api.campaigns.create({
+	name: 'Welcome',
+	lists: [{ id: 3 }],
+	events: [{
+		id: 'new1',
+		name: 'Send welcome email',
+		type: 'email.send',
+		eventType: 'action',
+		order: 1,
+		triggerMode: 'immediate',
+		properties: { email: 7 },
+	}],
+	canvasSettings: {
+		nodes: [{ id: 'new1', positionX: '650', positionY: '189' }, { id: 'lists', positionX: '629', positionY: '65' }],
+		connections: [{
+			sourceId: 'lists',
+			targetId: 'new1',
+			anchors: { source: 'leadsource', target: 'top' },
+		}],
+	},
+});
 ```
 
 **Input**
@@ -132,10 +152,10 @@ await corsair.mautic.api.campaigns.create({ name: 'Welcome' });
 | `name` | `string` | Yes | Campaign name is the only required field |
 | `alias` | `string` | No | Used to generate the URL for the Campaign |
 | `description` | `string` | No | A description of the Campaign. |
-| `events` | `Record<string, any>[]` | No | Steps as a list. campaigns.get returns them keyed by ID, so pass Object.values() of its events |
+| `events` | `Record<string, any>[]` | Yes | Steps as a list, each with an id, such as new1 for a new one. Mautic saves them only together with canvasSettings. campaigns.get returns them keyed by ID, so pass Object.values() of its events |
 | `forms` | `Record<string, any>[]` | No | Forms that add contacts, such as [&#123;"id":1&#125;] |
 | `lists` | `Record<string, any>[]` | No | Segments that add contacts, such as [&#123;"id":1&#125;] |
-| `canvasSettings` | `Record<string, any>` | No | Layout of the steps in the editor |
+| `canvasSettings` | `Record<string, any>` | Yes | Layout of the steps in the editor |
 | `category` | `string \| number` | No | Category ID |
 | `publishUp` | `string` | No | When it starts |
 | `publishDown` | `string` | No | When it stops |
@@ -614,8 +634,8 @@ await corsair.mautic.api.campaigns.update({ id: 3, isPublished: true });
 | `name` | `string` | No | Campaign name is the only required field |
 | `alias` | `string` | No | Used to generate the URL for the Campaign |
 | `description` | `string` | No | A description of the Campaign. |
-| `isPublished` | `boolean` | No | true publishes it, false takes it offline |
-| `events` | `Record<string, any>[]` | No | Steps as a list. campaigns.get returns them keyed by ID, so pass Object.values() of its events |
+| `isPublished` | `boolean` | No | true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply |
+| `events` | `Record<string, any>[]` | No | Steps as a list, each with an id, such as new1 for a new one. Mautic saves them only together with canvasSettings. campaigns.get returns them keyed by ID, so pass Object.values() of its events |
 | `forms` | `Record<string, any>[]` | No | Forms that add contacts, such as [&#123;"id":1&#125;] |
 | `lists` | `Record<string, any>[]` | No | Segments that add contacts, such as [&#123;"id":1&#125;] |
 | `canvasSettings` | `Record<string, any>` | No | Layout of the steps in the editor |

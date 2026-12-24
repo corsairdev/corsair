@@ -24,7 +24,7 @@ pnpm add @corsair-dev/mautic
 | `campaignEvents.reschedule` | `mautic.api.campaignEvents.reschedule` | `destructive` | Change when a campaign step runs for a contact, or mark it as done. |
 | `campaigns.addContact` | `mautic.api.campaigns.addContact` | `destructive` | Put a contact in a campaign, which can then message them. |
 | `campaigns.copy` | `mautic.api.campaigns.copy` | `destructive` | Copy a campaign. The copy keeps the published state of the original, so it can be live. |
-| `campaigns.create` | `mautic.api.campaigns.create` | `write` | Create a campaign. It starts unpublished. Publish it with the matching update. |
+| `campaigns.create` | `mautic.api.campaigns.create` | `write` | Create a campaign from its steps and at least one segment or form. It starts unpublished. Publish it with the matching update. |
 | `campaigns.delete` | `mautic.api.campaigns.delete` | `destructive` | Delete a campaign for good. |
 | `campaigns.export` | `mautic.api.campaigns.export` | `read` | Export a campaign with its emails, forms and segments, for campaigns.import on another server. |
 | `campaigns.get` | `mautic.api.campaigns.get` | `read` | Get one campaign. |
@@ -45,12 +45,12 @@ pnpm add @corsair-dev/mautic
 | `companies.list` | `mautic.api.companies.list` | `read` | List companies. |
 | `companies.removeContact` | `mautic.api.companies.removeContact` | `write` | Unlink a contact from a company. |
 | `companies.update` | `mautic.api.companies.update` | `write` | Change a company. Fields you leave out stay. |
-| `contacts.addUtmTags` | `mautic.api.contacts.addUtmTags` | `write` | Record campaign tracking tags for a contact. |
+| `contacts.addUtmTags` | `mautic.api.contacts.addUtmTags` | `write` | Record campaign tracking tags for a contact. The account's automations may message the customer. |
 | `contacts.allowMessages` | `mautic.api.contacts.allowMessages` | `destructive` | Take a contact off the do-not-contact list of a channel, so messages go out again. Only with their consent. |
-| `contacts.changeGroupPoints` | `mautic.api.contacts.changeGroupPoints` | `write` | Change a contact's points in one point group. It can start campaigns or point triggers. |
-| `contacts.changePoints` | `mautic.api.contacts.changePoints` | `write` | Add or subtract a contact's points. It can start campaigns or point triggers. |
-| `contacts.create` | `mautic.api.contacts.create` | `write` | Create a contact. If a unique field such as email matches, Mautic updates that contact instead. It can start campaigns that send messages. |
-| `contacts.createMany` | `mautic.api.contacts.createMany` | `write` | Create up to 200 contacts at once. Matching ones are updated instead. Check statusCodes: 201 created, 200 updated, anything else failed. |
+| `contacts.changeGroupPoints` | `mautic.api.contacts.changeGroupPoints` | `write` | Change a contact's points in one point group. It can start campaigns or point triggers. The account's automations may message the customer. |
+| `contacts.changePoints` | `mautic.api.contacts.changePoints` | `write` | Add or subtract a contact's points. It can start campaigns or point triggers. The account's automations may message the customer. |
+| `contacts.create` | `mautic.api.contacts.create` | `write` | Create a contact. If a unique field such as email matches, Mautic updates that contact instead. The account's automations may message the customer. |
+| `contacts.createMany` | `mautic.api.contacts.createMany` | `write` | Create up to 200 contacts at once. Matching ones are updated instead. Check statusCodes: 201 created, 200 updated, anything else failed. The account's automations may message the customer. |
 | `contacts.delete` | `mautic.api.contacts.delete` | `destructive` | Delete a contact for good. |
 | `contacts.deleteMany` | `mautic.api.contacts.deleteMany` | `destructive` | Delete up to 200 contacts for good. |
 | `contacts.get` | `mautic.api.contacts.get` | `read` | Get one contact. |
@@ -69,8 +69,9 @@ pnpm add @corsair-dev/mautic
 | `contacts.listSegments` | `mautic.api.contacts.listSegments` | `read` | List the segments a contact is in. |
 | `contacts.removeUtmTags` | `mautic.api.contacts.removeUtmTags` | `write` | Remove a set of tracking tags from a contact. |
 | `contacts.stopMessages` | `mautic.api.contacts.stopMessages` | `write` | Put a contact on the do-not-contact list of a channel, so Mautic stops sending there. |
-| `contacts.update` | `mautic.api.contacts.update` | `write` | Change a contact's fields, tags or owner. It can start campaigns that send messages. |
-| `contacts.updateMany` | `mautic.api.contacts.updateMany` | `write` | Change up to 200 contacts at once. Check statusCodes for the ones that failed. |
+| `contacts.update` | `mautic.api.contacts.update` | `write` | Change a contact's fields, tags or owner. Another contact with the same value in a unique field you made is merged into this one for good. The account's automations may message the customer. |
+| `contacts.updateAndMerge` | `mautic.api.contacts.updateAndMerge` | `destructive` | Change a contact, email address included. If another contact has the same address, Mautic merges it into this one for good. The account's automations may message the customer. |
+| `contacts.updateMany` | `mautic.api.contacts.updateMany` | `write` | Change up to 200 contacts at once. Email addresses can't be changed here. The account's automations may message the customer. Check statusCodes for the ones that failed. |
 | `customFields.create` | `mautic.api.customFields.create` | `write` | Create a contact or company field. |
 | `customFields.delete` | `mautic.api.customFields.delete` | `destructive` | Delete a field with its values on every record. |
 | `customFields.get` | `mautic.api.customFields.get` | `read` | Get one contact or company field. |
@@ -93,7 +94,7 @@ pnpm add @corsair-dev/mautic
 | `emails.get` | `mautic.api.emails.get` | `read` | Get one email. |
 | `emails.list` | `mautic.api.emails.list` | `read` | List emails. |
 | `emails.logReply` | `mautic.api.emails.logReply` | `destructive` | Record that a contact replied to an email, by its tracking hash. Campaigns that wait for a reply go on. |
-| `emails.send` | `mautic.api.emails.send` | `destructive` | Send a segment email to everyone in its segments who hasn't had it yet, or only to the segments in lists. |
+| `emails.send` | `mautic.api.emails.send` | `destructive` | Send a segment email to everyone in its segments who hasn't had it yet, or only to the segments in lists. The email has to be published, or Mautic answers 404. |
 | `emails.sendToContact` | `mautic.api.emails.sendToContact` | `destructive` | Send an email to one contact now. Check success in the reply. |
 | `emails.update` | `mautic.api.emails.update` | `destructive` | Change an email or publish it. A published segment email can go out on the next run, and campaigns use the new text. |
 | `files.delete` | `mautic.api.files.delete` | `destructive` | Delete a file. Emails and pages that use it lose it. |
@@ -114,7 +115,7 @@ pnpm add @corsair-dev/mautic
 | `forms.list` | `mautic.api.forms.list` | `read` | List forms. |
 | `forms.listContactSubmissions` | `mautic.api.forms.listContactSubmissions` | `read` | List one contact's submissions of a form. |
 | `forms.listSubmissions` | `mautic.api.forms.listSubmissions` | `read` | List the submissions of a form. |
-| `forms.update` | `mautic.api.forms.update` | `destructive` | Change a form. Fields you leave out stay. |
+| `forms.update` | `mautic.api.forms.update` | `destructive` | Change a form. Fields and actions with an id are changed, and ones without are added. |
 | `marketingMessages.create` | `mautic.api.marketingMessages.create` | `write` | Create a marketing message, which reaches each contact in the channel they prefer. It starts unpublished. Publish it with the matching update. |
 | `marketingMessages.delete` | `mautic.api.marketingMessages.delete` | `destructive` | Delete a marketing message for good. |
 | `marketingMessages.get` | `mautic.api.marketingMessages.get` | `read` | Get one marketing message. |
@@ -153,7 +154,6 @@ pnpm add @corsair-dev/mautic
 | `pointInsights.update` | `mautic.api.pointInsights.update` | `write` | Change a point insight. Fields you leave out stay. |
 | `pointTriggers.create` | `mautic.api.pointTriggers.create` | `write` | Create a point trigger. It starts unpublished. Publish it with the matching update. |
 | `pointTriggers.delete` | `mautic.api.pointTriggers.delete` | `destructive` | Delete a point trigger for good. |
-| `pointTriggers.deleteEvents` | `mautic.api.pointTriggers.deleteEvents` | `destructive` | Delete actions from a point trigger. |
 | `pointTriggers.get` | `mautic.api.pointTriggers.get` | `read` | Get one point trigger. |
 | `pointTriggers.list` | `mautic.api.pointTriggers.list` | `read` | List point triggers. |
 | `pointTriggers.listEventTypes` | `mautic.api.pointTriggers.listEventTypes` | `read` | List the things a point trigger can do. |
@@ -168,24 +168,24 @@ pnpm add @corsair-dev/mautic
 | `roles.get` | `mautic.api.roles.get` | `read` | Get one role. |
 | `roles.list` | `mautic.api.roles.list` | `read` | List roles. |
 | `roles.update` | `mautic.api.roles.update` | `destructive` | Change what a role may do, for every user who has it. |
-| `segments.addContact` | `mautic.api.segments.addContact` | `write` | Put a contact in a segment. Campaigns and emails that use the segment then reach them. |
-| `segments.addContacts` | `mautic.api.segments.addContacts` | `write` | Put several contacts in a segment. Check details for each one. Campaigns and emails that use the segment then reach them. |
+| `segments.addContact` | `mautic.api.segments.addContact` | `write` | Put a contact in a segment. Campaigns and emails that use the segment then reach them. The account's automations may message the customer. |
+| `segments.addContacts` | `mautic.api.segments.addContacts` | `write` | Put several contacts in a segment. Check details for each one. Campaigns and emails that use the segment then reach them. The account's automations may message the customer. |
 | `segments.create` | `mautic.api.segments.create` | `write` | Create a segment. Its filters fill it on the next segment update. |
 | `segments.delete` | `mautic.api.segments.delete` | `destructive` | Delete a segment for good. |
 | `segments.get` | `mautic.api.segments.get` | `read` | Get one segment. |
 | `segments.list` | `mautic.api.segments.list` | `read` | List segments. |
-| `segments.removeContact` | `mautic.api.segments.removeContact` | `write` | Take a contact out of a segment. |
+| `segments.removeContact` | `mautic.api.segments.removeContact` | `write` | Take a contact out of a segment. The account's automations may message the customer. |
 | `segments.update` | `mautic.api.segments.update` | `destructive` | Change a segment. New filters change who is in it, which can start or stop campaigns. |
-| `stages.addContact` | `mautic.api.stages.addContact` | `write` | Move a contact to a stage. It can start campaigns. |
+| `stages.addContact` | `mautic.api.stages.addContact` | `write` | Move a contact to a stage. It can start campaigns. The account's automations may message the customer. |
 | `stages.create` | `mautic.api.stages.create` | `write` | Create a stage. |
 | `stages.delete` | `mautic.api.stages.delete` | `destructive` | Delete a stage for good. |
 | `stages.get` | `mautic.api.stages.get` | `read` | Get one stage. |
 | `stages.list` | `mautic.api.stages.list` | `read` | List stages. |
-| `stages.removeContact` | `mautic.api.stages.removeContact` | `write` | Take a contact out of a stage. |
+| `stages.removeContact` | `mautic.api.stages.removeContact` | `write` | Clear a contact's stage, whichever stage it is in. The account's automations may message the customer. |
 | `stages.update` | `mautic.api.stages.update` | `write` | Change a stage. Fields you leave out stay. |
 | `stats.get` | `mautic.api.stats.get` | `read` | Read rows of a raw data table, such as email_stats or page_hits, with filters. |
 | `stats.listTables` | `mautic.api.stats.listTables` | `read` | List the raw data tables you can read. |
-| `tags.create` | `mautic.api.tags.create` | `write` | Create a tag. |
+| `tags.create` | `mautic.api.tags.create` | `write` | Create a tag, or get the one that already has this name. |
 | `tags.delete` | `mautic.api.tags.delete` | `destructive` | Delete a tag and take it off every contact. |
 | `tags.get` | `mautic.api.tags.get` | `read` | Get one tag. |
 | `tags.list` | `mautic.api.tags.list` | `read` | List tags. |
@@ -212,13 +212,13 @@ pnpm add @corsair-dev/mautic
 | `users.list` | `mautic.api.users.list` | `read` | List users. |
 | `users.listRoles` | `mautic.api.users.listRoles` | `read` | List role names with their IDs. |
 | `users.me` | `mautic.api.users.me` | `read` | Get the user this connection acts as. |
-| `users.update` | `mautic.api.users.update` | `destructive` | Change a user, including role, password or whether they can sign in. |
+| `users.update` | `mautic.api.users.update` | `destructive` | Change a user's name, email address, role or whether they can sign in. Mautic's API can't change a username or password. |
 | `webhooks.create` | `mautic.api.webhooks.create` | `destructive` | Create a webhook that sends contact data to an address from now on. |
 | `webhooks.delete` | `mautic.api.webhooks.delete` | `destructive` | Delete a webhook. |
 | `webhooks.get` | `mautic.api.webhooks.get` | `read` | Get one webhook. Its secret is left out. |
 | `webhooks.list` | `mautic.api.webhooks.list` | `read` | List webhooks. Their secrets are left out. |
 | `webhooks.listTriggers` | `mautic.api.webhooks.listTriggers` | `read` | List the events a webhook can send. |
-| `webhooks.update` | `mautic.api.webhooks.update` | `destructive` | Change a webhook. Fields you leave out stay. |
+| `webhooks.update` | `mautic.api.webhooks.update` | `destructive` | Change a webhook, including where it sends contact data. Triggers you pass are added and none are removed. |
 
 ## Auth
 

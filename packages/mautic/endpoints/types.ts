@@ -37,6 +37,10 @@ const fieldValues = z
 		message: `Not here: ${reserved.join(', ')}`,
 	});
 const settings = z.record(z.string(), z.unknown());
+// A contact that gets another contact's email address is merged with it for good.
+const plainValues = fieldValues.refine((fields) => !('email' in fields), {
+	message: 'Change an email address with contacts.updateAndMerge',
+});
 
 // PHP writes an empty record as [], and a filled one as an object.
 const entries = z.union([
@@ -1274,13 +1278,17 @@ export const mauticEndpointInputSchemas = {
 	'contacts.get': z.strictObject({ id: segment }),
 	'contacts.create': z.strictObject({
 		fields: fieldValues.describe(
-			'Field values by alias, such as firstname or email',
+			'Field values by alias, such as firstname or email. Mautic skips a value of 0',
 		),
 		tags: z
 			.array(z.string().min(1))
 			.describe('Tags to add. A minus in front removes one, such as -lead')
 			.optional(),
-		owner: identifier.describe('User ID of the owner').optional(),
+		owner: identifier
+			.describe(
+				'User ID of the owner. An ID that does not exist clears the owner',
+			)
+			.optional(),
 		ipAddress: z.string().optional(),
 		lastActive: z.string().describe('Date and time in UTC').optional(),
 		overwriteWithBlank: z
@@ -1290,14 +1298,20 @@ export const mauticEndpointInputSchemas = {
 	}),
 	'contacts.update': z.strictObject({
 		id: segment,
-		fields: fieldValues
-			.describe('Field values by alias, such as firstname or email')
+		fields: plainValues
+			.describe(
+				'Field values by alias, such as firstname or email. Mautic skips a value of 0',
+			)
 			.optional(),
 		tags: z
 			.array(z.string().min(1))
 			.describe('Tags to add. A minus in front removes one, such as -lead')
 			.optional(),
-		owner: identifier.describe('User ID of the owner').optional(),
+		owner: identifier
+			.describe(
+				'User ID of the owner. An ID that does not exist clears the owner',
+			)
+			.optional(),
 		ipAddress: z.string().optional(),
 		lastActive: z.string().describe('Date and time in UTC').optional(),
 		overwriteWithBlank: z
@@ -1306,6 +1320,29 @@ export const mauticEndpointInputSchemas = {
 			.optional(),
 	}),
 	'contacts.delete': z.strictObject({ id: segment }),
+	'contacts.updateAndMerge': z.strictObject({
+		id: segment,
+		fields: fieldValues
+			.describe(
+				'Field values by alias, such as firstname or email. Mautic skips a value of 0',
+			)
+			.optional(),
+		tags: z
+			.array(z.string().min(1))
+			.describe('Tags to add. A minus in front removes one, such as -lead')
+			.optional(),
+		owner: identifier
+			.describe(
+				'User ID of the owner. An ID that does not exist clears the owner',
+			)
+			.optional(),
+		ipAddress: z.string().optional(),
+		lastActive: z.string().describe('Date and time in UTC').optional(),
+		overwriteWithBlank: z
+			.boolean()
+			.describe('true lets empty values clear fields')
+			.optional(),
+	}),
 	'contacts.createMany': z.strictObject({
 		contacts: z
 			.array(
@@ -1325,7 +1362,7 @@ export const mauticEndpointInputSchemas = {
 			.array(
 				z.strictObject({
 					id: identifier,
-					fields: fieldValues.optional(),
+					fields: plainValues.optional(),
 					tags: z.array(z.string().min(1)).optional(),
 					owner: identifier.optional(),
 					overwriteWithBlank: z.boolean().optional(),
@@ -1530,7 +1567,11 @@ export const mauticEndpointInputSchemas = {
 		custom_fields: fieldValues
 			.describe('Other company fields by alias')
 			.optional(),
-		owner: identifier.describe('User ID of the owner').optional(),
+		owner: identifier
+			.describe(
+				'User ID of the owner. An ID that does not exist clears the owner',
+			)
+			.optional(),
 		overwriteWithBlank: z
 			.boolean()
 			.describe('true lets empty values clear fields')
@@ -1588,7 +1629,11 @@ export const mauticEndpointInputSchemas = {
 		custom_fields: fieldValues
 			.describe('Other company fields by alias')
 			.optional(),
-		owner: identifier.describe('User ID of the owner').optional(),
+		owner: identifier
+			.describe(
+				'User ID of the owner. An ID that does not exist clears the owner',
+			)
+			.optional(),
 		overwriteWithBlank: z
 			.boolean()
 			.describe('true lets empty values clear fields')
@@ -1714,76 +1759,83 @@ export const mauticEndpointInputSchemas = {
 		minimal: z.boolean().describe('Leave out nested lists').optional(),
 	}),
 	'campaigns.get': z.strictObject({ id: segment }),
-	'campaigns.create': z.strictObject({
-		name: z.string().describe('Campaign name is the only required field'),
-		alias: z
-			.string()
-			.describe('Used to generate the URL for the Campaign')
-			.optional(),
-		description: z
-			.string()
-			.describe('A description of the Campaign.')
-			.optional(),
-		events: z
-			.array(settings)
-			.describe(
-				'Steps as a list. campaigns.get returns them keyed by ID, so pass Object.values() of its events',
-			)
-			.optional(),
-		forms: z
-			.array(settings)
-			.describe('Forms that add contacts, such as [{"id":1}]')
-			.optional(),
-		lists: z
-			.array(settings)
-			.describe('Segments that add contacts, such as [{"id":1}]')
-			.optional(),
-		canvasSettings: settings
-			.describe('Layout of the steps in the editor')
-			.optional(),
-		category: identifier.describe('Category ID').optional(),
-		publishUp: z.string().describe('When it starts').optional(),
-		publishDown: z.string().describe('When it stops').optional(),
-	}),
-	'campaigns.update': z.strictObject({
-		id: segment,
-		name: z
-			.string()
-			.describe('Campaign name is the only required field')
-			.optional(),
-		alias: z
-			.string()
-			.describe('Used to generate the URL for the Campaign')
-			.optional(),
-		description: z
-			.string()
-			.describe('A description of the Campaign.')
-			.optional(),
-		isPublished: z
-			.boolean()
-			.describe('true publishes it, false takes it offline')
-			.optional(),
-		events: z
-			.array(settings)
-			.describe(
-				'Steps as a list. campaigns.get returns them keyed by ID, so pass Object.values() of its events',
-			)
-			.optional(),
-		forms: z
-			.array(settings)
-			.describe('Forms that add contacts, such as [{"id":1}]')
-			.optional(),
-		lists: z
-			.array(settings)
-			.describe('Segments that add contacts, such as [{"id":1}]')
-			.optional(),
-		canvasSettings: settings
-			.describe('Layout of the steps in the editor')
-			.optional(),
-		category: identifier.describe('Category ID').optional(),
-		publishUp: z.string().describe('When it starts').optional(),
-		publishDown: z.string().describe('When it stops').optional(),
-	}),
+	'campaigns.create': z
+		.strictObject({
+			name: z.string().describe('Campaign name is the only required field'),
+			alias: z
+				.string()
+				.describe('Used to generate the URL for the Campaign')
+				.optional(),
+			description: z
+				.string()
+				.describe('A description of the Campaign.')
+				.optional(),
+			events: z
+				.array(settings)
+				.describe(
+					'Steps as a list, each with an id, such as new1 for a new one. Mautic saves them only together with canvasSettings. campaigns.get returns them keyed by ID, so pass Object.values() of its events',
+				),
+			forms: z
+				.array(settings)
+				.describe('Forms that add contacts, such as [{"id":1}]')
+				.optional(),
+			lists: z
+				.array(settings)
+				.describe('Segments that add contacts, such as [{"id":1}]')
+				.optional(),
+			canvasSettings: settings.describe('Layout of the steps in the editor'),
+			category: identifier.describe('Category ID').optional(),
+			publishUp: z.string().describe('When it starts').optional(),
+			publishDown: z.string().describe('When it stops').optional(),
+		})
+		.refine((v) => v.lists?.length || v.forms?.length, {
+			message: 'Pass lists or forms',
+		}),
+	'campaigns.update': z
+		.strictObject({
+			id: segment,
+			name: z
+				.string()
+				.describe('Campaign name is the only required field')
+				.optional(),
+			alias: z
+				.string()
+				.describe('Used to generate the URL for the Campaign')
+				.optional(),
+			description: z
+				.string()
+				.describe('A description of the Campaign.')
+				.optional(),
+			isPublished: z
+				.boolean()
+				.describe(
+					'true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply',
+				)
+				.optional(),
+			events: z
+				.array(settings)
+				.describe(
+					'Steps as a list, each with an id, such as new1 for a new one. Mautic saves them only together with canvasSettings. campaigns.get returns them keyed by ID, so pass Object.values() of its events',
+				)
+				.optional(),
+			forms: z
+				.array(settings)
+				.describe('Forms that add contacts, such as [{"id":1}]')
+				.optional(),
+			lists: z
+				.array(settings)
+				.describe('Segments that add contacts, such as [{"id":1}]')
+				.optional(),
+			canvasSettings: settings
+				.describe('Layout of the steps in the editor')
+				.optional(),
+			category: identifier.describe('Category ID').optional(),
+			publishUp: z.string().describe('When it starts').optional(),
+			publishDown: z.string().describe('When it stops').optional(),
+		})
+		.refine((v) => !v.events || v.canvasSettings, {
+			message: 'Send canvasSettings with events',
+		}),
 	'campaigns.delete': z.strictObject({ id: segment }),
 	'campaigns.listContacts': z.strictObject({
 		id: segment,
@@ -1928,7 +1980,6 @@ export const mauticEndpointInputSchemas = {
 			.string()
 			.describe('Deactivation date and time for the Email')
 			.optional(),
-		publicPreview: z.boolean().describe('Public preview status').optional(),
 		assetAttachments: z
 			.array(identifier)
 			.describe('Asset IDs to attach')
@@ -1943,12 +1994,6 @@ export const mauticEndpointInputSchemas = {
 			.describe('Array of Dynamic Content variants')
 			.optional(),
 		headers: settings.optional(),
-		sendToDnc: z
-			.boolean()
-			.describe(
-				'Do Not Contact send status - set to true to send the Email to Contacts with Unsubscribed or Manual status, while still respecting Bounced status. Defaults to false .',
-			)
-			.optional(),
 		settings: settings
 			.describe(
 				'Associative array of per-Email settings stored as key-value pairs',
@@ -1969,7 +2014,9 @@ export const mauticEndpointInputSchemas = {
 			.optional(),
 		isPublished: z
 			.boolean()
-			.describe('true publishes it, false takes it offline')
+			.describe(
+				'true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply',
+			)
 			.optional(),
 		category: identifier.describe('Category ID').optional(),
 		fromAddress: z.string().describe('From Email address').optional(),
@@ -2108,7 +2155,9 @@ export const mauticEndpointInputSchemas = {
 		message: z.string().describe('Message of the SMS').optional(),
 		isPublished: z
 			.boolean()
-			.describe('true publishes it, false takes it offline')
+			.describe(
+				'true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply',
+			)
 			.optional(),
 		publishUp: z
 			.string()
@@ -2184,7 +2233,9 @@ export const mauticEndpointInputSchemas = {
 			.optional(),
 		isPublished: z
 			.boolean()
-			.describe('true publishes it, false takes it offline')
+			.describe(
+				'true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply',
+			)
 			.optional(),
 		publishUp: z
 			.string()
@@ -2277,7 +2328,9 @@ export const mauticEndpointInputSchemas = {
 			.optional(),
 		isPublished: z
 			.boolean()
-			.describe('true publishes it, false takes it offline')
+			.describe(
+				'true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply',
+			)
 			.optional(),
 		publishUp: z
 			.string()
@@ -2334,7 +2387,7 @@ export const mauticEndpointInputSchemas = {
 		description: z.string().optional(),
 		channels: settings
 			.describe(
-				'By channel name, such as {"email":{"channelId":7,"isEnabled":true}}. The email, text or notification to send on each channel',
+				'By channel name, such as {"email":{"channelId":7,"isEnabled":true}}. The email, text or notification to send on each channel. Channels you leave out are turned off',
 			)
 			.optional(),
 		category: identifier.describe('Category ID').optional(),
@@ -2345,13 +2398,15 @@ export const mauticEndpointInputSchemas = {
 		description: z.string().optional(),
 		channels: settings
 			.describe(
-				'By channel name, such as {"email":{"channelId":7,"isEnabled":true}}. The email, text or notification to send on each channel',
+				'By channel name, such as {"email":{"channelId":7,"isEnabled":true}}. The email, text or notification to send on each channel. Channels you leave out are turned off',
 			)
 			.optional(),
 		category: identifier.describe('Category ID').optional(),
 		isPublished: z
 			.boolean()
-			.describe('true publishes it, false takes it offline')
+			.describe(
+				'true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply',
+			)
 			.optional(),
 	}),
 	'marketingMessages.delete': z.strictObject({ id: segment }),
@@ -2396,7 +2451,9 @@ export const mauticEndpointInputSchemas = {
 		category: identifier.describe('Category ID').optional(),
 		isPublished: z
 			.boolean()
-			.describe('true publishes it, false takes it offline')
+			.describe(
+				'true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply',
+			)
 			.optional(),
 	}),
 	'dynamicContent.delete': z.strictObject({ id: segment }),
@@ -2449,7 +2506,9 @@ export const mauticEndpointInputSchemas = {
 		publishDown: z.string().optional(),
 		isPublished: z
 			.boolean()
-			.describe('true publishes it, false takes it offline')
+			.describe(
+				'true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply',
+			)
 			.optional(),
 	}),
 	'pages.delete': z.strictObject({ id: segment }),
@@ -2507,7 +2566,9 @@ export const mauticEndpointInputSchemas = {
 		category: identifier.describe('Category ID').optional(),
 		isPublished: z
 			.boolean()
-			.describe('true publishes it, false takes it offline')
+			.describe(
+				'true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply',
+			)
 			.optional(),
 	}),
 	'focusItems.delete': z.strictObject({ id: segment }),
@@ -2602,7 +2663,9 @@ export const mauticEndpointInputSchemas = {
 			.optional(),
 		isPublished: z
 			.boolean()
-			.describe('true publishes it, false takes it offline')
+			.describe(
+				'true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply',
+			)
 			.optional(),
 		submissionLimit: z
 			.number()
@@ -2711,24 +2774,30 @@ export const mauticEndpointInputSchemas = {
 		category: identifier.describe('Category ID').optional(),
 		language: z.string().optional(),
 	}),
-	'assets.update': z.strictObject({
-		id: segment,
-		title: z.string().describe('Asset title').optional(),
-		storageLocation: z.enum(['local', 'remote']).optional(),
-		file: z
-			.string()
-			.describe(
-				'Web address for storageLocation remote, or the file name from files.upload for local',
-			)
-			.optional(),
-		description: z.string().optional(),
-		category: identifier.describe('Category ID').optional(),
-		language: z.string().optional(),
-		isPublished: z
-			.boolean()
-			.describe('true publishes it, false takes it offline')
-			.optional(),
-	}),
+	'assets.update': z
+		.strictObject({
+			id: segment,
+			title: z.string().describe('Asset title').optional(),
+			storageLocation: z.enum(['local', 'remote']).optional(),
+			file: z
+				.string()
+				.describe(
+					'Web address for storageLocation remote, or the file name from files.upload for local',
+				)
+				.optional(),
+			description: z.string().optional(),
+			category: identifier.describe('Category ID').optional(),
+			language: z.string().optional(),
+			isPublished: z
+				.boolean()
+				.describe(
+					'true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply',
+				)
+				.optional(),
+		})
+		.refine((v) => !v.file || (v.storageLocation && v.title), {
+			message: 'Send storageLocation and title with file',
+		}),
 	'assets.delete': z.strictObject({ id: segment }),
 	'files.list': z.strictObject({
 		dir: segment.describe(
@@ -3025,18 +3094,6 @@ export const mauticEndpointInputSchemas = {
 			.boolean()
 			.describe('true if this is a required field')
 			.optional(),
-		isPubliclyUpdatable: z
-			.boolean()
-			.describe(
-				'true if public requests can change the field value - the tracking pixel query for example',
-			)
-			.optional(),
-		isUniqueIdentifier: z
-			.boolean()
-			.describe(
-				'true if the field is unique identifier and so the Contacts should merge if the value of this field is the same',
-			)
-			.optional(),
 		properties: settings.optional(),
 	}),
 	'customFields.update': z.strictObject({
@@ -3124,7 +3181,9 @@ export const mauticEndpointInputSchemas = {
 		category: identifier.describe('Category ID').optional(),
 		isPublished: z
 			.boolean()
-			.describe('true publishes it, false takes it offline')
+			.describe(
+				'true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply',
+			)
 			.optional(),
 	}),
 	'pointActions.delete': z.strictObject({ id: segment }),
@@ -3182,15 +3241,13 @@ export const mauticEndpointInputSchemas = {
 		category: identifier.describe('Category ID').optional(),
 		isPublished: z
 			.boolean()
-			.describe('true publishes it, false takes it offline')
+			.describe(
+				'true publishes it, false takes it offline. Mautic ignores it without the publish permission, so check the reply',
+			)
 			.optional(),
 	}),
 	'pointTriggers.delete': z.strictObject({ id: segment }),
 	'pointTriggers.listEventTypes': z.strictObject({}),
-	'pointTriggers.deleteEvents': z.strictObject({
-		id: segment,
-		events: z.array(identifier).min(1).describe('IDs from pointTriggers.get'),
-	}),
 	'pointGroups.list': z.strictObject({
 		search: z
 			.string()
@@ -3509,17 +3566,9 @@ export const mauticEndpointInputSchemas = {
 		id: segment,
 		firstName: z.string().describe('First name of the User').optional(),
 		lastName: z.string().describe('Last name of the User').optional(),
-		username: z
-			.string()
-			.describe('Must be unique. Username for login')
-			.optional(),
 		email: z
 			.string()
 			.describe('Must be unique. Email address of the User')
-			.optional(),
-		plainPassword: z
-			.strictObject({ password: z.string().min(1), confirm: z.string().min(1) })
-			.describe('The password, twice')
 			.optional(),
 		role: identifier.describe('Role ID').optional(),
 		timezone: z.string().describe('Timezone preference of the User').optional(),
@@ -3678,6 +3727,7 @@ export const mauticEndpointOutputSchemas = {
 	'contacts.create': z.looseObject({ contact: Contact }),
 	'contacts.update': z.looseObject({ contact: Contact }),
 	'contacts.delete': z.looseObject({ contact: Contact }),
+	'contacts.updateAndMerge': z.looseObject({ contact: Contact }),
 	'contacts.createMany': z.looseObject({
 		contacts: listOf(Contact.nullable()),
 		statusCodes: listOf(numeric).nullish(),
@@ -4132,7 +4182,6 @@ export const mauticEndpointOutputSchemas = {
 	'pointTriggers.listEventTypes': z.looseObject({
 		eventTypes: listOf(z.unknown()).nullish(),
 	}),
-	'pointTriggers.deleteEvents': z.looseObject({ trigger: Trigger.nullish() }),
 	'pointGroups.list': z.looseObject({
 		total: numeric.nullish(),
 		pointGroups: listOf(PointGroup),

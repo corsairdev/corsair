@@ -1,7 +1,7 @@
 ---
 title: "Mautic API: Contacts"
 sidebarTitle: "Contacts"
-description: "Mautic API reference for Contacts: 26 `mautic.api.*` operations with input and output types."
+description: "Mautic API reference for Contacts: 27 `mautic.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Mautic API reference](/plugins/mautic/api), which lists every opera
 
 `contacts.addUtmTags`
 
-Record campaign tracking tags for a contact.
+Record campaign tracking tags for a contact. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -310,7 +310,7 @@ await corsair.mautic.api.contacts.allowMessages({ id: 47, channel: 'email' });
 
 `contacts.changeGroupPoints`
 
-Change a contact's points in one point group. It can start campaigns or point triggers.
+Change a contact's points in one point group. It can start campaigns or point triggers. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -365,7 +365,7 @@ await corsair.mautic.api.contacts.changeGroupPoints({
 
 `contacts.changePoints`
 
-Add or subtract a contact's points. It can start campaigns or point triggers.
+Add or subtract a contact's points. It can start campaigns or point triggers. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -404,7 +404,7 @@ await corsair.mautic.api.contacts.changePoints({
 
 `contacts.create`
 
-Create a contact. If a unique field such as email matches, Mautic updates that contact instead. It can start campaigns that send messages.
+Create a contact. If a unique field such as email matches, Mautic updates that contact instead. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -419,9 +419,9 @@ await corsair.mautic.api.contacts.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fields` | `Record<string, string \| number \| boolean \| null \| (string \| number)[]>` | Yes | Field values by alias, such as firstname or email |
+| `fields` | `Record<string, string \| number \| boolean \| null \| (string \| number)[]>` | Yes | Field values by alias, such as firstname or email. Mautic skips a value of 0 |
 | `tags` | `string[]` | No | Tags to add. A minus in front removes one, such as -lead |
-| `owner` | `string \| number` | No | User ID of the owner |
+| `owner` | `string \| number` | No | User ID of the owner. An ID that does not exist clears the owner |
 | `ipAddress` | `string` | No | — |
 | `lastActive` | `string` | No | Date and time in UTC |
 | `overwriteWithBlank` | `boolean` | No | true lets empty values clear fields |
@@ -554,7 +554,7 @@ await corsair.mautic.api.contacts.create({
 
 `contacts.createMany`
 
-Create up to 200 contacts at once. Matching ones are updated instead. Check statusCodes: 201 created, 200 updated, anything else failed.
+Create up to 200 contacts at once. Matching ones are updated instead. Check statusCodes: 201 created, 200 updated, anything else failed. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -2530,7 +2530,7 @@ await corsair.mautic.api.contacts.stopMessages({
 
 `contacts.update`
 
-Change a contact's fields, tags or owner. It can start campaigns that send messages.
+Change a contact's fields, tags or owner. Another contact with the same value in a unique field you made is merged into this one for good. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -2546,9 +2546,160 @@ await corsair.mautic.api.contacts.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
-| `fields` | `Record<string, string \| number \| boolean \| null \| (string \| number)[]>` | No | Field values by alias, such as firstname or email |
+| `fields` | `Record<string, string \| number \| boolean \| null \| (string \| number)[]>` | No | Field values by alias, such as firstname or email. Mautic skips a value of 0 |
 | `tags` | `string[]` | No | Tags to add. A minus in front removes one, such as -lead |
-| `owner` | `string \| number` | No | User ID of the owner |
+| `owner` | `string \| number` | No | User ID of the owner. An ID that does not exist clears the owner |
+| `ipAddress` | `string` | No | — |
+| `lastActive` | `string` | No | Date and time in UTC |
+| `overwriteWithBlank` | `boolean` | No | true lets empty values clear fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | Record<string, any> | null,
+    professional?: any[] | Record<string, any> | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAndMerge
+
+`contacts.updateAndMerge`
+
+Change a contact, email address included. If another contact has the same address, Mautic merges it into this one for good. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.contacts.updateAndMerge({
+	id: 47,
+	fields: { email: 'alex@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fields` | `Record<string, string \| number \| boolean \| null \| (string \| number)[]>` | No | Field values by alias, such as firstname or email. Mautic skips a value of 0 |
+| `tags` | `string[]` | No | Tags to add. A minus in front removes one, such as -lead |
+| `owner` | `string \| number` | No | User ID of the owner. An ID that does not exist clears the owner |
 | `ipAddress` | `string` | No | — |
 | `lastActive` | `string` | No | Date and time in UTC |
 | `overwriteWithBlank` | `boolean` | No | true lets empty values clear fields |
@@ -2681,7 +2832,7 @@ await corsair.mautic.api.contacts.update({
 
 `contacts.updateMany`
 
-Change up to 200 contacts at once. Check statusCodes for the ones that failed.
+Change up to 200 contacts at once. Email addresses can't be changed here. The account's automations may message the customer. Check statusCodes for the ones that failed.
 
 **Risk:** `write`
 

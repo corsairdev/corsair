@@ -93,6 +93,7 @@ export const endpoints = {
 		create: operation('contacts.create'),
 		update: operation('contacts.update'),
 		delete: operation('contacts.delete'),
+		updateAndMerge: operation('contacts.updateAndMerge'),
 		createMany: operation('contacts.createMany'),
 		updateMany: operation('contacts.updateMany'),
 		deleteMany: operation('contacts.deleteMany'),
@@ -306,7 +307,6 @@ export const endpoints = {
 		update: operation('pointTriggers.update'),
 		delete: operation('pointTriggers.delete'),
 		listEventTypes: operation('pointTriggers.listEventTypes'),
-		deleteEvents: operation('pointTriggers.deleteEvents'),
 	},
 	pointGroups: {
 		list: operation('pointGroups.list'),

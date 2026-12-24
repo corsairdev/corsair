@@ -98,10 +98,6 @@ function reason(status: number) {
 			return 'rejected the request fields';
 		case 401:
 			return 'could not authenticate the account';
-		case 403:
-			return 'denied access';
-		case 404:
-			return 'could not find the record';
 		case 409:
 			return 'conflicts with the current state';
 		case 429:

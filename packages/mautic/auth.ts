@@ -30,17 +30,25 @@ async function exchange(credentials: Credentials): Promise<Token> {
 		throw new Error('Mautic sign-in failed: the service did not answer.');
 	}
 	if (!response.ok) {
-		await response.body?.cancel();
+		const refusal = (await response.json().catch(() => null)) as {
+			error?: unknown;
+		} | null;
+		// Some servers answer 400 to a wrong key. That is still a failed sign-in.
+		const status = /^(invalid_client|invalid_grant|unauthorized_client)$/.test(
+			String(refusal?.error),
+		)
+			? 401
+			: response.status;
 		throw new ApiError(
 			{ method: 'POST', url: 'sign-in' },
 			{
 				url: 'sign-in',
 				ok: false,
-				status: response.status,
+				status,
 				statusText: 'Request failed',
 				body: undefined,
 			},
-			`Mautic sign-in failed (${response.status}). Check the public and secret key, and that they were created for OAuth 2.`,
+			`Mautic sign-in failed (${status}). Check the public and secret key, and that they were created for OAuth 2.`,
 			{ retryAfter: retryAfter(response) },
 		);
 	}

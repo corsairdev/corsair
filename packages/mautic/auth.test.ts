@@ -164,3 +164,28 @@ it.each([
 ])('refuses %s', (pasted) => {
 	expect(() => serverRoot(pasted)).toThrow('Enter the address');
 });
+
+it('counts a wrong key as a failed sign-in, whatever the status, and nothing else', async () => {
+	const fresh = (key: string) =>
+		createCorsair({
+			plugins: [
+				mautic({
+					...{
+						key: 'fixture',
+						clientId: '1_3f8kq0examplepublickey0000000000000',
+						server: 'https://mautic.example.com',
+					},
+					key,
+					permissions: { mode: 'open' },
+				}),
+			],
+		}).mautic.api.tags.list({ limit: 1 });
+	mock.mockResolvedValueOnce(
+		Response.json({ error: 'invalid_client' }, { status: 400 }),
+	);
+	await expect(fresh('wrong')).rejects.toMatchObject({ status: 401 });
+	mock.mockResolvedValueOnce(
+		Response.json({ error: 'invalid_request' }, { status: 400 }),
+	);
+	await expect(fresh('odd')).rejects.toMatchObject({ status: 400 });
+});

@@ -651,6 +651,138 @@
     "risk": "destructive"
   },
   {
+    "id": "contacts.updateAndMerge",
+    "method": "PATCH",
+    "path": "/contacts/47/edit",
+    "query": [],
+    "args": {
+      "id": 47,
+      "fields": {
+        "email": "alex@example.org"
+      }
+    },
+    "body": {
+      "email": "alex@example.org"
+    },
+    "response": {
+      "contact": {
+        "id": 47,
+        "isPublished": true,
+        "dateAdded": "2015-07-21T12:27:12-05:00",
+        "createdBy": 1,
+        "createdByUser": "Joe Smith",
+        "dateModified": "2015-07-21T14:12:03-05:00",
+        "modifiedBy": 1,
+        "modifiedByUser": "Joe Smith",
+        "owner": {
+          "id": 1,
+          "Username": "joesmith",
+          "firstName": "Joe",
+          "lastName": "Smith"
+        },
+        "points": 10,
+        "lastActive": "2015-07-21T14:19:37-05:00",
+        "dateIdentified": "2015-07-21T12:27:12-05:00",
+        "color": "ab5959",
+        "ipAddresses": {
+          "111.111.111.111": {
+            "ipAddress": "111.111.111.111",
+            "ipDetails": {
+              "city": "",
+              "region": "",
+              "country": "",
+              "latitude": "",
+              "longitude": "",
+              "isp": "",
+              "organization": "",
+              "timezone": ""
+            }
+          }
+        },
+        "fields": {
+          "core": {
+            "title": {
+              "id": "1",
+              "label": "Title",
+              "alias": "title",
+              "type": "lookup",
+              "group": "core",
+              "value": "Mr"
+            },
+            "firstname": {
+              "id": "2",
+              "label": "First Name",
+              "alias": "firstname",
+              "type": "text",
+              "group": "core",
+              "value": "Jim"
+            },
+            "...": {
+              "...": "..."
+            }
+          },
+          "social": {
+            "twitter": {
+              "id": "17",
+              "label": "Twitter",
+              "alias": "twitter",
+              "type": "text",
+              "group": "social",
+              "value": "jimcontact"
+            },
+            "...": {
+              "...": "..."
+            }
+          },
+          "personal": [],
+          "professional": [],
+          "all": {
+            "title": "Mr",
+            "firstname": "Jim",
+            "twitter": "jimcontact",
+            "...": "..."
+          }
+        },
+        "tags": [
+          {
+            "tag": "aTag"
+          },
+          {
+            "tag": "bTag"
+          }
+        ],
+        "utmtags": [
+          {
+            "id": 1,
+            "query": {
+              "page": "asd",
+              "cid": "fb1"
+            },
+            "referer": "https://example.com/",
+            "remoteHost": "example.com",
+            "UserAgent": "Mozilla/5.0 (Windows NT 10.0; WOW64; rv:50.0) Gecko/20100101 Firefox/50.0",
+            "utmCampaign": "abcampaign",
+            "utmContent": "page",
+            "utmMedium": "social",
+            "utmSource": "fb",
+            "utmTerm": "test1"
+          }
+        ],
+        "doNotContact": [
+          {
+            "id": 2,
+            "reason": 2,
+            "comments": "",
+            "channel": "email",
+            "channelId": null
+          }
+        ]
+      }
+    },
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
     "id": "contacts.createMany",
     "method": "POST",
     "path": "/contacts/batch/new",
@@ -3904,10 +4036,94 @@
     "path": "/campaigns/new",
     "query": [],
     "args": {
-      "name": "Welcome"
+      "name": "Welcome",
+      "lists": [
+        {
+          "id": 3
+        }
+      ],
+      "events": [
+        {
+          "id": "new1",
+          "name": "Send welcome email",
+          "type": "email.send",
+          "eventType": "action",
+          "order": 1,
+          "triggerMode": "immediate",
+          "properties": {
+            "email": 7
+          }
+        }
+      ],
+      "canvasSettings": {
+        "nodes": [
+          {
+            "id": "new1",
+            "positionX": "650",
+            "positionY": "189"
+          },
+          {
+            "id": "lists",
+            "positionX": "629",
+            "positionY": "65"
+          }
+        ],
+        "connections": [
+          {
+            "sourceId": "lists",
+            "targetId": "new1",
+            "anchors": {
+              "source": "leadsource",
+              "target": "top"
+            }
+          }
+        ]
+      }
     },
     "body": {
       "name": "Welcome",
+      "lists": [
+        {
+          "id": 3
+        }
+      ],
+      "events": [
+        {
+          "id": "new1",
+          "name": "Send welcome email",
+          "type": "email.send",
+          "eventType": "action",
+          "order": 1,
+          "triggerMode": "immediate",
+          "properties": {
+            "email": 7
+          }
+        }
+      ],
+      "canvasSettings": {
+        "nodes": [
+          {
+            "id": "new1",
+            "positionX": "650",
+            "positionY": "189"
+          },
+          {
+            "id": "lists",
+            "positionX": "629",
+            "positionY": "65"
+          }
+        ],
+        "connections": [
+          {
+            "sourceId": "lists",
+            "targetId": "new1",
+            "anchors": {
+              "source": "leadsource",
+              "target": "top"
+            }
+          }
+        ]
+      },
       "isPublished": false
     },
     "response": {
@@ -8597,39 +8813,6 @@
     },
     "status": 200,
     "risk": "read"
-  },
-  {
-    "id": "pointTriggers.deleteEvents",
-    "method": "DELETE",
-    "path": "/points/triggers/1/events/delete",
-    "query": [["events[0]", "1"]],
-    "args": {
-      "id": 1,
-      "events": [1]
-    },
-    "body": null,
-    "response": {
-      "trigger": {
-        "id": 1,
-        "name": "Hot lead",
-        "description": null,
-        "points": 100,
-        "color": "a0acb8",
-        "isPublished": false,
-        "triggerExistingLeads": false,
-        "events": [
-          {
-            "id": 1,
-            "name": "Tag",
-            "type": "lead.changetags",
-            "order": 1,
-            "properties": {}
-          }
-        ]
-      }
-    },
-    "status": 200,
-    "risk": "destructive"
   },
   {
     "id": "pointGroups.list",

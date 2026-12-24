@@ -230,6 +230,16 @@ describe('Mautic behaviour', () => {
 		}
 	});
 
+	it('asks for what Mautic needs to save a campaign or user', () => {
+		const { lists: _, ...noSource } = row('campaigns.create').args as {
+			lists: object[];
+		};
+		refuses('campaigns.create', noSource);
+		refuses('campaigns.create', { name: 'Welcome', lists: [{ id: 1 }] });
+		refuses('campaigns.update', { id: 1, events: [{ id: 1 }] });
+		refuses('users.update', { id: 1, username: 'sam' });
+	});
+
 	it('writes filters the way PHP reads them', async () => {
 		mock.mockResolvedValueOnce(vendorReply({ total: 0, contacts: [] }));
 		await app.mautic.api.contacts.list({
@@ -253,6 +263,15 @@ describe('Mautic behaviour', () => {
 	it('keeps consent and targets out of the field values', () => {
 		refuses('contacts.update', { id: 1, fields: { doNotContact: [] } });
 		refuses('contacts.update', { id: 1, fields: { id: 2 } });
+		// Mautic merges two contacts that end up with the same address.
+		refuses('contacts.update', {
+			id: 1,
+			fields: { email: 'alex@example.org' },
+		});
+		refuses('contacts.updateMany', {
+			contacts: [{ id: 1, fields: { email: 'alex@example.org' } }],
+		});
+		refuses('emails.create', { name: 'a', subject: 'b', sendToDnc: true });
 		refuses('contacts.createMany', { contacts: [] });
 		refuses('contacts.get', { id: '../users' });
 	});
