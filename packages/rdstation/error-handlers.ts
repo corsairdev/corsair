@@ -12,7 +12,9 @@ export const errorHandlers = {
 				!(error instanceof ApiError) ||
 				!Object.hasOwn(routes, error.request.url) ||
 				routes[error.request.url as keyof typeof routes].riskLevel !== 'read' ||
-				(error.retryAfter ?? 0) > 60_000
+				(error.retryAfter ?? 0) > 60_000 ||
+				// used up for the day, whatever Retry-After says
+				error.body?.quotaHours
 			)
 				return { maxRetries: 0 };
 			return {

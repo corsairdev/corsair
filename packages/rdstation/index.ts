@@ -21,6 +21,7 @@ export const rdstationAuthConfig = {
 	managed: {},
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://api.rd.services/auth/token';
+const defaultAuthType = 'oauth_2' as const;
 export type RdstationPluginOptions = {
 	key?: string;
 	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
@@ -44,7 +45,7 @@ export type RdstationPlugin<T extends RdstationPluginOptions> = CorsairPlugin<
 	typeof endpoints,
 	{},
 	T,
-	'oauth_2',
+	typeof defaultAuthType,
 	typeof rdstationAuthConfig
 >;
 
@@ -55,7 +56,7 @@ export function rdstation<const T extends RdstationPluginOptions>(
 ): RdstationPlugin<T> {
 	const options = {
 		...incoming,
-		authType: incoming.authType ?? ('oauth_2' as const),
+		authType: incoming.authType ?? defaultAuthType,
 	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};

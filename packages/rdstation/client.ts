@@ -11,17 +11,14 @@ function retryAfter(r: Response) {
 	const ms = /^\d+$/.test(h) ? Number(h) * 1000 : Date.parse(h) - Date.now();
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
-// {"error":"'lead_limiter' rate limit exceeded for 86400 second(s) period for key 'lead@…'",
-// "remaining_time":43067}. The text holds a contact's email, so only the period leaves here.
-function quota(failure: unknown) {
+// "'lead_limiter' rate limit exceeded for 86400 second(s) period for key 'lead@…'"
+// The text holds a contact's email, so only the period leaves here.
+function quotaHours(failure: unknown) {
 	if (!failure || typeof failure !== 'object' || !('error' in failure)) return;
 	const seconds = Number(
 		/exceeded for (\d+) second/.exec(String(failure.error))?.[1],
 	);
-	if (!(seconds > 60)) return;
-	const left =
-		'remaining_time' in failure ? Number(failure.remaining_time) : Number.NaN;
-	return { hours: Math.ceil(seconds / 3600), wait: (left || seconds) * 1000 };
+	return seconds > 60 ? Math.ceil(seconds / 3600) : undefined;
 }
 export async function send(
 	key: string,
@@ -111,7 +108,7 @@ export async function send(
 			422: 'Check the supplied values',
 			429: 'Rate limit reached',
 		};
-		const spent = status === 429 ? quota(failure) : undefined;
+		const hours = status === 429 ? quotaHours(failure) : undefined;
 		const reason =
 			' ' +
 			(label[status] ??
@@ -120,19 +117,32 @@ export async function send(
 			/^[A-Za-z0-9_.:-]{1,96}$/.test(code) &&
 			!code.includes(key)
 				? ' (' + code + ')'
+				: '') +
+			// The path comes from the reference, such as $.payload.tags.
+			(error &&
+			typeof error === 'object' &&
+			typeof error.path === 'string' &&
+			/^[\w$.]{1,80}$/.test(error.path)
+				? ' at ' + error.path
 				: '');
 		throw new ApiError(
 			{ method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { quotaHours: hours },
+			},
 			'RD Station ' +
 				id +
 				' failed (' +
 				status +
 				')' +
 				reason +
-				(spent ? '. This limit covers ' + spent.hours + ' hours.' : '') +
+				(hours ? '. This limit covers ' + hours + ' hours.' : '') +
 				(status >= 500 || status === 408 ? warning : ''),
-			{ retryAfter: retryAfter(response) ?? spent?.wait },
+			{ retryAfter: retryAfter(response) },
 		);
 	}
 

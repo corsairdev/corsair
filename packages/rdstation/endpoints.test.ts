@@ -147,7 +147,7 @@ it('does not retry a limit that covers a day', async () => {
 				usage: 25,
 				remaining_time: 43067,
 			},
-			{ status: 429 },
+			{ status: 429, headers: { 'Retry-After': '4' } },
 		),
 	);
 	const error = await endpoints.fields
@@ -159,6 +159,26 @@ it('does not retry a limit that covers a day', async () => {
 	expect(await errorHandlers.RATE_LIMIT.handler(error as ApiError)).toEqual({
 		maxRetries: 0,
 	});
+});
+it('does not take an empty answer or a refused token for a working sign-in', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(''))
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(
+			// What RD Station answers to a wrong token.
+			Response.json(
+				{
+					error: 'invalid_token',
+					error_description: 'The access token is invalid or has expired',
+				},
+				{ status: 401 },
+			),
+		);
+	const check = () => endpoints.fields.list({ key } as never, {});
+	await expect(check()).rejects.toThrow('response');
+	await expect(check()).rejects.toThrow('response');
+	await expect(check()).rejects.toMatchObject({ status: 401 });
 });
 it('takes a conversion key without a database', async () => {
 	const spy = jest
@@ -190,20 +210,26 @@ it('rejects unsafe credentials, mixed auth, invalid segments and missing lists',
 	);
 });
 it('retains error codes and retry delays without echoing contacts', async () => {
-	const spy = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				{ errors: [{ error_type: 'LIMIT_REACHED', error_message: 'private' }] },
-				{ status: 429, headers: { 'Retry-After': '4' } },
-			),
-		);
+	const spy = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				errors: [
+					{
+						error_type: 'LIMIT_REACHED',
+						error_message: 'private',
+						path: '$.payload.tags',
+					},
+				],
+			},
+			{ status: 429, headers: { 'Retry-After': '4' } },
+		),
+	);
 	await expect(
 		endpoints.fields.list({ key } as never, {}),
 	).rejects.toMatchObject({
 		status: 429,
 		retryAfter: 4000,
-		message: expect.stringContaining('LIMIT_REACHED'),
+		message: expect.stringContaining('(LIMIT_REACHED) at $.payload.tags'),
 	});
 	spy.mockRejectedValueOnce(new Error('private'));
 	await expect(
