@@ -36,6 +36,7 @@ export const routes = {
 			'Replace the callback and event filters. The new address will receive contact data.',
 	},
 	'subscriptions.delete': {
+		empty: true,
 		method: 'DELETE',
 		path: '/integrations/webhooks/{uuid}',
 		query: [],
@@ -79,6 +80,7 @@ export const routes = {
 			'Replace every tag on a contact with the supplied list. Tags left out are removed, and changes can start automations.',
 	},
 	'contacts.delete': {
+		empty: true,
 		method: 'DELETE',
 		path: '/platform/contacts/{identifier}:{value}',
 		query: [],
@@ -339,6 +341,7 @@ export const routes = {
 		description: 'Update a catalog source and start syncing its products.',
 	},
 	'catalogs.delete': {
+		empty: true,
 		method: 'DELETE',
 		path: '/platform/catalog_feeds/{feedId}',
 		query: [],
@@ -374,6 +377,7 @@ export const routes = {
 			'Edit the field definition. Changing the type or available choices can invalidate existing values.',
 	},
 	'fields.delete': {
+		empty: true,
 		method: 'DELETE',
 		path: '/platform/contacts/fields/{uuid}',
 		query: [],

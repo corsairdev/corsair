@@ -46,7 +46,7 @@ it('exchanges a code with a registered confidential client', async () => {
 	expect(mock).toHaveBeenCalledWith(
 		expect.objectContaining({
 			hostname: 'api.rd.services',
-			path: '/auth/token?token_by=code',
+			path: '/auth/token',
 			method: 'POST',
 		}),
 		expect.any(Function),
@@ -112,12 +112,13 @@ it.each(['managed', 'oauth_2'] as const)(
 				if (String(url) === tokenUrl) {
 					seen.push('refresh');
 					if (authType === 'oauth_2') {
-						expect(
-							new URLSearchParams(String(init?.body)).get('refresh_token'),
-						).toBe('original');
-						expect(
-							new URLSearchParams(String(init?.body)).get('client_secret'),
-						).toBe('secret');
+						expect(new Headers(init?.headers).get('Content-Type')).toContain(
+							'json',
+						);
+						expect(JSON.parse(String(init?.body))).toMatchObject({
+							refresh_token: 'original',
+							client_secret: 'secret',
+						});
 					}
 					return Response.json({
 						access_token: 'next',

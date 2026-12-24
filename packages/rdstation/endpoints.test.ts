@@ -6,14 +6,13 @@ import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { rdstation } from './index';
 
+type Value = z.infer<ReturnType<typeof z.json>>;
 type Case = {
 	id: string;
 	method: string;
 	url: string;
-	// Keys depend on the selected route and its validated input schema.
-	args: Record<string, unknown>;
-	// Request and response shapes vary by operation and are checked at runtime.
-	response: unknown;
+	args: Record<string, Value>;
+	response: Value;
 };
 const cases: Case[] = JSON.parse(
 	readFileSync(__dirname + '/wire.json', 'utf8'),
@@ -33,7 +32,7 @@ it.each(cases)(
 				endpoints[group] as Record<
 					string,
 					// Each operation validates the decoded reply with its own response schema.
-					(ctx: never, args: never) => Promise<unknown>
+					(ctx: never, args: never) => Promise<Value>
 				>
 			)[action]!;
 		const spy = jest
@@ -238,4 +237,33 @@ it('retains error codes and retry delays without echoing contacts', async () => 
 		}),
 	).rejects.toThrow('Check the outcome before retrying');
 	expect(spy).toHaveBeenCalledTimes(2);
+});
+
+it('never reports a finished change as failed', async () => {
+	const add = () =>
+		endpoints.contacts.create({ key } as never, {
+			body: { email: 'sam@example.org' },
+		});
+	const remove = () =>
+		endpoints.contacts.delete({ key } as never, {
+			identifier: 'email',
+			value: 'sam@example.org',
+		});
+	const spy = jest.spyOn(globalThis, 'fetch');
+	for (const [body, text] of [
+		['"text"', 'but its reply was unexpected'],
+		['{"id":', "but its reply couldn't be read"],
+		['<html>', "but its reply couldn't be read"],
+	] as const) {
+		spy.mockResolvedValueOnce(new Response(body));
+		await expect(add()).rejects.toThrow(text);
+	}
+	for (const body of ['', '{}', 'true', '{"id":1}']) {
+		spy.mockResolvedValueOnce(new Response(body));
+		expect(await remove()).toBeNull();
+	}
+	spy.mockResolvedValueOnce(new Response('<html>'));
+	await expect(remove()).rejects.toThrow('RD Station accepted contacts.delete');
+	spy.mockResolvedValueOnce(Response.json({ errors: [{ error_type: 'X' }] }));
+	await expect(remove()).rejects.toThrow('RD Station refused contacts.delete');
 });

@@ -2,9 +2,11 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
+// What a caller or RD Station sent, before a schema has checked it.
+type Unchecked = unknown;
 type Id = keyof typeof routes;
 // Endpoint-specific fields include typed bodies, path and query parameters.
-type Fields = Record<string, unknown>;
+type Fields = Record<string, Unchecked>;
 function retryAfter(r: Response) {
 	const h = r.headers.get('retry-after');
 	if (!h) return;
@@ -13,7 +15,7 @@ function retryAfter(r: Response) {
 }
 // "'lead_limiter' rate limit exceeded for 86400 second(s) period for key 'lead@…'"
 // The text holds a contact's email, so only the period leaves here.
-function quotaHours(failure: unknown) {
+function quotaHours(failure: Unchecked) {
 	if (!failure || typeof failure !== 'object' || !('error' in failure)) return;
 	const seconds = Number(
 		/exceeded for (\d+) second/.exec(String(failure.error))?.[1],
@@ -25,7 +27,7 @@ export async function send(
 	id: Id,
 	args: Fields,
 	// Each operation validates the decoded reply with its own response schema.
-): Promise<unknown> {
+): Promise<Unchecked> {
 	const conversion = key?.startsWith('conversion ');
 	if (conversion !== (id === 'conversions.submitWithKey'))
 		throw new AuthMissingError('rdstation', conversion ? 'oauth_2' : 'api_key');
@@ -81,7 +83,7 @@ export async function send(
 	if (!response.ok) {
 		const status = response.status;
 		// Request and response shapes vary by operation and are checked at runtime.
-		const failure: unknown = await response.json().catch(() => undefined);
+		const failure: Unchecked = await response.json().catch(() => undefined);
 		const error =
 			typeof failure === 'object' &&
 			failure !== null &&
@@ -147,14 +149,29 @@ export async function send(
 	}
 
 	// Request and response shapes vary by operation and are checked at runtime.
-	let value: unknown;
+	let value: Unchecked;
 	try {
 		const text = await response.text();
 		value = text.trim() ? JSON.parse(text) : null;
 	} catch {
 		throw new Error(
-			'RD Station ' + id + ' returned an invalid response.' + warning,
+			riskLevel === 'read'
+				? 'RD Station ' + id + ' returned an unreadable reply.'
+				: 'RD Station accepted ' +
+						id +
+						", but its reply couldn't be read." +
+						warning,
 		);
+	}
+	// Nothing useful comes back from a delete, so any answer without an error is a success.
+	if ('empty' in routes[id]) {
+		if (
+			value &&
+			typeof value === 'object' &&
+			('errors' in value || 'error' in value)
+		)
+			throw new Error('RD Station refused ' + id + '.' + warning);
+		return null;
 	}
 	// Only webhook records and feed definitions can contain stored destination credentials.
 	function clean(record: object) {

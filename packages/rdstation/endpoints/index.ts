@@ -35,10 +35,11 @@ function operation<K extends Id>(
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(
-				'Invalid or empty RD Station ' +
-					id +
-					' response.' +
-					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
+				riskLevel === 'read'
+					? 'Invalid or empty RD Station ' + id + ' response.'
+					: 'RD Station accepted ' +
+							id +
+							', but its reply was unexpected. Check the outcome before retrying.',
 			);
 		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as Output<K>;

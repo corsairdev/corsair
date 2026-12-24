@@ -66,7 +66,7 @@ export function rdstation<const T extends RdstationPluginOptions>(
 		oauthConfig: {
 			providerName: 'RD Station Marketing',
 			authUrl: 'https://api.rd.services/auth/dialog',
-			tokenUrl: 'https://api.rd.services/auth/token?token_by=code',
+			tokenUrl,
 			scopes: [],
 			requiresRegisteredRedirect: true,
 			tokenAuthMethod: 'body',
@@ -110,6 +110,8 @@ export function rdstation<const T extends RdstationPluginOptions>(
 					plugin: 'rdstation',
 					tokenUrl,
 					tokenAuthMethod: 'body',
+					// RD Station documents its token calls as JSON.
+					bodyFormat: 'json',
 				});
 			}
 			// Without a database there is no stored auth type, only the options.
