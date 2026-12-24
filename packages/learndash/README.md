@@ -21,15 +21,16 @@ pnpm add @corsair-dev/learndash
 | `courses.create` | `learndash.api.courses.create` | `destructive` | Create a course with any setting, and publish it if status says so. Learners see it, and an open or free course lets people in at once. |
 | `courses.createDraft` | `learndash.api.courses.createDraft` | `write` | Write a course as a draft. Learners do not see it until courses.update publishes it. |
 | `courses.get` | `learndash.api.courses.get` | `read` | Get one course with its text and settings. |
-| `courses.getSteps` | `learndash.api.courses.getSteps` | `read` | Get the outline of a course: its lessons, topics and quizzes in order. |
+| `courses.getSteps` | `learndash.api.courses.getSteps` | `read` | Get the outline of a course in the order learners see it: lessons, the topics and quizzes in each, and the quizzes at the end. |
 | `courses.list` | `learndash.api.courses.list` | `read` | List courses. |
 | `courses.listGroups` | `learndash.api.courses.listGroups` | `read` | List the groups that give a course. |
 | `courses.listPrerequisites` | `learndash.api.courses.listPrerequisites` | `read` | List the courses someone must finish before this one. |
+| `courses.listSteps` | `learndash.api.courses.listSteps` | `read` | See the steps of a course another way: as one ordered list, by type, or with the parents of each step. |
 | `courses.listUsers` | `learndash.api.courses.listUsers` | `read` | List the people in a course. |
 | `courses.remove` | `learndash.api.courses.remove` | `destructive` | Move a course to the trash, or delete it for good with force. |
 | `courses.removeGroups` | `learndash.api.courses.removeGroups` | `destructive` | Take a course out of groups. People who had it only through them lose access. Each one gets its own result. |
 | `courses.removeUsers` | `learndash.api.courses.removeUsers` | `destructive` | Take people out of a course. They lose access. LearnDash answers with an empty list when it worked. |
-| `courses.setSteps` | `learndash.api.courses.setSteps` | `destructive` | Set the whole outline of a course. Any lesson, topic or quiz you leave out drops out of the course. Keys are IDs. |
+| `courses.setSteps` | `learndash.api.courses.setSteps` | `destructive` | Set the whole outline of a course, in order. Any lesson, topic or quiz you leave out drops out of the course, so read courses.getSteps right before and change that. |
 | `courses.update` | `learndash.api.courses.update` | `destructive` | Publish or hide a course, or change its price, access rules, dates or certificate. Fields you leave out stay. With expire_access_delete_progress on, learners lose their progress when access ends. |
 | `courses.updateContent` | `learndash.api.courses.updateContent` | `write` | Edit the title, text, image or categories of a course. Learners see a change to something already published. Settings stay as they are. |
 | `essays.get` | `learndash.api.essays.get` | `read` | Get one essay answer. |
@@ -64,18 +65,18 @@ pnpm add @corsair-dev/learndash
 | `questions.list` | `learndash.api.questions.list` | `read` | List questions. The quiz field says which quiz each belongs to. |
 | `questions.remove` | `learndash.api.questions.remove` | `destructive` | Move a quiz question to the trash, or delete it for good with force. |
 | `questions.update` | `learndash.api.questions.update` | `destructive` | Publish or hide a quiz question, or change its type, answers or points. Fields you leave out stay. answers replaces every answer. |
-| `questions.updateContent` | `learndash.api.questions.updateContent` | `write` | Edit the title, text, image or categories of a quiz question. Learners see a change to something already published. Settings stay as they are. |
+| `questions.updateContent` | `learndash.api.questions.updateContent` | `write` | Edit the title, text or image of a quiz question. Learners see a change to something already published. Settings stay as they are. |
 | `quizzes.create` | `learndash.api.quizzes.create` | `destructive` | Create a quiz with any setting, and publish it if status says so. Learners can take it, and it can email them and you. |
 | `quizzes.createDraft` | `learndash.api.quizzes.createDraft` | `write` | Write a quiz as a draft. Learners do not see it until quizzes.update publishes it. |
 | `quizzes.get` | `learndash.api.quizzes.get` | `read` | Get one quiz with its text and settings. |
 | `quizzes.getStatistic` | `learndash.api.quizzes.getStatistic` | `read` | Get one saved attempt at a quiz. |
 | `quizzes.getStatisticQuestion` | `learndash.api.quizzes.getStatisticQuestion` | `read` | See what a learner answered to one question. |
-| `quizzes.list` | `learndash.api.quizzes.list` | `read` | List quizzes. Set course, lesson or topic for one of them. |
+| `quizzes.list` | `learndash.api.quizzes.list` | `read` | List quizzes. Set course for one course, and lesson or topic as well to narrow it down. |
 | `quizzes.listStatisticQuestions` | `learndash.api.quizzes.listStatisticQuestions` | `read` | See what a learner answered to each question in one attempt. |
 | `quizzes.listStatistics` | `learndash.api.quizzes.listStatistics` | `read` | List the saved attempts at a quiz with points and right and wrong answers. The quiz needs statistics turned on. |
 | `quizzes.remove` | `learndash.api.quizzes.remove` | `destructive` | Move a quiz to the trash, or delete it for good with force. |
 | `quizzes.update` | `learndash.api.quizzes.update` | `destructive` | Publish or hide a quiz, or change its passing score, attempts, timing, emails or result settings. Fields you leave out stay. |
-| `quizzes.updateContent` | `learndash.api.quizzes.updateContent` | `write` | Edit the title, text, image or categories of a quiz. Learners see a change to something already published. Settings stay as they are. |
+| `quizzes.updateContent` | `learndash.api.quizzes.updateContent` | `write` | Edit the title, text or image of a quiz. Learners see a change to something already published. Settings stay as they are. |
 | `settings.listPriceTypes` | `learndash.api.settings.listPriceTypes` | `read` | List the price types a course or group can have. |
 | `settings.listProgressStatuses` | `learndash.api.settings.listProgressStatuses` | `read` | List the progress statuses and their names. |
 | `settings.listProgressStatusesByType` | `learndash.api.settings.listProgressStatusesByType` | `read` | List the progress statuses of one kind of step, such as sfwd-quiz. |
@@ -83,7 +84,7 @@ pnpm add @corsair-dev/learndash
 | `topics.create` | `learndash.api.topics.create` | `destructive` | Create a topic, a step inside a lesson with any setting, and publish it if status says so. Learners in the course see it. |
 | `topics.createDraft` | `learndash.api.topics.createDraft` | `write` | Write a topic, a step inside a lesson as a draft. Learners do not see it until topics.update publishes it. |
 | `topics.get` | `learndash.api.topics.get` | `read` | Get one topic with its text and settings. |
-| `topics.list` | `learndash.api.topics.list` | `read` | List topics. Set course or lesson for one of them. |
+| `topics.list` | `learndash.api.topics.list` | `read` | List topics. Set course for one course, and lesson as well to narrow it down. |
 | `topics.remove` | `learndash.api.topics.remove` | `destructive` | Move a topic to the trash, or delete it for good with force. |
 | `topics.update` | `learndash.api.topics.update` | `destructive` | Publish or hide a topic, or change its video, assignment, timer or release settings. Fields you leave out stay. |
 | `topics.updateContent` | `learndash.api.topics.updateContent` | `write` | Edit the title, text, image or categories of a topic. Learners see a change to something already published. Settings stay as they are. |
