@@ -1722,6 +1722,7 @@ export const BaseProviders = [
 	'wiza',
 	'woocommerce',
 	'woodpeckerco',
+	'word',
 	'wordpress',
 	'workable',
 	'workato',
@@ -3502,6 +3503,7 @@ export const ProviderDisplayNames = {
 	wiza: 'Wiza',
 	woocommerce: 'WooCommerce',
 	woodpeckerco: 'Woodpecker Co',
+	word: 'Word',
 	wordpress: 'WordPress',
 	workable: 'Workable',
 	workato: 'Workato',
@@ -5289,6 +5291,7 @@ export type AllProviders =
 	| 'wiza'
 	| 'woocommerce'
 	| 'woodpeckerco'
+	| 'word'
 	| 'wordpress'
 	| 'workable'
 	| 'workato'
