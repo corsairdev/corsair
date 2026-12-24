@@ -1,0 +1,1273 @@
+---
+title: "Immich API: Assets"
+sidebarTitle: "Assets"
+description: "Immich API reference for Assets: 23 `immich.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Immich API reference](/plugins/immich/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkUploads
+
+`assets.checkUploads`
+
+Check by SHA-1 checksum which files the library already holds, before uploading.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.assets.checkUploads({
+	assets: [{ checksum: 'example', id: 'abc123' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[]` | Yes | Assets to check |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  checksum: string,
+  id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  action?: string | number | null,
+  assetId?: string | number | null,
+  id?: string | number | null,
+  isTrashed?: boolean | number | string | null,
+  reason?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copyDetails
+
+`assets.copyDetails`
+
+Copy the albums, favorite mark, shared links, sidecar and stack of one asset to another. A shared link then shows the second asset too, unless sharedLinks is false.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.assets.copyDetails({ sourceId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', targetId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albums` | `boolean` | No | Copy album associations |
+| `favorite` | `boolean` | No | Copy favorite status |
+| `sharedLinks` | `boolean` | No | Copy shared links |
+| `sidecar` | `boolean` | No | Copy sidecar file |
+| `sourceId` | `string \| number` | Yes | Source asset ID |
+| `stack` | `boolean` | No | Copy stack association |
+| `targetId` | `string \| number` | Yes | Target asset ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMetadata
+
+`assets.deleteMetadata`
+
+Delete one custom value stored with an asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.immich.api.assets.deleteMetadata({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Asset ID |
+| `key` | `string \| number` | Yes | Metadata key |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMetadataMany
+
+`assets.deleteMetadataMany`
+
+Delete custom values stored with several assets.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.immich.api.assets.deleteMetadataMany({
+	items: [{ assetId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', key: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | Metadata items to delete |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  assetId: string | number,
+  key: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## deletePermanently
+
+`assets.deletePermanently`
+
+Delete photos and videos for good, without the trash. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.immich.api.assets.deletePermanently({
+	ids: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | IDs to process |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`assets.download`
+
+Download the original photo or video, up to 100 MB.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.assets.download({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `edited` | `boolean` | No | Return edited asset if available |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## edit
+
+`assets.edit`
+
+Crop, rotate or mirror a photo. This replaces all edits made before. The original file stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.assets.edit({
+	id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	edits: [{
+		action: 'crop',
+		parameters: {
+			height: 25,
+			width: 25,
+			x: 25,
+			y: 25,
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `edits` | `object[]` | Yes | List of edit actions to apply (crop, rotate, or mirror) |
+
+<AccordionGroup>
+<Accordion title="edits full type">
+
+```text
+{
+  action: crop | rotate | mirror,
+  parameters: {
+    height: number,
+    width: number,
+    x: number,
+    y: number
+  } | {
+    angle: number
+  } | {
+    axis: horizontal | vertical
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string \| number \| null` | No | — |
+| `edits` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edits full type">
+
+```text
+{
+  action?: string | number | null,
+  id?: string | number | null,
+  parameters?: {
+    height?: number | string | null,
+    width?: number | string | null,
+    x?: number | string | null,
+    y?: number | string | null
+  } | {
+    angle?: number | string | null
+  } | {
+    axis?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`assets.get`
+
+Get one photo or video with its dates, place, camera data, people, tags and stack.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.assets.get({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checksum` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `duplicateId` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `exifInfo` | `object \| null` | No | — |
+| `fileCreatedAt` | `string \| number \| null` | No | — |
+| `fileModifiedAt` | `string \| number \| null` | No | — |
+| `hasMetadata` | `boolean \| number \| string \| null` | No | — |
+| `height` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `isArchived` | `boolean \| number \| string \| null` | No | — |
+| `isEdited` | `boolean \| number \| string \| null` | No | — |
+| `isFavorite` | `boolean \| number \| string \| null` | No | — |
+| `isOffline` | `boolean \| number \| string \| null` | No | — |
+| `isTrashed` | `boolean \| number \| string \| null` | No | — |
+| `libraryId` | `string \| number \| null` | No | — |
+| `livePhotoVideoId` | `string \| number \| null` | No | — |
+| `localDateTime` | `string \| number \| null` | No | — |
+| `originalFileName` | `string \| number \| null` | No | — |
+| `originalMimeType` | `string \| number \| null` | No | — |
+| `originalPath` | `string \| number \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `people` | `object[] \| null` | No | — |
+| `stack` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `thumbhash` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `visibility` | `string \| number \| null` | No | — |
+| `width` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exifInfo full type">
+
+```text
+{
+  city?: string | number | null,
+  country?: string | number | null,
+  dateTimeOriginal?: string | number | null,
+  description?: string | number | null,
+  exifImageHeight?: number | string | null,
+  exifImageWidth?: number | string | null,
+  exposureTime?: string | number | null,
+  fNumber?: number | string | null,
+  fileSizeInByte?: number | string | null,
+  focalLength?: number | string | null,
+  iso?: number | string | null,
+  latitude?: number | string | null,
+  lensModel?: string | number | null,
+  longitude?: number | string | null,
+  make?: string | number | null,
+  model?: string | number | null,
+  modifyDate?: string | number | null,
+  orientation?: string | number | null,
+  projectionType?: string | number | null,
+  rating?: number | string | null,
+  state?: string | number | null,
+  timeZone?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  avatarColor?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  profileChangedAt?: string | number | null,
+  profileImagePath?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="people full type">
+
+```text
+{
+  birthDate?: string | number | null,
+  color?: string | number | null,
+  id?: string | number | null,
+  isFavorite?: boolean | number | string | null,
+  isHidden?: boolean | number | string | null,
+  name?: string | number | null,
+  otherPeople?: {
+    birthDate?: string | number | null,
+    name?: string | number | null,
+    role?: string | number | null,
+    sharedById?: string | number | null
+  }[] | null,
+  sharedBy?: {
+    avatarColor?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    profileChangedAt?: string | number | null,
+    profileImagePath?: string | number | null,
+    role?: string | number | null
+  }[] | null,
+  sharedWith?: {
+    avatarColor?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    profileChangedAt?: string | number | null,
+    profileImagePath?: string | number | null,
+    role?: string | number | null
+  }[] | null,
+  thumbnailPath?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stack full type">
+
+```text
+{
+  assetCount?: number | string | null,
+  id?: string | number | null,
+  primaryAssetId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  color?: string | number | null,
+  createdAt?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  parentId?: string | number | null,
+  updatedAt?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEdits
+
+`assets.getEdits`
+
+Get the crop, rotation and mirroring applied to a photo.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.assets.getEdits({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string \| number \| null` | No | — |
+| `edits` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="edits full type">
+
+```text
+{
+  action?: string | number | null,
+  id?: string | number | null,
+  parameters?: {
+    height?: number | string | null,
+    width?: number | string | null,
+    x?: number | string | null,
+    y?: number | string | null
+  } | {
+    angle?: number | string | null
+  } | {
+    axis?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetadata
+
+`assets.getMetadata`
+
+Get one custom value stored with an asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.assets.getMetadata({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Asset ID |
+| `key` | `string \| number` | Yes | Metadata key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `value` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getStatistics
+
+`assets.getStatistics`
+
+Count your photos and videos.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.assets.getStatistics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isFavorite` | `boolean` | No | Filter by favorite status |
+| `isTrashed` | `boolean` | No | Filter by trash status |
+| `visibility` | `archive \| timeline \| hidden \| locked` | No | Asset visibility |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `videos` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getText
+
+`assets.getText`
+
+Get the text that was read in a photo, with where it stands.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.assets.getText({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assetId?: string | number | null,
+  boxScore?: number | string | null,
+  id?: string | number | null,
+  text?: string | number | null,
+  textScore?: number | string | null,
+  x1?: number | string | null,
+  x2?: number | string | null,
+  x3?: number | string | null,
+  x4?: number | string | null,
+  y1?: number | string | null,
+  y2?: number | string | null,
+  y3?: number | string | null,
+  y4?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getThumbnail
+
+`assets.getThumbnail`
+
+Get a photo, or a frame of a video, as a smaller picture. Size "preview" is large enough to look at, "thumbnail" is small.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.assets.getThumbnail({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `edited` | `boolean` | No | Return edited asset if available |
+| `size` | `preview \| thumbnail` | No | preview is large enough to look at, thumbnail is small. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getVideo
+
+`assets.getVideo`
+
+Download the version of a video that plays in a browser, up to 100 MB.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.assets.getVideo({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## listMetadata
+
+`assets.listMetadata`
+
+List the custom data apps have stored with an asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.assets.listMetadata({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | number | null,
+  updatedAt?: string | number | null,
+  value?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeEdits
+
+`assets.removeEdits`
+
+Remove all edits from a photo, so it looks like the original again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.assets.removeEdits({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## runJob
+
+`assets.runJob`
+
+Run a job again for some assets: detect faces, read the metadata, make thumbnails or convert videos. Detecting faces again can change who is tagged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.assets.runJob({
+	assetIds: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+	name: 'refresh-faces',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetIds` | `(string \| number)[]` | Yes | Asset IDs |
+| `name` | `refresh-faces \| refresh-metadata \| regenerate-thumbnail \| transcode-video` | Yes | Job name |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setMetadata
+
+`assets.setMetadata`
+
+Store custom values with an asset, by key. A key that exists is overwritten.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.assets.setMetadata({
+	id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	items: [{
+		key: 'example',
+		value: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `items` | `object[]` | Yes | Metadata items to upsert |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  key: string,
+  value: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | number | null,
+  updatedAt?: string | number | null,
+  value?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setMetadataMany
+
+`assets.setMetadataMany`
+
+Store custom values with several assets. A key that exists is overwritten.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.assets.setMetadataMany({
+	items: [{
+		assetId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+		key: 'example',
+		value: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | Metadata items to upsert |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  assetId: string | number,
+  key: string,
+  value: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assetId?: string | number | null,
+  key?: string | number | null,
+  updatedAt?: string | number | null,
+  value?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## trash
+
+`assets.trash`
+
+Move photos and videos to the trash. trash.restoreAssets brings them back until the server empties it, after 30 days unless its settings differ.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.assets.trash({
+	ids: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | IDs to process |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`assets.update`
+
+Change the date, place, description, rating, favorite mark or visibility of one photo or video. Only the fields sent are changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.assets.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `dateTimeOriginal` | `string` | No | Original date and time |
+| `description` | `string \| null` | No | Asset description |
+| `isFavorite` | `boolean` | No | Mark as favorite |
+| `latitude` | `number` | No | Latitude coordinate |
+| `livePhotoVideoId` | `string \| number \| null` | No | Live photo video ID |
+| `longitude` | `number` | No | Longitude coordinate |
+| `rating` | `number \| null` | No | Rating in range [1-5] (starred), -1 (rejected), or null (unrated) |
+| `visibility` | `timeline \| archive \| hidden` | No | Where it shows: in the timeline, only in the archive, or nowhere. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checksum` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `duplicateId` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `exifInfo` | `object \| null` | No | — |
+| `fileCreatedAt` | `string \| number \| null` | No | — |
+| `fileModifiedAt` | `string \| number \| null` | No | — |
+| `hasMetadata` | `boolean \| number \| string \| null` | No | — |
+| `height` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `isArchived` | `boolean \| number \| string \| null` | No | — |
+| `isEdited` | `boolean \| number \| string \| null` | No | — |
+| `isFavorite` | `boolean \| number \| string \| null` | No | — |
+| `isOffline` | `boolean \| number \| string \| null` | No | — |
+| `isTrashed` | `boolean \| number \| string \| null` | No | — |
+| `libraryId` | `string \| number \| null` | No | — |
+| `livePhotoVideoId` | `string \| number \| null` | No | — |
+| `localDateTime` | `string \| number \| null` | No | — |
+| `originalFileName` | `string \| number \| null` | No | — |
+| `originalMimeType` | `string \| number \| null` | No | — |
+| `originalPath` | `string \| number \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `people` | `object[] \| null` | No | — |
+| `stack` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `thumbhash` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `visibility` | `string \| number \| null` | No | — |
+| `width` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exifInfo full type">
+
+```text
+{
+  city?: string | number | null,
+  country?: string | number | null,
+  dateTimeOriginal?: string | number | null,
+  description?: string | number | null,
+  exifImageHeight?: number | string | null,
+  exifImageWidth?: number | string | null,
+  exposureTime?: string | number | null,
+  fNumber?: number | string | null,
+  fileSizeInByte?: number | string | null,
+  focalLength?: number | string | null,
+  iso?: number | string | null,
+  latitude?: number | string | null,
+  lensModel?: string | number | null,
+  longitude?: number | string | null,
+  make?: string | number | null,
+  model?: string | number | null,
+  modifyDate?: string | number | null,
+  orientation?: string | number | null,
+  projectionType?: string | number | null,
+  rating?: number | string | null,
+  state?: string | number | null,
+  timeZone?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  avatarColor?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  profileChangedAt?: string | number | null,
+  profileImagePath?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="people full type">
+
+```text
+{
+  birthDate?: string | number | null,
+  color?: string | number | null,
+  id?: string | number | null,
+  isFavorite?: boolean | number | string | null,
+  isHidden?: boolean | number | string | null,
+  name?: string | number | null,
+  otherPeople?: {
+    birthDate?: string | number | null,
+    name?: string | number | null,
+    role?: string | number | null,
+    sharedById?: string | number | null
+  }[] | null,
+  sharedBy?: {
+    avatarColor?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    profileChangedAt?: string | number | null,
+    profileImagePath?: string | number | null,
+    role?: string | number | null
+  }[] | null,
+  sharedWith?: {
+    avatarColor?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    profileChangedAt?: string | number | null,
+    profileImagePath?: string | number | null,
+    role?: string | number | null
+  }[] | null,
+  thumbnailPath?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stack full type">
+
+```text
+{
+  assetCount?: number | string | null,
+  id?: string | number | null,
+  primaryAssetId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  color?: string | number | null,
+  createdAt?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  parentId?: string | number | null,
+  updatedAt?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`assets.updateMany`
+
+Change the date, place, description, rating, favorite mark or visibility of several photos and videos at once. Every one of them gets the values sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.assets.updateMany({
+	ids: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateTimeOriginal` | `string` | No | Original date and time |
+| `dateTimeRelative` | `number` | No | Relative time offset in minutes |
+| `description` | `string \| null` | No | Asset description |
+| `duplicateId` | `string \| number \| null` | No | Duplicate ID |
+| `ids` | `(string \| number)[]` | Yes | Asset IDs to update |
+| `isFavorite` | `boolean` | No | Mark as favorite |
+| `latitude` | `number` | No | Latitude coordinate |
+| `longitude` | `number` | No | Longitude coordinate |
+| `rating` | `number \| null` | No | Rating in range [1-5] (starred), -1 (rejected), or null (unrated) |
+| `timeZone` | `string` | No | Time zone (IANA timezone) |
+| `visibility` | `timeline \| archive \| hidden` | No | Where it shows: in the timeline, only in the archive, or nowhere. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## upload
+
+`assets.upload`
+
+Upload a photo or video of up to 100 MB, with the dates it was made and changed. A file that is already in the library is not stored twice: the status is then "duplicate" and the id is that of the existing one.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.assets.upload({
+	assetData: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	fileCreatedAt: '2024-01-01T00:00:00.000Z',
+	fileModifiedAt: '2024-01-01T00:00:00.000Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetData` | `string \| object` | Yes | The photo or video, up to 100 MB. |
+| `duration` | `number` | No | Duration in milliseconds (for videos) |
+| `fileCreatedAt` | `string` | Yes | When it was made, such as 2026-12-24T10:00:00Z. |
+| `fileModifiedAt` | `string` | Yes | When the file was last changed, such as 2026-12-24T10:00:00Z. |
+| `filename` | `string` | No | Name to store it under. The name of the file is used without it. |
+| `isFavorite` | `boolean` | No | Mark as favorite |
+| `livePhotoVideoId` | `string \| number` | No | Live photo video ID |
+| `metadata` | `object[]` | No | Asset metadata items |
+| `sidecarData` | `string \| object` | No | An XMP file with metadata for it. |
+| `visibility` | `timeline \| archive \| hidden` | No | Where it shows: in the timeline, only in the archive, or nowhere. |
+
+<AccordionGroup>
+<Accordion title="assetData full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  value: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="sidecarData full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+

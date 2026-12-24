@@ -1,0 +1,298 @@
+---
+title: "Immich API: Libraries"
+sidebarTitle: "Libraries"
+description: "Immich API reference for Libraries: 8 `immich.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Immich API reference](/plugins/immich/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`libraries.create`
+
+Create an external library for a user. libraries.scan then reads its folders.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.libraries.create({ ownerId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclusionPatterns` | `string[]` | No | Exclusion patterns (max 128) |
+| `importPaths` | `string[]` | No | Import paths (max 128) |
+| `name` | `string` | No | Library name |
+| `ownerId` | `string \| number` | Yes | Owner user ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetCount` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `exclusionPatterns` | `(string \| number)[] \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `importPaths` | `(string \| number)[] \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `refreshedAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`libraries.delete`
+
+Delete an external library with all its assets in Immich. The files on disk stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.immich.api.libraries.delete({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`libraries.get`
+
+Get one external library.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.libraries.get({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetCount` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `exclusionPatterns` | `(string \| number)[] \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `importPaths` | `(string \| number)[] \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `refreshedAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getStatistics
+
+`libraries.getStatistics`
+
+Count the files and storage of an external library.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.libraries.getStatistics({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `photos` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `usage` | `number \| string \| null` | No | — |
+| `videos` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`libraries.list`
+
+List external libraries, which show files from folders on the server. Needs an administrator's key.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.libraries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assetCount?: number | string | null,
+  createdAt?: string | number | null,
+  exclusionPatterns?: (string | number)[] | null,
+  id?: string | number | null,
+  importPaths?: (string | number)[] | null,
+  name?: string | number | null,
+  ownerId?: string | number | null,
+  refreshedAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## scan
+
+`libraries.scan`
+
+Scan the folders of an external library. New files are added and missing ones go to the trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.libraries.scan({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`libraries.update`
+
+Change the name, folders or excluded patterns of an external library. The lists sent replace the old ones, and assets that no longer match go to the trash at the next scan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.libraries.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `exclusionPatterns` | `string[]` | No | Exclusion patterns (max 128) |
+| `importPaths` | `string[]` | No | Import paths (max 128) |
+| `name` | `string` | No | Library name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetCount` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `exclusionPatterns` | `(string \| number)[] \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `importPaths` | `(string \| number)[] \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `refreshedAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## validate
+
+`libraries.validate`
+
+Check whether the server can read the folders for an external library.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.libraries.validate({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `exclusionPatterns` | `string[]` | No | Exclusion patterns (max 128) |
+| `importPaths` | `string[]` | No | Import paths to validate (max 128) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importPaths` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="importPaths full type">
+
+```text
+{
+  importPath?: string | number | null,
+  isValid?: boolean | number | string | null,
+  message?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

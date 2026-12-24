@@ -1,0 +1,915 @@
+---
+title: "Immich API: Shared Links"
+sidebarTitle: "Shared Links"
+description: "Immich API reference for Shared Links: 7 `immich.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Immich API reference](/plugins/immich/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAssets
+
+`sharedLinks.addAssets`
+
+Show more assets through a shared link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.sharedLinks.addAssets({
+	id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	assetIds: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `assetIds` | `(string \| number)[]` | Yes | Asset IDs |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assetId?: string | number | null,
+  error?: string | number | null,
+  success?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`sharedLinks.create`
+
+Make a public link to an album (type ALBUM with albumId) or to some assets (type INDIVIDUAL with assetIds). Anyone who has it can open it, so set a password or an end date where that matters. It opens at /share/ and the key in the answer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.sharedLinks.create({ type: 'INDIVIDUAL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albumId` | `string \| number` | No | Album ID (for album sharing) |
+| `allowDownload` | `boolean` | No | Allow downloads |
+| `allowUpload` | `boolean` | No | Allow uploads |
+| `assetIds` | `(string \| number)[]` | No | Asset IDs (for individual assets) |
+| `description` | `string \| null` | No | Link description |
+| `expiresAt` | `string \| null` | No | Expiration date |
+| `password` | `string \| null` | No | Link password |
+| `showMetadata` | `boolean` | No | Show metadata |
+| `slug` | `string \| null` | No | Custom URL slug |
+| `type` | `ALBUM \| INDIVIDUAL` | Yes | Shared link type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `album` | `object \| null` | No | — |
+| `allowDownload` | `boolean \| number \| string \| null` | No | — |
+| `allowUpload` | `boolean \| number \| string \| null` | No | — |
+| `assets` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `expiresAt` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `key` | `string \| number \| null` | No | — |
+| `password` | `string \| number \| null` | No | — |
+| `showMetadata` | `boolean \| number \| string \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="album full type">
+
+```text
+{
+  albumName?: string | number | null,
+  albumThumbnailAssetId?: string | number | null,
+  albumUsers?: {
+    role?: string | number | null,
+    user?: {
+      avatarColor?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      profileChangedAt?: string | number | null,
+      profileImagePath?: string | number | null
+    } | null
+  }[] | null,
+  assetCount?: number | string | null,
+  contributorCounts?: {
+    assetCount?: number | string | null,
+    userId?: string | number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  description?: string | number | null,
+  endDate?: string | number | null,
+  hasSharedLink?: boolean | number | string | null,
+  id?: string | number | null,
+  isActivityEnabled?: boolean | number | string | null,
+  isPinned?: boolean | number | string | null,
+  lastModifiedAssetTimestamp?: string | number | null,
+  order?: string | number | null,
+  shared?: boolean | number | string | null,
+  startDate?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  checksum?: string | number | null,
+  createdAt?: string | number | null,
+  duplicateId?: string | number | null,
+  duration?: number | string | null,
+  exifInfo?: {
+    city?: string | number | null,
+    country?: string | number | null,
+    dateTimeOriginal?: string | number | null,
+    description?: string | number | null,
+    exifImageHeight?: number | string | null,
+    exifImageWidth?: number | string | null,
+    exposureTime?: string | number | null,
+    fNumber?: number | string | null,
+    fileSizeInByte?: number | string | null,
+    focalLength?: number | string | null,
+    iso?: number | string | null,
+    latitude?: number | string | null,
+    lensModel?: string | number | null,
+    longitude?: number | string | null,
+    make?: string | number | null,
+    model?: string | number | null,
+    modifyDate?: string | number | null,
+    orientation?: string | number | null,
+    projectionType?: string | number | null,
+    rating?: number | string | null,
+    state?: string | number | null,
+    timeZone?: string | number | null
+  } | null,
+  fileCreatedAt?: string | number | null,
+  fileModifiedAt?: string | number | null,
+  hasMetadata?: boolean | number | string | null,
+  height?: number | string | null,
+  id?: string | number | null,
+  isArchived?: boolean | number | string | null,
+  isEdited?: boolean | number | string | null,
+  isFavorite?: boolean | number | string | null,
+  isOffline?: boolean | number | string | null,
+  isTrashed?: boolean | number | string | null,
+  libraryId?: string | number | null,
+  livePhotoVideoId?: string | number | null,
+  localDateTime?: string | number | null,
+  originalFileName?: string | number | null,
+  originalMimeType?: string | number | null,
+  originalPath?: string | number | null,
+  owner?: {
+    avatarColor?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    profileChangedAt?: string | number | null,
+    profileImagePath?: string | number | null
+  } | null,
+  ownerId?: string | number | null,
+  people?: {
+    birthDate?: string | number | null,
+    color?: string | number | null,
+    id?: string | number | null,
+    isFavorite?: boolean | number | string | null,
+    isHidden?: boolean | number | string | null,
+    name?: string | number | null,
+    otherPeople?: {
+      birthDate?: string | number | null,
+      name?: string | number | null,
+      role?: string | number | null,
+      sharedById?: string | number | null
+    }[] | null,
+    sharedBy?: {
+      avatarColor?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      profileChangedAt?: string | number | null,
+      profileImagePath?: string | number | null,
+      role?: string | number | null
+    }[] | null,
+    sharedWith?: {
+      avatarColor?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      profileChangedAt?: string | number | null,
+      profileImagePath?: string | number | null,
+      role?: string | number | null
+    }[] | null,
+    thumbnailPath?: string | number | null,
+    updatedAt?: string | number | null
+  }[] | null,
+  stack?: {
+    assetCount?: number | string | null,
+    id?: string | number | null,
+    primaryAssetId?: string | number | null
+  } | null,
+  tags?: {
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    parentId?: string | number | null,
+    updatedAt?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  thumbhash?: string | number | null,
+  type?: string | number | null,
+  updatedAt?: string | number | null,
+  visibility?: string | number | null,
+  width?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sharedLinks.delete`
+
+Delete a shared link, so it stops working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.immich.api.sharedLinks.delete({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`sharedLinks.get`
+
+Get one shared link.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.sharedLinks.get({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `album` | `object \| null` | No | — |
+| `allowDownload` | `boolean \| number \| string \| null` | No | — |
+| `allowUpload` | `boolean \| number \| string \| null` | No | — |
+| `assets` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `expiresAt` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `key` | `string \| number \| null` | No | — |
+| `password` | `string \| number \| null` | No | — |
+| `showMetadata` | `boolean \| number \| string \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="album full type">
+
+```text
+{
+  albumName?: string | number | null,
+  albumThumbnailAssetId?: string | number | null,
+  albumUsers?: {
+    role?: string | number | null,
+    user?: {
+      avatarColor?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      profileChangedAt?: string | number | null,
+      profileImagePath?: string | number | null
+    } | null
+  }[] | null,
+  assetCount?: number | string | null,
+  contributorCounts?: {
+    assetCount?: number | string | null,
+    userId?: string | number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  description?: string | number | null,
+  endDate?: string | number | null,
+  hasSharedLink?: boolean | number | string | null,
+  id?: string | number | null,
+  isActivityEnabled?: boolean | number | string | null,
+  isPinned?: boolean | number | string | null,
+  lastModifiedAssetTimestamp?: string | number | null,
+  order?: string | number | null,
+  shared?: boolean | number | string | null,
+  startDate?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  checksum?: string | number | null,
+  createdAt?: string | number | null,
+  duplicateId?: string | number | null,
+  duration?: number | string | null,
+  exifInfo?: {
+    city?: string | number | null,
+    country?: string | number | null,
+    dateTimeOriginal?: string | number | null,
+    description?: string | number | null,
+    exifImageHeight?: number | string | null,
+    exifImageWidth?: number | string | null,
+    exposureTime?: string | number | null,
+    fNumber?: number | string | null,
+    fileSizeInByte?: number | string | null,
+    focalLength?: number | string | null,
+    iso?: number | string | null,
+    latitude?: number | string | null,
+    lensModel?: string | number | null,
+    longitude?: number | string | null,
+    make?: string | number | null,
+    model?: string | number | null,
+    modifyDate?: string | number | null,
+    orientation?: string | number | null,
+    projectionType?: string | number | null,
+    rating?: number | string | null,
+    state?: string | number | null,
+    timeZone?: string | number | null
+  } | null,
+  fileCreatedAt?: string | number | null,
+  fileModifiedAt?: string | number | null,
+  hasMetadata?: boolean | number | string | null,
+  height?: number | string | null,
+  id?: string | number | null,
+  isArchived?: boolean | number | string | null,
+  isEdited?: boolean | number | string | null,
+  isFavorite?: boolean | number | string | null,
+  isOffline?: boolean | number | string | null,
+  isTrashed?: boolean | number | string | null,
+  libraryId?: string | number | null,
+  livePhotoVideoId?: string | number | null,
+  localDateTime?: string | number | null,
+  originalFileName?: string | number | null,
+  originalMimeType?: string | number | null,
+  originalPath?: string | number | null,
+  owner?: {
+    avatarColor?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    profileChangedAt?: string | number | null,
+    profileImagePath?: string | number | null
+  } | null,
+  ownerId?: string | number | null,
+  people?: {
+    birthDate?: string | number | null,
+    color?: string | number | null,
+    id?: string | number | null,
+    isFavorite?: boolean | number | string | null,
+    isHidden?: boolean | number | string | null,
+    name?: string | number | null,
+    otherPeople?: {
+      birthDate?: string | number | null,
+      name?: string | number | null,
+      role?: string | number | null,
+      sharedById?: string | number | null
+    }[] | null,
+    sharedBy?: {
+      avatarColor?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      profileChangedAt?: string | number | null,
+      profileImagePath?: string | number | null,
+      role?: string | number | null
+    }[] | null,
+    sharedWith?: {
+      avatarColor?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      profileChangedAt?: string | number | null,
+      profileImagePath?: string | number | null,
+      role?: string | number | null
+    }[] | null,
+    thumbnailPath?: string | number | null,
+    updatedAt?: string | number | null
+  }[] | null,
+  stack?: {
+    assetCount?: number | string | null,
+    id?: string | number | null,
+    primaryAssetId?: string | number | null
+  } | null,
+  tags?: {
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    parentId?: string | number | null,
+    updatedAt?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  thumbhash?: string | number | null,
+  type?: string | number | null,
+  updatedAt?: string | number | null,
+  visibility?: string | number | null,
+  width?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sharedLinks.list`
+
+List your shared links. A link opens at /share/ and its key on the server, or at /s/ and its slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.sharedLinks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albumId` | `string \| number` | No | Filter by album ID |
+| `id` | `string \| number` | No | Filter by shared link ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  album?: {
+    albumName?: string | number | null,
+    albumThumbnailAssetId?: string | number | null,
+    albumUsers?: {
+      role?: string | number | null,
+      user?: {
+        avatarColor?: string | number | null,
+        email?: string | number | null,
+        id?: string | number | null,
+        name?: string | number | null,
+        profileChangedAt?: string | number | null,
+        profileImagePath?: string | number | null
+      } | null
+    }[] | null,
+    assetCount?: number | string | null,
+    contributorCounts?: {
+      assetCount?: number | string | null,
+      userId?: string | number | null
+    }[] | null,
+    createdAt?: string | number | null,
+    description?: string | number | null,
+    endDate?: string | number | null,
+    hasSharedLink?: boolean | number | string | null,
+    id?: string | number | null,
+    isActivityEnabled?: boolean | number | string | null,
+    isPinned?: boolean | number | string | null,
+    lastModifiedAssetTimestamp?: string | number | null,
+    order?: string | number | null,
+    shared?: boolean | number | string | null,
+    startDate?: string | number | null,
+    updatedAt?: string | number | null
+  } | null,
+  allowDownload?: boolean | number | string | null,
+  allowUpload?: boolean | number | string | null,
+  assets?: {
+    checksum?: string | number | null,
+    createdAt?: string | number | null,
+    duplicateId?: string | number | null,
+    duration?: number | string | null,
+    exifInfo?: {
+      city?: string | number | null,
+      country?: string | number | null,
+      dateTimeOriginal?: string | number | null,
+      description?: string | number | null,
+      exifImageHeight?: number | string | null,
+      exifImageWidth?: number | string | null,
+      exposureTime?: string | number | null,
+      fNumber?: number | string | null,
+      fileSizeInByte?: number | string | null,
+      focalLength?: number | string | null,
+      iso?: number | string | null,
+      latitude?: number | string | null,
+      lensModel?: string | number | null,
+      longitude?: number | string | null,
+      make?: string | number | null,
+      model?: string | number | null,
+      modifyDate?: string | number | null,
+      orientation?: string | number | null,
+      projectionType?: string | number | null,
+      rating?: number | string | null,
+      state?: string | number | null,
+      timeZone?: string | number | null
+    } | null,
+    fileCreatedAt?: string | number | null,
+    fileModifiedAt?: string | number | null,
+    hasMetadata?: boolean | number | string | null,
+    height?: number | string | null,
+    id?: string | number | null,
+    isArchived?: boolean | number | string | null,
+    isEdited?: boolean | number | string | null,
+    isFavorite?: boolean | number | string | null,
+    isOffline?: boolean | number | string | null,
+    isTrashed?: boolean | number | string | null,
+    libraryId?: string | number | null,
+    livePhotoVideoId?: string | number | null,
+    localDateTime?: string | number | null,
+    originalFileName?: string | number | null,
+    originalMimeType?: string | number | null,
+    originalPath?: string | number | null,
+    owner?: {
+      avatarColor?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      profileChangedAt?: string | number | null,
+      profileImagePath?: string | number | null
+    } | null,
+    ownerId?: string | number | null,
+    people?: {
+      birthDate?: string | number | null,
+      color?: string | number | null,
+      id?: string | number | null,
+      isFavorite?: boolean | number | string | null,
+      isHidden?: boolean | number | string | null,
+      name?: string | number | null,
+      otherPeople?: {
+        birthDate?: string | number | null,
+        name?: string | number | null,
+        role?: string | number | null,
+        sharedById?: string | number | null
+      }[] | null,
+      sharedBy?: {
+        avatarColor?: string | number | null,
+        email?: string | number | null,
+        id?: string | number | null,
+        name?: string | number | null,
+        profileChangedAt?: string | number | null,
+        profileImagePath?: string | number | null,
+        role?: string | number | null
+      }[] | null,
+      sharedWith?: {
+        avatarColor?: string | number | null,
+        email?: string | number | null,
+        id?: string | number | null,
+        name?: string | number | null,
+        profileChangedAt?: string | number | null,
+        profileImagePath?: string | number | null,
+        role?: string | number | null
+      }[] | null,
+      thumbnailPath?: string | number | null,
+      updatedAt?: string | number | null
+    }[] | null,
+    stack?: {
+      assetCount?: number | string | null,
+      id?: string | number | null,
+      primaryAssetId?: string | number | null
+    } | null,
+    tags?: {
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      parentId?: string | number | null,
+      updatedAt?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    thumbhash?: string | number | null,
+    type?: string | number | null,
+    updatedAt?: string | number | null,
+    visibility?: string | number | null,
+    width?: number | string | null
+  }[] | null,
+  createdAt?: string | number | null,
+  description?: string | number | null,
+  expiresAt?: string | number | null,
+  id?: string | number | null,
+  key?: string | number | null,
+  password?: string | number | null,
+  showMetadata?: boolean | number | string | null,
+  slug?: string | number | null,
+  type?: string | number | null,
+  userId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeAssets
+
+`sharedLinks.removeAssets`
+
+Take assets out of a shared link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.sharedLinks.removeAssets({
+	id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	assetIds: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `assetIds` | `(string \| number)[]` | Yes | Asset IDs |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assetId?: string | number | null,
+  error?: string | number | null,
+  success?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`sharedLinks.update`
+
+Change the password, end date, slug or rights of a shared link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.sharedLinks.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `allowDownload` | `boolean` | No | Allow downloads |
+| `allowUpload` | `boolean` | No | Allow uploads |
+| `description` | `string \| null` | No | Link description |
+| `expiresAt` | `string \| null` | No | Expiration date |
+| `password` | `string \| null` | No | Link password |
+| `showMetadata` | `boolean` | No | Show metadata |
+| `slug` | `string \| null` | No | Custom URL slug |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `album` | `object \| null` | No | — |
+| `allowDownload` | `boolean \| number \| string \| null` | No | — |
+| `allowUpload` | `boolean \| number \| string \| null` | No | — |
+| `assets` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `expiresAt` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `key` | `string \| number \| null` | No | — |
+| `password` | `string \| number \| null` | No | — |
+| `showMetadata` | `boolean \| number \| string \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="album full type">
+
+```text
+{
+  albumName?: string | number | null,
+  albumThumbnailAssetId?: string | number | null,
+  albumUsers?: {
+    role?: string | number | null,
+    user?: {
+      avatarColor?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      profileChangedAt?: string | number | null,
+      profileImagePath?: string | number | null
+    } | null
+  }[] | null,
+  assetCount?: number | string | null,
+  contributorCounts?: {
+    assetCount?: number | string | null,
+    userId?: string | number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  description?: string | number | null,
+  endDate?: string | number | null,
+  hasSharedLink?: boolean | number | string | null,
+  id?: string | number | null,
+  isActivityEnabled?: boolean | number | string | null,
+  isPinned?: boolean | number | string | null,
+  lastModifiedAssetTimestamp?: string | number | null,
+  order?: string | number | null,
+  shared?: boolean | number | string | null,
+  startDate?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  checksum?: string | number | null,
+  createdAt?: string | number | null,
+  duplicateId?: string | number | null,
+  duration?: number | string | null,
+  exifInfo?: {
+    city?: string | number | null,
+    country?: string | number | null,
+    dateTimeOriginal?: string | number | null,
+    description?: string | number | null,
+    exifImageHeight?: number | string | null,
+    exifImageWidth?: number | string | null,
+    exposureTime?: string | number | null,
+    fNumber?: number | string | null,
+    fileSizeInByte?: number | string | null,
+    focalLength?: number | string | null,
+    iso?: number | string | null,
+    latitude?: number | string | null,
+    lensModel?: string | number | null,
+    longitude?: number | string | null,
+    make?: string | number | null,
+    model?: string | number | null,
+    modifyDate?: string | number | null,
+    orientation?: string | number | null,
+    projectionType?: string | number | null,
+    rating?: number | string | null,
+    state?: string | number | null,
+    timeZone?: string | number | null
+  } | null,
+  fileCreatedAt?: string | number | null,
+  fileModifiedAt?: string | number | null,
+  hasMetadata?: boolean | number | string | null,
+  height?: number | string | null,
+  id?: string | number | null,
+  isArchived?: boolean | number | string | null,
+  isEdited?: boolean | number | string | null,
+  isFavorite?: boolean | number | string | null,
+  isOffline?: boolean | number | string | null,
+  isTrashed?: boolean | number | string | null,
+  libraryId?: string | number | null,
+  livePhotoVideoId?: string | number | null,
+  localDateTime?: string | number | null,
+  originalFileName?: string | number | null,
+  originalMimeType?: string | number | null,
+  originalPath?: string | number | null,
+  owner?: {
+    avatarColor?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    profileChangedAt?: string | number | null,
+    profileImagePath?: string | number | null
+  } | null,
+  ownerId?: string | number | null,
+  people?: {
+    birthDate?: string | number | null,
+    color?: string | number | null,
+    id?: string | number | null,
+    isFavorite?: boolean | number | string | null,
+    isHidden?: boolean | number | string | null,
+    name?: string | number | null,
+    otherPeople?: {
+      birthDate?: string | number | null,
+      name?: string | number | null,
+      role?: string | number | null,
+      sharedById?: string | number | null
+    }[] | null,
+    sharedBy?: {
+      avatarColor?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      profileChangedAt?: string | number | null,
+      profileImagePath?: string | number | null,
+      role?: string | number | null
+    }[] | null,
+    sharedWith?: {
+      avatarColor?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      profileChangedAt?: string | number | null,
+      profileImagePath?: string | number | null,
+      role?: string | number | null
+    }[] | null,
+    thumbnailPath?: string | number | null,
+    updatedAt?: string | number | null
+  }[] | null,
+  stack?: {
+    assetCount?: number | string | null,
+    id?: string | number | null,
+    primaryAssetId?: string | number | null
+  } | null,
+  tags?: {
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    parentId?: string | number | null,
+    updatedAt?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  thumbhash?: string | number | null,
+  type?: string | number | null,
+  updatedAt?: string | number | null,
+  visibility?: string | number | null,
+  width?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

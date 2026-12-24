@@ -1,0 +1,214 @@
+---
+title: "Immich API: Queues"
+sidebarTitle: "Queues"
+description: "Immich API reference for Queues: 5 `immich.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Immich API reference](/plugins/immich/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## empty
+
+`queues.empty`
+
+Remove the waiting jobs from a queue, and the failed ones with failed true.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.immich.api.queues.empty({ name: 'thumbnailGeneration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | Queue name |
+| `failed` | `boolean` | No | If true, will also remove failed jobs from the queue. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`queues.get`
+
+Get one work queue.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.queues.get({ name: 'thumbnailGeneration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | Queue name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isPaused` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  active?: number | string | null,
+  completed?: number | string | null,
+  delayed?: number | string | null,
+  failed?: number | string | null,
+  paused?: number | string | null,
+  waiting?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`queues.list`
+
+List the work queues of the server, with how many jobs wait, run or failed. Needs an administrator's key.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.queues.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  isPaused?: boolean | number | string | null,
+  name?: string | number | null,
+  statistics?: {
+    active?: number | string | null,
+    completed?: number | string | null,
+    delayed?: number | string | null,
+    failed?: number | string | null,
+    paused?: number | string | null,
+    waiting?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listJobs
+
+`queues.listJobs`
+
+List the jobs in a queue.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.queues.listJobs({ name: 'thumbnailGeneration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | Queue name |
+| `status` | `(active \| failed \| completed \| delayed \| waiting)[]` | No | Filter jobs by status |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: Record<string, JsonValue> | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  timestamp?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`queues.update`
+
+Pause a queue or let it go on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.queues.update({ name: 'thumbnailGeneration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | Queue name |
+| `isPaused` | `boolean` | No | Whether to pause the queue |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isPaused` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  active?: number | string | null,
+  completed?: number | string | null,
+  delayed?: number | string | null,
+  failed?: number | string | null,
+  paused?: number | string | null,
+  waiting?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

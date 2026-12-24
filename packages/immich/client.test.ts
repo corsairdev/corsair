@@ -1,0 +1,167 @@
+import { send, server } from './client';
+
+const options = JSON.stringify({
+	baseUrl: 'https://photos.example.org',
+	key: 'fixture',
+});
+const id = '3f1b6c0e-6a55-4c1c-9d0e-5b1c6a7d8e90';
+
+let calls: { url: string; init: RequestInit }[];
+let replies: Response[];
+const json = (body: object, status = 200) =>
+	new Response(JSON.stringify(body), { status });
+
+beforeEach(() => {
+	calls = [];
+	replies = [];
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+		calls.push({ url: String(url), init: init ?? {} });
+		return replies.shift() ?? json({});
+	});
+});
+afterEach(() => jest.restoreAllMocks());
+
+test.each([
+	['https://photos.example.org', 'https://photos.example.org'],
+	['photos.example.org/', 'https://photos.example.org'],
+	['https://photos.example.org/api/', 'https://photos.example.org'],
+	['https://example.org/immich/api', 'https://example.org/immich'],
+	['https://photos.example.org/?a=1#b', 'https://photos.example.org'],
+	['http://localhost:2283', 'http://localhost:2283'],
+])('reads the server address %s', (raw, expected) => {
+	expect(server(raw)).toBe(expected);
+});
+
+test.each([
+	'http://photos.example.org',
+	'https://user:pass@photos.example.org',
+	'https://photos.example.org\\@evil.example',
+	'ftp://photos.example.org',
+	'https://',
+])('refuses the server address %s', (raw) => {
+	expect(() => server(raw)).toThrow('Invalid server URL');
+});
+
+const noRoute = () =>
+	json({ message: `Cannot PATCH /api/tags/${id}`, statusCode: 404 }, 404);
+
+test('uses PUT on a server from before Immich 4', async () => {
+	replies = [noRoute(), json({ id })];
+	await expect(
+		send(options, 'tags.update', { id, color: '#ff0000' }),
+	).resolves.toEqual({ id });
+	expect(calls.map(({ init }) => init.method)).toEqual(['PATCH', 'PUT']);
+	expect(calls[1]?.url).toBe(calls[0]?.url);
+	expect(calls[1]?.init.body).toBe('{"color":"#ff0000"}');
+});
+
+test('does not send a change again for any other failure', async () => {
+	for (const [status, message] of [
+		[404, 'Tag not found'],
+		[500, 'Internal server error'],
+		[400, `Cannot PATCH /api/tags/${id}`],
+	] as const) {
+		calls = [];
+		replies = [json({ message }, status)];
+		await expect(
+			send(options, 'tags.update', { id, color: null }),
+		).rejects.toThrow(`(${status})`);
+		expect(calls).toHaveLength(1);
+	}
+});
+
+test('names the permission a key lacks', async () => {
+	replies = [
+		json({ message: 'Missing required permission: album.create' }, 403),
+	];
+	await expect(
+		send(options, 'albums.create', { albumName: 'Italy' }),
+	).rejects.toThrow('the API key lacks the permission album.create');
+});
+
+test('names the values the server refused, not what was in them', async () => {
+	replies = [
+		json(
+			{
+				message: 'Validation failed',
+				errors: [
+					{ code: 'custom', path: ['assetIds', 0], message: 'secret-value' },
+				],
+			},
+			400,
+		),
+	];
+	const failed = send(options, 'albums.create', { albumName: 'Italy' });
+	await expect(failed).rejects.toThrow('Check assetIds.0.');
+	await expect(failed).rejects.not.toThrow('secret-value');
+});
+
+test('uploads a photo with its dates and custom data', async () => {
+	replies = [json({ id, status: 'created' }, 201)];
+	const metadata = [{ key: 'app', value: { album: 'Italy' } }];
+	await send(options, 'assets.upload', {
+		assetData: {
+			base64: Buffer.from('photo').toString('base64'),
+			filename: 'a.jpg',
+			contentType: 'image/jpeg',
+		},
+		fileCreatedAt: '2026-12-24T10:00:00Z',
+		fileModifiedAt: '2026-12-24T10:00:00Z',
+		isFavorite: true,
+		metadata,
+	});
+	const form = calls[0]?.init.body;
+	if (!(form instanceof FormData)) throw new Error('not a form');
+	expect(calls[0]?.url).toBe('https://photos.example.org/api/assets');
+	expect(form.get('metadata')).toBe(JSON.stringify(metadata));
+	expect(form.get('isFavorite')).toBe('true');
+	expect(form.get('fileCreatedAt')).toBe('2026-12-24T10:00:00Z');
+	const file = form.get('assetData');
+	if (!(file instanceof File)) throw new Error('not a file');
+	expect([file.name, file.type, await file.text()]).toEqual([
+		'a.jpg',
+		'image/jpeg',
+		'photo',
+	]);
+});
+
+test('leaves passwords out of settings and links', async () => {
+	replies = [
+		json({
+			oauth: { clientId: 'a', clientSecret: 's1' },
+			notifications: {
+				apprise: { username: 'b', password: 's2' },
+				smtp: { transport: { host: 'mail', password: 's3' } },
+			},
+		}),
+		json([
+			{ id, key: 'link', password: 's4' },
+			{ id, key: 'open', password: null },
+		]),
+		json({ appriseNotifications: { enabled: true, urls: ['tgram://s5'] } }),
+	];
+	const seen = [
+		await send(options, 'adminConfig.get', {}),
+		await send(options, 'sharedLinks.list', {}),
+		await send(options, 'users.getPreferences', {}),
+	];
+	expect(JSON.stringify(seen)).not.toMatch(/s[1-5]/);
+	expect(seen[1]).toEqual([
+		{ id, key: 'link', password: '[set]' },
+		{ id, key: 'open', password: null },
+	]);
+	expect(seen[0]).toMatchObject({ oauth: { clientId: 'a' } });
+});
+
+test('deletes for good only when asked to', async () => {
+	replies = [
+		new Response(null, { status: 204 }),
+		new Response(null, { status: 204 }),
+	];
+	await send(options, 'assets.trash', { ids: [id] });
+	await send(options, 'assets.deletePermanently', { ids: [id] });
+	expect(calls.map(({ init }) => init.body)).toEqual([
+		JSON.stringify({ ids: [id] }),
+		JSON.stringify({ ids: [id], force: true }),
+	]);
+});

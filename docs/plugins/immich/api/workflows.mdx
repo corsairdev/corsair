@@ -1,0 +1,403 @@
+---
+title: "Immich API: Workflows"
+sidebarTitle: "Workflows"
+description: "Immich API reference for Workflows: 8 `immich.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Immich API reference](/plugins/immich/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflows.create`
+
+Create a workflow. Unless enabled is false, it starts to act on assets right away. The methods for its steps come from plugins.listMethods.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.workflows.create({ trigger: 'AssetCreate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Workflow description |
+| `enabled` | `boolean` | No | Workflow enabled |
+| `logging` | `boolean` | No | Workflow logs run results |
+| `name` | `string \| null` | No | Workflow name |
+| `steps` | `object[]` | No | — |
+| `trigger` | `AssetCreate \| AssetMetadataExtraction \| AssetOcrExtraction \| AssetTagged` | Yes | Workflow trigger type |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  config: Record<string, JsonValue> | null,
+  enabled?: boolean,
+  method: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `logging` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `trigger` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  config?: Record<string, JsonValue> | null,
+  enabled?: boolean | number | string | null,
+  method?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Delete a workflow.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.immich.api.workflows.delete({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`workflows.get`
+
+Get one workflow with its steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.workflows.get({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `logging` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `trigger` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  config?: Record<string, JsonValue> | null,
+  enabled?: boolean | number | string | null,
+  method?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTemplate
+
+`workflows.getTemplate`
+
+Get a workflow without its ids, to copy it to another account.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.workflows.getTemplate({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `steps` | `object[]` | Yes | — |
+| `trigger` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  config?: Record<string, JsonValue> | null,
+  enabled?: boolean | number | string | null,
+  method?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+List workflows, which act on their own when an asset is added or tagged.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.workflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | Workflow description |
+| `enabled` | `boolean` | No | Workflow enabled |
+| `id` | `string \| number` | No | Workflow ID |
+| `logging` | `boolean` | No | Workflow logs run results |
+| `name` | `string` | No | Workflow name |
+| `trigger` | `AssetCreate \| AssetMetadataExtraction \| AssetOcrExtraction \| AssetTagged` | No | Workflow trigger type |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  description?: string | number | null,
+  enabled?: boolean | number | string | null,
+  id?: string | number | null,
+  logging?: boolean | number | string | null,
+  name?: string | number | null,
+  steps?: {
+    config?: Record<string, JsonValue> | null,
+    enabled?: boolean | number | string | null,
+    method?: string | number | null
+  }[] | null,
+  trigger?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLogs
+
+`workflows.listLogs`
+
+List the last runs of a workflow. Logging has to be on for it.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.workflows.listLogs({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `before` | `string` | No | Filter by runs before a date/time |
+| `limit` | `number` | No | Maximum number of logs |
+| `result` | `completed \| halted \| error` | No | Filter by run result |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  at?: string | number | null,
+  id?: string | number | null,
+  lastStep?: {
+    index?: number | string | null,
+    method?: string | number | null
+  } | null,
+  result?: string | number | null,
+  triggerDataId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTriggers
+
+`workflows.listTriggers`
+
+List what can start a workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.workflows.listTriggers({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  trigger?: string | number | null,
+  types?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workflows.update`
+
+Change a workflow, or turn it on or off. Steps sent here replace all steps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.workflows.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `description` | `string \| null` | No | Workflow description |
+| `enabled` | `boolean` | No | Workflow enabled |
+| `logging` | `boolean` | No | Workflow logs run results |
+| `name` | `string \| null` | No | Workflow name |
+| `steps` | `object[]` | No | — |
+| `trigger` | `AssetCreate \| AssetMetadataExtraction \| AssetOcrExtraction \| AssetTagged` | No | Workflow trigger type |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  config: Record<string, JsonValue> | null,
+  enabled?: boolean,
+  method: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `logging` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `trigger` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  config?: Record<string, JsonValue> | null,
+  enabled?: boolean | number | string | null,
+  method?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
