@@ -49,13 +49,14 @@ const incoming = z.object({
 		campaign_id: maybeId,
 	}),
 });
+const optionalId = ref.nullish();
 const normalized = z.object({
 	kind: z.enum(Object.keys(events) as Event[]),
 	eventId: z.string(),
 	occurredAt: z.string().nullish(),
-	paymentId: maybeId,
-	contactId: maybeId,
-	campaignId: maybeId,
+	paymentId: optionalId,
+	contactId: optionalId,
+	campaignId: optionalId,
 	status: z.string().nullish(),
 });
 
@@ -164,12 +165,12 @@ export const webhooks = {
 		updated: receive('contact.updated'),
 		deleted: receive('contact.deleted'),
 	},
-};
+}; // A before hook gets this flat record, never the delivery itself.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: incoming.extend({ type: z.literal(event) }),
+			payload: normalized.extend({ kind: z.literal(event as Event) }),
 			response: normalized,
 			description: about[event as Event],
 		},

@@ -212,3 +212,28 @@ it('saves back the contact it read, with cleared fields', async () => {
 	>[0]);
 	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))).toEqual(body);
 });
+
+it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
+	const check = wire.find((t) => t.id === 'campaigns.list')!;
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					type: 'authentication_error',
+					code: 'invalid_api_key',
+					message:
+						'Invalid or missing API key. Provide your API key as a bearer token in the Authorization header.',
+					param: null,
+					status: 401,
+				},
+			},
+			{ status: 401 },
+		),
+	);
+	await expect(call(check.id, check.args)).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
+	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});

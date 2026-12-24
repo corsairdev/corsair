@@ -32,7 +32,7 @@ export const routes = {
 		path: '/api/v1/payments',
 		query: [],
 		description:
-			"Record an offline payment (cash, cheque, in kind or other). It counts toward the campaign, finds or creates the donor by email, and can email the donor a tax receipt or a confirmation. A donation form takes `amount`. A ticketed campaign takes `tickets` with rate IDs from campaigns.get. Auctions aren't supported.",
+			"Record an offline payment (cash, cheque, in kind or other). It counts toward the campaign, finds or creates the donor by email, and can email the donor a tax receipt or a confirmation. The account's automations may message the donor. A donation form takes `amount`. A ticketed campaign takes `tickets` with rate IDs from campaigns.get. Auctions aren't supported.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -74,7 +74,7 @@ export const routes = {
 		path: '/api/v1/contacts',
 		query: [],
 		description:
-			'Create a contact. Give an email, or a first and last name. A contact that already has this email is refused, so use contacts.upsert to update it.',
+			"Create a contact. Give an email, or a first and last name. A contact that already has this email is refused, so use contacts.upsert to update it. The account's automations may message the contact.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -83,7 +83,7 @@ export const routes = {
 		path: '/api/v1/contacts',
 		query: [],
 		description:
-			'Update the contact with this email, or create it. Only the fields you send change, and null clears a field. The email itself never changes here: use contacts.update for that.',
+			"Update the contact with this email, or create it. Only the fields you send change, and null clears a field. The email itself never changes here: use contacts.update for that. The account's automations may message the contact.",
 		riskLevel: 'write',
 		empty: false,
 	},

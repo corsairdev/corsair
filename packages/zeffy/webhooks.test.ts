@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { zeffy } from './index';
-import { webhookContract as contract } from './webhooks';
+import { webhookContract as contract, webhookSchemas } from './webhooks';
 
 const secret = randomBytes(24).toString('hex');
 it('checks the documented signature before running hooks', async () => {
@@ -152,4 +152,60 @@ it('routes every documented event and refuses an old or altered delivery', async
 			),
 		).toBe(false);
 	}
+});
+
+it('publishes the record a before hook receives, for every event', async () => {
+	const bodies: unknown[] = [
+		'payment.completed',
+		'payment.created',
+		'payment.updated',
+		'payment.deleted',
+		'contact.created',
+		'contact.updated',
+		'contact.deleted',
+	].map((type) => ({
+		id: 'evt_1',
+		type,
+		version: 1,
+		dispatchedAt: '2026-12-01T10:00:00.000Z',
+		data: { id: 'r1', contact: 'c1', campaign_id: 'k1', status: 'succeeded' },
+	}));
+	const seen = new Set<string>();
+	for (const body of bodies) {
+		const rawBody = JSON.stringify(body);
+		const path = contract.eventName({
+			headers: {},
+			rawBody,
+			query: {},
+			url: 'https://example.org',
+		})!;
+		const [group, action] = path.split('.');
+		const before = jest.fn(async (ctx, args) => ({ ctx, args }));
+		const app = createCorsair({
+			plugins: [
+				zeffy({
+					webhookSecret: secret,
+					webhookHooks: { [group!]: { [action!]: { before } } },
+				}),
+			],
+		});
+		const { response } = await processWebhook(
+			app,
+			((t: number) => ({
+				'zeffy-signature':
+					't=' +
+					t +
+					',v1=' +
+					createHmac('sha256', secret)
+						.update(t + '.' + rawBody)
+						.digest('hex'),
+			}))(Math.floor(Date.now() / 1000)),
+			rawBody,
+		);
+		expect(response).toMatchObject({ success: true });
+		const { payload } = before.mock.calls[0]![1];
+		expect(webhookSchemas[path]!.payload.parse(payload)).toEqual(payload);
+		seen.add(path);
+	}
+	expect([...seen].sort()).toEqual(Object.keys(webhookSchemas).sort());
 });
