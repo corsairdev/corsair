@@ -56,12 +56,51 @@ const hints: Record<string, string> = {
 	rest_user_invalid_id: 'Nobody has this ID.',
 };
 type Id = keyof typeof routes;
-// Each route validates its own body before this shared transport runs.
+// The server raises the quiz score only while the essay isn't marked graded, so the points go first.
+// The same points sent twice change nothing, so a grade that stopped halfway can be repeated.
+async function gradeEssay(saved: string, id: string | number, points: number) {
+	if (points === 0) {
+		const essay = await send(saved, 'essays.get', { id });
+		if (
+			!essay ||
+			typeof essay !== 'object' ||
+			!('status' in essay) ||
+			essay.status !== 'graded'
+		)
+			throw new Error(
+				'LearnDash essays.grade: a first grade of 0 points is not counted, so nothing was changed. Give it in WordPress.',
+			);
+	}
+	await send(
+		saved,
+		'essays.grade',
+		{ id, body: { points_awarded: points } },
+		true,
+	);
+	try {
+		return await send(
+			saved,
+			'essays.grade',
+			{ id, body: { status: 'graded' } },
+			true,
+		);
+	} catch {
+		throw new Error(
+			'LearnDash accepted essays.grade and saved the points, but the essay is not marked as graded. Check the outcome before retrying. Sending the same points again is safe.',
+		);
+	}
+}
+// Inputs and replies differ by route. Its own schemas check both, so they stay unknown in this transport.
 export async function send(
 	saved: string,
 	id: Id,
 	args: Record<string, unknown>,
-) {
+	step = false,
+): Promise<unknown> {
+	if (id === 'essays.grade' && !step) {
+		const { points_awarded } = args.body as { points_awarded: number };
+		return gradeEssay(saved, args.id as string | number, points_awarded);
+	}
 	const route = routes[id];
 	const { method } = route;
 	const target = route.path.replace(/\{([\w-]+)\}/g, (_, field: string) =>
@@ -91,7 +130,9 @@ export async function send(
 			: 'outline' in route
 				? writeOutline(args.body as Parameters<typeof writeOutline>[0])
 				: JSON.stringify(args.body);
+	// The reply is unknown until the schema of this operation has read it.
 	const run = async (): Promise<unknown> => {
+		let accepted = false;
 		// WordPress shows the password in groups of four and ignores the spaces.
 		const password = key.replaceAll(' ', '');
 		const authorization =
@@ -110,6 +151,7 @@ export async function send(
 				redirect: 'manual',
 				signal: AbortSignal.timeout(60000),
 			});
+			accepted = res.ok && route.riskLevel !== 'read';
 			// Following a redirect would hand the key to another address.
 			if (res.status >= 300 && res.status < 400)
 				throw new ApiError(
@@ -149,6 +191,7 @@ export async function send(
 					password,
 					username,
 				];
+				// Error bodies vary: a code can be text, a number or missing.
 				const word = (value: unknown) => {
 					const text = String(value ?? '');
 					return /^[A-Za-z0-9_.:[\]-]{1,96}$/.test(text) &&
@@ -194,6 +237,7 @@ export async function send(
 					{ retryAfter: retryAfter(res) },
 				);
 			}
+			// Blank is fine where the vendor sends nothing back. Text that can't be read leaves the outcome open.
 			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
 
@@ -217,6 +261,13 @@ export async function send(
 			return data;
 		} catch (e) {
 			if (e instanceof ApiError) throw e;
+			if (accepted)
+				throw new Error(
+					'LearnDash accepted ' +
+						id +
+						", but its reply couldn't be read." +
+						warning,
+				);
 			throw new Error(
 				'LearnDash ' +
 					id +

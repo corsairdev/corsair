@@ -14,33 +14,40 @@ export function keepOrder(json: string) {
 	return json.replace(/"(\d+)"(\s*:)/g, '"#$1"$2');
 }
 
-// The transport hands over whatever the site sent. An empty level is [] or {} in PHP.
+// The transport hands over whatever the site sent, so each level stays unknown until it is checked here.
+// An empty level is [] or {} in PHP.
 function children(value: unknown): [number, unknown][] {
 	if (Array.isArray(value))
 		return value.map((id) => [Number(id), undefined] as [number, unknown]);
-	if (value === undefined || value === null) return [];
 	// Read as empty, a broken level would be saved back as one, and the course would lose its steps.
-	if (typeof value !== 'object') throw new Error('Unexpected outline');
+	if (!value || typeof value !== 'object')
+		throw new Error('Unexpected outline');
 	return Object.entries(value).map(([key, child]) => [
 		Number(key.replace('#', '')),
 		child,
 	]);
 }
-function part(value: unknown, name: string): unknown {
-	return value && typeof value === 'object' && !Array.isArray(value)
-		? (value as Record<string, unknown>)[name]
-		: undefined;
-}
-const quizIds = (value: unknown) =>
-	children(part(value, 'sfwd-quiz')).map(([id]) => id);
-
-export function readOutline(value: unknown): Outline {
-	const empty = Array.isArray(value) && value.length === 0;
-	if (
-		!empty &&
-		(!value || typeof value !== 'object' || !('sfwd-lessons' in value))
-	)
+// One step's record. In a list of IDs there is none, and PHP writes an empty one as []. The site names every
+// level it has, so a record without one is broken, and saving it back would drop steps.
+function part(record: unknown, name: string): unknown {
+	if (record === undefined || (Array.isArray(record) && !record.length))
+		return [];
+	if (!record || typeof record !== 'object' || !(name in record))
 		throw new Error('Unexpected outline');
+	// Checked by the next call to children or part.
+	return (record as { [level: string]: unknown })[name];
+}
+// A quiz holds nothing, so its own record has to be empty.
+const quizIds = (record: unknown) =>
+	children(part(record, 'sfwd-quiz')).map(([id, inside]) => {
+		if (inside !== undefined && children(inside).length)
+			throw new Error('Unexpected outline');
+		return id;
+	});
+
+// Reads the reply of the site, so it takes anything.
+export function readOutline(value: unknown): Outline {
+	if (value === undefined) throw new Error('Unexpected outline');
 	return {
 		lessons: children(part(value, 'sfwd-lessons')).map(([id, lesson]) => ({
 			id,

@@ -541,7 +541,7 @@ export const routes = {
 		path: '/ldlms/v2/sfwd-courses/{id}/steps',
 		query: [],
 		description:
-			'Set the whole outline of a course, in order. Any lesson, topic or quiz you leave out drops out of the course, so read courses.getSteps right before and change that.',
+			"Set the whole outline of a course, in order. Any lesson, topic or quiz you leave out drops out of the course. The section headings of the course go too, and this API can't put them back: courses.listSteps shows them with type sections. Read courses.getSteps right before and change that.",
 		riskLevel: 'destructive',
 		empty: false,
 		outline: true,
@@ -1098,7 +1098,7 @@ export const routes = {
 		path: '/ldlms/v2/sfwd-essays/{id}',
 		query: [],
 		description:
-			"Grade an essay answer with points. The learner sees them, the quiz percentage changes, and the quiz can be completed by it. Grade it again to change the points. LearnDash does not count a first grade of 0 points, so give that one in WordPress. The site's automations may message the learner.",
+			"Grade an essay answer with points. The learner sees them, the quiz percentage changes, and the quiz can be completed by it. Grade it again to change the points. A first grade of 0 points is refused, because LearnDash would not count it: give that one in WordPress. The site's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 		single: true,

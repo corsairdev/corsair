@@ -3108,7 +3108,7 @@ export const learndashEndpointInputSchemas = {
 			.int()
 			.optional()
 			.describe(
-				'Only the questions of this quiz, in the order the quiz has them.',
+				'Only the questions of this quiz, in the order the quiz has them unless you set orderby.',
 			),
 	}),
 	'questions.get': z.strictObject({
@@ -4070,9 +4070,7 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe(
-				'edit also returns the raw text and private fields, a page password included.',
-			),
+			.describe('edit is the fuller set of fields for administrators.'),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4112,12 +4110,12 @@ export const learndashEndpointInputSchemas = {
 	'courses.addUsers': z.strictObject({
 		id: segment,
 		body: z.strictObject({
-			user_ids: z.array(z.number().int()).min(1).max(50),
+			user_ids: z.array(z.number().int().positive()).min(1).max(50),
 		}),
 	}),
 	'courses.removeUsers': z.strictObject({
 		id: segment,
-		user_ids: z.array(z.number().int()).min(1).max(50),
+		user_ids: z.array(z.number().int().positive()).min(1).max(50),
 	}),
 	'courses.listGroups': z.strictObject({
 		id: segment,
@@ -4204,12 +4202,12 @@ export const learndashEndpointInputSchemas = {
 	'courses.addGroups': z.strictObject({
 		id: segment,
 		body: z.strictObject({
-			group_ids: z.array(z.number().int()).min(1).max(50),
+			group_ids: z.array(z.number().int().positive()).min(1).max(50),
 		}),
 	}),
 	'courses.removeGroups': z.strictObject({
 		id: segment,
-		group_ids: z.array(z.number().int()).min(1).max(50),
+		group_ids: z.array(z.number().int().positive()).min(1).max(50),
 	}),
 	'courses.listPrerequisites': z.strictObject({
 		id: segment,
@@ -4298,9 +4296,7 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe(
-				'edit also returns the raw text and private fields, a page password included.',
-			),
+			.describe('edit is the fuller set of fields for administrators.'),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4340,21 +4336,19 @@ export const learndashEndpointInputSchemas = {
 	'groups.addUsers': z.strictObject({
 		id: segment,
 		body: z.strictObject({
-			user_ids: z.array(z.number().int()).min(1).max(50),
+			user_ids: z.array(z.number().int().positive()).min(1).max(50),
 		}),
 	}),
 	'groups.removeUsers': z.strictObject({
 		id: segment,
-		user_ids: z.array(z.number().int()).min(1).max(50),
+		user_ids: z.array(z.number().int().positive()).min(1).max(50),
 	}),
 	'groups.listLeaders': z.strictObject({
 		id: segment,
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe(
-				'edit also returns the raw text and private fields, a page password included.',
-			),
+			.describe('edit is the fuller set of fields for administrators.'),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4394,12 +4388,12 @@ export const learndashEndpointInputSchemas = {
 	'groups.addLeaders': z.strictObject({
 		id: segment,
 		body: z.strictObject({
-			user_ids: z.array(z.number().int()).min(1).max(50),
+			user_ids: z.array(z.number().int().positive()).min(1).max(50),
 		}),
 	}),
 	'groups.removeLeaders': z.strictObject({
 		id: segment,
-		user_ids: z.array(z.number().int()).min(1).max(50),
+		user_ids: z.array(z.number().int().positive()).min(1).max(50),
 	}),
 	'groups.listCourses': z.strictObject({
 		id: segment,
@@ -4486,12 +4480,12 @@ export const learndashEndpointInputSchemas = {
 	'groups.addCourses': z.strictObject({
 		id: segment,
 		body: z.strictObject({
-			course_ids: z.array(z.number().int()).min(1).max(50),
+			course_ids: z.array(z.number().int().positive()).min(1).max(50),
 		}),
 	}),
 	'groups.removeCourses': z.strictObject({
 		id: segment,
-		course_ids: z.array(z.number().int()).min(1).max(50),
+		course_ids: z.array(z.number().int().positive()).min(1).max(50),
 	}),
 	'users.listCourses': z.strictObject({
 		id: segment,
@@ -4578,12 +4572,12 @@ export const learndashEndpointInputSchemas = {
 	'users.addCourses': z.strictObject({
 		id: segment,
 		body: z.strictObject({
-			course_ids: z.array(z.number().int()).min(1).max(50),
+			course_ids: z.array(z.number().int().positive()).min(1).max(50),
 		}),
 	}),
 	'users.removeCourses': z.strictObject({
 		id: segment,
-		course_ids: z.array(z.number().int()).min(1).max(50),
+		course_ids: z.array(z.number().int().positive()).min(1).max(50),
 	}),
 	'users.listGroups': z.strictObject({
 		id: segment,
@@ -4670,12 +4664,12 @@ export const learndashEndpointInputSchemas = {
 	'users.addGroups': z.strictObject({
 		id: segment,
 		body: z.strictObject({
-			group_ids: z.array(z.number().int()).min(1).max(50),
+			group_ids: z.array(z.number().int().positive()).min(1).max(50),
 		}),
 	}),
 	'users.removeGroups': z.strictObject({
 		id: segment,
-		group_ids: z.array(z.number().int()).min(1).max(50),
+		group_ids: z.array(z.number().int().positive()).min(1).max(50),
 	}),
 	'users.setEnrollmentDate': z.strictObject({
 		id: segment,
@@ -4699,9 +4693,7 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe(
-				'edit also returns the raw text and private fields, a page password included.',
-			),
+			.describe('edit is the fuller set of fields for administrators.'),
 		exclude: z
 			.array(z.number().int())
 			.optional()
@@ -4770,9 +4762,7 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe(
-				'edit also returns the raw text and private fields, a page password included.',
-			),
+			.describe('edit is the fuller set of fields for administrators.'),
 		orderby: z.string().optional(),
 		order: z.enum(['asc', 'desc']).optional(),
 		per_page: z
@@ -4789,9 +4779,7 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe(
-				'edit also returns the raw text and private fields, a page password included.',
-			),
+			.describe('edit is the fuller set of fields for administrators.'),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4824,9 +4812,7 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe(
-				'edit also returns the raw text and private fields, a page password included.',
-			),
+			.describe('edit is the fuller set of fields for administrators.'),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -5031,7 +5017,6 @@ export const learndashEndpointInputSchemas = {
 	'essays.grade': z.strictObject({
 		id: segment,
 		body: z.strictObject({
-			status: z.literal('graded').default('graded'),
 			points_awarded: z
 				.number()
 				.min(0)

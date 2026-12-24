@@ -46,38 +46,37 @@ function intercept() {
 }
 it('covers each registered operation once', () =>
 	expect(wire.map((t) => t.id).sort()).toEqual(Object.keys(schemas).sort()));
-// The outline has its own test, because the wire format differs from what callers see.
-it.each(wire.filter((t) => !('outline' in routes[t.id])))(
-	'$id sends the documented request',
-	async (t) => {
-		const mock = intercept();
-		mock.mockResolvedValueOnce(
-			t.response === null
-				? new Response(null, { status: t.status })
-				: Response.json(t.response, { status: t.status }),
-		);
-		const result = await call(t.id, t.args);
-		expect(result).toEqual(
-			'list' in routes[t.id] ? { items: t.response } : t.response,
-		);
-		expect(endpointMeta[t.id].riskLevel).toBe(t.risk);
-		const [url, init] = mock.mock.calls.at(-1)!;
-		expect(String(url)).toBe(t.url);
-		expect(init).toMatchObject({ method: t.method, redirect: 'manual' });
-		const headers = new Headers(init?.headers);
-		expect(headers.get('accept')).toBe('application/json');
-		expect(headers.get('content-type')).toBe(
-			t.args.body === undefined ? null : 'application/json',
-		);
-		expect(headers.get('authorization')).toBe(
-			'Basic ' +
-				Buffer.from('course.admin@example.org:abcdEFGH1234').toString('base64'),
-		);
-		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			t.args.body,
-		);
-	},
-);
+// The outline and essay grades have their own tests: what callers see differs from the wire.
+it.each(
+	wire.filter((t) => !('outline' in routes[t.id]) && t.id !== 'essays.grade'),
+)('$id sends the documented request', async (t) => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		t.response === null
+			? new Response(null, { status: t.status })
+			: Response.json(t.response, { status: t.status }),
+	);
+	const result = await call(t.id, t.args);
+	expect(result).toEqual(
+		'list' in routes[t.id] ? { items: t.response } : t.response,
+	);
+	expect(endpointMeta[t.id].riskLevel).toBe(t.risk);
+	const [url, init] = mock.mock.calls.at(-1)!;
+	expect(String(url)).toBe(t.url);
+	expect(init).toMatchObject({ method: t.method, redirect: 'manual' });
+	const headers = new Headers(init?.headers);
+	expect(headers.get('accept')).toBe('application/json');
+	expect(headers.get('content-type')).toBe(
+		t.args.body === undefined ? null : 'application/json',
+	);
+	expect(headers.get('authorization')).toBe(
+		'Basic ' +
+			Buffer.from('course.admin@example.org:abcdEFGH1234').toString('base64'),
+	);
+	expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+		t.args.body,
+	);
+});
 const first = wire.find((t) => t.id === 'account.get')!;
 it('does not turn malformed lists into empty accounts', async () => {
 	const mock = intercept();
@@ -96,7 +95,7 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
-	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
+	const e = await call(first.id, {}).catch((err) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
 	expect(e.message).toContain('slow_down');
@@ -168,7 +167,7 @@ it('finds the site from the home page or an admin page, and only trusts https', 
 		const c = createCorsair({
 			plugins: [learndash({ ...opts, siteUrl: site })],
 		});
-		await (c.learndash.api.courses.list as (a: object) => Promise<unknown>)({});
+		await c.learndash.api.courses.list({});
 		expect(String(mock.mock.calls.at(-1)![0]).split('?')[0]).toBe(
 			root + plain.url.split('?')[0]!.replace('https://school.example.org', ''),
 		);
@@ -267,19 +266,73 @@ it('only offers the grades LearnDash can store', async () => {
 		expect(grade(body)).toBe(false);
 	// Without points the quiz never counts the essay as graded, and not_graded keeps the points.
 	for (const body of [
+		{},
 		{ status: 'graded' },
 		{ status: 'not_graded', points_awarded: 2 },
 	])
 		expect(
 			schemas['essays.grade'].input.safeParse({ id: 1, body }).success,
 		).toBe(false);
+});
+it('gives an essay its points first and marks it graded second', async () => {
+	// The server adds one to the quiz score only while the essay is not marked graded yet.
 	const mock = intercept();
-	mock.mockResolvedValueOnce(Response.json({ id: 1 }));
-	await app.learndash.api.essays.grade({ id: 1, body: { points_awarded: 4 } });
-	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))).toEqual({
-		status: 'graded',
-		points_awarded: 4,
-	});
+	mock
+		.mockResolvedValueOnce(Response.json({ id: 1, status: 'not_graded' }))
+		.mockResolvedValueOnce(Response.json({ id: 1, status: 'graded' }));
+	expect(
+		await app.learndash.api.essays.grade({
+			id: 1,
+			body: { points_awarded: 4 },
+		}),
+	).toEqual({ id: 1, status: 'graded' });
+	expect(
+		mock.mock.calls
+			.slice(-2)
+			.map(([, init]) => [init?.method, JSON.parse(String(init?.body))]),
+	).toEqual([
+		['PATCH', { points_awarded: 4 }],
+		['PATCH', { status: 'graded' }],
+	]);
+	mock
+		.mockResolvedValueOnce(Response.json({ id: 1 }))
+		.mockResolvedValueOnce(new Response(null, { status: 500 }));
+	await expect(
+		app.learndash.api.essays.grade({ id: 1, body: { points_awarded: 4 } }),
+	).rejects.toThrow('saved the points');
+});
+it('gives 0 points only to an essay that already has a grade', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({ id: 1, status: 'not_graded' }));
+	const before = mock.mock.calls.length;
+	await expect(
+		app.learndash.api.essays.grade({ id: 1, body: { points_awarded: 0 } }),
+	).rejects.toThrow('nothing was changed');
+	expect(mock.mock.calls.slice(before).map(([, init]) => init?.method)).toEqual(
+		['GET'],
+	);
+	mock
+		.mockResolvedValueOnce(Response.json({ id: 1, status: 'graded' }))
+		.mockResolvedValueOnce(Response.json({ id: 1 }))
+		.mockResolvedValueOnce(Response.json({ id: 1, status: 'graded' }));
+	expect(
+		await app.learndash.api.essays.grade({
+			id: 1,
+			body: { points_awarded: 0 },
+		}),
+	).toEqual({ id: 1, status: 'graded' });
+});
+it('refuses the ID 0, which the site would skip without a word', () => {
+	expect(
+		schemas['courses.addUsers'].input.safeParse({
+			id: 1,
+			body: { user_ids: [9, 0] },
+		}).success,
+	).toBe(false);
+	expect(
+		schemas['users.removeCourses'].input.safeParse({ id: 1, course_ids: [0] })
+			.success,
+	).toBe(false);
 });
 it('deletes a question for good and takes the bare true LearnDash answers', async () => {
 	expect(
@@ -349,6 +402,7 @@ it('keeps publishing, prices and access out of the plain writes', async () => {
 		'groups',
 	] as const) {
 		const draft = wire.find((x) => x.id === g + '.createDraft')!;
+		// Each operation takes its own fields, so a fixture is read as names and values.
 		const body = draft.args.body as Record<string, unknown>;
 		expect(
 			schemas[draft.id].input.safeParse({
@@ -418,6 +472,15 @@ it('never reads a broken outline as an empty course', async () => {
 		{ 'sfwd-lessons': { '20': { 'sfwd-topic': 5 } }, 'sfwd-quiz': [] },
 		{ 'sfwd-lessons': [], 'sfwd-quiz': true },
 		{ message: 'x' },
+		{ 'sfwd-lessons': { '20': 5 }, 'sfwd-quiz': [] },
+		{
+			'sfwd-lessons': { '20': { 'sfwd-topic': { '9': 'x' }, 'sfwd-quiz': [] } },
+			'sfwd-quiz': [],
+		},
+		{ 'sfwd-lessons': { '20': { 'sfwd-topic': [] } }, 'sfwd-quiz': [] },
+		{ 'sfwd-lessons': { '20': { message: 'x' } }, 'sfwd-quiz': [] },
+		{ 'sfwd-lessons': [], 'sfwd-quiz': { '7': 3 } },
+		{ 'sfwd-lessons': {} },
 	]) {
 		mock.mockResolvedValueOnce(Response.json(reply));
 		await expect(
@@ -427,7 +490,7 @@ it('never reads a broken outline as an empty course', async () => {
 	for (const reply of [
 		[],
 		{ 'sfwd-lessons': [], 'sfwd-quiz': [] },
-		{ 'sfwd-lessons': {} },
+		{ 'sfwd-lessons': {}, 'sfwd-quiz': {} },
 	]) {
 		mock.mockResolvedValueOnce(Response.json(reply));
 		expect(await app.learndash.api.courses.getSteps({ id: 1 })).toEqual({
@@ -501,4 +564,27 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 	});
 	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
 	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+
+it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
+	const reply = async (t: Sample, body: string) => {
+		const mock = intercept();
+
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		return call(t.id, t.args).finally(() => mock.mockRestore());
+	};
+	const writes = wire.filter((t) => t.risk !== 'read');
+	// Cut off or not JSON: the change may have gone through.
+	for (const t of writes)
+		for (const body of ['<html>', '{"id":'])
+			await expect(reply(t, body)).rejects.toThrow(
+				/ accepted .+, but its reply couldn't be read\. Check the outcome before retrying/,
+			);
+	// Readable, but not what the reference describes.
+	for (const t of writes.filter(
+		(t) => !schemas[t.id].output.safeParse([[]]).success,
+	))
+		await expect(reply(t, '[[]]')).rejects.toThrow(
+			/ accepted .+Check the outcome before retrying/,
+		);
 });
