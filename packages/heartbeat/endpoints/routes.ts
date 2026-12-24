@@ -142,7 +142,7 @@ export const routes = {
 		path: '/groups',
 		query: [],
 		description:
-			'Create an empty group. The reply has no ID, so find it with groups.list, then use groups.addUsers.',
+			'Create an empty group that people cannot join by themselves. groups.update can open it. The reply has no ID, so find it with groups.list, then use groups.addUsers.',
 		riskLevel: 'write',
 		empty: true,
 	},
@@ -466,7 +466,7 @@ export const routes = {
 		path: '/invitations',
 		query: [],
 		description:
-			'List invitation links with the role and groups each one gives.',
+			'List invitations with the role and groups each one gives. The codes are left out, because anyone with a code can join.',
 		riskLevel: 'read',
 		empty: false,
 	},

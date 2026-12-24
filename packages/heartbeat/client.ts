@@ -100,7 +100,11 @@ export async function send(
 			}
 			if (route.empty && data === undefined) return null;
 			if (data === undefined) throw new Error();
-
+			// An invitation code lets anyone join, so only invitations.create returns one.
+			if (id === 'invitations.list' && Array.isArray(data))
+				for (const row of data)
+					if (row && typeof row === 'object')
+						Reflect.deleteProperty(row, 'code');
 			return data;
 		} catch (e) {
 			if (e instanceof ApiError) throw e;

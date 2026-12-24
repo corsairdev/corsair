@@ -283,12 +283,7 @@ export const heartbeatEndpointInputSchemas = {
 				.describe(
 					'Whether the group is isolated. Refer to Heartbeat docs to learn more about what this entails',
 				),
-			isJoinable: z
-				.boolean()
-				.optional()
-				.describe(
-					'Whether the group is joinable. Refer to Heartbeat docs to learn more about what this entails',
-				),
+			isJoinable: z.literal(false).default(false),
 		}),
 	}),
 	'groups.update': z.strictObject({
@@ -1260,7 +1255,7 @@ export const heartbeatEndpointOutputSchemas = {
 	),
 	'users.find': z.union([z.array(user), user]),
 	'users.get': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		email: z.string().nullish(),
 		name: z.string().nullish(),
 		firstName: z.string().nullish(),
@@ -1394,7 +1389,7 @@ export const heartbeatEndpointOutputSchemas = {
 		}),
 	),
 	'groups.get': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		color: z.string().nullish(),
@@ -1436,7 +1431,7 @@ export const heartbeatEndpointOutputSchemas = {
 		z.looseObject({ id: identifier.nullish(), name: z.string().nullish() }),
 	),
 	'channelCategories.create': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		name: z.string().nullish(),
 	}),
 	'channelCategories.update': z.null(),
@@ -1484,7 +1479,7 @@ export const heartbeatEndpointOutputSchemas = {
 		}),
 	),
 	'threads.get': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		channelID: identifier.nullish(),
 		userID: identifier.nullish(),
 		content: z.string().nullish(),
@@ -1524,7 +1519,7 @@ export const heartbeatEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'threads.create': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		channelID: identifier.nullish(),
 		userID: identifier.nullish(),
 		content: z.string().nullish(),
@@ -1564,7 +1559,7 @@ export const heartbeatEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'comments.create': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		userID: identifier.nullish(),
 		content: z.string().nullish(),
 		reactions: z.record(z.string(), z.array(z.string().nullable())).nullish(),
@@ -1632,7 +1627,7 @@ export const heartbeatEndpointOutputSchemas = {
 		}),
 	),
 	'events.get': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		startTime: z.string().nullish(),
@@ -1646,7 +1641,7 @@ export const heartbeatEndpointOutputSchemas = {
 	}),
 	'events.create': z.null(),
 	'events.update': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		startTime: z.string().nullish(),
@@ -1659,7 +1654,7 @@ export const heartbeatEndpointOutputSchemas = {
 		coverImage: z.string().nullish(),
 	}),
 	'events.updateDetails': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		startTime: z.string().nullish(),
@@ -1719,7 +1714,7 @@ export const heartbeatEndpointOutputSchemas = {
 		}),
 	),
 	'invitations.create': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		code: z.string().nullish(),
 		role: z
 			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
@@ -1768,7 +1763,7 @@ export const heartbeatEndpointOutputSchemas = {
 		}),
 	),
 	'lessons.get': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		createdAt: z.string().nullish(),
 		createdBy: z.string().nullish(),
 		title: z.string().nullish(),
@@ -1810,7 +1805,7 @@ export const heartbeatEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'lessons.createDraft': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		createdAt: z.string().nullish(),
 		createdBy: z.string().nullish(),
 		title: z.string().nullish(),
@@ -1852,7 +1847,7 @@ export const heartbeatEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'lessons.create': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		createdAt: z.string().nullish(),
 		createdBy: z.string().nullish(),
 		title: z.string().nullish(),
@@ -1894,7 +1889,7 @@ export const heartbeatEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'lessons.updateContent': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		createdAt: z.string().nullish(),
 		createdBy: z.string().nullish(),
 		title: z.string().nullish(),
@@ -1936,7 +1931,7 @@ export const heartbeatEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'lessons.update': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		createdAt: z.string().nullish(),
 		createdBy: z.string().nullish(),
 		title: z.string().nullish(),
@@ -1987,7 +1982,7 @@ export const heartbeatEndpointOutputSchemas = {
 			views: z.union([z.number(), z.string()]).nullish(),
 		}),
 	),
-	'videos.create': z.looseObject({ id: identifier.nullish() }),
+	'videos.create': z.looseObject({ id: identifier }),
 	'documents.list': z.array(
 		z.looseObject({
 			id: identifier.nullish(),
@@ -1996,7 +1991,7 @@ export const heartbeatEndpointOutputSchemas = {
 		}),
 	),
 	'documents.get': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		name: z.string().nullish(),
 		link: z.string().nullish(),
 		content: z.string().nullish(),
@@ -2068,6 +2063,6 @@ export const heartbeatEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	),
-	'webhooks.create': z.looseObject({ id: identifier.nullish() }),
+	'webhooks.create': z.looseObject({ id: identifier }),
 	'webhooks.remove': z.null(),
 };

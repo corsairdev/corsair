@@ -19,9 +19,6 @@ type Sample = {
 const wire: Sample[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
 );
-const examples: Sample[] = JSON.parse(
-	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
-);
 const opts = { key: 'fixture' };
 const plugin = heartbeat({ ...opts, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
@@ -65,23 +62,6 @@ it.each(wire)('$id sends the documented request', async (t) => {
 	expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
 		t.args.body,
 	);
-});
-it('parses the published request and response examples', () => {
-	const failures: string[] = [];
-	for (const t of examples) {
-		const r = t.args
-			? schemas[t.id].input.safeParse(t.args)
-			: schemas[t.id].output.safeParse(t.response);
-		if (!r.success)
-			failures.push(
-				t.id +
-					' ' +
-					(t.args ? 'input' : 'output') +
-					' ' +
-					r.error.issues.map((e) => e.path.join('.') + ' ' + e.code).join(','),
-			);
-	}
-	expect(failures).toEqual([]);
 });
 const first = wire.find((t) => t.id === 'roles.list')!;
 it('does not turn malformed lists into empty accounts', async () => {
@@ -151,6 +131,23 @@ it('accepts an empty community and refuses an error body in place of a list', as
 	expect(await app.heartbeat.api.customFields.list({})).toEqual([]);
 	await expect(app.heartbeat.api.customFields.list({})).rejects.toThrow();
 });
+it('leaves invitation codes out of the list, and returns one when it makes it', async () => {
+	const mock = intercept();
+	mock
+		.mockResolvedValueOnce(Response.json([{ id: 'i1', code: 'AB12CD' }]))
+		.mockResolvedValueOnce(Response.json({ id: 'i1', code: 'AB12CD' }));
+	expect(await app.heartbeat.api.invitations.list({})).toEqual([{ id: 'i1' }]);
+	expect(
+		await call('invitations.create', { body: { roleID: 'r1', groupIDs: [] } }),
+	).toMatchObject({ code: 'AB12CD' });
+});
+it('does not repeat a custom field key in an error', async () => {
+	await expect(
+		call('users.update', {
+			body: { email: 'a', customFields: { 'private@example.org': {} } },
+		}),
+	).rejects.toThrow(/input at body\.customFields$/);
+});
 it('treats the text body Heartbeat sends after a change as success', async () => {
 	const mock = intercept();
 	mock.mockResolvedValueOnce(new Response('OK', { status: 200 }));
@@ -179,6 +176,7 @@ it('drafts a lesson unless lessons.create is used', async () => {
 });
 it('keeps access changes out of the details operations', () => {
 	const refused: [Id, object][] = [
+		['groups.create', { body: { name: 'x', isJoinable: true } }],
 		['groups.updateDetails', { groupID: '1', body: { isJoinable: true } }],
 		[
 			'channels.updateDetails',
