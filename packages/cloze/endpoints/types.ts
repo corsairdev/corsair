@@ -389,7 +389,6 @@ const LinkedCompany = z.looseObject({
 	syncKey: z.string().nullish(),
 	portableId: number.nullish(),
 	uniqueids: z.array(z.string()).nullish(),
-	account: z.string().nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	industry: z.string().nullish(),
@@ -431,7 +430,6 @@ const LinkedPerson = z.looseObject({
 	syncKey: z.string().nullish(),
 	portableId: number.nullish(),
 	uniqueids: z.array(z.string()).nullish(),
-	account: z.string().nullish(),
 	name: z.string().nullish(),
 	first: z.string().nullish(),
 	middle: z.string().nullish(),
@@ -650,7 +648,9 @@ const customFieldTextInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z.string().nullable().describe('value of the custom field'),
 });
@@ -669,7 +669,9 @@ const customFieldKeywordInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z.string().nullable().describe('value of the custom field'),
 });
@@ -688,7 +690,9 @@ const customFieldKeywordsInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z.array(z.string()).nullable().describe('value of the custom field'),
 });
@@ -707,7 +711,9 @@ const customFieldBooleanInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z.boolean().nullable().describe('value of the custom field'),
 });
@@ -726,7 +732,9 @@ const customFieldDateInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z.string().nullable().describe('value of the custom field'),
 });
@@ -745,7 +753,9 @@ const customFieldDateTimeInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z.string().nullable().describe('value of the custom field'),
 });
@@ -764,7 +774,9 @@ const customFieldNumberInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z.number().int().nullable().describe('value of the custom field'),
 	unit: z.string().optional().describe('Unit of measure.'),
@@ -784,7 +796,9 @@ const customFieldDecimalInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z.number().nullable().describe('value of the custom field'),
 	unit: z.string().optional().describe('Unit of measure.'),
@@ -804,7 +818,9 @@ const customFieldCurrencyInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z.number().nullable().describe('value of the custom field'),
 	unit: z.string().optional().describe('Unit of measure.'),
@@ -824,7 +840,9 @@ const customFieldRangeInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	min: z
 		.number()
@@ -851,7 +869,9 @@ const customFieldDatesInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z.array(z.string()).nullable().describe('value of the custom field'),
 });
@@ -870,7 +890,9 @@ const customFieldDateTimesInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z.array(z.string()).nullable().describe('value of the custom field'),
 });
@@ -889,7 +911,9 @@ const customFieldCounterInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z.number().nullable().describe('value of the custom field'),
 });
@@ -908,7 +932,9 @@ const customFieldAccumulatorInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z
 		.number()
@@ -931,7 +957,9 @@ const customFieldRecordsInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z
 		.array(z.array(value))
@@ -955,7 +983,9 @@ const customFieldObjectInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: map.nullable().describe('value of the custom field'),
 });
@@ -974,7 +1004,9 @@ const customFieldObjectsInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z.array(map).nullable().describe('value of the custom field'),
 });
@@ -1002,7 +1034,9 @@ const customFieldPersonInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z
 		.union([value, relationRefInput])
@@ -1023,7 +1057,9 @@ const customFieldEntityInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z
 		.union([value, relationRefInput])
@@ -1044,7 +1080,9 @@ const customFieldProjectInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z
 		.union([value, relationRefInput])
@@ -1065,7 +1103,9 @@ const customFieldContactInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z
 		.union([value, relationRefInput])
@@ -1086,7 +1126,9 @@ const customFieldReferenceInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z
 		.union([value, relationRefInput])
@@ -1107,7 +1149,9 @@ const customFieldPeopleInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z
 		.array(relationRefInput)
@@ -1129,7 +1173,9 @@ const customFieldEntitiesInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z
 		.array(relationRefInput)
@@ -1151,7 +1197,9 @@ const customFieldProjectsInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z
 		.array(relationRefInput)
@@ -1173,7 +1221,9 @@ const customFieldContactsInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z
 		.array(relationRefInput)
@@ -1195,7 +1245,9 @@ const customFieldReferencesInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z
 		.array(relationRefInput)
@@ -1247,7 +1299,9 @@ const customFieldRecordInput = z.strictObject({
 	replace: z
 		.boolean()
 		.optional()
-		.describe('replace the existing value instead of merging it in.'),
+		.describe(
+			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
+		),
 	type: z.string().describe('type of the custom field'),
 	value: z
 		.array(customFieldInput)
@@ -1427,7 +1481,9 @@ const appLinkInput = z.strictObject({
 	source: z.string().describe('App Domain Name (e.g. na16.salesforce.com)'),
 	uniqueid: z
 		.string()
-		.describe("Unique Id within the source (e.g. Salesforce's key)."),
+		.describe(
+			"Unique Id within the source (e.g. Salesforce's key). The combination of the source and uniqueid will be used to locate and merge equivalent relations.",
+		),
 	archived: z.boolean().optional().describe('Archive this app link'),
 });
 const contactURLInput = z.strictObject({
@@ -1448,22 +1504,18 @@ const linkedCompanyInput = z.strictObject({
 	syncKey: z
 		.string()
 		.optional()
-		.describe('Internal Cloze database primary key.'),
+		.describe(
+			'Internal Cloze database primary key. Note that the syncKey for the same company may change over time as records are merged.',
+		),
 	portableId: id
 		.optional()
 		.describe(
-			'A portable ID can be used to find the equivalent company across user accounts, or stored and used to retrieve the company later even if the company is merged...',
+			'A portable ID can be used to find the equivalent company across user accounts, or stored and used to retrieve the company later even if the company is merged and its syncKey changes.',
 		),
 	uniqueids: z
 		.array(z.string())
 		.optional()
 		.describe('Array of opaque unique identifiers for this company.'),
-	account: z
-		.string()
-		.optional()
-		.describe(
-			"Team administrators can use this to create the company in a different team member's account.",
-		),
 	name: z.string().optional().describe('name of the company'),
 	description: z.string().optional().describe('description of the company'),
 	industry: z.string().optional().describe('Industry the company belongs to'),
@@ -1651,100 +1703,6 @@ const contactFormAddressInput = z.strictObject({
 			"Fully formatted address (only used, when importing, if separate fields aren't available)",
 		),
 });
-const personFormRefInput = z.strictObject({
-	account: z
-		.string()
-		.optional()
-		.describe(
-			"Use this to create/update the person in a different team member's account (if you have sufficient permissions).",
-		),
-	routes: z
-		.array(value)
-		.optional()
-		.describe(
-			'This allows the form to be submitted to multiple different accounts at the same time (each must have a unique value for account).',
-		),
-	name: z.string().optional().describe('full name of the person'),
-	first: z.string().optional().describe('first name of the person'),
-	last: z.string().optional().describe('last name of the person'),
-	headline: z.string().optional().describe('headline for the person'),
-	stage: z
-		.enum(['lead', 'future', 'current', 'past', 'out'])
-		.optional()
-		.describe(
-			'set stage of the person if not already set: lead Lead stage future Potential stage current Active stage past Inactive stage out Lost stage In form submission,...',
-		),
-	segment: z
-		.string()
-		.optional()
-		.describe('set segment of the person if not already set.'),
-	country: z.string().optional().describe('Country of the person'),
-	locale: z
-		.string()
-		.optional()
-		.describe(
-			"The person's preferred language locale (Unicode CLDR or BCP 47)",
-		),
-	gender: z.string().optional().describe('Gender of the person'),
-	formality: z
-		.enum(['formal', 'informal'])
-		.optional()
-		.describe('whether this person should be greeted formally or informally'),
-	birthday: z
-		.string()
-		.optional()
-		.describe('Birthday of the person (yyyy-MM-dd format)'),
-	timelineNote: z
-		.string()
-		.optional()
-		.describe(
-			'Note to add to the timeline (with the date being the date this were imported)',
-		),
-	timelineNoteId: id
-		.optional()
-		.describe(
-			'ID of the timeline note to update (if provided, will update existing note if resubmitted within 1d)',
-		),
-	timelineStyle: z
-		.enum(['note', 'event', 'call', 'text'])
-		.optional()
-		.describe('Style of the timeline note (default is "event")'),
-	timelineTemplate: z
-		.string()
-		.optional()
-		.describe('Template for timeline note (if any)'),
-	timelineRe: z
-		.array(relationRefInput)
-		.optional()
-		.describe(
-			'Array of people, companies, or projects to add as references to the timelineNotes',
-		),
-	timelineFields: z
-		.array(contentCustomFieldInput)
-		.optional()
-		.describe('Array of custom fields to add to the timeline notes'),
-	keywords: z
-		.array(z.string())
-		.optional()
-		.describe('Array of keywords, tags, or labels'),
-	email: z.string().optional().describe('Email address of the person'),
-	phone: z.string().optional().describe('Phone number of the person'),
-	address: contactFormAddressInput
-		.optional()
-		.describe(
-			'Postal address of the person (their own address, not an address they are inquiring about)',
-		),
-	customFields: z
-		.array(customFieldInput)
-		.optional()
-		.describe(
-			'Array of custom fields to add structured data to timeline note and person',
-		),
-	dryrun: z
-		.boolean()
-		.optional()
-		.describe('Run all validation but do not create/update the record'),
-});
 const FormResponse = z.looseObject({
 	errorcode: number.nullish(),
 	message: z.string().nullish(),
@@ -1842,7 +1800,12 @@ const ProjectRef = z.looseObject({
 const pictureRefInput = z.strictObject({
 	url: z.string().describe('URL of the picture'),
 	type: z.string().optional().describe('MIME type of the picture'),
-	priority: z.number().optional().describe('Priority of the picture.'),
+	priority: z
+		.number()
+		.optional()
+		.describe(
+			'Priority of the picture. 0 is the highest priority (i.e. 1 is higher priority than 5).',
+		),
 	preferred: z
 		.boolean()
 		.optional()
@@ -1852,7 +1815,9 @@ const linkedPersonInput = z.strictObject({
 	syncKey: z
 		.string()
 		.optional()
-		.describe('Internal Cloze database primary key.'),
+		.describe(
+			'Internal Cloze database primary key. Note that the syncKey for the same person may change over time as records are merged.',
+		),
 	portableId: id
 		.optional()
 		.describe(
@@ -1862,12 +1827,6 @@ const linkedPersonInput = z.strictObject({
 		.array(z.string())
 		.optional()
 		.describe('Array of opaque unique identifiers for this person.'),
-	account: z
-		.string()
-		.optional()
-		.describe(
-			"Use this to create/update the person in a different team member's account (if you have sufficient permissions).",
-		),
 	name: z.string().optional().describe('full name of the person'),
 	first: z.string().optional().describe('first name of the person'),
 	middle: z.string().optional().describe('middle name of the person'),
@@ -1977,7 +1936,9 @@ const linkedPersonInput = z.strictObject({
 	assignTo: z
 		.string()
 		.optional()
-		.describe('Assign this person to this team member.'),
+		.describe(
+			'Assign this person to this team member. To do this, the user must have permission to import team data and view and edit team contacts and deals.',
+		),
 	defaultAssignTo: z
 		.string()
 		.optional()
@@ -2246,6 +2207,100 @@ const SubscriptionRef = z.looseObject({
 	usage: APISubscriptionUsage.nullish(),
 	filters: z.array(APIFilter).nullish(),
 });
+const personFormRefInput = z.strictObject({
+	account: z
+		.string()
+		.optional()
+		.describe(
+			"Use this to create/update the person in a different team member's account (if you have sufficient permissions).",
+		),
+	routes: z
+		.array(value)
+		.optional()
+		.describe(
+			'This allows the form to be submitted to multiple different accounts at the same time (each must have a unique value for account). Routes that are not configured will be silently ignored.',
+		),
+	name: z.string().optional().describe('full name of the person'),
+	first: z.string().optional().describe('first name of the person'),
+	last: z.string().optional().describe('last name of the person'),
+	headline: z.string().optional().describe('headline for the person'),
+	stage: z
+		.enum(['lead', 'future', 'current', 'past', 'out'])
+		.optional()
+		.describe(
+			'set stage of the person if not already set: lead Lead stage future Potential stage current Active stage past Inactive stage out Lost stage In form submission,...',
+		),
+	segment: z
+		.string()
+		.optional()
+		.describe('set segment of the person if not already set.'),
+	country: z.string().optional().describe('Country of the person'),
+	locale: z
+		.string()
+		.optional()
+		.describe(
+			"The person's preferred language locale (Unicode CLDR or BCP 47)",
+		),
+	gender: z.string().optional().describe('Gender of the person'),
+	formality: z
+		.enum(['formal', 'informal'])
+		.optional()
+		.describe('whether this person should be greeted formally or informally'),
+	birthday: z
+		.string()
+		.optional()
+		.describe('Birthday of the person (yyyy-MM-dd format)'),
+	timelineNote: z
+		.string()
+		.optional()
+		.describe(
+			'Note to add to the timeline (with the date being the date this were imported)',
+		),
+	timelineNoteId: id
+		.optional()
+		.describe(
+			'ID of the timeline note to update (if provided, will update existing note if resubmitted within 1d)',
+		),
+	timelineStyle: z
+		.enum(['note', 'event', 'call', 'text'])
+		.optional()
+		.describe('Style of the timeline note (default is "event")'),
+	timelineTemplate: z
+		.string()
+		.optional()
+		.describe('Template for timeline note (if any)'),
+	timelineRe: z
+		.array(relationRefInput)
+		.optional()
+		.describe(
+			'Array of people, companies, or projects to add as references to the timelineNotes',
+		),
+	timelineFields: z
+		.array(contentCustomFieldInput)
+		.optional()
+		.describe('Array of custom fields to add to the timeline notes'),
+	keywords: z
+		.array(z.string())
+		.optional()
+		.describe('Array of keywords, tags, or labels'),
+	email: z.string().optional().describe('Email address of the person'),
+	phone: z.string().optional().describe('Phone number of the person'),
+	address: contactFormAddressInput
+		.optional()
+		.describe(
+			'Postal address of the person (their own address, not an address they are inquiring about)',
+		),
+	customFields: z
+		.array(customFieldInput)
+		.optional()
+		.describe(
+			'Array of custom fields to add structured data to timeline note and person',
+		),
+	dryrun: z
+		.boolean()
+		.optional()
+		.describe('Run all validation but do not create/update the record'),
+});
 
 export const clozeEndpointInputSchemas = {
 	'account.getProfile': z.strictObject({
@@ -2445,7 +2500,7 @@ export const clozeEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Set this on the initial request, requests the API returns a _results_ field, an array of JSON objects.',
+				'Set this on the initial request, requests the API returns a _results_ field, an array of JSON objects. The _changes_ field provides access to audited changes that have occurred since the relation was last delivered by the feed API.',
 			),
 	}),
 	'people.listTimeline': z.strictObject({ body: timelineQueryInput }),
@@ -2454,7 +2509,9 @@ export const clozeEndpointInputSchemas = {
 			syncKey: z
 				.string()
 				.optional()
-				.describe('Internal Cloze database primary key.'),
+				.describe(
+					'Internal Cloze database primary key. Note that the syncKey for the same person may change over time as records are merged.',
+				),
 			portableId: id
 				.optional()
 				.describe(
@@ -2464,12 +2521,6 @@ export const clozeEndpointInputSchemas = {
 				.array(z.string())
 				.optional()
 				.describe('Array of opaque unique identifiers for this person.'),
-			account: z
-				.string()
-				.optional()
-				.describe(
-					"Use this to create/update the person in a different team member's account (if you have sufficient permissions).",
-				),
 			name: z.string().optional().describe('full name of the person'),
 			first: z.string().optional().describe('first name of the person'),
 			middle: z.string().optional().describe('middle name of the person'),
@@ -2581,7 +2632,9 @@ export const clozeEndpointInputSchemas = {
 			assignTo: z
 				.string()
 				.optional()
-				.describe('Assign this person to this team member.'),
+				.describe(
+					'Assign this person to this team member. To do this, the user must have permission to import team data and view and edit team contacts and deals.',
+				),
 			defaultAssignTo: z
 				.string()
 				.optional()
@@ -2673,7 +2726,9 @@ export const clozeEndpointInputSchemas = {
 			syncKey: z
 				.string()
 				.optional()
-				.describe('Internal Cloze database primary key.'),
+				.describe(
+					'Internal Cloze database primary key. Note that the syncKey for the same person may change over time as records are merged.',
+				),
 			portableId: id
 				.optional()
 				.describe(
@@ -2683,12 +2738,6 @@ export const clozeEndpointInputSchemas = {
 				.array(z.string())
 				.optional()
 				.describe('Array of opaque unique identifiers for this person.'),
-			account: z
-				.string()
-				.optional()
-				.describe(
-					"Use this to create/update the person in a different team member's account (if you have sufficient permissions).",
-				),
 			name: z.string().optional().describe('full name of the person'),
 			first: z.string().optional().describe('first name of the person'),
 			middle: z.string().optional().describe('middle name of the person'),
@@ -2800,7 +2849,9 @@ export const clozeEndpointInputSchemas = {
 			assignTo: z
 				.string()
 				.optional()
-				.describe('Assign this person to this team member.'),
+				.describe(
+					'Assign this person to this team member. To do this, the user must have permission to import team data and view and edit team contacts and deals.',
+				),
 			defaultAssignTo: z
 				.string()
 				.optional()
@@ -2887,7 +2938,92 @@ export const clozeEndpointInputSchemas = {
 				.describe('Identify the source of the import record.'),
 		}),
 	}),
-	'people.submitForm': z.strictObject({ body: personFormRefInput }),
+	'people.submitForm': z.strictObject({
+		body: z.strictObject({
+			name: z.string().optional().describe('full name of the person'),
+			first: z.string().optional().describe('first name of the person'),
+			last: z.string().optional().describe('last name of the person'),
+			headline: z.string().optional().describe('headline for the person'),
+			stage: z
+				.enum(['lead', 'future', 'current', 'past', 'out'])
+				.optional()
+				.describe(
+					'set stage of the person if not already set: lead Lead stage future Potential stage current Active stage past Inactive stage out Lost stage In form submission,...',
+				),
+			segment: z
+				.string()
+				.optional()
+				.describe('set segment of the person if not already set.'),
+			country: z.string().optional().describe('Country of the person'),
+			locale: z
+				.string()
+				.optional()
+				.describe(
+					"The person's preferred language locale (Unicode CLDR or BCP 47)",
+				),
+			gender: z.string().optional().describe('Gender of the person'),
+			formality: z
+				.enum(['formal', 'informal'])
+				.optional()
+				.describe(
+					'whether this person should be greeted formally or informally',
+				),
+			birthday: z
+				.string()
+				.optional()
+				.describe('Birthday of the person (yyyy-MM-dd format)'),
+			timelineNote: z
+				.string()
+				.optional()
+				.describe(
+					'Note to add to the timeline (with the date being the date this were imported)',
+				),
+			timelineNoteId: id
+				.optional()
+				.describe(
+					'ID of the timeline note to update (if provided, will update existing note if resubmitted within 1d)',
+				),
+			timelineStyle: z
+				.enum(['note', 'event', 'call', 'text'])
+				.optional()
+				.describe('Style of the timeline note (default is "event")'),
+			timelineTemplate: z
+				.string()
+				.optional()
+				.describe('Template for timeline note (if any)'),
+			timelineRe: z
+				.array(relationRefInput)
+				.optional()
+				.describe(
+					'Array of people, companies, or projects to add as references to the timelineNotes',
+				),
+			timelineFields: z
+				.array(contentCustomFieldInput)
+				.optional()
+				.describe('Array of custom fields to add to the timeline notes'),
+			keywords: z
+				.array(z.string())
+				.optional()
+				.describe('Array of keywords, tags, or labels'),
+			email: z.string().optional().describe('Email address of the person'),
+			phone: z.string().optional().describe('Phone number of the person'),
+			address: contactFormAddressInput
+				.optional()
+				.describe(
+					'Postal address of the person (their own address, not an address they are inquiring about)',
+				),
+			customFields: z
+				.array(customFieldInput)
+				.optional()
+				.describe(
+					'Array of custom fields to add structured data to timeline note and person',
+				),
+			dryrun: z
+				.boolean()
+				.optional()
+				.describe('Run all validation but do not create/update the record'),
+		}),
+	}),
 	'people.delete': z.strictObject({
 		id: id.describe('Id of a person.'),
 		team: z
@@ -3057,7 +3193,7 @@ export const clozeEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Set this on the initial request, requests the API returns a _results_ field, an array of JSON objects.',
+				'Set this on the initial request, requests the API returns a _results_ field, an array of JSON objects. The _changes_ field provides access to audited changes that have occurred since the relation was last delivered by the feed API.',
 			),
 	}),
 	'companies.listTimeline': z.strictObject({ body: timelineQueryInput }),
@@ -3066,22 +3202,18 @@ export const clozeEndpointInputSchemas = {
 			syncKey: z
 				.string()
 				.optional()
-				.describe('Internal Cloze database primary key.'),
+				.describe(
+					'Internal Cloze database primary key. Note that the syncKey for the same company may change over time as records are merged.',
+				),
 			portableId: id
 				.optional()
 				.describe(
-					'A portable ID can be used to find the equivalent company across user accounts, or stored and used to retrieve the company later even if the company is merged...',
+					'A portable ID can be used to find the equivalent company across user accounts, or stored and used to retrieve the company later even if the company is merged and its syncKey changes.',
 				),
 			uniqueids: z
 				.array(z.string())
 				.optional()
 				.describe('Array of opaque unique identifiers for this company.'),
-			account: z
-				.string()
-				.optional()
-				.describe(
-					"Team administrators can use this to create the company in a different team member's account.",
-				),
 			name: z.string().optional().describe('name of the company'),
 			description: z.string().optional().describe('description of the company'),
 			industry: z
@@ -3215,22 +3347,18 @@ export const clozeEndpointInputSchemas = {
 			syncKey: z
 				.string()
 				.optional()
-				.describe('Internal Cloze database primary key.'),
+				.describe(
+					'Internal Cloze database primary key. Note that the syncKey for the same company may change over time as records are merged.',
+				),
 			portableId: id
 				.optional()
 				.describe(
-					'A portable ID can be used to find the equivalent company across user accounts, or stored and used to retrieve the company later even if the company is merged...',
+					'A portable ID can be used to find the equivalent company across user accounts, or stored and used to retrieve the company later even if the company is merged and its syncKey changes.',
 				),
 			uniqueids: z
 				.array(z.string())
 				.optional()
 				.describe('Array of opaque unique identifiers for this company.'),
-			account: z
-				.string()
-				.optional()
-				.describe(
-					"Team administrators can use this to create the company in a different team member's account.",
-				),
 			name: z.string().optional().describe('name of the company'),
 			description: z.string().optional().describe('description of the company'),
 			industry: z
@@ -3552,7 +3680,7 @@ export const clozeEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Set this on the initial request, requests the API returns a _results_ field, an array of JSON objects.',
+				'Set this on the initial request, requests the API returns a _results_ field, an array of JSON objects. The _changes_ field provides access to audited changes that have occurred since the relation was last delivered by the feed API.',
 			),
 	}),
 	'projects.listTimeline': z.strictObject({ body: timelineQueryInput }),
@@ -3640,23 +3768,17 @@ export const clozeEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'Internal Cloze database key used to keep this record in-sync with external systems.',
+					'Internal Cloze database key used to keep this record in-sync with external systems. Note that the syncKey for the same project may change over time as records are merged.',
 				),
 			portableId: id
 				.optional()
 				.describe(
-					'A portable ID can be used to find the equivalent project across user accounts, or stored and used to retrieve the project later even if the project is merged...',
+					'A portable ID can be used to find the equivalent project across user accounts, or stored and used to retrieve the project later even if the project is merged and its syncKey changes.',
 				),
 			uniqueids: z
 				.array(z.string())
 				.optional()
 				.describe('Array of opaque unique identifiers for this project.'),
-			account: z
-				.string()
-				.optional()
-				.describe(
-					"Team administrators can use this to create the project in a different team member's account.",
-				),
 			name: z.string().optional().describe('name of the project or deal'),
 			summary: z
 				.string()
@@ -3808,23 +3930,17 @@ export const clozeEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'Internal Cloze database key used to keep this record in-sync with external systems.',
+					'Internal Cloze database key used to keep this record in-sync with external systems. Note that the syncKey for the same project may change over time as records are merged.',
 				),
 			portableId: id
 				.optional()
 				.describe(
-					'A portable ID can be used to find the equivalent project across user accounts, or stored and used to retrieve the project later even if the project is merged...',
+					'A portable ID can be used to find the equivalent project across user accounts, or stored and used to retrieve the project later even if the project is merged and its syncKey changes.',
 				),
 			uniqueids: z
 				.array(z.string())
 				.optional()
 				.describe('Array of opaque unique identifiers for this project.'),
-			account: z
-				.string()
-				.optional()
-				.describe(
-					"Team administrators can use this to create the project in a different team member's account.",
-				),
 			name: z.string().optional().describe('name of the project or deal'),
 			summary: z
 				.string()
@@ -4019,7 +4135,7 @@ export const clozeEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'The Cloze user this To Do is being assigned to This must be email addresses or other unique identifier of the user.',
+					'The Cloze user this To Do is being assigned to This must be email addresses or other unique identifier of the user. The user must have permission to view team members and import team data to do this.',
 				),
 			dateFormat: z
 				.enum(['us', 'international'])
@@ -4035,12 +4151,6 @@ export const clozeEndpointInputSchemas = {
 	}),
 	'timeline.logCommunication': z.strictObject({
 		body: z.strictObject({
-			account: z
-				.string()
-				.optional()
-				.describe(
-					"Team administrators can use this to create the communication record in a different team member's account.",
-				),
 			date: value
 				.optional()
 				.describe(
@@ -4171,12 +4281,6 @@ export const clozeEndpointInputSchemas = {
 	}),
 	'timeline.addContent': z.strictObject({
 		body: z.strictObject({
-			account: z
-				.string()
-				.optional()
-				.describe(
-					"Team administrators can use this to create the content in a different team member's account.",
-				),
 			date: z
 				.string()
 				.optional()
@@ -4433,9 +4537,14 @@ export const clozeEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'optional client provided name used to identify and reference subscriptions.',
+					'optional client provided name used to identify and reference subscriptions. Multiple subscribes using the same event name and client reference will replace existing an existing subscription of the same event name and client reference',
 				),
-			ttl: z.string().optional().describe('optional subscription TTL.'),
+			ttl: z
+				.string()
+				.optional()
+				.describe(
+					'optional subscription TTL. Lets you specify time to live for the subscription.',
+				),
 		}),
 	}),
 	'webhookSubscriptions.delete': z.strictObject({
@@ -4458,28 +4567,56 @@ export const clozeEndpointInputSchemas = {
 				),
 		}),
 	}),
+	'people.submitFormToAccounts': z
+		.strictObject({ body: personFormRefInput })
+		.refine(
+			(v) => v.body.account !== undefined || v.body.routes !== undefined,
+			{ message: 'Give an account or routes', path: ['body', 'account'] },
+		),
 	'people.share': z.strictObject({
 		body: z.strictObject({
 			syncKey: z
 				.string()
 				.optional()
-				.describe('Internal Cloze database primary key.'),
+				.describe(
+					'Internal Cloze database primary key. Note that the syncKey for the same person may change over time as records are merged.',
+				),
 			portableId: id
 				.optional()
 				.describe(
 					'A portable ID can be used to find the equivalent person across user accounts, or stored and used to retrieve the person later even if the person is merged and...',
 				),
+			account: z
+				.string()
+				.optional()
+				.describe(
+					'Use this to create/update the person in a different team member\'s account (if you have sufficient permissions). The value should be the email address of the team member, "team" to submit directly to the team, or the id of a configured lead management account.',
+				),
 			name: z.string().optional().describe('full name of the person'),
 			shareTo: z
 				.string()
 				.optional()
-				.describe('Send a copy of this person to this team member.'),
+				.describe(
+					'Send a copy of this person to this team member. To do this, the user must have permission to import team data and view and edit team contacts and deals.',
+				),
 			shareTimeline: z
 				.boolean()
 				.optional()
-				.describe('Share the timeline for this person.'),
-			node: z.string().optional().describe('Hierarchy feature only.'),
-			defaultNode: z.string().optional().describe('Hierarchy feature only.'),
+				.describe(
+					'Share the timeline for this person. May send the person to the team if it is not there already.',
+				),
+			node: z
+				.string()
+				.optional()
+				.describe(
+					'Hierarchy feature only. Share person with team and place hierarchy node. This is a node name e.g. /EU/FR/Paris, or Team name for top node.',
+				),
+			defaultNode: z
+				.string()
+				.optional()
+				.describe(
+					'Hierarchy feature only. Share person with team and place in hierarchy node if NOT currently placed. This is a node name e.g. /EU/FR/Paris, or Team name for top node.',
+				),
 			emails: z
 				.array(contactEmailInput)
 				.optional()
@@ -4495,7 +4632,9 @@ export const clozeEndpointInputSchemas = {
 			syncKey: z
 				.string()
 				.optional()
-				.describe('Internal Cloze database primary key.'),
+				.describe(
+					'Internal Cloze database primary key. Note that the syncKey for the same person may change over time as records are merged.',
+				),
 			portableId: id
 				.optional()
 				.describe(
@@ -4520,11 +4659,19 @@ export const clozeEndpointInputSchemas = {
 			syncKey: z
 				.string()
 				.optional()
-				.describe('Internal Cloze database primary key.'),
+				.describe(
+					'Internal Cloze database primary key. Note that the syncKey for the same company may change over time as records are merged.',
+				),
 			portableId: id
 				.optional()
 				.describe(
-					'A portable ID can be used to find the equivalent company across user accounts, or stored and used to retrieve the company later even if the company is merged...',
+					'A portable ID can be used to find the equivalent company across user accounts, or stored and used to retrieve the company later even if the company is merged and its syncKey changes.',
+				),
+			account: z
+				.string()
+				.optional()
+				.describe(
+					'Team administrators can use this to create the company in a different team member\'s account. This should be the email address of the team member. The user must be an administrator and have permission to import team data to do this. Set to "team" to import into the team.',
 				),
 			name: z.string().optional().describe('name of the company'),
 			shareTo: z
@@ -4534,9 +4681,21 @@ export const clozeEndpointInputSchemas = {
 			shareTimeline: z
 				.boolean()
 				.optional()
-				.describe('Share the timeline for this person.'),
-			node: z.string().optional().describe('Hierarchy feature only.'),
-			defaultNode: z.string().optional().describe('Hierarchy feature only.'),
+				.describe(
+					'Share the timeline for this person. May send the person to the team if it is not there already.',
+				),
+			node: z
+				.string()
+				.optional()
+				.describe(
+					'Hierarchy feature only. Share company with team and place in hierarchy node. This is a node name e.g. /EU/FR/Paris, or Team name for top node.',
+				),
+			defaultNode: z
+				.string()
+				.optional()
+				.describe(
+					'Hierarchy feature only. Share company with team and place in hierarchy node if NOT currently placed. This is a node name e.g. /EU/FR/Paris, or Team name for top node.',
+				),
 			domains: z.array(z.string()).optional().describe('Array of domain names'),
 		}),
 	}),
@@ -4546,16 +4705,32 @@ export const clozeEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'Internal Cloze database key used to keep this record in-sync with external systems.',
+					'Internal Cloze database key used to keep this record in-sync with external systems. Note that the syncKey for the same project may change over time as records are merged.',
 				),
 			portableId: id
 				.optional()
 				.describe(
-					'A portable ID can be used to find the equivalent project across user accounts, or stored and used to retrieve the project later even if the project is merged...',
+					'A portable ID can be used to find the equivalent project across user accounts, or stored and used to retrieve the project later even if the project is merged and its syncKey changes.',
+				),
+			account: z
+				.string()
+				.optional()
+				.describe(
+					'Team administrators can use this to create the project in a different team member\'s account. This should be the email address of the team member. The user must be an administrator and have permission to import team data to do this. Set to "team" to import into the team.',
 				),
 			name: z.string().optional().describe('name of the project or deal'),
-			node: z.string().optional().describe('Hierarchy feature only.'),
-			defaultNode: z.string().optional().describe('Hierarchy feature only.'),
+			node: z
+				.string()
+				.optional()
+				.describe(
+					'Hierarchy feature only. Share project with team and place hierarchy node. This is a node name e.g. /EU/FR/Paris, or Team name for top node.',
+				),
+			defaultNode: z
+				.string()
+				.optional()
+				.describe(
+					'Hierarchy feature only. Share project with team and place in hierarchy node if NOT currently placed. This is a node name e.g. /EU/FR/Paris, or Team name for top node.',
+				),
 			projectTeam: z
 				.array(z.string())
 				.optional()
@@ -4574,12 +4749,12 @@ export const clozeEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'Internal Cloze database key used to keep this record in-sync with external systems.',
+					'Internal Cloze database key used to keep this record in-sync with external systems. Note that the syncKey for the same project may change over time as records are merged.',
 				),
 			portableId: id
 				.optional()
 				.describe(
-					'A portable ID can be used to find the equivalent project across user accounts, or stored and used to retrieve the project later even if the project is merged...',
+					'A portable ID can be used to find the equivalent project across user accounts, or stored and used to retrieve the project later even if the project is merged and its syncKey changes.',
 				),
 			name: z.string().optional().describe('name of the project or deal'),
 			campaignId: id.describe(
@@ -5040,6 +5215,7 @@ export const clozeEndpointOutputSchemas = {
 	'webhookSubscriptions.delete': z
 		.looseObject({ errorcode: number.nullish(), message: z.string().nullish() })
 		.extend({ errorcode: number }),
+	'people.submitFormToAccounts': FormResponse.extend({ errorcode: number }),
 	'people.share': BasicResponse.extend({ errorcode: number }),
 	'people.startCampaign': BasicResponse.extend({ errorcode: number }),
 	'companies.share': BasicResponse.extend({ errorcode: number }),

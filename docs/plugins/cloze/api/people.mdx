@@ -1,7 +1,7 @@
 ---
 title: "Cloze API: People"
 sidebarTitle: "People"
-description: "Cloze API reference for People: 11 `cloze.api.*` operations with input and output types."
+description: "Cloze API reference for People: 12 `cloze.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Cloze API reference](/plugins/cloze/api), which lists every operati
 
 `people.create`
 
-Creates a person, or adds to one who already has the same email, phone or other identifier.
+Creates a person, or adds to one who already has the same email, phone or other identifier. A new stage or next step can start a Cloze campaign that emails the person.
 
 **Risk:** `write`
 
@@ -44,7 +44,6 @@ await corsair.cloze.api.people.create({
   syncKey?: string,
   portableId?: string | number,
   uniqueids?: string[],
-  account?: string,
   name?: string,
   first?: string,
   middle?: string,
@@ -871,7 +870,6 @@ await corsair.cloze.api.people.create({
     syncKey?: string,
     portableId?: string | number,
     uniqueids?: string[],
-    account?: string,
     name?: string,
     description?: string,
     industry?: string,
@@ -1431,7 +1429,6 @@ await corsair.cloze.api.people.find({});
     syncKey?: string | null,
     portableId?: number | string | null,
     uniqueids?: string[] | null,
-    account?: string | null,
     name?: string | null,
     description?: string | null,
     industry?: string | null,
@@ -1534,7 +1531,6 @@ await corsair.cloze.api.people.find({});
     syncKey?: string | null,
     portableId?: number | string | null,
     uniqueids?: string[] | null,
-    account?: string | null,
     name?: string | null,
     first?: string | null,
     middle?: string | null,
@@ -1653,7 +1649,6 @@ await corsair.cloze.api.people.find({});
       syncKey?: string | null,
       portableId?: number | string | null,
       uniqueids?: string[] | null,
-      account?: string | null,
       name?: string | null,
       description?: string | null,
       industry?: string | null,
@@ -1937,7 +1932,6 @@ await corsair.cloze.api.people.get({ id: '1201' });
     syncKey?: string | null,
     portableId?: number | string | null,
     uniqueids?: string[] | null,
-    account?: string | null,
     name?: string | null,
     description?: string | null,
     industry?: string | null,
@@ -2040,7 +2034,6 @@ await corsair.cloze.api.people.get({ id: '1201' });
     syncKey?: string | null,
     portableId?: number | string | null,
     uniqueids?: string[] | null,
-    account?: string | null,
     name?: string | null,
     first?: string | null,
     middle?: string | null,
@@ -2159,7 +2152,6 @@ await corsair.cloze.api.people.get({ id: '1201' });
       syncKey?: string | null,
       portableId?: number | string | null,
       uniqueids?: string[] | null,
-      account?: string | null,
       name?: string | null,
       description?: string | null,
       industry?: string | null,
@@ -2458,7 +2450,6 @@ await corsair.cloze.api.people.getMany({
     syncKey?: string | null,
     portableId?: number | string | null,
     uniqueids?: string[] | null,
-    account?: string | null,
     name?: string | null,
     description?: string | null,
     industry?: string | null,
@@ -2561,7 +2552,6 @@ await corsair.cloze.api.people.getMany({
     syncKey?: string | null,
     portableId?: number | string | null,
     uniqueids?: string[] | null,
-    account?: string | null,
     name?: string | null,
     first?: string | null,
     middle?: string | null,
@@ -2680,7 +2670,6 @@ await corsair.cloze.api.people.getMany({
       syncKey?: string | null,
       portableId?: number | string | null,
       uniqueids?: string[] | null,
-      account?: string | null,
       name?: string | null,
       description?: string | null,
       industry?: string | null,
@@ -2826,7 +2815,7 @@ await corsair.cloze.api.people.listChanges({});
 | `segment` | `string` | No | Segment of the person, project or company. |
 | `freeformquery` | `string` | No | Supports the same natural language query expressions that can be entered directly using the Cloze UI, or as a selected suggestion from the Cloze UI. |
 | `modifiedafter` | `string` | No | Set this on the initial request. |
-| `includeauditedchanges` | `boolean` | No | Set this on the initial request, requests the API returns a _results_ field, an array of JSON objects. |
+| `includeauditedchanges` | `boolean` | No | Set this on the initial request, requests the API returns a _results_ field, an array of JSON objects. The _changes_ field provides access to audited changes that have occurred since the relation was last delivered by the feed API. |
 
 
 
@@ -2972,7 +2961,6 @@ await corsair.cloze.api.people.listChanges({});
     syncKey?: string | null,
     portableId?: number | string | null,
     uniqueids?: string[] | null,
-    account?: string | null,
     name?: string | null,
     description?: string | null,
     industry?: string | null,
@@ -3075,7 +3063,6 @@ await corsair.cloze.api.people.listChanges({});
     syncKey?: string | null,
     portableId?: number | string | null,
     uniqueids?: string[] | null,
-    account?: string | null,
     name?: string | null,
     first?: string | null,
     middle?: string | null,
@@ -3194,7 +3181,6 @@ await corsair.cloze.api.people.listChanges({});
       syncKey?: string | null,
       portableId?: number | string | null,
       uniqueids?: string[] | null,
-      account?: string | null,
       name?: string | null,
       description?: string | null,
       industry?: string | null,
@@ -3388,7 +3374,7 @@ await corsair.cloze.api.people.listTimeline({
 
 `people.share`
 
-Shares a person with the team or a team member, or moves it in the team hierarchy. People there can then see it.
+Shares a person with the team or a team member, or moves it in the team hierarchy. account set to team submits it to the team, and an email address puts it in the account of that team member. People there can then see it.
 
 **Risk:** `destructive`
 
@@ -3411,6 +3397,7 @@ await corsair.cloze.api.people.share({
 {
   syncKey?: string,
   portableId?: string | number,
+  account?: string,
   name?: string,
   shareTo?: string,
   shareTimeline?: boolean,
@@ -3519,7 +3506,7 @@ await corsair.cloze.api.people.startCampaign({
 
 `people.submitForm`
 
-Adds a person from a web form, with a note on their timeline. It adds to a person who is already there.
+Adds a person from a web form to your own Cloze, with a note on their timeline. It adds to a person who is already there. Use people.submitFormToAccounts to send it to other accounts.
 
 **Risk:** `write`
 
@@ -3532,6 +3519,334 @@ await corsair.cloze.api.people.submitForm({
 		segment: 'customer',
 		email: 'lucyg@lucidmarketing.com',
 		customFields: [{ id: 'lead-source', type: 'keywords', value: 'hubspot' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  first?: string,
+  last?: string,
+  headline?: string,
+  stage?: lead | future | current | past | out,
+  segment?: string,
+  country?: string,
+  locale?: string,
+  gender?: string,
+  formality?: formal | informal,
+  birthday?: string,
+  timelineNote?: string,
+  timelineNoteId?: string | number,
+  timelineStyle?: note | event | call | text,
+  timelineTemplate?: string,
+  timelineRe?: {
+    name?: string,
+    type: person | company | project,
+    ids: (string | number)[]
+  }[],
+  timelineFields?: {
+    id: string | number,
+    name?: string,
+    type: text | keyword | keywords | boolean | date | datetime | number | decimal | currency | range | person | people | entity | entities | contact | contacts | project | projects | reference | references | dates | datetimes | record | records | counter | accumulator,
+    value?: JsonValue,
+    min?: number,
+    max?: number,
+    private?: boolean,
+    unit?: string
+  }[],
+  keywords?: string[],
+  email?: string,
+  phone?: string,
+  address?: {
+    street?: string,
+    suite?: string,
+    city?: string,
+    region?: string,
+    country?: string,
+    postcode?: string,
+    formatted?: string
+  },
+  customFields?: (
+    {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: string | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: string | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: string[] | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: boolean | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: string | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: string | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: number | null,
+      unit?: string
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: number | null,
+      unit?: string
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: number | null,
+      unit?: string
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      min: number | null,
+      max: number | null,
+      unit?: string
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: string[] | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: string[] | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: number | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value?: number | null
+    } | JsonValue | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: JsonValue[][] | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: Record<string, any> | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: Record<string, any>[] | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: JsonValue | {
+        name?: string,
+        type: person | company | project,
+        ids: (string | number)[]
+      }
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: JsonValue | {
+        name?: string,
+        type: person | company | project,
+        ids: (string | number)[]
+      }
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: JsonValue | {
+        name?: string,
+        type: person | company | project,
+        ids: (string | number)[]
+      }
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: JsonValue | {
+        name?: string,
+        type: person | company | project,
+        ids: (string | number)[]
+      }
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: JsonValue | {
+        name?: string,
+        type: person | company | project,
+        ids: (string | number)[]
+      }
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: {
+        name?: string,
+        type: person | company | project,
+        ids: (string | number)[]
+      }[] | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: {
+        name?: string,
+        type: person | company | project,
+        ids: (string | number)[]
+      }[] | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: {
+        name?: string,
+        type: person | company | project,
+        ids: (string | number)[]
+      }[] | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: {
+        name?: string,
+        type: person | company | project,
+        ids: (string | number)[]
+      }[] | null
+    } | {
+      id: string | number,
+      name?: string,
+      private?: boolean,
+      replace?: boolean,
+      type: string,
+      value: {
+        name?: string,
+        type: person | company | project,
+        ids: (string | number)[]
+      }[] | null
+    }
+  )[],
+  dryrun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `timelineNoteId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## submitFormToAccounts
+
+`people.submitFormToAccounts`
+
+Submits a web form to the accounts in account or routes, such as a lead management account. The people who use those accounts can then see the person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloze.api.people.submitFormToAccounts({
+	body: {
+		name: 'Ana Ruiz',
+		email: 'ana@example.com',
+		routes: [{ account: 'lead-desk' }],
 	},
 });
 ```
@@ -3852,7 +4167,7 @@ await corsair.cloze.api.people.submitForm({
 
 `people.update`
 
-Updates a person found by email, phone, syncKey or another identifier. Only the fields you send change.
+Updates a person found by email, phone, syncKey or another identifier. Only the fields you send change. A new stage or next step can start a Cloze campaign that emails the person.
 
 **Risk:** `write`
 
@@ -3883,7 +4198,6 @@ await corsair.cloze.api.people.update({
   syncKey?: string,
   portableId?: string | number,
   uniqueids?: string[],
-  account?: string,
   name?: string,
   first?: string,
   middle?: string,
@@ -4710,7 +5024,6 @@ await corsair.cloze.api.people.update({
     syncKey?: string,
     portableId?: string | number,
     uniqueids?: string[],
-    account?: string,
     name?: string,
     description?: string,
     industry?: string,

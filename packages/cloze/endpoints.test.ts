@@ -139,6 +139,7 @@ it('keeps sharing and campaigns out of a plain update', async () => {
 		{ campaignId: 'x' },
 		{ shareTo: 'a@example.com' },
 		{ node: '/USA' },
+		{ account: 'team' },
 	])
 		await expect(
 			call('people.update', {
@@ -153,6 +154,7 @@ it('keeps sharing and campaigns out of a plain update', async () => {
 it('keeps sharing and campaigns out of linked people and companies too', async () => {
 	const person = { emails: [{ value: 'ana@example.com' }] };
 	for (const extra of [
+		{ account: 'team' },
 		{ shareTo: 'team' },
 		{ shareTimeline: true },
 		{ node: '/USA' },
@@ -201,6 +203,40 @@ it('takes project stages and places in the hierarchy', async () => {
 	expect(String(mock.mock.calls[0]![0])).toContain('stage=won');
 	await expect(call('people.find', { stage: 'won' })).rejects.toThrow(
 		/Invalid/,
+	);
+});
+it('puts nothing in another account from a plain call', async () => {
+	const email = 'ana@example.com';
+	for (const [id, body] of [
+		['companies.update', { name: 'Vine', account: 'team' }],
+		['projects.create', { name: '12 Oak St', account: 'team' }],
+		['people.submitForm', { email, account: 'team' }],
+		['people.submitForm', { email, routes: [{ account: 'team' }] }],
+		[
+			'timeline.addContent',
+			{
+				...(
+					wire.find((w) => w.id === 'timeline.addContent')!.args as {
+						body: object;
+					}
+				).body,
+				account: 'bo@example.com',
+			},
+		],
+	] as const)
+		await expect(call(id, { body })).rejects.toThrow(/Invalid/);
+	await expect(
+		call('people.submitFormToAccounts', { body: { email } }),
+	).rejects.toThrow(/Invalid/);
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(Response.json({ errorcode: 0 }));
+	await call('people.share', {
+		body: { emails: [{ value: email }], account: 'team' },
+	});
+	expect(JSON.parse(String(mock.mock.calls[0]![1]!.body)).account).toBe('team');
+	expect(endpointMeta['people.share'].riskLevel).toBe('destructive');
+	expect(endpointMeta['people.submitFormToAccounts'].riskLevel).toBe(
+		'destructive',
 	);
 });
 it('reads long decimals and long ids in one reply', () => {

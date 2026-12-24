@@ -75,6 +75,7 @@ export const endpoints = {
 		update: operation('people.update'),
 		submitForm: operation('people.submitForm'),
 		delete: operation('people.delete'),
+		submitFormToAccounts: operation('people.submitFormToAccounts'),
 		share: operation('people.share'),
 		startCampaign: operation('people.startCampaign'),
 	},

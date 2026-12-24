@@ -152,7 +152,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates a person, or adds to one who already has the same email, phone or other identifier.',
+			'Creates a person, or adds to one who already has the same email, phone or other identifier. A new stage or next step can start a Cloze campaign that emails the person.',
 	},
 	'people.update': {
 		method: 'POST',
@@ -161,7 +161,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Updates a person found by email, phone, syncKey or another identifier. Only the fields you send change.',
+			'Updates a person found by email, phone, syncKey or another identifier. Only the fields you send change. A new stage or next step can start a Cloze campaign that emails the person.',
 	},
 	'people.submitForm': {
 		method: 'POST',
@@ -170,7 +170,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Adds a person from a web form, with a note on their timeline. It adds to a person who is already there.',
+			'Adds a person from a web form to your own Cloze, with a note on their timeline. It adds to a person who is already there. Use people.submitFormToAccounts to send it to other accounts.',
 	},
 	'people.delete': {
 		method: 'DELETE',
@@ -363,7 +363,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates a project or deal, or adds to one with the same identifier.',
+			'Creates a project or deal, or adds to one with the same identifier. A new stage or next step can start a Cloze campaign that emails its people.',
 	},
 	'projects.update': {
 		method: 'POST',
@@ -371,7 +371,8 @@ export const routes = {
 		query: [],
 		body: true,
 		riskLevel: 'write',
-		description: 'Updates a project or deal. Only the fields you send change.',
+		description:
+			'Updates a project or deal. Only the fields you send change. A new stage or next step can start a Cloze campaign that emails its people.',
 	},
 	'projects.delete': {
 		method: 'DELETE',
@@ -539,6 +540,15 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Stops a webhook.',
 	},
+	'people.submitFormToAccounts': {
+		method: 'POST',
+		path: '/v1/people/submit',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description:
+			'Submits a web form to the accounts in account or routes, such as a lead management account. The people who use those accounts can then see the person.',
+	},
 	'people.share': {
 		method: 'POST',
 		path: '/v1/people/update',
@@ -546,7 +556,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'destructive',
 		description:
-			'Shares a person with the team or a team member, or moves it in the team hierarchy. People there can then see it.',
+			'Shares a person with the team or a team member, or moves it in the team hierarchy. account set to team submits it to the team, and an email address puts it in the account of that team member. People there can then see it.',
 	},
 	'people.startCampaign': {
 		method: 'POST',
@@ -563,7 +573,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'destructive',
 		description:
-			'Shares a company with the team or a team member, or moves it in the team hierarchy. People there can then see it.',
+			'Shares a company with the team or a team member, or moves it in the team hierarchy. account set to team submits it to the team, and an email address puts it in the account of that team member. People there can then see it.',
 	},
 	'projects.share': {
 		method: 'POST',
@@ -572,7 +582,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'destructive',
 		description:
-			'Shares a project with the team or a team member, or moves it in the team hierarchy. People there can then see it. projectTeam adds collaborators.',
+			'Shares a project with the team or a team member, or moves it in the team hierarchy. account set to team submits it to the team, and an email address puts it in the account of that team member. People there can then see it. projectTeam adds collaborators.',
 	},
 	'projects.startCampaign': {
 		method: 'POST',

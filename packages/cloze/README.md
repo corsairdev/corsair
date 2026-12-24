@@ -35,23 +35,24 @@ pnpm add @corsair-dev/cloze
 | `companies.getMany` | `cloze.api.companies.getMany` | `read` | Returns several companies by email, domain, syncKey or portableId. |
 | `companies.listChanges` | `cloze.api.companies.listChanges` | `read` | Returns every company once, then only the ones that changed. Pass cursor back to continue. |
 | `companies.listTimeline` | `cloze.api.companies.listTimeline` | `read` | Returns the keys of the messages on the timeline of a company. Read them with messages.getMany. |
-| `companies.share` | `cloze.api.companies.share` | `destructive` | Shares a company with the team or a team member, or moves it in the team hierarchy. People there can then see it. |
+| `companies.share` | `cloze.api.companies.share` | `destructive` | Shares a company with the team or a team member, or moves it in the team hierarchy. account set to team submits it to the team, and an email address puts it in the account of that team member. People there can then see it. |
 | `companies.update` | `cloze.api.companies.update` | `write` | Updates a company found by domain name, syncKey or another identifier. Only the fields you send change. |
 | `messages.getBody` | `cloze.api.messages.getBody` | `read` | Returns the full body of a message for display. Only fetch it when it is needed, since it can be slow. |
 | `messages.getMany` | `cloze.api.messages.getMany` | `read` | Returns the content of messages by their keys, which the listTimeline calls return. |
 | `messages.listOpens` | `cloze.api.messages.listOpens` | `read` | Returns who opened the emails you sent. While more is true, next holds a link. Send the from value in that link to get the next batch. |
-| `people.create` | `cloze.api.people.create` | `write` | Creates a person, or adds to one who already has the same email, phone or other identifier. |
+| `people.create` | `cloze.api.people.create` | `write` | Creates a person, or adds to one who already has the same email, phone or other identifier. A new stage or next step can start a Cloze campaign that emails the person. |
 | `people.delete` | `cloze.api.people.delete` | `destructive` | Deletes a person. |
 | `people.find` | `cloze.api.people.find` | `read` | Searches people by text, stage, segment, step or assignee, with sorting and pages. countonly returns just the number. |
 | `people.get` | `cloze.api.people.get` | `read` | Returns person based on a unique identifier (for example, email address, syncKey, or portableId). |
 | `people.getMany` | `cloze.api.people.getMany` | `read` | Returns several people by email, domain, syncKey or portableId. |
 | `people.listChanges` | `cloze.api.people.listChanges` | `read` | Returns every person once, then only the ones that changed. Pass cursor back to continue. |
 | `people.listTimeline` | `cloze.api.people.listTimeline` | `read` | Returns the keys of the messages on the timeline of a person. Read them with messages.getMany. |
-| `people.share` | `cloze.api.people.share` | `destructive` | Shares a person with the team or a team member, or moves it in the team hierarchy. People there can then see it. |
+| `people.share` | `cloze.api.people.share` | `destructive` | Shares a person with the team or a team member, or moves it in the team hierarchy. account set to team submits it to the team, and an email address puts it in the account of that team member. People there can then see it. |
 | `people.startCampaign` | `cloze.api.people.startCampaign` | `destructive` | Starts a Cloze campaign for a person, which can email them. |
-| `people.submitForm` | `cloze.api.people.submitForm` | `write` | Adds a person from a web form, with a note on their timeline. It adds to a person who is already there. |
-| `people.update` | `cloze.api.people.update` | `write` | Updates a person found by email, phone, syncKey or another identifier. Only the fields you send change. |
-| `projects.create` | `cloze.api.projects.create` | `write` | Creates a project or deal, or adds to one with the same identifier. |
+| `people.submitForm` | `cloze.api.people.submitForm` | `write` | Adds a person from a web form to your own Cloze, with a note on their timeline. It adds to a person who is already there. Use people.submitFormToAccounts to send it to other accounts. |
+| `people.submitFormToAccounts` | `cloze.api.people.submitFormToAccounts` | `destructive` | Submits a web form to the accounts in account or routes, such as a lead management account. The people who use those accounts can then see the person. |
+| `people.update` | `cloze.api.people.update` | `write` | Updates a person found by email, phone, syncKey or another identifier. Only the fields you send change. A new stage or next step can start a Cloze campaign that emails the person. |
+| `projects.create` | `cloze.api.projects.create` | `write` | Creates a project or deal, or adds to one with the same identifier. A new stage or next step can start a Cloze campaign that emails its people. |
 | `projects.delete` | `cloze.api.projects.delete` | `destructive` | Deletes a project or deal. |
 | `projects.find` | `cloze.api.projects.find` | `read` | Searches projects by text, stage, segment, step or assignee, with sorting and pages. countonly returns just the number. |
 | `projects.findSimilar` | `cloze.api.projects.findSimilar` | `read` | Given a project, find ones that are similar. |
@@ -60,9 +61,9 @@ pnpm add @corsair-dev/cloze
 | `projects.getMany` | `cloze.api.projects.getMany` | `read` | Returns several projects by app link, syncKey or portableId. |
 | `projects.listChanges` | `cloze.api.projects.listChanges` | `read` | Returns every project once, then only the ones that changed. Pass cursor back to continue. |
 | `projects.listTimeline` | `cloze.api.projects.listTimeline` | `read` | Returns the keys of the messages on the timeline of a project. Read them with messages.getMany. |
-| `projects.share` | `cloze.api.projects.share` | `destructive` | Shares a project with the team or a team member, or moves it in the team hierarchy. People there can then see it. projectTeam adds collaborators. |
+| `projects.share` | `cloze.api.projects.share` | `destructive` | Shares a project with the team or a team member, or moves it in the team hierarchy. account set to team submits it to the team, and an email address puts it in the account of that team member. People there can then see it. projectTeam adds collaborators. |
 | `projects.startCampaign` | `cloze.api.projects.startCampaign` | `destructive` | Starts a Cloze campaign for a project, which can email them. |
-| `projects.update` | `cloze.api.projects.update` | `write` | Updates a project or deal. Only the fields you send change. |
+| `projects.update` | `cloze.api.projects.update` | `write` | Updates a project or deal. Only the fields you send change. A new stage or next step can start a Cloze campaign that emails its people. |
 | `team.listMembers` | `cloze.api.team.listMembers` | `read` | Returns a list of the members of the user's current team. Requires View User and Edit Team permissions. |
 | `team.listNodes` | `cloze.api.team.listNodes` | `read` | Returns a list of the currently defined subteam nodes within the team Requires View User and Edit Team permissions. |
 | `team.listRoles` | `cloze.api.team.listRoles` | `read` | Returns a list of the defined roles in a team Requires View User and Edit Team permissions. |
