@@ -2,6 +2,20 @@ import { ApiError } from 'corsair/http';
 import { makePagerdutyRequest } from './client';
 import { errorHandlers } from './error-handlers';
 
+/** The rule that core picks: the first that matches, in this order. */
+const rule = async (error: Error) => {
+	const context = {
+		pluginId: 'pagerduty',
+		operation: 'incidents.create',
+		input: {},
+		originalError: error,
+	};
+	const [name, picked] = Object.entries(errorHandlers).find(
+		([key, { match }]) => key === 'DEFAULT' || match(error, context),
+	)!;
+	return { name, ...(await picked.handler(error, context)) };
+};
+
 const refuse = (status: number, body: unknown) =>
 	jest.spyOn(globalThis, 'fetch').mockResolvedValue(
 		new Response(JSON.stringify(body), {
@@ -40,10 +54,16 @@ describe('a call PagerDuty refuses', () => {
 	it('hides the key and email addresses, and keeps it short', async () => {
 		refuse(
 			400,
-			refused('No user jo@example.com', 'key secret-key', 'x'.repeat(999)),
+			refused(
+				'No user "jo"@example.com or <al@example.com>',
+				'key secret-key',
+				'x'.repeat(999),
+			),
 		);
 		const { message } = await failure();
-		expect(message).toContain('; No user [email]; key [redacted]; xxx');
+		expect(message).toContain(
+			'; No user [email] or [email] key [redacted]; xxx',
+		);
 		expect(message.length).toBeLessThan(400);
 	});
 
@@ -59,18 +79,33 @@ describe('a call PagerDuty refuses', () => {
 		expect(message.endsWith(ending)).toBe(true);
 	});
 
-	it('is not sent again because of a word in the details', async () => {
-		refuse(400, refused('Conference connection is required'));
-		const error = await failure();
-		const context = {
-			pluginId: 'pagerduty',
-			operation: 'incidents.create',
-			input: {},
-			originalError: error,
-		};
-		expect(errorHandlers.NETWORK_ERROR.match(error, context)).toBe(false);
-		expect(
-			errorHandlers.NETWORK_ERROR.match(new Error('fetch failed'), context),
-		).toBe(true);
+	it.each([
+		[400, 'Conference connection is required', 'DEFAULT'],
+		[400, 'Try 429 instead', 'DEFAULT'],
+		[403, 'User is unauthorized', 'PERMISSION_ERROR'],
+		[404, 'Access forbidden', 'NOT_FOUND_ERROR'],
+	])(
+		'is judged by its status %i, not by "%s", and not sent again',
+		async (status, detail, name) => {
+			jest.spyOn(console, 'warn').mockImplementation(() => {});
+			jest.spyOn(console, 'error').mockImplementation(() => {});
+			refuse(status, refused(detail));
+			expect(await rule(await failure())).toMatchObject({
+				name,
+				maxRetries: 0,
+			});
+		},
+	);
+
+	it('is told apart from a call that got no answer', async () => {
+		jest.spyOn(console, 'warn').mockImplementation(() => {});
+		expect((await rule(new Error('fetch failed'))).name).toBe('NETWORK_ERROR');
+	});
+
+	it('is read quickly, however long it is', async () => {
+		refuse(400, refused('x'.repeat(2_000_000)));
+		const start = Date.now();
+		await failure();
+		expect(Date.now() - start).toBeLessThan(1000);
 	});
 });

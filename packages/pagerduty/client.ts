@@ -32,7 +32,6 @@ export function recordId(id: string): string {
 	return id;
 }
 
-const EMAIL = /[^\s@"'<>()]+@[^\s@"'<>()]+\.[a-z]{2,}/gi;
 const MAX_DETAILS = 300;
 
 /**
@@ -50,7 +49,9 @@ function addDetails(error: ApiError, apiKey: string) {
 		.join('; ')
 		.split(apiKey)
 		.join('[redacted]')
-		.replace(EMAIL, '[email]')
+		.split(/\s+/)
+		.map((word) => (word.includes('@') ? '[email]' : word))
+		.join(' ')
 		.slice(0, MAX_DETAILS);
 	if (details) error.message += `; ${details}`;
 }
