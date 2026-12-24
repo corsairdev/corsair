@@ -2,7 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { openproject } from './index';
-import { webhookContract as contract } from './webhooks';
+import { webhookContract as contract, parse } from './webhooks';
 
 const secret = randomBytes(24).toString('hex');
 it('routes signed events by the original bytes', async () => {
@@ -70,4 +70,23 @@ it('accepts an attachment without a container', async () => {
 	const data = await contractEvent(null);
 	expect(data).toMatchObject({ id: 3, kind: 'attachment:created' });
 	expect(data?.workPackageId).toBeUndefined();
+});
+
+it('reports the attachment, not the work package that comes with it', () => {
+	const rawBody = JSON.stringify({
+		action: 'attachment:created',
+		work_package: { id: 42 },
+		attachment: { id: 3 },
+	});
+	const event = parse(rawBody);
+	expect(event).toMatchObject({ kind: 'attachment:created', id: 3 });
+	expect(
+		parse(
+			JSON.stringify({
+				action: 'work_package:updated',
+				work_package: { id: 42 },
+				project: { id: 7 },
+			}),
+		),
+	).toMatchObject({ id: 42 });
 });

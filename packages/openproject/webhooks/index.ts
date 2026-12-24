@@ -61,14 +61,24 @@ const normalized = z.object({
 type Payload = z.output<typeof normalized>;
 type Incoming = z.input<typeof incoming>;
 // The selected operation validates this dynamic value at runtime.
-function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
+export function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
 	try {
 		const v = incoming.parse(
 			typeof body === 'string' ? JSON.parse(body) : body,
 		);
 		if (!Object.hasOwn(events, v.action)) return;
+		// An event can carry its parent record too, such as an attachment and its
+		// work package. The action names the record the event is about.
+		const subject = v.action.split(':')[0];
 		const item =
-			v.work_package ?? v.activity ?? v.project ?? v.attachment ?? v.time_entry;
+			(subject === 'attachment' ? v.attachment : undefined) ??
+			(subject === 'time_entry' ? v.time_entry : undefined) ??
+			(subject === 'project' ? v.project : undefined) ??
+			v.work_package ??
+			v.activity ??
+			v.project ??
+			v.attachment ??
+			v.time_entry;
 		if (!item) return;
 		return normalized.parse({
 			kind: v.action as Event,
