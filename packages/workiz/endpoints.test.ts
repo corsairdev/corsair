@@ -20,6 +20,8 @@ type Case = {
 	// The request body depends on the operation.
 	body: unknown;
 	status?: number;
+	// What the caller gets, where it differs from the raw reply. Its shape depends on the operation too.
+	result?: unknown;
 };
 const wire: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -52,7 +54,9 @@ it.each(wire)('$id $method', async (c) => {
 			headers: { 'Content-Type': 'application/json' },
 		}),
 	);
-	expect(await call(c.id, c.args)).toBeDefined();
+	expect(await call(c.id, c.args)).toEqual(
+		Object.hasOwn(c, 'result') ? c.result : c.response,
+	);
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [url, init] = mock.mock.calls[0]!;
 	expect(String(url)).toBe(c.url);
@@ -84,6 +88,19 @@ it('rejects malformed replies and never replays an ambiguous change', async () =
 	);
 	expect(mock).toHaveBeenCalledTimes(2);
 });
+it.each(['<html>Gateway</html>', '{"id":'])(
+	'says that a change went through when only its reply %j is unreadable',
+	async (body) => {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(call(change.id, change.args)).rejects.toThrow(
+			/accepted the change, but its reply couldn't be read\. Check the outcome/,
+		);
+		mock.mockResolvedValueOnce(new Response(body));
+		const e = await call(readCase.id, readCase.args).catch((x: Error) => x);
+		expect(e).toBeInstanceOf(Error);
+		expect(String(e)).not.toContain('accepted the change');
+	},
+);
 it.each([readCase, change])(
 	'keeps status and Retry-After on $id without exposing request data',
 	async (c) => {
@@ -202,6 +219,43 @@ it('warns about automations wherever Workiz documents an event for them', () => 
 		'updateOpenJobs',
 	);
 });
+it('clears a link with an empty string, and never takes an empty id in the address', async () => {
+	for (const [id, body] of [
+		['leads.update', { jobTypeId: '' }],
+		['leads.update', { adGroupId: '' }],
+		['jobs.update', { adGroupId: '' }],
+		['clients.update', { adGroupId: 0 }],
+		['clients.update', { parentClientId: null }],
+	] as const) {
+		const c = wire.find((w) => w.id === id)!;
+		mock.mockReset().mockResolvedValueOnce(Response.json(c.response));
+		await call(id, { ...c.args, body });
+		expect(JSON.parse(String(mock.mock.calls[0]![1]!.body))).toEqual(body);
+	}
+	mock.mockReset();
+	await expect(
+		call('leads.update', { id: '', body: { adGroupId: '' } }),
+	).rejects.toThrow(/Invalid/);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('reads an error body as a refusal with any status', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			statusCode: 422,
+			message: 'private words',
+			error: 'Unprocessable',
+		}),
+	);
+	await expect(
+		call('jobs.update', wire.find((w) => w.id === 'jobs.update')!.args),
+	).rejects.toMatchObject({ status: 400 });
+});
+it('takes a file link only over https', async () => {
+	await expect(
+		call('jobs.attachFile', { id: 'JOB-1', file: 'http://example.com/a.txt' }),
+	).rejects.toThrow(/https/);
+	expect(mock).not.toHaveBeenCalled();
+});
 it('reads long decimals and long ids in one reply', () => {
 	const note = 'a "9007199254740993" \\ 1';
 	expect(
@@ -219,8 +273,12 @@ it('reads long decimals and long ids in one reply', () => {
 });
 it('does not turn a finished change into an error when no reply is documented', async () => {
 	const c = wire.find((w) => w.id === 'jobTypes.disable')!;
-	for (const body of ['{"status":0,"message":"OK"}', 'OK', '']) {
+	for (const body of ['{"status":0,"message":"OK"}', '{}', 'true', ' ', '']) {
 		mock.mockResolvedValueOnce(new Response(body));
 		expect(await call(c.id, c.args)).toBeNull();
+	}
+	for (const body of ['<html></html>', '{"status":']) {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(call(c.id, c.args)).rejects.toThrow(/accepted the change/);
 	}
 });

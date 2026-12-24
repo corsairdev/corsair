@@ -34,9 +34,13 @@ async function read(response: Response) {
 }
 
 const LIMIT = 24 * 1024 * 1024;
-type Json = Record<string, unknown>;
+// What Workiz sends has no type until an endpoint's output schema has read it. Every operation has a shape of its own,
+// so no stricter type fits the code they share.
+type Reply = unknown;
+// An object in such a reply, or the checked input of any operation. The keys differ per operation.
+type Json = Record<string, Reply>;
 // Ids can be longer than a JavaScript number holds exactly. Those arrive as strings.
-export function parse(text: string): unknown {
+export function parse(text: string): Reply {
 	return JSON.parse(
 		text.replace(
 			/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
@@ -48,7 +52,16 @@ export function parse(text: string): unknown {
 	);
 }
 
-function codeOf(data: unknown): string {
+// The error body of the API. Workiz sends it with an error status, and it would mean the same with any other.
+function failed(data: Reply) {
+	return Boolean(
+		data &&
+			typeof data === 'object' &&
+			Number((data as Json).statusCode) >= 400,
+	);
+}
+
+function codeOf(data: Reply): string {
 	if (!data || typeof data !== 'object') return '';
 	const d = data as Json;
 	const c = d.code ?? d.error;
@@ -59,9 +72,6 @@ function meaning(_: string): string | undefined {
 }
 function statusOf(_: string, status: number) {
 	return status;
-}
-function failed(_: unknown) {
-	return false;
 }
 const wait = retryAfter;
 function plain(_text: string, _res: Response) {
@@ -85,7 +95,7 @@ export async function send(
 	resolved: string,
 	id: keyof typeof routes,
 	args: Json,
-): Promise<unknown> {
+): Promise<Reply> {
 	const auth = JSON.parse(resolved);
 	// The generated table keeps literal types per operation. This is the shape they share.
 	const route = routes[id] as {
@@ -128,6 +138,7 @@ export async function send(
 		// FileInputSchema checked the shape. Nothing is sent until the file is in hand.
 		const f = await resolveFileInput(args.file as FileInput, {
 			maxBytes: LIMIT,
+			httpsOnly: true,
 		});
 		form = new FormData();
 		form.append(route.upload, f.file, f.filename);
@@ -170,15 +181,18 @@ export async function send(
 			redirect: 'error',
 			signal: AbortSignal.timeout(60000),
 		});
+		const change = route.riskLevel !== 'read';
 		const text = await read(res).catch((e: Error) => {
-			if (res.ok) throw e;
-			return '';
+			if (!res.ok) return '';
+			throw change && e.message !== 'Response too large'
+				? new Error('Accepted')
+				: e;
 		});
-		let data: unknown;
+		let data: Reply;
 		try {
-			data = text ? parse(text) : undefined;
+			data = text.trim() ? parse(text) : undefined;
 		} catch {
-			if (res.ok && !route.none) throw new Error('Unreadable');
+			if (res.ok) throw new Error(change ? 'Accepted' : 'Unreadable');
 		}
 		const code = codeOf(data) || plain(text, res);
 		const safe =
@@ -189,15 +203,21 @@ export async function send(
 				: '';
 		if (!res.ok) throw fail(statusOf(safe, res.status), safe, res);
 		if (failed(data)) throw fail(statusOf(safe, 400), safe, res);
-		// The change went through. No reply is documented, so whatever came with it is left out.
+		// No reply is documented for these, so whatever came with the finished change is left out.
 		if (route.none) return null;
 		if (data === undefined) {
 			if (route.empty) return null;
-			throw new Error('Unreadable');
+			throw new Error(change ? 'Accepted' : 'Unreadable');
 		}
 		return data;
 	} catch (e) {
 		if (e instanceof ApiError) throw e;
+		if (e instanceof Error && e.message === 'Accepted')
+			throw new Error(
+				'Workiz ' +
+					id +
+					": Workiz accepted the change, but its reply couldn't be read. Check the outcome before retrying.",
+			);
 		throw new Error(
 			'Workiz ' +
 				id +

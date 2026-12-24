@@ -6,6 +6,8 @@ const value = z.unknown();
 const map = z.record(z.string(), z.unknown());
 const id = z.union([z.string().min(1), z.number().int()]);
 const number = z.union([z.number(), z.string()]);
+// Workiz clears these links with an empty string.
+const clearedId = z.union([z.string(), z.number().int()]);
 const ResponseJobTypeV2Dto = z.looseObject({
 	id: number.nullish(),
 	name: z.string().nullish(),
@@ -2800,7 +2802,7 @@ export const workizEndpointInputSchemas = {
 			.number()
 			.optional()
 			.describe(
-				'The page index. page pageSize must be less than 10000; use filters (e.g. a date range) to reach clients beyond that point.',
+				'The page index. page * pageSize must be less than 10000; use filters (e.g. a date range) to reach clients beyond that point.',
 			),
 		searchQuery: z
 			.string()
@@ -2887,7 +2889,7 @@ export const workizEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe('The description of the client, up to 160 characters.'),
-			adGroupId: id
+			adGroupId: clearedId
 				.optional()
 				.describe(
 					'The ID of the ad group (prefix AG-). Send an empty string or 0 to clear it.',
@@ -3150,7 +3152,7 @@ export const workizEndpointInputSchemas = {
 				),
 			timeZone: z.string().optional().describe('The timezone of the job.'),
 			jobTypeId: id.optional().describe('The ID of the job type (prefix JT-).'),
-			adGroupId: id
+			adGroupId: clearedId
 				.optional()
 				.describe(
 					"The ID of the ad group (prefix AG-). Send an empty string or 0 to clear it, unless the account's field validation settings require it.",
@@ -3299,12 +3301,12 @@ export const workizEndpointInputSchemas = {
 				.optional()
 				.describe('The description of the lead.'),
 			timeZone: z.string().optional().describe('The timezone of the lead.'),
-			jobTypeId: id
+			jobTypeId: clearedId
 				.optional()
 				.describe(
 					'The ID of the job type (prefix JT-). Pass an empty value to remove the job type from the lead.',
 				),
-			adGroupId: id
+			adGroupId: clearedId
 				.optional()
 				.describe(
 					'The ID of the ad group (prefix AG-). Send an empty string or 0 to clear it.',

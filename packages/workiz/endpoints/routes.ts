@@ -94,7 +94,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates a task. Automations set up in Workiz can run and may message the customer.',
+			'Creates a task. Needs the Tasks add-on. Automations set up in Workiz can run and may message the customer.',
 	},
 	'tasks.get': {
 		method: 'GET',
@@ -111,7 +111,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Updates a task. Only the fields you send change. Use tasks.addTag and tasks.removeTag for tags. Automations set up in Workiz can run and may message the customer.',
+			'Updates a task. Only the fields you send change. Use tasks.addTag and tasks.removeTag for tags. Needs the Tasks add-on. Automations set up in Workiz can run and may message the customer.',
 	},
 	'tasks.delete': {
 		method: 'DELETE',
@@ -276,7 +276,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Updates a client. Only the fields you send change. Use clients.addTag and clients.removeTag for tags. updateOpenJobs also copies the contact details onto open jobs and leads, and onto jobs with an amount due.',
+			'Updates a client. Only the fields you send change. Use clients.addTag and clients.removeTag for tags. updateOpenJobs also copies the contact details onto open jobs and leads, and onto jobs with an amount due. Automations set up in Workiz can run and may message the customer.',
 	},
 	'clients.delete': {
 		method: 'DELETE',
@@ -572,7 +572,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Adds a tag to a lead. Automations set up in Workiz can run and may message the customer.',
+			'Adds a tag to a lead. Needs the Leads add-on. Automations set up in Workiz can run and may message the customer.',
 	},
 	'leads.removeTag': {
 		method: 'DELETE',
@@ -762,7 +762,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates an invoice. Automations set up in Workiz can run and may message the customer.',
+			'Creates an invoice for a job, or a separate one for a client. A job has only one invoice. Automations set up in Workiz can run and may message the customer.',
 	},
 	'invoices.get': {
 		method: 'GET',
@@ -1492,7 +1492,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates an estimate. Automations set up in Workiz can run and may message the customer.',
+			'Creates an estimate for a client, for one of their jobs or leads if you give jobId. Automations set up in Workiz can run and may message the customer.',
 	},
 	'estimates.get': {
 		method: 'GET',
