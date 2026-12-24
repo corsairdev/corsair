@@ -234,6 +234,20 @@ describe('webhook setup', () => {
 		});
 	});
 
+	it('removes the replaced webhook of another property too', async () => {
+		reply({ hooks: [mine] });
+		mock.mockResolvedValueOnce(Response.json({ ok: true }));
+		await contract.subscribe!(
+			{ key },
+			{ ...request, resource: 'p1', current: { vendorId: 'p2:h9' } },
+		);
+		expect(calls()).toEqual(['webhooks.list', 'webhooks.delete']);
+		expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({
+			propertyId: 'p2',
+			hookId: 'h9',
+		});
+	});
+
 	it('asks for a property when there are several, and names a missing scope', async () => {
 		reply([{ propertyId: 'p1' }, { propertyId: 'p2' }]);
 		await expect(contract.subscribe!({ key }, request)).rejects.toMatchObject({
