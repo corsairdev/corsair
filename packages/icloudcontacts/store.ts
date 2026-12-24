@@ -24,11 +24,17 @@ export type Stored = { id: string; etag: string | null; card: Card };
 const cardUrl = async (key: string, id: string) =>
 	(await account(key)).book + segment(id);
 
-function readItems(items: DavItem[]): Stored[] {
+/**
+ * The cards in a reply. One that iCloud names but doesn't send, or that can't be
+ * read, must not hide everyone else, nor go missing unsaid: its id goes to
+ * `unreadable`. A card that is simply gone (404) is neither.
+ */
+function readItems(items: DavItem[], unreadable: string[] = []): Stored[] {
 	return items.flatMap((item) => {
+		if (item.status === 404) return [];
 		const text = childText(item.props, 'address-data');
-		if (!text) return [];
 		try {
+			if (!text) throw new Error('No card in the reply.');
 			return [
 				{
 					id: item.id,
@@ -37,7 +43,7 @@ function readItems(items: DavItem[]): Stored[] {
 				},
 			];
 		} catch {
-			// One damaged card must not hide everyone else.
+			unreadable.push(item.id);
 			return [];
 		}
 	});
@@ -76,6 +82,7 @@ export async function readMany(
 	key: string,
 	op: string,
 	ids: string[],
+	unreadable?: string[],
 ): Promise<Stored[]> {
 	const { book } = await account(key);
 	const { pathname } = new URL(book);
@@ -90,21 +97,26 @@ export async function readMany(
 			op,
 			`<c:addressbook-multiget ${NS}>${PROPS}${hrefs}</c:addressbook-multiget>`,
 		);
-		for (const stored of readItems(items)) found.set(stored.id, stored);
+		for (const stored of readItems(items, unreadable))
+			found.set(stored.id, stored);
 	}
 	return ids.flatMap((id) => found.get(id) ?? []);
 }
 
 /** Every card in one request. When iCloud says it left some out, in several. */
-export async function readAll(key: string, op: string): Promise<Stored[]> {
+export async function readAll(
+	key: string,
+	op: string,
+	unreadable?: string[],
+): Promise<Stored[]> {
 	const items = await report(
 		key,
 		op,
 		`<c:addressbook-query ${NS}>${PROPS}<c:filter/></c:addressbook-query>`,
 	);
 	if (items.some(({ status }) => status === 507))
-		return readMany(key, op, await listIds(key, op));
-	return readItems(items);
+		return readMany(key, op, await listIds(key, op), unreadable);
+	return readItems(items, unreadable);
 }
 
 /** The cards that are groups, without reading the people. */

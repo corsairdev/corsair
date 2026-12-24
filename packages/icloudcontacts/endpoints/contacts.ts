@@ -58,7 +58,12 @@ const change =
 		make(person({ id: '', etag: null, card }).card);
 
 /** People in a group, whatever their cards' file names are. */
-export async function groupMembers(key: string, op: string, groupId: string) {
+export async function groupMembers(
+	key: string,
+	op: string,
+	groupId: string,
+	unreadable: string[],
+) {
 	const group = await readOne(key, op, groupId);
 	if (!isGroup(group.card)) throw invalid('That id is a contact, not a group.');
 	const uids = membersOf(group.card);
@@ -66,6 +71,7 @@ export async function groupMembers(key: string, op: string, groupId: string) {
 		key,
 		op,
 		uids.map((uid) => `${uid}.vcf`),
+		unreadable,
 	);
 	const people = (cards: Stored[]) =>
 		cards.filter(({ card }) => !isGroup(card));
@@ -80,7 +86,8 @@ export async function groupMembers(key: string, op: string, groupId: string) {
 		[...wanted].every((uid) => found.has(uid))
 	)
 		return people(direct);
-	return people(await readAll(key, op)).filter(({ card }) =>
+	unreadable.length = 0;
+	return people(await readAll(key, op, unreadable)).filter(({ card }) =>
 		wanted.has(uidOf(card)?.toUpperCase() ?? ''),
 	);
 }
@@ -124,15 +131,17 @@ export const contacts = {
 		description:
 			'List contacts, all or those in one group, a page at a time. To find someone, use contacts.search',
 		run: async (key, { groupId, limit, cursor }) => {
+			const unreadable: string[] = [];
 			if (groupId) {
-				const found = (await groupMembers(key, 'contacts.list', groupId)).sort(
-					(a, b) => (a.id < b.id ? -1 : 1),
-				);
+				const found = (
+					await groupMembers(key, 'contacts.list', groupId, unreadable)
+				).sort((a, b) => (a.id < b.id ? -1 : 1));
 				const rest = cursor ? found.filter(({ id }) => id > cursor) : found;
 				const page = rest.slice(0, limit);
 				return {
 					contacts: page.map(read),
 					nextCursor: rest.length > limit ? (page.at(-1)?.id ?? null) : null,
+					unreadable,
 				};
 			}
 			const ids = await listIds(key, 'contacts.list');
@@ -144,7 +153,7 @@ export const contacts = {
 				const next = rest.slice(seen, seen + limit - page.length);
 				seen += next.length;
 				page.push(
-					...(await readMany(key, 'contacts.list', next)).filter(
+					...(await readMany(key, 'contacts.list', next, unreadable)).filter(
 						({ card }) => !isGroup(card),
 					),
 				);
@@ -152,6 +161,7 @@ export const contacts = {
 			return {
 				contacts: page.map(read),
 				nextCursor: seen < rest.length ? (rest[seen - 1] ?? null) : null,
+				unreadable,
 			};
 		},
 	}),
@@ -161,7 +171,8 @@ export const contacts = {
 		description:
 			'Find contacts by name, email, phone number, company, place or note. Accents, case and phone formats do not matter. A full email or phone number finds only who has it. Check the name before you write to or call someone',
 		run: async (key, { query, limit }) => {
-			const found = (await readAll(key, 'contacts.search'))
+			const unreadable: string[] = [];
+			const found = (await readAll(key, 'contacts.search', unreadable))
 				.filter(({ card }) => !isGroup(card))
 				.map((stored) => {
 					const contact = read(stored);
@@ -176,6 +187,7 @@ export const contacts = {
 			return {
 				contacts: found.slice(0, limit).map(({ contact }) => contact),
 				total: found.length,
+				unreadable,
 			};
 		},
 	}),

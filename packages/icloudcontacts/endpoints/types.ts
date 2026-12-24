@@ -146,6 +146,11 @@ const Contact = z.object({
 	hasPhoto: z.boolean(),
 	updatedAt: nullable,
 });
+const unreadable = z
+	.array(z.string())
+	.describe(
+		'Ids of cards that could not be read, so they are not in the result.',
+	);
 const contact = z.object({ contact: Contact });
 const Group = z.object({
 	id: z.string(),
@@ -174,6 +179,7 @@ export const schemas = {
 		output: z.object({
 			contacts: z.array(Contact),
 			nextCursor: nullable.describe('null on the last page.'),
+			unreadable,
 		}),
 	},
 	contactsSearch: {
@@ -190,6 +196,7 @@ export const schemas = {
 		output: z.object({
 			contacts: z.array(Contact).describe('Best match first.'),
 			total: z.number().describe('How many matched, beyond limit too.'),
+			unreadable,
 		}),
 	},
 	contactsGet: { input: z.strictObject({ contactId }), output: contact },

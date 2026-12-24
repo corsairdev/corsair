@@ -475,6 +475,19 @@ describe('what a review found', () => {
 	});
 });
 
+it('search and list name the cards they could not read', async () => {
+	fill();
+	icloud.put('broken.vcf', 'garbage');
+	expect(await api.contacts.search({ query: 'zoe diaz' })).toMatchObject({
+		total: 1,
+		unreadable: ['broken.vcf'],
+	});
+	expect((await api.contacts.list({})).unreadable).toEqual(['broken.vcf']);
+	expect((await api.contacts.list({ groupId: 'g.vcf' })).unreadable).toEqual(
+		[],
+	);
+});
+
 describe('what CodeRabbit found', () => {
 	beforeEach(fill);
 	const one = (text: string) => ({
