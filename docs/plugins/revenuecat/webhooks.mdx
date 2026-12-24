@@ -1,0 +1,1698 @@
+---
+title: "RevenueCat webhooks"
+sidebarTitle: "Webhooks"
+description: "RevenueCat incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The RevenueCat plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/revenuecat/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `billingIssue` (`events.billingIssue`)
+  - `cancellation` (`events.cancellation`)
+  - `experimentEnrollment` (`events.experimentEnrollment`)
+  - `experimentExposure` (`events.experimentExposure`)
+  - `expiration` (`events.expiration`)
+  - `initialPurchase` (`events.initialPurchase`)
+  - `invoiceIssuance` (`events.invoiceIssuance`)
+  - `nonRenewingPurchase` (`events.nonRenewingPurchase`)
+  - `priceIncreaseConsentApproved` (`events.priceIncreaseConsentApproved`)
+  - `priceIncreaseConsentRequired` (`events.priceIncreaseConsentRequired`)
+  - `productChange` (`events.productChange`)
+  - `purchaseRedeemed` (`events.purchaseRedeemed`)
+  - `refundReversed` (`events.refundReversed`)
+  - `renewal` (`events.renewal`)
+  - `subscriberAlias` (`events.subscriberAlias`)
+  - `subscriptionExtended` (`events.subscriptionExtended`)
+  - `subscriptionPaused` (`events.subscriptionPaused`)
+  - `temporaryEntitlementGrant` (`events.temporaryEntitlementGrant`)
+  - `test` (`events.test`)
+  - `transfer` (`events.transfer`)
+  - `uncancellation` (`events.uncancellation`)
+  - `virtualCurrencyTransaction` (`events.virtualCurrencyTransaction`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Billing Issue
+
+`events.billingIssue`
+
+RevenueCat BILLING_ISSUE. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            billingIssue: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Cancellation
+
+`events.cancellation`
+
+RevenueCat CANCELLATION. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            cancellation: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Experiment Enrollment
+
+`events.experimentEnrollment`
+
+RevenueCat EXPERIMENT_ENROLLMENT. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            experimentEnrollment: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Experiment Exposure
+
+`events.experimentExposure`
+
+RevenueCat EXPERIMENT_EXPOSURE. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            experimentExposure: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expiration
+
+`events.expiration`
+
+RevenueCat EXPIRATION. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            expiration: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Initial Purchase
+
+`events.initialPurchase`
+
+RevenueCat INITIAL_PURCHASE. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            initialPurchase: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Invoice Issuance
+
+`events.invoiceIssuance`
+
+RevenueCat INVOICE_ISSUANCE. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            invoiceIssuance: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Non Renewing Purchase
+
+`events.nonRenewingPurchase`
+
+RevenueCat NON_RENEWING_PURCHASE. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            nonRenewingPurchase: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Price Increase Consent Approved
+
+`events.priceIncreaseConsentApproved`
+
+RevenueCat PRICE_INCREASE_CONSENT_APPROVED. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            priceIncreaseConsentApproved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Price Increase Consent Required
+
+`events.priceIncreaseConsentRequired`
+
+RevenueCat PRICE_INCREASE_CONSENT_REQUIRED. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            priceIncreaseConsentRequired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Product Change
+
+`events.productChange`
+
+RevenueCat PRODUCT_CHANGE. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            productChange: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Purchase Redeemed
+
+`events.purchaseRedeemed`
+
+RevenueCat PURCHASE_REDEEMED. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            purchaseRedeemed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refund Reversed
+
+`events.refundReversed`
+
+RevenueCat REFUND_REVERSED. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            refundReversed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Renewal
+
+`events.renewal`
+
+RevenueCat RENEWAL. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            renewal: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Subscriber Alias
+
+`events.subscriberAlias`
+
+RevenueCat SUBSCRIBER_ALIAS. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            subscriberAlias: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Subscription Extended
+
+`events.subscriptionExtended`
+
+RevenueCat SUBSCRIPTION_EXTENDED. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            subscriptionExtended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Subscription Paused
+
+`events.subscriptionPaused`
+
+RevenueCat SUBSCRIPTION_PAUSED. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            subscriptionPaused: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Temporary Entitlement Grant
+
+`events.temporaryEntitlementGrant`
+
+RevenueCat TEMPORARY_ENTITLEMENT_GRANT. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            temporaryEntitlementGrant: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Test
+
+`events.test`
+
+RevenueCat TEST. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            test: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transfer
+
+`events.transfer`
+
+RevenueCat TRANSFER. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            transfer: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Uncancellation
+
+`events.uncancellation`
+
+RevenueCat UNCANCELLATION. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            uncancellation: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Virtual Currency Transaction
+
+`events.virtualCurrencyTransaction`
+
+RevenueCat VIRTUAL_CURRENCY_TRANSACTION. Deduplicate by event ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type: string,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: string,
+  id: string | number,
+  app_id?: string | number | null,
+  app_user_id?: string | number | null,
+  original_app_user_id?: string | number | null,
+  aliases?: (string | number)[] | null,
+  transferred_from?: (string | number)[] | null,
+  transferred_to?: (string | number)[] | null,
+  product_id?: string | number | null,
+  new_product_id?: string | number | null,
+  transaction_id?: string | number | null,
+  original_transaction_id?: string | number | null,
+  entitlement_ids?: (string | number)[] | null,
+  entitlement_id?: string | number | null,
+  presented_offering_id?: string | number | null,
+  experiment_id?: string | number | null,
+  invoice_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+revenuecat({
+    webhookHooks: {
+        events: {
+            virtualCurrencyTransaction: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
