@@ -285,9 +285,12 @@ export const operations = {
 		'read',
 		'GET',
 		'/v2/shows/:show_id',
-		z.strictObject({ show_id: id }),
+		z.strictObject({
+			show_id: id,
+			export: z.literal('show_visibility').optional(),
+		}),
 		z.looseObject({ show: show }),
-		'Retrieve a Single Show.',
+		'Retrieve a Single Show. Pass export show_visibility to include the private key and link of a LIMITED show you can edit.',
 		'',
 	),
 	'shows.update': operation(
@@ -329,7 +332,7 @@ export const operations = {
 		'/v2/shows/:show_id/private-key/rotate',
 		z.strictObject({ show_id: id, revoke_previous_key: flag.optional() }),
 		z.union([z.looseObject({ show: show }).nullable(), received]),
-		'Rotate the limited show key. Old links stop working after 15 minutes or immediately with revoke_previous_key.',
+		'Rotate the private key of a LIMITED show and return the new site_limited_key and site_limited_url. Old links stop working after 15 minutes, or immediately with revoke_previous_key.',
 		'',
 	),
 	'shows.delete': operation(
@@ -339,7 +342,7 @@ export const operations = {
 		'/v2/shows/:show_id',
 		z.strictObject({ show_id: id }),
 		received,
-		'Delete the show and its episodes.',
+		'Permanently delete a show. It must have no episodes, so delete those first.',
 		'receipt',
 	),
 	'shows.create': operation(
@@ -395,7 +398,7 @@ export const operations = {
 			access_level: text.optional(),
 		}),
 		page(show),
-		'Retrieve a User\u2019s Shows.',
+		'Retrieve a User\u2019s Shows. Only publicly listenable shows by default. Pass filter editable to include private shows you own.',
 		'',
 	),
 	'shows.favorite': operation(
@@ -608,7 +611,7 @@ export const operations = {
 			direction: text.optional(),
 		}),
 		page(episode),
-		'Retrieve a User\u2019s Episodes.',
+		'Retrieve a User\u2019s Episodes. Only published ones by default. Pass filter editable to include your drafts, scheduled and private episodes.',
 		'',
 	),
 	'episodes.byShow': operation(
@@ -624,7 +627,7 @@ export const operations = {
 			direction: text.optional(),
 		}),
 		page(episode),
-		'Retrieve a Show\u2019s Episodes.',
+		'Retrieve a Show\u2019s Episodes. Only published ones by default. Pass filter editable to include your drafts, scheduled and private episodes.',
 		'',
 	),
 	'episodes.like': operation(
@@ -931,20 +934,6 @@ export const operations = {
 		'List of Show Categories.',
 		'',
 	),
-	'categories.googlePlay': operation(
-		'categories.googlePlay',
-		'read',
-		'GET',
-		'/v2/googleplay-categories',
-		z.strictObject({}),
-		z.looseObject({
-			googleplay_categories: z
-				.looseObject({ category_id: id, name: text.nullish() })
-				.array(),
-		}),
-		'List of Google Play Categories.',
-		'',
-	),
 	'languages.list': operation(
 		'languages.list',
 		'read',
@@ -1066,7 +1055,7 @@ export const operations = {
 		'/v2/campaigns/:campaign_id',
 		z.strictObject({ campaign_id: id }),
 		received,
-		'Delete a Campaign.',
+		'Permanently delete a campaign and all of its line items. This cannot be undone.',
 		'receipt',
 	),
 	'lineItems.list': operation(
@@ -2086,7 +2075,6 @@ export const spreakerEndpoints = {
 	tags: { episodes: operations['tags.episodes'].endpoint },
 	categories: {
 		list: operations['categories.list'].endpoint,
-		googlePlay: operations['categories.googlePlay'].endpoint,
 	},
 	languages: { list: operations['languages.list'].endpoint },
 	widgets: { embed: operations['widgets.embed'].endpoint },

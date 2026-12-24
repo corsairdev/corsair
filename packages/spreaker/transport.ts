@@ -147,12 +147,27 @@ export function segment(value: string | number) {
 		throw new Error('Invalid Spreaker path segment');
 	return encodeURIComponent(s);
 }
-export function pageUrl(original: URL, value: string) {
+// Spreaker accepts a username but links to further pages by numeric user ID.
+// Only that segment may differ, and only when the caller passed a username.
+function samePath(original: string, next: string, template: string) {
+	if (next === original) return true;
+	const from = original.split('/');
+	const to = next.split('/');
+	const at = template.split('/').indexOf(':user_id');
+	return (
+		at > 0 &&
+		from.length === to.length &&
+		!/^\d+$/.test(from[at]!) &&
+		/^\d+$/.test(to[at]!) &&
+		from.every((part, i) => i === at || part === to[i])
+	);
+}
+export function pageUrl(original: URL, value: string, template: string) {
 	try {
 		const next = new URL(value, original);
 		if (
 			next.origin === original.origin &&
-			next.pathname === original.pathname &&
+			samePath(original.pathname, next.pathname, template) &&
 			!next.username &&
 			!next.password &&
 			!next.hash &&

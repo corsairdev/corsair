@@ -51,6 +51,29 @@ function clean(input: unknown): unknown {
 		}
 	return row;
 }
+// Private links open LIMITED content to anyone who has them. Spreaker sends them
+// only to editors, and they are returned only on the record the call was about.
+function withAccess(c: Call, payload: unknown) {
+	const output = clean(payload);
+	const wanted =
+		c.id === 'shows.rotatePrivateKey' ||
+		(c.id === 'shows.get' && c.args.export === 'show_visibility')
+			? { record: 'show', fields: ['site_limited_key', 'site_limited_url'] }
+			: c.id.startsWith('episodes.')
+				? { record: 'episode', fields: ['site_limited_url'] }
+				: undefined;
+	if (!wanted || !isRecord(payload) || !isRecord(output)) return output;
+	const from = payload[wanted.record];
+	const to = output[wanted.record];
+	if (isRecord(from) && isRecord(to))
+		for (const field of wanted.fields)
+			if (from[field] != null) to[field] = from[field];
+	return output;
+}
+// Replies are untyped until the operation's schema checks them.
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return !!value && typeof value === 'object' && !Array.isArray(value);
+}
 export async function request(
 	key: string,
 	c: Call,
@@ -75,7 +98,7 @@ export async function request(
 	let body: RequestInit['body'];
 	if (c.method === 'GET') {
 		if (typeof args.next_url === 'string') {
-			url = pageUrl(url, args.next_url);
+			url = pageUrl(url, args.next_url, c.path);
 		} else {
 			for (const [k, v] of Object.entries(args))
 				if (v !== undefined) url.searchParams.set(k, String(v));
@@ -148,7 +171,7 @@ export async function request(
 		(payload === null || (Array.isArray(payload) && payload.length === 0))
 	)
 		return null;
-	return clean(payload);
+	return withAccess(c, payload);
 }
 function fieldOrTag(name: string, value: string) {
 	const encoded = segment(value);

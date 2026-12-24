@@ -173,6 +173,86 @@ it('round-trips paging links and refuses other origins and routes', async () => 
 		).rejects.toThrow(/next_url/);
 	expect(spy).toHaveBeenCalledTimes(2);
 });
+it('follows the numeric page link Spreaker returns for a username', async () => {
+	// Taken from GET /v2/users/spreakerliveevents/shows?limit=1.
+	const next_url =
+		'https://api.spreaker.com/v2/users/8114541/shows?filter=listenable&offset=1&limit=1';
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json({ response: { items: [], next_url: null } }),
+		);
+	await api.shows.byUser({ user_id: 'spreakerliveevents', next_url });
+	expect(String(spy.mock.calls[0]![0])).toBe(next_url);
+	await api.search.userShows({
+		user_id: 'spreakerliveevents',
+		q: 'rock',
+		next_url:
+			'https://api.spreaker.com/v2/search/users/8114541?q=rock&type=shows&offset=2&limit=2',
+	});
+	expect(spy).toHaveBeenCalledTimes(2);
+	for (const [user_id, link] of [
+		[42, next_url],
+		['spreakerliveevents', next_url.replace('/shows', '/episodes')],
+		['spreakerliveevents', next_url.replace('8114541', 'someone')],
+		['spreakerliveevents', next_url.replace('/users/', '/shows/')],
+		[
+			'spreakerliveevents',
+			next_url.replace('api.spreaker.com', 'attacker.invalid'),
+		],
+	] as const)
+		await expect(api.shows.byUser({ user_id, next_url: link })).rejects.toThrow(
+			/next_url/,
+		);
+	expect(spy).toHaveBeenCalledTimes(2);
+});
+it('returns a private show link only from a rotation or an explicit export', async () => {
+	const site_limited_url = 'https://www.spreaker.com/podcast/t--2?key=NEW';
+	const show = {
+		show_id: 2,
+		site_limited_key: 'NEW',
+		site_limited_url,
+		previous_site_limited_key: 'OLD',
+		previous_site_limited_key_expires_at: '2026-11-30 10:15:00',
+	};
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ response: { show } }));
+	const access = {
+		show_id: 2,
+		site_limited_key: 'NEW',
+		site_limited_url,
+		previous_site_limited_key_expires_at: '2026-11-30 10:15:00',
+	};
+	expect(await api.shows.rotatePrivateKey({ show_id: 2 })).toEqual({
+		show: access,
+	});
+	expect(
+		await api.shows.get({ show_id: 2, export: 'show_visibility' }),
+	).toEqual({ show: access });
+	expect(String(spy.mock.calls[1]![0])).toBe(
+		'https://api.spreaker.com/v2/shows/2?export=show_visibility',
+	);
+	expect(JSON.stringify(await api.shows.get({ show_id: 2 }))).not.toContain(
+		'NEW',
+	);
+});
+it('states what each deletion and default list leaves out', () => {
+	const text = (name: keyof typeof spreakerEndpointSchemas) =>
+		plugin.endpointMeta?.[name]?.description ?? '';
+	expect(text('campaigns.delete')).toMatch(/all of its line items/);
+	expect(text('shows.delete')).toMatch(/no episodes/);
+	for (const name of [
+		'shows.byUser',
+		'episodes.byUser',
+		'episodes.byShow',
+	] as const)
+		expect(text(name)).toMatch(/filter editable/);
+	// GET /v2/googleplay-categories answers 404 on the live API.
+	expect(Object.keys(spreakerEndpointSchemas)).not.toContain(
+		'categories.googlePlay',
+	);
+});
 it('preserves text and customer fields and removes limited-access credentials on nested resources', async () => {
 	const description =
 		'https://example.org/?token=abc your verification code is 123456';
@@ -182,6 +262,7 @@ it('preserves text and customer fields and removes limited-access credentials on
 		description,
 		props,
 		site_limited_key: 'hidden',
+		site_limited_url: 'https://www.spreaker.com/episode/1?key=own',
 		show: {
 			show_id: 2,
 			previous_site_limited_key: 'hidden',
@@ -196,6 +277,7 @@ it('preserves text and customer fields and removes limited-access credentials on
 		episode_id: 1,
 		description,
 		props,
+		site_limited_url: 'https://www.spreaker.com/episode/1?key=own',
 		show: { show_id: 2 },
 	});
 	await api.episodes.editDetails({
