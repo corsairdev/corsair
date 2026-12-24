@@ -587,7 +587,7 @@ export const sumupEndpointInputSchemas = {
 				installments: z.number().int().min(1).nullable().optional(),
 				return_url: z.string().optional(),
 				tip_rates: z
-					.array(z.number().min(0.01).max(0.99))
+					.array(z.number().min(0.01).max(1))
 					.length(3)
 					.refine(
 						(rates) =>

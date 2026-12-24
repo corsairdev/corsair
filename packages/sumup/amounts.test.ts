@@ -65,7 +65,11 @@ it.each([
 });
 it('explains recovery even for a missing reader reply', async () => {
 	jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('private'));
-	await expect(send('bound', 'readers.startCheckout', {})).rejects.toThrow(
+	const error = await send('bound', 'readers.startCheckout', {}).catch(String);
+	expect(error).toContain('transactions.get');
+	// An idle reader doesn't show whether the earlier payment went through.
+	expect(error).not.toContain('readers.status');
+	expect(routes['readers.startCheckout'].description).not.toContain(
 		'readers.status',
 	);
 	expect(routes['readers.startCheckout'].description).toContain(
@@ -78,17 +82,21 @@ it('uses three distinct whole percentages and validates the included Go tip', ()
 		[0.1, 0.2, 0.3, 0.4],
 		[0.1, 0.1, 0.2],
 		[0.1, 0.155, 0.2],
+		[0.1, 0.2, 1.01],
+		[0, 0.1, 0.2],
 	])
 		expect(
 			schema.safeParse({ ...reader, body: { total_amount, tip_rates } })
 				.success,
 		).toBe(false);
-	expect(
-		schema.safeParse({
-			...reader,
-			body: { total_amount, tip_rates: [0.1, 0.15, 0.2] },
-		}).success,
-	).toBe(true);
+	for (const tip_rates of [
+		[0.1, 0.15, 0.2],
+		[0.01, 0.2, 1],
+	])
+		expect(
+			schema.safeParse({ ...reader, body: { total_amount, tip_rates } })
+				.success,
+		).toBe(true);
 	for (const tip_amount of [-1, 1001])
 		expect(
 			schemas['readers.startGoCheckout'].input.safeParse({

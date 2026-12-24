@@ -55,7 +55,7 @@ export async function send(
 		riskLevel === 'read'
 			? ''
 			: id === 'readers.startCheckout'
-				? ' Check readers.status, or find your affiliate.foreign_transaction_id with transactions.get, before retrying.'
+				? ' The customer may have paid. Find your affiliate.foreign_transaction_id with transactions.get, or look for the payment in SumUp, before charging again.'
 				: ' Check the outcome before retrying.';
 	let response: Response;
 	try {
