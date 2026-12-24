@@ -8,7 +8,7 @@ Corsair plugin for the **Gemini API** (`https://generativelanguage.googleapis.co
 
 On a prepaid project with no balance, everything that runs a model or uploads a file answers HTTP 402. Listing models and voices and counting tokens still work.
 
-`managed_pricing`: `decisions.create`, `images.generateImage` and new videos run on Corsair's key, billed in Corsair credits. That project is shared by every customer, so uploaded files, `interactions`, 4K video and editing an earlier video need your own key.
+`managed_pricing`: `decisions.create`, `images.generateImage` and new videos run on Corsair's key, billed in Corsair credits. That project is shared by every customer, so uploaded files, `interactions`, 4K video, `gemini-3-pro-image` and editing an earlier video need your own key.
 
 ## Operations
 

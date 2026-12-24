@@ -1,7 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import type { GeminiEndpoints } from '..';
 import { makeGeminiRequest, modelPath } from '../client';
-import { isManaged } from '../managed';
+import { checkManagedModel, isManaged } from '../managed';
 import type { Candidate } from '../schema/content';
 import { resolveImage } from './image-input';
 import {
@@ -24,6 +24,7 @@ export const generateImage: GeminiEndpoints['generateImage'] = async (
 	args,
 ) => {
 	const input = GeminiEndpointInputSchemas.generateImage.parse(args);
+	checkManagedModel(ctx, 'images.generateImage', input.model);
 	const references = await Promise.all(
 		(input.referenceImages ?? []).map((image) =>
 			typeof image === 'object' && 'data' in image

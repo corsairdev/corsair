@@ -106,7 +106,10 @@ describe('gemini on managed pricing', () => {
 				input: [{ type: 'image', uri, mime_type: 'image/jpeg' }],
 				questions: { a: { type: 'noul', instructions: 'Is it a spill?' } },
 			});
-			await api.images.generateImage({ prompt: 'x' });
+			await api.images.generateImage({
+				prompt: 'x',
+				model: 'models/gemini-nano-banana-2.1',
+			});
 			expect(toGoogle()[0]?.body).toMatchObject({ input: [{ uri }] });
 			expect(toGoogle()[1]?.body).toMatchObject({ store: false });
 		} finally {
@@ -138,6 +141,14 @@ describe('gemini on managed pricing', () => {
 							questions: { a: { type: 'noul', instructions: 'Is it?' } },
 						}),
 				),
+				() => api.videos.generateVideos({ prompt, model: 'gemini-9-video' }),
+				() => api.images.generateImage({ prompt, model: 'gemini-3-pro-image' }),
+				() =>
+					api.decisions.create({
+						model: 'gemini-4-carbon',
+						input: 'x',
+						questions: { a: { type: 'noul', instructions: 'Is it?' } },
+					}),
 				() => api.interactions.create({ model: 'm', input: 'x' }),
 				() => api.interactions.get({ id: 'v1_x' }),
 				() => api.interactions.delete({ id: 'v1_x' }),

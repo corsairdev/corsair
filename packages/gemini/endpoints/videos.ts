@@ -7,7 +7,7 @@ import {
 	GeminiAPIError,
 	makeGeminiRequest,
 } from '../client';
-import { isManaged, ownKeyOnly } from '../managed';
+import { checkManagedModel, isManaged, ownKeyOnly } from '../managed';
 import type { GeminiFile } from '../schema/files';
 import type { Interaction } from '../schema/interactions';
 import { resolveImage } from './image-input';
@@ -77,6 +77,7 @@ export const generateVideos: GeminiEndpoints['generateVideos'] = async (
 	args,
 ) => {
 	const input = GeminiEndpointInputSchemas.generateVideos.parse(args);
+	checkManagedModel(ctx, 'videos.generateVideos', input.model);
 	if (input.previousInteractionId || input.videoUri) {
 		ownKeyOnly(ctx, 'editing or extending a video');
 	}

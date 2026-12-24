@@ -1,7 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import type { GeminiEndpoints } from '..';
 import { makeGeminiRequest } from '../client';
-import { ownKeyOnly } from '../managed';
+import { checkManagedModel, ownKeyOnly } from '../managed';
 import type { CreateDecisionResponse } from './types';
 import {
 	GeminiEndpointInputSchemas,
@@ -26,6 +26,7 @@ function isPublicLink(uri: string): boolean {
 
 export const create: GeminiEndpoints['createDecision'] = async (ctx, args) => {
 	const input = GeminiEndpointInputSchemas.createDecision.parse(args);
+	checkManagedModel(ctx, 'decisions.create', input.model);
 	if (
 		typeof input.input !== 'string' &&
 		input.input.some(
