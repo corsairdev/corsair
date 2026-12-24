@@ -3,6 +3,36 @@ import { discovery, operationIds } from './endpoints/discovery';
 import { execute, UPLOAD_MAX_BYTES } from './endpoints/execute';
 import { inputSchemas } from './endpoints/schemas';
 
+// The real resolveFileInput, with links served from memory instead of the network.
+jest.mock('corsair/http', () => {
+	const actual = jest.requireActual('corsair/http');
+	return {
+		...actual,
+		// unknown: a pass-through to the real resolveFileInput, which checks its own arguments.
+		resolveFileInput: (input: unknown, options: unknown) =>
+			actual.resolveFileInput(input, options, mockLinks),
+	};
+});
+
+// The body is only read when a download is allowed to start.
+const mockServed = new Map<
+	string,
+	{ status?: number; headers: Record<string, string>; body?: string }
+>();
+const mockLinks = {
+	resolve: async () => ['93.184.216.34'],
+	transport: async (url: URL) => {
+		const file = mockServed.get(url.toString());
+		return {
+			status: file ? (file.status ?? 200) : 404,
+			headers: file?.headers ?? {},
+			body: (async function* () {
+				if (file?.body) yield Buffer.from(file.body);
+			})(),
+		};
+	},
+};
+
 const uploads = operationIds.filter((id) => discovery.operations[id].upload);
 const edit = { packageName: 'com.example.app', editId: '1' };
 const link = 'https://files.example.com/app.aab';
@@ -19,7 +49,10 @@ describe('Google Play uploads', () => {
 			.spyOn(globalThis, 'fetch')
 			.mockImplementation(async () => Response.json({ versionCode: 7 }));
 	});
-	afterEach(() => jest.restoreAllMocks());
+	afterEach(() => {
+		jest.restoreAllMocks();
+		mockServed.clear();
+	});
 
 	const sent = () => {
 		const [url, init] = fetchMock.mock.calls[0] ?? [];
@@ -43,6 +76,7 @@ describe('Google Play uploads', () => {
 	});
 
 	it.each(uploads)('%s takes a link, {url} or {base64} as file', (id) => {
+		// unknown: some of these values are ones the type refuses.
 		const fileOf = (file: unknown) =>
 			inputSchemas[id]
 				.safeParse({ file })
@@ -57,6 +91,29 @@ describe('Google Play uploads', () => {
 		expect(fileOf({ path: '/tmp/app.aab' })).toHaveLength(1);
 		expect(fileOf(undefined)).toHaveLength(1);
 	});
+
+	it.each([
+		['a link', link],
+		['{url}', { url: link }],
+	])(
+		'downloads %s, through a redirect, and sends its bytes',
+		async (_, file) => {
+			const storage = 'https://storage.example.com/signed';
+			mockServed.set(link, { status: 302, headers: { location: storage } });
+			mockServed.set(storage, {
+				headers: { 'content-type': 'application/x-authorware-bin' },
+				body: 'bundle bytes',
+			});
+			await execute(
+				'edits.bundles.upload',
+				{ key: 'token' },
+				{ ...edit, file },
+			);
+			expect(fetchMock).toHaveBeenCalledTimes(1);
+			expect(await sent().body.text()).toBe('bundle bytes');
+			expect(sent().type).toBe('application/octet-stream');
+		},
+	);
 
 	it('sends a 64 MB bundle whole, in one request', async () => {
 		const bytes = Buffer.alloc(64 * 1024 * 1024, 'aab');
@@ -137,15 +194,48 @@ describe('Google Play uploads', () => {
 		expect(sent().type).toBe(type);
 	});
 
-	it('refuses a file over the limit, or a link inside a network, before asking Google', async () => {
-		const upload = (file: string | { base64: string }) =>
-			execute('edits.bundles.upload', { key: 'token' }, { ...edit, file });
+	it('refuses base64 over the limit before asking Google', async () => {
+		const base64 = Buffer.alloc(UPLOAD_MAX_BYTES + 1).toString('base64');
 		await expect(
-			upload({
-				base64: Buffer.alloc(UPLOAD_MAX_BYTES + 1).toString('base64'),
-			}),
+			execute(
+				'edits.bundles.upload',
+				{ key: 'token' },
+				{ ...edit, file: { base64 } },
+			),
 		).rejects.toThrow('larger than the 100 MB limit');
-		await expect(upload('http://127.0.0.1/app.aab')).rejects.toThrow();
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	const sized = (megabytes: number) => ({
+		headers: { 'content-length': String(megabytes * 1024 * 1024) },
+	});
+	it.each([
+		['over 100 MB', link, sized(101), 'larger than the 100 MB limit'],
+		['that is gone', link, undefined, '404'],
+		['on plain http', 'http://files.example.com/a', sized(1), 'https'],
+		[
+			'that redirects to plain http',
+			link,
+			{ status: 302, headers: { location: 'http://files.example.com/a' } },
+			'https',
+		],
+	])('refuses a link %s before asking Google', async (_, file, served, why) => {
+		if (served) mockServed.set(file, served);
+		await expect(
+			execute('edits.bundles.upload', { key: 'token' }, { ...edit, file }),
+		).rejects.toThrow(why);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('holds an image to the 15 MB Google takes', async () => {
+		mockServed.set(link, sized(16));
+		await expect(
+			execute(
+				'edits.images.upload',
+				{ key: 'token' },
+				{ ...edit, language: 'en-US', imageType: 'icon', file: link },
+			),
+		).rejects.toThrow('larger than the 15 MB limit');
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 });

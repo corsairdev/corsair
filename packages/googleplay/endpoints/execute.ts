@@ -14,7 +14,7 @@ import type {
 	UploadFile,
 } from './types';
 
-/** The most sent in one call: the file is held in memory. Google itself takes far larger ones. */
+/** The most sent in one call: the file is held in memory. Google takes less for an image, far more for the rest. */
 export const UPLOAD_MAX_BYTES = 100 * 1024 * 1024;
 
 const binarySchema = z.object({
@@ -118,9 +118,11 @@ export async function execute<Id extends OperationId>(
 	if (op.upload) {
 		// The input schema above has checked the shape.
 		const file = await resolveFileInput(args.file as UploadFile, {
-			maxBytes: UPLOAD_MAX_BYTES,
+			maxBytes: Math.min(UPLOAD_MAX_BYTES, op.upload.maxSize),
 			// Core's 30 s is short for 100 MB.
 			timeoutMs: 120_000,
+			// An app release shouldn't cross the network unencrypted.
+			httpsOnly: true,
 		});
 		const mime = uploadMediaType(op.upload.accept, file);
 		// Two minutes, as Google asks, plus a second for every 512 KB.
