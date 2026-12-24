@@ -288,7 +288,7 @@ export const lessannoyingcrmEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Whether the email was sent by the user (as opposed to sent to the user).',
+				'Whether the email was sent by the user (as opposed to sent to the user). If this is false, the email will save as being sent by the contact where it was logged.',
 			),
 		From: z
 			.strictObject({
@@ -662,7 +662,13 @@ export const lessannoyingcrmEndpointInputSchemas = {
 	}),
 	'notes.update': z.strictObject({
 		NoteId: id.describe('The Id for the note you want to edit.'),
-		Note: z.string().nullable().optional().describe('An updated note.'),
+		Note: z
+			.string()
+			.nullable()
+			.optional()
+			.describe(
+				"An updated note. This will completely overwrite the previous note unless you don't pass a note at all, in which case we'll leave whatever the previous note was.",
+			),
 		DateDisplayedInHistory: z
 			.string()
 			.nullable()
@@ -794,7 +800,7 @@ export const lessannoyingcrmEndpointInputSchemas = {
 			.array(id)
 			.optional()
 			.describe(
-				"If you'd like to only see pipeline items entered by specific users, pass their UserIds into this field and we'll filter the results to only show those users'...",
+				"If you'd like to only see pipeline items entered by specific users, pass their UserIds into this field and we'll filter the results to only show those users'... Passing an empty array will return results for all users whose contacts you have read access to.",
 			),
 		StatusFilter: z
 			.array(id)
@@ -1379,7 +1385,9 @@ export const lessannoyingcrmEndpointInputSchemas = {
 		Sharing: z
 			.enum(['Public', 'Private', 'Teams'])
 			.optional()
-			.describe('Who should be able to see this group?'),
+			.describe(
+				"Who should be able to see this group? By default, groups are private and can only be seen by the user who creates the group (Note: This doesn't mean the contacts in the group are private, just the group and group memberships are private). If you're an admin, you can make it public so all users can see the group (again, this won't impact contact permissions) or assign the group to another user. If you're using the teams feature, you can limit group access to only members of specific teams.",
+			),
 		TeamIds: z
 			.array(id)
 			.optional()
@@ -1495,7 +1503,7 @@ export const lessannoyingcrmEndpointInputSchemas = {
 			.enum(['Public', 'TeamSharing'])
 			.optional()
 			.describe(
-				'Determines whether the pipeline will be shared with all users (Public) or only certain teams of users (TeamSharing).',
+				'Determines whether the pipeline will be shared with all users (Public) or only certain teams of users (TeamSharing). If Permissions is set to TeamSharing, TeamIds must be defined.',
 			),
 		TeamIds: z
 			.array(id)
@@ -1540,7 +1548,7 @@ export const lessannoyingcrmEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Whether to fetch pipelines that the user does not have permission to see.',
+				'Whether to fetch pipelines that the user does not have permission to see. For admins only',
 			),
 	}),
 	'teams.create': z.strictObject({
@@ -1549,7 +1557,7 @@ export const lessannoyingcrmEndpointInputSchemas = {
 			.array(id)
 			.optional()
 			.describe(
-				'If passed, this parameter will set the users in the team equal to the contents of the array.',
+				'If passed, this parameter will set the users in the team equal to the contents of the array. This means that if you pass an empty array, all users will be removed from that team.',
 			),
 	}),
 	'teams.update': z.strictObject({
@@ -1560,7 +1568,7 @@ export const lessannoyingcrmEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'If passed, this parameter will set the users in the team equal to the contents of the array.',
+				'If passed, this parameter will set the users in the team equal to the contents of the array. This means that if you pass an empty array, all users will be removed from that team.',
 			),
 	}),
 	'teams.delete': z.strictObject({
@@ -1632,7 +1640,9 @@ export const lessannoyingcrmEndpointInputSchemas = {
 		Sharing: z
 			.enum(['Public', 'Private', 'Teams'])
 			.nullable()
-			.describe('Who should be able to see this group?'),
+			.describe(
+				"Who should be able to see this group? By default, groups are private and can only be seen by the user who creates the group (Note: This doesn't mean the contacts in the group are private, just the group and group memberships are private). If you're an admin, you can make it public so all users can see the group (again, this won't impact contact permissions) or assign the group to another user. If you're using the teams feature, you can limit group access to only members of specific teams.",
+			),
 		TeamIds: z
 			.array(id)
 			.nullable()
@@ -1646,7 +1656,7 @@ export const lessannoyingcrmEndpointInputSchemas = {
 		Permissions: z
 			.enum(['Public', 'TeamSharing'])
 			.describe(
-				'Determines whether the pipeline will be shared with all users (Public) or only certain teams of users (TeamSharing).',
+				'Determines whether the pipeline will be shared with all users (Public) or only certain teams of users (TeamSharing). If Permissions is set to TeamSharing, TeamIds must be defined.',
 			),
 		TeamIds: z
 			.array(id)
@@ -1665,7 +1675,9 @@ export const lessannoyingcrmEndpointInputSchemas = {
 					OptionId: id.nullable().optional(),
 				}),
 			)
-			.describe('The options for a dropdown or checkbox field.'),
+			.describe(
+				'The options for a dropdown or checkbox field. To delete an exisitng option, leave its OptionId out of the array.',
+			),
 	}),
 	'files.upload': z.strictObject({ ContactId: id, File: FileInputSchema }),
 	'files.download': z.strictObject({ FileId: id }),

@@ -59,9 +59,7 @@ function explain(status: number, sentence: string): [number, string] {
 	if (
 		status === 401 ||
 		(status === 400 &&
-			/\b(api key|access token|authorization header|authentication)\b/i.test(
-				sentence,
-			))
+			/^invalid (?:credentials|api key|access token)\b/i.test(sentence))
 	)
 		return [
 			401,

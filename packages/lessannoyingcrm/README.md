@@ -19,7 +19,7 @@ pnpm add @corsair-dev/lessannoyingcrm
 | `contacts.getMany` | `lessannoyingcrm.api.contacts.getMany` | `read` | Returns several contacts by their ids. |
 | `contacts.search` | `lessannoyingcrm.api.contacts.search` | `read` | Searches contacts and companies. With no search terms it returns them all. AdvancedFilters narrows by group, name, date and other fields. |
 | `contacts.update` | `lessannoyingcrm.api.contacts.update` | `write` | Updates a contact or company. A field you leave out stays as it is, and null empties it. A list, such as Email, is replaced as a whole. |
-| `customFields.create` | `lessannoyingcrm.api.customFields.create` | `write` | Creates a new custom field. |
+| `customFields.create` | `lessannoyingcrm.api.customFields.create` | `write` | Creates a new custom field. Only account administrators can create custom contact fields. |
 | `customFields.delete` | `lessannoyingcrm.api.customFields.delete` | `destructive` | Deletes a custom field. For a section, SectionDeletesFields deletes the fields inside it too. |
 | `customFields.get` | `lessannoyingcrm.api.customFields.get` | `read` | Returns a custom field on your account. |
 | `customFields.list` | `lessannoyingcrm.api.customFields.list` | `read` | Returns a list of all the custom fields on your account. |
@@ -31,7 +31,7 @@ pnpm add @corsair-dev/lessannoyingcrm
 | `emails.listForContact` | `lessannoyingcrm.api.emails.listForContact` | `read` | Returns all emails attached to a contact. |
 | `emails.log` | `lessannoyingcrm.api.emails.log` | `write` | Saves an email that was already sent or received to the history of contacts. Nothing is sent. |
 | `events.create` | `lessannoyingcrm.api.events.create` | `write` | Creates an event on your calendar or one you may edit. |
-| `events.delete` | `lessannoyingcrm.api.events.delete` | `destructive` | Deletes an event from your calendar, as well as the calendars of any other attending user. |
+| `events.delete` | `lessannoyingcrm.api.events.delete` | `destructive` | Deletes an event from your calendar, as well as the calendars of any other attending user. If you want to remove yourself from an event, use EditEvent instead. |
 | `events.get` | `lessannoyingcrm.api.events.get` | `read` | Gets a single event from the calendar based on the Id of the event. |
 | `events.list` | `lessannoyingcrm.api.events.list` | `read` | Gets all events between a date range; will return all visible events by default, but can be filtered by calendar, contact, or user. |
 | `events.listForContact` | `lessannoyingcrm.api.events.listForContact` | `read` | Returns all events for a contact. |
@@ -41,7 +41,7 @@ pnpm add @corsair-dev/lessannoyingcrm
 | `files.listForContact` | `lessannoyingcrm.api.files.listForContact` | `read` | Returns all files attached to a contact. |
 | `files.upload` | `lessannoyingcrm.api.files.upload` | `write` | Uploads a file of up to 50 MB and attaches it to a contact. |
 | `groups.addContact` | `lessannoyingcrm.api.groups.addContact` | `write` | Adds a contact to a group, by GroupId or GroupName. |
-| `groups.create` | `lessannoyingcrm.api.groups.create` | `write` | Creates a group. It is private unless Sharing says otherwise. |
+| `groups.create` | `lessannoyingcrm.api.groups.create` | `write` | Creates a group. It is private unless Sharing says otherwise, up to everyone in the account. |
 | `groups.delete` | `lessannoyingcrm.api.groups.delete` | `destructive` | Deletes an existing group. |
 | `groups.get` | `lessannoyingcrm.api.groups.get` | `read` | Gets information about an individual group. |
 | `groups.list` | `lessannoyingcrm.api.groups.list` | `read` | Gets a list of all your groups. |
@@ -65,7 +65,7 @@ pnpm add @corsair-dev/lessannoyingcrm
 | `pipelineItems.search` | `lessannoyingcrm.api.pipelineItems.search` | `read` | Searches the items of one pipeline. |
 | `pipelineItems.update` | `lessannoyingcrm.api.pipelineItems.update` | `write` | Changes the status or note of a pipeline item without running the automation of the status. |
 | `pipelineItems.updateAndRunAutomation` | `lessannoyingcrm.api.pipelineItems.updateAndRunAutomation` | `destructive` | Changes the status of a pipeline item and runs the automation of the new status. |
-| `pipelines.create` | `lessannoyingcrm.api.pipelines.create` | `write` | Creates a new pipeline on your account. |
+| `pipelines.create` | `lessannoyingcrm.api.pipelines.create` | `write` | Creates a pipeline. Permissions says who can see it, up to everyone in the account. |
 | `pipelines.delete` | `lessannoyingcrm.api.pipelines.delete` | `destructive` | Deletes a pipeline. |
 | `pipelines.get` | `lessannoyingcrm.api.pipelines.get` | `read` | Returns the information about a single pipeline. |
 | `pipelines.list` | `lessannoyingcrm.api.pipelines.list` | `read` | Returns all of the pipelines for the account. |
@@ -79,7 +79,7 @@ pnpm add @corsair-dev/lessannoyingcrm
 | `relationships.delete` | `lessannoyingcrm.api.relationships.delete` | `destructive` | Deletes an existing relationship. |
 | `relationships.get` | `lessannoyingcrm.api.relationships.get` | `read` | Gets information about a single relationship. |
 | `relationships.listForContact` | `lessannoyingcrm.api.relationships.listForContact` | `read` | Returns all of the relationships for a specific contact. |
-| `relationships.update` | `lessannoyingcrm.api.relationships.update` | `write` | Edits an existing relationship. |
+| `relationships.update` | `lessannoyingcrm.api.relationships.update` | `write` | Edits an existing relationship. You cannot change which contacts or companies are involved in the relationship, so if you need to do that, you should delete the existing relationship and create a new one. |
 | `tasks.create` | `lessannoyingcrm.api.tasks.create` | `write` | Creates a new task which will show up on the task list once it's due. |
 | `tasks.delete` | `lessannoyingcrm.api.tasks.delete` | `destructive` | Deletes a task. |
 | `tasks.get` | `lessannoyingcrm.api.tasks.get` | `read` | Retrieves a single task based on the Id of the task. |
@@ -92,7 +92,7 @@ pnpm add @corsair-dev/lessannoyingcrm
 | `teams.list` | `lessannoyingcrm.api.teams.list` | `read` | Gets all teams on an account if called by an admin, only gets a user's teams otherwise. |
 | `teams.update` | `lessannoyingcrm.api.teams.update` | `destructive` | Renames a team or replaces its members, which changes what they can see. |
 | `users.current` | `lessannoyingcrm.api.users.current` | `read` | Returns the connected user. |
-| `users.list` | `lessannoyingcrm.api.users.list` | `read` | Returns all of the users you have access to see. |
+| `users.list` | `lessannoyingcrm.api.users.list` | `read` | Returns all of the users you have access to see. Admins have access to see all users. Everyone else can only see users if they have access to see their calendars or contacts. Additionally, all users can see the info for admins on the account so that they know who to go to for help. |
 | `webhookSubscriptions.create` | `lessannoyingcrm.api.webhookSubscriptions.create` | `destructive` | Sends events to an HTTPS address. That address must answer the setup call that carries the signing key. |
 | `webhookSubscriptions.delete` | `lessannoyingcrm.api.webhookSubscriptions.delete` | `destructive` | Stops sending events to an address. |
 | `webhookSubscriptions.get` | `lessannoyingcrm.api.webhookSubscriptions.get` | `read` | Returns information about a specific webhook on your account. |

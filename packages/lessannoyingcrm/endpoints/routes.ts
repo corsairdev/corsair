@@ -79,7 +79,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Deletes an event from your calendar, as well as the calendars of any other attending user.',
+			'Deletes an event from your calendar, as well as the calendars of any other attending user. If you want to remove yourself from an event, use EditEvent instead.',
 	},
 	'events.get': {
 		fn: 'GetEvent',
@@ -220,7 +220,8 @@ export const routes = {
 		fn: 'EditRelationship',
 		empty: true,
 		riskLevel: 'write',
-		description: 'Edits an existing relationship.',
+		description:
+			'Edits an existing relationship. You cannot change which contacts or companies are involved in the relationship, so if you need to do that, you should delete the existing relationship and create a new one.',
 	},
 	'relationships.delete': {
 		fn: 'DeleteRelationship',
@@ -279,7 +280,8 @@ export const routes = {
 	'customFields.create': {
 		fn: 'CreateCustomField',
 		riskLevel: 'write',
-		description: 'Creates a new custom field.',
+		description:
+			'Creates a new custom field. Only account administrators can create custom contact fields.',
 	},
 	'customFields.update': {
 		fn: 'EditCustomField',
@@ -309,7 +311,7 @@ export const routes = {
 		fn: 'CreateGroup',
 		riskLevel: 'write',
 		description:
-			'Creates a group. It is private unless Sharing says otherwise.',
+			'Creates a group. It is private unless Sharing says otherwise, up to everyone in the account.',
 	},
 	'groups.update': {
 		fn: 'EditGroup',
@@ -360,7 +362,8 @@ export const routes = {
 	'pipelines.create': {
 		fn: 'CreatePipeline',
 		riskLevel: 'write',
-		description: 'Creates a new pipeline on your account.',
+		description:
+			'Creates a pipeline. Permissions says who can see it, up to everyone in the account.',
 	},
 	'pipelines.update': {
 		fn: 'EditPipeline',
@@ -423,7 +426,8 @@ export const routes = {
 	'users.list': {
 		fn: 'GetUsers',
 		riskLevel: 'read',
-		description: 'Returns all of the users you have access to see.',
+		description:
+			'Returns all of the users you have access to see. Admins have access to see all users. Everyone else can only see users if they have access to see their calendars or contacts. Additionally, all users can see the info for admins on the account so that they know who to go to for help.',
 	},
 	'webhookSubscriptions.create': {
 		fn: 'CreateWebhook',

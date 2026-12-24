@@ -3,7 +3,7 @@ import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { lessannoyingcrm } from './index';
-import { webhookContract as contract } from './webhooks';
+import { webhookContract as contract, webhookSchemas } from './webhooks';
 
 const secret = 'b1946ac92492d2347c6235b4d2611184';
 // The vendor's own check: hash_hmac("sha256", $RequestBody, $WebhookSecret)
@@ -193,6 +193,32 @@ it('swaps a setup code for the real key once, and refuses every other caller', a
 	} finally {
 		cleanup();
 	}
+});
+it('describes what a before hook receives', async () => {
+	const before = jest.fn((ctx: unknown, args: unknown) => ({ ctx, args }));
+	const app = createCorsair({
+		plugins: [
+			lessannoyingcrm({
+				webhookSecret: secret,
+				webhookHooks: { contact: { created: { before: before as never } } },
+			}),
+		],
+	});
+	const body = JSON.stringify({
+		UserId: 123,
+		TriggeringEvent: 'Contact.Create',
+		Contacts: [
+			{ ContactId: '4146238436005441663021528484774', Name: 'Jane Doe' },
+		],
+	});
+	await processWebhook(app, sign(body), body);
+	const payload = (before.mock.calls[0]![1] as { payload: object }).payload;
+	expect(webhookSchemas['contact.created']!.payload.parse(payload)).toEqual(
+		payload,
+	);
+	expect(
+		webhookSchemas['contact.deleted']!.payload.safeParse(payload).success,
+	).toBe(false);
 });
 it('answers a setup call only when it carries the saved key', () => {
 	expect(

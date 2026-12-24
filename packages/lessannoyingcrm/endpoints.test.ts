@@ -233,3 +233,32 @@ it('keeps a long decimal in a custom field readable', async () => {
 		Big: '9007199254740993',
 	});
 });
+it('knows a wrong key from a refused request', async () => {
+	// The answer to a request without a key.
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				ErrorCode: 'x1',
+				ErrorDescription:
+					'Invalid credentials. Please make sure your authentication is correct.',
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(call('users.current', {})).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				ErrorCode: 'x2',
+				ErrorDescription:
+					'Two-factor authentication is not a field of this contact',
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(call('users.current', {})).rejects.toMatchObject({
+		status: 400,
+	});
+});

@@ -244,11 +244,12 @@ export const webhooks = {
 	form: { submitted: receive('PublicForm.Submit') },
 	setup: { handshake },
 };
+// The payload is what a before hook receives. The delivery itself is read by the schema named incoming.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([kind, path]) => [
 		path,
 		{
-			payload: incoming,
+			payload: normalized.extend({ kind: z.literal(kind as Kind) }),
 			response: normalized,
 			description: descriptions[kind as Kind],
 		},
