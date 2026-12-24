@@ -405,6 +405,14 @@ describe('providerReason', () => {
 		[{ error: { message: 'Not Found', errors: ['Not Found'] } }, 'Not Found'],
 		[{ error: { message: 'Not Found', errors: [] } }, 'Not Found'],
 		[
+			{ error: { message: 'Not Found', errors: ['Not Found', 'Not Found'] } },
+			'Not Found',
+		],
+		[
+			{ error: { message: 'Bad input', errors: ['Bad input', 'a', 'a', 'b'] } },
+			'Bad input: a; b',
+		],
+		[
 			{ error: { message: 'Quota', errors: [{ reason: 'dailyLimit' }] } },
 			'Quota',
 		],
@@ -449,6 +457,18 @@ describe('providerReason', () => {
 		['', undefined],
 	])('%j -> %j', (body, expected) => {
 		expect(providerReason(body)).toBe(expected);
+	});
+
+	it('keeps the code when the only mention of it is cut off', () => {
+		const reason = providerReason({
+			error: {
+				message: 'Bad input',
+				code: 'bad_input',
+				errors: [`${'x '.repeat(160)}bad_input`],
+			},
+		});
+		expect(reason?.endsWith('… (bad_input)')).toBe(true);
+		expect(reason?.length).toBeLessThanOrEqual(300);
 	});
 
 	it('keeps a long code whole and cuts the reason', () => {

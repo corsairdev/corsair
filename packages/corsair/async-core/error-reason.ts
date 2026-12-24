@@ -88,13 +88,17 @@ const fieldErrors = (errors: unknown): string | undefined => {
 };
 
 // PagerDuty's message only names the kind of problem ("Arguments Caused
-// Error"); what is wrong is in the list of strings next to it.
+// Error"); what is wrong is in the list of strings next to it. Both are
+// unknown because they come straight from a provider's error body.
 const withDetails = (message: unknown, errors: unknown): string | undefined => {
 	const text = asText(message);
-	const details = Array.isArray(errors) ? asText(errors) : undefined;
-	return text && details && !text.includes(details)
-		? `${text}: ${details}`
-		: text;
+	if (!text || !Array.isArray(errors)) return text;
+	const details = asText([
+		...new Set(
+			errors.filter((item) => typeof item === 'string' && item.trim() !== text),
+		),
+	]);
+	return details ? `${text}: ${details}` : text;
 };
 
 /**
@@ -152,9 +156,9 @@ export function providerReason(
 
 		let code = asCode(holder?.code);
 		if (!code && value !== body.error) code = asCode(body.error);
-		if (!code || reason.toLowerCase().includes(code.toLowerCase())) {
-			return cleanReason(reason, MAX_REASON_LENGTH, knownSecrets);
-		}
+		// Looked for in the cut text: a code past the cut is one the reader misses.
+		const cut = cleanReason(reason, MAX_REASON_LENGTH, knownSecrets);
+		if (!code || cut.toLowerCase().includes(code.toLowerCase())) return cut;
 		// The code is kept whole: a long reason is cut to leave room for it.
 		const suffix = ` (${cleanReason(code, 64, knownSecrets)})`;
 		return `${cleanReason(reason, MAX_REASON_LENGTH - suffix.length, knownSecrets)}${suffix}`;
