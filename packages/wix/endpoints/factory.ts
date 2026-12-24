@@ -254,15 +254,16 @@ export function defineOp(key: string): WixEndpoint {
 	return async (ctx, input = {}) => executeWixOperation(ctx, input, route);
 }
 
-const GUID = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i;
+const GUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /**
  * The site ID in what a person saved: the ID, or the address of the site's
  * dashboard, which holds it after `/dashboard/`.
  */
 export function wixSiteId(saved: string): string {
-	const id = (saved.split('/dashboard/')[1] ?? saved).match(GUID)?.[0];
-	if (!id) {
+	const inAddress = saved.split('/dashboard/')[1]?.split(/[/?#]/)[0];
+	const id = (inAddress ?? saved).trim();
+	if (!GUID.test(id)) {
 		throw new WixAPIError(
 			"[wix] The saved site ID is not a Wix site ID. Open the site's dashboard in Wix: the ID is in the address, after /dashboard/. Connect Wix again with it.",
 		);
@@ -274,8 +275,14 @@ export function wixSiteId(saved: string): string {
 async function savedSiteId(ctx: WixContext): Promise<string | undefined> {
 	// An OAuth token belongs to one site already.
 	if (ctx.options?.authType !== 'api_key') return undefined;
-	// A key in the options comes without a saved account to read from.
-	const saved = ctx.options.key ? null : await ctx.keys.get_site_id();
+	// A saved site belongs to the saved key. A key set in the options may be
+	// another account's, so it is never paired with that site.
+	if (ctx.options.key) {
+		throw new WixAPIError(
+			'[wix] Wix needs a site ID with an API key. Set `siteId` next to `key` in the plugin options, or pass `siteId` to the call.',
+		);
+	}
+	const saved = await ctx.keys.get_site_id();
 	if (!saved) throw new AuthMissingError('wix', 'site_id');
 	return wixSiteId(saved);
 }

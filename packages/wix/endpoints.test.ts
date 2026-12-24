@@ -511,7 +511,7 @@ describe('Wix endpoints', () => {
 	});
 
 	describe('with an API key', () => {
-		const SITE = '11111111-2222-3333-4444-555555555555';
+		const SITE = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 		const withSaved = (saved: string | null) => ({
 			key: 'IST.key',
 			options: { authType: 'api_key' as const },
@@ -556,10 +556,30 @@ describe('Wix endpoints', () => {
 			expect(mockMakeWixRequest).not.toHaveBeenCalled();
 		});
 
-		it('says where the site ID is when something else was saved', async () => {
+		it.each([
+			['Russian text', 'Ваш сайт'],
+			['an ID with a digit too many', `${SITE}5`],
+			['two IDs', `${SITE} ${SITE}`],
+			[
+				'an address whose only ID is in the query',
+				`https://manage.wix.com/dashboard/home?site=${SITE}`,
+			],
+		])('says where the site ID is when %s was saved', async (_name, saved) => {
 			await expect(
-				endpointFn('contacts', 'list')(withSaved('Ваш сайт'), {}),
+				endpointFn('contacts', 'list')(withSaved(saved), {}),
 			).rejects.toThrow('after /dashboard/');
+			expect(mockMakeWixRequest).not.toHaveBeenCalled();
+		});
+
+		it('never pairs a key from the options with the saved site', async () => {
+			const ctx = {
+				...withSaved(SITE),
+				options: { authType: 'api_key' as const, key: 'IST.key' },
+			};
+			await expect(endpointFn('contacts', 'list')(ctx, {})).rejects.toThrow(
+				'Set `siteId` next to `key`',
+			);
+			expect(ctx.keys.get_site_id).not.toHaveBeenCalled();
 			expect(mockMakeWixRequest).not.toHaveBeenCalled();
 		});
 
