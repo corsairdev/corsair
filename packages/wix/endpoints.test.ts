@@ -426,6 +426,14 @@ describe('Wix endpoints', () => {
 	});
 
 	describe('shipping an order', () => {
+		it.each([
+			'createOrderFulfillment',
+			'updateOrderFulfillment',
+			'bulkCreateOrderFulfillments',
+		])('%s asks a person first, because Wix can email the buyer', (key) => {
+			expect(getRoute(key).riskLevel).toBe('destructive');
+		});
+
 		const items = [{ id: 'item-1' }];
 		const tracked = { trackingNumber: '12345', shippingProvider: 'fedex' };
 

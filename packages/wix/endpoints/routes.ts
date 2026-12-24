@@ -518,7 +518,8 @@ export const wixRoutes: WixRoute[] = [
 		description:
 			"Tool to mark items of an order as shipped, with a tracking number if there is one. Use when an order, or part of it, has been sent. The order must be approved. Wix may email the buyer, depending on the site's settings.",
 		pathParams: ['orderId'],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 	},
 	{
 		key: 'updateOrderFulfillment',
@@ -530,7 +531,8 @@ export const wixRoutes: WixRoute[] = [
 		description:
 			"Tool to change a shipment of an order, such as its tracking number, carrier or status. A tracking number can be changed but not removed. Wix may email the buyer when the tracking changes, depending on the site's settings.",
 		pathParams: ['fulfillment.id', 'orderId'],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 	},
 	{
 		key: 'listOrderFulfillments',
@@ -614,7 +616,8 @@ export const wixRoutes: WixRoute[] = [
 		specCode: 'WIX_BULK_CREATE_ORDER_FULFILLMENTS',
 		description:
 			"Tool to mark items of up to 100 orders as shipped in one call, with tracking numbers. Use when a batch of orders has been sent. Read success on each result: some can fail while others work. Wix may email the buyers, depending on the site's settings.",
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 	},
 	{
 		key: 'listFulfillmentsByOrderIds',
