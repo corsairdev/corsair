@@ -1,0 +1,219 @@
+---
+title: "Heartbeat API: Threads"
+sidebarTitle: "Threads"
+description: "Heartbeat API reference for Threads: 3 `heartbeat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heartbeat API reference](/plugins/heartbeat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`threads.create`
+
+Post a thread that members can see and be notified about. It goes out as the person who made the key unless userID names another admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.threads.create({
+	body: { text: '<p>Hello @9e455d01-82d8-41a4-a176-fa4d9462e08b</p>', channelID: '9e455d01-82d8-41a4-a176-fa4d9462e08b', userID: 'e6ccb009-ad46-4b09-a6e9-1412d9ff0601' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  channelID: string | number,
+  userID?: string | number,
+  embeds?: string[],
+  createdAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `channelID` | `string \| number \| null` | No | — |
+| `userID` | `string \| number \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `reactions` | `Record<string, (string \| null)[]> \| null` | No | — |
+| `files` | `(string \| null)[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | number | null,
+  userID?: string | number | null,
+  content?: string | null,
+  reactions?: Record<string, (string | null)[]> | null,
+  images?: (string | null)[] | null,
+  files?: (string | null)[] | null,
+  createdAt?: string | null,
+  children?: {
+    id?: string | number | null,
+    userID?: string | number | null,
+    content?: string | null,
+    reactions?: Record<string, (string | null)[]> | null,
+    images?: (string | null)[] | null,
+    files?: (string | null)[] | null,
+    createdAt?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`threads.get`
+
+Get one thread with its comments and reactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.threads.get({ threadID: 'e6ccb009-ad46-4b09-a6e9-1412d9ff0601' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `channelID` | `string \| number \| null` | No | — |
+| `userID` | `string \| number \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `reactions` | `Record<string, (string \| null)[]> \| null` | No | — |
+| `files` | `(string \| null)[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | number | null,
+  userID?: string | number | null,
+  content?: string | null,
+  reactions?: Record<string, (string | null)[]> | null,
+  images?: (string | null)[] | null,
+  files?: (string | null)[] | null,
+  createdAt?: string | null,
+  children?: {
+    id?: string | number | null,
+    userID?: string | number | null,
+    content?: string | null,
+    reactions?: Record<string, (string | null)[]> | null,
+    images?: (string | null)[] | null,
+    files?: (string | null)[] | null,
+    createdAt?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`threads.list`
+
+List threads in a channel with their comments and reactions, newest first. Pass the last ID as startingAfter for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.threads.list({ channelID: '9e455d01-82d8-41a4-a176-fa4d9462e08b', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelID` | `string \| number` | Yes | — |
+| `startingAfter` | `string` | No | Cursor for pagination - return results after this thread ID |
+| `limit` | `number` | No | Number of results to return (1-100) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  channelID?: string | number | null,
+  userID?: string | number | null,
+  content?: string | null,
+  reactions?: Record<string, (string | null)[]> | null,
+  files?: (string | null)[] | null,
+  createdAt?: string | null,
+  url?: string | null,
+  comments?: {
+    id?: string | number | null,
+    userID?: string | number | null,
+    content?: string | null,
+    reactions?: Record<string, (string | null)[]> | null,
+    images?: (string | null)[] | null,
+    files?: (string | null)[] | null,
+    createdAt?: string | null,
+    children?: {
+      id?: string | number | null,
+      userID?: string | number | null,
+      content?: string | null,
+      reactions?: Record<string, (JsonValue | null)[]> | null,
+      images?: (string | null)[] | null,
+      files?: (string | null)[] | null,
+      createdAt?: string | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
