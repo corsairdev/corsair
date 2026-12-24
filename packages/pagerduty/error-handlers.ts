@@ -22,7 +22,8 @@ export const errorHandlers = {
 			}
 
 			return {
-				maxRetries: 5,
+				// The client already tried again three times.
+				maxRetries: 0,
 				headersRetryAfterMs: retryAfterMs,
 			};
 		},

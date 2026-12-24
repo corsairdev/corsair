@@ -1,9 +1,6 @@
 import type { Metadata } from 'next';
 
-import { IntegrationsGrid } from '@/components/integrations/integrations-grid';
-import { categoryOf, pluginCategories } from '@/lib/plugin-categories';
-import { catalogFileIntegrations } from '@/server/catalog-file-integrations';
-import { getCatalogIntegrationsList } from '@/server/catalog-integration-cache';
+import { IntegrationsListPage } from '@/components/integrations/integrations-list-page';
 
 export const metadata: Metadata = {
 	title: 'Integrations',
@@ -20,25 +17,6 @@ export const metadata: Metadata = {
 	},
 };
 
-export default async function IntegrationsPage() {
-	const fromDb = await getCatalogIntegrationsList();
-	// Without a database (previews, local runs) the list comes from the checked-in catalog.
-	const listed = fromDb.length ? fromDb : await catalogFileIntegrations();
-	const integrations = listed.map((integration) => ({
-		...integration,
-		category: categoryOf(integration.id),
-	}));
-	const present = new Set(integrations.map((i) => i.category));
-	const categories = pluginCategories().categories.filter((c) =>
-		present.has(c.id),
-	);
-
-	return (
-		<main>
-			<h1 className="sr-only">
-				Corsair integrations and MCP servers for AI agents
-			</h1>
-			<IntegrationsGrid integrations={integrations} categories={categories} />
-		</main>
-	);
+export default function IntegrationsPage() {
+	return <IntegrationsListPage page={1} />;
 }
