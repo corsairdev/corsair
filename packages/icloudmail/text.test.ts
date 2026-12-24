@@ -2,8 +2,14 @@ import type { MessageStructureObject } from 'imapflow';
 import { withoutHeaders } from './compose';
 import { imapFailure, mailAddress, packLogin, readLogin } from './connection';
 import { byMailbox, messageId, parseMessageId } from './ids';
-import { attachmentName, contents } from './read';
-import { decodeCharset, decodeTransfer, htmlToText, oneLine } from './text';
+import { attachmentName, contents, isInline } from './read';
+import {
+	decodeCharset,
+	decodeTransfer,
+	htmlToText,
+	oneLine,
+	unwrap,
+} from './text';
 
 const bytes = (text: string) => Buffer.from(text, 'latin1');
 
@@ -54,6 +60,8 @@ describe('htmlToText', () => {
 		['<', '<'.repeat(400_000)],
 		['<a ', '<a '.repeat(150_000)],
 		['<a href=', '<a href='.repeat(60_000)],
+		['one link tag full of links', `<a ${'href=http:x'.repeat(40_000)}`],
+		['the same, closed', `<a ${' href=http:x'.repeat(40_000)}>x</a>`],
 		['<style>', '<style>'.repeat(60_000)],
 		['<!--', '<!--'.repeat(100_000)],
 		['spaces', ' '.repeat(400_000)],
@@ -62,6 +70,27 @@ describe('htmlToText', () => {
 		htmlToText(html);
 		decodeTransfer(bytes(html), 'quoted-printable');
 		expect(Date.now() - started).toBeLessThan(1_500);
+	});
+
+	it('keeps its place in Turkish text, and reads on after an unclosed head', () => {
+		expect(
+			htmlToText(
+				`${'İ'.repeat(30)}<style>p{color:red}</style><p>Merhaba dünya</p>`,
+			),
+		).toBe(`${'İ'.repeat(30)}Merhaba dünya`);
+		expect(
+			htmlToText('<html><head><meta x><body><p>Hello</p></body></html>'),
+		).toBe('Hello');
+	});
+
+	it('joins the lines of a flowed message', () => {
+		expect(
+			unwrap(
+				'> a long \r\n> line\r\nhttps://x.example/ \r\nabc\r\n-- \r\nBo',
+				true,
+			),
+		).toBe('> a longline\nhttps://x.example/abc\n-- \nBo');
+		expect(unwrap('one \ntwo\n three', false)).toBe('one two\nthree');
 	});
 
 	it('cuts a preview at the length asked for', () => {
@@ -90,7 +119,7 @@ describe('contents', () => {
 				leaf('text/plain', '3'),
 			),
 		);
-		expect(found.segments.map((s) => s.plain?.part)).toEqual(['1', '3']);
+		expect(found.segments.map((s) => s.plain[0]?.part)).toEqual(['1', '3']);
 		expect(found.attachments.map((a) => a.part)).toEqual(['2']);
 	});
 
@@ -111,8 +140,8 @@ describe('contents', () => {
 		);
 		expect(found.segments).toHaveLength(1);
 		expect(found.segments[0]).toMatchObject({
-			plain: { part: '1.1' },
-			html: { part: '1.2' },
+			plain: [{ part: '1.1' }],
+			html: [{ part: '1.2' }],
 		});
 		expect(found.attachments.map(attachmentName)).toEqual([
 			'a.txt',
@@ -120,8 +149,40 @@ describe('contents', () => {
 		]);
 	});
 
+	it('keeps every HTML part around a file, as Apple Mail splits them', () => {
+		const found = contents(
+			multi(
+				'alternative',
+				leaf('text/plain', '1'),
+				multi(
+					'mixed',
+					leaf('text/html', '2.1'),
+					leaf('application/pdf', '2.2', { disposition: 'inline' }),
+					leaf('text/html', '2.3'),
+				),
+			),
+		);
+		expect(found.segments).toMatchObject([
+			{ plain: [{ part: '1' }], html: [{ part: '2.1' }, { part: '2.3' }] },
+		]);
+		expect(found.attachments.map((a) => a.part)).toEqual(['2.2']);
+	});
+
+	it('takes only a picture of the message itself for inline', () => {
+		const part = (type: string, more: Partial<MessageStructureObject>) =>
+			isInline({ type, part: '2', ...more });
+		expect(part('image/png', { id: '<a>', disposition: 'inline' })).toBe(true);
+		expect(part('application/pdf', { id: '<f_1>' })).toBe(false);
+		expect(part('image/png', { id: '<f_1>', disposition: 'attachment' })).toBe(
+			false,
+		);
+		expect(part('image/jpeg', { disposition: 'inline' })).toBe(false);
+	});
+
 	it('numbers a message of one part 1, and stops in a bottomless one', () => {
-		expect(contents({ type: 'text/html' }).segments[0]?.html?.part).toBe('1');
+		expect(contents({ type: 'text/html' }).segments[0]?.html[0]?.part).toBe(
+			'1',
+		);
 		let deep: MessageStructureObject = leaf('text/plain', '1');
 		for (let i = 0; i < 5_000; i++) deep = multi('mixed', deep);
 		expect(contents(deep).segments).toEqual([]);
@@ -172,6 +233,23 @@ describe('withoutHeaders', () => {
 		expect(withoutHeaders(raw, ['bcc'], { Date: 'now' }).toString()).toBe(
 			'Date: now\r\nTo: a@b.c\r\nSubject: Hi\r\n\r\nBcc: body\r\n',
 		);
+	});
+});
+
+describe('withoutHeaders on odd drafts', () => {
+	it.each([
+		['bare line feeds', 'To: a@b.c\nBcc: x@y.z\n\nHi'],
+		['a space before the colon', 'To: a@b.c\r\nBcc : x@y.z\r\n\r\nHi'],
+	])('takes Bcc off a draft with %s', (_name, draft) => {
+		expect(withoutHeaders(bytes(draft), ['bcc']).toString()).toBe(
+			'To: a@b.c\r\n\r\nHi',
+		);
+	});
+
+	it('refuses to go on when a Bcc line would stay', () => {
+		expect(() =>
+			withoutHeaders(bytes('To: a@b.c\rBcc: x@y.z\r\n\r\nHi'), ['bcc']),
+		).toThrow('not sent');
 	});
 });
 

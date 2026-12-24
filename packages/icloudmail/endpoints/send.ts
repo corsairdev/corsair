@@ -1,17 +1,25 @@
 import type { ImapFlow, ListResponse } from 'imapflow';
-import type { Letter, Written } from '../compose';
+import type { Identity, Letter, Written } from '../compose';
 import {
-	ownerName,
+	identity,
 	parseAddresses,
 	resolveAttachments,
 	tooBig,
 	withoutHeaders,
 	write,
 } from '../compose';
-import { ICloudMailError, readLogin, sendRaw } from '../connection';
+import {
+	changing,
+	ICloudMailError,
+	readLogin,
+	sendRaw,
+	timeLeft,
+	unanswered,
+	within,
+} from '../connection';
 import { messageId } from '../ids';
 import type { Address } from '../read';
-import { SPECIAL } from '../read';
+import { find, SPECIAL } from '../read';
 
 /** Every address of the account that is known without asking. icloud.com, me.com and mac.com are one mailbox. */
 export function ownAddresses(...emails: string[]): string[] {
@@ -56,21 +64,32 @@ export async function people(input: Given): Promise<People> {
 export const pathFor = (boxes: ListResponse[], role: keyof typeof SPECIAL) =>
 	boxes.find((box) => box.specialUse === SPECIAL[role])?.path;
 
-export async function senderOf(
-	client: ImapFlow,
+/** Who a message is from: whoever the call names, else `address`, under the name last used for it. */
+export function senderOf(
 	key: string,
-	boxes: ListResponse[],
-	{ from, fromName }: { from?: Address; fromName?: string },
-): Promise<Letter['from']> {
-	const { email } = readLogin(key);
-	const address = from?.email ?? email;
+	known: Identity,
+	{
+		from,
+		fromName,
+		address = readLogin(key).email,
+	}: { from?: Address; fromName?: string; address?: string },
+): Letter['from'] {
+	const sender = from?.email ?? address;
 	const name =
 		fromName ??
 		from?.name ??
-		(await ownerName(client, pathFor(boxes, 'sent'), address.toLowerCase())) ??
-		(await ownerName(client, pathFor(boxes, 'sent'), email));
-	return { address, ...(name ? { name } : {}) };
+		known.get(sender.toLowerCase()) ??
+		known.get(readLogin(key).email);
+	return { address: sender, ...(name ? { name } : {}) };
 }
+
+/** Every address that is the owner's, as far as the login and their sent mail tell. */
+export const ownOf = (key: string, known: Identity, from?: Address) =>
+	ownAddresses(
+		readLogin(key).email,
+		...known.keys(),
+		...(from ? [from.email] : []),
+	);
 
 /** Saves a message in a mailbox and gives its id there. */
 export async function save(
@@ -80,6 +99,7 @@ export async function save(
 	internetMessageId: string,
 	flags: string[],
 ): Promise<string | undefined> {
+	changing(client);
 	const saved = await client.append(path, raw, flags);
 	if (!saved) return undefined;
 	if (saved.uid && saved.uidValidity)
@@ -89,11 +109,10 @@ export async function save(
 			uid: saved.uid,
 		});
 	const box = await client.mailboxOpen(path, { readOnly: true });
-	const found = await client.search(
-		{ header: { 'message-id': internetMessageId } },
-		{ uid: true },
-	);
-	const uid = found ? found.at(-1) : undefined;
+	const found = await find(client, 'the search for the saved copy', {
+		header: { 'message-id': internetMessageId },
+	});
+	const uid = found.at(-1);
 	return uid
 		? messageId({
 				mailbox: path,
@@ -120,13 +139,16 @@ export async function deliver(
 			'The message has nobody to go to. Give at least one address.',
 			'invalid',
 		);
-	const { rejected } = await sendRaw(key, op, envelope, raw);
+	const { rejected } = await sendRaw(key, op, envelope, raw, timeLeft(client));
 	const sent = pathFor(boxes, 'sent');
 	let copy: string | undefined;
 	let savedToSent = false;
 	if (sent) {
 		try {
-			copy = await save(client, sent, own, internetMessageId, ['\\Seen']);
+			copy = await within(
+				Math.max(2_000, timeLeft(client)),
+				save(client, sent, own, internetMessageId, ['\\Seen']),
+			);
 			savedToSent = copy !== undefined;
 		} catch {
 			// Reported as savedToSent: false.
@@ -184,12 +206,17 @@ export async function parseMessage(
 	const { default: PostalMime } = await import('postal-mime');
 	const mail = await PostalMime.parse(source, {
 		attachmentEncoding: 'arraybuffer',
+		// Otherwise the text of an attached email is pasted into this one.
+		forceRfc822Attachments: true,
 	});
-	const list = (
-		found: { name?: string; address?: string; group?: unknown }[] | undefined,
-	): Address[] =>
-		(found ?? []).flatMap(({ name, address }) =>
-			address ? [{ ...(name ? { name } : {}), email: address }] : [],
+	type Found = { name?: string; address?: string; group?: Found[] };
+	const list = (found: Found[] | undefined): Address[] =>
+		(found ?? []).flatMap(({ name, address, group }) =>
+			group
+				? list(group)
+				: address
+					? [{ ...(name ? { name } : {}), email: address }]
+					: [],
 		);
 	return {
 		from: {
@@ -217,4 +244,4 @@ export async function parseMessage(
 	};
 }
 
-export { resolveAttachments, tooBig, write };
+export { identity, resolveAttachments, tooBig, unanswered, write };

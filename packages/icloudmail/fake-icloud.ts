@@ -240,6 +240,12 @@ export class FakeICloud {
 	hangUpAt: 'MAIL' | 'RCPT' | 'end' | null = null;
 	/** Answers for IMAP commands by name, such as { SEARCH: 'NO [UNAVAILABLE] later' }. */
 	answers: Record<string, string> = {};
+	/** Whether LIST says what each mailbox is for. */
+	saysRoles = true;
+	/** Drops the IMAP line at a command, once it was carried out, or goes quiet there. */
+	dropAt: string | null = null;
+	quietAt: string | null = null;
+	authAnswer: string | null = null;
 	open = 0;
 	mostOpen = 0;
 	private sockets = new Set<Socket>();
@@ -312,11 +318,13 @@ export class FakeICloud {
 	private imap(socket: Socket) {
 		this.open++;
 		this.mostOpen = Math.max(this.mostOpen, this.open);
-		socket.on('close', () => this.open--);
+		const session: { box?: string; over?: boolean } = {};
+		socket.on('close', () => {
+			if (!session.over) this.open--;
+		});
 		const send = (line: string) =>
 			socket.write(Buffer.from(`${line}\r\n`, 'latin1'));
 		send(`* OK [CAPABILITY ${this.capabilities}] ready`);
-		const session: { box?: string } = {};
 		let buffer = Buffer.alloc(0);
 		let line = '';
 		let literals: Buffer[] = [];
@@ -359,7 +367,7 @@ export class FakeICloud {
 	private command(
 		line: string,
 		literals: Buffer[],
-		session: { box?: string },
+		session: { box?: string; over?: boolean },
 		send: (line: string) => void,
 		socket: Socket,
 	) {
@@ -369,7 +377,9 @@ export class FakeICloud {
 		const name = String(rest.shift()).toUpperCase();
 		if (name !== 'AUTHENTICATE' && name !== 'LOGIN')
 			this.commands.push(line.slice(String(tag).length + 1));
-		const ok = (text = 'done') => send(`${tag} OK ${text}`);
+		if (name === this.quietAt) return;
+		const ok = (text = 'done') =>
+			name === this.dropAt ? socket.destroy() : send(`${tag} OK ${text}`);
 		const no = (text: string) => send(`${tag} NO ${text}`);
 		const planned = this.answers[name];
 		if (planned) return send(`${tag} ${planned}`);
@@ -410,6 +420,8 @@ export class FakeICloud {
 			case 'LOGOUT':
 				send('* BYE');
 				ok();
+				session.over = true;
+				this.open--;
 				return socket.end();
 			case 'LIST':
 			case 'LSUB': {
@@ -419,7 +431,7 @@ export class FakeICloud {
 					for (const path of this.boxes.keys())
 						if (pattern === '*' || pattern === path || pattern === '%')
 							send(
-								`* ${name} (${ROLES[path] ?? '\\HasNoChildren'}) "/" ${quoted(path)}`,
+								`* ${name} (${(this.saysRoles && ROLES[path]) || '\\HasNoChildren'}) "/" ${quoted(path)}`,
 							);
 				return ok();
 			}
@@ -654,6 +666,8 @@ export class FakeICloud {
 				const address = /<([^>]*)>/.exec(line)?.[1] ?? '';
 				if (verb === 'EHLO') {
 					send('250-outbound.qs.icloud.com');
+					send('250-PIPELINING');
+					send('250-SIZE 28319744');
 					send('250-8BITMIME');
 					send('250-SMTPUTF8');
 					send('250 AUTH PLAIN');
@@ -662,9 +676,11 @@ export class FakeICloud {
 						.toString()
 						.split('\0');
 					send(
-						user === EMAIL && pass === PASSWORD
-							? '235 2.7.0 Authentication successful'
-							: '535 5.7.8 Error: authentication failed',
+						this.authAnswer
+							? this.authAnswer
+							: user === EMAIL && pass === PASSWORD
+								? '235 2.7.0 Authentication successful'
+								: '535 5.7.8 Error: authentication failed',
 					);
 				} else if (verb === 'MAIL') {
 					mail.from = address;

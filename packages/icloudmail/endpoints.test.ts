@@ -133,6 +133,18 @@ describe('account and mailboxes', () => {
 		expect([...cloud.boxes.keys()]).not.toContain('Travel');
 	});
 
+	it('knows the built-in ones by name when the server does not say', async () => {
+		cloud.saysRoles = false;
+		cloud.addBox('Sent');
+		cloud.addBox('Bin');
+		const { mailboxes } = await api().mailboxes.list({});
+		const role = (path: string) => mailboxes.find((b) => b.path === path)?.role;
+		expect(role('Sent Messages')).toBe('sent');
+		expect(role('Deleted Messages')).toBe('trash');
+		expect(role('Sent')).toBeUndefined();
+		expect(role('Bin')).toBeUndefined();
+	});
+
 	it('never deletes or renames a built-in one', async () => {
 		await expect(api().mailboxes.delete({ mailbox: 'trash' })).rejects.toThrow(
 			'every iCloud account has',
@@ -259,6 +271,16 @@ describe('messages.search', () => {
 	it('finds words with accents', async () => {
 		cloud.add('INBOX', mail({ subject: 'X', text: 'Smörgåsbord' }));
 		expect(await subjects({ text: 'smörgås' })).toEqual(['X']);
+	});
+
+	it('goes by the date mail came, not by when it was filed', async () => {
+		for (const n of [5, 6, 7])
+			cloud.add('Archive', mail({ subject: `Old ${n}` }), {
+				date: new Date(`2020-01-0${n}T10:00:00Z`),
+			});
+		expect(
+			await subjects({ from: 'example.com', mailbox: 'archive', limit: 1 }),
+		).toEqual(['Invoice 2']);
 	});
 
 	it('refuses to search for nothing', async () => {
@@ -465,7 +487,9 @@ describe('sending', () => {
 		cloud.hangUpAt = 'end';
 		await expect(
 			api().messages.send({ to: 'bo@example.com', subject: 'Hi', text: 'x' }),
-		).rejects.toThrow('It may have been sent: check the Sent mailbox');
+		).rejects.toThrow(
+			'may be on its way, and the Sent mailbox will not show it',
+		);
 	});
 
 	it('says nothing was sent when the line drops before that', async () => {
@@ -532,6 +556,97 @@ describe('sending', () => {
 		expect((await read(await first('sent'))).text).toBe('Fine');
 	});
 
+	it('answers from the alias a message came to, and leaves it out of Cc', async () => {
+		cloud.add('Sent Messages', mail({ from: 'Shop <shop@icloud.com>' }));
+		cloud.add(
+			'INBOX',
+			mail({ to: 'shop@icloud.com, cy@example.com', subject: 'Order' }),
+		);
+		const messageId = await first();
+		await api().messages.reply({ messageId, text: 'Sent', replyAll: true });
+		expect(cloud.delivered[0]).toMatchObject({
+			from: 'shop@icloud.com',
+			to: ['bo@example.com', 'cy@example.com'],
+		});
+		await api().drafts.create({ replyToMessageId: messageId, text: 'x' });
+		expect((await read(await first('drafts'))).from).toEqual({
+			name: 'Shop',
+			email: 'shop@icloud.com',
+		});
+	});
+
+	it('forwards files Gmail and calendars label oddly, as they were', async () => {
+		cloud.add(
+			'INBOX',
+			`From: bo@example.com
+To: ${EMAIL}
+Subject: Files
+Message-ID: <files@example.com>
+Content-Type: multipart/mixed; boundary="b"
+
+--b
+Content-Type: text/plain
+
+See both.
+--b
+Content-Type: application/pdf; name="a.pdf"
+Content-Disposition: inline; filename="a.pdf"
+Content-ID: <f_1>
+
+%PDF
+--b
+Content-Type: text/calendar; charset=utf-8; method=REQUEST
+
+BEGIN:VCALENDAR
+--b--
+`,
+		);
+		const messageId = await first();
+		expect((await api().messages.list({})).messages[0]?.attachments).toBe(2);
+		const sent = await api().messages.forward({
+			messageId,
+			to: 'fay@example.com',
+		});
+		const copy = await read(sent.messageId as string);
+		expect(copy.attachments.map((a) => [a.filename, a.inline])).toEqual([
+			['a.pdf', undefined],
+			['attachment-3.ics', undefined],
+		]);
+		expect(cloud.delivered[0]?.raw).toMatch(
+			/text\/calendar;[^:]*method=REQUEST/,
+		);
+	});
+
+	it('does not call a busy server a wrong password', async () => {
+		cloud.authAnswer = '454 4.7.0 Temporary authentication failure';
+		await expect(
+			api().messages.send({ to: 'bo@example.com', subject: 'Hi', text: 'x' }),
+		).rejects.toMatchObject({
+			status: 503,
+			message: expect.stringContaining('Nothing was sent'),
+		});
+	});
+
+	it('does not warn of a message in the wild when it never got that far', async () => {
+		cloud.dropAt = 'EXAMINE';
+		const error = await api()
+			.messages.send({ to: 'bo@example.com', subject: 'Hi', text: 'x' })
+			.catch((e: unknown) => e as Error);
+		expect((error as Error).message).toMatch(/Lost the connection.*Try again/);
+		expect(cloud.delivered).toHaveLength(0);
+	});
+
+	it('answers soon after a send when the server goes quiet', async () => {
+		cloud.quietAt = 'LOGOUT';
+		const started = Date.now();
+		await api().messages.send({
+			to: 'bo@example.com',
+			subject: 'Hi',
+			text: 'x',
+		});
+		expect(Date.now() - started).toBeLessThan(2_500);
+	});
+
 	it('answers an own message to the people it was for', async () => {
 		cloud.add(
 			'Sent Messages',
@@ -565,7 +680,10 @@ describe('sending', () => {
 			to: 'fay@example.com',
 			withAttachments: false,
 		});
-		expect((await read(bare.messageId as string)).attachments).toEqual([]);
+		// The picture inside the message stays, or it would show as broken.
+		expect(
+			(await read(bare.messageId as string)).attachments.map((a) => a.filename),
+		).toEqual(['map.png']);
 	});
 });
 
@@ -621,6 +739,24 @@ describe('filing', () => {
 		).resolves.toEqual({ done: 1 });
 		expect(cloud.box('Deleted Messages').messages).toHaveLength(0);
 		expect(cloud.box('INBOX').messages).toHaveLength(1);
+	});
+
+	it('says a change may be in when the line drops during it', async () => {
+		cloud.add('INBOX', mail());
+		const messageIds = await ids();
+		cloud.dropAt = 'MOVE';
+		await expect(api().messages.trash({ messageIds })).rejects.toThrow(
+			'It may have gone through',
+		);
+	});
+
+	it('never takes a search the server refused for missing messages', async () => {
+		cloud.add('INBOX', mail());
+		const messageIds = await ids();
+		cloud.answers.SEARCH = 'NO [UNAVAILABLE] later';
+		await expect(api().messages.delete({ messageIds })).rejects.toThrow(
+			'did not carry out',
+		);
 	});
 
 	it('will not delete on a server that could take others along', async () => {
@@ -704,6 +840,72 @@ describe('drafts', () => {
 		await api().drafts.delete({ messageId });
 		expect(cloud.box('Drafts').messages).toHaveLength(0);
 		expect(cloud.box('Deleted Messages').messages).toHaveLength(1);
+	});
+
+	it('keeps an attached email whole when the draft changes', async () => {
+		const { messageId } = await api().drafts.create({
+			to: 'bo@example.com',
+			subject: 'Look',
+			text: 'Attached.',
+			attachments: [
+				{
+					base64: Buffer.from('Subject: Old\r\n\r\nOld words').toString(
+						'base64',
+					),
+					filename: 'old.eml',
+					contentType: 'message/rfc822',
+				},
+			],
+		});
+		const changed = await api().drafts.update({ messageId, subject: 'See' });
+		const read = await api().messages.get({ messageId: changed.messageId });
+		expect(read).toMatchObject({
+			subject: 'See',
+			text: 'Attached.',
+			attachments: [{ contentType: 'message/rfc822' }],
+		});
+	});
+
+	it('sends a draft to everyone in a group', async () => {
+		cloud.add(
+			'Drafts',
+			mail({
+				from: EMAIL,
+				to: 'Team: a@x.com, b@y.com;',
+				extra: 'Cc: c@z.com\n',
+			}),
+			{ flags: ['\\Draft'] },
+		);
+		const [draft] = (await api().messages.list({ mailbox: 'drafts' })).messages;
+		await api().drafts.send({ messageId: draft?.id as string });
+		expect(cloud.delivered[0]?.to).toEqual(['a@x.com', 'b@y.com', 'c@z.com']);
+	});
+
+	it('sends a draft once when asked twice at the same time', async () => {
+		const { messageId } = await api().drafts.create({
+			to: 'bo@example.com',
+			text: 'Once',
+		});
+		const results = await Promise.allSettled([
+			api().drafts.send({ messageId }),
+			api().drafts.send({ messageId }),
+		]);
+		expect(results.map((r) => r.status).sort()).toEqual([
+			'fulfilled',
+			'rejected',
+		]);
+		expect(cloud.delivered).toHaveLength(1);
+	});
+
+	it('says so when a sent draft could not be taken away', async () => {
+		cloud.capabilities = 'IMAP4rev1 AUTH=PLAIN SASL-IR';
+		const { messageId } = await api().drafts.create({
+			to: 'bo@example.com',
+			text: 'Hi',
+		});
+		await expect(api().drafts.send({ messageId })).resolves.toMatchObject({
+			draftKept: true,
+		});
 	});
 
 	it('sends nothing that is not a draft', async () => {

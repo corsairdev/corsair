@@ -1,4 +1,4 @@
-import { ownerName } from '../compose';
+import { identity } from '../compose';
 import { readLogin, withImap } from '../connection';
 import { mailboxes, SPECIAL } from '../read';
 import { operation } from './operation';
@@ -19,7 +19,7 @@ export const account = {
 				});
 				const boxes = await mailboxes(client);
 				const sent = boxes.find((box) => box.specialUse === SPECIAL.sent);
-				const name = await ownerName(client, sent?.path, email);
+				const name = (await identity(client, sent?.path)).get(email);
 				return {
 					email,
 					...(name ? { name } : {}),

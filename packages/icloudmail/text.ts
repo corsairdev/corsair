@@ -85,21 +85,35 @@ const entity = (whole: string, name: string) => {
 	return ENTITIES[name.toLowerCase()] ?? whole;
 };
 
-/** Drops an element and all it holds, in one pass (a lazy match over the rest of the text would be quadratic). */
+/**
+ * Drops an element and all it holds, in one pass. One that never closes takes
+ * the rest along, as it does in a browser; a <head> also ends where <body> begins.
+ */
 function without(html: string, tag: string): string {
-	const lower = html.toLowerCase();
-	const open = new RegExp(`<${tag}(?=[\\s>/])`, 'g');
+	const open = new RegExp(`<${tag}(?=[\\s>/])`, 'gi');
+	const close = new RegExp(
+		tag === 'head' ? '</head[^<>]*>|(?=<body[\\s>])' : `</${tag}[^<>]*>`,
+		'gi',
+	);
 	let out = '';
 	let from = 0;
-	for (let hit = open.exec(lower); hit; hit = open.exec(lower)) {
-		const end = lower.indexOf(`</${tag}`, hit.index);
+	for (let hit = open.exec(html); hit; hit = open.exec(html)) {
 		out += html.slice(from, hit.index);
-		if (end < 0) return out;
-		const close = lower.indexOf('>', end);
-		from = close < 0 ? html.length : close + 1;
+		close.lastIndex = hit.index;
+		const end = close.exec(html);
+		if (!end) return tag === 'head' ? out + html.slice(hit.index) : out;
+		from = end.index + end[0].length;
 		open.lastIndex = from;
 	}
 	return out + html.slice(from);
+}
+
+/** Where a link goes, from its whole tag. */
+function hrefOf(tag: string): string | undefined {
+	const at = /\shref\s*=\s*/i.exec(tag);
+	return at
+		? /^["']?(https?:[^"'\s<>]+)/i.exec(tag.slice(at.index + at[0].length))?.[1]
+		: undefined;
 }
 
 /**
@@ -113,13 +127,13 @@ export function htmlToText(html: string): string {
 		text = without(text, tag);
 	return text
 		.replace(/\s+/g, ' ')
-		.replace(
-			/<a\s[^<>]*?href\s*=\s*["']?(https?:[^"'\s<>]+)[^<>]*>([^<]*)<\/a>/gi,
-			(_, href: string, label: string) =>
-				label.trim() && !href.includes(label.trim())
-					? `${label} (${href})`
-					: ` ${href} `,
-		)
+		.replace(/(<a\s[^<>]*>)([^<]*)<\/a>/gi, (_, tag: string, label: string) => {
+			const href = hrefOf(tag);
+			if (!href) return label;
+			return label.trim() && !href.includes(label.trim())
+				? `${label} (${href})`
+				: ` ${href} `;
+		})
 		.replace(/<li(?=[\s>])[^<>]*>/gi, '\n- ')
 		.replace(
 			/<(?:br|\/p|\/div|\/tr|\/h[1-6]|\/ul|\/ol|\/table|\/blockquote|hr)(?=[\s>/])[^<>]*>/gi,
@@ -146,3 +160,20 @@ export const oneLine = (text: string, max: number) => {
 	const line = text.replace(/\s+/g, ' ').trim();
 	return line.length <= max ? line : `${line.slice(0, max - 1).trimEnd()}…`;
 };
+
+/** Joins the lines a format=flowed message was wrapped into (RFC 3676). */
+export function unwrap(text: string, delSp: boolean): string {
+	const out: string[] = [];
+	let open: string | null = null;
+	for (const raw of text.split(/\r?\n/)) {
+		const quotes = /^>*/.exec(raw)?.[0] ?? '';
+		// A line that begins with a space, ">" or "From " was given one more space.
+		const line = raw.slice(quotes.length).replace(/^ /, '');
+		const flows = line.endsWith(' ') && line !== '-- ';
+		const words = flows && delSp ? line.slice(0, -1) : line;
+		if (open === quotes) out[out.length - 1] += words;
+		else out.push(`${quotes}${quotes && words ? ' ' : ''}${words}`);
+		open = flows ? quotes : null;
+	}
+	return out.join('\n');
+}

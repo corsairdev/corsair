@@ -62,11 +62,11 @@ await corsair.icloudmail.api.drafts.create({ replyToMessageId: 'SU5CT1g.17000000
 | `bcc` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
 | `text` | `string` | No | The message as plain text. |
 | `html` | `string` | No | The message as HTML. Without text, a plain text version is made from it. |
-| `attachments` | `object[]` | No | Files to attach, 20 MB together: a fileId or a link each. |
-| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain (default: the connected address). |
+| `attachments` | `object[]` | No | Files to attach, 19 MB together: a fileId or a link each. |
+| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain. By default the connected address, and for an answer the address the message came to when the owner has sent from it before. |
 | `fromName` | `string` | No | The name recipients see (default: the one on the last mail sent). |
 | `replyTo` | `string \| string[]` | No | Where answers should go, when not to the sender. |
-| `replyToMessageId` | `string` | No | Make it an answer to this message: to, subject and the quoted text come from it unless you give your own. |
+| `replyToMessageId` | `string` | No | Make it an answer to this message. The quoted text comes from it, and so do to and subject unless you give your own. Your cc is added. |
 | `replyAll` | `boolean` | No | With replyToMessageId: answer everyone on the message. |
 
 <AccordionGroup>
@@ -156,7 +156,8 @@ await corsair.icloudmail.api.drafts.send({ messageId: 'RHJhZnRz.1700000004.7' })
 | `internetMessageId` | `string` | Yes | The Message-ID header, the same for every recipient. |
 | `to` | `string[]` | Yes | Every address it was sent to, cc and bcc included. |
 | `rejected` | `string[]` | No | Addresses iCloud refused. The others still got it. |
-| `savedToSent` | `boolean` | Yes | — |
+| `savedToSent` | `boolean` | Yes | Whether the copy in Sent is confirmed. The message went out either way. |
+| `draftKept` | `boolean` | No | It was sent, but is still in Drafts. Delete it and do not send it again. |
 
 
 
@@ -186,7 +187,7 @@ await corsair.icloudmail.api.drafts.update({ messageId: 'RHJhZnRz.1700000004.7',
 | `text` | `string` | No | The message as plain text. |
 | `html` | `string` | No | The message as HTML. Without text, a plain text version is made from it. |
 | `attachments` | `object[]` | No | The files the draft should have from now on, instead of those it has. Leave out to keep them. |
-| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain (default: the connected address). |
+| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain. By default the connected address, and for an answer the address the message came to when the owner has sent from it before. |
 | `fromName` | `string` | No | The name recipients see (default: the one on the last mail sent). |
 | `replyTo` | `string \| string[]` | No | Where answers should go, when not to the sender. |
 
@@ -214,6 +215,7 @@ await corsair.icloudmail.api.drafts.update({ messageId: 'RHJhZnRz.1700000004.7',
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `messageId` | `string` | Yes | The draft, for drafts.update, drafts.send and messages.get. |
+| `oldDraftKept` | `boolean` | No | The draft from before the change is still there too. |
 
 
 
@@ -460,7 +462,7 @@ await corsair.icloudmail.api.messages.forward({ messageId: 'SU5CT1g.1700000000.4
 | `html` | `string` | No | The message as HTML. Without text, a plain text version is made from it. |
 | `withAttachments` | `boolean` | No | Send the message's files along (default true). |
 | `attachments` | `object[]` | No | More files to attach. |
-| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain (default: the connected address). |
+| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain. By default the connected address, and for an answer the address the message came to when the owner has sent from it before. |
 | `fromName` | `string` | No | The name recipients see (default: the one on the last mail sent). |
 
 <AccordionGroup>
@@ -490,7 +492,7 @@ await corsair.icloudmail.api.messages.forward({ messageId: 'SU5CT1g.1700000000.4
 | `internetMessageId` | `string` | Yes | The Message-ID header, the same for every recipient. |
 | `to` | `string[]` | Yes | Every address it was sent to, cc and bcc included. |
 | `rejected` | `string[]` | No | Addresses iCloud refused. The others still got it. |
-| `savedToSent` | `boolean` | Yes | — |
+| `savedToSent` | `boolean` | Yes | Whether the copy in Sent is confirmed. The message went out either way. |
 
 
 
@@ -857,8 +859,8 @@ await corsair.icloudmail.api.messages.reply({ messageId: 'SU5CT1g.1700000000.42'
 | `quote` | `boolean` | No | Put the message answered below the answer (default true). |
 | `cc` | `string \| string[]` | No | More people to copy. |
 | `bcc` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
-| `attachments` | `object[]` | No | Files to attach, 20 MB together: a fileId or a link each. |
-| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain (default: the connected address). |
+| `attachments` | `object[]` | No | Files to attach, 19 MB together: a fileId or a link each. |
+| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain. By default the connected address, and for an answer the address the message came to when the owner has sent from it before. |
 | `fromName` | `string` | No | The name recipients see (default: the one on the last mail sent). |
 
 <AccordionGroup>
@@ -888,7 +890,7 @@ await corsair.icloudmail.api.messages.reply({ messageId: 'SU5CT1g.1700000000.42'
 | `internetMessageId` | `string` | Yes | The Message-ID header, the same for every recipient. |
 | `to` | `string[]` | Yes | Every address it was sent to, cc and bcc included. |
 | `rejected` | `string[]` | No | Addresses iCloud refused. The others still got it. |
-| `savedToSent` | `boolean` | Yes | — |
+| `savedToSent` | `boolean` | Yes | Whether the copy in Sent is confirmed. The message went out either way. |
 
 
 
@@ -993,8 +995,8 @@ await corsair.icloudmail.api.messages.send({
 | `bcc` | `string \| string[]` | No | One address or a list: "ana@example.com" or "Ana Silva &lt;ana@example.com&gt;". |
 | `text` | `string` | No | The message as plain text. |
 | `html` | `string` | No | The message as HTML. Without text, a plain text version is made from it. |
-| `attachments` | `object[]` | No | Files to attach, 20 MB together: a fileId or a link each. |
-| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain (default: the connected address). |
+| `attachments` | `object[]` | No | Files to attach, 19 MB together: a fileId or a link each. |
+| `from` | `string` | No | Send from another of the account's own addresses: an iCloud alias or a custom email domain. By default the connected address, and for an answer the address the message came to when the owner has sent from it before. |
 | `fromName` | `string` | No | The name recipients see (default: the one on the last mail sent). |
 | `replyTo` | `string \| string[]` | No | Where answers should go, when not to the sender. |
 
@@ -1025,7 +1027,7 @@ await corsair.icloudmail.api.messages.send({
 | `internetMessageId` | `string` | Yes | The Message-ID header, the same for every recipient. |
 | `to` | `string[]` | Yes | Every address it was sent to, cc and bcc included. |
 | `rejected` | `string[]` | No | Addresses iCloud refused. The others still got it. |
-| `savedToSent` | `boolean` | Yes | — |
+| `savedToSent` | `boolean` | Yes | Whether the copy in Sent is confirmed. The message went out either way. |
 
 
 
