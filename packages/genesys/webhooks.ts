@@ -9,7 +9,7 @@ import { WebhookSubscribeError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import { sendAuthorized } from './client';
-import type { GenesysContext } from './index';
+import type { GenesysContext, GenesysPluginOptions } from './index';
 
 const address = z.looseObject({ id: z.string().min(1) });
 const payload = z.looseObject({
@@ -90,6 +90,26 @@ const outbound: CorsairWebhook<
 	},
 };
 export const webhooks = { messages: { outbound } };
+// Core runs before hooks ahead of the handler. An unsigned delivery skips them,
+// and the handler then refuses it.
+type Hooks = GenesysPluginOptions['webhookHooks'];
+export function protect(hooks: Hooks): Hooks {
+	const hook = hooks?.messages?.outbound;
+	const before = hook?.before;
+	if (!before) return hooks;
+	return {
+		messages: {
+			outbound: {
+				...hook,
+				before: async (ctx, request) =>
+					request.hubVerified === true ||
+					verify(request.headers, request.rawBody, ctx.key)
+						? before(ctx, request)
+						: { ctx, args: request, continue: true },
+			},
+		},
+	};
+}
 export const webhookSchemas = {
 	'messages.outbound': {
 		payload,

@@ -17,7 +17,13 @@ import { errorHandlers } from './error-handlers';
 import type { Region } from './regions';
 import { regionHost } from './regions';
 import { GenesysSchema } from './schema';
-import { match, webhookContract, webhookSchemas, webhooks } from './webhooks';
+import {
+	match,
+	protect,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 
 const secret = { account: ['region', 'webhook_secret'] as const };
 export const genesysAuthConfig = {
@@ -86,7 +92,7 @@ export function genesys<const T extends GenesysPluginOptions>(
 		webhooks,
 		webhookSchemas,
 		webhookContract,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: protect(options.webhookHooks),
 		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof endpoints
 		>,

@@ -272,3 +272,21 @@ it('rejects an unowned current ID before changing signing settings', async () =>
 	).rejects.toThrow('unrelated');
 	expect(spy).toHaveBeenCalledTimes(1);
 });
+
+it('runs a before hook only for a delivery Genesys signed', async () => {
+	const before = jest.fn((ctx, args) => ({ ctx, args, continue: true }));
+	const client = createCorsair({
+		plugins: [
+			genesys({
+				webhookSecret: secret,
+				webhookHooks: { messages: { outbound: { before } } },
+			}),
+		],
+	});
+	const forged = await processWebhook(client, headers, rawBody + ' ');
+	expect(before).not.toHaveBeenCalled();
+	expect(forged.response).toMatchObject({ success: false, statusCode: 401 });
+	const signed = await processWebhook(client, headers, rawBody);
+	expect(before).toHaveBeenCalledTimes(1);
+	expect(signed.response?.success).toBe(true);
+});
