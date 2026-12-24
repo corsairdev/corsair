@@ -419,7 +419,7 @@ pnpm add @corsair-dev/bitrix24
 | `users.list` | `bitrix24.api.users.list` | `read` | Returns a list of users with filtering, sorting, and pagination. |
 | `users.listFields` | `bitrix24.api.users.listFields` | `read` | Returns the codes and names of user profile fields: standard fields and custom fields with the UF_USR_ prefix. |
 | `users.profile` | `bitrix24.api.users.profile` | `read` | Retrieves basic information about the current user. For a webhook call, this is the user who created the webhook. With an OAuth token, this is the user for whom the token was issued. When an application is opened, Bitrix24 passes AUTH_ID and DOMAIN to it in a POST request. |
-| `users.search` | `bitrix24.api.users.search` | `read` | Searches for users by first name, last name, middle name, department name, and job title. The method inherits the behavior of users.list; all parameters from this function are also available. |
+| `users.search` | `bitrix24.api.users.search` | `read` | Searches users by first name, last name, middle name, department or job title. Filters go in FILTER, in capitals. |
 | `users.update` | `bitrix24.api.users.update` | `destructive` | Updates user data. It can deactivate the user (ACTIVE) or change their sign-in email. |
 
 ## Auth

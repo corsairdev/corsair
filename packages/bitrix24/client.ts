@@ -1,5 +1,10 @@
 import type { FileInput } from 'corsair/http';
-import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
+import {
+	ApiError,
+	downloadPublicFile,
+	resolveFileInput,
+	toFileOutput,
+} from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 function retryAfter(response: Response) {
@@ -237,23 +242,33 @@ async function download(resolved: string, record: Record<string, unknown>) {
 	if (!link || link.origin !== origin) throw new Error('No download link');
 	const res = await fetch(link, {
 		headers: { ...agent, Accept: '*/*', Referer: origin + '/' },
+		redirect: 'manual',
 		signal: AbortSignal.timeout(180000),
 	});
-	if (!res.ok) throw new Error('Download refused');
+	const next =
+		res.status >= 300 && res.status < 400 ? res.headers.get('location') : null;
+	// A redirect goes to file storage. The shared download only follows public https addresses and gets none of the headers above.
+	const file = next
+		? await downloadPublicFile(new URL(next, link).toString(), {
+				maxBytes: LIMIT,
+				httpsOnly: true,
+			})
+		: undefined;
+	if (!file && !res.ok) throw new Error('Download refused');
 	const type =
-		res.headers.get('content-type')?.split(';')[0] ||
-		'application/octet-stream';
+		file?.contentType ??
+		(res.headers.get('content-type')?.split(';')[0] ||
+			'application/octet-stream');
 	// An expired link answers with a sign-in page or a JSON error in place of the file.
 	if (
 		(type === 'text/html' && !/\.html?$/i.test(String(record.NAME))) ||
 		(type === 'application/json' && !/\.json$/i.test(String(record.NAME)))
 	)
 		throw new Error('Download refused');
-	return toFileOutput(
-		await read(res),
-		type,
-		typeof record.NAME === 'string' ? { filename: record.NAME } : {},
-	);
+	return toFileOutput(file?.bytes ?? (await read(res)), type, {
+		maxBytes: LIMIT,
+		...(typeof record.NAME === 'string' ? { filename: record.NAME } : {}),
+	});
 }
 
 // The endpoint schema validates each request before dispatch and each result on return.

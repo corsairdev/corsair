@@ -191,6 +191,85 @@ it('downloads a Drive file without sending credentials to the link', async () =>
 	);
 	expect(mock).toHaveBeenCalledTimes(3);
 });
+it('follows a download redirect only to a public https address', async () => {
+	for (const to of [
+		'http://office.bitrix24.com/x',
+		'https://127.0.0.1/x',
+		'https://[::1]/x',
+	]) {
+		mock
+			.mockReset()
+			.mockResolvedValueOnce(
+				Response.json({
+					result: {
+						ID: '3',
+						NAME: 'offer.txt',
+						DOWNLOAD_URL:
+							'https://office.bitrix24.com/rest/download.json?token=x',
+					},
+				}),
+			)
+			.mockResolvedValueOnce(
+				new Response(null, { status: 302, headers: { Location: to } }),
+			);
+		await expect(call('files.download', { id: 3 })).rejects.toThrow(
+			/files.download/,
+		);
+		expect(mock).toHaveBeenCalledTimes(2);
+		expect(mock.mock.calls[1]![1]!.redirect).toBe('manual');
+	}
+});
+it('returns a file over 700 KB whole', async () => {
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				result: {
+					ID: '3',
+					NAME: 'a.bin',
+					DOWNLOAD_URL:
+						'https://office.bitrix24.com/rest/download.json?token=x',
+				},
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response(new Uint8Array(900_000), {
+				headers: { 'Content-Type': 'application/octet-stream' },
+			}),
+		);
+	const file = (await call('files.download', { id: 3 })) as {
+		byteLength: number;
+		contentOmitted?: string;
+	};
+	expect(file.byteLength).toBe(900_000);
+	expect(file.contentOmitted).toBeUndefined();
+});
+it('creates an event from timestamps in the calendar Bitrix24 picks', async () => {
+	const event = { type: 'user', ownerId: 1, name: 'Site visit' };
+	for (const id of ['events.create', 'events.createWithAttendees']) {
+		mock.mockReset().mockResolvedValueOnce(Response.json({ result: 7 }));
+		await call(id, {
+			...event,
+			from_ts: 1770000000,
+			to_ts: 1770003600,
+			auto_detect_section: 'Y',
+		});
+		expect(JSON.parse(String(mock.mock.calls[0]![1]!.body))).toMatchObject({
+			from_ts: 1770000000,
+			to_ts: 1770003600,
+		});
+		for (const bad of [
+			{ from_ts: 1 },
+			{ to: '2026-05-04' },
+			{ from: '2026-05-04', to: '2026-05-05', auto_detect_section: 'N' },
+		])
+			await expect(call(id, { ...event, ...bad })).rejects.toThrow(/Invalid/);
+		expect(mock).toHaveBeenCalledTimes(1);
+	}
+});
+it('says an event is gone with null', async () => {
+	mock.mockResolvedValueOnce(Response.json({ result: null }));
+	expect(await call('events.get', { id: 3 })).toEqual({ result: null });
+});
 it.each([
 	[401, 'ACCESS_DENIED', 403, /Vibe\+ plan/],
 	[503, 'QUERY_LIMIT_EXCEEDED', 429, /nothing ran/],

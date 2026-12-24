@@ -2103,7 +2103,7 @@ export const routes = {
 		defaults: false,
 		riskLevel: 'read',
 		description:
-			'Searches for users by first name, last name, middle name, department name, and job title. The method inherits the behavior of users.list; all parameters from this function are also available.',
+			'Searches users by first name, last name, middle name, department or job title. Filters go in FILTER, in capitals.',
 	},
 	'users.update': {
 		method: 'user.update',
