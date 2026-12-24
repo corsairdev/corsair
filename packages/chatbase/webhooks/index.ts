@@ -191,12 +191,13 @@ export const webhooks = {
 	},
 };
 
+// A before hook receives the event as this plugin reads it, not the raw delivery.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: incoming,
-			response: normalized,
+			payload: normalized.extend({ kind: z.literal(event as Event) }),
+			response: normalized.extend({ kind: z.literal(event as Event) }),
 			description: descriptions[event as Event],
 		},
 	]),

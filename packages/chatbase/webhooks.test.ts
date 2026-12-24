@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { chatbase } from './index';
-import { webhookContract as contract } from './webhooks';
+import { webhookContract as contract, webhookSchemas } from './webhooks';
 
 const secret = 'fixture-secret';
 const conversationId = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
@@ -65,12 +65,13 @@ it.each(deliveries)(
 	'verifies and reads %s',
 	async (name, eventType, payload, data) => {
 		const [group, action] = name.split('.');
+		const before = jest.fn((ctx, args) => ({ ctx, args, continue: true }));
 		const after = jest.fn();
 		const app = createCorsair({
 			plugins: [
 				chatbase({
 					webhookSecret: secret,
-					webhookHooks: { [group!]: { [action!]: { after } } },
+					webhookHooks: { [group!]: { [action!]: { before, after } } },
 				}),
 			],
 		});
@@ -90,6 +91,9 @@ it.each(deliveries)(
 		expect(await contract.verify(request, 'other ' + secret)).toBe(true);
 		expect(await contract.verify(request, '')).toBe(false);
 		const result = await processWebhook(app, headers, rawBody);
+		// The published schema describes exactly what a before hook gets.
+		const { payload: got } = before.mock.calls[0]![1];
+		expect(webhookSchemas[name!]!.payload.strict().parse(got)).toEqual(got);
 		expect(result.response).toMatchObject({ success: true });
 		const read = after.mock.calls[0]?.[1].data;
 		expect(read).toMatchObject({ ...data, agentId: 'agent-1', conversationId });

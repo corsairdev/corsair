@@ -13,6 +13,16 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+// A key that is data, such as a phone number or an email address, stays out of the message.
+const where = (path: readonly PropertyKey[] = []) =>
+	path
+		.map((part) =>
+			typeof part === 'number' || /^[a-z_][\w.-]{0,63}$/i.test(String(part))
+				? String(part)
+				: '(key)',
+		)
+		.join('.');
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<ChatbaseContext, Input<K>, Output<K>> {
@@ -23,13 +33,10 @@ function operation<K extends Id>(
 			const issue = input.error.issues[0];
 			const field =
 				issue?.code === 'unrecognized_keys'
-					? [...issue.path, issue.keys[0]]
+					? [...issue.path, ...issue.keys.slice(0, 1)]
 					: issue?.path;
 			throw new Error(
-				'Invalid Chatbase ' +
-					id +
-					' input at ' +
-					(field?.join('.') || 'request'),
+				'Invalid Chatbase ' + id + ' input at ' + (where(field) || 'request'),
 			);
 		}
 		// Every input schema is an object, so its parsed value is a record of fields.
@@ -40,7 +47,7 @@ function operation<K extends Id>(
 				'Chatbase ' +
 					id +
 					' answered in an unexpected form at ' +
-					(output.error.issues[0]?.path.join('.') || 'the top level') +
+					(where(output.error.issues[0]?.path) || 'the top level') +
 					'.' +
 					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
 			);

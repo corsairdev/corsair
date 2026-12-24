@@ -30,4 +30,6 @@ Texts, links and files you add teach the live agent within seconds. That is why 
 
 Events come from webhooks you add in Chatbase: under **Destinations** in a Collect Leads or Collect Data action, in **Settings > Webhooks** for custom forms, and in **Phone > Connections** for call summaries. Paste the Corsair webhook address there and store the webhook's secret as `webhook_signature`. With several webhooks, store all their secrets there, separated by spaces.
 
+In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin.
+
 [API reference](https://www.chatbase.com/docs/api-reference/v2/overview)

@@ -137,6 +137,21 @@ it('says what went wrong with the status and short code, without vendor text', a
 	await expect(refused).rejects.not.toThrow('private');
 });
 
+it('reports a refused key as a 401 and an empty answer as a failure', async () => {
+	const check = () => call('agents.list', { limit: 1 });
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ error: { code: 'AUTH_INVALID_API_KEY', message: 'private' } },
+			{ status: 401 },
+		),
+	);
+	const refused = check();
+	await expect(refused).rejects.toMatchObject({ status: 401 });
+	await expect(refused).rejects.toThrow('the sign-in was refused (401');
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(check()).rejects.toThrow('not valid JSON');
+});
+
 it('asks to check the outcome only when a change may have gone through', async () => {
 	mock.mockRejectedValueOnce(new Error('private socket text'));
 	await expect(call(changing.id, changing.args)).rejects.toThrow(

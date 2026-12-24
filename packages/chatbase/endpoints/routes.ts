@@ -174,7 +174,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/v2/agents/{agentId}/conversations/{conversationId}',
 		description:
-			'Pause, end or resume a conversation. The agent stops answering the person while it is paused or ended.',
+			"Pause, end or resume a conversation. The agent stops answering the person while it is paused or ended. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -228,14 +228,16 @@ export const routes = {
 	'contacts.createMany': {
 		method: 'POST',
 		path: '/api/v1/chatbots/{agentId}/contacts',
-		description: 'Add up to 1,000 contacts to an agent.',
+		description:
+			"Add up to 1,000 contacts to an agent. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
 	'contacts.update': {
 		method: 'PATCH',
 		path: '/api/v1/chatbots/{agentId}/contacts/{contactId}',
-		description: "Change a contact's details.",
+		description:
+			"Change a contact's details. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -474,7 +476,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v2/agents/{agentId}/helpdesk/tickets',
 		description:
-			'Open a ticket for a customer. A Help Desk trigger you set up can then email people.',
+			"Open a ticket for a customer. A Help Desk trigger you set up can then email people. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -499,7 +501,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/v2/agents/{agentId}/helpdesk/tickets/{ticketNumber}',
 		description:
-			'Change who handles a ticket, its priority, tags or custom fields. For the status use tickets.setStatus.',
+			"Change who handles a ticket, its priority, tags or custom fields. For the status use tickets.setStatus. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -507,7 +509,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/v2/agents/{agentId}/helpdesk/tickets/{ticketNumber}',
 		description:
-			'Change the status of a ticket. The customer sees it, and closing one can send them a survey.',
+			"Change the status of a ticket. The customer sees it, and closing one can send them a survey. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
