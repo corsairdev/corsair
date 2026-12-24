@@ -692,7 +692,15 @@ export const routes = {
 		path: '/events/v3/export/{subscriptionId}',
 		riskLevel: 'read',
 		description:
-			'Get the next page of events of an export subscription. Pass the last checkPoint to confirm the page before.',
+			'Get the oldest waiting events of an export subscription. They stay in the queue until events.exportNext confirms them.',
+		query: ['limit'],
+	},
+	'events.exportNext': {
+		method: 'GET',
+		path: '/events/v3/export/{subscriptionId}',
+		riskLevel: 'write',
+		description:
+			'Confirm the last page of exported events with its checkPoint, which removes it from the queue, and get the next one.',
 		query: ['limit', 'checkPoint'],
 	},
 	'events.getLargeObject': {
@@ -855,7 +863,7 @@ export const routes = {
 		path: '/v2/campaigns/send',
 		riskLevel: 'destructive',
 		description:
-			'Send an email campaign to lists, segments or contacts, now or later. Without any of them it goes to all contacts.',
+			'Send an email campaign to lists, segments or contacts, now or later.',
 		query: [],
 	},
 	'campaigns.sendTimeOptimised': {
@@ -1504,7 +1512,6 @@ export const routes = {
 			'includeDeleted',
 			'includeSystem',
 			'limit',
-			'schemaOnly',
 			'skip',
 		],
 		names: {
@@ -1514,7 +1521,6 @@ export const routes = {
 			includeDeleted: '$includeDeleted',
 			includeSystem: '$includeSystem',
 			limit: '$limit',
-			schemaOnly: '$schemaOnly',
 			skip: '$skip',
 		},
 	},
@@ -1606,7 +1612,6 @@ export const routes = {
 		description: 'Delete many profiles.',
 		query: ['id'],
 		empty: true,
-		joined: ',',
 	},
 	'profiles.optIn': {
 		method: 'PUT',
@@ -1944,7 +1949,6 @@ export const routes = {
 		description: 'Remove profiles from a conversation.',
 		query: ['id'],
 		empty: true,
-		joined: ',',
 	},
 	'conversations.sendMessage': {
 		method: 'POST',

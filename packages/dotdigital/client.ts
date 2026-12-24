@@ -199,7 +199,11 @@ export async function send(
 			// The vendor's own limit is 120 seconds.
 			signal: AbortSignal.timeout(121_000),
 		});
-		const bytes = await readBytes(response);
+		const read = readBytes(response);
+		// An error keeps its status even when its text can't be read.
+		const bytes = await (response.ok
+			? read
+			: read.catch(() => Buffer.alloc(0)));
 		const text = route.download && response.ok ? '' : bytes.toString('utf8');
 		if (!response.ok)
 			throw new ApiError(

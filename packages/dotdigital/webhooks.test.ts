@@ -255,7 +255,9 @@ describe('setting itself up', () => {
 			target: target + '/new',
 			current,
 		});
+		expect(moved).toEqual(current);
 		expect(hooks.map((row) => row.id)).toEqual(['theirs', moved.vendorId]);
+		expect(hooks[1]?.url).toBe(target + '/new');
 	});
 
 	it('removes the stored webhook, even after someone renamed it', async () => {

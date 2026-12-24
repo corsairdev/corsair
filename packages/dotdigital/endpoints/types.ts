@@ -13,8 +13,6 @@ const value = z.union([z.string(), z.number()]);
 // Dotdigital can send amounts as numbers or as text.
 const numeric = z.union([z.number(), z.string()]);
 const text = z.union([z.string(), z.number(), z.boolean()]);
-// An empty object arrives as an empty list.
-const none = z.array(z.unknown()).max(0);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 const settings = z.record(z.string(), z.unknown());
 const since = z
@@ -230,6 +228,10 @@ const Event = z.looseObject({
 const Inline_response_200EventsReply = z.looseObject({
 	checkPoint: text.nullish(),
 	events: z.array(Event),
+});
+const Inline_response_200Events = z.looseObject({
+	checkPoint: text.nullish(),
+	events: z.array(Event).nullish(),
 });
 const PaginationLinksPrevNext_self = z.looseObject({
 	marker: text.nullish(),
@@ -3098,12 +3100,25 @@ export const dotdigitalEndpointInputSchemas = {
 				'The maximum number of records to return in the results, note it could be fewer.',
 			)
 			.optional(),
+	}),
+	'events.exportNext': z.strictObject({
+		subscriptionId: segment.describe(
+			'The events subscription id you want to interact with.',
+		),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(5000)
+			.describe(
+				'The maximum number of records to return in the results, note it could be fewer.',
+			)
+			.optional(),
 		checkPoint: z
 			.string()
 			.describe(
 				'Provide the `checkPoint` value from your previous call to indicate you have received the events successfully.',
-			)
-			.optional(),
+			),
 	}),
 	'events.getLargeObject': z.strictObject({
 		lobId: segment.describe('The unique id for the large object to retrieve.'),
@@ -6163,10 +6178,6 @@ export const dotdigitalEndpointInputSchemas = {
 			.min(1)
 			.describe('Limits the number of results returned')
 			.optional(),
-		schemaOnly: z
-			.boolean()
-			.describe('Returns the schema of a sample of profiles')
-			.optional(),
 		skip: z.number().int().min(0).describe('Rows to skip').optional(),
 	}),
 	'profiles.get': z.strictObject({
@@ -8287,6 +8298,7 @@ export const dotdigitalEndpointOutputSchemas = {
 	'insightData.emptyContactRecords': AsyncJobIdReply,
 	'events.import': z.null(),
 	'events.export': Inline_response_200EventsReply,
+	'events.exportNext': Inline_response_200Events,
 	'events.getLargeObject': FileOutputSchema,
 	'eventSubscriptions.list': Inline_response_200_1Reply,
 	'eventSubscriptions.get': SubscriptionReply,
@@ -9365,7 +9377,7 @@ export const dotdigitalEndpointOutputSchemas = {
 	'profiles.checkPush': PushCapabilitiesSummary,
 	'sessions.get': SessionFullReply,
 	'sessions.end': z.null(),
-	'chats.list': z.array(Chat),
+	'chats.list': z.array(z.union([Chat, text])),
 	'chats.get': ChatReply,
 	'chats.listParticipants': z.array(Participant),
 	'chats.listMessages': MessageResultReply,

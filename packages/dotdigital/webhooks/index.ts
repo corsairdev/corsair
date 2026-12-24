@@ -259,6 +259,12 @@ function parse(body: unknown, headers: RawWebhookRequest['headers']) {
 	}
 }
 
+/** Compares bytes, since an odd character can make equal texts differ in length. */
+function sameText(sent: string, expected: string) {
+	const [a, b] = [Buffer.from(sent), Buffer.from(expected)];
+	return a.length === b.length && timingSafeEqual(a, b);
+}
+
 function verify(
 	request: { headers: RawWebhookRequest['headers']; rawBody?: string },
 	secret: string,
@@ -268,10 +274,7 @@ function verify(
 	const expected = createHmac('sha1', secret)
 		.update(request.rawBody)
 		.digest('hex');
-	return (
-		sent.length === expected.length &&
-		timingSafeEqual(Buffer.from(sent.toLowerCase()), Buffer.from(expected))
-	);
+	return sameText(sent.toLowerCase(), expected);
 }
 
 export function match(request: RawWebhookRequest) {
@@ -372,7 +375,8 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([name, path]) => [
 		path,
 		{
-			payload: incoming,
+			// What a before hook receives. The vendor's own shape is `incoming`.
+			payload: delivery,
 			response: delivery,
 			description: descriptions[name as Event],
 		},
@@ -422,8 +426,9 @@ export const webhookContract: PluginWebhookContract = {
 				),
 			]);
 			const same = all.filter((row) => row.name === mark);
+			// The webhook Hub knows moves to a new address in place.
 			const have =
-				same.find((row) => String(row.id) === current?.vendorId) ?? same[0];
+				all.find((row) => String(row.id) === current?.vendorId) ?? same[0];
 			const settings = {
 				name: mark,
 				url: target,
@@ -446,12 +451,8 @@ export const webhookContract: PluginWebhookContract = {
 					: await send(key, 'webhooks.create', settings),
 			);
 			const vendorId = String(saved.id);
-			for (const row of all)
-				if (
-					String(row.id) !== vendorId &&
-					(row.name === mark || String(row.id) === current?.vendorId)
-				)
-					await remove(key, row.id);
+			for (const row of same)
+				if (String(row.id) !== vendorId) await remove(key, row.id);
 			return { vendorId };
 		});
 	},

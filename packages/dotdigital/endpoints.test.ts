@@ -163,6 +163,19 @@ describe('errors', () => {
 		expect(String(failure)).not.toContain('alex@example.org');
 	});
 
+	it('keeps the status when the text of an error breaks off', async () => {
+		const broken = new ReadableStream({
+			start: (stream) => stream.error(new Error('cut off')),
+		});
+		mock.mockResolvedValueOnce(
+			new Response(broken, { status: 429, headers: { 'Retry-After': '75' } }),
+		);
+		await expect(call(read.id, read.args)).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 75_000,
+		});
+	});
+
 	it('retries a throttled read, not a change', async () => {
 		mock
 			.mockResolvedValueOnce(
@@ -361,6 +374,16 @@ describe('Dotdigital behaviour', () => {
 		expect(await call('campaigns.get', { id: 1 })).toMatchObject({
 			htmlContent,
 		});
+	});
+
+	it('takes chats as IDs alone, and confirms events only when asked', async () => {
+		mock.mockResolvedValueOnce(vendorReply(['c1', 'c2']));
+		expect(await app.dotdigital.api.chats.list({ idsOnly: true })).toEqual([
+			'c1',
+			'c2',
+		]);
+		refuses('events.export', { subscriptionId: 1, checkPoint: 'a' });
+		refuses('events.exportNext', { subscriptionId: 1 });
 	});
 
 	it('refuses a reply without its list or record', async () => {
