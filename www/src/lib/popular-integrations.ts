@@ -52,19 +52,20 @@ export function isPopularIntegration(id: string): id is PopularIntegrationId {
 	return POPULAR_ID_SET.has(id);
 }
 
-export function partitionIntegrations(
-	integrations: IntegrationCatalogEntry[],
+export function partitionIntegrations<
+	T extends Pick<IntegrationCatalogEntry, 'id' | 'displayName'>,
+>(
+	integrations: T[],
 ): {
-	popular: IntegrationCatalogEntry[];
-	rest: IntegrationCatalogEntry[];
+	popular: T[];
+	rest: T[];
 } {
 	const byId = new Map(
 		integrations.map((integration) => [integration.id, integration]),
 	);
 
 	const popular = POPULAR_INTEGRATION_IDS.map((id) => byId.get(id)).filter(
-		(integration): integration is IntegrationCatalogEntry =>
-			integration !== undefined,
+		(integration): integration is T => integration !== undefined,
 	);
 
 	const rest = integrations
