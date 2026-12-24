@@ -664,7 +664,7 @@ export const routes = {
 		method: 'POST',
 		path: '/eventRegistrations/calculate',
 		description:
-			'Calculate the correct fee for a new registration for this event. sendSystemEmail can email the constituent.',
+			'Calculate the correct fee for a new registration for this event.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1044,8 +1044,7 @@ export const routes = {
 	'memberships.calculateDates': {
 		method: 'POST',
 		path: '/memberships/calculateDates',
-		description:
-			'Calculate the membership term start and end dates. sendAcknowledgeEmail can email the constituent.',
+		description: 'Calculate the membership term start and end dates.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1056,8 +1055,7 @@ export const routes = {
 	'memberships.calculateFee': {
 		method: 'POST',
 		path: '/memberships/calculateFee',
-		description:
-			'Calculate the cost a membership. sendAcknowledgeEmail can email the constituent.',
+		description: 'Calculate the cost a membership.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1269,8 +1267,7 @@ export const routes = {
 	'orders.calculate': {
 		method: 'POST',
 		path: '/orders/calculate',
-		description:
-			'Calculate the total cost of the order. sendAcknowledgeEmail can email the constituent. sendSystemEmail can email the constituent.',
+		description: 'Calculate the total cost of the order.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1316,8 +1313,7 @@ export const routes = {
 	'orders.listShippingMethod': {
 		method: 'POST',
 		path: '/orders/shippingMethods',
-		description:
-			'Get a list of shipping methods. sendAcknowledgeEmail can email the constituent.',
+		description: 'Get a list of shipping methods.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: 'application/json',

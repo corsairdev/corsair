@@ -12,6 +12,17 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+// Neon's calculators share their request body with the calls that create a
+// record, email options included. Those options can sit in nested items.
+export function sendsMail(value: unknown): boolean {
+	if (!value || typeof value !== 'object') return false;
+	return Object.entries(value).some(([name, item]) =>
+		/^send(?:Acknowledge|System)/.test(name)
+			? item != null && item !== false && item !== 'false'
+			: sendsMail(item),
+	);
+}
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<NeonCRMContext, Input<K>, Output<K>> {
@@ -24,6 +35,12 @@ function operation<K extends Id>(
 					id +
 					' input at ' +
 					(input.error.issues[0]?.path.join('.') || 'request'),
+			);
+		if (riskLevel === 'read' && sendsMail(input.data))
+			throw new Error(
+				'NeonCRM ' +
+					id +
+					' only calculates or reads, so it can\u2019t send an email or letter. Remove the send options.',
 			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
