@@ -1,0 +1,360 @@
+---
+title: "SumUp API: Members"
+sidebarTitle: "Members"
+description: "SumUp API reference for Members: 5 `sumup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SumUp API reference](/plugins/sumup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`members.create`
+
+Add a member and grant the requested roles. May send an invitation to the supplied email. OAuth requires user.subaccounts or members.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.members.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  is_managed_user?: boolean,
+  email: string,
+  password?: string,
+  nickname?: string,
+  roles: string[],
+  metadata?: Record<string, JsonValue>,
+  attributes?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `roles` | `string[] \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `invite` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  email?: string | null,
+  mfa_on_login_enabled?: boolean | null,
+  virtual_user?: boolean | null,
+  service_account_user?: boolean | null,
+  disabled_at?: string | null,
+  nickname?: string | null,
+  picture?: string | null,
+  classic?: {
+    user_id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invite full type">
+
+```text
+{
+  email?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`members.get`
+
+Retrieve a member. OAuth requires user.subaccounts or members.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.members.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `member_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `roles` | `string[] \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `invite` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  email?: string | null,
+  mfa_on_login_enabled?: boolean | null,
+  virtual_user?: boolean | null,
+  service_account_user?: boolean | null,
+  disabled_at?: string | null,
+  nickname?: string | null,
+  picture?: string | null,
+  classic?: {
+    user_id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invite full type">
+
+```text
+{
+  email?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+List members. OAuth requires user.subaccounts or members.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.members.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `scroll` | `boolean` | No | — |
+| `email` | `string` | No | — |
+| `user.id` | `string \| number` | No | — |
+| `status` | `accepted \| pending \| expired \| disabled \| unknown` | No | — |
+| `roles` | `string[]` | No | — |
+| `merchant_code` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  roles?: JsonValue[] | null,
+  permissions?: JsonValue[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  user?: {
+    id?: JsonValue | null,
+    type?: JsonValue | null,
+    email?: JsonValue | null,
+    mfa_on_login_enabled?: JsonValue | null,
+    virtual_user?: JsonValue | null,
+    service_account_user?: JsonValue | null,
+    disabled_at?: JsonValue | null,
+    nickname?: JsonValue | null,
+    picture?: JsonValue | null,
+    classic?: JsonValue | null
+  } | null,
+  invite?: {
+    email?: JsonValue | null,
+    expires_at?: JsonValue | null
+  } | null,
+  status?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  attributes?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`members.remove`
+
+Remove the member and revoke access to this merchant. OAuth requires user.subaccounts or members.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.members.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `member_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`members.update`
+
+Change member access or managed user details. Supply complete role and metadata sets to preserve existing values. OAuth requires user.subaccounts or members.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.members.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `member_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roles?: string[],
+  metadata?: Record<string, JsonValue>,
+  attributes?: Record<string, JsonValue>,
+  user?: {
+    nickname?: string,
+    password?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `roles` | `string[] \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `invite` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  email?: string | null,
+  mfa_on_login_enabled?: boolean | null,
+  virtual_user?: boolean | null,
+  service_account_user?: boolean | null,
+  disabled_at?: string | null,
+  nickname?: string | null,
+  picture?: string | null,
+  classic?: {
+    user_id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invite full type">
+
+```text
+{
+  email?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

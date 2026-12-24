@@ -1,0 +1,677 @@
+---
+title: "SumUp API: Checkouts"
+sidebarTitle: "Checkouts"
+description: "SumUp API reference for Checkouts: 7 `sumup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SumUp API reference](/plugins/sumup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checkouts.create`
+
+Create an unpaid checkout in major currency units. Use a unique reference. Setting return_url sends payment updates to that address. OAuth requires payments or checkouts.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.checkouts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  checkout_reference: string,
+  amount: number,
+  currency: BRL | CHF | CLP | COP | CZK | DKK | EUR | GBP | HRK | HUF | NOK | PLN | RON | SEK | USD,
+  merchant_code: string,
+  description?: string,
+  return_url?: string,
+  customer_id?: string | number,
+  purpose?: CHECKOUT | SETUP_RECURRING_PAYMENT,
+  valid_until?: string | null,
+  redirect_url?: string,
+  hosted_checkout?: {
+    enabled: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_reference` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `merchant_code` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `return_url` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `valid_until` | `string \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
+| `mandate` | `object \| null` | No | — |
+| `hosted_checkout_url` | `string \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mandate full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  merchant_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  entry_mode?: string | null,
+  merchant_code?: string | null,
+  vat_amount?: number | null,
+  tip_amount?: number | null,
+  auth_code?: string | null,
+  id?: string | number | null,
+  transaction_code?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  timestamp?: string | null,
+  status?: string | null,
+  payment_type?: string | null,
+  installments_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`checkouts.deactivate`
+
+Deactivate a pending checkout. It can no longer accept payment. OAuth requires payments or checkouts.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.checkouts.deactivate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_reference` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `merchant_code` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `return_url` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `valid_until` | `string \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
+| `mandate` | `object \| null` | No | — |
+| `hosted_checkout_url` | `string \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mandate full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  merchant_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  entry_mode?: string | null,
+  merchant_code?: string | null,
+  vat_amount?: number | null,
+  tip_amount?: number | null,
+  auth_code?: string | null,
+  id?: string | number | null,
+  transaction_code?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  timestamp?: string | null,
+  status?: string | null,
+  payment_type?: string | null,
+  installments_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`checkouts.get`
+
+Retrieve a checkout. OAuth requires payments or checkouts.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.checkouts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_code` | `string \| null` | No | — |
+| `transaction_id` | `string \| number \| null` | No | — |
+| `merchant_name` | `string \| null` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `payment_instrument` | `object \| null` | No | — |
+| `checkout_reference` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `merchant_code` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `return_url` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `valid_until` | `string \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
+| `mandate` | `object \| null` | No | — |
+| `hosted_checkout_url` | `string \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment_instrument full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mandate full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  merchant_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  entry_mode?: string | null,
+  merchant_code?: string | null,
+  vat_amount?: number | null,
+  tip_amount?: number | null,
+  auth_code?: string | null,
+  id?: string | number | null,
+  transaction_code?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  timestamp?: string | null,
+  status?: string | null,
+  payment_type?: string | null,
+  installments_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`checkouts.list`
+
+Find checkouts by checkout_reference. Use the reference supplied when you created the checkout. OAuth requires payments or checkouts.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.checkouts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_reference` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transaction_code?: string | null,
+  transaction_id?: string | number | null,
+  merchant_name?: string | null,
+  redirect_url?: string | null,
+  payment_instrument?: {
+    token?: string | null
+  } | null,
+  checkout_reference?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  merchant_code?: string | null,
+  description?: string | null,
+  return_url?: string | null,
+  id?: string | number | null,
+  status?: string | null,
+  date?: string | null,
+  valid_until?: string | null,
+  customer_id?: string | number | null,
+  mandate?: {
+    type?: string | null,
+    status?: string | null,
+    merchant_code?: string | null
+  } | null,
+  hosted_checkout_url?: string | null,
+  transactions?: {
+    entry_mode?: JsonValue | null,
+    merchant_code?: JsonValue | null,
+    vat_amount?: JsonValue | null,
+    tip_amount?: JsonValue | null,
+    auth_code?: JsonValue | null,
+    id?: JsonValue | null,
+    transaction_code?: JsonValue | null,
+    amount?: JsonValue | null,
+    currency?: JsonValue | null,
+    timestamp?: JsonValue | null,
+    status?: JsonValue | null,
+    payment_type?: JsonValue | null,
+    installments_count?: JsonValue | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## prepare
+
+`checkouts.prepare`
+
+Prepare an unpaid checkout without callback addresses. This does not take payment. Requires payments or checkouts.write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumup.api.checkouts.prepare({
+	body: {
+		merchant_code: 'MH4H92C7',
+		checkout_reference: 'order-125',
+		amount: 12.5,
+		currency: 'EUR',
+		hosted_checkout: { enabled: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  checkout_reference: string,
+  amount: number,
+  currency: BRL | CHF | CLP | COP | CZK | DKK | EUR | GBP | HRK | HUF | NOK | PLN | RON | SEK | USD,
+  merchant_code: string,
+  description?: string,
+  customer_id?: string | number,
+  purpose?: CHECKOUT | SETUP_RECURRING_PAYMENT,
+  valid_until?: string | null,
+  hosted_checkout?: {
+    enabled: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_reference` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `merchant_code` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `return_url` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `valid_until` | `string \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
+| `mandate` | `object \| null` | No | — |
+| `hosted_checkout_url` | `string \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mandate full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  merchant_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  entry_mode?: string | null,
+  merchant_code?: string | null,
+  vat_amount?: number | null,
+  tip_amount?: number | null,
+  auth_code?: string | null,
+  id?: string | number | null,
+  transaction_code?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  timestamp?: string | null,
+  status?: string | null,
+  payment_type?: string | null,
+  installments_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process
+
+`checkouts.process`
+
+Charge a checkout using a saved payment instrument and customer ID, wallet or supported local method. A next_step requires customer action. Verify with checkouts.get before another attempt. OAuth requires payments or checkouts.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.checkouts.process({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payment_type: card | boleto | ideal | blik | bancontact | google_pay | apple_pay,
+  installments?: number,
+  mandate?: {
+    type: recurrent,
+    user_agent: string,
+    user_ip?: string
+  },
+  google_pay?: Record<string, JsonValue>,
+  apple_pay?: Record<string, JsonValue>,
+  token?: string,
+  customer_id?: string | number,
+  credentials_on_file?: {
+    initiator: customer | merchant,
+    usage?: recurring | unscheduled
+  },
+  personal_details?: {
+    first_name?: string,
+    last_name?: string,
+    email?: string,
+    phone?: string,
+    birth_date?: string,
+    tax_id?: string | number,
+    address?: {
+      city?: string,
+      country?: string,
+      line_1?: string,
+      line_2?: string,
+      postal_code?: string,
+      state?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transaction_code?: string | null,
+  transaction_id?: string | number | null,
+  merchant_name?: string | null,
+  redirect_url?: string | null,
+  payment_instrument?: {
+    token?: string | null
+  } | null,
+  checkout_reference?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  merchant_code?: string | null,
+  description?: string | null,
+  return_url?: string | null,
+  id?: string | number | null,
+  status?: string | null,
+  date?: string | null,
+  valid_until?: string | null,
+  customer_id?: string | number | null,
+  mandate?: {
+    type?: string | null,
+    status?: string | null,
+    merchant_code?: string | null
+  } | null,
+  hosted_checkout_url?: string | null,
+  transactions?: {
+    entry_mode?: string | null,
+    merchant_code?: string | null,
+    vat_amount?: number | null,
+    tip_amount?: number | null,
+    auth_code?: string | null,
+    id?: string | number | null,
+    transaction_code?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    timestamp?: string | null,
+    status?: string | null,
+    payment_type?: string | null,
+    installments_count?: number | null
+  }[] | null
+} | {
+  next_step?: {
+    url?: string | null,
+    method?: string | null,
+    redirect_url?: string | null,
+    mechanism?: string[] | null,
+    payload?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`checkouts.update`
+
+Edit a pending checkout. Price, currency, customer and expiration changes affect the payment request. OAuth requires payments or checkouts.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.checkouts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount?: number,
+  currency?: BRL | CHF | CLP | COP | CZK | DKK | EUR | GBP | HRK | HUF | NOK | PLN | RON | SEK | USD,
+  description?: string,
+  checkout_reference?: string,
+  valid_until?: string | null,
+  customer_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_reference` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `merchant_code` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `return_url` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `valid_until` | `string \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
+| `mandate` | `object \| null` | No | — |
+| `hosted_checkout_url` | `string \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mandate full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  merchant_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  entry_mode?: string | null,
+  merchant_code?: string | null,
+  vat_amount?: number | null,
+  tip_amount?: number | null,
+  auth_code?: string | null,
+  id?: string | number | null,
+  transaction_code?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  timestamp?: string | null,
+  status?: string | null,
+  payment_type?: string | null,
+  installments_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

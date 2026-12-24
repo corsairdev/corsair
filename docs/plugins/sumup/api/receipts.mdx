@@ -1,0 +1,147 @@
+---
+title: "SumUp API: Receipts"
+sidebarTitle: "Receipts"
+description: "SumUp API reference for Receipts: 1 `sumup.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SumUp API reference](/plugins/sumup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`receipts.get`
+
+Look up a receipt by transaction_id and merchant code mid. OAuth requires receipts.read or transactions.history.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.receipts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string \| number` | Yes | — |
+| `mid` | `string \| number` | Yes | — |
+| `tx_event_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_data` | `object \| null` | No | — |
+| `merchant_data` | `object \| null` | No | — |
+| `emv_data` | `Record<string, JsonValue> \| null` | No | — |
+| `acquirer_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transaction_data full type">
+
+```text
+{
+  transaction_code?: string | null,
+  transaction_id?: string | number | null,
+  merchant_code?: string | null,
+  amount?: string | null,
+  vat_amount?: string | null,
+  tip_amount?: string | null,
+  currency?: string | null,
+  timestamp?: string | null,
+  status?: string | null,
+  payment_type?: string | null,
+  entry_mode?: string | null,
+  verification_method?: string | null,
+  card_reader?: {
+    code?: string | null,
+    type?: string | null
+  } | null,
+  card?: {
+    last_4_digits?: string | null,
+    type?: string | null
+  } | null,
+  installments_count?: number | null,
+  process_as?: string | null,
+  products?: {
+    name?: JsonValue | null,
+    description?: JsonValue | null,
+    price?: JsonValue | null,
+    vat_rate?: JsonValue | null,
+    single_vat_amount?: JsonValue | null,
+    price_with_vat?: JsonValue | null,
+    vat_amount?: JsonValue | null,
+    quantity?: JsonValue | null,
+    total_price?: JsonValue | null,
+    total_with_vat?: JsonValue | null
+  }[] | null,
+  vat_rates?: {
+    gross?: JsonValue | null,
+    net?: JsonValue | null,
+    rate?: JsonValue | null,
+    vat?: JsonValue | null
+  }[] | null,
+  events?: {
+    id?: JsonValue | null,
+    transaction_id?: JsonValue | null,
+    type?: JsonValue | null,
+    status?: JsonValue | null,
+    amount?: JsonValue | null,
+    timestamp?: JsonValue | null,
+    receipt_no?: JsonValue | null
+  }[] | null,
+  receipt_no?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchant_data full type">
+
+```text
+{
+  merchant_profile?: {
+    merchant_code?: string | null,
+    business_name?: string | null,
+    company_registration_number?: string | null,
+    vat_id?: string | number | null,
+    website?: string | null,
+    email?: string | null,
+    language?: string | null,
+    address?: {
+      address_line1?: JsonValue | null,
+      address_line2?: JsonValue | null,
+      city?: JsonValue | null,
+      country?: JsonValue | null,
+      country_en_name?: JsonValue | null,
+      country_native_name?: JsonValue | null,
+      region_name?: JsonValue | null,
+      post_code?: JsonValue | null,
+      landline?: JsonValue | null
+    } | null
+  } | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="acquirer_data full type">
+
+```text
+{
+  tid?: string | number | null,
+  authorization_code?: string | null,
+  return_code?: string | null,
+  local_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
