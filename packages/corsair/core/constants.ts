@@ -185,6 +185,7 @@ export const BaseProviders = [
 	'boltiot',
 	'bonsai',
 	'bookingmood',
+	'bookstack',
 	'booqable',
 	'borneo',
 	'botbaba',
@@ -1921,6 +1922,7 @@ export const ProviderDisplayNames = {
 	boltiot: 'Bolt IoT',
 	bonsai: 'Bonsai',
 	bookingmood: 'Bookingmood',
+	bookstack: 'BookStack',
 	booqable: 'Booqable',
 	borneo: 'Borneo',
 	botbaba: 'Botbaba',
@@ -3664,6 +3666,7 @@ export type AllProviders =
 	| 'boltiot'
 	| 'bonsai'
 	| 'bookingmood'
+	| 'bookstack'
 	| 'booqable'
 	| 'borneo'
 	| 'botbaba'
