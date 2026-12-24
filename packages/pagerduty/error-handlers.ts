@@ -1,12 +1,12 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 
+// PagerDuty's status says what went wrong. The words below are only for errors
+// that never got an answer: a refusal's details can hold any words.
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error, context) => {
-			if (error instanceof ApiError && error.status === 429) {
-				return true;
-			}
+			if (error instanceof ApiError) return error.status === 429;
 			const errorMessage = error.message.toLowerCase();
 			return (
 				errorMessage.includes('rate_limited') ||
@@ -30,9 +30,7 @@ export const errorHandlers = {
 	},
 	AUTH_ERROR: {
 		match: (error, context) => {
-			if (error instanceof ApiError && error.status === 401) {
-				return true;
-			}
+			if (error instanceof ApiError) return error.status === 401;
 			const errorMessage = error.message.toLowerCase();
 			return (
 				errorMessage.includes('invalid_auth') ||
@@ -53,9 +51,7 @@ export const errorHandlers = {
 	},
 	PERMISSION_ERROR: {
 		match: (error, context) => {
-			if (error instanceof ApiError && error.status === 403) {
-				return true;
-			}
+			if (error instanceof ApiError) return error.status === 403;
 			const errorMessage = error.message.toLowerCase();
 			return (
 				errorMessage.includes('permission_denied') ||
@@ -76,6 +72,8 @@ export const errorHandlers = {
 	},
 	NETWORK_ERROR: {
 		match: (error, context) => {
+			// PagerDuty answered, so the network is fine.
+			if (error instanceof ApiError) return false;
 			const errorMessage = error.message.toLowerCase();
 			return (
 				errorMessage.includes('network') ||
@@ -99,9 +97,7 @@ export const errorHandlers = {
 	},
 	NOT_FOUND_ERROR: {
 		match: (error, context) => {
-			if (error instanceof ApiError && error.status === 404) {
-				return true;
-			}
+			if (error instanceof ApiError) return error.status === 404;
 			const errorMessage = error.message.toLowerCase();
 			return (
 				errorMessage.includes('not_found') ||

@@ -3,7 +3,7 @@ import type {
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
-import { request } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
 
 export class PagerdutyAPIError extends Error {
 	constructor(
@@ -30,6 +30,30 @@ export function recordId(id: string): string {
 		);
 	}
 	return id;
+}
+
+const MAX_DETAILS = 300;
+
+/**
+ * Adds what is wrong to a refusal. PagerDuty's message only names the kind of
+ * problem, "Arguments Caused Error", and lists the problems next to it:
+ * `{ error: { message, errors: ["Assignee cannot be empty"] } }`.
+ */
+function addDetails(error: ApiError, apiKey: string) {
+	// Checked below: a proxy in between may answer with a body of its own.
+	const body = error.body as { error?: { errors?: unknown } } | undefined;
+	const listed = body?.error?.errors;
+	if (!Array.isArray(listed)) return;
+	const details = listed
+		.filter((detail): detail is string => typeof detail === 'string')
+		.join('; ')
+		.split(apiKey)
+		.join('[redacted]')
+		.split(/\s+/)
+		.map((word) => (word.includes('@') ? '[email]' : word))
+		.join(' ')
+		.slice(0, MAX_DETAILS);
+	if (details) error.message += `; ${details}`;
 }
 
 const PAGERDUTY_RATE_LIMIT_CONFIG: RateLimitConfig = {
@@ -84,9 +108,12 @@ export async function makePagerdutyRequest<T>(
 		query: method === 'GET' ? query : undefined,
 	};
 
-	const response = await request<T>(config, requestOptions, {
-		rateLimitConfig: PAGERDUTY_RATE_LIMIT_CONFIG,
-	});
-
-	return response;
+	try {
+		return await request<T>(config, requestOptions, {
+			rateLimitConfig: PAGERDUTY_RATE_LIMIT_CONFIG,
+		});
+	} catch (error) {
+		if (error instanceof ApiError) addDetails(error, apiKey);
+		throw error;
+	}
 }
