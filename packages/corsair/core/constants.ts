@@ -519,6 +519,7 @@ export const BaseProviders = [
 	'eventee',
 	'eventzilla',
 	'everhour',
+	'evernote',
 	'eversign',
 	'everyinfra',
 	'exa',
@@ -2252,6 +2253,7 @@ export const ProviderDisplayNames = {
 	eventee: 'Eventee',
 	eventzilla: 'Eventzilla',
 	everhour: 'Everhour',
+	evernote: 'Evernote',
 	eversign: 'Eversign',
 	everyinfra: 'Everyinfra',
 	exa: 'Exa',
@@ -3992,6 +3994,7 @@ export type AllProviders =
 	| 'eventee'
 	| 'eventzilla'
 	| 'everhour'
+	| 'evernote'
 	| 'eversign'
 	| 'everyinfra'
 	| 'exa'
