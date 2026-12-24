@@ -10,11 +10,11 @@ Open [API Keys](https://developers.lulu.com/user-profile/api-keys) in the Lulu d
 
 To order a book, check the PDFs with files.validateInterior and files.validateCover, price it with printJobs.calculateCost, then call printJobs.create. Lulu downloads the PDFs itself, so it needs links that anyone can open. In Corsair Cloud you can pass the fileId of an uploaded file instead.
 
-printJobs.create orders real books. If the Lulu account has a card on file, Lulu charges it once production_delay is over, 60 minutes unless you set it. Until then printJobs.cancel still works. Without a card, the job stays UNPAID until someone pays in the developer portal. Lulu checks the files and the shipping level after it accepts the order, so read printJobs.getStatus a few seconds later. If the call fails without a clear answer, look for the order in printJobs.list before you order again. Give each order an external_id and search for all of it.
+printJobs.create orders real books. If the Lulu account has a card on file, Lulu charges it once production_delay is over, 60 minutes unless you set it. Until then printJobs.cancel still works. Without a card, the job stays UNPAID until someone pays in the developer portal. In the SDK, set `permissions: { mode: 'cautious' }` on the plugin so that an order waits for approval. Lulu checks the files and the shipping level after it accepts the order, so read printJobs.getStatus a few seconds later. If the call fails without a clear answer, look for the order in printJobs.list before you order again. Give each order an external_id and search for all of it.
 
 Lists return 100 rows a page. Pass page to get the next ones while next is not empty. A book format is a pod_package_id such as 0600X0900.BW.STD.PB.060UW444.MXX. The [price calculator](https://developers.lulu.com/price-calculator) builds one for you.
 
-Lulu reports every status change of a print job through a webhook signed with the client secret. webhookHooks get the job and line item IDs, the status and the tracking ID. Read the address and costs with printJobs.get. Deduplicate by job ID, status name and changed time.
+Lulu reports every status change of a print job through a webhook. It has no separate signing secret and signs with the client secret, so when Corsair Hub sets the webhook up, Hub keeps the client secret to check each delivery. webhookHooks get the job and line item IDs, the status and the tracking ID. Read the address and costs with printJobs.get. Deduplicate by job ID, status name and changed time.
 
 **What you get:**
 

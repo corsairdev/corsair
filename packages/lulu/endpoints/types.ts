@@ -255,7 +255,7 @@ export const luluEndpointInputSchemas = {
 		interior_page_count: count,
 	}),
 	'files.getCoverValidation': byId,
-	'webhooks.list': z.strictObject({}),
+	'webhooks.list': z.strictObject(pages),
 	'webhooks.get': byId,
 	'webhooks.create': z.strictObject({ topics, url: z.string().min(1) }),
 	'webhooks.update': z.strictObject({

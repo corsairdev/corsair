@@ -91,7 +91,8 @@ const received: CorsairWebhook<
 				statusCode: 401,
 				error: 'Invalid Lulu signature',
 			};
-		const data = parse(req.rawBody ?? req.payload);
+		// The signature covers the raw body. The payload may carry a before hook's changes.
+		const data = parse(req.payload);
 		if (!data)
 			return { success: false, statusCode: 400, error: 'Invalid Lulu event' };
 		return { success: true, data };

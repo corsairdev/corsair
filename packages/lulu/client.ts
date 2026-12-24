@@ -65,6 +65,7 @@ const sentences = new Set([
 	'Invalid pod package id',
 	'The given shipping option is unknown',
 	'Enter a valid URL.',
+	'webhook with this url already exists.',
 	'Enter a valid email address.',
 	'Could not find pod-package with id %s',
 	'Invalid page.',

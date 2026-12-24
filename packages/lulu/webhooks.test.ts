@@ -98,13 +98,48 @@ it('runs a before hook only for a genuine update', async () => {
 	expect(before).toHaveBeenCalledTimes(1);
 });
 
+it('keeps what a before hook changed', async () => {
+	const after = jest.fn();
+	const hooked = createCorsair({
+		plugins: [
+			lulu({
+				key: secret,
+				clientId: 'client',
+				webhookHooks: {
+					printJobs: {
+						statusChanged: {
+							before: (ctx: object, args: { payload: { data: object } }) => ({
+								ctx,
+								args: {
+									...args,
+									payload: {
+										...args.payload,
+										data: { ...args.payload.data, external_id: 'changed' },
+									},
+								},
+								continue: true,
+							}),
+							after,
+						},
+					},
+					// The hook takes the full context, of which this test uses none.
+				} as never,
+			}),
+		],
+	});
+	await processWebhook(hooked, sign(), rawBody);
+	expect(JSON.stringify(after.mock.calls[0]?.[1])).toContain(
+		'"external_id":"changed"',
+	);
+});
+
 describe('subscription', () => {
 	const target = 'https://example.org/hooks/lulu';
 	const request = { target, resource: 'printJobs', secret: '' };
 	const topics = ['PRINT_JOB_STATUS_CHANGED'];
 	const ours = { id: 'ours', url: target, topics, is_active: true };
 	const other = { ...ours, id: 'other', url: target + '/2' };
-	const page = (...results: object[]) => Response.json({ results });
+	const page = (...results: object[]) => Response.json({ next: null, results });
 	const wire = jest.spyOn(globalThis, 'fetch');
 	afterAll(() => wire.mockRestore());
 	let ctx: { key: string };
@@ -143,8 +178,30 @@ describe('subscription', () => {
 		expect(last()[1]?.method).toBe('PATCH');
 		expect(JSON.parse(String(last()[1]?.body))).toEqual({
 			topics,
+			url: target,
 			is_active: true,
 		});
+	});
+	it('finds its webhook on a later page', async () => {
+		wire
+			.mockResolvedValueOnce(
+				Response.json({ next: 'https://e.com/?page=2', results: [other] }),
+			)
+			.mockResolvedValueOnce(page(ours));
+		expect(await subscribe(ctx, request)).toEqual({ vendorId: 'ours', secret });
+		expect(String(last()[0])).toMatch(/\?page=2&page_size=100$/);
+		expect(wire).toHaveBeenCalledTimes(3);
+	});
+	it('fails when Lulu saved another URL or left the webhook off', async () => {
+		for (const saved of [
+			{ ...ours, url: other.url },
+			{ ...ours, is_active: false },
+		]) {
+			wire
+				.mockResolvedValueOnce(page({ ...ours, is_active: false }))
+				.mockResolvedValueOnce(Response.json(saved));
+			await expect(subscribe(ctx, request)).rejects.toThrow(/did not switch/);
+		}
 	});
 	it('deletes by ID and accepts one that is already gone', async () => {
 		wire.mockResolvedValueOnce(new Response(null, { status: 204 }));

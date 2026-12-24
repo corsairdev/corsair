@@ -132,7 +132,7 @@ export const routes = {
 	'webhooks.list': {
 		method: 'GET',
 		path: '/webhooks/',
-		params: {},
+		params: { page: 'page', page_size: 'page_size' },
 		riskLevel: 'read',
 		description: 'List the webhooks of the Lulu account.',
 	},
