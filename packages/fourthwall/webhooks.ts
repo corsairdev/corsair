@@ -101,7 +101,13 @@ const payload = z.looseObject({
 	type: z.string(),
 	testMode: z.boolean().optional(),
 	createdAt: z.string().optional(),
-	data: z.looseObject({ id: id.nullish() }),
+	data: z.looseObject({
+		id: id.nullish(),
+		order: z.looseObject({ id: id.nullish() }).nullish(),
+		product: z.looseObject({ id: id.nullish() }).nullish(),
+		cartId: id.nullish(),
+		appId: id.nullish(),
+	}),
 });
 const response = z.object({
 	id: z.string().describe('The same when an event is sent again.'),
@@ -118,7 +124,13 @@ const typeOf = (_: Headers, body: unknown) =>
 	payload.safeParse(body).data?.type;
 const dataOf = (_: Headers, body: unknown) => {
 	const event = payload.safeParse(body).data;
-	return event && { ...event, resourceId: event.data.id ?? undefined };
+	if (!event) return;
+	// Most events are the record itself. An update wraps it.
+	const { id, order, product, cartId, appId } = event.data;
+	return {
+		...event,
+		resourceId: id ?? order?.id ?? product?.id ?? cartId ?? appId ?? undefined,
+	};
 };
 // The first header is signed with the shop's key, the second with a platform app's key.
 const HEADERS = ['x-fourthwall-hmac-sha256', 'x-fourthwall-hmac-apps-sha256'];

@@ -65,6 +65,25 @@ it('uploads artwork in three steps and keeps the token off the storage host', as
 		height: 5400,
 	});
 });
+it('keeps a renewed token for the rest of an upload', async () => {
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json({}, { status: 401 }))
+		.mockResolvedValueOnce(
+			Response.json({ uploadUrl: link, fileUrl: 'gs://f' }),
+		)
+		.mockResolvedValueOnce(new Response())
+		.mockResolvedValueOnce(Response.json({ id: 'p1' }));
+	const fresh = 'fresh';
+	const refresh = jest.fn(async () => fresh);
+	const own = { key: 'mock-access', _refreshAuth: refresh } as never;
+	await endpoints.products.addDigitalFile(own, { productId: 'p1', file });
+	expect(refresh).toHaveBeenCalledTimes(1);
+	expect(
+		[0, 1, 3].map((i) =>
+			new Headers(spy.mock.calls[i]![1]?.headers).get('Authorization'),
+		),
+	).toEqual(['Bearer mock-access', 'Bearer fresh', 'Bearer fresh']);
+});
 it('adds a file to a digital product', async () => {
 	const spy = mock()
 		.mockResolvedValueOnce(
@@ -198,8 +217,8 @@ describe('API user', () => {
 		const spy = calls();
 		const app = createCorsair({
 			plugins: [
+				// no authType: an API user is the default
 				fourthwall({
-					authType: 'api_key',
 					username: 'shop-user',
 					key: 'shop-password',
 				}),

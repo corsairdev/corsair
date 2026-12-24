@@ -178,7 +178,11 @@ export const addDigitalFile: File_<'products.addDigitalFile'> = async (
 		signedHeaders(contentType, bytes.byteLength),
 	);
 	const { fileUrl } = target;
-	await call(route('POST', path), { fileUrl, fileName: filename });
+	parse(
+		z.looseObject({}),
+		await call(route('POST', path), { fileUrl, fileName: filename }),
+		badReply(name),
+	);
 	return { fileUrl, fileName: filename };
 };
 

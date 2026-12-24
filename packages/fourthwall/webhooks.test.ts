@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { fourthwall } from './index';
@@ -25,6 +26,30 @@ it('accepts a delivery signed with the shop key or the app key', () => {
 			'donations.received',
 		);
 	}
+});
+it.each([
+	[{ order: { id: 'ord_1' }, update: {} }, 'ord_1'],
+	[{ product: { id: 'prd_1' } }, 'prd_1'],
+	[{ cartId: 'crt_1' }, 'crt_1'],
+	[{ appId: 'app_1' }, 'app_1'],
+	[{ email: 'sam@example.org' }, undefined],
+])('finds the record in %j', async (data, expected) => {
+	const after = jest.fn();
+	const client = createCorsair({
+		plugins: [
+			fourthwall({
+				webhookSecret: secret,
+				webhookHooks: { donations: { received: { after } } },
+			}),
+		],
+	});
+	const body = JSON.stringify({ ...JSON.parse(rawBody), data });
+	const signed = createHmac('sha256', secret).update(body).digest('base64');
+	const { headers } = request('x-fourthwall-hmac-sha256', signed);
+	expect((await processWebhook(client, headers, body)).response?.success).toBe(
+		true,
+	);
+	expect(after.mock.calls[0][1].data.resourceId).toBe(expected);
 });
 it('refuses a changed body, another key and a missing signature', () => {
 	expect(

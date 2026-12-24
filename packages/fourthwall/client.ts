@@ -49,7 +49,7 @@ function errorCode(value: unknown): unknown {
 
 async function readBody(response: Response) {
 	const reader = response.body?.getReader();
-	if (!reader) return '';
+	if (!reader) return Buffer.alloc(0);
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	while (true) {
@@ -62,7 +62,7 @@ async function readBody(response: Response) {
 		}
 		chunks.push(value);
 	}
-	return Buffer.concat(chunks).toString('utf8');
+	return Buffer.concat(chunks);
 }
 
 export async function send(
@@ -126,20 +126,25 @@ export async function send(
 	} catch {
 		throw new Error('Fourthwall ' + id + ' connection failed.' + warning);
 	}
-	let text: string | undefined;
+	let bytes: Buffer | undefined;
 	try {
-		text = await readBody(response);
+		bytes = await readBody(response);
 	} catch {
 		throw new Error('Fourthwall ' + id + ' connection failed.' + warning);
 	}
-	if (text === undefined)
+	if (!bytes)
 		throw new Error(
-			'Fourthwall ' + id + ' reply is over 32 MB. Ask for a smaller page.',
+			'Fourthwall ' +
+				id +
+				' reply is over 32 MB, which is more than this can read.' +
+				warning,
 		);
+	const text = route.binary && response.ok ? '' : bytes.toString('utf8');
 	let value: unknown = null;
 	let malformed = false;
 	try {
-		if (route.accept && response.ok) value = text;
+		if (route.binary && response.ok) value = bytes;
+		else if (route.accept && response.ok) value = text;
 		else if (text.trim()) value = JSON.parse(text);
 	} catch {
 		malformed = true;
@@ -187,7 +192,9 @@ export async function withRenewal<T>(
 			riskLevel === 'read'
 		)
 			throw error;
-		return run(await ctx._refreshAuth());
+		// An upload takes several calls. The next one starts with the new token.
+		ctx.key = await ctx._refreshAuth();
+		return run(ctx.key);
 	}
 }
 export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>

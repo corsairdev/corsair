@@ -15,6 +15,8 @@ export type Route = {
 	host?: string;
 	/** Media type of a reply that is not JSON. It comes back as text. */
 	accept?: string;
+	/** The reply is a file. It comes back as bytes. */
+	binary?: true;
 };
 
 export const routes = {
@@ -316,7 +318,8 @@ export const routes = {
 		path: '/open-api/v1.0/carts',
 		query: [],
 		riskLevel: 'write',
-		description: 'Create a cart with items. Open its checkout link to pay.',
+		description:
+			'Create a cart with items. The shopper pays at /cart/checkout?cartId= and the cart ID, on your shop domain.',
 	},
 	'carts.get': {
 		method: 'GET',

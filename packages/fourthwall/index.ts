@@ -61,7 +61,7 @@ export type FourthwallPlugin<T extends FourthwallPluginOptions> = CorsairPlugin<
 	typeof endpoints,
 	typeof webhooks,
 	T,
-	'oauth_2',
+	'api_key',
 	typeof fourthwallAuthConfig
 >;
 
@@ -72,7 +72,7 @@ export function fourthwall<const T extends FourthwallPluginOptions>(
 ): FourthwallPlugin<T> {
 	const options = {
 		...incoming,
-		authType: incoming.authType ?? ('oauth_2' as const),
+		authType: incoming.authType ?? ('api_key' as const),
 	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};

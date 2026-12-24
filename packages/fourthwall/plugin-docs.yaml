@@ -34,11 +34,13 @@ overviewNote: 'There are two ways to connect.
   To sell something new with your artwork: `media.uploadImage`, `productTemplates.search`, `customizations.create` for a preview, then `products.create` and `products.setState`.
 
 
-  Lists return up to 100 rows with `size: 100`. Fourthwall allows 100 calls in 10 seconds for each shop.
+  Shop lists take `page` and `size`, up to 100 rows. `members.list` and `posts.list` take `limit`. `productTemplates.list` returns 25 rows a page. Fourthwall allows 100 calls
+  in 10 seconds for each shop.
 
 
   **Webhooks.** Fourthwall signs every event. The signing key isn''t in its API: copy it from **Settings > For developers**, or from your app''s settings for an app''s webhook,
-  and pass it as `webhookSecret`. An event carries the ID of the record, not the buyer''s details.'
+  and pass it as `webhookSecret`. The data an event gives your handlers is the record''s ID, without the buyer''s details. The raw request still holds them, so don''t log it.
+  If one app key serves several shops, compare `shopId` with the shop you expect.'
 examples:
   read:
     path: shop.get
@@ -108,12 +110,12 @@ apiExamples:
       productId: 00aa4abd-5778-4199-8161-0b49b2f212e5
       body:
         imageUrls:
-        - sample
+        - Image urls
   products.removeDigitalFile:
     args:
       productId: 00aa4abd-5778-4199-8161-0b49b2f212e5
       body:
-        fileUrl: sample
+        fileUrl: https://example.org/file.pdf
   productTemplates.list:
     args:
       page: 2
@@ -122,11 +124,11 @@ apiExamples:
       productId: pro_k66ZW4fsRm6c2def3itltA
   productTemplates.search:
     args:
-      query: a1b2c3
+      query: mug
       page: 2
   productTemplates.searchFamilies:
     args:
-      query: a1b2c3
+      query: mug
       page: 2
   productTemplates.listByCategory:
     args:
@@ -207,7 +209,7 @@ apiExamples:
         - variantId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
           quantity: 1
         shippingLabel:
-          trackingNumber: sample
+          trackingNumber: Tracking number
           trackingCompany: USPS
   carts.create:
     args:
@@ -223,7 +225,7 @@ apiExamples:
       page: 0
   externalOrders.get:
     args:
-      externalSource: a1b2c3
+      externalSource: External source
       externalOrderId: a1b2c3
   externalOrders.preview:
     args:
@@ -262,11 +264,11 @@ apiExamples:
           country: US
   externalOrders.previewCancel:
     args:
-      externalSource: a1b2c3
+      externalSource: External source
       externalOrderId: a1b2c3
   externalOrders.cancel:
     args:
-      externalSource: a1b2c3
+      externalSource: External source
       externalOrderId: a1b2c3
       body:
         reason: Customer requested cancellation on marketplace
@@ -283,7 +285,7 @@ apiExamples:
       body:
         type: MEMBERSHIPS_MULTI
         codes:
-        - sample
+        - Codes
         discount:
           type: PERCENTAGE
           percentage: 1
@@ -332,9 +334,9 @@ apiExamples:
       id: a1b2c3
       body:
         participants:
-        - service: sample
-          userId: sample
-          userName: sample
+        - service: Service
+          userId: sam
+          userName: sam
   gifting.getPurchase:
     args:
       giftPurchaseId: giv_EdJvIXu3SEiXe_QkPavHSA
@@ -360,15 +362,15 @@ apiExamples:
       id: a1b2c3
       body:
         participants:
-        - userId: sample
-          userName: sample
+        - userId: sam
+          userName: sam
   giveaways.setCheckoutOffer:
     args:
       body:
-        heading: sample
-        description: sample
-        iconUrl: sample
-        buttonText: sample
+        heading: Heading
+        description: Made by hand in small runs
+        iconUrl: https://example.org/icon.png
+        buttonText: Button text
   giveawayLinks.get:
     args:
       packageId: 00aa4abd-5778-4199-8161-0b49b2f212e5
@@ -381,7 +383,7 @@ apiExamples:
     args:
       body:
         items:
-        - variantId: sample
+        - variantId: a1b2c3
           quantity: 1
   reports.get:
     args:
@@ -429,15 +431,15 @@ apiExamples:
       member_id: 1
       body:
         tags:
-        - sample
+        - Tags
   tiers.get:
     args:
       id: 1
   tiers.create:
     args:
       body:
-        name: sample
-        description: sample
+        name: Acme
+        description: Made by hand in small runs
         monthlyAmounts:
           usd: 100
           eur: 1
@@ -457,8 +459,8 @@ apiExamples:
     args:
       id: 1
       body:
-        name: sample
-        description: sample
+        name: Acme
+        description: Made by hand in small runs
         imageResource:
           type: New
           id: 1
@@ -512,7 +514,7 @@ apiExamples:
       body:
         attributes:
           core:
-            title: sample
+            title: Summer update
         access:
           type: MembersOnly
         notifications:
@@ -529,7 +531,7 @@ apiExamples:
         notifications:
           enabled: false
         options:
-        - sample
+        - Options
         poll_length:
           days: 1
           hours: 1
@@ -545,7 +547,7 @@ apiExamples:
         notifications:
           enabled: true
         options:
-        - sample
+        - Options
         poll_length:
           days: 1
           hours: 1
@@ -556,7 +558,7 @@ apiExamples:
       body:
         attributes:
           core:
-            title: sample
+            title: Summer update
         access:
           type: MembersOnly
         notifications:
@@ -591,7 +593,7 @@ apiExamples:
       id: 1
       body:
         post:
-          title: sample
+          title: Summer update
         imageResources:
         - id: 1
           position: 1
@@ -609,7 +611,7 @@ apiExamples:
         access:
           type: MembersOnly
         embed:
-          url: sample
+          url: https://example.org/page
         notifications:
           enabled: false
   posts.createVideoEmbed:
@@ -621,7 +623,7 @@ apiExamples:
         access:
           type: MembersOnly
         embed:
-          url: sample
+          url: https://example.org/page
         notifications:
           enabled: true
   posts.updateVideoEmbed:
@@ -630,7 +632,7 @@ apiExamples:
       body:
         attributes:
           core:
-            title: sample
+            title: Summer update
         access:
           type: MembersOnly
         notifications:
@@ -661,7 +663,7 @@ apiExamples:
       id: 1
       body:
         post:
-          title: sample
+          title: Summer update
         access:
           type: MembersOnly
         notifications:
@@ -693,7 +695,7 @@ apiExamples:
       id: 1
       body:
         post:
-          title: sample
+          title: Summer update
         access:
           type: MembersOnly
         notifications:
@@ -723,12 +725,12 @@ apiExamples:
   postTags.create:
     args:
       body:
-        name: sample
+        name: Acme
   postTags.update:
     args:
       id: 1
       body:
-        name: sample
+        name: Acme
   postTags.delete:
     args:
       id: 1
@@ -742,15 +744,15 @@ apiExamples:
   postSeries.create:
     args:
       body:
-        title: sample
+        title: Summer update
         postsType: video
-        description: sample
+        description: Made by hand in small runs
   postSeries.update:
     args:
       id: 1
       body:
-        title: sample
-        description: sample
+        title: Summer update
+        description: Made by hand in small runs
         coverImageResource:
           type: New
           id: 1

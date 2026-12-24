@@ -134,9 +134,9 @@ it.each(['managed', 'oauth_2'] as const)(
 						? Response.json({}, { status: 401 })
 						: Response.json({
 								id: 'sh_c689d374-22ca-43d3-8d29-9ef0805cc4cb',
-								name: 'sample',
-								domain: 'sample',
-								publicDomain: 'sample',
+								name: 'Acme',
+								domain: 'Domain',
+								publicDomain: 'Public domain',
 								status: 'LIVE',
 							});
 				}

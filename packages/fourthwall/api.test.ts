@@ -17,6 +17,11 @@ if (!key)
 			database: db.db,
 			kek: randomBytes(32).toString('base64'),
 		});
+		// Core reads the app's client ID and secret first. A fresh token needs neither.
+		const app = client.keys.fourthwall;
+		await app.issue_new_dek();
+		await app.set_client_id('unused');
+		await app.set_client_secret('unused');
 		const account = client.fourthwall;
 		await account.keys.issue_new_dek();
 		await account.keys.set_access_token(key!);

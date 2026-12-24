@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 // IDs appear as numbers in some replies and as text in others. Take either.
 const identifier = z.union([z.number(), z.string().min(1)]);
+// The same in replies, where an empty text means that there is none.
+const reference = z.union([z.number(), z.string()]);
 // One path segment. encodeURIComponent handles the rest.
 const segment = identifier.refine(
 	(v) =>
@@ -44,7 +46,7 @@ const eventType = z.enum([
 	'CART_ABANDONED_72H',
 ]);
 const outShopV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	domain: z.string().nullish(),
 	publicDomain: z.string().nullish(),
@@ -70,7 +72,7 @@ const outContactInfoV1 = z.looseObject({
 	location: outAddressV1.nullish(),
 });
 const outPlanSummaryV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	pro: z.boolean().nullish(),
 	custom: z.boolean().nullish(),
@@ -86,12 +88,12 @@ const outSubscriptionUsageV1 = z.looseObject({
 	digitalProductsStorageBytes: outLimitWithUsageV1.nullish(),
 });
 const outPendingSubscriptionV1 = z.looseObject({
-	subscriptionId: identifier.nullish(),
-	planId: identifier.nullish(),
+	subscriptionId: reference.nullish(),
+	planId: reference.nullish(),
 	planName: z.string().nullish(),
 });
 const outProSubscriptionV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	status: z.string().nullish(),
 	activeFrom: z.string().nullish(),
 	activeTo: z.string().nullish(),
@@ -138,7 +140,7 @@ const outOfferAbstractV1OfferAccessV1Public = z.looseObject({
 	type: z.string().nullish(),
 });
 const outImage = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	url: z.string().nullish(),
 	width: numeric.nullish(),
 	height: numeric.nullish(),
@@ -178,7 +180,7 @@ const outOfferAbstractV1OfferVariantAbstractV1Dimensions = z.looseObject({
 	unit: z.string().nullish(),
 });
 const outOfferAbstractV1OfferVariantAbstractV1OfferVariantV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	sku: z.string().nullish(),
 	unitPrice: outMoney.nullish(),
@@ -216,7 +218,7 @@ const outDigitalFileV1 = z.looseObject({
 	mediaType: z.string().nullish(),
 });
 const outOfferAbstractV1OfferFullV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	description: z.string().nullish(),
@@ -248,7 +250,7 @@ const outOfferAbstractV1OfferFullV1 = z.looseObject({
 	updatedAt: z.string().nullish(),
 });
 const outStockV1 = z.looseObject({
-	variantId: identifier.nullish(),
+	variantId: reference.nullish(),
 	quantity: numeric.nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
@@ -264,11 +266,11 @@ const inProductDesignRegionV1 = z.strictObject({
 const inCreateProductRequestV1 = z.union([
 	z.strictObject({
 		type: z.literal('design'),
-		productTemplateId: identifier,
-		regions: z.array(inProductDesignRegionV1),
+		productTemplateId: identifier.optional(),
+		regions: z.array(inProductDesignRegionV1).optional(),
 		colors: z.array(z.string()).optional(),
 		sizes: z.array(z.string()).optional(),
-		name: z.string(),
+		name: z.string().optional(),
 		description: z.string().optional(),
 		profitMargin: z.number().optional(),
 		publishOnCreate: z.boolean().optional(),
@@ -299,8 +301,8 @@ const outDesignPipelineImageV1 = z.looseObject({
 	region: z.string().nullish(),
 });
 const outCreateProductResponseV1 = z.looseObject({
-	productId: identifier.nullish(),
-	customizationId: identifier.nullish(),
+	productId: reference.nullish(),
+	customizationId: reference.nullish(),
 	images: z.array(outDesignPipelineImageV1).nullish(),
 });
 const inUpdateProductStateV1Request = z.strictObject({
@@ -327,7 +329,7 @@ const outMoneyV1 = z.looseObject({
 	currency: z.string().nullish(),
 });
 const outProductTemplateSummaryV1 = z.looseObject({
-	productId: identifier.nullish(),
+	productId: reference.nullish(),
 	name: z.string().nullish(),
 	category: z.string().nullish(),
 	brand: z.string().nullish(),
@@ -345,7 +347,7 @@ const outProductTemplatePhotoV1 = z.looseObject({
 	designOverlay: z.string().nullish(),
 });
 const outProductTemplateSizeVariantV1 = z.looseObject({
-	variantId: identifier.nullish(),
+	variantId: reference.nullish(),
 	size: z.string().nullish(),
 	price: outMoneyV1.nullish(),
 	available: z.boolean().nullish(),
@@ -365,11 +367,11 @@ const outRegionDimensionsV1 = z.looseObject({
 	inchesHeight: numeric.nullish(),
 });
 const outPlacementV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 });
 const outCustomizableAreaV1 = z.looseObject({
-	regionId: identifier.nullish(),
+	regionId: reference.nullish(),
 	name: z.string().nullish(),
 	type: z.string().nullish(),
 	available: z.boolean().nullish(),
@@ -383,7 +385,7 @@ const outSizeGuideV1 = z.looseObject({
 	content: z.string().nullish(),
 });
 const outProductTemplateV1 = z.looseObject({
-	productId: identifier.nullish(),
+	productId: reference.nullish(),
 	slug: z.string().nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
@@ -399,14 +401,14 @@ const outProductTemplateV1 = z.looseObject({
 	supportsBackendRendering: z.boolean().nullish(),
 });
 const outProductTemplateVariantV1 = z.looseObject({
-	productId: identifier.nullish(),
+	productId: reference.nullish(),
 	productionMethod: z.string().nullish(),
 	recommended: z.boolean().nullish(),
 	basePrice: outMoneyV1.nullish(),
 	supportsBackendRendering: z.boolean().nullish(),
 });
 const outProductTemplateGroupedSummaryV1 = z.looseObject({
-	productId: identifier.nullish(),
+	productId: reference.nullish(),
 	name: z.string().nullish(),
 	category: z.string().nullish(),
 	brand: z.string().nullish(),
@@ -422,8 +424,8 @@ const inCreateCustomizationRequestV1 = z.strictObject({
 	sizes: z.array(z.string()).optional(),
 });
 const outCreateCustomizationResponseV1 = z.looseObject({
-	customizationId: identifier.nullish(),
-	pipelineId: identifier.nullish(),
+	customizationId: reference.nullish(),
+	pipelineId: reference.nullish(),
 	images: z.array(outDesignPipelineImageV1).nullish(),
 });
 const outCollectionStateV1Archived = z.looseObject({
@@ -442,8 +444,8 @@ const outCollectionStateV1Public = z.looseObject({
 	available: z.boolean().nullish(),
 });
 const outCollectionSlimV1 = z.looseObject({
-	id: identifier.nullish(),
-	shopId: identifier.nullish(),
+	id: reference.nullish(),
+	shopId: reference.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	description: z.string().nullish(),
@@ -458,8 +460,8 @@ const outCollectionSlimV1 = z.looseObject({
 		.nullish(),
 });
 const outCollectionV1 = z.looseObject({
-	id: identifier.nullish(),
-	shopId: identifier.nullish(),
+	id: reference.nullish(),
+	shopId: reference.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	description: z.string().nullish(),
@@ -512,7 +514,7 @@ const outOrderV1Billing = z.looseObject({ address: outAddress.nullish() });
 const outOrderV1Shipping = z.looseObject({ address: outAddress.nullish() });
 const outOfferAbstractV1OfferVariantAbstractV1OfferVariantWithQuantityV1 =
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		name: z.string().nullish(),
 		sku: z.string().nullish(),
 		unitPrice: outMoney.nullish(),
@@ -526,7 +528,7 @@ const outOfferAbstractV1OfferVariantAbstractV1OfferVariantWithQuantityV1 =
 		dimensions: outOfferAbstractV1OfferVariantAbstractV1Dimensions.nullish(),
 	});
 const outOfferAbstractV1OfferOrderV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	description: z.string().nullish(),
@@ -536,7 +538,7 @@ const outOfferAbstractV1OfferOrderV1 = z.looseObject({
 });
 const outOrderV1SourceGiveawayLinks = z.looseObject({
 	type: z.string().nullish(),
-	giftId: identifier.nullish(),
+	giftId: reference.nullish(),
 });
 const outOrderV1SourceOrder = z.looseObject({ type: z.string().nullish() });
 const outOrderV1SourceSamplesOrder = z.looseObject({
@@ -544,8 +546,8 @@ const outOrderV1SourceSamplesOrder = z.looseObject({
 });
 const outOrderV1SourceTwitchGiftRedemption = z.looseObject({
 	type: z.string().nullish(),
-	giftPurchaseId: identifier.nullish(),
-	giftId: identifier.nullish(),
+	giftPurchaseId: reference.nullish(),
+	giftId: reference.nullish(),
 });
 const outOrderV1TrackingParams = z.looseObject({
 	fbc: z.string().nullish(),
@@ -557,11 +559,11 @@ const outOrderV1TrackingParams = z.looseObject({
 	utm_term: z.string().nullish(),
 });
 const outOrderV1 = z.looseObject({
-	id: identifier.nullish(),
-	shopId: identifier.nullish(),
-	friendlyId: identifier.nullish(),
-	checkoutId: identifier.nullish(),
-	promotionId: identifier.nullish(),
+	id: reference.nullish(),
+	shopId: reference.nullish(),
+	friendlyId: reference.nullish(),
+	checkoutId: reference.nullish(),
+	promotionId: reference.nullish(),
 	status: z.string().nullish(),
 	email: z.string().nullish(),
 	emailMarketingOptIn: z.boolean().nullish(),
@@ -601,7 +603,7 @@ const inFulfillmentRequest = z.strictObject({
 	shippingLabel: inShippingLabel,
 });
 const outFulfillmentResponse = z.looseObject({
-	fulfillmentId: identifier.nullish(),
+	fulfillmentId: reference.nullish(),
 });
 const inCartItemRequestV1 = z.strictObject({
 	variantId: identifier,
@@ -612,12 +614,12 @@ const inCreateCartRequestV1 = z.strictObject({
 	metadata: z.record(z.string(), z.string()).optional(),
 });
 const outCartProductV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 });
 const outCartVariantV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	sku: z.string().nullish(),
 	unitPrice: outMoney.nullish(),
@@ -639,10 +641,10 @@ const outCartV1CartItemV1 = z.looseObject({
 	quantity: numeric.nullish(),
 });
 const outExternalOrderItemV1 = z.looseObject({
-	offerId: identifier.nullish(),
-	variantId: identifier.nullish(),
+	offerId: reference.nullish(),
+	variantId: reference.nullish(),
 	quantity: numeric.nullish(),
-	externalLineItemId: identifier.nullish(),
+	externalLineItemId: reference.nullish(),
 	unitCost: outMoney.nullish(),
 	totalCost: outMoney.nullish(),
 	itemFulfillmentFee: outMoney.nullish(),
@@ -668,10 +670,10 @@ const outExternalOrderCostsV1 = z.looseObject({
 	totalCreatorCost: outMoney.nullish(),
 });
 const outExternalOrderV1 = z.looseObject({
-	orderId: identifier.nullish(),
-	externalOrderId: identifier.nullish(),
+	orderId: reference.nullish(),
+	externalOrderId: reference.nullish(),
 	externalSource: z.string().nullish(),
-	friendlyId: identifier.nullish(),
+	friendlyId: reference.nullish(),
 	status: z.string().nullish(),
 	items: z.array(outExternalOrderItemV1).nullish(),
 	shippingAddress: outExternalOrderAddressV1.nullish(),
@@ -735,7 +737,7 @@ const outNotCancellableReasonV1 = z.looseObject({
 	message: z.string().nullish(),
 });
 const outFulfillmentCancellationInfoV1 = z.looseObject({
-	fulfillmentId: identifier.nullish(),
+	fulfillmentId: reference.nullish(),
 	status: z.string().nullish(),
 	cancellable: z.boolean().nullish(),
 	cancellableWithForce: z.boolean().nullish(),
@@ -744,9 +746,9 @@ const outFulfillmentCancellationInfoV1 = z.looseObject({
 	provider: z.string().nullish(),
 });
 const outExternalOrderCancellationSummaryV1 = z.looseObject({
-	externalOrderId: identifier.nullish(),
+	externalOrderId: reference.nullish(),
 	externalSource: z.string().nullish(),
-	fourthwallOrderId: identifier.nullish(),
+	fourthwallOrderId: reference.nullish(),
 	cancellable: z.boolean().nullish(),
 	notCancellableReason: outNotCancellableReasonV1.nullish(),
 	fulfillments: z.array(outFulfillmentCancellationInfoV1).nullish(),
@@ -758,21 +760,21 @@ const inCancelExternalOrderRequest = z.strictObject({
 	forceCancel: z.boolean(),
 });
 const outCancelledFulfillmentInfoV1 = z.looseObject({
-	fulfillmentId: identifier.nullish(),
+	fulfillmentId: reference.nullish(),
 	previousStatus: z.string().nullish(),
 	provider: z.string().nullish(),
 	itemCount: numeric.nullish(),
 });
 const outSkippedFulfillmentInfoV1 = z.looseObject({
-	fulfillmentId: identifier.nullish(),
+	fulfillmentId: reference.nullish(),
 	status: z.string().nullish(),
 	reason: z.string().nullish(),
 	itemCount: numeric.nullish(),
 });
 const outCancelExternalOrderResponseV1 = z.looseObject({
-	externalOrderId: identifier.nullish(),
+	externalOrderId: reference.nullish(),
 	externalSource: z.string().nullish(),
-	fourthwallOrderId: identifier.nullish(),
+	fourthwallOrderId: reference.nullish(),
 	status: z.string().nullish(),
 	cancelledFulfillments: z.array(outCancelledFulfillmentInfoV1).nullish(),
 	skippedFulfillments: z.array(outSkippedFulfillmentInfoV1).nullish(),
@@ -784,7 +786,7 @@ const outPromotionShopDiscountTypeV1FixedAmount = z.looseObject({
 });
 const outPromotionShopDiscountTypeV1FreeProductsAutoAddedFreeProduct =
 	z.looseObject({
-		variantId: identifier.nullish(),
+		variantId: reference.nullish(),
 		quantity: numeric.nullish(),
 	});
 const outPromotionShopDiscountTypeV1FreeProductsTypeAutoAdded = z.looseObject({
@@ -846,7 +848,7 @@ const outPromotionShopAppliesToV1SelectedProducts = z.looseObject({
 });
 const outAutoApplyingShopPromotionV1 = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	title: z.string().nullish(),
 	code: z.string().nullish(),
 	discount: z
@@ -870,7 +872,7 @@ const outAutoApplyingShopPromotionV1 = z.looseObject({
 		.nullish(),
 });
 const outMultiPromoSubCodeV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	code: z.string().nullish(),
 	usageCount: numeric.nullish(),
 	status: z.string().nullish(),
@@ -897,7 +899,7 @@ const outPromotionMembershipsTiersAppliesToV1SelectedTiers = z.looseObject({
 });
 const outMultiMembershipsPromotionV1 = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	title: z.string().nullish(),
 	codes: z.array(outMultiPromoSubCodeV1).nullish(),
 	discount: outPromotionMembershipsDiscountTypeV1Percentage.nullish(),
@@ -920,7 +922,7 @@ const outMultiMembershipsPromotionV1 = z.looseObject({
 });
 const outMultiShopPromotionV1 = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	title: z.string().nullish(),
 	codes: z.array(outMultiPromoSubCodeV1).nullish(),
 	discount: z
@@ -945,7 +947,7 @@ const outMultiShopPromotionV1 = z.looseObject({
 });
 const outSingleMembershipsPromotionV1 = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	code: z.string().nullish(),
 	discount: outPromotionMembershipsDiscountTypeV1Percentage.nullish(),
 	status: z.string().nullish(),
@@ -967,7 +969,7 @@ const outSingleMembershipsPromotionV1 = z.looseObject({
 });
 const outSingleShopPromotionV1 = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	code: z.string().nullish(),
 	discount: z
 		.union([
@@ -1047,7 +1049,10 @@ const inMEMBERSHIPSSINGLE = z.strictObject({
 		])
 		.optional(),
 });
-const inMoney = z.strictObject({ value: z.number(), currency: z.string() });
+const inMoney = z.strictObject({
+	value: z.number().optional(),
+	currency: z.string().optional(),
+});
 const inOpenApiPromotionDiscountTypeShopFixedAmount = z.strictObject({
 	type: z.literal('FLAT_RATE'),
 	money: inMoney,
@@ -1116,8 +1121,8 @@ const inOpenApiUpdatePromotionRequest = z.strictObject({
 });
 const outDonationV1Amounts = z.looseObject({ total: outMoney.nullish() });
 const outDonationV1 = z.looseObject({
-	id: identifier.nullish(),
-	shopId: identifier.nullish(),
+	id: reference.nullish(),
+	shopId: reference.nullish(),
 	status: z.string().nullish(),
 	email: z.string().nullish(),
 	username: z.string().nullish(),
@@ -1139,8 +1144,8 @@ const outKudosMoneyV1 = z.looseObject({
 	currency: z.string().nullish(),
 });
 const outKudosOrderV1 = z.looseObject({
-	id: identifier.nullish(),
-	orderId: identifier.nullish(),
+	id: reference.nullish(),
+	orderId: reference.nullish(),
 	supporter: outKudosSupporterV1.nullish(),
 	products: z.array(outKudosProductV1).nullish(),
 	message: z.string().nullish(),
@@ -1155,30 +1160,30 @@ const outThankYouContributionSupporter = z.looseObject({
 });
 const outThankYouContributionDonation = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
-	shopId: identifier.nullish(),
+	id: reference.nullish(),
+	shopId: reference.nullish(),
 	supporter: outThankYouContributionSupporter.nullish(),
 });
 const outThankYouContributionGiftPurchase = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
-	shopId: identifier.nullish(),
+	id: reference.nullish(),
+	shopId: reference.nullish(),
 	supporter: outThankYouContributionSupporter.nullish(),
 });
 const outThankYouContributionMembership = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
-	shopId: identifier.nullish(),
+	id: reference.nullish(),
+	shopId: reference.nullish(),
 	supporter: outThankYouContributionSupporter.nullish(),
 });
 const outThankYouContributionOrder = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
-	shopId: identifier.nullish(),
+	id: reference.nullish(),
+	shopId: reference.nullish(),
 	supporter: outThankYouContributionSupporter.nullish(),
 });
 const outThankYouV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	mediaUrl: z.string().nullish(),
 	contribution: z
 		.union([
@@ -1190,7 +1195,7 @@ const outThankYouV1 = z.looseObject({
 		.nullish(),
 });
 const outMailingListEntryV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	email: z.string().nullish(),
 });
 const outShippingPolicyXResponseAllCreator = z.looseObject({
@@ -1294,11 +1299,11 @@ const inCreateGiftingCheckoutV1Request = z.strictObject({
 		.optional(),
 });
 const outGiftingCheckoutV1 = z.looseObject({
-	checkoutId: identifier.nullish(),
+	checkoutId: reference.nullish(),
 	checkoutUrl: z.string().nullish(),
 });
 const outOfferAbstractV1OfferGiftPurchaseV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	description: z.string().nullish(),
@@ -1315,40 +1320,40 @@ const outGiftDraftV1Winner = z.looseObject({
 	redeemUri: z.string().nullish(),
 });
 const outGiftDraftV1GiftAvailable = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	status: z.string().nullish(),
 	winner: outGiftDraftV1Winner.nullish(),
 });
 const outGiftDraftV1GiftCancelled = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	status: z.string().nullish(),
 	winner: outGiftDraftV1Winner.nullish(),
 });
 const outGiftDraftV1GiftChangedToGiftCard = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	status: z.string().nullish(),
-	giftCardId: identifier.nullish(),
+	giftCardId: reference.nullish(),
 	winner: outGiftDraftV1Winner.nullish(),
 });
 const outGiftDraftV1GiftChangedToPromotion = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	status: z.string().nullish(),
-	promotionId: identifier.nullish(),
+	promotionId: reference.nullish(),
 	winner: outGiftDraftV1Winner.nullish(),
 });
 const outGiftDraftV1GiftRedeemed = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	status: z.string().nullish(),
-	orderId: identifier.nullish(),
-	orderFriendlyId: identifier.nullish(),
+	orderId: reference.nullish(),
+	orderFriendlyId: reference.nullish(),
 	winner: outGiftDraftV1Winner.nullish(),
 });
 const outGiftDraftV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	type: z.string().nullish(),
-	giveawayId: identifier.nullish(),
-	giveawayFriendlyId: identifier.nullish(),
-	shopId: identifier.nullish(),
+	giveawayId: reference.nullish(),
+	giveawayFriendlyId: reference.nullish(),
+	shopId: reference.nullish(),
 	offer: outOfferAbstractV1OfferGiftPurchaseV1.nullish(),
 	amounts: outGiftDraftV1Amounts.nullish(),
 	email: z.string().nullish(),
@@ -1390,31 +1395,31 @@ const outGiftPurchaseV1Winner = z.looseObject({
 });
 const outGiftPurchaseV1GiftAvailable = z.looseObject({
 	status: z.string().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	winner: outGiftPurchaseV1Winner.nullish(),
 });
 const outGiftPurchaseV1GiftCancelled = z.looseObject({
 	status: z.string().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	winner: outGiftPurchaseV1Winner.nullish(),
 });
 const outGiftPurchaseV1GiftChangedToPromotion = z.looseObject({
 	status: z.string().nullish(),
-	id: identifier.nullish(),
-	promotionId: identifier.nullish(),
+	id: reference.nullish(),
+	promotionId: reference.nullish(),
 	winner: outGiftPurchaseV1Winner.nullish(),
 });
 const outGiftPurchaseV1GiftRedeemed = z.looseObject({
 	status: z.string().nullish(),
-	id: identifier.nullish(),
-	orderId: identifier.nullish(),
-	orderFriendlyId: identifier.nullish(),
+	id: reference.nullish(),
+	orderId: reference.nullish(),
+	orderFriendlyId: reference.nullish(),
 	winner: outGiftPurchaseV1Winner.nullish(),
 });
 const outGiftPurchaseV1 = z.looseObject({
-	id: identifier.nullish(),
-	friendlyId: identifier.nullish(),
-	shopId: identifier.nullish(),
+	id: reference.nullish(),
+	friendlyId: reference.nullish(),
+	shopId: reference.nullish(),
 	offer: outOfferAbstractV1OfferGiftPurchaseV1.nullish(),
 	amounts: outGiftPurchaseV1Amounts.nullish(),
 	email: z.string().nullish(),
@@ -1436,12 +1441,12 @@ const outGiftPurchaseV1 = z.looseObject({
 const outStreamingStatusV1ServiceTwitch = z.looseObject({
 	type: z.string().nullish(),
 	status: z.string().nullish(),
-	broadcasterId: identifier.nullish(),
+	broadcasterId: reference.nullish(),
 	broadcasterLogin: z.string().nullish(),
 	thumbnailUrl: z.string().nullish(),
 });
 const outStreamingStatusV1 = z.looseObject({
-	shopId: identifier.nullish(),
+	shopId: reference.nullish(),
 	services: z.array(outStreamingStatusV1ServiceTwitch).nullish(),
 });
 const inStreamingStartedRequestServiceTwitch = z.strictObject({
@@ -1463,8 +1468,8 @@ const inOpenApiGiveawayEndpointCreateGiveawayXRequest = z.strictObject({
 	message: z.string().optional(),
 });
 const outOpenApiGiveawayEndpointCreateGiveawayXResponse = z.looseObject({
-	id: identifier.nullish(),
-	friendlyId: identifier.nullish(),
+	id: reference.nullish(),
+	friendlyId: reference.nullish(),
 	drawIds: z.array(z.string()).nullish(),
 });
 const inOpenApiGiveawayEndpointFinishGiveawayRequestParticipant =
@@ -1482,7 +1487,7 @@ const inOpenApiGiveawayEndpointCreateGiveawayCheckoutXRequest = z.strictObject({
 	disabled: z.boolean().optional(),
 });
 const outGiveawayPackagesV1GiveawayPackage = z.looseObject({
-	packageId: identifier.nullish(),
+	packageId: reference.nullish(),
 	createdAt: z.string().nullish(),
 });
 const outGiveawayPackagesV1 = z.looseObject({
@@ -1490,29 +1495,29 @@ const outGiveawayPackagesV1 = z.looseObject({
 });
 const outGiveawayLinksV1GiveawayLinkV1Available = z.looseObject({
 	status: z.string().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	link: z.string().nullish(),
-	productId: identifier.nullish(),
+	productId: reference.nullish(),
 	createdAt: z.string().nullish(),
 });
 const outGiveawayLinksV1GiveawayLinkV1Cancelled = z.looseObject({
 	status: z.string().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	link: z.string().nullish(),
-	productId: identifier.nullish(),
+	productId: reference.nullish(),
 	createdAt: z.string().nullish(),
 	cancelledAt: z.string().nullish(),
 });
 const outGiveawayLinksV1GiveawayLinkV1Redeemed = z.looseObject({
 	status: z.string().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	link: z.string().nullish(),
-	productId: identifier.nullish(),
+	productId: reference.nullish(),
 	createdAt: z.string().nullish(),
 	redeemedAt: z.string().nullish(),
 });
 const outGiveawayLinksV1 = z.looseObject({
-	packageId: identifier.nullish(),
+	packageId: reference.nullish(),
 	giveawayLinks: z
 		.array(
 			z.union([
@@ -1549,25 +1554,25 @@ const outReportColumnV1 = z.looseObject({
 	label: z.string().nullish(),
 });
 const outReportDefinitionV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	columns: z.array(outReportColumnV1).nullish(),
 	availablePrecisions: z.array(z.string()).nullish(),
 });
 const outReportDataV1 = z.looseObject({
-	reportId: identifier.nullish(),
+	reportId: reference.nullish(),
 	columns: z.array(z.string()).nullish(),
 	rows: z.array(z.record(z.string(), z.json())).nullish(),
 	summary: z.json().nullish(),
 });
 const outWebhookConfigurationV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	url: z.string().nullish(),
 	allowedTypes: z.array(z.string()).nullish(),
 	apiVersion: z.string().nullish(),
 });
 const outWebhookEventV1 = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	type: z.string().nullish(),
 	apiVersion: z.string().nullish(),
 	createdAt: z.string().nullish(),
@@ -1579,7 +1584,7 @@ const outWebhookEventV1 = z.looseObject({
 	url: z.string().nullish(),
 });
 const outMembershipResponseV1MemberTier = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	billingCycle: z.string().nullish(),
 	askForShippingAddress: z.boolean().nullish(),
@@ -1609,7 +1614,7 @@ const outMembershipResponseV1MemberStateFormer = z.looseObject({
 	expiredAt: z.string().nullish(),
 });
 const outMembershipResponseV1MemberBadgesBadge = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	emojiIcon: z.string().nullish(),
 	icon: z
 		.union([
@@ -1636,13 +1641,13 @@ const outMembershipResponseV1MemberAddressesShipping = z.looseObject({
 	zip: z.string().nullish(),
 	country: z.string().nullish(),
 	phone: z.string().nullish(),
-	vatId: identifier.nullish(),
+	vatId: reference.nullish(),
 });
 const outMembershipResponseV1MemberCreatorNotes = z.looseObject({
 	note: z.string().nullish(),
 });
 const outMembershipResponseV1Member = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	nickname: z.string().nullish(),
 	email: z.string().nullish(),
 	avatarUrl: z.string().nullish(),
@@ -1659,7 +1664,7 @@ const outMembershipResponseV1Member = z.looseObject({
 	joinedAt: z.string().nullish(),
 	accountOrigin: z.string().nullish(),
 	shadowBanned: z.boolean().nullish(),
-	conversationId: identifier.nullish(),
+	conversationId: reference.nullish(),
 	cancelRequest: z
 		.union([
 			z.looseObject({
@@ -1690,7 +1695,7 @@ const outMembershipResponseV1Members = z.looseObject({
 	pagination: outMembershipResponseV1Pagination.nullish(),
 });
 const outMembershipResponseV2TiersPaid = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	position: numeric.nullish(),
@@ -1941,7 +1946,7 @@ const outMembershipResponseV2TiersPaidCollection = z.looseObject({
 	tiers: z.array(outMembershipResponseV2TiersPaid).nullish(),
 });
 const outMembershipResponseCommonId = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 });
 const outMembershipResponseV1FeedPostNotificationEnabled = z.looseObject({
 	type: z.string().nullish(),
@@ -1965,7 +1970,7 @@ const outMembershipResponseV1FeedPostPurchaseData = z.looseObject({
 });
 const outMembershipResponseV1FeedPostFileResource = z.looseObject({
 	type: z.string().nullish(),
-	resourceId: identifier.nullish(),
+	resourceId: reference.nullish(),
 	filename: z.string().nullish(),
 	contentType: z.string().nullish(),
 	byteSize: numeric.nullish(),
@@ -1973,7 +1978,7 @@ const outMembershipResponseV1FeedPostFileResource = z.looseObject({
 	downloadsCount: numeric.nullish(),
 });
 const outMembershipResponseV1FeedPostText = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	type: z.string().nullish(),
 	title: z.string().nullish(),
 	description: z.string().nullish(),
@@ -1999,7 +2004,7 @@ const outMembershipResponseV1FeedPostText = z.looseObject({
 	likes: outMembershipResponseV1FeedPostLikes.nullish(),
 	purchaseData: outMembershipResponseV1FeedPostPurchaseData.nullish(),
 	fileResources: z.array(outMembershipResponseV1FeedPostFileResource).nullish(),
-	replacesPost: z.looseObject({ id: identifier.nullish() }).nullish(),
+	replacesPost: z.looseObject({ id: reference.nullish() }).nullish(),
 	pinnedAt: z.string().nullish(),
 	displayOnFeed: z.boolean().nullish(),
 });
@@ -2010,7 +2015,7 @@ const outMembershipResponseV1FeedPostPollOption = z.looseObject({
 		.nullish(),
 });
 const outMembershipResponseV1FeedPostPoll = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	type: z.string().nullish(),
 	title: z.string().nullish(),
 	description: z.string().nullish(),
@@ -2039,7 +2044,7 @@ const outMembershipResponseV1FeedPostPoll = z.looseObject({
 	likes: outMembershipResponseV1FeedPostLikes.nullish(),
 	purchaseData: outMembershipResponseV1FeedPostPurchaseData.nullish(),
 	fileResources: z.array(outMembershipResponseV1FeedPostFileResource).nullish(),
-	replacesPost: z.looseObject({ id: identifier.nullish() }).nullish(),
+	replacesPost: z.looseObject({ id: reference.nullish() }).nullish(),
 	pinnedAt: z.string().nullish(),
 	displayOnFeed: z.boolean().nullish(),
 });
@@ -2049,7 +2054,7 @@ const outMembershipResponseV1FeedPostImageCustom = z.looseObject({
 	url: z.string().nullish(),
 });
 const outMembershipResponseV1FeedPostAudio = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	type: z.string().nullish(),
 	title: z.string().nullish(),
 	description: z.string().nullish(),
@@ -2077,7 +2082,7 @@ const outMembershipResponseV1FeedPostAudio = z.looseObject({
 	likes: outMembershipResponseV1FeedPostLikes.nullish(),
 	purchaseData: outMembershipResponseV1FeedPostPurchaseData.nullish(),
 	fileResources: z.array(outMembershipResponseV1FeedPostFileResource).nullish(),
-	replacesPost: z.looseObject({ id: identifier.nullish() }).nullish(),
+	replacesPost: z.looseObject({ id: reference.nullish() }).nullish(),
 	pinnedAt: z.string().nullish(),
 	displayOnFeed: z.boolean().nullish(),
 	previewClip: z
@@ -2097,7 +2102,7 @@ const outMembershipResponseV1FeedPostImageNone = z.looseObject({
 	type: z.string().nullish(),
 });
 const outMembershipResponseV1FeedPostVideo = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	type: z.string().nullish(),
 	title: z.string().nullish(),
 	description: z.string().nullish(),
@@ -2142,7 +2147,7 @@ const outMembershipResponseV1FeedPostVideo = z.looseObject({
 		.nullish(),
 	countryRestrictions: z.array(z.string()).nullish(),
 	fileResources: z.array(outMembershipResponseV1FeedPostFileResource).nullish(),
-	replacesPost: z.looseObject({ id: identifier.nullish() }).nullish(),
+	replacesPost: z.looseObject({ id: reference.nullish() }).nullish(),
 	pinnedAt: z.string().nullish(),
 	displayOnFeed: z.boolean().nullish(),
 	previewClip: z
@@ -2157,22 +2162,22 @@ const outMembershipResponseV1FeedPostVideo = z.looseObject({
 const outMembershipResponseV1FeedPostComponentsVideoEmbedYoutube =
 	z.looseObject({
 		type: z.string().nullish(),
-		videoId: identifier.nullish(),
+		videoId: reference.nullish(),
 		url: z.string().nullish(),
 	});
 const outMembershipResponseV1FeedPostComponentsVideoEmbedStreamable =
 	z.looseObject({
 		type: z.string().nullish(),
-		videoId: identifier.nullish(),
+		videoId: reference.nullish(),
 		url: z.string().nullish(),
 	});
 const outMembershipResponseV1FeedPostComponentsVideoEmbedVimeo = z.looseObject({
 	type: z.string().nullish(),
-	videoId: identifier.nullish(),
+	videoId: reference.nullish(),
 	url: z.string().nullish(),
 });
 const outMembershipResponseV1FeedPostVideoEmbed = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	type: z.string().nullish(),
 	title: z.string().nullish(),
 	description: z.string().nullish(),
@@ -2211,18 +2216,18 @@ const outMembershipResponseV1FeedPostVideoEmbed = z.looseObject({
 	likes: outMembershipResponseV1FeedPostLikes.nullish(),
 	purchaseData: outMembershipResponseV1FeedPostPurchaseData.nullish(),
 	fileResources: z.array(outMembershipResponseV1FeedPostFileResource).nullish(),
-	replacesPost: z.looseObject({ id: identifier.nullish() }).nullish(),
+	replacesPost: z.looseObject({ id: reference.nullish() }).nullish(),
 	pinnedAt: z.string().nullish(),
 	displayOnFeed: z.boolean().nullish(),
 	updatedAt: z.string().nullish(),
 });
 const outMembershipResponseV1FeedPostImageResourceWithPosition = z.looseObject({
 	type: z.string().nullish(),
-	resourceId: identifier.nullish(),
+	resourceId: reference.nullish(),
 	position: numeric.nullish(),
 });
 const outMembershipResponseV1FeedPostImage = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	type: z.string().nullish(),
 	title: z.string().nullish(),
 	description: z.string().nullish(),
@@ -2252,7 +2257,7 @@ const outMembershipResponseV1FeedPostImage = z.looseObject({
 	likes: outMembershipResponseV1FeedPostLikes.nullish(),
 	purchaseData: outMembershipResponseV1FeedPostPurchaseData.nullish(),
 	fileResources: z.array(outMembershipResponseV1FeedPostFileResource).nullish(),
-	replacesPost: z.looseObject({ id: identifier.nullish() }).nullish(),
+	replacesPost: z.looseObject({ id: reference.nullish() }).nullish(),
 	pinnedAt: z.string().nullish(),
 	displayOnFeed: z.boolean().nullish(),
 });
@@ -2260,22 +2265,22 @@ const inMembershipRequestCommonId = z.strictObject({ id: identifier });
 const outMembershipResponseV1FeedPostTextCreate = z.looseObject({
 	type: z.string().nullish(),
 	action: z.string().nullish(),
-	postId: identifier.nullish(),
+	postId: reference.nullish(),
 });
 const outMembershipResponseV1FeedPostTextUpdate = z.looseObject({
 	type: z.string().nullish(),
 	action: z.string().nullish(),
-	postId: identifier.nullish(),
+	postId: reference.nullish(),
 });
 const outMembershipResponseV1FeedPostPollCreate = z.looseObject({
 	type: z.string().nullish(),
 	action: z.string().nullish(),
-	postId: identifier.nullish(),
+	postId: reference.nullish(),
 });
 const outMembershipResponseV1FeedPostPollUpdate = z.looseObject({
 	type: z.string().nullish(),
 	action: z.string().nullish(),
-	postId: identifier.nullish(),
+	postId: reference.nullish(),
 });
 const outMembershipResponseV1FeedPostVideoEmbedCreate = z.looseObject({
 	type: z.string().nullish(),
@@ -2291,10 +2296,10 @@ const outMembershipResponseV1FeedPostVideoEmbedCreate = z.looseObject({
 					'x-goog-content-length-range': z.string().nullish(),
 				})
 				.nullish(),
-			signedId: identifier.nullish(),
+			signedId: reference.nullish(),
 		})
 		.nullish(),
-	postId: identifier.nullish(),
+	postId: reference.nullish(),
 });
 const outMembershipResponseV1FeedPostVideoEmbedUpdate = z.looseObject({
 	type: z.string().nullish(),
@@ -2310,15 +2315,15 @@ const outMembershipResponseV1FeedPostVideoEmbedUpdate = z.looseObject({
 					'x-goog-content-length-range': z.string().nullish(),
 				})
 				.nullish(),
-			signedId: identifier.nullish(),
+			signedId: reference.nullish(),
 		})
 		.nullish(),
-	postId: identifier.nullish(),
+	postId: reference.nullish(),
 });
 const outMembershipResponseV2PostAudioCreate = z.looseObject({
 	type: z.string().nullish(),
 	action: z.string().nullish(),
-	postId: identifier.nullish(),
+	postId: reference.nullish(),
 	audioDirectUploadData: z
 		.looseObject({ uploadUrl: z.string().nullish() })
 		.nullish(),
@@ -2326,7 +2331,7 @@ const outMembershipResponseV2PostAudioCreate = z.looseObject({
 const outMembershipResponseV2PostAudioUpdate = z.looseObject({
 	type: z.string().nullish(),
 	action: z.string().nullish(),
-	postId: identifier.nullish(),
+	postId: reference.nullish(),
 	audioDirectUploadData: z
 		.looseObject({ uploadUrl: z.string().nullish() })
 		.nullish(),
@@ -2334,7 +2339,7 @@ const outMembershipResponseV2PostAudioUpdate = z.looseObject({
 const outMembershipResponseV2PostVideoCreate = z.looseObject({
 	type: z.string().nullish(),
 	action: z.string().nullish(),
-	postId: identifier.nullish(),
+	postId: reference.nullish(),
 	videoDirectUploadData: z
 		.looseObject({ uploadUrl: z.string().nullish() })
 		.nullish(),
@@ -2342,13 +2347,13 @@ const outMembershipResponseV2PostVideoCreate = z.looseObject({
 const outMembershipResponseV2PostVideoUpdate = z.looseObject({
 	type: z.string().nullish(),
 	action: z.string().nullish(),
-	postId: identifier.nullish(),
+	postId: reference.nullish(),
 	videoDirectUploadData: z
 		.looseObject({ uploadUrl: z.string().nullish() })
 		.nullish(),
 });
 const outMembershipResponseV1TagPostWithPosts = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	postsCount: numeric.nullish(),
 	thumbnail: z.looseObject({ url: z.string().nullish() }).nullish(),
@@ -2358,13 +2363,13 @@ const outMembershipResponseV1TagPosts = z.looseObject({
 	pagination: outMembershipResponseV1Pagination.nullish(),
 });
 const outMembershipResponseV1TagPostWithPostsIds = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	postsIds: z.array(numeric).nullish(),
 	thumbnail: z.looseObject({ url: z.string().nullish() }).nullish(),
 });
 const outMembershipResponseV2SeriesPost = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	title: z.string().nullish(),
 	description: z.string().nullish(),
 	postsType: z.string().nullish(),
@@ -2402,11 +2407,11 @@ export const fourthwallEndpointInputSchemas = {
 		body: z.union([
 			z.strictObject({
 				type: z.literal('design'),
-				productTemplateId: identifier,
-				regions: z.array(inProductDesignRegionV1),
+				productTemplateId: identifier.optional(),
+				regions: z.array(inProductDesignRegionV1).optional(),
 				colors: z.array(z.string()).optional(),
 				sizes: z.array(z.string()).optional(),
-				name: z.string(),
+				name: z.string().optional(),
 				description: z.string().optional(),
 				profitMargin: z.number().optional(),
 				publishOnCreate: z.literal(false),
@@ -2432,11 +2437,11 @@ export const fourthwallEndpointInputSchemas = {
 		body: z.union([
 			z.strictObject({
 				type: z.literal('design'),
-				productTemplateId: identifier,
-				regions: z.array(inProductDesignRegionV1),
+				productTemplateId: identifier.optional(),
+				regions: z.array(inProductDesignRegionV1).optional(),
 				colors: z.array(z.string()).optional(),
 				sizes: z.array(z.string()).optional(),
-				name: z.string(),
+				name: z.string().optional(),
 				description: z.string().optional(),
 				profitMargin: z.number().optional(),
 				publishOnCreate: z.literal(true),
@@ -2671,6 +2676,7 @@ export const fourthwallEndpointInputSchemas = {
 			'month',
 			'quarter',
 			'year',
+			'DAY',
 		]),
 	}),
 	'webhooks.list': z.strictObject({}),
@@ -3715,16 +3721,16 @@ export const fourthwallEndpointOutputSchemas = {
 	}),
 	'orders.get': outOrderV1,
 	'orders.getByFriendlyId': outOrderV1,
-	'orders.markDownloaded': z.null(),
-	'orders.markDownloadedByFriendlyId': z.null(),
+	'orders.markDownloaded': z.union([z.null(), z.looseObject({})]),
+	'orders.markDownloadedByFriendlyId': z.union([z.null(), z.looseObject({})]),
 	'fulfillments.create': outFulfillmentResponse,
 	'carts.create': z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		items: z.array(outCartV1CartItemV1),
 		metadata: z.record(z.string(), z.string()).nullish(),
 	}),
 	'carts.get': z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		items: z.array(outCartV1CartItemV1),
 		metadata: z.record(z.string(), z.string()).nullish(),
 	}),
@@ -3736,10 +3742,10 @@ export const fourthwallEndpointOutputSchemas = {
 		totalPages: numeric.nullish(),
 	}),
 	'externalOrders.get': z.looseObject({
-		orderId: identifier.nullish(),
-		externalOrderId: identifier.nullish(),
+		orderId: reference.nullish(),
+		externalOrderId: reference.nullish(),
 		externalSource: z.string().nullish(),
-		friendlyId: identifier.nullish(),
+		friendlyId: reference.nullish(),
 		status: z.string().nullish(),
 		items: z.array(outExternalOrderItemV1),
 		shippingAddress: outExternalOrderAddressV1.nullish(),
@@ -3749,10 +3755,10 @@ export const fourthwallEndpointOutputSchemas = {
 	}),
 	'externalOrders.preview': outValidateExternalOrderResponse,
 	'externalOrders.create': z.looseObject({
-		orderId: identifier.nullish(),
-		externalOrderId: identifier.nullish(),
+		orderId: reference.nullish(),
+		externalOrderId: reference.nullish(),
 		externalSource: z.string().nullish(),
-		friendlyId: identifier.nullish(),
+		friendlyId: reference.nullish(),
 		status: z.string().nullish(),
 		items: z.array(outExternalOrderItemV1),
 		shippingAddress: outExternalOrderAddressV1.nullish(),
@@ -3832,8 +3838,8 @@ export const fourthwallEndpointOutputSchemas = {
 	'streaming.end': outStreamingStatusV1,
 	'giveaways.create': outOpenApiGiveawayEndpointCreateGiveawayXResponse,
 	'giveaways.finish': outOpenApiGiveawayEndpointCreateGiveawayXResponse,
-	'giveaways.setCheckoutOffer': z.null(),
-	'giveaways.disableCheckoutOffer': z.null(),
+	'giveaways.setCheckoutOffer': z.union([z.null(), z.looseObject({})]),
+	'giveaways.disableCheckoutOffer': z.union([z.null(), z.looseObject({})]),
 	'giveawayLinks.list': outGiveawayPackagesV1,
 	'giveawayLinks.get': outGiveawayLinksV1,
 	'giveawayLinks.create': outGiveawayLinksV1,
@@ -3851,7 +3857,7 @@ export const fourthwallEndpointOutputSchemas = {
 	'webhooks.get': outWebhookConfigurationV1,
 	'webhooks.create': outWebhookConfigurationV1,
 	'webhooks.update': outWebhookConfigurationV1,
-	'webhooks.delete': z.null(),
+	'webhooks.delete': z.union([z.null(), z.looseObject({})]),
 	'webhookEvents.list': z.looseObject({
 		results: z.array(outWebhookEventV1),
 		total: numeric.nullish(),
