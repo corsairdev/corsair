@@ -147,3 +147,32 @@ it('repeats only names of errors, never other words of the reply', async () => {
 	const other: Error = await api.brands.list({}).catch((error) => error);
 	expect(other.message).not.toMatch(/acme|Ana/);
 });
+
+it('hides the values in the address of a calendar', async () => {
+	const url = 'https://example.org/a.ics?token=private';
+	const open = 'https://example.org/a.ics?token=[set]';
+	answer({ data: [{ id: 1, url }] });
+	expect(await api.calendars.list({ blogId: 5 })).toMatchObject({
+		data: [{ url: open }],
+	});
+	answer({ data: { userCalendars: [{ id: 1, url }], blogCalendars: [] } });
+	expect(await api.calendars.listAssigned({ blogId: 5 })).toMatchObject({
+		data: { userCalendars: [{ url: open }] },
+	});
+	const google = (secret: string) =>
+		`https://calendar.google.com/calendar/ical/ana/private-${secret}/basic.ics`;
+	answer({ data: [{ id: 1, url: google('abc') }] });
+	expect(await api.calendars.list({ blogId: 5 })).toMatchObject({
+		data: [{ url: google('[set]') }],
+	});
+	const sent = mock.mock.calls.length;
+	await expect(
+		api.calendars.create({
+			calendarType: 'ics',
+			blogId: 5,
+			aggregationFrom: 'blog',
+			url: open,
+		}),
+	).rejects.toThrow('Give the whole address');
+	expect(mock).toHaveBeenCalledTimes(sent);
+});

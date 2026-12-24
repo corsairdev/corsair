@@ -1,3 +1,4 @@
+import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
@@ -54,6 +55,21 @@ function drafted(post: Record<string, unknown>): Record<string, unknown> {
 	};
 }
 
+/** The address of a private calendar can carry a token. Google puts it in the path. */
+// The reply is checked by the schema of its operation afterwards.
+function calendars(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(calendars);
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([name, item]) => [
+			name,
+			name === 'url' && typeof item === 'string'
+				? hidden(item.replace(/\/private-[^/]+/, '/private-[set]'))
+				: calendars(item),
+		]),
+	);
+}
+
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
@@ -68,6 +84,7 @@ export async function send(
 	);
 	if (!/^\d+$/.test(userId))
 		throw new Error('The Metricool user ID must be a number.');
+	if (id === 'calendars.create') refuseHidden(args);
 	const before = CURRENT[id];
 	if (before) {
 		const { id: record, blogId } = args;
@@ -112,6 +129,7 @@ export async function send(
 		id === 'posts.createDraft' ? drafted(args) : args,
 		problem,
 	);
+	if (id.startsWith('calendars.')) return calendars(reply);
 	if (id !== 'media.normalizeUrl') return reply;
 	// Metricool answers with the bare link, with or without quotes.
 	const url = String(reply).trim().replace(/^"|"$/g, '');
