@@ -178,9 +178,9 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([name, path]) => [
 		path,
 		{
-			// What a before hook receives. The vendor's own shape is `incoming`.
-			payload: normalized,
-			response: normalized,
+			// What the hooks receive. The vendor's own shape is `incoming`.
+			payload: normalized.extend({ kind: z.literal(name) }),
+			response: normalized.extend({ kind: z.literal(name) }),
 			description: 'Signed systeme.io ' + name + ' notification.',
 		},
 	]),

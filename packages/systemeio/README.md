@@ -15,7 +15,7 @@ pnpm add @corsair-dev/systemeio
 | `addressedEmails.create` | `systemeio.api.addressedEmails.create` | `write` | Create a automation email to specific address. |
 | `addressedEmails.get` | `systemeio.api.addressedEmails.get` | `read` | Retrieve the automation email to specific address. |
 | `addressedEmails.list` | `systemeio.api.addressedEmails.list` | `read` | List automation email to specific address records. |
-| `addressedEmails.update` | `systemeio.api.addressedEmails.update` | `destructive` | Update the automation email to specific address. |
+| `addressedEmails.update` | `systemeio.api.addressedEmails.update` | `destructive` | Change an automation email that goes to a set address. Rules and workflows that use it send the new version. |
 | `attachments.create` | `systemeio.api.attachments.create` | `write` | [Beta] Creates community post attachments. |
 | `attachments.delete` | `systemeio.api.attachments.delete` | `destructive` | [Beta] Deletes a community post attachment. |
 | `attachments.list` | `systemeio.api.attachments.list` | `read` | [Beta] Lists attachments of a community post. |
@@ -27,7 +27,7 @@ pnpm add @corsair-dev/systemeio
 | `automationEmails.recipients` | `systemeio.api.automationEmails.recipients` | `read` | List automation email recipient statistics |
 | `automationEmails.statistics` | `systemeio.api.automationEmails.statistics` | `read` | [Beta] Retrieve the automation email. |
 | `automationEmails.summary` | `systemeio.api.automationEmails.summary` | `read` | [Beta] Retrieve automation email statistics overview |
-| `automationEmails.update` | `systemeio.api.automationEmails.update` | `write` | Update the automation email. |
+| `automationEmails.update` | `systemeio.api.automationEmails.update` | `destructive` | Change an automation email. Rules and workflows that use it send the new version. |
 | `availability.create` | `systemeio.api.availability.create` | `destructive` | Create a user availability. |
 | `availability.get` | `systemeio.api.availability.get` | `read` | Retrieve the user availability. |
 | `availability.update` | `systemeio.api.availability.update` | `destructive` | Update the user availability. |
@@ -36,7 +36,7 @@ pnpm add @corsair-dev/systemeio
 | `campaigns.delete` | `systemeio.api.campaigns.delete` | `destructive` | Remove the campaign. |
 | `campaigns.get` | `systemeio.api.campaigns.get` | `read` | Retrieve the campaign. |
 | `campaigns.list` | `systemeio.api.campaigns.list` | `read` | List campaign records. |
-| `campaigns.update` | `systemeio.api.campaigns.update` | `write` | Update the campaign. |
+| `campaigns.update` | `systemeio.api.campaigns.update` | `destructive` | Change a campaign, including the sender of its emails. |
 | `campaignSteps.create` | `systemeio.api.campaignSteps.create` | `destructive` | Add a campaign step. Activation can send email to subscribers. |
 | `campaignSteps.delete` | `systemeio.api.campaignSteps.delete` | `destructive` | Remove the campaign step. |
 | `campaignSteps.editDetails` | `systemeio.api.campaignSteps.editDetails` | `write` | Edit only comment without changing other settings. |
@@ -58,22 +58,22 @@ pnpm add @corsair-dev/systemeio
 | `contactFields.delete` | `systemeio.api.contactFields.delete` | `destructive` | Remove the contact field. |
 | `contactFields.list` | `systemeio.api.contactFields.list` | `read` | List contact field records. |
 | `contactFields.update` | `systemeio.api.contactFields.update` | `write` | Update the contact field. |
-| `contacts.addTag` | `systemeio.api.contacts.addTag` | `write` | Assign a tag to a contact. This can trigger automations that send messages. |
-| `contacts.create` | `systemeio.api.contacts.create` | `write` | Create a contact. A reused email can inherit properties of a recently deleted contact. This can trigger automations that send messages. |
+| `contacts.addTag` | `systemeio.api.contacts.addTag` | `write` | Assign a tag to a contact. The account's automations may message the customer. |
+| `contacts.create` | `systemeio.api.contacts.create` | `write` | Create a contact. A reused email can inherit properties of a recently deleted contact. The account's automations may message the customer. |
 | `contacts.delete` | `systemeio.api.contacts.delete` | `destructive` | Remove the contact. |
 | `contacts.get` | `systemeio.api.contacts.get` | `read` | Retrieve the contact. |
 | `contacts.list` | `systemeio.api.contacts.list` | `read` | List contact records. |
-| `contacts.removeTag` | `systemeio.api.contacts.removeTag` | `destructive` | Remove a tag from a contact. This can trigger automations that send messages. |
-| `contacts.update` | `systemeio.api.contacts.update` | `write` | Update a contact. Set a field value to null to clear it. This can trigger automations that send messages. |
+| `contacts.removeTag` | `systemeio.api.contacts.removeTag` | `destructive` | Remove a tag from a contact. The account's automations may message the customer. |
+| `contacts.update` | `systemeio.api.contacts.update` | `write` | Update a contact. Set a field value to null to clear it. The account's automations may message the customer. |
 | `coupons.create` | `systemeio.api.coupons.create` | `destructive` | Create a coupon. |
 | `coupons.delete` | `systemeio.api.coupons.delete` | `destructive` | Remove the coupon. |
 | `coupons.editDetails` | `systemeio.api.coupons.editDetails` | `write` | Edit only innerName without changing other settings. |
 | `coupons.get` | `systemeio.api.coupons.get` | `read` | Retrieve the coupon. |
 | `coupons.list` | `systemeio.api.coupons.list` | `read` | List coupon records. |
 | `coupons.update` | `systemeio.api.coupons.update` | `destructive` | Update the coupon. |
-| `courses.activate` | `systemeio.api.courses.activate` | `destructive` | Create a course. |
+| `courses.activate` | `systemeio.api.courses.activate` | `destructive` | Activate a course. |
 | `courses.createClassic` | `systemeio.api.courses.createClassic` | `write` | Create a course. |
-| `courses.deactivate` | `systemeio.api.courses.deactivate` | `destructive` | Create a course. |
+| `courses.deactivate` | `systemeio.api.courses.deactivate` | `destructive` | Deactivate a course. |
 | `courses.delete` | `systemeio.api.courses.delete` | `destructive` | Remove the course. |
 | `courses.editDetails` | `systemeio.api.courses.editDetails` | `write` | Edit only name, description, instructorName without changing other settings. |
 | `courses.get` | `systemeio.api.courses.get` | `read` | Retrieve the course. |
@@ -88,8 +88,8 @@ pnpm add @corsair-dev/systemeio
 | `digitalProducts.list` | `systemeio.api.digitalProducts.list` | `read` | List digital product records. |
 | `digitalProducts.update` | `systemeio.api.digitalProducts.update` | `destructive` | Update the digital product. |
 | `domains.list` | `systemeio.api.domains.list` | `read` | List domain records. |
-| `enrollments.create` | `systemeio.api.enrollments.create` | `destructive` | Enroll a contact and grant course access. |
-| `enrollments.delete` | `systemeio.api.enrollments.delete` | `destructive` | Remove the enrollment. |
+| `enrollments.create` | `systemeio.api.enrollments.create` | `destructive` | Enroll a contact and grant course access. The account's automations may message the customer. |
+| `enrollments.delete` | `systemeio.api.enrollments.delete` | `destructive` | Remove the enrollment. The account's automations may message the customer. |
 | `enrollments.list` | `systemeio.api.enrollments.list` | `read` | List enrollment records. |
 | `events.create` | `systemeio.api.events.create` | `destructive` | Create a calendar event. |
 | `events.delete` | `systemeio.api.events.delete` | `destructive` | Remove the calendar event. |
@@ -117,14 +117,14 @@ pnpm add @corsair-dev/systemeio
 | `guides.pageTemplate` | `systemeio.api.guides.pageTemplate` | `read` | [Beta] Returns a page template |
 | `guides.payment` | `systemeio.api.guides.payment` | `read` | Returns the payment guide |
 | `guides.themeSchema` | `systemeio.api.guides.themeSchema` | `read` | Returns the AI theme schema |
-| `lectures.activate` | `systemeio.api.lectures.activate` | `destructive` | Create a lecture. |
+| `lectures.activate` | `systemeio.api.lectures.activate` | `destructive` | Activate a lecture. |
 | `lectures.createClassic` | `systemeio.api.lectures.createClassic` | `destructive` | Create a lecture. |
-| `lectures.deactivate` | `systemeio.api.lectures.deactivate` | `destructive` | Create a lecture. |
+| `lectures.deactivate` | `systemeio.api.lectures.deactivate` | `destructive` | Deactivate a lecture. |
 | `lectures.delete` | `systemeio.api.lectures.delete` | `destructive` | Remove the lecture. |
 | `lectures.editDetails` | `systemeio.api.lectures.editDetails` | `write` | Edit only name without changing other settings. |
 | `lectures.get` | `systemeio.api.lectures.get` | `read` | Retrieve the lecture. |
 | `lectures.update` | `systemeio.api.lectures.update` | `destructive` | Update the lecture. |
-| `memberships.create` | `systemeio.api.memberships.create` | `destructive` | Grant a contact community access. A 202 means accepted for processing. |
+| `memberships.create` | `systemeio.api.memberships.create` | `destructive` | Grant a contact community access. A 202 means accepted for processing. The account's automations may message the customer. |
 | `memberships.delete` | `systemeio.api.memberships.delete` | `destructive` | Remove the membership. |
 | `memberships.list` | `systemeio.api.memberships.list` | `read` | List membership records. |
 | `modules.create` | `systemeio.api.modules.create` | `write` | Create a module. |
@@ -189,8 +189,8 @@ pnpm add @corsair-dev/systemeio
 | `smsTemplates.delete` | `systemeio.api.smsTemplates.delete` | `destructive` | Remove the sms template. |
 | `smsTemplates.get` | `systemeio.api.smsTemplates.get` | `read` | Retrieve the sms template. |
 | `smsTemplates.list` | `systemeio.api.smsTemplates.list` | `read` | List sms template records. |
-| `smsTemplates.update` | `systemeio.api.smsTemplates.update` | `write` | Update the sms template. |
-| `subscriptions.cancel` | `systemeio.api.subscriptions.cancel` | `destructive` | Cancel a subscription now or at the end of the billing period. Use the item id from subscriptions.list, never the parent subscriptionId. |
+| `smsTemplates.update` | `systemeio.api.smsTemplates.update` | `destructive` | Change an SMS template. Rules and workflows that use it send the new version. |
+| `subscriptions.cancel` | `systemeio.api.subscriptions.cancel` | `destructive` | Cancel a subscription now or at the end of the billing period. Use the item id from subscriptions.list, never the parent subscriptionId. The account's automations may message the customer. |
 | `subscriptions.list` | `systemeio.api.subscriptions.list` | `read` | List subscription items for a contact. Use each item id for cancellation. |
 | `tags.create` | `systemeio.api.tags.create` | `write` | Create a tag. |
 | `tags.delete` | `systemeio.api.tags.delete` | `destructive` | Remove the tag. |

@@ -12,9 +12,26 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
-// The keys of a free-form record can be personal, so only names that look like fields are repeated.
-const nameOf = (path: PropertyKey[] = []) =>
-	path.filter((part) => /^\w+$/.test(String(part))).join('.');
+/** The parts of a schema that lead to a field. */
+type Node = {
+	shape?: Record<string, Node>;
+	element?: Node;
+	unwrap?: () => Node;
+};
+
+/** Names a field as far as the schema declares it. The keys of a free-form record can be personal. */
+function nameOf(schema: object, path: PropertyKey[] = []) {
+	const names: PropertyKey[] = [];
+	let node: Node | undefined = schema;
+	for (const part of path) {
+		while (node?.unwrap && !node.element) node = node.unwrap();
+		node =
+			typeof part === 'number' ? node?.element : node?.shape?.[String(part)];
+		if (!node) break;
+		names.push(part);
+	}
+	return names.join('.');
+}
 
 function operation<K extends Id>(
 	id: K,
@@ -27,7 +44,7 @@ function operation<K extends Id>(
 				'Invalid Systemeio ' +
 					id +
 					' input at ' +
-					(nameOf(input.error.issues[0]?.path) || 'request'),
+					(nameOf(inputs[id], input.error.issues[0]?.path) || 'request'),
 			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);

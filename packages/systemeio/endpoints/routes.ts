@@ -174,7 +174,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/community/communities/{communityId}/memberships',
 		description:
-			'Grant a contact community access. A 202 means accepted for processing.',
+			"Grant a contact community access. A 202 means accepted for processing. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -426,7 +426,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/contacts',
 		description:
-			'Create a contact. A reused email can inherit properties of a recently deleted contact. This can trigger automations that send messages.',
+			"Create a contact. A reused email can inherit properties of a recently deleted contact. The account's automations may message the customer.",
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -457,7 +457,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/contacts/{id}',
 		description:
-			'Update a contact. Set a field value to null to clear it. This can trigger automations that send messages.',
+			"Update a contact. Set a field value to null to clear it. The account's automations may message the customer.",
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/merge-patch+json',
@@ -468,7 +468,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/contacts/{id}/tags',
 		description:
-			'Assign a tag to a contact. This can trigger automations that send messages.',
+			"Assign a tag to a contact. The account's automations may message the customer.",
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -479,7 +479,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/contacts/{id}/tags/{tagId}',
 		description:
-			'Remove a tag from a contact. This can trigger automations that send messages.',
+			"Remove a tag from a contact. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: '',
@@ -793,8 +793,8 @@ export const routes = {
 	'campaigns.update': {
 		method: 'PATCH',
 		path: '/api/mailing/campaigns/{id}',
-		description: 'Update the campaign.',
-		riskLevel: 'write',
+		description: 'Change a campaign, including the sender of its emails.',
+		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/merge-patch+json',
 		empty: false,
@@ -946,7 +946,8 @@ export const routes = {
 	'addressedEmails.update': {
 		method: 'PATCH',
 		path: '/api/mailing/automation-emails-to-specific-address/{id}',
-		description: 'Update the automation email to specific address.',
+		description:
+			'Change an automation email that goes to a set address. Rules and workflows that use it send the new version.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/merge-patch+json',
@@ -966,8 +967,9 @@ export const routes = {
 	'automationEmails.update': {
 		method: 'PATCH',
 		path: '/api/mailing/automation-emails/{id}',
-		description: 'Update the automation email.',
-		riskLevel: 'write',
+		description:
+			'Change an automation email. Rules and workflows that use it send the new version.',
+		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/merge-patch+json',
 		empty: false,
@@ -1568,8 +1570,9 @@ export const routes = {
 	'smsTemplates.update': {
 		method: 'PATCH',
 		path: '/api/sms/templates/{templateId}',
-		description: 'Update the sms template.',
-		riskLevel: 'write',
+		description:
+			'Change an SMS template. Rules and workflows that use it send the new version.',
+		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/merge-patch+json',
 		empty: false,
@@ -1598,7 +1601,8 @@ export const routes = {
 	'enrollments.create': {
 		method: 'POST',
 		path: '/api/school/courses/{courseId}/enrollments',
-		description: 'Enroll a contact and grant course access.',
+		description:
+			"Enroll a contact and grant course access. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1618,7 +1622,8 @@ export const routes = {
 	'enrollments.delete': {
 		method: 'DELETE',
 		path: '/api/school/enrollments/{id}',
-		description: 'Remove the enrollment.',
+		description:
+			"Remove the enrollment. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: '',
@@ -1861,7 +1866,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/payment/subscriptions/{id}/cancel',
 		description:
-			'Cancel a subscription now or at the end of the billing period. Use the item id from subscriptions.list, never the parent subscriptionId.',
+			"Cancel a subscription now or at the end of the billing period. Use the item id from subscriptions.list, never the parent subscriptionId. The account's automations may message the customer.",
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
