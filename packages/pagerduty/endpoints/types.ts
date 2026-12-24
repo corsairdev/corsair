@@ -86,57 +86,58 @@ const PagerdutyUserSchema = z.object({
 
 // PagerDuty sends `summary` as null on some references, and the full record in
 // place of the reference when `include` names it, so other fields are kept.
+// Any field but the id may be null: one unset field must not refuse the answer.
 const PagerdutyLinkedRecordSchema = z.looseObject({
 	id: z.string(),
-	type: z.string(),
+	type: z.string().nullish(),
 	summary: z.string().nullish(),
 	html_url: z.string().nullish(),
 });
 
 const PagerdutyServiceSchema = z.looseObject({
 	id: z.string(),
-	type: z.string().optional(),
-	name: z.string().optional(),
+	type: z.string().nullish(),
+	name: z.string().nullish(),
 	summary: z.string().nullish(),
 	description: z.string().nullish(),
 	status: z
 		.string()
-		.optional()
+		.nullish()
 		.describe('active, warning, critical, maintenance or disabled'),
 	html_url: z.string().nullish(),
-	created_at: z.string().optional(),
+	created_at: z.string().nullish(),
 	last_incident_timestamp: z.string().nullish(),
 	auto_resolve_timeout: z.number().nullish(),
 	acknowledgement_timeout: z.number().nullish(),
-	alert_creation: z.string().optional(),
-	escalation_policy: PagerdutyLinkedRecordSchema.optional(),
-	teams: z.array(PagerdutyLinkedRecordSchema).optional(),
-	integrations: z.array(PagerdutyLinkedRecordSchema).optional(),
+	alert_creation: z.string().nullish(),
+	escalation_policy: PagerdutyLinkedRecordSchema.nullish(),
+	teams: z.array(PagerdutyLinkedRecordSchema).nullish(),
+	integrations: z.array(PagerdutyLinkedRecordSchema).nullish(),
 });
 
 const PagerdutyScheduleEntrySchema = z.looseObject({
-	start: z.string(),
-	end: z.string(),
+	start: z.string().nullish(),
+	end: z.string().nullish(),
 	user: PagerdutyLinkedRecordSchema.nullish(),
 });
 
 const PagerdutySubscheduleSchema = z.looseObject({
-	name: z.string().optional(),
-	rendered_schedule_entries: z.array(PagerdutyScheduleEntrySchema).optional(),
+	name: z.string().nullish(),
+	rendered_schedule_entries: z.array(PagerdutyScheduleEntrySchema).nullish(),
 	rendered_coverage_percentage: z.number().nullish(),
 });
 
 const PagerdutyScheduleSchema = z.looseObject({
 	id: z.string(),
-	type: z.string().optional(),
-	name: z.string().optional(),
+	type: z.string().nullish(),
+	name: z.string().nullish(),
 	summary: z.string().nullish(),
 	description: z.string().nullish(),
-	time_zone: z.string().optional(),
+	time_zone: z.string().nullish(),
 	html_url: z.string().nullish(),
-	users: z.array(PagerdutyLinkedRecordSchema).optional(),
-	teams: z.array(PagerdutyLinkedRecordSchema).optional(),
-	escalation_policies: z.array(PagerdutyLinkedRecordSchema).optional(),
+	users: z.array(PagerdutyLinkedRecordSchema).nullish(),
+	teams: z.array(PagerdutyLinkedRecordSchema).nullish(),
+	escalation_policies: z.array(PagerdutyLinkedRecordSchema).nullish(),
 	schedule_layers: z
 		.array(
 			PagerdutySubscheduleSchema.extend({
@@ -154,14 +155,14 @@ const PagerdutyScheduleSchema = z.looseObject({
 });
 
 const PagerdutyOnCallSchema = z.looseObject({
-	user: PagerdutyLinkedRecordSchema.optional(),
+	user: PagerdutyLinkedRecordSchema.nullish(),
 	schedule: PagerdutyLinkedRecordSchema.nullish().describe(
 		'Null when the escalation policy names the user directly',
 	),
-	escalation_policy: PagerdutyLinkedRecordSchema.optional(),
+	escalation_policy: PagerdutyLinkedRecordSchema.nullish(),
 	escalation_level: z
 		.number()
-		.optional()
+		.nullish()
 		.describe('1 is notified first, then 2, and so on'),
 	start: z.string().nullish().describe('Null when always on call'),
 	end: z.string().nullish().describe('Null when always on call'),
@@ -169,41 +170,41 @@ const PagerdutyOnCallSchema = z.looseObject({
 
 const PagerdutyEscalationPolicySchema = z.looseObject({
 	id: z.string(),
-	type: z.string().optional(),
-	name: z.string().optional(),
+	type: z.string().nullish(),
+	name: z.string().nullish(),
 	summary: z.string().nullish(),
 	description: z.string().nullish(),
 	html_url: z.string().nullish(),
-	num_loops: z.number().optional(),
+	num_loops: z.number().nullish(),
 	on_call_handoff_notifications: z.string().nullish(),
 	escalation_rules: z
 		.array(
 			z.looseObject({
-				id: z.string().optional(),
-				escalation_delay_in_minutes: z.number().optional(),
-				targets: z.array(PagerdutyLinkedRecordSchema).optional(),
+				id: z.string().nullish(),
+				escalation_delay_in_minutes: z.number().nullish(),
+				targets: z.array(PagerdutyLinkedRecordSchema).nullish(),
 			}),
 		)
-		.optional(),
-	services: z.array(PagerdutyLinkedRecordSchema).optional(),
-	teams: z.array(PagerdutyLinkedRecordSchema).optional(),
+		.nullish(),
+	services: z.array(PagerdutyLinkedRecordSchema).nullish(),
+	teams: z.array(PagerdutyLinkedRecordSchema).nullish(),
 });
 
 const PagerdutyUserRecordSchema = z.looseObject({
 	id: z.string(),
-	type: z.string().optional(),
-	name: z.string().optional(),
-	email: z.string().optional(),
+	type: z.string().nullish(),
+	name: z.string().nullish(),
+	email: z.string().nullish(),
 	summary: z.string().nullish(),
-	role: z.string().optional(),
+	role: z.string().nullish(),
 	job_title: z.string().nullish(),
 	description: z.string().nullish(),
-	time_zone: z.string().optional(),
+	time_zone: z.string().nullish(),
 	html_url: z.string().nullish(),
 	avatar_url: z.string().nullish(),
-	teams: z.array(PagerdutyLinkedRecordSchema).optional(),
-	contact_methods: z.array(PagerdutyLinkedRecordSchema).optional(),
-	notification_rules: z.array(PagerdutyLinkedRecordSchema).optional(),
+	teams: z.array(PagerdutyLinkedRecordSchema).nullish(),
+	contact_methods: z.array(PagerdutyLinkedRecordSchema).nullish(),
+	notification_rules: z.array(PagerdutyLinkedRecordSchema).nullish(),
 });
 
 // ── Input Schemas ─────────────────────────────────────────────────────────────
@@ -517,10 +518,10 @@ const UsersGetResponseSchema = z.object({
 });
 
 const pageResponseFields = {
-	limit: z.number().optional(),
-	offset: z.number().optional(),
-	more: z.boolean().optional(),
-	total: z.number().nullable().optional(),
+	limit: z.number().nullish(),
+	offset: z.number().nullish(),
+	more: z.boolean().nullish(),
+	total: z.number().nullish(),
 };
 
 const ServicesListResponseSchema = z.object({

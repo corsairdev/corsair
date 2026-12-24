@@ -1,26 +1,30 @@
 import { logEventFromContext } from 'corsair/core';
 import { makePagerdutyRequest } from '../client';
 import type { PagerdutyEndpoints } from '../index';
-import type { PagerdutyEndpointOutputs } from './types';
+import {
+	PagerdutyEndpointInputSchemas,
+	PagerdutyEndpointOutputSchemas,
+} from './types';
 
-export const list: PagerdutyEndpoints['schedulesList'] = async (ctx, input) => {
-	const result = await makePagerdutyRequest<
-		PagerdutyEndpointOutputs['schedulesList']
-	>('schedules', ctx.key, {
-		authType: ctx.options.authType,
-		query: {
-			query: input.query,
-			limit: input.limit,
-			offset: input.offset,
-			total: input.total,
-			time_zone: input.time_zone,
-			since: input.since,
-			until: input.until,
-			include_next_oncall_for_user: input.include_next_oncall_for_user,
-			...(input.team_ids && { 'team_ids[]': input.team_ids }),
-			...(input.include && { 'include[]': input.include }),
-		},
-	});
+export const list: PagerdutyEndpoints['schedulesList'] = async (ctx, args) => {
+	const input = PagerdutyEndpointInputSchemas.schedulesList.parse(args);
+	const result = PagerdutyEndpointOutputSchemas.schedulesList.parse(
+		await makePagerdutyRequest('schedules', ctx.key, {
+			authType: ctx.options.authType,
+			query: {
+				query: input.query,
+				limit: input.limit,
+				offset: input.offset,
+				total: input.total,
+				time_zone: input.time_zone,
+				since: input.since,
+				until: input.until,
+				include_next_oncall_for_user: input.include_next_oncall_for_user,
+				...(input.team_ids && { 'team_ids[]': input.team_ids }),
+				...(input.include && { 'include[]': input.include }),
+			},
+		}),
+	);
 
 	await logEventFromContext(
 		ctx,
@@ -31,19 +35,24 @@ export const list: PagerdutyEndpoints['schedulesList'] = async (ctx, input) => {
 	return result;
 };
 
-export const get: PagerdutyEndpoints['schedulesGet'] = async (ctx, input) => {
-	const result = await makePagerdutyRequest<
-		PagerdutyEndpointOutputs['schedulesGet']
-	>(`schedules/${encodeURIComponent(input.id)}`, ctx.key, {
-		authType: ctx.options.authType,
-		query: {
-			time_zone: input.time_zone,
-			since: input.since,
-			until: input.until,
-			overflow: input.overflow,
-			include_next_oncall_for_user: input.include_next_oncall_for_user,
-		},
-	});
+export const get: PagerdutyEndpoints['schedulesGet'] = async (ctx, args) => {
+	const input = PagerdutyEndpointInputSchemas.schedulesGet.parse(args);
+	const result = PagerdutyEndpointOutputSchemas.schedulesGet.parse(
+		await makePagerdutyRequest(
+			`schedules/${encodeURIComponent(input.id)}`,
+			ctx.key,
+			{
+				authType: ctx.options.authType,
+				query: {
+					time_zone: input.time_zone,
+					since: input.since,
+					until: input.until,
+					overflow: input.overflow,
+					include_next_oncall_for_user: input.include_next_oncall_for_user,
+				},
+			},
+		),
+	);
 
 	await logEventFromContext(
 		ctx,
@@ -56,17 +65,22 @@ export const get: PagerdutyEndpoints['schedulesGet'] = async (ctx, input) => {
 
 export const listUsers: PagerdutyEndpoints['schedulesListUsers'] = async (
 	ctx,
-	input,
+	args,
 ) => {
-	const result = await makePagerdutyRequest<
-		PagerdutyEndpointOutputs['schedulesListUsers']
-	>(`schedules/${encodeURIComponent(input.id)}/users`, ctx.key, {
-		authType: ctx.options.authType,
-		query: {
-			since: input.since,
-			until: input.until,
-		},
-	});
+	const input = PagerdutyEndpointInputSchemas.schedulesListUsers.parse(args);
+	const result = PagerdutyEndpointOutputSchemas.schedulesListUsers.parse(
+		await makePagerdutyRequest(
+			`schedules/${encodeURIComponent(input.id)}/users`,
+			ctx.key,
+			{
+				authType: ctx.options.authType,
+				query: {
+					since: input.since,
+					until: input.until,
+				},
+			},
+		),
+	);
 
 	await logEventFromContext(
 		ctx,

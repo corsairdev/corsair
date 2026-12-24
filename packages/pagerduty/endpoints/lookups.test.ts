@@ -123,8 +123,10 @@ const rangeQuery = 'since=2026-12-23T00:00:00Z&until=2026-12-24T00:00:00Z';
 
 const cases: Array<{
 	op: keyof typeof PagerdutyEndpointOutputSchemas;
+	// unknown: each operation answers with its own type, and the test only compares it with `answer`.
 	call: () => Promise<unknown>;
 	url: string;
+	// unknown: the sample answers of ten operations share no fields.
 	answer: Record<string, unknown>;
 }> = [
 	{
@@ -228,6 +230,7 @@ const cases: Array<{
 
 const fetchMock = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>();
 const originalFetch = global.fetch;
+// unknown: any JSON, wrong shapes included.
 const answerWith = (body: unknown) =>
 	fetchMock.mockResolvedValue(
 		new Response(JSON.stringify(body), {
@@ -265,6 +268,36 @@ describe('PagerDuty lookups', () => {
 		expect(result).toEqual(answer);
 		// The documented answer passes the schema with nothing dropped.
 		expect(PagerdutyEndpointOutputSchemas[op].parse(answer)).toEqual(answer);
+	});
+
+	it('refuses wrong input before asking PagerDuty', async () => {
+		await expect(api.services.list({ limit: 0 })).rejects.toThrow('limit');
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('refuses an answer without the list', async () => {
+		answerWith({ limit: 25 });
+		await expect(api.services.list({})).rejects.toThrow('services');
+	});
+
+	it('keeps an answer whose fields are null, and fields we do not know', async () => {
+		const bare = {
+			services: [
+				{
+					id: 'P1',
+					type: null,
+					name: null,
+					status: null,
+					teams: null,
+					escalation_policy: null,
+					added_later: { by: 'PagerDuty' },
+				},
+			],
+			limit: null,
+			more: null,
+		};
+		answerWith(bare);
+		expect(await api.services.list({})).toEqual(bare);
 	});
 
 	it('keeps an id inside its own path segment', async () => {
