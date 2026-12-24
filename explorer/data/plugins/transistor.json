@@ -1,0 +1,1091 @@
+{
+  "id": "transistor",
+  "displayName": "Transistor",
+  "description": "Manage Transistor shows, upload episode media, publish on a schedule, inspect analytics and manage private subscribers.",
+  "npmPackageName": "@corsair-dev/transistor",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 24,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "entertainment",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API key from the Transistor account settings",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "account.get",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "transistor.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get authenticated user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.analytics.episode",
+      "shortPath": "analytics.episode",
+      "description": "Get analytics for one episode. Send start_date and end_date together as dd-mm-yyyy.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes: { start_date?: string | null, end_date?: string | null, downloads?: { date?: string | null, downloads?: number | string | null }[] | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.analytics.episodes",
+      "shortPath": "analytics.episodes",
+      "description": "Get analytics for all episodes. Send start_date and end_date together as dd-mm-yyyy.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes: { start_date?: string | null, end_date?: string | null, episodes?: { id?: string | number | null, title?: string | null, published_at?: string | null, downloads?: { date?: string | null, downloads?: number | string | null }[] | null }[] | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.analytics.show",
+      "shortPath": "analytics.show",
+      "description": "Get analytics for a show. Send start_date and end_date together as dd-mm-yyyy.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes: { start_date?: string | null, end_date?: string | null, downloads?: { date?: string | null, downloads?: number | string | null }[] | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.episodes.create",
+      "shortPath": "episodes.create",
+      "description": "Create a draft episode. Use episodes.publish to release it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "audio_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transcript_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "video_thumbnail_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "season",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "alternate_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "video_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "youtube_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email_notifications",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "increment_number",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.episodes.editDetails",
+      "shortPath": "episodes.editDetails",
+      "description": "Edit episode text without changing media or notifications.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transcript_text",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.episodes.get",
+      "shortPath": "episodes.get",
+      "description": "Get an episode.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.episodes.list",
+      "shortPath": "episodes.list",
+      "description": "Get episodes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "draft | scheduled | published"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "per",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ currentPage?: number | string | null, totalPages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.episodes.publish",
+      "shortPath": "episodes.publish",
+      "description": "Publish, schedule or unpublish the episode. Private shows can email subscribers. Set published_at in the show time zone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "draft | scheduled | published"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.episodes.update",
+      "shortPath": "episodes.update",
+      "description": "Update an episode including media replacement and notification preferences.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "audio_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transcript_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "video_thumbnail_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "season",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "alternate_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "video_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "youtube_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email_notifications",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.media.upload",
+      "shortPath": "media.upload",
+      "description": "Upload audio or video and return the hosted URL for an episode.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.shows.get",
+      "shortPath": "shows.get",
+      "description": "Get a show.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.shows.list",
+      "shortPath": "shows.list",
+      "description": "Get shows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "per",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ currentPage?: number | string | null, totalPages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.shows.update",
+      "shortPath": "shows.update",
+      "description": "Update a show.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "secondary_category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "show_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.subscribers.create",
+      "shortPath": "subscribers.create",
+      "description": "Grant private access and send a welcome email. With skip_welcome_email enabled, arrange access separately. The plugin omits private feed links.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip_welcome_email",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.subscribers.createBatch",
+      "shortPath": "subscribers.createBatch",
+      "description": "Grant private access and send a welcome email. With skip_welcome_email enabled, arrange access separately. The plugin omits private feed links.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "skip_welcome_email",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ currentPage?: number | string | null, totalPages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.subscribers.delete",
+      "shortPath": "subscribers.delete",
+      "description": "Delete a single subscriber by ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.subscribers.deleteByEmail",
+      "shortPath": "subscribers.deleteByEmail",
+      "description": "Delete a single subscriber by email address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.subscribers.get",
+      "shortPath": "subscribers.get",
+      "description": "Retrieve a single private podcast subscriber.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.subscribers.list",
+      "shortPath": "subscribers.list",
+      "description": "Get a list of subscribers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "activated",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "per",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ currentPage?: number | string | null, totalPages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.subscribers.update",
+      "shortPath": "subscribers.update",
+      "description": "Update a single subscriber.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "Get webhooks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ currentPage?: number | string | null, totalPages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.webhooks.subscribe",
+      "shortPath": "webhooks.subscribe",
+      "description": "Subscribe to webhook for this show.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_name",
+            "optional": false,
+            "type": "episode_created | episode_published | subscriber_created | subscriber_deleted"
+          },
+          {
+            "key": "show_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "transistor.api.webhooks.unsubscribe",
+      "shortPath": "webhooks.unsubscribe",
+      "description": "Unsubscribe from webhook for this show.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: string, attributes?: { title?: string | null, status?: string | null, name?: string | null, email?: string | null, description?: string | null, author?: string | null, audio_url?: string | null, media_url?: string | null, video_url?: string | null, image_url?: string | null, summary?: string | null, published_at?: string | null, event_name?: string | null, url?: string | null, created_at?: string | null, updated_at?: string | null, slug?: string | null, number?: number | string | null, season?: number | string | null, private?: boolean | null, explicit?: boolean | null, email_notifications?: boolean | string | null } | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

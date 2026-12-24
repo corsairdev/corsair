@@ -1,0 +1,4487 @@
+{
+  "id": "vidyard",
+  "displayName": "Vidyard",
+  "description": "Manage Vidyard players, videos, chapters, captions, tags, events and folders with a Dashboard API token.",
+  "npmPackageName": "@corsair-dev/vidyard",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 117,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "entertainment",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Folder API token from the Vidyard dashboard"
+      }
+    },
+    "check": {
+      "op": "roles.current",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "vidyard.api.accessManagers.list",
+      "shortPath": "accessManagers.list",
+      "description": "Get a list of player access managers in your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { access_managers: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.allotments.list",
+      "shortPath": "allotments.list",
+      "description": "Fetches allotment usage and limits for an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "(string | number)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { current_usage?: number | string | null, limit?: number | string | null }>"
+      }
+    },
+    {
+      "path": "vidyard.api.attributes.createDefault",
+      "shortPath": "attributes.createDefault",
+      "description": "Create a default attribute hidden from viewers. Use attributes.setVisibilityDefault to make it public.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attribute_type",
+            "optional": true,
+            "type": "String | Boolean | Integer | List"
+          },
+          {
+            "key": "list_options",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "is_public",
+            "optional": true,
+            "type": "false",
+            "description": "Defaults to false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.attributes.createForPlayer",
+      "shortPath": "attributes.createForPlayer",
+      "description": "Create a player attribute hidden from viewers. Use attributes.setVisibilityForPlayer to make it public.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "player_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attribute_type",
+            "optional": true,
+            "type": "String | Boolean | Integer | List"
+          },
+          {
+            "key": "list_options",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "is_public",
+            "optional": true,
+            "type": "false",
+            "description": "Defaults to false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.attributes.delete",
+      "shortPath": "attributes.delete",
+      "description": "Deletes all instances of a custom attribute.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.attributes.deleteDefault",
+      "shortPath": "attributes.deleteDefault",
+      "description": "Deletes a default custom attribute value.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.attributes.deleteForPlayer",
+      "shortPath": "attributes.deleteForPlayer",
+      "description": "Deletes a custom attribute value for specified player.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "player_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.attributes.list",
+      "shortPath": "attributes.list",
+      "description": "Gets one or more custom attributes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { attributes: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.attributes.listDefaults",
+      "shortPath": "attributes.listDefaults",
+      "description": "Gets one or more default attributes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[]"
+      }
+    },
+    {
+      "path": "vidyard.api.attributes.listForPlayer",
+      "shortPath": "attributes.listForPlayer",
+      "description": "Gets the custom attributes for the specified player.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "player_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[]"
+      }
+    },
+    {
+      "path": "vidyard.api.attributes.setVisibilityDefault",
+      "shortPath": "attributes.setVisibilityDefault",
+      "description": "Change viewer access to custom attribute values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributes",
+            "optional": false,
+            "type": "{ name: string, value: string | number, is_public: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.attributes.setVisibilityForPlayer",
+      "shortPath": "attributes.setVisibilityForPlayer",
+      "description": "Change viewer access to custom attribute values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "player_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "attributes",
+            "optional": false,
+            "type": "{ name: string, value: string | number, is_public: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.attributes.updateDefault",
+      "shortPath": "attributes.updateDefault",
+      "description": "Update custom attribute values without changing viewer access.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributes",
+            "optional": false,
+            "type": "{ name: string, value: string | number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.attributes.updateForPlayer",
+      "shortPath": "attributes.updateForPlayer",
+      "description": "Update custom attribute values without changing viewer access.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "player_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "attributes",
+            "optional": false,
+            "type": "{ name: string, value: string | number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.audioTracks.create",
+      "shortPath": "audioTracks.create",
+      "description": "Add an audio track to a video.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "video_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "language",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "original_file_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.audioTracks.get",
+      "shortPath": "audioTracks.get",
+      "description": "Get an audio track's status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.blockedIps.create",
+      "shortPath": "blockedIps.create",
+      "description": "Create a new blacklisted ip range.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip_range",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.blockedIps.delete",
+      "shortPath": "blockedIps.delete",
+      "description": "Delete a blacklisted ip range.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.blockedIps.get",
+      "shortPath": "blockedIps.get",
+      "description": "Get a single blacklisted ip range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.blockedIps.list",
+      "shortPath": "blockedIps.list",
+      "description": "Get a list of blacklisted ip ranges.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { blacklisted_ip_ranges: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.captions.content",
+      "shortPath": "captions.content",
+      "description": "Get caption VTT content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.captions.create",
+      "shortPath": "captions.create",
+      "description": "Add a caption track from an SRT or VTT URL and optionally make it the default.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "video_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "srt_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "vtt_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source_language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "creator_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "detected_language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "detected_language_confidence",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null, status?: string | null, language?: string | null, plain_text?: string | null, formatted_language_name?: string | null, localized_language_name?: string | null, is_default?: boolean | null, srt_url?: string | null, vtt_url?: string | null, txt_url?: string | null, srt_download_url?: string | null, vtt_download_url?: string | null, txt_download_url?: string | null, created_at?: number | string | null, updated_at?: number | string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.captions.delete",
+      "shortPath": "captions.delete",
+      "description": "Delete a caption.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null, status?: string | null, language?: string | null, plain_text?: string | null, formatted_language_name?: string | null, localized_language_name?: string | null, is_default?: boolean | null, srt_url?: string | null, vtt_url?: string | null, txt_url?: string | null, srt_download_url?: string | null, vtt_download_url?: string | null, txt_download_url?: string | null, created_at?: number | string | null, updated_at?: number | string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.captions.get",
+      "shortPath": "captions.get",
+      "description": "Get a caption.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "plain_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formatted_language_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "localized_language_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "srt_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vtt_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "txt_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "srt_download_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vtt_download_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "txt_download_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.captions.getContentStatus",
+      "shortPath": "captions.getContentStatus",
+      "description": "Check VTT processing. A complete status means captions.content is ready.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.captions.list",
+      "shortPath": "captions.list",
+      "description": "Gets all captions for a video that satisfies the provided filtering and sorting parameters (if any).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "video_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null, status?: string | null, language?: string | null, plain_text?: string | null, formatted_language_name?: string | null, localized_language_name?: string | null, is_default?: boolean | null, srt_url?: string | null, vtt_url?: string | null, txt_url?: string | null, srt_download_url?: string | null, vtt_download_url?: string | null, txt_download_url?: string | null, created_at?: number | string | null, updated_at?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "vidyard.api.captions.publish",
+      "shortPath": "captions.publish",
+      "description": "Publish the draft captions to viewers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null, status?: string | null, language?: string | null, plain_text?: string | null, formatted_language_name?: string | null, localized_language_name?: string | null, is_default?: boolean | null, srt_url?: string | null, vtt_url?: string | null, txt_url?: string | null, srt_download_url?: string | null, vtt_download_url?: string | null, txt_download_url?: string | null, created_at?: number | string | null, updated_at?: number | string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.captions.saveDraft",
+      "shortPath": "captions.saveDraft",
+      "description": "Move a complete or published caption to draft. Viewers lose access to a published caption until you publish it again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null, status?: string | null, language?: string | null, plain_text?: string | null, formatted_language_name?: string | null, localized_language_name?: string | null, is_default?: boolean | null, srt_url?: string | null, vtt_url?: string | null, txt_url?: string | null, srt_download_url?: string | null, vtt_download_url?: string | null, txt_download_url?: string | null, created_at?: number | string | null, updated_at?: number | string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.captions.update",
+      "shortPath": "captions.update",
+      "description": "Updates a caption.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "vtt_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "creator_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "detected_language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "detected_language_confidence",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null, status?: string | null, language?: string | null, plain_text?: string | null, formatted_language_name?: string | null, localized_language_name?: string | null, is_default?: boolean | null, srt_url?: string | null, vtt_url?: string | null, txt_url?: string | null, srt_download_url?: string | null, vtt_download_url?: string | null, txt_download_url?: string | null, created_at?: number | string | null, updated_at?: number | string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.chapters.create",
+      "shortPath": "chapters.create",
+      "description": "Create a new chapter.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "position",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "player_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "video_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.chapters.delete",
+      "shortPath": "chapters.delete",
+      "description": "Delete a single Chapter.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.chapters.get",
+      "shortPath": "chapters.get",
+      "description": "Get a single Chapter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.chapters.update",
+      "shortPath": "chapters.update",
+      "description": "Updates a single chapter.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "player_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "video_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.embeds.delete",
+      "shortPath": "embeds.delete",
+      "description": "Disable user access to player embed code and prevent playback at embedded locations. Decreases account embed allotment by 1.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.events.addToPlayer",
+      "shortPath": "events.addToPlayer",
+      "description": "Add an event to a player by UUID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "second",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "duration",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.events.create",
+      "shortPath": "events.create",
+      "description": "Create a new event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fullscreen",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "background_color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "annotation_css",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "blur",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "html",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "closeable",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_shared",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.events.delete",
+      "shortPath": "events.delete",
+      "description": "Delete an event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.events.duplicate",
+      "shortPath": "events.duplicate",
+      "description": "Make a copy of an event.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.events.get",
+      "shortPath": "events.get",
+      "description": "Get a single event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.events.list",
+      "shortPath": "events.list",
+      "description": "Get all events belonging to your organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shared_only",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { events: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.events.ownerMeta",
+      "shortPath": "events.ownerMeta",
+      "description": "Get information about events attached to chapters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[]"
+      }
+    },
+    {
+      "path": "vidyard.api.events.playerEventMeta",
+      "shortPath": "events.playerEventMeta",
+      "description": "Get the event metadata for a player.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.events.search",
+      "shortPath": "events.search",
+      "description": "Search for events belonging to your organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shared_only",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { events: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.events.update",
+      "shortPath": "events.update",
+      "description": "Update an event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fullscreen",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "background_color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "annotation_css",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "blur",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "closeable",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_shared",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.gdprRequests.create",
+      "shortPath": "gdprRequests.create",
+      "description": "Submit a GDPR request to Vidyard on behalf of an account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_action",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "new_values",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.hubCategories.list",
+      "shortPath": "hubCategories.list",
+      "description": "List all categories for a hub.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { categories: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.hubs.list",
+      "shortPath": "hubs.list",
+      "description": "List all hubs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { hubs: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.hubs.sitemap",
+      "shortPath": "hubs.sitemap",
+      "description": "Get the sitemap url for a given hub ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.organizationEvents.create",
+      "shortPath": "organizationEvents.create",
+      "description": "Add a default event to a organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "second",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "duration",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "annotation_css",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.organizationEvents.delete",
+      "shortPath": "organizationEvents.delete",
+      "description": "Delete a default event from an organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.organizationEvents.list",
+      "shortPath": "organizationEvents.list",
+      "description": "Get all events belonging to your organization, with their timing information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[]"
+      }
+    },
+    {
+      "path": "vidyard.api.organizationEvents.update",
+      "shortPath": "organizationEvents.update",
+      "description": "Edit timing and styling for the organization event.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "second",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "annotation_css",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.organizations.accounts",
+      "shortPath": "organizations.accounts",
+      "description": "View all accounts associated with auth token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[]"
+      }
+    },
+    {
+      "path": "vidyard.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Get a single Organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "View all organizations accessible by this user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owned_by",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "accessible_by_team_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "ancestor_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "parent_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { organizations: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.organizations.update",
+      "shortPath": "organizations.update",
+      "description": "Update attributes on an organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.players.addToCategory",
+      "shortPath": "players.addToCategory",
+      "description": "Add players to a video hub category. Visitors to a live hub can see the added videos.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "players",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { players: { id?: string | number | null, name?: string | null, uuid?: string | null }[] } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.players.advancedSearch",
+      "shortPath": "players.advancedSearch",
+      "description": "Search for players based on player properties.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mute_onload",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "pause_disabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "splash_screen_fade",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "play_button_color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sharing_page_comments",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "play_button",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "sharing_page",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "embed_button",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "playlist_color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "autoplay",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "first_frame",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "viral_sharing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "viral_sharing_message",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_sharing_link",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hidden_controls",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "up_next",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_legacy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "custom_attribute_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_attribute_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { players: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.players.create",
+      "shortPath": "players.create",
+      "description": "Create a new player. Imports media from a URL and creates a player. Check videos.status before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "play_button",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "autoplay",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "first_frame",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "embed_button",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "viral_sharing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "viral_sharing_message",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_sharing_link",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "playlist_color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "splash_screen_fade",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "mute_onload",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_playlist",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "playlist_always_open",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "on_complete",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "redirect_whole_page",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "sharing_page",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "sharing_page_comments",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "release_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expiry_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "whitelisted_embed_domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "authorized_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hidden_controls",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "up_next",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_legacy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "audio_player_visuals",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "chapters_attributes",
+            "optional": true,
+            "type": "{ position: number, video_id?: string | number, video_attributes?: { name?: string, upload_url: string, description?: string, notes?: string } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.players.createAccessCode",
+      "shortPath": "players.createAccessCode",
+      "description": "Create an Access Code for Player.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "max_uses",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "expiry_date",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.players.createEmbedCodes",
+      "shortPath": "players.createEmbedCodes",
+      "description": "Create a player embed code (supports email personalization).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "vyemail",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "disable_popouts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_redirect",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "up_next",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_playlist",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "playlist_always_open",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "autoplay",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "control_360",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "first_frame",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "viral_sharing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "embed_button",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "hide_playlist",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "hide_html5_playlist",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name_overlay",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "video_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "chapter",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "lightbox_href_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_sharing_page",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_branded_sharing_page",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.players.delete",
+      "shortPath": "players.delete",
+      "description": "Delete a player.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.players.downloadLinks",
+      "shortPath": "players.downloadLinks",
+      "description": "Read chapter storage locations, which may be s3 URLs. Use videos.getFiles for signed download URLs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[]"
+      }
+    },
+    {
+      "path": "vidyard.api.players.duplicate",
+      "shortPath": "players.duplicate",
+      "description": "Duplicate a player.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "player_name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.players.editDetails",
+      "shortPath": "players.editDetails",
+      "description": "Edit descriptive text only.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.players.embedCodes",
+      "shortPath": "players.embedCodes",
+      "description": "Get a player's embed codes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "custom_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "disable_popouts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_redirect",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "up_next",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_playlist",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "playlist_always_open",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "autoplay",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "control_360",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "first_frame",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "viral_sharing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "embed_button",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "hide_playlist",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "hide_html5_playlist",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "name_overlay",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "video_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "chapter",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "lightbox_href_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_sharing_page",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_branded_sharing_page",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.players.get",
+      "shortPath": "players.get",
+      "description": "Get a player.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.players.getByUuid",
+      "shortPath": "players.getByUuid",
+      "description": "Get a player by UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "custom_identifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.players.getDefaults",
+      "shortPath": "players.getDefaults",
+      "description": "Get default player options for organization with :id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.players.list",
+      "shortPath": "players.list",
+      "description": "Get a list of players.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_subgroups",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { players: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.players.listCategory",
+      "shortPath": "players.listCategory",
+      "description": "Get the list of players for a category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { players: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.players.processRecordingTranscript",
+      "shortPath": "players.processRecordingTranscript",
+      "description": "Save recording transcript and generate content for the player.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "recording_vtt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "recording_video_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "detected_language",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.players.search",
+      "shortPath": "players.search",
+      "description": "Search for players.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "internal_notes",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "include_descendants",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { players: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.players.update",
+      "shortPath": "players.update",
+      "description": "Update a player. Can change sharing, playback and release dates.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "play_button",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "autoplay",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "first_frame",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "embed_button",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "viral_sharing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "viral_sharing_message",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_sharing_link",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "playlist_color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "splash_screen_fade",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "mute_onload",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_playlist",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "playlist_always_open",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "on_complete",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "redirect_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "redirect_whole_page",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "sharing_page",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "sharing_page_comments",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "release_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expiry_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "whitelisted_embed_domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "authorized_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hidden_controls",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "up_next",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_legacy",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "audio_player_visuals",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.players.youtubePush",
+      "shortPath": "players.youtubePush",
+      "description": "Publish to YouTube. This route is deprecated. Use videos.youtubePush instead.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "privacy_setting",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "embeddable_setting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "scheduled_timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.roles.current",
+      "shortPath": "roles.current",
+      "description": "Get the role associated with the current auth token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.roles.get",
+      "shortPath": "roles.get",
+      "description": "Get a role within the current organization by id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "A list of all roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { roles: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Add one tag. Use Player or UploaderWidget because Video can give inconsistent results. A matching tag may add the video to a hub category.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "taggable_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "taggable_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Delete tags.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "taggable_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "taggable_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.tags.get",
+      "shortPath": "tags.get",
+      "description": "Get a single tag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.tags.getPlayerTags",
+      "shortPath": "tags.getPlayerTags",
+      "description": "Get all tags for a Player.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "player_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[]"
+      }
+    },
+    {
+      "path": "vidyard.api.tags.getTagNames",
+      "shortPath": "tags.getTagNames",
+      "description": "Get all distinct tag names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_ids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { tags: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.tags.getVideoTags",
+      "shortPath": "tags.getVideoTags",
+      "description": "Legacy video tags may be inconsistent. Use tags.getPlayerTags instead.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "video_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[]"
+      }
+    },
+    {
+      "path": "vidyard.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "Get one or more tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "taggable_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { tags: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.tags.updatePlayerTags",
+      "shortPath": "tags.updatePlayerTags",
+      "description": "Update the tag list. This may remove omitted tags and change which videos appear in tag-based hub categories. Use tags.create to add one tag.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ name: string }[]"
+          },
+          {
+            "key": "player_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.tags.updateVideoTags",
+      "shortPath": "tags.updateVideoTags",
+      "description": "Update legacy video tags. This may remove omitted tags and change tag-based hub listings. Vidyard warns that results can be inconsistent. Prefer tags.updatePlayerTags.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ name: string }[]"
+          },
+          {
+            "key": "video_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List teams. Pass page and per_page to continue through summary.count results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enable_query_team_members",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null, is_admin?: boolean | null, account_id?: string | number | null, created_at?: number | string | null, updated_at?: number | string | null, member_count?: number | string | null, members?: { id?: string | number, first_name?: string | null, last_name?: string | null, email?: string | null }[] | null }[] | { teams: { id?: string | number | null, name?: string | null, uuid?: string | null, is_admin?: boolean | null, account_id?: string | number | null, created_at?: number | string | null, updated_at?: number | string | null, member_count?: number | string | null, members?: { id?: string | number, first_name?: string | null, last_name?: string | null, email?: string | null }[] | null }[], summary?: { page?: number | string | null, per_page?: number | string | null, count?: number | string | null } | null }"
+      }
+    },
+    {
+      "path": "vidyard.api.teamUsers.list",
+      "shortPath": "teamUsers.list",
+      "description": "Gets a list of users in your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "team_ids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "invite_accepted_only",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(string | number)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { users: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.thumbnails.get",
+      "shortPath": "thumbnails.get",
+      "description": "Legacy thumbnail lookup. Prefer thumbnails.videoThumbnails for the video.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.thumbnails.playerSelectedThumbnails",
+      "shortPath": "thumbnails.playerSelectedThumbnails",
+      "description": "Get a player's thumbnails.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "custom_identifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[]"
+      }
+    },
+    {
+      "path": "vidyard.api.thumbnails.select",
+      "shortPath": "thumbnails.select",
+      "description": "Sets the player thumbnails.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "player_uuid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "thumbnails",
+            "optional": false,
+            "type": "({ uuid: string } | { url: string })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | null"
+      }
+    },
+    {
+      "path": "vidyard.api.thumbnails.showVideoSelectedThumbnail",
+      "shortPath": "thumbnails.showVideoSelectedThumbnail",
+      "description": "Get a video's selected thumbnail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "video_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "custom_identifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.thumbnails.videoThumbnails",
+      "shortPath": "thumbnails.videoThumbnails",
+      "description": "Get thumbnails for a video.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "video_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "custom_identifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[]"
+      }
+    },
+    {
+      "path": "vidyard.api.users.get",
+      "shortPath": "users.get",
+      "description": "Gets a user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "role_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.users.getProfile",
+      "shortPath": "users.getProfile",
+      "description": "Gets a user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.users.list",
+      "shortPath": "users.list",
+      "description": "Gets a list of all users for a role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "role_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { users: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.users.updateProfiles",
+      "shortPath": "users.updateProfiles",
+      "description": "Updates user's information.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ email: string, first_name?: string, last_name?: string, job_title?: string, calendar_link?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.videos.chapters",
+      "shortPath": "videos.chapters",
+      "description": "All chapters containing the video.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { chapters: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.videos.create",
+      "shortPath": "videos.create",
+      "description": "Create a new video. Imports media from a URL and creates a player. Check videos.status before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sync",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "approver",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "upload_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "audio_gain",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags_attributes",
+            "optional": true,
+            "type": "{ name: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.videos.delete",
+      "shortPath": "videos.delete",
+      "description": "Delete the video. Vidyard deprecates this route. Use players.delete for its associated player.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.videos.editDetails",
+      "shortPath": "videos.editDetails",
+      "description": "Edit video text and turn off YouTube sync for future changes. A later player edit may overwrite the video details. Prefer players.editDetails.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.videos.encodingStatus",
+      "shortPath": "videos.encodingStatus",
+      "description": "Get the encoding status for a video.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.videos.facebookPush",
+      "shortPath": "videos.facebookPush",
+      "description": "Push a video to Facebook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "facebook_user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "node_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "scheduled_publish_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "embeddable",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "no_story",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "secret",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "copy_description",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.videos.get",
+      "shortPath": "videos.get",
+      "description": "Get a video.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "custom_identifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.videos.getFiles",
+      "shortPath": "videos.getFiles",
+      "description": "Get the signed file urls for a video.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "custom_identifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.videos.getStatuses",
+      "shortPath": "videos.getStatuses",
+      "description": "Create a set of video statuses from a list of video_ids.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "video_ids",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { videos: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.videos.list",
+      "shortPath": "videos.list",
+      "description": "Get a list of videos.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "include_descendants",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null }[] | { videos: { id?: string | number | null, name?: string | null, uuid?: string | null }[] }"
+      }
+    },
+    {
+      "path": "vidyard.api.videos.status",
+      "shortPath": "videos.status",
+      "description": "Get the length of a video.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.videos.update",
+      "shortPath": "videos.update",
+      "description": "Legacy endpoint. Updates can sync to YouTube or notify an approver. A later player edit can overwrite these fields. Prefer players.update.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sync",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "approver",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.videos.youtubePush",
+      "shortPath": "videos.youtubePush",
+      "description": "Push a video to YouTube.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "privacy_setting",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "embeddable_setting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "category_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "scheduled_timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.videos.youtubePushStatus",
+      "shortPath": "videos.youtubePushStatus",
+      "description": "Get a videos Youtube push status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vidyard.api.videos.youtubeRepush",
+      "shortPath": "videos.youtubeRepush",
+      "description": "Repush a video to YouTube that has failed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "youtube_push_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.webhooks.createAnalytics",
+      "shortPath": "webhooks.createAnalytics",
+      "description": "Registers an analytics webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "security_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_subscriptions",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.webhooks.createPlayer",
+      "shortPath": "webhooks.createPlayer",
+      "description": "Registers a webhook that listens to changes on players.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "security_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_subscriptions",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.webhooks.deleteAnalytics",
+      "shortPath": "webhooks.deleteAnalytics",
+      "description": "Deletes an analytics webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    },
+    {
+      "path": "vidyard.api.webhooks.deletePlayer",
+      "shortPath": "webhooks.deletePlayer",
+      "description": "Delete a webhook that listens to changes on players.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, uuid?: string | null } | null"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

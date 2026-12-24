@@ -1,0 +1,1872 @@
+{
+  "id": "sonos",
+  "displayName": "Sonos",
+  "description": "Discover Sonos players, group rooms, adjust volume and control playback through the Sonos Cloud Control API.",
+  "npmPackageName": "@corsair-dev/sonos",
+  "authTypes": ["oauth_2"],
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 63,
+    "webhooks": 12,
+    "db": 0
+  },
+  "docsUrl": "https://docs.sonos.com/reference/about-control-api",
+  "category": "entertainment",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "sonos.api.audioClip.loadAudioClip",
+      "shortPath": "audioClip.loadAudioClip",
+      "description": "Schedule a chime or stream on one player. High priority clips can interrupt other sounds.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, appId: string, priority?: LOW | HIGH, clipType?: CHIME | CUSTOM | VOICE_ASSISTANT, streamUrl?: string, httpAuthorization?: string, volume?: number, clipLEDBehavior?: NONE | WHITE_LED_QUICK_BREATHING }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "appId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "clipType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "clipLEDBehavior",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorCode",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.audioClip.subscribe",
+      "shortPath": "audioClip.subscribe",
+      "description": "Start audioClip notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.audioClip.unsubscribe",
+      "shortPath": "audioClip.unsubscribe",
+      "description": "Stop audioClip notifications for this target on the registered application callback.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.favorites.getFavorites",
+      "shortPath": "favorites.getFavorites",
+      "description": "List saved favorites and their version for a household.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "householdId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null, imageUrl?: string | null, service?: { name?: string | null, id?: string | null, imageUrl?: string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.favorites.loadFavorite",
+      "shortPath": "favorites.loadFavorite",
+      "description": "Load a favorite, appending by default. Playback can start immediately.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ favoriteId: string, action?: APPEND | INSERT | INSERT_NEXT | PLAY_NOW, playModes?: { repeat?: boolean, repeatOne?: boolean, shuffle?: boolean, crossfade?: boolean }, playOnCompletion?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.favorites.replaceQueue",
+      "shortPath": "favorites.replaceQueue",
+      "description": "Replace the entire queue with this favorite. Playback can start immediately.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ favoriteId: string, action: REPLACE, playModes?: { repeat?: boolean, repeatOne?: boolean, shuffle?: boolean, crossfade?: boolean }, playOnCompletion?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.favorites.subscribe",
+      "shortPath": "favorites.subscribe",
+      "description": "Start favorites notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "householdId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.favorites.unsubscribe",
+      "shortPath": "favorites.unsubscribe",
+      "description": "Stop favorites notifications for this target on the registered application callback.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "householdId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.groups.createGroup",
+      "shortPath": "groups.createGroup",
+      "description": "Form a new group from players. They leave their current groups.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "householdId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ playerIds: string[], musicContextGroupId?: string, areaIds?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, coordinatorId?: string | null, playbackState?: string | null, playerIds?: string[] | null, areaIds?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.groups.getGroups",
+      "shortPath": "groups.getGroups",
+      "description": "Discover players, capabilities and current groups. Include device details when needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "householdId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includeDeviceInfo",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, coordinatorId?: string | null, playbackState?: string | null, playerIds?: string[] | null, areaIds?: string[] | null }[] | null"
+          },
+          {
+            "key": "players",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, websocketUrl?: string | null, softwareVersion?: string | null, apiVersion?: string | null, minApiVersion?: string | null, isUnregistered?: boolean | null, capabilities?: string[] | null, deviceIds?: string[] | null, devices?: { id?: string | null, primaryDeviceId?: string | null, serialNumber?: string | null, deviceId?: string | null, modelDisplayName?: string | null, color?: string | null, capabilities?: string[] | null, apiVersion?: string | null, minApiVersion?: string | null, versions?: { controlAPI?: JsonValue[] | null, trueplaySDK?: JsonValue[] | null, audioTxProtocol?: JsonValue[] | null, htAudioTxProtocol?: JsonValue[] | null } | null, name?: string | null, websocketUrl?: string | null, softwareVersion?: string | null, hwVersion?: string | null, swGen?: number | string | null }[] | null }[] | null"
+          },
+          {
+            "key": "partial",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.groups.modifyGroupMembers",
+      "shortPath": "groups.modifyGroupMembers",
+      "description": "Add or remove players from the group. This can move them out of other groups.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ playerIdsToAdd?: string[], playerIdsToRemove?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, coordinatorId?: string | null, playbackState?: string | null, playerIds?: string[] | null, areaIds?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.groups.setGroupMembers",
+      "shortPath": "groups.setGroupMembers",
+      "description": "Replace group membership with the supplied players and areas.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ playerIds?: string[], areaIds?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, coordinatorId?: string | null, playbackState?: string | null, playerIds?: string[] | null, areaIds?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.groups.subscribe",
+      "shortPath": "groups.subscribe",
+      "description": "Start groups notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "householdId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.groups.unsubscribe",
+      "shortPath": "groups.unsubscribe",
+      "description": "Stop groups notifications for this target on the registered application callback.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "householdId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.groupVolume.getVolume",
+      "shortPath": "groupVolume.getVolume",
+      "description": "Read group volume, mute and fixed state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volume",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "muted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "fixed",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.groupVolume.setMute",
+      "shortPath": "groupVolume.setMute",
+      "description": "Mute or unmute the group.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ muted: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.groupVolume.setRelativeVolume",
+      "shortPath": "groupVolume.setRelativeVolume",
+      "description": "Raise or lower group volume by a signed amount.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ volumeDelta: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.groupVolume.setVolume",
+      "shortPath": "groupVolume.setVolume",
+      "description": "Set group volume from 0 to 100.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ volume: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.groupVolume.subscribe",
+      "shortPath": "groupVolume.subscribe",
+      "description": "Start groupVolume notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.groupVolume.unsubscribe",
+      "shortPath": "groupVolume.unsubscribe",
+      "description": "Stop groupVolume notifications for this target on the registered application callback.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.homeTheater.getOptions",
+      "shortPath": "homeTheater.getOptions",
+      "description": "Read night mode and speech enhancement for a theater player.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nightMode",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "enhanceDialog",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.homeTheater.setOptions",
+      "shortPath": "homeTheater.setOptions",
+      "description": "Change night mode or speech enhancement on a theater player.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ nightMode?: boolean, enhanceDialog?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nightMode",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "enhanceDialog",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.households.get",
+      "shortPath": "households.get",
+      "description": "Look up a household by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "householdId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "swVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ownerLuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.households.list",
+      "shortPath": "households.list",
+      "description": "List households available to this account. Use connectedOnly to omit offline systems.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectedOnly",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "households",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, swVersion?: string | null, ownerLuid?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.musicServiceAccounts.match",
+      "shortPath": "musicServiceAccounts.match",
+      "description": "Find a music service account using its service-specific user hash.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "householdId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ userIdHashCode: string, nickname: string, serviceId: string, linkCode?: string, linkDeviceId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userIdHashCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nickname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isGuest",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "service",
+            "optional": true,
+            "type": "{ name?: string | null, id?: string | null, imageUrl?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.playback.getPlaybackStatus",
+      "shortPath": "playback.getPlaybackStatus",
+      "description": "Read the playback state, queue item and position for a group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playbackState",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "isDucking",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "queueVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "positionMillis",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "previousItemId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previousPositionMillis",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "playModes",
+            "optional": true,
+            "type": "{ repeat?: boolean | null, repeatOne?: boolean | null, shuffle?: boolean | null, crossfade?: boolean | null } | null"
+          },
+          {
+            "key": "availablePlaybackActions",
+            "optional": true,
+            "type": "{ canPlay?: boolean | null, canSkip?: boolean | null, canSkipBack?: boolean | null, canSkipToPrevious?: boolean | null, canSeek?: boolean | null, canPause?: boolean | null, canStop?: boolean | null, canRepeat?: boolean | null, canRepeatOne?: boolean | null, canCrossfade?: boolean | null, canShuffle?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.playback.loadLineIn",
+      "shortPath": "playback.loadLineIn",
+      "description": "Switch the group to a line-in source and optionally start playback.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ deviceId?: string, playOnCompletion?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playback.pause",
+      "shortPath": "playback.pause",
+      "description": "Pause playback on the group.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playback.play",
+      "shortPath": "playback.play",
+      "description": "Resume the current source on the group.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playback.seek",
+      "shortPath": "playback.seek",
+      "description": "Jump to a position in milliseconds. Include the current item ID to avoid seeking a different track.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ itemId?: string, positionMillis: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playback.seekRelative",
+      "shortPath": "playback.seekRelative",
+      "description": "Move by a signed number of milliseconds in the current track.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ itemId?: string, deltaMillis: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playback.setPlayModes",
+      "shortPath": "playback.setPlayModes",
+      "description": "Change repeat, shuffle or crossfade on the group.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ playModes: { repeat?: boolean, repeatOne?: boolean, shuffle?: boolean, crossfade?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playback.skipToNextTrack",
+      "shortPath": "playback.skipToNextTrack",
+      "description": "Advance to the next track.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playback.skipToPreviousTrack",
+      "shortPath": "playback.skipToPreviousTrack",
+      "description": "Go back to the previous track.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playback.subscribe",
+      "shortPath": "playback.subscribe",
+      "description": "Start playback notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playback.togglePlayPause",
+      "shortPath": "playback.togglePlayPause",
+      "description": "Switch between playing and paused. Check state before retrying.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playback.unsubscribe",
+      "shortPath": "playback.unsubscribe",
+      "description": "Stop playback notifications for this target on the registered application callback.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playbackMetadata.getMetadataStatus",
+      "shortPath": "playbackMetadata.getMetadataStatus",
+      "description": "Read current and upcoming track information. Do not retain listening history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "container",
+            "optional": true,
+            "type": "{ name?: string | null, type?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, service?: { name?: string | null, id?: string | null, imageUrl?: string | null } | null, book?: { name?: string | null, chapterCount?: number | string | null, author?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, narrator?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null } | null, podcast?: { name?: string | null, producer?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null } | null, imageUrl?: string | null, tags?: string[] | null } | null"
+          },
+          {
+            "key": "currentItem",
+            "optional": true,
+            "type": "{ id?: string | null, track?: { type?: string | null, name?: string | null, mediaUrl?: string | null, imageUrl?: string | null, contentType?: string | null, album?: { name?: string | null, artist?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, artist?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, author?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, book?: { name?: string | null, chapterCount?: number | string | null, author?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, narrator?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null } | null, narrator?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, podcast?: { name?: string | null, producer?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null } | null, releaseDate?: string | null, producer?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, episodeNumber?: number | string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, service?: { name?: string | null, id?: string | null, imageUrl?: string | null } | null, durationMillis?: number | string | null, trackNumber?: number | string | null, chapterNumber?: number | string | null, tags?: string[] | null, quality?: { bitDepth?: number | string | null, sampleRate?: number | string | null, codec?: string | null, lossless?: boolean | null, immersive?: boolean | null } | null, replayGain?: number | string | null } | null, deleted?: boolean | null, policies?: { canSkip?: boolean | null, canSkipBack?: boolean | null, canSkipToPrevious?: boolean | null, limitedSkips?: boolean | null, canSeek?: boolean | null, canSkipToItem?: boolean | null, canRepeat?: boolean | null, canRepeatOne?: boolean | null, canCrossfade?: boolean | null, canShuffle?: boolean | null, canResume?: boolean | null, pauseAtEndOfQueue?: boolean | null, refreshAuthWhilePaused?: boolean | null, showNNextTracks?: number | string | null, showNPreviousTracks?: number | string | null, isVisible?: boolean | null, notifyUserIntent?: boolean | null, pauseTtlSec?: number | string | null, playTtlSec?: number | string | null, pauseOnDuck?: boolean | null, skipsRemaining?: number | string | null } | null } | null"
+          },
+          {
+            "key": "nextItem",
+            "optional": true,
+            "type": "{ id?: string | null, track?: { type?: string | null, name?: string | null, mediaUrl?: string | null, imageUrl?: string | null, contentType?: string | null, album?: { name?: string | null, artist?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, artist?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, author?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, book?: { name?: string | null, chapterCount?: number | string | null, author?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, narrator?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null } | null, narrator?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, podcast?: { name?: string | null, producer?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null } | null, releaseDate?: string | null, producer?: { name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, tags?: string[] | null } | null, episodeNumber?: number | string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, service?: { name?: string | null, id?: string | null, imageUrl?: string | null } | null, durationMillis?: number | string | null, trackNumber?: number | string | null, chapterNumber?: number | string | null, tags?: string[] | null, quality?: { bitDepth?: number | string | null, sampleRate?: number | string | null, codec?: string | null, lossless?: boolean | null, immersive?: boolean | null } | null, replayGain?: number | string | null } | null, deleted?: boolean | null, policies?: { canSkip?: boolean | null, canSkipBack?: boolean | null, canSkipToPrevious?: boolean | null, limitedSkips?: boolean | null, canSeek?: boolean | null, canSkipToItem?: boolean | null, canRepeat?: boolean | null, canRepeatOne?: boolean | null, canCrossfade?: boolean | null, canShuffle?: boolean | null, canResume?: boolean | null, pauseAtEndOfQueue?: boolean | null, refreshAuthWhilePaused?: boolean | null, showNNextTracks?: number | string | null, showNPreviousTracks?: number | string | null, isVisible?: boolean | null, notifyUserIntent?: boolean | null, pauseTtlSec?: number | string | null, playTtlSec?: number | string | null, pauseOnDuck?: boolean | null, skipsRemaining?: number | string | null } | null } | null"
+          },
+          {
+            "key": "currentShow",
+            "optional": true,
+            "type": "{ name?: string | null, id?: { serviceId?: string | null, objectId?: string | null, accountId?: string | null } | null, imageUrl?: string | null, tags?: string[] | null } | null"
+          },
+          {
+            "key": "streamInfo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "playbackSession",
+            "optional": true,
+            "type": "{ clientId?: string | null, isSuspended?: boolean | null, accountId?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.playbackMetadata.subscribe",
+      "shortPath": "playbackMetadata.subscribe",
+      "description": "Start playbackMetadata notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playbackMetadata.unsubscribe",
+      "shortPath": "playbackMetadata.unsubscribe",
+      "description": "Stop playbackMetadata notifications for this target on the registered application callback.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playbackSession.createSession",
+      "shortPath": "playbackSession.createSession",
+      "description": "Start or join a playback session. This can displace another source.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ appId: string, appContext: string, accountId?: string, customData?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sessionState",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sessionCreated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "customData",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.playbackSession.loadCloudQueue",
+      "shortPath": "playbackSession.loadCloudQueue",
+      "description": "Load a cloud queue from your music service into the session. May start playback.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ queueBaseUrl: string, httpAuthorization?: string, useHttpAuthorizationForMedia?: boolean, itemId?: string, queueVersion?: string, positionMillis?: number, playOnCompletion?: boolean, trackMetadata?: { type?: string, name?: string, mediaUrl?: string, imageUrl?: string, contentType?: string, album?: { name: string, artist?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, artist?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, author?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, book?: { name: string, chapterCount?: number, author?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, narrator?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, id?: { serviceId?: string, objectId: string, accountId?: string } }, narrator?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, podcast?: { name: string, producer?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, id?: { serviceId?: string, objectId: string, accountId?: string } }, releaseDate?: string, producer?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, episodeNumber?: number, id?: { serviceId?: string, objectId: string, accountId?: string }, service?: { name?: string, id?: string, imageUrl?: string }, durationMillis?: number, trackNumber?: number, chapterNumber?: number, tags?: TAG_EXPLICIT[], quality?: { bitDepth?: number, sampleRate?: number, codec?: string, lossless?: boolean, immersive?: boolean }, replayGain?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playbackSession.loadStreamUrl",
+      "shortPath": "playbackSession.loadStreamUrl",
+      "description": "Replace the current source with a stream and optionally start playback.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ streamUrl: string, playOnCompletion?: boolean, stationMetadata?: { name?: string, type?: string, id?: { serviceId?: string, objectId: string, accountId?: string }, service?: { name?: string, id?: string, imageUrl?: string }, book?: { name: string, chapterCount?: number, author?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, narrator?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, id?: { serviceId?: string, objectId: string, accountId?: string } }, podcast?: { name: string, producer?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, id?: { serviceId?: string, objectId: string, accountId?: string } }, imageUrl?: string, tags?: TAG_EXPLICIT[] }, itemId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playbackSession.refreshCloudQueue",
+      "shortPath": "playbackSession.refreshCloudQueue",
+      "description": "Ask the group to fetch the latest queue from the music service.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playbackSession.seek",
+      "shortPath": "playbackSession.seek",
+      "description": "Seek to a position in the session queue item. Sonos has not published this request body. Fields follow the corresponding playback command.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ itemId?: string, positionMillis: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playbackSession.seekRelative",
+      "shortPath": "playbackSession.seekRelative",
+      "description": "Move within a session queue item by a signed offset. Sonos has not published this request body. Fields follow the corresponding playback command.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ itemId?: string, deltaMillis: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playbackSession.skipToItem",
+      "shortPath": "playbackSession.skipToItem",
+      "description": "Select a cloud queue item, optionally at a specific position.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ itemId: string, queueVersion?: string, positionMillis?: number, playOnCompletion?: boolean, trackMetadata?: { type?: string, name?: string, mediaUrl?: string, imageUrl?: string, contentType?: string, album?: { name: string, artist?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, artist?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, author?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, book?: { name: string, chapterCount?: number, author?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, narrator?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, id?: { serviceId?: string, objectId: string, accountId?: string } }, narrator?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, podcast?: { name: string, producer?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, id?: { serviceId?: string, objectId: string, accountId?: string } }, releaseDate?: string, producer?: { name: string, id?: { serviceId?: string, objectId: string, accountId?: string }, tags?: TAG_EXPLICIT[] }, episodeNumber?: number, id?: { serviceId?: string, objectId: string, accountId?: string }, service?: { name?: string, id?: string, imageUrl?: string }, durationMillis?: number, trackNumber?: number, chapterNumber?: number, tags?: TAG_EXPLICIT[], quality?: { bitDepth?: number, sampleRate?: number, codec?: string, lossless?: boolean, immersive?: boolean }, replayGain?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playbackSession.subscribe",
+      "shortPath": "playbackSession.subscribe",
+      "description": "Start playbackSession notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playbackSession.suspend",
+      "shortPath": "playbackSession.suspend",
+      "description": "Suspend the session and release control of the group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ queueVersion?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playbackSession.unsubscribe",
+      "shortPath": "playbackSession.unsubscribe",
+      "description": "Stop playbackSession notifications for this target on the registered application callback.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playerVolume.duck",
+      "shortPath": "playerVolume.duck",
+      "description": "Temporarily lower player volume, optionally for up to 60 seconds.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ durationMillis?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playerVolume.getVolume",
+      "shortPath": "playerVolume.getVolume",
+      "description": "Read player volume, mute and fixed state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volume",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "muted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "fixed",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.playerVolume.setMute",
+      "shortPath": "playerVolume.setMute",
+      "description": "Mute or unmute one player.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ muted: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playerVolume.setRelativeVolume",
+      "shortPath": "playerVolume.setRelativeVolume",
+      "description": "Change player volume by a signed amount and optionally change mute state.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ volumeDelta?: number, muted?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playerVolume.setVolume",
+      "shortPath": "playerVolume.setVolume",
+      "description": "Set player volume from 0 to 100 or change mute state.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ volume?: number, muted?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playerVolume.subscribe",
+      "shortPath": "playerVolume.subscribe",
+      "description": "Start playerVolume notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playerVolume.unduck",
+      "shortPath": "playerVolume.unduck",
+      "description": "Restore the volume after ducking.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playerVolume.unsubscribe",
+      "shortPath": "playerVolume.unsubscribe",
+      "description": "Stop playerVolume notifications for this target on the registered application callback.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playerId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playlists.getPlaylists",
+      "shortPath": "playlists.getPlaylists",
+      "description": "List saved playlists and their version for a household.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "householdId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "playlists",
+            "optional": false,
+            "type": "{ id?: string | null, name?: string | null, type?: string | null, trackCount?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sonos.api.playlists.loadPlaylist",
+      "shortPath": "playlists.loadPlaylist",
+      "description": "Load a playlist, appending by default. Playback can start immediately.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ playlistId: string, action?: APPEND | INSERT | INSERT_NEXT | PLAY_NOW, playModes?: { repeat?: boolean, repeatOne?: boolean, shuffle?: boolean, crossfade?: boolean }, playOnCompletion?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playlists.replaceQueue",
+      "shortPath": "playlists.replaceQueue",
+      "description": "Replace the entire queue with this playlist. Playback can start immediately.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ playlistId: string, action: REPLACE, playModes?: { repeat?: boolean, repeatOne?: boolean, shuffle?: boolean, crossfade?: boolean }, playOnCompletion?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playlists.subscribe",
+      "shortPath": "playlists.subscribe",
+      "description": "Start playlists notifications for this target on the registered application callback. Register a callback on the developer app first or Sonos returns 403. Renew within three days.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "householdId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "sonos.api.playlists.unsubscribe",
+      "shortPath": "playlists.unsubscribe",
+      "description": "Stop playlists notifications for this target on the registered application callback.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "householdId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "sonos.webhooks.audioClip.audioClipStatus",
+      "shortPath": "audioClip.audioClipStatus",
+      "description": "Signed audioClip.audioClipStatus target and sequence. Fetch current state using the connected account.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ sequence: string, namespace: string, type: string, targetType: string, targetId: string }",
+      "usageExample": "sonos({\n    webhookHooks: {\n        audioClip: {\n            audioClipStatus: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sonos.webhooks.favorites.favoritesVersionChange",
+      "shortPath": "favorites.favoritesVersionChange",
+      "description": "Signed favorites.favoritesVersionChange target and sequence. Fetch current state using the connected account.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ sequence: string, namespace: string, type: string, targetType: string, targetId: string }",
+      "usageExample": "sonos({\n    webhookHooks: {\n        favorites: {\n            favoritesVersionChange: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sonos.webhooks.groups.coordinatorChanged",
+      "shortPath": "groups.coordinatorChanged",
+      "description": "Signed groups.coordinatorChanged target and sequence. Fetch current state using the connected account.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ sequence: string, namespace: string, type: string, targetType: string, targetId: string }",
+      "usageExample": "sonos({\n    webhookHooks: {\n        groups: {\n            coordinatorChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sonos.webhooks.groups.groups",
+      "shortPath": "groups.groups",
+      "description": "Signed groups.groups target and sequence. Fetch current state using the connected account.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ sequence: string, namespace: string, type: string, targetType: string, targetId: string }",
+      "usageExample": "sonos({\n    webhookHooks: {\n        groups: {\n            groups: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sonos.webhooks.groupVolume.groupVolume",
+      "shortPath": "groupVolume.groupVolume",
+      "description": "Signed groupVolume.groupVolume target and sequence. Fetch current state using the connected account.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ sequence: string, namespace: string, type: string, targetType: string, targetId: string }",
+      "usageExample": "sonos({\n    webhookHooks: {\n        groupVolume: {\n            groupVolume: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sonos.webhooks.playback.playbackError",
+      "shortPath": "playback.playbackError",
+      "description": "Signed playback.playbackError target and sequence. Fetch current state using the connected account.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ sequence: string, namespace: string, type: string, targetType: string, targetId: string }",
+      "usageExample": "sonos({\n    webhookHooks: {\n        playback: {\n            playbackError: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sonos.webhooks.playback.playbackStatus",
+      "shortPath": "playback.playbackStatus",
+      "description": "Signed playback.playbackStatus target and sequence. Fetch current state using the connected account.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ sequence: string, namespace: string, type: string, targetType: string, targetId: string }",
+      "usageExample": "sonos({\n    webhookHooks: {\n        playback: {\n            playbackStatus: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sonos.webhooks.playbackMetadata.playbackMetadataStatus",
+      "shortPath": "playbackMetadata.playbackMetadataStatus",
+      "description": "Signed playbackMetadata.playbackMetadataStatus target and sequence. Fetch current state using the connected account.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ sequence: string, namespace: string, type: string, targetType: string, targetId: string }",
+      "usageExample": "sonos({\n    webhookHooks: {\n        playbackMetadata: {\n            playbackMetadataStatus: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sonos.webhooks.playbackSession.sessionError",
+      "shortPath": "playbackSession.sessionError",
+      "description": "Signed playbackSession.sessionError target and sequence. Fetch current state using the connected account.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ sequence: string, namespace: string, type: string, targetType: string, targetId: string }",
+      "usageExample": "sonos({\n    webhookHooks: {\n        playbackSession: {\n            sessionError: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sonos.webhooks.playbackSession.sessionInfo",
+      "shortPath": "playbackSession.sessionInfo",
+      "description": "Signed playbackSession.sessionInfo target and sequence. Fetch current state using the connected account.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ sequence: string, namespace: string, type: string, targetType: string, targetId: string }",
+      "usageExample": "sonos({\n    webhookHooks: {\n        playbackSession: {\n            sessionInfo: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sonos.webhooks.playerVolume.playerVolume",
+      "shortPath": "playerVolume.playerVolume",
+      "description": "Signed playerVolume.playerVolume target and sequence. Fetch current state using the connected account.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ sequence: string, namespace: string, type: string, targetType: string, targetId: string }",
+      "usageExample": "sonos({\n    webhookHooks: {\n        playerVolume: {\n            playerVolume: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sonos.webhooks.playlists.playlistsVersionChange",
+      "shortPath": "playlists.playlistsVersionChange",
+      "description": "Signed playlists.playlistsVersionChange target and sequence. Fetch current state using the connected account.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ sequence: string, namespace: string, type: string, targetType: string, targetId: string }",
+      "usageExample": "sonos({\n    webhookHooks: {\n        playlists: {\n            playlistsVersionChange: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

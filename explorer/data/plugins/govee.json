@@ -1,0 +1,225 @@
+{
+  "id": "govee",
+  "displayName": "Govee",
+  "description": "List Govee lights and appliances, inspect state and scenes, and control supported capabilities.",
+  "npmPackageName": "@corsair-dev/govee",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 5,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "home",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Govee API key from Govee Home → Settings"
+      }
+    },
+    "check": {
+      "op": "devices.list"
+    }
+  },
+  "api": [
+    {
+      "path": "govee.api.devices.control",
+      "shortPath": "devices.control",
+      "description": "Change a device or group immediately. Copy type and instance from devices.list and use a supported value. Confirm the target and read state before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "device",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "capability",
+            "optional": false,
+            "type": "{ type: string, instance: string, value: string | number | boolean | Record<string, JsonValue> | JsonValue[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "govee.api.devices.getState",
+      "shortPath": "devices.getState",
+      "description": "Read the latest reported state of a device. Check the online capability before acting on cached values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "device",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "200"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ sku: string, device: string, deviceName?: string | null, type?: string | null, capabilities: { type: string, instance: string, parameters?: { dataType?: string, options?: JsonValue[] } | null, state?: { value: JsonValue } | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "govee.api.devices.list",
+      "shortPath": "devices.list",
+      "description": "List devices and existing groups. Use sku and device to read status. Each capability lists supported options, values or ranges.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "200"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ sku: string, device: string, deviceName?: string | null, type?: string | null, capabilities: { type: string, instance: string, parameters?: { dataType?: string, options?: JsonValue[] } | null, state?: { value: JsonValue } | null }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "govee.api.scenes.listDiy",
+      "shortPath": "scenes.listDiy",
+      "description": "Read custom scenes and their numeric diyScene values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "device",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "200"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ sku: string, device: string, deviceName?: string | null, type?: string | null, capabilities: { type: string, instance: string, parameters?: { dataType?: string, options?: JsonValue[] } | null, state?: { value: JsonValue } | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "govee.api.scenes.listDynamic",
+      "shortPath": "scenes.listDynamic",
+      "description": "List dynamic scene options. Use the returned value object in a lightScene control.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sku",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "device",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "200"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ sku: string, device: string, deviceName?: string | null, type?: string | null, capabilities: { type: string, instance: string, parameters?: { dataType?: string, options?: JsonValue[] } | null, state?: { value: JsonValue } | null }[] }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

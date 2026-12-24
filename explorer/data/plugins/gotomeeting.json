@@ -1,0 +1,4114 @@
+{
+  "id": "gotomeeting",
+  "displayName": "GoTo Meeting",
+  "description": "Schedule GoTo meetings, webinars and training sessions, register attendees, and review attendance, recordings and surveys.",
+  "npmPackageName": "@corsair-dev/gotomeeting",
+  "authTypes": ["oauth_2"],
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 97,
+    "webhooks": 5,
+    "db": 0
+  },
+  "docsUrl": "https://developer.goto.com/GoToMeetingV1/",
+  "category": "calendar",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "gotomeeting.api.coorganizers.invite",
+      "shortPath": "coorganizers.invite",
+      "description": "Invite co-organizers and give them access to manage this webinar.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ external: boolean, organizerKey?: string | number, givenName?: string, email?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ joinLink?: string | null, email?: string | null, memberKey?: string | number | null, external?: boolean | null, surname?: string | null, givenName?: string | null }[] | null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.coorganizers.list",
+      "shortPath": "coorganizers.list",
+      "description": "Returns the co-organizers for the specified webinar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ joinLink?: string | null, email?: string | null, memberKey?: string | number | null, external?: boolean | null, surname?: string | null, givenName?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.coorganizers.remove",
+      "shortPath": "coorganizers.remove",
+      "description": "Remove the co-organizer and revoke webinar access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "coorganizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "external",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.coorganizers.resendInvitation",
+      "shortPath": "coorganizers.resendInvitation",
+      "description": "Send another invitation email to a co-organizer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "coorganizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "external",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.identity.me",
+      "shortPath": "identity.me",
+      "description": "Identify the signed-in user. Use id as organizerKey or userKey and select an account from the returned accounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "{ givenName?: string | null, familyName?: string | null } | null"
+          },
+          {
+            "key": "accounts",
+            "optional": true,
+            "type": "{ id?: string | number | null, key?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetingReports.groupAttendees",
+      "shortPath": "meetingReports.groupAttendees",
+      "description": "Returns all attendees for all meetings within specified date range held by organizers within the specified group. Use a group key from GoTo Admin.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ lastName?: string | null, groupName?: string | null, numAttendees?: number | null, attendeeName?: string | null, subject?: string | null, endTime?: string | null, conferenceCallInfo?: string | null, organizerkey?: string | number | null, startTime?: string | null, meetingInstanceKey?: string | number | null, duration?: number | null, joinTime?: string | null, email?: string | null, leaveTime?: string | null, attendeeEmail?: string | null, organizerKey?: string | number | null, meetingId?: string | number | null, meetingType?: string | null, firstName?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetingReports.groupHistory",
+      "shortPath": "meetingReports.groupHistory",
+      "description": "Get historical meetings for the specified group that started within the specified date/time range. Use a group key from GoTo Admin.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startTime?: string | null, endTime?: string | null, lastName?: string | null, duration?: string | null, numAttendees?: string | null, accountKey?: string | number | null, email?: string | null, subject?: string | null, locale?: string | null, organizerKey?: string | number | null, meetingId?: string | number | \"\" | null, meetingType?: string | null, firstName?: string | null, groupName?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetingReports.groupUpcoming",
+      "shortPath": "meetingReports.groupUpcoming",
+      "description": "Get upcoming meetings for a specified group. Use a group key from GoTo Admin.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startTime?: string | null, endTime?: string | null, lastName?: string | null, accountKey?: string | number | null, passwordRequired?: string | null, email?: string | null, status?: string | null, subject?: string | null, locale?: string | null, organizerKey?: string | number | null, meetingId?: string | number | null, meetingType?: string | null, firstName?: string | null, groupName?: string | null, joinURL?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetingReports.organizerAttendees",
+      "shortPath": "meetingReports.organizerAttendees",
+      "description": "Lists all attendees for all meetings within a specified date range for a specified organizer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ lastName?: string | null, groupName?: string | null, numAttendees?: number | null, attendeeName?: string | null, subject?: string | null, endTime?: string | null, conferenceCallInfo?: string | null, organizerkey?: string | number | null, startTime?: string | null, meetingInstanceKey?: string | number | null, duration?: number | null, newMeetingId?: string | number | null, email?: string | null, joinTime?: string | null, name?: string | null, leaveTime?: string | null, attendeeEmail?: string | null, meetingId?: string | number | null, meetingType?: string | null, firstName?: string | null, newStartTime?: string[] | null, newEndTime?: string[] | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetingReports.organizerHistory",
+      "shortPath": "meetingReports.organizerHistory",
+      "description": "Get historical meetings for the specified organizer that started within the specified date/time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startTime?: string | null, lastName?: string | null, duration?: string | null, numAttendees?: string | null, accountKey?: string | number | null, email?: string | null, sessionId?: string | number | null, subject?: string | null, locale?: string | null, organizerKey?: string | number | null, meetingId?: string | number | null, meetingType?: string | null, firstName?: string | null, endTime?: string | null, conferenceCallInfo?: string | null, recording?: { transcriptUrl?: string | null, aiSummaryUrl?: string | null, recordingName?: string | null, recordingId?: string | number | null, downloadUrl?: string | null, fileSize?: number | null, shareUrl?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetingReports.organizerUpcoming",
+      "shortPath": "meetingReports.organizerUpcoming",
+      "description": "Get upcoming meetings for a specified organizer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startTime?: string | null, endTime?: string | null, lastName?: string | null, accountKey?: string | number | null, passwordRequired?: string | null, email?: string | null, status?: string | null, subject?: string | null, locale?: string | null, organizerKey?: string | number | null, meetingId?: string | number | null, meetingType?: string | null, firstName?: string | null, conferenceCallInfo?: string | null, joinURL?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetings.attendees",
+      "shortPath": "meetings.attendees",
+      "description": "List all attendees for specified meetingId of historical meeting.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ lastName?: string | null, groupName?: string | null, numAttendees?: number | null, attendeeName?: string | null, subject?: string | null, endTime?: string | null, conferenceCallInfo?: string | null, organizerkey?: string | number | null, startTime?: string | null, meetingInstanceKey?: string | number | null, duration?: number | null, email?: string | null, joinTime?: string | null, name?: string | null, leaveTime?: string | null, attendeeEmail?: string | null, meetingId?: string | number | null, meetingType?: string | null, firstName?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetings.cancel",
+      "shortPath": "meetings.cancel",
+      "description": "Cancel and delete the meeting. Participants lose access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetings.create",
+      "shortPath": "meetings.create",
+      "description": "Create a meeting without granting co-organizer access or sending invitations. Returns the meeting ID and join URL.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subject: string, starttime: string, endtime: string, passwordrequired: boolean, conferencecallinfo: string, timezonekey?: string | number, meetingtype: immediate | recurring | scheduled }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ joinURL?: string | null, meetingid?: string | number | null, maxParticipants?: number | null, uniqueMeetingId?: string | number | null, conferenceCallInfo?: string | null }[] | null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetings.createWithCoorganizers",
+      "shortPath": "meetings.createWithCoorganizers",
+      "description": "Create a meeting and grant the selected co-organizers permission to start it on your behalf.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subject: string, starttime: string, endtime: string, passwordrequired: boolean, conferencecallinfo: string, timezonekey?: string | number, meetingtype: immediate | recurring | scheduled, coorganizerKeys?: (string | number)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ joinURL?: string | null, meetingid?: string | number | null, maxParticipants?: number | null, uniqueMeetingId?: string | number | null, conferenceCallInfo?: string | null }[] | null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetings.get",
+      "shortPath": "meetings.get",
+      "description": "Returns the meeting details for the specified meeting.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "({ startTime?: string | null, endTime?: string | null, duration?: number | null, createTime?: string | null, passwordRequired?: string | null, status?: string | null, subject?: string | null, conferenceCallInfo?: string | null, maxParticipants?: number | null, meetingId?: string | number | null, meetingKey?: string | number | null, meetingType?: string | null, uniqueMeetingId?: string | number | null, coorganizerKeys?: (string | number)[] | null, joinURL?: string | null } | { startTime?: string | null, endTime?: string | null, duration?: string | null, createTime?: string | null, passwordRequired?: string | null, status?: string | null, subject?: string | null, conferenceCallInfo?: string | null, maxParticipants?: number | null, meetingId?: string | number | null, meetingKey?: string | number | null, meetingType?: string | null, uniqueMeetingId?: string | number | null, coorganizerKeys?: (string | number)[] | null, joinURL?: string | null })[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetings.getHostUrl",
+      "shortPath": "meetings.getHostUrl",
+      "description": "Issue a private host URL that starts the meeting without a login. Anyone with this link can host the meeting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hostURL",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetings.history",
+      "shortPath": "meetings.history",
+      "description": "Get historical meetings for the currently authenticated organizer that started within the specified date/time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startTime?: string | null, lastName?: string | null, duration?: string | null, numAttendees?: string | null, accountKey?: string | number | null, email?: string | null, sessionId?: string | number | null, subject?: string | null, locale?: string | null, organizerKey?: string | number | null, meetingId?: string | number | null, meetingType?: string | null, firstName?: string | null, endTime?: string | null, conferenceCallInfo?: string | null, recording?: { transcriptUrl?: string | null, aiSummaryUrl?: string | null, recordingName?: string | null, recordingId?: string | number | null, downloadUrl?: string | null, fileSize?: number | null, shareUrl?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetings.historyById",
+      "shortPath": "meetings.historyById",
+      "description": "Get past sessions for a meeting ID. Ongoing meetings are excluded and licensed admins can query only their own meetings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "firstResult",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startTime?: string | null, lastName?: string | null, duration?: string | null, numAttendees?: string | null, accountKey?: string | number | null, email?: string | null, sessionId?: string | number | null, subject?: string | null, locale?: string | null, organizerKey?: string | number | null, meetingId?: string | number | null, meetingType?: string | null, firstName?: string | null, endTime?: string | null, conferenceCallInfo?: string | null, recording?: { transcriptUrl?: string | null, aiSummaryUrl?: string | null, recordingName?: string | null, recordingId?: string | number | null, downloadUrl?: string | null, fileSize?: number | null, shareUrl?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetings.profile",
+      "shortPath": "meetings.profile",
+      "description": "Get a profile meeting using the userKey from identity.me.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ userKey?: string | number | null, meetingId?: string | number | null, profileId?: string | number | null, theme?: string | null, showMeetMePage?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetings.replace",
+      "shortPath": "meetings.replace",
+      "description": "Replace the meeting definition including time, password requirement and co-organizer access. Include all settings you want to keep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subject: string, starttime: string, endtime: string, passwordrequired: boolean, conferencecallinfo: string, timezonekey?: string | number, meetingtype: immediate | recurring | scheduled, coorganizerKeys?: (string | number)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetings.upcoming",
+      "shortPath": "meetings.upcoming",
+      "description": "Gets upcoming meetings for the current authenticated organizer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startTime?: string | null, endTime?: string | null, lastName?: string | null, accountKey?: string | number | null, passwordRequired?: string | null, email?: string | null, status?: string | null, subject?: string | null, locale?: string | null, organizerKey?: string | number | null, meetingId?: string | number | null, meetingType?: string | null, firstName?: string | null, conferenceCallInfo?: string | null, joinURL?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetingSessions.deleteRecordings",
+      "shortPath": "meetingSessions.deleteRecordings",
+      "description": "Permanently delete the recordings for a meeting session. Find sessionId in meeting history.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetingSessions.remove",
+      "shortPath": "meetingSessions.remove",
+      "description": "Delete a meeting session and its history permanently. Find sessionId in meeting history.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.meetingSessions.removeAttendees",
+      "shortPath": "meetingSessions.removeAttendees",
+      "description": "Permanently remove the attendance records for a session. Find sessionId in meeting history.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.panelists.invite",
+      "shortPath": "panelists.invite",
+      "description": "Invite panelists by email and grant webinar panelist access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, name: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, email?: string | null, joinLink?: string | null, panelistKey?: string | number | null }[] | null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.panelists.list",
+      "shortPath": "panelists.list",
+      "description": "Retrieves all the panelists for a specific webinar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ joinLink?: string | null, lastName?: string | null, email?: string | null, name?: string | null, panelistId?: string | number | null, firstName?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.panelists.remove",
+      "shortPath": "panelists.remove",
+      "description": "Remove the panelist and revoke access to the webinar.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "panelistKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.panelists.resendInvitation",
+      "shortPath": "panelists.resendInvitation",
+      "description": "Send another invitation email to the panelist.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "panelistKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.recordings.list",
+      "shortPath": "recordings.list",
+      "description": "Get all the recording assets associated with online recordings of the webinarKey.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, recordingAssetKey?: string | number | null, productName?: string | null, createTime?: string | null, creatorKey?: string | number | null, accountKey?: string | number | null, totalReferenceCount?: number | null, mp4DownloadUrl?: string | null, transcriptDownloadUrl?: string | null, recordingShareUrl?: string | null, webinarKey?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.recordings.search",
+      "shortPath": "recordings.search",
+      "description": "Search completed recordings for the signed-in organizer. Recordings and transcripts come back as download links. Optional includes adds sharing links or webinar keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "(recordingShareUrl | webinarKey)[]"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ accountKey: string | number, name?: string, sortField?: string, sortOrder?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_embedded",
+            "optional": false,
+            "type": "{ recordingAssets: { name?: string | null, recordingAssetKey?: string | number | null, productName?: string | null, createTime?: string | null, creatorKey?: string | number | null, accountKey?: string | number | null, totalReferenceCount?: number | null, mp4DownloadUrl?: string | null, transcriptDownloadUrl?: string | null, recordingShareUrl?: string | null, webinarKey?: string | number | null }[] }"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ size?: number | null, totalElements?: number | null, totalPages?: number | null, number?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.recordings.searchForAccount",
+      "shortPath": "recordings.searchForAccount",
+      "description": "Search recordings across an account with administrator access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "includes",
+            "optional": true,
+            "type": "(recordingShareUrl | webinarKey)[]"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organizerKey: string | number, name?: string, sortField?: string, sortOrder?: string, fromTime?: string, toTime?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_embedded",
+            "optional": false,
+            "type": "{ recordingAssets: { name?: string | null, recordingAssetKey?: string | number | null, productName?: string | null, createTime?: string | null, creatorKey?: string | number | null, accountKey?: string | number | null, totalReferenceCount?: number | null, mp4DownloadUrl?: string | null, transcriptDownloadUrl?: string | null, recordingShareUrl?: string | null, webinarKey?: string | number | null }[] }"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ size?: number | null, totalElements?: number | null, totalPages?: number | null, number?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.registrants.cancel",
+      "shortPath": "registrants.cancel",
+      "description": "Cancel the registration and revoke access to the webinar.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.registrants.fields",
+      "shortPath": "registrants.fields",
+      "description": "Retrieve required, optional registration, and custom questions for a specified webinar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "questions",
+            "optional": true,
+            "type": "{ questionKey?: string | number | null, question?: string | null, required?: boolean | null, type?: string | null, maxSize?: number | null, answers?: JsonValue[] | null }[] | null"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ field?: string | null, answers?: JsonValue[] | null, required?: boolean | null, maxSize?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.registrants.get",
+      "shortPath": "registrants.get",
+      "description": "Retrieve registration details for a specific registrant.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registrantKey",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "registrationDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "joinUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "zipCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numberOfEmployees",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "jobTitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "purchasingRole",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "implementationTimeFrame",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "purchasingTimeFrame",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "questionsAndComments",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "employeeCount",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unsubscribed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "responses",
+            "optional": true,
+            "type": "{ answer?: string | null, question?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.registrants.list",
+      "shortPath": "registrants.list",
+      "description": "Retrieve registration details for all registrants of a specific webinar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ lastName?: string | null, email?: string | null, firstName?: string | null, registrantKey?: string | number | null, registrationDate?: string | null, status?: string | null, joinUrl?: string | null, timeZone?: string | null }[] | { data: { lastName?: string | null, email?: string | null, firstName?: string | null, registrantKey?: string | number | null, registrationDate?: string | null, status?: string | null, joinUrl?: string | null, timeZone?: string | null }[], total?: number | null, page?: number | null, limit?: number | null, pageSize?: number | null }"
+      }
+    },
+    {
+      "path": "gotomeeting.api.registrants.register",
+      "shortPath": "registrants.register",
+      "description": "Register an attendee and send confirmation unless the organizer disabled it. resendConfirmation can email a prior registrant again. Check registrants.fields for custom answers. Requires an eligible GoTo Webinar plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "resendConfirmation",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ firstName: string, lastName: string, email: string, source?: string, address?: string, city?: string, state?: string, zipCode?: string, country?: string, phone?: string, organization?: string, jobTitle?: string, questionsAndComments?: string, industry?: string, numberOfEmployees?: string, purchasingTimeFrame?: string, purchasingRole?: string, responses?: { questionKey: number | string, responseText?: string, answerKey?: number | string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "registrantKey",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "joinUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingRecordings.downloadUrl",
+      "shortPath": "trainingRecordings.downloadUrl",
+      "description": "Return the private HTTPS recording download URL. The client does not forward credentials to the redirect target.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "recordingId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingRecordings.list",
+      "shortPath": "trainingRecordings.list",
+      "description": "Retrieves all online recordings for a given training.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordingList",
+            "optional": true,
+            "type": "{ recordingId?: string | number | null, name?: string | null, description?: string | null, registrationUrl?: string | null, downloadUrl?: string | null, startDate?: string | null, endDate?: string | null }[] | null"
+          },
+          {
+            "key": "trainingKey",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingRegistrants.cancel",
+      "shortPath": "trainingRegistrants.cancel",
+      "description": "Cancel this attendee’s registration for the entire training.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingRegistrants.get",
+      "shortPath": "trainingRegistrants.get",
+      "description": "Retrieve registration details for a specific training registrant.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "givenName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "surname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registrationDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "joinUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confirmationUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registrantKey",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "zipCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "jobTitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "questionsAndComments",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "responses",
+            "optional": true,
+            "type": "{ question?: string | null, answer?: JsonValue[] | null, text?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingRegistrants.list",
+      "shortPath": "trainingRegistrants.list",
+      "description": "Retrieve registration details for all registrants of a specific training.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ email?: string | null, givenName?: string | null, surname?: string | null, status?: string | null, registrationDate?: string | null, joinUrl?: string | null, confirmationUrl?: string | null, registrantKey?: string | number | null, timeZone?: string | null, address?: string | null, city?: string | null, state?: string | null, zipCode?: string | null, country?: string | null, phone?: string | null, organization?: string | null, jobTitle?: string | null, questionsAndComments?: string | null, responses?: { question?: string | null, answer?: JsonValue | null, text?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingRegistrants.register",
+      "shortPath": "trainingRegistrants.register",
+      "description": "Register an attendee for the whole training. GoTo can send a confirmation email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, givenName: string, surname: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "joinUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confirmationUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registrantKey",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingReports.attendees",
+      "shortPath": "trainingReports.attendees",
+      "description": "Retrieves a list of registrants from a specific completed training session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ givenName?: string | null, surname?: string | null, email?: string | null, timeInSession?: number | null, inSessionTimes?: { joinTime?: string | null, leaveTime?: string | null, timeInPartOfSession?: number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingReports.polls",
+      "shortPath": "trainingReports.polls",
+      "description": "This API retrieves a list of polls associated with a specified training key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "(questionnaireKey | questionnaireVersion)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ questionnaireKey?: string | number | null, questionnaireValue?: string | null, questionnaireName?: string | null, createdBy?: string | null }[]"
+          },
+          {
+            "key": "currentPage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalItems",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingReports.pollSubmissions",
+      "shortPath": "trainingReports.pollSubmissions",
+      "description": "This API retrieves detailed submissions data for polls based on training key, session key, questionnaire key, and version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "questionnaireKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "questionnaireVersion",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "(questionnaireKey | questionnaireVersion | questionVersion | deliveryTime | questionKey | questionType | userKey)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ questionKey?: string | number | null, questionVersion?: string | null, questionText?: string | null, questionType?: string | null, userKey?: string | number | null, deliveryTime?: string | null, answer?: { selectedOptions?: JsonValue | null } | null }[]"
+          },
+          {
+            "key": "currentPage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalItems",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingReports.sessions",
+      "shortPath": "trainingReports.sessions",
+      "description": "This call returns all session details over a given date range for a given organizer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ startDate: string, endDate: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sessionKey?: string | number | null, trainingName?: string | null, sessionStartTime?: string | null, sessionEndTime?: string | null, attendanceCount?: number | null, duration?: number | null, organizers?: { organizerKey?: string | number | null, email?: string | null, givenName?: string | null, surname?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingReports.sessionsByTraining",
+      "shortPath": "trainingReports.sessionsByTraining",
+      "description": "Retrieves session details for a given training.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sessionKey?: string | number | null, trainingName?: string | null, sessionStartTime?: string | null, sessionEndTime?: string | null, attendanceCount?: number | null, duration?: number | null, organizers?: { organizerKey?: string | number | null, email?: string | null, givenName?: string | null, surname?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingReports.surveys",
+      "shortPath": "trainingReports.surveys",
+      "description": "This API retrieves a list of surveys associated with a specified training key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "(questionnaireKey | questionnaireVersion)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ questionnaireKey?: string | number | null, questionnaireValue?: string | null, questionnaireName?: string | null, createdBy?: string | null }[]"
+          },
+          {
+            "key": "currentPage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalItems",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingReports.surveySubmissions",
+      "shortPath": "trainingReports.surveySubmissions",
+      "description": "This API retrieves detailed submissions data for survey based on training key, session key, questionnaire key, and version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "questionnaireKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "questionnaireVersion",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "(questionnaireKey | questionnaireVersion | questionVersion | deliveryTime | questionKey | questionType | userKey)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ questionKey?: string | number | null, questionVersion?: string | null, questionText?: string | null, questionType?: string | null, userKey?: string | number | null, deliveryTime?: string | null, answer?: { answerText?: string | null, selectedOptions?: JsonValue | null } | null }[]"
+          },
+          {
+            "key": "currentPage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalItems",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingReports.tests",
+      "shortPath": "trainingReports.tests",
+      "description": "This API retrieves a list of tests associated with a specified training key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "(questionnaireKey | questionnaireVersion)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ questionnaireKey?: string | number | null, questionnaireValue?: string | null, questionnaireName?: string | null, createdBy?: string | null }[]"
+          },
+          {
+            "key": "currentPage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalItems",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainingReports.testSubmissions",
+      "shortPath": "trainingReports.testSubmissions",
+      "description": "This API retrieves detailed submissions data for tests based on training key, session key, questionnaire key, and version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "questionnaireKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "questionnaireVersion",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "(questionnaireKey | questionnaireVersion | questionVersion | deliveryTime | questionKey | questionType | userKey)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ questionKey?: string | number | null, questionVersion?: string | null, questionText?: string | null, questionType?: string | null, userKey?: string | number | null, deliveryTime?: string | null, answer?: { answerText?: string | null, selectedOptions?: JsonValue | null, isCorrect?: boolean | null } | null }[]"
+          },
+          {
+            "key": "currentPage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalItems",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainings.cancel",
+      "shortPath": "trainings.cancel",
+      "description": "Cancel the entire training and its sessions for all registrants.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainings.create",
+      "shortPath": "trainings.create",
+      "description": "Schedule a training. Adding other organizers grants them access and can notify them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, timeZone: string, times: { startDate: string, endDate: string }[], registrationSettings?: { disableConfirmationEmail: boolean, disableWebRegistration: boolean }, organizers?: (number | string)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | number | \"\" | null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainings.get",
+      "shortPath": "trainings.get",
+      "description": "Uses the organizer key and training key to retrieve information on a scheduled training.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trainingId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "times",
+            "optional": true,
+            "type": "{ startDate?: string | null, endDate?: string | null }[] | null"
+          },
+          {
+            "key": "organizers",
+            "optional": true,
+            "type": "{ organizerKey?: string | number | null, email?: string | null, givenName?: string | null, surname?: string | null }[] | null"
+          },
+          {
+            "key": "creatorKey",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "registrationSettings",
+            "optional": true,
+            "type": "{ disableConfirmationEmail?: boolean | string | null, disableWebRegistration?: boolean | string | null } | null"
+          },
+          {
+            "key": "trainingKey",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainings.getHostUrl",
+      "shortPath": "trainings.getHostUrl",
+      "description": "Issue a private host URL that starts training without a login. Anyone with it can host.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hostURL",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainings.getManageUrl",
+      "shortPath": "trainings.getManageUrl",
+      "description": "Retrieves a direct URL to the admin portal for a specific training.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainings.getStartUrl",
+      "shortPath": "trainings.getStartUrl",
+      "description": "Retrieves a URL that can be used to start a training.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainings.list",
+      "shortPath": "trainings.list",
+      "description": "Retrieves all scheduled trainings for a given organizer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ trainingId?: string | number | null, name?: string | null, description?: string | null, timeZone?: string | null, times?: { startDate?: string | null, endDate?: string | null }[] | null, organizers?: { organizerKey?: string | number | null, email?: string | null, givenName?: string | null, surname?: string | null }[] | null, creatorKey?: string | number | null, registrationSettings?: { disableConfirmationEmail?: boolean | string | null, disableWebRegistration?: boolean | string | null } | null, trainingKey?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainings.organizers",
+      "shortPath": "trainings.organizers",
+      "description": "Retrieves organizer details for a specific training.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ organizerKey?: string | number | null, email?: string | null, givenName?: string | null, surname?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainings.replaceOrganizers",
+      "shortPath": "trainings.replaceOrganizers",
+      "description": "Replace the full organizer list on a multi-user account with sharing enabled. The scheduling organizer must stay. Omitted organizers lose access. notifyOrganizers sends an email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organizers: (number | string)[], notifyOrganizers?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainings.schedule",
+      "shortPath": "trainings.schedule",
+      "description": "Schedule training for the current organizer without inviting others or changing registration settings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, timeZone: string, times: { startDate: string, endDate: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | number | \"\" | null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainings.updateDetails",
+      "shortPath": "trainings.updateDetails",
+      "description": "Edit the training name and description. Include the existing description to keep it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainings.updateRegistration",
+      "shortPath": "trainings.updateRegistration",
+      "description": "Change who can register and whether confirmation emails are sent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ disableConfirmationEmail: boolean, disableWebRegistration: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.trainings.updateTimes",
+      "shortPath": "trainings.updateTimes",
+      "description": "Replace the session schedule. Supply every session to keep. notifyTrainers and notifyRegistrants send email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "trainingKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeZone: string, times: { startDate: string, endDate: string }[], notifyRegistrants?: boolean, notifyTrainers?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifiedRegistrants",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "notifiedTrainers",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarHooks.createSigningKey",
+      "shortPath": "webinarHooks.createSigningKey",
+      "description": "Create a signing key for your whole GoTo developer application. This can invalidate existing webhook signatures. Needs your own GoTo app, not a one-click connection. Store the returned value securely immediately.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ validFrom?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "validFrom",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarHooks.get",
+      "shortPath": "webinarHooks.get",
+      "description": "Get a webhook by webhookKey for the requesting user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callbackUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "eventName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "eventVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhookKey",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarHooks.getSubscription",
+      "shortPath": "webinarHooks.getSubscription",
+      "description": "Get a user subscription by userSubscriptionKey for the requesting user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userSubscriptionsKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callbackUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "eventName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "eventVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhookKey",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userSubscriptionKey",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userSubscriptionState",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "activationState",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarHooks.list",
+      "shortPath": "webinarHooks.list",
+      "description": "Get the list of webhooks by product for the requesting user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "g2w"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_embedded",
+            "optional": false,
+            "type": "{ webhooks: { callbackUrl?: string | null, eventName?: string | null, eventVersion?: string | null, product?: string | null, webhookKey?: string | number | null, state?: string | null, createTime?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarHooks.listSubscriptions",
+      "shortPath": "webinarHooks.listSubscriptions",
+      "description": "Get the list of user subscriptions by product for the requesting user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "g2w"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_embedded",
+            "optional": false,
+            "type": "{ userSubscriptions: { callbackUrl?: string | null, eventName?: string | null, eventVersion?: string | null, product?: string | null, webhookKey?: string | number | null, userSubscriptionKey?: string | number | null, userSubscriptionState?: string | null, activationState?: string | null, createTime?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.attendees",
+      "shortPath": "webinars.attendees",
+      "description": "Returns all attendees for all sessions of the specified webinar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_embedded",
+            "optional": false,
+            "type": "{ attendeeParticipationResponses: { registrantKey?: string | number | null, sessionKey?: string | number | null, email?: string | null, attendanceTimeInSeconds?: number | null, attendance?: JsonValue | null, firstName?: string | null, lastName?: string | null }[] }"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ size?: number | null, totalElements?: number | null, totalPages?: number | null, number?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.cancel",
+      "shortPath": "webinars.cancel",
+      "description": "Cancel a webinar. By default all sessions in the series are deleted. Set deleteAll to false for a single session. sendCancellationEmails emails registrants.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sendCancellationEmails",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "deleteAll",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.copy",
+      "shortPath": "webinars.copy",
+      "description": "Copy a webinar including its session and email settings. This can schedule participant messages.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subject?: string, description?: string, type?: string, recordingAssetKey?: string | number, isOndemand?: boolean, locale?: en_US | de_DE | es_ES | fr_FR | it_IT | zh_CN, emailSettings?: { confirmationEmail?: { enabled?: boolean }, reminderEmail?: { enabled?: boolean }, absenteeFollowUpEmail?: { enabled?: boolean }, attendeeFollowUpEmail?: { includeCertificate?: boolean, enabled?: boolean } }, times?: { startTime: string, endTime: string }[], timeZone?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinarKey",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.create",
+      "shortPath": "webinars.create",
+      "description": "Schedule a webinar. Email settings can enable confirmation, reminder and follow-up messages. Send times, or for type sequence send recurrenceStart, recurrenceEnd and recurrencePattern instead.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subject: string, description?: string, times?: { startTime: string, endTime: string }[], recurrenceStart?: { startTime: string, endTime: string }, recurrenceEnd?: string, recurrencePattern?: daily | weekly | monthly, timeZone?: string, type?: string, locale?: en_US | de_DE | es_ES | fr_FR | it_IT | zh_CN, isPasswordProtected?: boolean, recordingAssetKey?: string | number, isOndemand?: boolean, isBreakout?: boolean, experienceType?: string, emailSettings?: { confirmationEmail?: { enabled?: boolean }, reminderEmail?: { enabled?: boolean }, absenteeFollowUpEmail?: { enabled?: boolean }, attendeeFollowUpEmail?: { includeCertificate?: boolean, enabled?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinarKey",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceKey",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.get",
+      "shortPath": "webinars.get",
+      "description": "Retrieve information on a specific webinar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinarKey",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "webinarID",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizerKey",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizerEmail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizerName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "times",
+            "optional": true,
+            "type": "{ startTime?: string | null, endTime?: string | null }[] | null"
+          },
+          {
+            "key": "registrationUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inSession",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "impromptu",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numberOfRegistrants",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "registrationLimit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountKey",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrencePeriod",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isPasswordProtected",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.getAudio",
+      "shortPath": "webinars.getAudio",
+      "description": "Retrieves the audio/conferencing information for a specific webinar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "confCallNumbers",
+            "optional": true,
+            "type": "Record<string, { accessCodes?: { organizer?: string | null, panelist?: string | null, attendee?: string | null } | null, toll?: string | null, tollFree?: string | null }> | null"
+          },
+          {
+            "key": "privateInfo",
+            "optional": true,
+            "type": "{ attendee?: string | null, organizer?: string | null, panelist?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.getStartUrl",
+      "shortPath": "webinars.getStartUrl",
+      "description": "Get a start URL. The organizer must sign in to launch the webinar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.inSession",
+      "shortPath": "webinars.inSession",
+      "description": "Returns all insession webinars for the currently authenticated organizer that are scheduled within the specified date/time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fromTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toTime",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ numberOfRegistrants?: number | null, times?: { startTime?: string | null, endTime?: string | null }[] | null, description?: string | null, subject?: string | null, inSession?: boolean | null, organizerKey?: string | number | null, webinarKey?: string | number | null, webinarID?: string | number | null, timeZone?: string | null, registrationUrl?: string | null, experienceType?: string | null, coorganizers?: { email?: string | null, organizerKey?: string | number | null }[] | null, organizerEmail?: string | null, organizerName?: string | null, impromptu?: boolean | null, isOndemand?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.list",
+      "shortPath": "webinars.list",
+      "description": "Returns upcoming and past webinars for the currently authenticated organizer that are scheduled within the specified date/time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fromTime",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "toTime",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_embedded",
+            "optional": false,
+            "type": "{ webinars: { webinarKey?: string | number | null, webinarID?: string | number | null, organizerKey?: string | number | null, accountKey?: string | number | null, subject?: string | null, description?: string | null, times?: { startTime?: string | null, endTime?: string | null }[] | null, timeZone?: string | null, locale?: string | null, approvalType?: string | null, registrationUrl?: string | null, impromptu?: boolean | null, isPasswordProtected?: boolean | null, recurrenceType?: string | null, experienceType?: string | null }[] }"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ size?: number | null, totalElements?: number | null, totalPages?: number | null, number?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.listForAccount",
+      "shortPath": "webinars.listForAccount",
+      "description": "Retrieves the list of webinars for an account within a given date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fromTime",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "toTime",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_embedded",
+            "optional": false,
+            "type": "{ webinars: { webinarKey?: string | number | null, webinarID?: string | number | null, organizerKey?: string | number | null, accountKey?: string | number | null, subject?: string | null, description?: string | null, times?: { startTime?: string | null, endTime?: string | null }[] | null, timeZone?: string | null, locale?: string | null, approvalType?: string | null, registrationUrl?: string | null, impromptu?: boolean | null, isPasswordProtected?: boolean | null, recurrenceType?: string | null, experienceType?: string | null }[] }"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ size?: number | null, totalElements?: number | null, totalPages?: number | null, number?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.performance",
+      "shortPath": "webinars.performance",
+      "description": "Gets performance details for all sessions of a specific webinar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { sessionInfo?: { webinarName?: string | null, webinarId?: string | number | null, sessionKey?: string | number | null, timeZone?: string | null, experienceType?: string | null, recurrencePeriod?: string | null, startTime?: string | null, endTime?: string | null, registrationEmailOpenedCount?: string | null, registrationLinkClickedCount?: string | null } | null, attendance?: { registrantCount?: number | null, percentageAttendance?: number | null, averageInterestRating?: number | null, averageAttentiveness?: number | null, averageAttendanceTimeSeconds?: number | null } | null, pollsAndSurveys?: { pollCount?: number | null, surveyCount?: number | null, questionsAsked?: number | null, percentagePollsCompleted?: number | null, percentageSurveysCompleted?: number | null } | null }>"
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.replace",
+      "shortPath": "webinars.replace",
+      "description": "Replace the entire webinar session, series or sequence. Include all details to retain. notifyParticipants sends email. Acceptance is asynchronous, check webinars.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "notifyParticipants",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subject?: string, description?: string, times?: { startTime: string, endTime: string }[], timeZone?: string, locale?: en_US | de_DE | es_ES | fr_FR | it_IT | zh_CN, emailSettings?: { confirmationEmail?: { enabled?: boolean }, reminderEmail?: { enabled?: boolean }, absenteeFollowUpEmail?: { enabled?: boolean }, attendeeFollowUpEmail?: { includeCertificate?: boolean, enabled?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.schedule",
+      "shortPath": "webinars.schedule",
+      "description": "Schedule a webinar without configuring email campaigns. Send times, or for type sequence send recurrenceStart, recurrenceEnd and recurrencePattern instead.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subject: string, description?: string, times?: { startTime: string, endTime: string }[], recurrenceStart?: { startTime: string, endTime: string }, recurrenceEnd?: string, recurrencePattern?: daily | weekly | monthly, timeZone?: string, type?: string, locale?: en_US | de_DE | es_ES | fr_FR | it_IT | zh_CN, isPasswordProtected?: boolean, recordingAssetKey?: string | number, isOndemand?: boolean, isBreakout?: boolean, experienceType?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinarKey",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceKey",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.times",
+      "shortPath": "webinars.times",
+      "description": "Retrieves the meeting times for a webinar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ startTime?: string | null, endTime?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinars.updateAudio",
+      "shortPath": "webinars.updateAudio",
+      "description": "Change webinar audio access details. notifyParticipants sends an update to participants.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "notifyParticipants",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: PSTN | VOIP | Hybrid | Private, pstnInfo?: { tollFreeCountries?: (AE | AR | AT | AU | BE | BG | BH | BR | BY | CA | CH | CL | CN | CO | CZ | DE | DK | ES | FI | FR | GB | GR | HK | HU | ID | IE | IL | IN | IS | IT | JP | KR | LU | MX | MY | NL | NO | NZ | PA | PE | PH | PL | PT | RO | RU | SA | SE | SG | TH | TR | TW | UA | US | UY | VN | ZA)[], tollCountries?: (AT | AU | BE | CA | CH | DE | DK | ES | FI | FR | GB | IE | IT | NL | NO | NZ | SE | US)[] }, privateInfo?: { attendee: string, organizer?: string, panelist?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarSessions.attendee",
+      "shortPath": "webinarSessions.attendee",
+      "description": "Retrieve registration details for a particular attendee of a specific webinar session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registrantKey",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "registrationDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "joinUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarSessions.attendees",
+      "shortPath": "webinarSessions.attendees",
+      "description": "Retrieve details for all attendees of a specific webinar session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ registrantKey?: string | number | null, firstName?: string | null, lastName?: string | null, email?: string | null, attendanceTimeInSeconds?: number | null, sessionKey?: string | number | null, attendance?: { joinTime?: string | null, leaveTime?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarSessions.get",
+      "shortPath": "webinarSessions.get",
+      "description": "Retrieves attendance details for a specific webinar session that has ended.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ registrantKey?: string | number | null, firstName?: string | null, lastName?: string | null, email?: string | null, attendanceTimeInSeconds?: number | null, sessionKey?: string | number | null, attendance?: { joinTime?: string | null, leaveTime?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarSessions.list",
+      "shortPath": "webinarSessions.list",
+      "description": "Retrieves details for all past sessions of a specific webinar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_embedded",
+            "optional": false,
+            "type": "{ sessionInfoResources: { sessionKey?: string | number | null, webinarKey?: string | number | null, webinarName?: string | null, startTime?: string | null, endTime?: string | null, registrantsAttended?: number | null, registrantCount?: number | null, accountKey?: string | number | null, creatingOrganizerKey?: string | number | null, creatingOrganizerName?: string | null, startingOrganizerKey?: string | number | null, startingOrganizerName?: string | null, totalPollCount?: number | null, timeZone?: string | null, experienceType?: string | null, webinarID?: string | number | null, webinarType?: number | null, numRegLinkClicks?: number | null, numOpenedInvitations?: number | null, includeCertificate?: boolean | null, followupEmailTriggered?: boolean | null }[] }"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ size?: number | null, totalElements?: number | null, totalPages?: number | null, number?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarSessions.listForOrganizer",
+      "shortPath": "webinarSessions.listForOrganizer",
+      "description": "Retrieve all completed sessions of all the webinars of a given organizer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fromTime",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "toTime",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_embedded",
+            "optional": false,
+            "type": "{ sessionInfoResources: { sessionKey?: string | number | null, webinarKey?: string | number | null, webinarName?: string | null, startTime?: string | null, endTime?: string | null, registrantsAttended?: number | null, registrantCount?: number | null, accountKey?: string | number | null, creatingOrganizerKey?: string | number | null, creatingOrganizerName?: string | null, startingOrganizerKey?: string | number | null, startingOrganizerName?: string | null, totalPollCount?: number | null, timeZone?: string | null, experienceType?: string | null, webinarID?: string | number | null, webinarType?: number | null, numRegLinkClicks?: number | null, numOpenedInvitations?: number | null, includeCertificate?: boolean | null, followupEmailTriggered?: boolean | null }[] }"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ size?: number | null, totalElements?: number | null, totalPages?: number | null, number?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarSessions.performance",
+      "shortPath": "webinarSessions.performance",
+      "description": "Get performance details for a session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionInfo",
+            "optional": true,
+            "type": "{ webinarName?: string | null, webinarId?: string | number | null, sessionKey?: string | number | null, timeZone?: string | null, experienceType?: string | null, recurrencePeriod?: string | null, startTime?: string | null, endTime?: string | null, registrationEmailOpenedCount?: string | null, registrationLinkClickedCount?: string | null } | null"
+          },
+          {
+            "key": "attendance",
+            "optional": true,
+            "type": "{ registrantCount?: number | null, percentageAttendance?: number | null, averageInterestRating?: number | null, averageAttentiveness?: number | null, averageAttendanceTimeSeconds?: number | null } | null"
+          },
+          {
+            "key": "pollsAndSurveys",
+            "optional": true,
+            "type": "{ pollCount?: number | null, surveyCount?: number | null, questionsAsked?: number | null, percentagePollsCompleted?: number | null, percentageSurveysCompleted?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarSessions.pollAnswers",
+      "shortPath": "webinarSessions.pollAnswers",
+      "description": "Get poll answers from a particular attendee of a specific webinar session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ answer?: string | null, answers?: string[] | null, question?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarSessions.polls",
+      "shortPath": "webinarSessions.polls",
+      "description": "Retrieve all collated attendee questions and answers for polls from a specific webinar session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ responses?: { text?: string | null, percentage?: number | null }[] | null, question?: string | null, numberOfResponses?: number | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarSessions.questions",
+      "shortPath": "webinarSessions.questions",
+      "description": "Retrieve questions and answers for a past webinar session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ answers?: { answer?: JsonValue | null, answeredBy?: string | null, answererRole?: string | null, answerTime?: string | null, answererEmail?: string | null }[] | null, question?: string | null, askedBy?: string | null, askerKey?: string | number | null, dateAsked?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarSessions.questionsByAttendee",
+      "shortPath": "webinarSessions.questionsByAttendee",
+      "description": "Get questions asked by an attendee during a webinar session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ answers?: { answer?: JsonValue | null, answeredBy?: string | null, answererRole?: string | null, answerTime?: string | null, answererEmail?: string | null }[] | null, question?: string | null, askedBy?: string | null, askerKey?: string | number | null, dateAsked?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarSessions.surveyAnswers",
+      "shortPath": "webinarSessions.surveyAnswers",
+      "description": "Retrieve survey answers from a particular attendee during a webinar session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ answer?: string | null, answers?: string[] | null, question?: string | null }[]"
+      }
+    },
+    {
+      "path": "gotomeeting.api.webinarSessions.surveys",
+      "shortPath": "webinarSessions.surveys",
+      "description": "Retrieve surveys for a past webinar session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizerKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ responses?: { text?: string | null, percentage?: number | null }[] | null, question?: string | null, numberOfResponses?: number | null }[]"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "gotomeeting.webhooks.events.registrantAdded",
+      "shortPath": "events.registrantAdded",
+      "description": "GoTo Webinar registrant.added. Deduplicate by eventKey.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "g2w"
+          },
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted"
+          },
+          {
+            "key": "eventVersion",
+            "optional": false,
+            "type": "1.0.0"
+          },
+          {
+            "key": "eventKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "accountKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "organizerKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarCreatorKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "recurrenceKey",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      },
+      "responseType": "{ product: g2w, eventName: registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted, eventVersion: 1.0.0, eventKey: string, webinarKey: string | number, registrantKey?: string | number, sessionKey?: string | number, accountKey?: string | number, organizerKey?: string | number, webinarCreatorKey?: string | number, recurrenceKey?: string | number | null }",
+      "usageExample": "gotomeeting({\n    webhookHooks: {\n        events: {\n            registrantAdded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "gotomeeting.webhooks.events.registrantJoined",
+      "shortPath": "events.registrantJoined",
+      "description": "GoTo Webinar registrant.joined. Deduplicate by eventKey.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "g2w"
+          },
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted"
+          },
+          {
+            "key": "eventVersion",
+            "optional": false,
+            "type": "1.0.0"
+          },
+          {
+            "key": "eventKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "accountKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "organizerKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarCreatorKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "recurrenceKey",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      },
+      "responseType": "{ product: g2w, eventName: registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted, eventVersion: 1.0.0, eventKey: string, webinarKey: string | number, registrantKey?: string | number, sessionKey?: string | number, accountKey?: string | number, organizerKey?: string | number, webinarCreatorKey?: string | number, recurrenceKey?: string | number | null }",
+      "usageExample": "gotomeeting({\n    webhookHooks: {\n        events: {\n            registrantJoined: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "gotomeeting.webhooks.events.surveySubmitted",
+      "shortPath": "events.surveySubmitted",
+      "description": "GoTo Webinar survey.submitted. Deduplicate by eventKey.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "g2w"
+          },
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted"
+          },
+          {
+            "key": "eventVersion",
+            "optional": false,
+            "type": "1.0.0"
+          },
+          {
+            "key": "eventKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "accountKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "organizerKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarCreatorKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "recurrenceKey",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      },
+      "responseType": "{ product: g2w, eventName: registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted, eventVersion: 1.0.0, eventKey: string, webinarKey: string | number, registrantKey?: string | number, sessionKey?: string | number, accountKey?: string | number, organizerKey?: string | number, webinarCreatorKey?: string | number, recurrenceKey?: string | number | null }",
+      "usageExample": "gotomeeting({\n    webhookHooks: {\n        events: {\n            surveySubmitted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "gotomeeting.webhooks.events.webinarChanged",
+      "shortPath": "events.webinarChanged",
+      "description": "GoTo Webinar webinar.changed. Deduplicate by eventKey.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "g2w"
+          },
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted"
+          },
+          {
+            "key": "eventVersion",
+            "optional": false,
+            "type": "1.0.0"
+          },
+          {
+            "key": "eventKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "accountKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "organizerKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarCreatorKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "recurrenceKey",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      },
+      "responseType": "{ product: g2w, eventName: registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted, eventVersion: 1.0.0, eventKey: string, webinarKey: string | number, registrantKey?: string | number, sessionKey?: string | number, accountKey?: string | number, organizerKey?: string | number, webinarCreatorKey?: string | number, recurrenceKey?: string | number | null }",
+      "usageExample": "gotomeeting({\n    webhookHooks: {\n        events: {\n            webinarChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "gotomeeting.webhooks.events.webinarCreated",
+      "shortPath": "events.webinarCreated",
+      "description": "GoTo Webinar webinar.created. Deduplicate by eventKey.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "g2w"
+          },
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted"
+          },
+          {
+            "key": "eventVersion",
+            "optional": false,
+            "type": "1.0.0"
+          },
+          {
+            "key": "eventKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webinarKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "sessionKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "accountKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "organizerKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "webinarCreatorKey",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "recurrenceKey",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      },
+      "responseType": "{ product: g2w, eventName: registrant.added | registrant.joined | webinar.created | webinar.changed | survey.submitted, eventVersion: 1.0.0, eventKey: string, webinarKey: string | number, registrantKey?: string | number, sessionKey?: string | number, accountKey?: string | number, organizerKey?: string | number, webinarCreatorKey?: string | number, recurrenceKey?: string | number | null }",
+      "usageExample": "gotomeeting({\n    webhookHooks: {\n        events: {\n            webinarCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
