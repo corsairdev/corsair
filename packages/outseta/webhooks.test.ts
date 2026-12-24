@@ -118,21 +118,16 @@ it('leaves the deliveries of other apps that share this header alone', () => {
 });
 
 it('publishes the record a before hook receives, for every event', async () => {
-	const bodies: unknown[] = [
-		'Account',
-		'Person',
-		'Deal',
-		'Invoice',
-		'Plan',
-		'AddOn',
-	].map((_objectType) => ({
-		Uid: 'u1',
-		_objectType,
-		Created: '2026-12-01T10:00:00',
-		Updated: '2026-12-02T10:00:00',
-		AccountStage: 3,
-		ActivityEventData: { PersonUid: 'p1' },
-	}));
+	const bodies = ['Account', 'Person', 'Deal', 'Invoice', 'Plan', 'AddOn'].map(
+		(_objectType) => ({
+			Uid: 'u1',
+			_objectType,
+			Created: '2026-12-01T10:00:00',
+			Updated: '2026-12-02T10:00:00',
+			AccountStage: 3,
+			ActivityEventData: { PersonUid: 'p1' },
+		}),
+	);
 	const seen = new Set<string>();
 	for (const body of bodies) {
 		const rawBody = JSON.stringify(body);

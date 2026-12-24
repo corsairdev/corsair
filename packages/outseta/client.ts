@@ -69,7 +69,9 @@ export async function send(
 						: args.body,
 				);
 	const file = 'file' in route ? route.file : undefined;
+	// The reply is unknown until the schema of this operation has read it.
 	const run = async (): Promise<unknown> => {
+		let accepted = false;
 		const authorization = 'Outseta ' + key + ':' + apiSecret;
 		const headers = new Headers({
 			Accept: file === 'pdf' ? 'application/pdf' : 'application/json',
@@ -85,6 +87,7 @@ export async function send(
 				redirect: file === 'link' ? 'manual' : 'error',
 				signal: AbortSignal.timeout(60000),
 			});
+			accepted = res.ok && route.riskLevel !== 'read';
 			// Stripe hosts its own PDFs, and Outseta answers with a redirect to one.
 			if (file === 'link' && [301, 302, 303, 307].includes(res.status)) {
 				const link = res.headers.get('location');
@@ -121,6 +124,7 @@ export async function send(
 					apiSecret,
 					key + ':' + apiSecret,
 				];
+				// Error bodies vary: a code can be text, a number or missing.
 				const word = (value: unknown) => {
 					const text = String(value ?? '');
 					return /^[A-Za-z0-9_.:[\]-]{1,96}$/.test(text) &&
@@ -166,12 +170,20 @@ export async function send(
 					{ retryAfter: retryAfter(res) },
 				);
 			}
-			if (route.empty && data === undefined) return null;
+			// Blank is fine where the vendor sends nothing back. Text that can't be read leaves the outcome open.
+			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
 			hidePaymentSecrets(data);
 			return data;
 		} catch (e) {
 			if (e instanceof ApiError) throw e;
+			if (accepted)
+				throw new Error(
+					'Outseta accepted ' +
+						id +
+						", but its reply couldn't be read." +
+						warning,
+				);
 			throw new Error(
 				'Outseta ' +
 					id +
@@ -216,6 +228,7 @@ const paymentSecrets = [
 	'PaymentToken',
 	'OneTimeToken',
 ];
+// Walks whatever Outseta sent, so nothing is assumed about its shape.
 function hidePaymentSecrets(value: unknown, depth = 0) {
 	if (!value || typeof value !== 'object' || depth > 12) return;
 	if (Array.isArray(value)) {
@@ -224,6 +237,7 @@ function hidePaymentSecrets(value: unknown, depth = 0) {
 	}
 	for (const [k, v] of Object.entries(value)) {
 		if (k === 'PaymentInformation' && v && typeof v === 'object')
+			// Only these names are touched, whatever else the object holds.
 			for (const secret of paymentSecrets)
 				delete (v as Record<string, unknown>)[secret];
 		hidePaymentSecrets(v, depth + 1);

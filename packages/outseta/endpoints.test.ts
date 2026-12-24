@@ -91,7 +91,7 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
-	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
+	const e = await call(first.id, {}).catch((err) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
 	expect(e.message).toContain('slow_down');
@@ -373,4 +373,94 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 	});
 	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
 	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+
+it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
+	const reply = async (t: Sample, body: string) => {
+		const mock = intercept();
+
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		return call(t.id, t.args).finally(() => mock.mockRestore());
+	};
+	const writes = wire.filter((t) => t.risk !== 'read');
+	// Cut off or not JSON: the change may have gone through.
+	for (const t of writes)
+		for (const body of ['<html>', '{"id":'])
+			await expect(reply(t, body)).rejects.toThrow(
+				/ accepted .+, but its reply couldn't be read\. Check the outcome before retrying/,
+			);
+	// Readable, but not what the reference describes.
+	for (const t of writes.filter(
+		(t) => !schemas[t.id].output.safeParse([[]]).success,
+	))
+		await expect(reply(t, '[[]]')).rejects.toThrow(
+			/ accepted .+Check the outcome before retrying/,
+		);
+	// Outseta-style: a blank reply is fine, and JSON is passed on.
+	for (const t of writes.filter((t) =>
+		[
+			'tags.remove',
+			'tickets.remove',
+			'tickets.reply',
+			'articles.addTags',
+			'articles.replaceTags',
+			'articles.removeTag',
+			'segments.addTags',
+			'segments.replaceTags',
+			'segments.removeTag',
+			'templates.remove',
+			'templates.addTags',
+			'templates.replaceTags',
+			'templates.removeTag',
+			'drips.remove',
+			'drips.removeMessage',
+			'drips.sendTest',
+			'broadcasts.archive',
+			'broadcasts.remove',
+			'broadcasts.sendTest',
+			'broadcasts.addTags',
+			'broadcasts.replaceTags',
+			'broadcasts.removeTag',
+			'emailLists.remove',
+			'emailLists.removeSubscriber',
+			'deals.remove',
+			'accounts.create',
+			'accounts.remove',
+			'accounts.updatePerson',
+			'accounts.removePerson',
+			'accounts.cancel',
+			'accounts.removeCancellation',
+			'accounts.extendTrial',
+			'accounts.extendRenewal',
+			'accounts.sendConfirmationEmail',
+			'accounts.expireSubscription',
+			'people.remove',
+			'people.setTemporaryPassword',
+			'people.sendPasswordReset',
+			'people.sendMagicLink',
+			'activities.create',
+			'subscriptions.remove',
+			'subscriptions.addDiscount',
+			'subscriptions.removeDiscount',
+			'subscriptionAddOns.create',
+			'subscriptionAddOns.expire',
+			'invoices.remove',
+			'invoices.send',
+			'invoices.sendReceipt',
+			'invoices.charge',
+			'plans.remove',
+			'planFamilies.remove',
+			'discounts.remove',
+			'stripeSubscriptions.extend',
+			'stripeSubscriptions.sync',
+			'stripeInvoices.changeStatus',
+			'stripeInvoices.issueCredit',
+			'stripeInvoices.send',
+			'stripeProducts.sync',
+			'stripeProductFamilies.remove',
+			'stripeCoupons.remove',
+			'stripeCoupons.sync',
+		].includes(t.id),
+	))
+		expect(await reply(t, '')).toBeNull();
 });
