@@ -17,17 +17,16 @@ if (!key)
 			database: db.db,
 			kek: randomBytes(32).toString('base64'),
 		});
+		// Core reads the app's client ID and secret first. A fresh token needs neither.
+		const app = client.keys.videoask;
+		await app.issue_new_dek();
+		await app.set_client_id('unused');
+		await app.set_client_secret('unused');
 		const account = client.videoask;
 		await account.keys.issue_new_dek();
 		await account.keys.set_access_token(key!);
 		await account.keys.set_expires_at(String(Date.now() + 3600000));
-		expect(
-			await account.api.forms.list({
-				limit: 20,
-				offset: 0,
-				organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
-			}),
-		).toBeDefined();
+		expect(await account.api.forms.list({})).toBeDefined();
 	} finally {
 		db.cleanup();
 	}

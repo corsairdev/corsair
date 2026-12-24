@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 // IDs appear as numbers in some replies and as text in others. Take either.
 const identifier = z.union([z.number(), z.string().min(1)]);
+// The same in replies, where an empty text means that there is none.
+const reference = z.union([z.number(), z.string()]);
 // One path segment. encodeURIComponent handles the rest.
 const segment = identifier.refine(
 	(v) =>
@@ -10,12 +12,12 @@ const segment = identifier.refine(
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
 const form = z.looseObject({
-	form_id: identifier,
+	form_id: reference,
 	title: z.string().nullish(),
 	requires_contact_info: z.boolean().nullish(),
 	hide_branding: z.boolean().nullish(),
 	metadata: z.record(z.string(), z.json()).nullish(),
-	share_id: identifier.nullish(),
+	share_id: reference.nullish(),
 	share_url: z.string().nullish(),
 	show_contact_name: z.boolean().nullish(),
 	show_contact_email: z.boolean().nullish(),
@@ -28,12 +30,12 @@ const form = z.looseObject({
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 	respondents_count: numeric.nullish(),
-	author_id: identifier.nullish(),
+	author_id: reference.nullish(),
 	questions: z
 		.array(
 			z.looseObject({
-				question_id: identifier.nullish(),
-				form_id: identifier.nullish(),
+				question_id: reference.nullish(),
+				form_id: reference.nullish(),
 				metadata: z.record(z.string(), z.json()).nullish(),
 				type: z.string().nullish(),
 				allowed_answer_media_types: z.array(z.string()).nullish(),
@@ -71,41 +73,24 @@ const form = z.looseObject({
 							condition: z
 								.looseObject({
 									op: z.string().nullish(),
-									vars: z
-										.array(
-											z.looseObject({
-												type: z.string().nullish(),
-												value: z.string().nullish(),
-												op: z.string().nullish(),
-												vars: z
-													.array(
-														z.looseObject({
-															type: z.string().nullish(),
-															value: z.union([z.string(), numeric]).nullish(),
-															variable: z.string().nullish(),
-														}),
-													)
-													.nullish(),
-											}),
-										)
-										.nullish(),
+									vars: z.array(z.json()).nullish(),
 								})
 								.nullish(),
 						}),
 					)
 					.nullish(),
-				media_id: identifier.nullish(),
-				share_id: identifier.nullish(),
+				media_id: reference.nullish(),
+				share_id: reference.nullish(),
 				share_url: z.string().nullish(),
 				transcribe_status: z.string().nullish(),
 				answers_count: numeric.nullish(),
 				poll_options: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							content: z.string().nullish(),
 							total_count: numeric.nullish(),
-							option_id: identifier.nullish(),
+							option_id: reference.nullish(),
 							ref: z.string().nullish(),
 						}),
 					)
@@ -117,17 +102,17 @@ const form = z.looseObject({
 		.nullish(),
 	are_answers_public: z.boolean().nullish(),
 	are_messages_public: z.boolean().nullish(),
-	folder_id: identifier.nullish(),
+	folder_id: reference.nullish(),
 	idle_deadline_time_in_minutes: numeric.nullish(),
 	notifications: z
 		.looseObject({ send_contact_message_emails: z.boolean().nullish() })
 		.nullish(),
-	organization_id: identifier.nullish(),
+	organization_id: reference.nullish(),
 	requires_contact_product_name: z.boolean().nullish(),
-	responses_share_id: identifier.nullish(),
+	responses_share_id: reference.nullish(),
 	responses_share_url: z.string().nullish(),
 	show_contact_product_name: z.boolean().nullish(),
-	tag_share_id: identifier.nullish(),
+	tag_share_id: reference.nullish(),
 	tag_share_url: z.string().nullish(),
 	is_password_protected: z.boolean().nullish(),
 	drop_off_analysis: z.boolean().nullish(),
@@ -139,9 +124,9 @@ const form = z.looseObject({
 		.nullish(),
 	custom_language: z
 		.looseObject({
-			custom_language_id: identifier.nullish(),
-			organization_id: identifier.nullish(),
-			id: identifier.nullish(),
+			custom_language_id: reference.nullish(),
+			organization_id: reference.nullish(),
+			id: reference.nullish(),
 			name: z.string().nullish(),
 			base_language: z.string().nullish(),
 			values: z.record(z.string(), z.json()).nullish(),
@@ -155,8 +140,8 @@ const form = z.looseObject({
 	expired_at: z.string().nullish(),
 });
 const question = z.looseObject({
-	question_id: identifier,
-	form_id: identifier.nullish(),
+	question_id: reference,
+	form_id: reference.nullish(),
 	metadata: z.record(z.string(), z.json()).nullish(),
 	type: z.string().nullish(),
 	allowed_answer_media_types: z.array(z.string()).nullish(),
@@ -166,16 +151,16 @@ const question = z.looseObject({
 	transcode_status: z.string().nullish(),
 	media_type: z.string().nullish(),
 	media_url: z.string().nullish(),
-	share_id: identifier.nullish(),
+	share_id: reference.nullish(),
 	share_url: z.string().nullish(),
-	media_id: identifier.nullish(),
+	media_id: reference.nullish(),
 	poll_options: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				content: z.string().nullish(),
 				total_count: numeric.nullish(),
-				option_id: identifier.nullish(),
+				option_id: reference.nullish(),
 				ref: z.string().nullish(),
 			}),
 		)
@@ -202,14 +187,7 @@ const question = z.looseObject({
 				condition: z
 					.looseObject({
 						op: z.string().nullish(),
-						vars: z
-							.array(
-								z.looseObject({
-									type: z.string().nullish(),
-									value: z.string().nullish(),
-								}),
-							)
-							.nullish(),
+						vars: z.array(z.json()).nullish(),
 					})
 					.nullish(),
 			}),
@@ -296,20 +274,20 @@ const webhook = z.looseObject({
 	headers: z.record(z.string(), z.string()).nullish(),
 });
 const answer = z.looseObject({
-	answer_id: identifier,
-	contact_id: identifier.nullish(),
+	answer_id: reference,
+	contact_id: reference.nullish(),
 	contact_email: z.string().nullish(),
 	contact_name: z.string().nullish(),
-	form_id: identifier.nullish(),
-	form_author_id: identifier.nullish(),
+	form_id: reference.nullish(),
+	form_author_id: reference.nullish(),
 	form_hide_branding: z.boolean().nullish(),
-	form_share_id: identifier.nullish(),
+	form_share_id: reference.nullish(),
 	created_at: z.string().nullish(),
-	media_id: identifier.nullish(),
+	media_id: reference.nullish(),
 	media_url: z.string().nullish(),
 	media_type: z.string().nullish(),
-	question_id: identifier.nullish(),
-	share_id: identifier.nullish(),
+	question_id: reference.nullish(),
+	share_id: reference.nullish(),
 	share_url: z.string().nullish(),
 	thumbnail: z.string().nullish(),
 	transcode_status: z.string().nullish(),
@@ -318,7 +296,7 @@ const answer = z.looseObject({
 	is_public: z.boolean().nullish(),
 });
 const person = z.looseObject({
-	id: identifier,
+	id: reference,
 	name: z.string().nullish(),
 	email: z.string().nullish(),
 	phone_number: z.string().nullish(),
@@ -328,8 +306,8 @@ const person = z.looseObject({
 const media = z.looseObject({
 	caption_data: z.string().nullish(),
 	gif: z.string().nullish(),
-	media_id: identifier,
-	organization_id: identifier.nullish(),
+	media_id: reference,
+	organization_id: reference.nullish(),
 	thumbnail: z.string().nullish(),
 	transcode_status: z.string().nullish(),
 	transcribe_status: z.string().nullish(),
@@ -826,7 +804,7 @@ export const videoaskEndpointInputSchemas = {
 };
 export const videoaskEndpointOutputSchemas = {
 	'account.get': z.looseObject({
-		user_id: identifier,
+		user_id: reference,
 		username: z.string().nullish(),
 		email: z.string().nullish(),
 		terms_and_conditions: z.boolean().nullish(),
@@ -854,7 +832,7 @@ export const videoaskEndpointOutputSchemas = {
 		}),
 	]),
 	'organizations.inviteMember': z.looseObject({
-		invitation_id: identifier,
+		invitation_id: reference,
 		role: z.string().nullish(),
 		email: z.string().nullish(),
 		permissions: z
@@ -866,7 +844,7 @@ export const videoaskEndpointOutputSchemas = {
 		invited_at: z.string().nullish(),
 	}),
 	'organizations.updateDefaults': z.looseObject({
-		organization_id: identifier.nullish(),
+		organization_id: reference.nullish(),
 		form_settings: z
 			.looseObject({
 				primary_color: z.string().nullish(),
@@ -881,9 +859,9 @@ export const videoaskEndpointOutputSchemas = {
 			.nullish(),
 		branding: z
 			.looseObject({
-				branding_id: identifier.nullish(),
-				id: identifier.nullish(),
-				organization_id: identifier.nullish(),
+				branding_id: reference.nullish(),
+				id: reference.nullish(),
+				organization_id: reference.nullish(),
 				name: z.string().nullish(),
 				logo: z.string().nullish(),
 				logo_url: z.string().nullish(),
@@ -927,9 +905,9 @@ export const videoaskEndpointOutputSchemas = {
 		previous: z.json().nullish(),
 		results: z.array(
 			z.looseObject({
-				form_id: identifier.nullish(),
+				form_id: reference.nullish(),
 				title: z.string().nullish(),
-				share_id: identifier.nullish(),
+				share_id: reference.nullish(),
 				share_url: z.string().nullish(),
 				show_contact_name: z.boolean().nullish(),
 				show_contact_email: z.boolean().nullish(),
@@ -944,11 +922,11 @@ export const videoaskEndpointOutputSchemas = {
 				respondents_count: numeric.nullish(),
 				first_question: z
 					.looseObject({
-						question_id: identifier.nullish(),
+						question_id: reference.nullish(),
 						thumbnail: z.string().nullish(),
 						last_answer: z
 							.looseObject({
-								answer_id: identifier.nullish(),
+								answer_id: reference.nullish(),
 								thumbnail: z.json().nullish(),
 								media_type: z.json().nullish(),
 							})
@@ -965,11 +943,11 @@ export const videoaskEndpointOutputSchemas = {
 		facets: z.record(z.string(), z.json()).nullish(),
 		results: z.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				created_at: z.string().nullish(),
 				deleted_at: z.json().nullish(),
-				folder_id: identifier.nullish(),
-				organization_id: identifier.nullish(),
+				folder_id: reference.nullish(),
+				organization_id: reference.nullish(),
 				thumbnail: z.string().nullish(),
 				title: z.string().nullish(),
 				highlight: z.record(z.string(), z.json()).nullish(),
@@ -993,7 +971,7 @@ export const videoaskEndpointOutputSchemas = {
 			.nullish(),
 		data: z.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				landed: numeric.nullish(),
 				unique_landed: numeric.nullish(),
 				interacted: numeric.nullish(),
@@ -1014,7 +992,7 @@ export const videoaskEndpointOutputSchemas = {
 	'questions.get': question,
 	'questions.create': question,
 	'questions.duplicate': question,
-	'questions.trim': z.looseObject({ task_id: identifier }),
+	'questions.trim': z.looseObject({ task_id: reference }),
 	'questions.update': question,
 	'questions.setPollOptions': question,
 	'questions.setLogic': question,
@@ -1028,7 +1006,7 @@ export const videoaskEndpointOutputSchemas = {
 		poll_options: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					content: z.string().nullish(),
 					total_count: numeric.nullish(),
 				}),
@@ -1041,9 +1019,9 @@ export const videoaskEndpointOutputSchemas = {
 		previous: z.json().nullish(),
 		results: z.array(
 			z.looseObject({
-				contact_id: identifier.nullish(),
-				organization_id: identifier.nullish(),
-				respondent_id: identifier.nullish(),
+				contact_id: reference.nullish(),
+				organization_id: reference.nullish(),
+				respondent_id: reference.nullish(),
 				name: z.string().nullish(),
 				product_name: z.json().nullish(),
 				email: z.string().nullish(),
@@ -1057,7 +1035,7 @@ export const videoaskEndpointOutputSchemas = {
 				variables: z.json().nullish(),
 				are_answers_public: z.boolean().nullish(),
 				are_messages_public: z.boolean().nullish(),
-				share_id: identifier.nullish(),
+				share_id: reference.nullish(),
 				share_url: z.string().nullish(),
 				consent_given: z.json().nullish(),
 				scoring: z.record(z.string(), z.json()).nullish(),
@@ -1068,7 +1046,7 @@ export const videoaskEndpointOutputSchemas = {
 		count: numeric.nullish(),
 	}),
 	'responses.get': z.looseObject({
-		contact_id: identifier,
+		contact_id: reference,
 		name: z.string().nullish(),
 		email: z.string().nullish(),
 		phone_number: z.json().nullish(),
@@ -1079,12 +1057,12 @@ export const videoaskEndpointOutputSchemas = {
 		answers: z
 			.array(
 				z.looseObject({
-					answer_id: identifier.nullish(),
+					answer_id: reference.nullish(),
 					created_at: z.string().nullish(),
-					media_id: identifier.nullish(),
+					media_id: reference.nullish(),
 					media_url: z.string().nullish(),
-					question_id: identifier.nullish(),
-					share_id: identifier.nullish(),
+					question_id: reference.nullish(),
+					share_id: reference.nullish(),
 					share_url: z.string().nullish(),
 					thumbnail: z.string().nullish(),
 					transcode_status: z.string().nullish(),
@@ -1092,7 +1070,7 @@ export const videoaskEndpointOutputSchemas = {
 					type: z.string().nullish(),
 					is_public: z.boolean().nullish(),
 					poll_option_content: z.string().nullish(),
-					poll_option_id: identifier.nullish(),
+					poll_option_id: reference.nullish(),
 					input_text: z.string().nullish(),
 				}),
 			)
@@ -1118,24 +1096,24 @@ export const videoaskEndpointOutputSchemas = {
 	'tags.addToResponse': z.array(tag),
 	'tags.removeFromResponse': z.array(tag),
 	'folders.create': z.looseObject({
-		folder_id: identifier,
+		folder_id: reference,
 		name: z.string().nullish(),
-		organization_id: identifier.nullish(),
+		organization_id: reference.nullish(),
 		created_at: z.string().nullish(),
 		permission: z.string().nullish(),
 	}),
 	'folders.update': z.looseObject({
-		folder_id: identifier,
+		folder_id: reference,
 		name: z.string().nullish(),
-		organization_id: identifier.nullish(),
+		organization_id: reference.nullish(),
 		created_at: z.string().nullish(),
 		permission: z.string().nullish(),
 	}),
 	'folders.delete': z.null(),
 	'languages.create': z.looseObject({
-		custom_language_id: identifier,
-		organization_id: identifier.nullish(),
-		id: identifier.nullish(),
+		custom_language_id: reference,
+		organization_id: reference.nullish(),
+		id: reference.nullish(),
 		name: z.string().nullish(),
 		base_language: z.string().nullish(),
 		values: z.record(z.string(), z.json()).nullish(),

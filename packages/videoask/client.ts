@@ -70,7 +70,7 @@ function withoutSecrets(id: string, value: unknown): unknown {
 
 async function readBody(response: Response) {
 	const reader = response.body?.getReader();
-	if (!reader) return '';
+	if (!reader) return Buffer.alloc(0);
 	const chunks: Uint8Array[] = [];
 	let size = 0;
 	while (true) {
@@ -83,7 +83,7 @@ async function readBody(response: Response) {
 		}
 		chunks.push(value);
 	}
-	return Buffer.concat(chunks).toString('utf8');
+	return Buffer.concat(chunks);
 }
 
 export async function send(
@@ -118,16 +118,20 @@ export async function send(
 	}
 	const headers = new Headers({
 		Authorization: 'Bearer ' + key,
-		Accept: 'application/json',
+		Accept: route.accept ?? 'application/json',
 		'User-Agent': 'Corsair-Videoask/0.1',
 	});
 	for (const [name, field] of Object.entries(route.headers ?? {}))
 		if (args[field] !== undefined) headers.set(name, String(args[field]));
-	const content = route.fixed
-		? { ...route.fixed, ...(args.body as object | undefined) }
-		: args.body;
-	const body = content === undefined ? undefined : JSON.stringify(content);
-	if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
+	let body: string | FormData | undefined;
+	if (args.body instanceof FormData) body = args.body;
+	else {
+		const content = route.fixed
+			? { ...route.fixed, ...(args.body as object | undefined) }
+			: args.body;
+		if (content !== undefined) body = JSON.stringify(content);
+		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
+	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
 	let response: Response;
@@ -142,20 +146,26 @@ export async function send(
 	} catch {
 		throw new Error('VideoAsk ' + id + ' connection failed.' + warning);
 	}
-	let text: string | undefined;
+	let bytes: Buffer | undefined;
 	try {
-		text = await readBody(response);
+		bytes = await readBody(response);
 	} catch {
 		throw new Error('VideoAsk ' + id + ' connection failed.' + warning);
 	}
-	if (text === undefined)
+	if (!bytes)
 		throw new Error(
-			'VideoAsk ' + id + ' reply is over 32 MB. Ask for a smaller page.',
+			'VideoAsk ' +
+				id +
+				' reply is over 32 MB, which is more than this can read.' +
+				warning,
 		);
+	const text = route.binary && response.ok ? '' : bytes.toString('utf8');
 	let value: unknown = null;
 	let malformed = false;
 	try {
-		if (text.trim()) value = JSON.parse(text);
+		if (route.binary && response.ok) value = bytes;
+		else if (route.accept && response.ok) value = text;
+		else if (text.trim()) value = JSON.parse(text);
 	} catch {
 		malformed = true;
 	}
@@ -202,7 +212,9 @@ export async function withRenewal<T>(
 			riskLevel === 'read'
 		)
 			throw error;
-		return run(await ctx._refreshAuth());
+		// An upload takes several calls. The next one starts with the new token.
+		ctx.key = await ctx._refreshAuth();
+		return run(ctx.key);
 	}
 }
 export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>

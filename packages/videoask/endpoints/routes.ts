@@ -13,6 +13,10 @@ export type Route = {
 	/** Values this operation always sends, so a riskier one can't be passed. */
 	fixed?: Readonly<Record<string, string | number | boolean | null>>;
 	host?: string;
+	/** Media type of a reply that is not JSON. It comes back as text. */
+	accept?: string;
+	/** The reply is a file. It comes back as bytes. */
+	binary?: true;
 };
 
 export const routes = {

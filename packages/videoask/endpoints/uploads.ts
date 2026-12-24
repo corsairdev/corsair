@@ -180,15 +180,14 @@ export const createFromFile: Upload<'questions.createFromFile'> = async (
 	);
 	const question = outputs['questions.create'].safeParse(raw);
 	const target = uploadForm(raw);
-	if (!question.success || !target.success) throw badReply(name);
+	if (!question.success) throw badReply(name);
 	const { question_id } = question.data;
-	await store(
-		target.data,
-		blob,
+	const unfinished =
 		'Step ' +
-			question_id +
-			' exists without its media. Send the file again with questions.replaceMedia.',
-	);
+		question_id +
+		' exists without its media. Send the file again with questions.replaceMedia, not with another questions.createFromFile.';
+	if (!target.success) throw new Error(unfinished);
+	await store(target.data, blob, unfinished);
 	const { media_upload: _, ...result } = question.data;
 	return result as typeof question.data;
 };

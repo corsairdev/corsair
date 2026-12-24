@@ -55,6 +55,15 @@ it('says which step was made when its file fails to upload', async () => {
 		'Step ' + fixture.question.question_id + ' exists without its media',
 	);
 });
+it('names the step when VideoAsk leaves out the upload form', async () => {
+	const { media_upload: _, ...step } = fixture.question;
+	mock().mockResolvedValueOnce(Response.json(step));
+	await expect(
+		endpoints.questions.createFromFile(ctx, { form_id: 'f1', file }),
+	).rejects.toThrow(
+		'Step ' + fixture.question.question_id + ' exists without its media',
+	);
+});
 it('sends a file only to the VideoAsk bucket', async () => {
 	const other = JSON.parse(
 		JSON.stringify(fixture.question).replace(
