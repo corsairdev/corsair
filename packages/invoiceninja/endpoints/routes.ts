@@ -973,7 +973,8 @@ export const routes = {
 		path: '/api/v1/credits',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Creates a credit note as a draft.',
+		description:
+			'Creates a credit note as a draft. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
 	},
 	'credits.get': {
 		method: 'GET',
@@ -989,7 +990,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a credit note that is still a draft. Fields you leave out keep their value. credits.updateSent changes one that was sent.',
+			'Changes a credit note that is still a draft. Fields you leave out keep their value. credits.updateSent changes one that was sent. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
 	},
 	'credits.updateSent': {
 		method: 'PUT',
@@ -997,7 +998,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a credit note that was already sent. Fields you leave out keep their value. The client sees the change, and what they can still use changes with it.',
+			'Changes a credit note that was already sent. Fields you leave out keep their value. The client sees the change, and what they can still use changes with it. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
 	},
 	'credits.archive': {
 		method: 'POST',
@@ -1028,14 +1029,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Marks draft credit notes as sent without emailing them. The client can then use the amount.',
-	},
-	'credits.markPaid': {
-		method: 'POST',
-		path: '/api/v1/credits/bulk',
-		body: 'json',
-		riskLevel: 'destructive',
-		description:
-			'Marks credit notes as paid out. The client can no longer use them.',
 	},
 	'credits.email': {
 		method: 'POST',
@@ -1362,14 +1355,16 @@ export const routes = {
 		path: '/api/v1/tasks/{id}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Changes a task. Fields you leave out keep their value.',
+		description:
+			'Changes a task. Fields you leave out keep their value. The times are read and sent back, so make changes to one task one after another.',
 	},
 	'tasks.addTime': {
 		method: 'PUT',
 		path: '/api/v1/tasks/{id}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Adds one time entry to a task and keeps the others.',
+		description:
+			'Adds one time entry to a task and keeps the others. The times are read and sent back, so make changes to one task one after another.',
 	},
 	'tasks.archive': {
 		method: 'POST',
@@ -1460,7 +1455,8 @@ export const routes = {
 		path: '/api/v1/quotes',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Creates a quote as a draft.',
+		description:
+			'Creates a quote as a draft. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
 	},
 	'quotes.get': {
 		method: 'GET',
@@ -1476,7 +1472,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a quote that is still a draft. Fields you leave out keep their value. quotes.updateSent changes one that was sent.',
+			'Changes a quote that is still a draft. Fields you leave out keep their value. quotes.updateSent changes one that was sent. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
 	},
 	'quotes.updateSent': {
 		method: 'PUT',
@@ -1484,7 +1480,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a quote that was already sent. Fields you leave out keep their value. The client sees the change.',
+			'Changes a quote that was already sent. Fields you leave out keep their value. The client sees the change. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
 	},
 	'quotes.archive': {
 		method: 'POST',
@@ -1545,7 +1541,8 @@ export const routes = {
 		path: '/api/v1/quotes/bulk',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Makes a project with tasks from each quote.',
+		description:
+			'Makes a project from each quote, with a task for each line that is a service. project_id of each quote is the new project. Running it twice makes two projects.',
 	},
 	'quotes.cancel': {
 		method: 'POST',
@@ -1592,7 +1589,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Creates an invoice as a draft. invoices.markSent or invoices.email makes it count.',
+			'Creates an invoice as a draft. invoices.markSent or invoices.email makes it count. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
 	},
 	'invoices.get': {
 		method: 'GET',
@@ -1608,7 +1605,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes an invoice that is still a draft. Fields you leave out keep their value. invoices.updateSent changes one that was sent.',
+			'Changes an invoice that is still a draft. Fields you leave out keep their value. invoices.updateSent changes one that was sent. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
 	},
 	'invoices.updateSent': {
 		method: 'PUT',
@@ -1616,7 +1613,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes an invoice that was already sent. Fields you leave out keep their value. The client sees the change, and what they owe changes with it.',
+			'Changes an invoice that was already sent. Fields you leave out keep their value. The client sees the change, and what they owe changes with it. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
 	},
 	'invoices.setAutoBill': {
 		method: 'PUT',
@@ -1802,7 +1799,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Works out an invoice for the tasks and expenses of projects of one client that were not billed yet. Nothing is saved: pass client_id and line_items to invoices.create.',
+			'Works out an invoice for the tasks and expenses of projects of one client that were not billed yet. Nothing is saved. To bill them, pass client_id, project_id and the lines to invoices.create, with only the fields of a line it takes: product_key, notes, quantity, cost, type_id, task_id, expense_id and the taxes.',
 	},
 	'vendors.list': {
 		method: 'GET',
@@ -1951,7 +1948,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Brings back archived or deleted payments. A deleted payment cannot be brought back.',
+			'Brings back archived payments. A deleted payment cannot be brought back.',
 	},
 	'payments.delete': {
 		method: 'POST',

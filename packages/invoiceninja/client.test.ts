@@ -1,6 +1,7 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
 import { invoiceninjaEndpointInputSchemas as inputs } from './endpoints/types';
+import { invoiceninja } from './index';
 
 const options = JSON.stringify({
 	baseUrl: 'https://billing.example.org',
@@ -9,13 +10,16 @@ const options = JSON.stringify({
 const id = 'VolejRejNm';
 const other = 'Wpmbk5ezJn';
 
+// A request body is JSON or a form, and each test checks its own.
 let calls: { url: string; method?: string; body: unknown }[];
 let replies: Response[];
+// Any reply counts here: only the failure is looked at.
 const failure = async (call: Promise<unknown>): Promise<Error> =>
 	call.then(
 		() => new Error('no failure'),
 		(error) => error,
 	);
+// Some replies are broken on purpose.
 const json = (body: unknown, status = 200) =>
 	new Response(JSON.stringify(body), { status });
 
@@ -156,12 +160,17 @@ describe('an action on several records', () => {
 		],
 		['tasks.start', { time_log: '[[1,2],[3,0]]' }, { time_log: '[[1,2]]' }, {}],
 		['tasks.stop', { time_log: '[[1,2]]' }, { time_log: '[[1,0]]' }, {}],
+		['tasks.stop', { time_log: '' }, {}, {}],
+		['tasks.stop', { time_log: '[]' }, { time_log: 'broken' }, {}],
 		[
 			'purchaseOrders.createExpense',
 			{ expense_id: 'e' },
 			{ expense_id: '' },
 			{},
 		],
+		['quotes.convertToProject', { project_id: 'p' }, { project_id: '' }, {}],
+		['recurringExpenses.start', { status_id: '2' }, { status_id: '3' }, {}],
+		['recurringExpenses.stop', { status_id: '3' }, { status_id: '2' }, {}],
 	] as const)('%s checks each record', async (name, done, open, more) => {
 		await expect(
 			run(
@@ -266,7 +275,7 @@ describe('a change keeps what the server would reset', () => {
 			{ name: 'Hosting' },
 			{ auto_convert: true },
 		],
-		['locations.update', { client_id: 'c' }, { city: 'Oslo' }],
+		['locations.update', { client_id: 'c', vendor_id: '' }, { city: 'Oslo' }],
 		['subscriptions.update', { steps: 'cart' }, { name: 'x' }],
 		[
 			'schedules.update',
@@ -283,7 +292,27 @@ describe('a change keeps what the server would reset', () => {
 			{ headers: { a: 'b' } },
 		],
 	] as const)('%s', async (name, now, args) => {
-		await expect(change(name, now, args)).resolves.toEqual({ ...now, ...args });
+		const kept = Object.entries(now).filter(([, value]) => value !== '');
+		await expect(change(name, now, args)).resolves.toEqual({
+			...Object.fromEntries(kept),
+			...args,
+		});
+	});
+	test('sends nothing when a part that would be lost cannot be read', async () => {
+		for (const [name, now, args] of [
+			['tasks.update', {}, { description: 'x' }],
+			['tasks.addTime', {}, { start: 3, end: 4 }],
+			['tasks.addTime', { time_log: 'broken' }, { start: 3, end: 4 }],
+			['products.update', {}, { price: 3 }],
+			['clients.update', { settings: 'broken' }, { name: 'x' }],
+			['groupSettings.update', {}, { name: 'x' }],
+			['designs.update', { design: ['broken'] }, { name: 'x' }],
+		] as const) {
+			calls = [];
+			replies = [json({ data: { id, ...now } })];
+			await expect(send(options, name, { id, ...args })).rejects.toThrow();
+			expect(calls.map(({ method }) => method)).toEqual(['GET']);
+		}
 	});
 	test('the other settings of a group and parts of a design', async () => {
 		await expect(
@@ -299,6 +328,11 @@ describe('a change keeps what the server would reset', () => {
 		await expect(
 			change('designs.update', { design: { body: 'b' } }, { name: 'New' }),
 		).resolves.toEqual({ name: 'New', design: { body: 'b' } });
+		calls = [];
+		// PHP writes an empty object as a list.
+		await expect(
+			change('groupSettings.update', { settings: [] }, { name: 'New' }),
+		).resolves.toEqual({ name: 'New', settings: {} });
 	});
 	test('sends nothing when the record cannot be read', async () => {
 		for (const reply of [json({ message: 'x' }, 404), json({})]) {
@@ -468,4 +502,30 @@ test('refuses values that would do something else', () => {
 	] as const;
 	for (const [name, args] of refused)
 		expect(inputs[name].safeParse(args).success).toBe(false);
+});
+
+test('never sends a stored key to an address from the options', async () => {
+	const { keyBuilder } = invoiceninja({
+		baseUrl: 'https://billing.example.org',
+		key: 'fixture',
+	});
+	const resolve = (stored: { url?: string; key?: string }) =>
+		keyBuilder?.(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				keys: {
+					get_base_url: async () => stored.url,
+					get_api_key: async () => stored.key,
+				},
+				// The rest of the context is not read here.
+			} as never,
+			'endpoint',
+		);
+	expect(await resolve({})).toBe(options);
+	await expect(resolve({ url: 'https://a.example' })).rejects.toThrow();
+	const hosted = await resolve({ key: 'stored' });
+	expect(hosted).toBe('{"key":"stored"}');
+	await send(String(hosted), 'account.get', {});
+	expect(calls[0]?.url).toBe('https://invoicing.co/api/v1/ping');
 });

@@ -6,6 +6,7 @@ export type Goal =
 	| 'running'
 	| 'stopped'
 	| 'expense'
+	| 'project'
 	| 'column'
 	/** A field, and the values it may have. */
 	| readonly string[]
@@ -44,14 +45,13 @@ export const actions: Readonly<
 	'quotes.email': ['email'],
 	'quotes.approve': ['approve', ['status_id', '3', '4']],
 	'quotes.convertToInvoice': ['convert_to_invoice', ['status_id', '4']],
-	'quotes.convertToProject': ['convert_to_project'],
+	'quotes.convertToProject': ['convert_to_project', 'project'],
 	'quotes.cancel': ['cancel', ['status_id', '6']],
 	'quotes.getPdf': ['bulk_print'],
 	'credits.archive': ['archive', 'archived'],
 	'credits.restore': ['restore', 'active'],
 	'credits.delete': ['delete', 'deleted'],
 	'credits.markSent': ['mark_sent', ['status_id', '2', '3', '4']],
-	'credits.markPaid': ['mark_paid'],
 	'credits.email': ['email'],
 	'credits.getPdf': ['bulk_print'],
 	'recurringInvoices.archive': ['archive', 'archived'],
@@ -104,8 +104,8 @@ export const actions: Readonly<
 	'recurringExpenses.archive': ['archive', 'archived'],
 	'recurringExpenses.restore': ['restore', 'active'],
 	'recurringExpenses.delete': ['delete', 'deleted'],
-	'recurringExpenses.start': ['start'],
-	'recurringExpenses.stop': ['stop'],
+	'recurringExpenses.start': ['start', ['status_id', '2']],
+	'recurringExpenses.stop': ['stop', ['status_id', '3']],
 	'expenseCategories.archive': ['archive', 'archived'],
 	'expenseCategories.restore': ['restore', 'active'],
 	'expenseCategories.delete': ['delete', 'deleted'],

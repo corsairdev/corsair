@@ -167,12 +167,20 @@ await corsair.invoiceninja.api.invoices.cancel({
 
 `invoices.create`
 
-Creates an invoice as a draft. invoices.markSent or invoices.email makes it count.
+Creates an invoice as a draft. invoices.markSent or invoices.email makes it count. When the company updates products by itself, the name, description and price of each product line are saved to the products too.
 
 **Risk:** `write`
 
 ```ts
-await corsair.invoiceninja.api.invoices.create({ client_id: 'abc123' });
+await corsair.invoiceninja.api.invoices.create({
+	client_id: 'abc123',
+	line_items: [{
+		product_key: 'Consulting',
+		notes: 'Workshop',
+		quantity: 2,
+		cost: 150,
+	}],
+});
 ```
 
 **Input**
@@ -389,7 +397,12 @@ Splits an invoice into installments. The client is asked for each one on its dat
 **Risk:** `destructive`
 
 ```ts
-await corsair.invoiceninja.api.invoices.createPaymentSchedule({ invoice: 'VolejRejNm', next_run: '2026-12-31' });
+await corsair.invoiceninja.api.invoices.createPaymentSchedule({
+	invoice: 'VolejRejNm',
+	next_run: '2026-12-31',
+	frequency_id: '5',
+	remaining_cycles: 3,
+});
 ```
 
 **Input**
@@ -1530,12 +1543,12 @@ await corsair.invoiceninja.api.invoices.setPaymentLink({
 
 `invoices.update`
 
-Changes an invoice that is still a draft. Fields you leave out keep their value. invoices.updateSent changes one that was sent.
+Changes an invoice that is still a draft. Fields you leave out keep their value. invoices.updateSent changes one that was sent. When the company updates products by itself, the name, description and price of each product line are saved to the products too.
 
 **Risk:** `write`
 
 ```ts
-await corsair.invoiceninja.api.invoices.update({ id: 'VolejRejNm' });
+await corsair.invoiceninja.api.invoices.update({ id: 'VolejRejNm', due_date: '2027-01-31' });
 ```
 
 **Input**
@@ -1543,10 +1556,10 @@ await corsair.invoiceninja.api.invoices.update({ id: 'VolejRejNm' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id |
-| `date` | `string` | No | Today without it. As 2026-12-31 |
+| `date` | `string` | No | Date of the document. As 2026-12-31 |
 | `due_date` | `string` | No | When it must be paid. As 2026-12-31 |
 | `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
-| `number` | `string` | No | Must be new. Invoice Ninja numbers it by itself without one |
+| `number` | `string` | No | Must be new |
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the client |
 | `private_notes` | `string` | No | Only for your team |
@@ -1747,12 +1760,12 @@ await corsair.invoiceninja.api.invoices.update({ id: 'VolejRejNm' });
 
 `invoices.updateSent`
 
-Changes an invoice that was already sent. Fields you leave out keep their value. The client sees the change, and what they owe changes with it.
+Changes an invoice that was already sent. Fields you leave out keep their value. The client sees the change, and what they owe changes with it. When the company updates products by itself, the name, description and price of each product line are saved to the products too.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.invoiceninja.api.invoices.updateSent({ id: 'VolejRejNm' });
+await corsair.invoiceninja.api.invoices.updateSent({ id: 'VolejRejNm', due_date: '2027-01-31' });
 ```
 
 **Input**
@@ -1760,10 +1773,10 @@ await corsair.invoiceninja.api.invoices.updateSent({ id: 'VolejRejNm' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id |
-| `date` | `string` | No | Today without it. As 2026-12-31 |
+| `date` | `string` | No | Date of the document. As 2026-12-31 |
 | `due_date` | `string` | No | When it must be paid. As 2026-12-31 |
 | `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
-| `number` | `string` | No | Must be new. Invoice Ninja numbers it by itself without one |
+| `number` | `string` | No | Must be new |
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the client |
 | `private_notes` | `string` | No | Only for your team |

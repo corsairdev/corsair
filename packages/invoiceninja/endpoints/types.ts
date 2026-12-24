@@ -1925,7 +1925,7 @@ export const invoiceninjaEndpointInputSchemas = {
 		.strictObject({
 			id: segment.describe('Id'),
 			amount: z.number().optional(),
-			date: z.string().optional().describe('Today without it. As 2026-12-31'),
+			date: z.string().optional().describe('Day of the expense. As 2026-12-31'),
 			category_id: id
 				.optional()
 				.describe('Category id from expenseCategories.list'),
@@ -2755,7 +2755,10 @@ export const invoiceninjaEndpointInputSchemas = {
 			])
 			.describe('What to send'),
 		target_url: z.string().describe('Public https address'),
-		rest_method: z.enum(['post', 'put']).optional().describe('post without it'),
+		rest_method: z
+			.enum(['post', 'put'])
+			.optional()
+			.describe('How it is sent. post without it'),
 		headers: z
 			.record(z.string(), z.string())
 			.optional()
@@ -2839,7 +2842,7 @@ export const invoiceninjaEndpointInputSchemas = {
 			rest_method: z
 				.enum(['post', 'put'])
 				.optional()
-				.describe('post without it'),
+				.describe('How it is sent.'),
 			headers: z
 				.record(z.string(), z.string())
 				.optional()
@@ -3001,7 +3004,10 @@ export const invoiceninjaEndpointInputSchemas = {
 	'credits.update': z
 		.strictObject({
 			id: segment.describe('Id'),
-			date: z.string().optional().describe('Today without it. As 2026-12-31'),
+			date: z
+				.string()
+				.optional()
+				.describe('Date of the document. As 2026-12-31'),
 			due_date: z
 				.string()
 				.optional()
@@ -3010,12 +3016,7 @@ export const invoiceninjaEndpointInputSchemas = {
 				.array(lineItemInputInput)
 				.optional()
 				.describe('Lines. Replaces all lines it has, so send every line'),
-			number: z
-				.string()
-				.optional()
-				.describe(
-					'Must be new. Invoice Ninja numbers it by itself without one',
-				),
+			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
 			private_notes: z.string().optional().describe('Only for your team'),
@@ -3077,7 +3078,10 @@ export const invoiceninjaEndpointInputSchemas = {
 	'credits.updateSent': z
 		.strictObject({
 			id: segment.describe('Id'),
-			date: z.string().optional().describe('Today without it. As 2026-12-31'),
+			date: z
+				.string()
+				.optional()
+				.describe('Date of the document. As 2026-12-31'),
 			due_date: z
 				.string()
 				.optional()
@@ -3086,12 +3090,7 @@ export const invoiceninjaEndpointInputSchemas = {
 				.array(lineItemInputInput)
 				.optional()
 				.describe('Lines. Replaces all lines it has, so send every line'),
-			number: z
-				.string()
-				.optional()
-				.describe(
-					'Must be new. Invoice Ninja numbers it by itself without one',
-				),
+			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
 			private_notes: z.string().optional().describe('Only for your team'),
@@ -3160,9 +3159,6 @@ export const invoiceninjaEndpointInputSchemas = {
 		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
 	}),
 	'credits.markSent': z.strictObject({
-		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
-	}),
-	'credits.markPaid': z.strictObject({
 		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
 	}),
 	'credits.email': z.strictObject({
@@ -3508,12 +3504,7 @@ export const invoiceninjaEndpointInputSchemas = {
 				.array(lineItemInputInput)
 				.optional()
 				.describe('Lines. Replaces all lines it has, so send every line'),
-			number: z
-				.string()
-				.optional()
-				.describe(
-					'Must be new. Invoice Ninja numbers it by itself without one',
-				),
+			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
 			private_notes: z.string().optional().describe('Only for your team'),
@@ -3923,7 +3914,10 @@ export const invoiceninjaEndpointInputSchemas = {
 	'quotes.update': z
 		.strictObject({
 			id: segment.describe('Id'),
-			date: z.string().optional().describe('Today without it. As 2026-12-31'),
+			date: z
+				.string()
+				.optional()
+				.describe('Date of the document. As 2026-12-31'),
 			due_date: z
 				.string()
 				.optional()
@@ -3932,12 +3926,7 @@ export const invoiceninjaEndpointInputSchemas = {
 				.array(lineItemInputInput)
 				.optional()
 				.describe('Lines. Replaces all lines it has, so send every line'),
-			number: z
-				.string()
-				.optional()
-				.describe(
-					'Must be new. Invoice Ninja numbers it by itself without one',
-				),
+			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
 			private_notes: z.string().optional().describe('Only for your team'),
@@ -3999,7 +3988,10 @@ export const invoiceninjaEndpointInputSchemas = {
 	'quotes.updateSent': z
 		.strictObject({
 			id: segment.describe('Id'),
-			date: z.string().optional().describe('Today without it. As 2026-12-31'),
+			date: z
+				.string()
+				.optional()
+				.describe('Date of the document. As 2026-12-31'),
 			due_date: z
 				.string()
 				.optional()
@@ -4008,12 +4000,7 @@ export const invoiceninjaEndpointInputSchemas = {
 				.array(lineItemInputInput)
 				.optional()
 				.describe('Lines. Replaces all lines it has, so send every line'),
-			number: z
-				.string()
-				.optional()
-				.describe(
-					'Must be new. Invoice Ninja numbers it by itself without one',
-				),
+			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
 			private_notes: z.string().optional().describe('Only for your team'),
@@ -4224,7 +4211,10 @@ export const invoiceninjaEndpointInputSchemas = {
 	'invoices.update': z
 		.strictObject({
 			id: segment.describe('Id'),
-			date: z.string().optional().describe('Today without it. As 2026-12-31'),
+			date: z
+				.string()
+				.optional()
+				.describe('Date of the document. As 2026-12-31'),
 			due_date: z
 				.string()
 				.optional()
@@ -4233,12 +4223,7 @@ export const invoiceninjaEndpointInputSchemas = {
 				.array(lineItemInputInput)
 				.optional()
 				.describe('Lines. Replaces all lines it has, so send every line'),
-			number: z
-				.string()
-				.optional()
-				.describe(
-					'Must be new. Invoice Ninja numbers it by itself without one',
-				),
+			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
 			private_notes: z.string().optional().describe('Only for your team'),
@@ -4300,7 +4285,10 @@ export const invoiceninjaEndpointInputSchemas = {
 	'invoices.updateSent': z
 		.strictObject({
 			id: segment.describe('Id'),
-			date: z.string().optional().describe('Today without it. As 2026-12-31'),
+			date: z
+				.string()
+				.optional()
+				.describe('Date of the document. As 2026-12-31'),
 			due_date: z
 				.string()
 				.optional()
@@ -4309,12 +4297,7 @@ export const invoiceninjaEndpointInputSchemas = {
 				.array(lineItemInputInput)
 				.optional()
 				.describe('Lines. Replaces all lines it has, so send every line'),
-			number: z
-				.string()
-				.optional()
-				.describe(
-					'Must be new. Invoice Ninja numbers it by itself without one',
-				),
+			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
 			private_notes: z.string().optional().describe('Only for your team'),
@@ -4840,7 +4823,7 @@ export const invoiceninjaEndpointInputSchemas = {
 	'payments.update': z
 		.strictObject({
 			id: segment.describe('Id'),
-			date: z.string().optional().describe('Today without it. As 2026-12-31'),
+			date: z.string().optional().describe('Day of the payment. As 2026-12-31'),
 			type_id: id
 				.optional()
 				.describe(
@@ -5291,18 +5274,16 @@ export const invoiceninjaEndpointInputSchemas = {
 	'purchaseOrders.update': z
 		.strictObject({
 			id: segment.describe('Id'),
-			date: z.string().optional().describe('Today without it. As 2026-12-31'),
+			date: z
+				.string()
+				.optional()
+				.describe('Date of the document. As 2026-12-31'),
 			due_date: z.string().optional().describe('When it is due. As 2026-12-31'),
 			line_items: z
 				.array(lineItemInputInput)
 				.optional()
 				.describe('Lines. Replaces all lines it has, so send every line'),
-			number: z
-				.string()
-				.optional()
-				.describe(
-					'Must be new. Invoice Ninja numbers it by itself without one',
-				),
+			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the vendor'),
 			private_notes: z.string().optional().describe('Only for your team'),
@@ -5364,18 +5345,16 @@ export const invoiceninjaEndpointInputSchemas = {
 	'purchaseOrders.updateSent': z
 		.strictObject({
 			id: segment.describe('Id'),
-			date: z.string().optional().describe('Today without it. As 2026-12-31'),
+			date: z
+				.string()
+				.optional()
+				.describe('Date of the document. As 2026-12-31'),
 			due_date: z.string().optional().describe('When it is due. As 2026-12-31'),
 			line_items: z
 				.array(lineItemInputInput)
 				.optional()
 				.describe('Lines. Replaces all lines it has, so send every line'),
-			number: z
-				.string()
-				.optional()
-				.describe(
-					'Must be new. Invoice Ninja numbers it by itself without one',
-				),
+			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the vendor'),
 			private_notes: z.string().optional().describe('Only for your team'),
@@ -6277,11 +6256,6 @@ export const invoiceninjaEndpointOutputSchemas = {
 		unchanged: z.array(text).nullish(),
 	}),
 	'credits.markSent': z.looseObject({
-		data: z.array(changedReply),
-		notFound: z.array(text).nullish(),
-		unchanged: z.array(text).nullish(),
-	}),
-	'credits.markPaid': z.looseObject({
 		data: z.array(changedReply),
 		notFound: z.array(text).nullish(),
 		unchanged: z.array(text).nullish(),

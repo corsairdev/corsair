@@ -191,7 +191,11 @@ Records a payment you received, and pays invoices with it. A draft invoice becom
 **Risk:** `destructive`
 
 ```ts
-await corsair.invoiceninja.api.payments.create({ client_id: 'abc123' });
+await corsair.invoiceninja.api.payments.create({
+	client_id: 'abc123',
+	amount: 300,
+	invoices: [{ invoice_id: 'VolejRejNm', amount: 300 }],
+});
 ```
 
 **Input**
@@ -754,7 +758,7 @@ await corsair.invoiceninja.api.payments.refund({ id: 'abc123', amount: 25, date:
 
 `payments.restore`
 
-Brings back archived or deleted payments. A deleted payment cannot be brought back.
+Brings back archived payments. A deleted payment cannot be brought back.
 
 **Risk:** `write`
 
@@ -810,7 +814,7 @@ Changes a payment. Fields you leave out keep their value. The amount and the cli
 **Risk:** `write`
 
 ```ts
-await corsair.invoiceninja.api.payments.update({ id: 'VolejRejNm' });
+await corsair.invoiceninja.api.payments.update({ id: 'VolejRejNm', transaction_reference: '2026-0042' });
 ```
 
 **Input**
@@ -818,7 +822,7 @@ await corsair.invoiceninja.api.payments.update({ id: 'VolejRejNm' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id |
-| `date` | `string` | No | Today without it. As 2026-12-31 |
+| `date` | `string` | No | Day of the payment. As 2026-12-31 |
 | `type_id` | `string \| number` | No | Payment type id from statics.get, such as 1 bank transfer, 2 cash, 15 check |
 | `transaction_reference` | `string` | No | — |
 | `private_notes` | `string` | No | — |

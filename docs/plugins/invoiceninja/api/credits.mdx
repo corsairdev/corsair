@@ -1,7 +1,7 @@
 ---
 title: "Invoice Ninja API: Credits"
 sidebarTitle: "Credits"
-description: "Invoice Ninja API reference for Credits: 12 `invoiceninja.api.*` operations with input and output types."
+description: "Invoice Ninja API reference for Credits: 11 `invoiceninja.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -64,7 +64,7 @@ await corsair.invoiceninja.api.credits.archive({
 
 `credits.create`
 
-Creates a credit note as a draft.
+Creates a credit note as a draft. When the company updates products by itself, the name, description and price of each product line are saved to the products too.
 
 **Risk:** `write`
 
@@ -717,57 +717,6 @@ await corsair.invoiceninja.api.credits.list({});
 
 ---
 
-## markPaid
-
-`credits.markPaid`
-
-Marks credit notes as paid out. The client can no longer use them.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.invoiceninja.api.credits.markPaid({
-	ids: ['VolejRejNm'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `notFound` | `(string \| number)[] \| null` | No | — |
-| `unchanged` | `(string \| number)[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | number | null,
-  number?: string | number | null,
-  name?: string | number | null,
-  status_id?: string | number | null,
-  balance?: number | string | null,
-  archived_at?: number | string | null,
-  is_deleted?: boolean | number | string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ## markSent
 
 `credits.markSent`
@@ -874,12 +823,12 @@ await corsair.invoiceninja.api.credits.restore({
 
 `credits.update`
 
-Changes a credit note that is still a draft. Fields you leave out keep their value. credits.updateSent changes one that was sent.
+Changes a credit note that is still a draft. Fields you leave out keep their value. credits.updateSent changes one that was sent. When the company updates products by itself, the name, description and price of each product line are saved to the products too.
 
 **Risk:** `write`
 
 ```ts
-await corsair.invoiceninja.api.credits.update({ id: 'VolejRejNm' });
+await corsair.invoiceninja.api.credits.update({ id: 'VolejRejNm', due_date: '2027-01-31' });
 ```
 
 **Input**
@@ -887,10 +836,10 @@ await corsair.invoiceninja.api.credits.update({ id: 'VolejRejNm' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id |
-| `date` | `string` | No | Today without it. As 2026-12-31 |
+| `date` | `string` | No | Date of the document. As 2026-12-31 |
 | `due_date` | `string` | No | When it must be paid. As 2026-12-31 |
 | `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
-| `number` | `string` | No | Must be new. Invoice Ninja numbers it by itself without one |
+| `number` | `string` | No | Must be new |
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the client |
 | `private_notes` | `string` | No | Only for your team |
@@ -1086,12 +1035,12 @@ await corsair.invoiceninja.api.credits.update({ id: 'VolejRejNm' });
 
 `credits.updateSent`
 
-Changes a credit note that was already sent. Fields you leave out keep their value. The client sees the change, and what they can still use changes with it.
+Changes a credit note that was already sent. Fields you leave out keep their value. The client sees the change, and what they can still use changes with it. When the company updates products by itself, the name, description and price of each product line are saved to the products too.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.invoiceninja.api.credits.updateSent({ id: 'VolejRejNm' });
+await corsair.invoiceninja.api.credits.updateSent({ id: 'VolejRejNm', due_date: '2027-01-31' });
 ```
 
 **Input**
@@ -1099,10 +1048,10 @@ await corsair.invoiceninja.api.credits.updateSent({ id: 'VolejRejNm' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id |
-| `date` | `string` | No | Today without it. As 2026-12-31 |
+| `date` | `string` | No | Date of the document. As 2026-12-31 |
 | `due_date` | `string` | No | When it must be paid. As 2026-12-31 |
 | `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
-| `number` | `string` | No | Must be new. Invoice Ninja numbers it by itself without one |
+| `number` | `string` | No | Must be new |
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the client |
 | `private_notes` | `string` | No | Only for your team |

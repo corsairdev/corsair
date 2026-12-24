@@ -9,6 +9,7 @@ import { invoiceninja, invoiceninjaEndpointSchemas } from './index';
 type Id = keyof typeof invoiceninjaEndpointSchemas;
 type Case = {
 	id: Id;
+	// Arguments differ per operation.
 	args: Record<string, unknown>;
 	method: string;
 	path: string;

@@ -27,13 +27,15 @@ function operation<K extends Id>(
 		// Every input schema is an object. The transport reads only the keys the route names.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
-		if (!output.success)
+		const { riskLevel }: Route = routes[id];
+		if (!output.success) {
+			const place = output.error.issues[0]?.path.join('.') || 'the top level';
 			throw new Error(
-				`Invoice Ninja ${id} answered in a shape this operation does not know, at ${output.error.issues[0]?.path.join('.') || 'the top level'}.` +
-					(routes[id].riskLevel === 'read'
-						? ''
-						: ' Check the outcome before retrying.'),
+				riskLevel === 'read'
+					? `Invoice Ninja ${id} answered in a shape this operation does not know, at ${place}.`
+					: `Invoice Ninja accepted ${id}, but its reply has a shape this operation does not know, at ${place}. Check the outcome before retrying.`,
 			);
+		}
 		// The schema for this id checked the value; indexing by id widened its type.
 		return output.data as Output<K>;
 	};
@@ -240,7 +242,6 @@ export const endpoints = {
 		restore: operation('credits.restore'),
 		delete: operation('credits.delete'),
 		markSent: operation('credits.markSent'),
-		markPaid: operation('credits.markPaid'),
 		email: operation('credits.email'),
 		getPdf: operation('credits.getPdf'),
 	},

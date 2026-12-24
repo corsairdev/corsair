@@ -217,7 +217,7 @@ await corsair.invoiceninja.api.quotes.convertToInvoice({
 
 `quotes.convertToProject`
 
-Makes a project with tasks from each quote.
+Makes a project from each quote, with a task for each line that is a service. project_id of each quote is the new project. Running it twice makes two projects.
 
 **Risk:** `write`
 
@@ -268,7 +268,7 @@ await corsair.invoiceninja.api.quotes.convertToProject({
 
 `quotes.create`
 
-Creates a quote as a draft.
+Creates a quote as a draft. When the company updates products by itself, the name, description and price of each product line are saved to the products too.
 
 **Risk:** `write`
 
@@ -1028,12 +1028,12 @@ await corsair.invoiceninja.api.quotes.restore({
 
 `quotes.update`
 
-Changes a quote that is still a draft. Fields you leave out keep their value. quotes.updateSent changes one that was sent.
+Changes a quote that is still a draft. Fields you leave out keep their value. quotes.updateSent changes one that was sent. When the company updates products by itself, the name, description and price of each product line are saved to the products too.
 
 **Risk:** `write`
 
 ```ts
-await corsair.invoiceninja.api.quotes.update({ id: 'VolejRejNm' });
+await corsair.invoiceninja.api.quotes.update({ id: 'VolejRejNm', due_date: '2027-01-31' });
 ```
 
 **Input**
@@ -1041,10 +1041,10 @@ await corsair.invoiceninja.api.quotes.update({ id: 'VolejRejNm' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id |
-| `date` | `string` | No | Today without it. As 2026-12-31 |
+| `date` | `string` | No | Date of the document. As 2026-12-31 |
 | `due_date` | `string` | No | When it must be paid. As 2026-12-31 |
 | `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
-| `number` | `string` | No | Must be new. Invoice Ninja numbers it by itself without one |
+| `number` | `string` | No | Must be new |
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the client |
 | `private_notes` | `string` | No | Only for your team |
@@ -1240,12 +1240,12 @@ await corsair.invoiceninja.api.quotes.update({ id: 'VolejRejNm' });
 
 `quotes.updateSent`
 
-Changes a quote that was already sent. Fields you leave out keep their value. The client sees the change.
+Changes a quote that was already sent. Fields you leave out keep their value. The client sees the change. When the company updates products by itself, the name, description and price of each product line are saved to the products too.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.invoiceninja.api.quotes.updateSent({ id: 'VolejRejNm' });
+await corsair.invoiceninja.api.quotes.updateSent({ id: 'VolejRejNm', due_date: '2027-01-31' });
 ```
 
 **Input**
@@ -1253,10 +1253,10 @@ await corsair.invoiceninja.api.quotes.updateSent({ id: 'VolejRejNm' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id |
-| `date` | `string` | No | Today without it. As 2026-12-31 |
+| `date` | `string` | No | Date of the document. As 2026-12-31 |
 | `due_date` | `string` | No | When it must be paid. As 2026-12-31 |
 | `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
-| `number` | `string` | No | Must be new. Invoice Ninja numbers it by itself without one |
+| `number` | `string` | No | Must be new |
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the client |
 | `private_notes` | `string` | No | Only for your team |

@@ -121,10 +121,7 @@ export async function send(
 			{ id: args.id, include },
 		);
 		const { data } = Object(reply);
-		if (!data?.id)
-			throw new Error(
-				`Invoice Ninja ${id}: the record could not be read, so nothing was changed.`,
-			);
+		if (!data?.id) throw unreadable(id);
 		return Object(data);
 	};
 
@@ -156,6 +153,21 @@ export async function send(
 	return finish(id, reply, args);
 }
 
+const unreadable = (id: string) =>
+	new Error(
+		`Invoice Ninja ${id}: the record could not be read, so nothing was changed.`,
+	);
+/** An object that is sent back whole. PHP writes an empty one as a list. */
+function whole(id: string, value: unknown): Loose {
+	if (
+		!value ||
+		typeof value !== 'object' ||
+		(Array.isArray(value) && value.length)
+	)
+		throw unreadable(id);
+	return { ...value };
+}
+
 /** Fields the server resets when a change leaves them out, read first and sent back. */
 async function kept(
 	id: string,
@@ -165,6 +177,7 @@ async function kept(
 	const back = async (...names: string[]) => {
 		if (names.every((name) => args[name] !== undefined)) return {};
 		const now = await read();
+		if (names.some((name) => now[name] === undefined)) throw unreadable(id);
 		return Object.fromEntries(
 			names
 				.filter((name) => args[name] === undefined && (now[name] ?? '') !== '')
@@ -179,7 +192,7 @@ async function kept(
 			if (given.currency_id) return {};
 			const now = await read('group_settings');
 			const currency =
-				Object(now.settings).currency_id ||
+				whole(id, now.settings).currency_id ||
 				Object(Object(now.group_settings).settings).currency_id;
 			return currency
 				? { settings: { ...given, currency_id: String(currency) } }
@@ -211,14 +224,14 @@ async function kept(
 		case 'groupSettings.update':
 			return {
 				settings: {
-					...Object((await read()).settings),
+					...whole(id, (await read()).settings),
 					...Object(args.settings),
 				},
 			};
 		case 'designs.update':
 			return {
 				design: {
-					...Object((await read()).design),
+					...whole(id, (await read()).design),
 					...Object(args.design),
 				},
 			};
@@ -227,6 +240,7 @@ async function kept(
 			return args.time_log ? {} : back('time_log');
 		case 'tasks.addTime': {
 			const { time_log } = await read();
+			if (typeof time_log !== 'string') throw unreadable(id);
 			return { time_log: JSON.stringify([...times(time_log), entry(args)]) };
 		}
 	}
@@ -303,6 +317,7 @@ const entry = (time: Loose) => [
 	time.description ?? '',
 	time.billable ?? true,
 ];
+/** The log comes from a reply, so it can be anything; undefined when it is no time log. */
 function readable(log: unknown) {
 	try {
 		return times(log).map(([start, end, description, billable]) => ({
@@ -322,6 +337,7 @@ const same = (a: unknown, b: unknown) =>
 	(typeof a === 'boolean' ? (a ? '1' : '0') : String(a ?? '')) ===
 	String(b ?? '');
 
+/** A reply is checked by the schema of its operation, after this. */
 async function act(
 	id: string,
 	[action, goal]: readonly [string, Goal?],
@@ -373,14 +389,18 @@ async function act(
 
 function reached(goal: Goal, record: Loose, values: Loose): boolean {
 	if (goal === 'running' || goal === 'stopped') {
-		const running = readable(record.time_log)?.at(-1)?.end === 0;
-		return running === (goal === 'running');
+		// Without a time log that can be read, the timer may still run.
+		const log =
+			typeof record.time_log === 'string' && readable(record.time_log);
+		if (!log) return false;
+		return (log.at(-1)?.end === 0) === (goal === 'running');
 	}
 	if (goal === 'archived') return Number(record.archived_at) > 0;
 	if (goal === 'deleted') return Boolean(record.is_deleted);
 	if (goal === 'active')
 		return !Number(record.archived_at) && !record.is_deleted;
-	if (goal === 'expense') return Boolean(record.expense_id);
+	if (goal === 'expense' || goal === 'project')
+		return Boolean(record[`${goal}_id`]);
 	if (goal === 'column')
 		return same(record[String(values.column)], values.new_value);
 	if (Array.isArray(goal))
@@ -410,6 +430,7 @@ function clean(value: unknown, place = ''): unknown {
 const COMPANY =
 	/^(name|address[12]|city|state|postal_code|country_id|phone|email|website|vat_number|id_number|currency_id|language_id|timezone_id|date_format_id|payment_terms|valid_until|default_task_rate|lock_invoices|auto_bill|inclusive_taxes|tax_(name|rate)[123])$/;
 
+/** Changes each record of a reply, which its schema checks later. */
 const only = (value: unknown, change: (record: Loose) => Loose) => {
 	const { data } = Object(value);
 	return {
@@ -418,6 +439,7 @@ const only = (value: unknown, change: (record: Loose) => Loose) => {
 	};
 };
 
+/** Gives a reply the shape its schema checks next. */
 function finish(id: string, reply: unknown, args: Loose): unknown {
 	const [group] = id.split('.');
 	switch (id) {
