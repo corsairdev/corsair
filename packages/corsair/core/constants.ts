@@ -1449,6 +1449,7 @@ export const BaseProviders = [
 	'socialfetch',
 	'softr',
 	'sonarqube',
+	'sonos',
 	'sophoscentral',
 	'sourcegraph',
 	'speechmatics',
@@ -3193,6 +3194,7 @@ export const ProviderDisplayNames = {
 	socialfetch: 'Social Fetch',
 	softr: 'Softr',
 	sonarqube: 'SonarQube',
+	sonos: 'Sonos',
 	sophoscentral: 'Sophos Central',
 	sourcegraph: 'Sourcegraph',
 	speechmatics: 'Speechmatics',
@@ -4944,6 +4946,7 @@ export type AllProviders =
 	| 'socialfetch'
 	| 'softr'
 	| 'sonarqube'
+	| 'sonos'
 	| 'sophoscentral'
 	| 'sourcegraph'
 	| 'speechmatics'
