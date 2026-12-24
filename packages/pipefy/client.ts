@@ -97,6 +97,7 @@ function refusal(errors: unknown) {
 	return { status, text, code, fields };
 }
 
+// The body of a refusal can be anything.
 function problem(_status: number, body: unknown): Problem {
 	const { errors } = Object(body);
 	const { code } = Object(Object(errors?.[0]).extensions);

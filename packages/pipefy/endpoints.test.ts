@@ -9,6 +9,7 @@ import { pipefy, pipefyEndpointSchemas } from './index';
 type Id = keyof typeof pipefyEndpointSchemas;
 type Case = {
 	id: Id;
+	// Arguments differ per operation.
 	args: Record<string, unknown>;
 	method: string;
 	path: string;

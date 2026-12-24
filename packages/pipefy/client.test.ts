@@ -26,6 +26,7 @@ const token = (access_token = 'one', expires_in = 3600) =>
 const me = () => Response.json({ data: { me: { id: '1' } } });
 const auth = (call: number) =>
 	new Headers(mock.mock.calls[call]![1]?.headers).get('Authorization');
+// Only the failure is looked at, so any reply counts.
 const caught = (promise: Promise<unknown>) =>
 	promise.then(
 		() => new Error('no failure'),
@@ -159,6 +160,7 @@ it('turns an error inside a good reply into words', async () => {
 
 it('gives what could be read and names what could not', async () => {
 	const api = app();
+	// A path holds names, numbers and, in these tests, things that do not belong there.
 	const denied = (path: unknown[]) => ({
 		message: 'Permission denied',
 		path,
@@ -190,6 +192,7 @@ it('gives what could be read and names what could not', async () => {
 
 it('names unreadable parts by their place in the reply', async () => {
 	const api = app();
+	// A path holds names, numbers and, in these tests, things that do not belong there.
 	const denied = (...path: unknown[]) => ({ message: 'x', path });
 	mock.mockResolvedValueOnce(token());
 	mock.mockResolvedValueOnce(
