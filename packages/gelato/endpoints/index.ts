@@ -248,6 +248,9 @@ const savedAddress = z.object({
 	email: z.string().nullish(),
 	phone: z.string().nullish(),
 	isBusiness: z.boolean().nullish(),
+	federalTaxId: z.string().nullish(),
+	stateTaxId: z.string().nullish(),
+	registrationState: z.string().nullish(),
 });
 
 const operations = {
@@ -452,6 +455,7 @@ const operations = {
 						}),
 					)
 					.optional(),
+				productImages: z.array(z.looseObject({})).optional(),
 				scopes: z
 					.array(
 						z.enum([
@@ -544,7 +548,7 @@ const operations = {
 	'stores.updateProduct': operation(
 		'stores.updateProduct',
 		'write',
-		'Replace the details of a store product. Gelato clears every field you leave out, so read it with stores.getProduct and send back what should stay. Without its externalId the product loses its link to the online store. The store shows the change after stores.publishProduct.',
+		'Replace the details of a store product. Gelato clears every field you leave out, so read it with stores.getProduct and send back what should stay. What it returns empty or not at all goes back empty. Without its externalId the product loses its link to the online store. The store shows the change after stores.publishProduct.',
 		z.strictObject({
 			storeId: segment,
 			productId: segment,
@@ -778,8 +782,8 @@ const operations = {
 	),
 	'orders.updateShippingAddress': operation(
 		'orders.updateShippingAddress',
-		'write',
-		'Change the delivery address of an order, also after it was submitted, until an item is printed. Send the whole address. The country cannot change.',
+		'destructive',
+		'Change where an order is delivered, also after it was submitted and paid, until an item is printed. Send the whole address. The country cannot change.',
 		z.strictObject({ id: z.uuid(), body: recipient }),
 		savedAddress,
 		(args) => ({
