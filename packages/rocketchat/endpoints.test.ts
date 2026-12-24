@@ -219,6 +219,62 @@ it('says a change was accepted when only its reply is unreadable', async () => {
 	}
 });
 
+it('takes a refusal that comes with HTTP 200 as a refusal', async () => {
+	for (const { id, args } of [reading, changing]) {
+		mock.mockResolvedValueOnce(
+			Response.json({
+				...{
+					success: false,
+					error: 'private text [error-not-allowed]',
+					errorType: 'error-not-allowed',
+					details: { name: 'private' },
+				},
+				success: false,
+			}),
+		);
+		const refused = call(id, args);
+		await expect(refused).rejects.toThrow(
+			/was not accepted|not allowed|refused/,
+		);
+		await expect(refused).rejects.not.toThrow('private');
+	}
+});
+
+it('hides keys in saved addresses and never saves a hidden one', async () => {
+	const address = 'https://user:pass@example.com/hook?token=private&other#part';
+	mock.mockResolvedValueOnce(
+		Response.json({
+			success: true,
+			integrations: [{ _id: 'i1', urls: [address] }],
+		}),
+	);
+	const reply = JSON.stringify(
+		await call(
+			'integrations.list',
+			wire.find((c) => c.id === 'integrations.list')!.args,
+		),
+	);
+	expect(reply).toContain('https://***@example.com/hook?token=***&***#part');
+	expect(reply).not.toMatch(/private|pass|other/);
+	mock.mockReset();
+	const kept = {
+		...wire.find((c) => c.id === 'integrations.createOutgoing')!.args,
+		urls: ['https://example.com/a?token=***'],
+	};
+	await expect(call('integrations.createOutgoing', kept)).rejects.toThrow(
+		'whole address',
+	);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('refuses a day that does not exist', async () => {
+	const { args } = wire.find((c) => c.id === 'messages.listDeleted')!;
+	await expect(
+		call('messages.listDeleted', { ...args, since: '2027-02-30' }),
+	).rejects.toThrow('since');
+	expect(mock).not.toHaveBeenCalled();
+});
+
 it('refuses an empty object where the vendor always sends a result', async () => {
 	mock.mockResolvedValueOnce(Response.json({}));
 	await expect(

@@ -476,9 +476,10 @@ export const routes = {
 		method: 'GET',
 		path: '/api/v1/channels.getIntegrations',
 		description:
-			'List the integrations of a channel. Their tokens are left out.',
+			'List the integrations of a channel. Their tokens are left out. Keys in an address show as ***.',
 		riskLevel: 'read',
 		query: ['roomId', 'offset', 'sort', 'count'],
+		mask: true,
 		hide: ['integrations[].token'],
 	},
 	'channels.create': {
@@ -758,9 +759,10 @@ export const routes = {
 		method: 'GET',
 		path: '/api/v1/groups.getIntegrations',
 		description:
-			'List the integrations of a private group. Their tokens are left out.',
+			'List the integrations of a private group. Their tokens are left out. Keys in an address show as ***.',
 		riskLevel: 'read',
 		query: ['roomId', 'offset', 'count', 'sort'],
+		mask: true,
 		hide: ['integrations[].token'],
 	},
 	'groups.create': {
@@ -1714,17 +1716,20 @@ export const routes = {
 		method: 'GET',
 		path: '/api/v1/integrations.list',
 		description:
-			'List the incoming and outgoing webhooks. Their tokens are left out.',
+			'List the incoming and outgoing webhooks. Their tokens are left out. Keys in an address show as ***.',
 		riskLevel: 'read',
 		query: ['offset', 'count', 'name', 'type', 'sort'],
+		mask: true,
 		hide: ['integrations[].token'],
 	},
 	'integrations.get': {
 		method: 'GET',
 		path: '/api/v1/integrations.get',
-		description: 'Read one webhook. Its token is left out.',
+		description:
+			'Read one webhook. Its token is left out. Keys in an address show as ***.',
 		riskLevel: 'read',
 		query: ['integrationId', 'createdBy'],
+		mask: true,
 		hide: ['integration.token'],
 	},
 	'integrations.listHistory': {
@@ -1733,6 +1738,7 @@ export const routes = {
 		description: 'List the runs of an outgoing webhook.',
 		riskLevel: 'read',
 		query: ['id', 'offset', 'count', 'sort'],
+		mask: true,
 	},
 	'integrations.createIncoming': {
 		method: 'POST',
@@ -1741,6 +1747,7 @@ export const routes = {
 			'Create an incoming webhook that posts into a channel. Its script runs on the server. Read its address in Rocket.Chat.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 		hide: ['integration.token'],
 		fixed: { type: 'webhook-incoming' },
 	},
@@ -1751,6 +1758,7 @@ export const routes = {
 			'Create an outgoing webhook that sends messages of a channel to your URLs. Its script runs on the server.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 		hide: ['integration.token'],
 		fixed: { type: 'webhook-outgoing' },
 	},
@@ -1761,6 +1769,7 @@ export const routes = {
 			'Change an incoming webhook. Send every setting it should keep. For an outgoing one, remove it and create it again.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 		hide: ['integration.token'],
 		fixed: { type: 'webhook-incoming' },
 	},
@@ -1770,6 +1779,7 @@ export const routes = {
 		description: 'Send a past call of an outgoing webhook again.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 	},
 	'integrations.clearHistory': {
 		method: 'POST',
@@ -1777,6 +1787,7 @@ export const routes = {
 		description: 'Delete the run history of an outgoing webhook.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 	},
 	'integrations.remove': {
 		method: 'POST',
@@ -1784,6 +1795,7 @@ export const routes = {
 		description: 'Delete a webhook.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 		hide: ['integration.token'],
 	},
 	'commands.list': {

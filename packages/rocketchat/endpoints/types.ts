@@ -1,6 +1,21 @@
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
+// A day that the calendar does not have, such as 2027-02-30, is refused.
+const when = z.string().refine((text) => {
+	const day =
+		/^(?<year>\d{4})-(?<month>\d\d)-(?<date>\d\d)/.exec(text)?.groups ??
+		/^(?<month>\d\d)-(?<date>\d\d)-(?<year>\d{4})/.exec(text)?.groups;
+	if (!day) return true;
+	const { year, month, date } = day;
+	const real = new Date(
+		Date.UTC(Number(year), Number(month) - 1, Number(date)),
+	);
+	return (
+		real.getUTCMonth() + 1 === Number(month) &&
+		real.getUTCDate() === Number(date)
+	);
+}, 'This day does not exist');
 // The vendor leaves the shape of these objects open: customers and integrations name the keys.
 const map = z.record(z.string(), z.json());
 
@@ -620,8 +635,8 @@ const matrixFederationRecord = z.looseObject({
 		.nullish(),
 });
 const createdAtInput = z.strictObject({
-	start: z.string().optional().describe('From this time on, in ISO 8601'),
-	end: z.string().optional().describe('Up to this time, in ISO 8601'),
+	start: when.optional().describe('From this time on, in ISO 8601'),
+	end: when.optional().describe('Up to this time, in ISO 8601'),
 });
 const vRecord = z.looseObject({
 	_id: z.string().nullish(),
@@ -1370,11 +1385,9 @@ export const rocketchatEndpointInputSchemas = {
 			.record(z.string(), z.union([z.literal(1), z.literal(-1)]))
 			.optional()
 			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
-		since: z
-			.string()
-			.describe(
-				'A valid ISO date format from which you want to search the deleted messages.',
-			),
+		since: when.describe(
+			'A valid ISO date format from which you want to search the deleted messages.',
+		),
 		roomId: z.string().min(1).describe('Room ID'),
 	}),
 	'messages.listReadReceipts': z.strictObject({
@@ -1400,14 +1413,12 @@ export const rocketchatEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe('How many to return. The workspace can set a limit.'),
-		lastUpdate: z
-			.string()
+		lastUpdate: when
 			.optional()
 			.describe(
 				'The date and time after which message updates and deletions should be returned.',
 			),
-		fromTs: z
-			.string()
+		fromTs: when
 			.optional()
 			.describe(
 				'The inclusive date and time boundary for the original message timestamp. Only messages originally sent at or after this date are considered. You must use this field together with lastUpdate.',
@@ -1542,9 +1553,9 @@ export const rocketchatEndpointInputSchemas = {
 			.optional()
 			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
 		rid: z.string().describe('Room ID'),
-		updatedSince: z
-			.string()
-			.describe('Only what changed since this time, in ISO 8601'),
+		updatedSince: when.describe(
+			'Only what changed since this time, in ISO 8601',
+		),
 	}),
 	'threads.syncMessages': z.strictObject({
 		offset: z
@@ -1563,9 +1574,9 @@ export const rocketchatEndpointInputSchemas = {
 			.record(z.string(), z.union([z.literal(1), z.literal(-1)]))
 			.optional()
 			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
-		updatedSince: z
-			.string()
-			.describe('Only what changed since this time, in ISO 8601'),
+		updatedSince: when.describe(
+			'Only what changed since this time, in ISO 8601',
+		),
 		tmid: z.string().describe("Thread's message ID."),
 	}),
 	'threads.markRead': z.strictObject({
@@ -1680,14 +1691,8 @@ export const rocketchatEndpointInputSchemas = {
 			.record(z.string(), z.union([z.literal(1), z.literal(-1)]))
 			.optional()
 			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
-		latest: z
-			.string()
-			.optional()
-			.describe('End of the time range, in ISO 8601'),
-		oldest: z
-			.string()
-			.optional()
-			.describe('Start of the time range, in ISO 8601'),
+		latest: when.optional().describe('End of the time range, in ISO 8601'),
+		oldest: when.optional().describe('Start of the time range, in ISO 8601'),
 		inclusive: z
 			.string()
 			.optional()
@@ -1857,14 +1862,8 @@ export const rocketchatEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe('How many to skip, from the start'),
-		latest: z
-			.string()
-			.optional()
-			.describe('End of the time range, in ISO 8601'),
-		oldest: z
-			.string()
-			.optional()
-			.describe('Start of the time range, in ISO 8601'),
+		latest: when.optional().describe('End of the time range, in ISO 8601'),
+		oldest: when.optional().describe('Start of the time range, in ISO 8601'),
 		inclusive: z
 			.boolean()
 			.optional()
@@ -2223,14 +2222,8 @@ export const rocketchatEndpointInputSchemas = {
 	}),
 	'groups.getHistory': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
-		latest: z
-			.string()
-			.optional()
-			.describe('End of the time range, in ISO 8601'),
-		oldest: z
-			.string()
-			.optional()
-			.describe('Start of the time range, in ISO 8601'),
+		latest: when.optional().describe('End of the time range, in ISO 8601'),
+		oldest: when.optional().describe('Start of the time range, in ISO 8601'),
 		inclusive: z
 			.boolean()
 			.optional()
@@ -2526,8 +2519,7 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
 	}),
 	'rooms.list': z.strictObject({
-		updatedSince: z
-			.string()
+		updatedSince: when
 			.optional()
 			.describe('Only what changed since this time, in ISO 8601'),
 	}),
@@ -2566,8 +2558,7 @@ export const rocketchatEndpointInputSchemas = {
 			.describe(
 				'The ID of a message in the room. It loads messages centered around that message, including the message itself. Use it to jump to a specific message, such as a quoted message or a search result. Cannot be combined with next or previous.',
 			),
-		lastSeen: z
-			.string()
+		lastSeen: when
 			.optional()
 			.describe(
 				"An ISO 8601 date-time for the user's last-read position. It does not limit the returned messages. When the oldest returned message is newer than this value, the response includes firstUnread and unreadNotLoaded.",
@@ -2878,14 +2869,14 @@ export const rocketchatEndpointInputSchemas = {
 	}),
 	'rooms.exportToFile': z.strictObject({
 		rid: z.string().describe('Room ID'),
-		dateFrom: z.string().optional().describe('First day, as YYYY-MM-DD'),
-		dateTo: z.string().optional().describe('Last day, as YYYY-MM-DD'),
+		dateFrom: when.optional().describe('First day, as YYYY-MM-DD'),
+		dateTo: when.optional().describe('Last day, as YYYY-MM-DD'),
 		format: z.enum(['html', 'json']).describe('Format of the file'),
 	}),
 	'rooms.clearHistory': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID'),
-		latest: z.string().describe('End of the time range, in ISO 8601'),
-		oldest: z.string().describe('Start of the time range, in ISO 8601'),
+		latest: when.describe('End of the time range, in ISO 8601'),
+		oldest: when.describe('Start of the time range, in ISO 8601'),
 		inclusive: z
 			.boolean()
 			.optional()
@@ -2983,8 +2974,7 @@ export const rocketchatEndpointInputSchemas = {
 		fileId: z.string().min(1).describe('File ID'),
 	}),
 	'subscriptions.list': z.strictObject({
-		updatedSince: z
-			.string()
+		updatedSince: when
 			.optional()
 			.describe('Only what changed since this time, in ISO 8601'),
 	}),
@@ -3467,8 +3457,7 @@ export const rocketchatEndpointInputSchemas = {
 			),
 	}),
 	'users.listPresence': z.strictObject({
-		from: z
-			.string()
+		from: when
 			.optional()
 			.describe(
 				'The last date when the status was changed. Format: ISO 8601 datetime. Timezone, milliseconds and seconds are optional.',
@@ -3494,8 +3483,7 @@ export const rocketchatEndpointInputSchemas = {
 			.describe(
 				"The user's status like online, away, busy, or offline. At least one of the message or status fields is required.",
 			),
-		expiresAt: z
-			.string()
+		expiresAt: when
 			.optional()
 			.describe(
 				"Date as an ISO 8601 string. Sets an expiration time for the status. When this time passes, the presence engine restores the user's previous status. Must be a future date. Omit this field to keep the status until it is changed again.",
@@ -3671,8 +3659,7 @@ export const rocketchatEndpointInputSchemas = {
 	}),
 	'roles.list': z.strictObject({}),
 	'roles.sync': z.strictObject({
-		updatedSince: z
-			.string()
+		updatedSince: when
 			.optional()
 			.describe('Only what changed since this time, in ISO 8601'),
 	}),
@@ -3755,8 +3742,7 @@ export const rocketchatEndpointInputSchemas = {
 		roleId: z.string().min(1).describe('The ID of an existing role.'),
 	}),
 	'permissions.list': z.strictObject({
-		updatedSince: z
-			.string()
+		updatedSince: when
 			.optional()
 			.describe('Only what changed since this time, in ISO 8601'),
 	}),
@@ -3787,8 +3773,7 @@ export const rocketchatEndpointInputSchemas = {
 			),
 	}),
 	'emoji.list': z.strictObject({
-		updatedSince: z
-			.string()
+		updatedSince: when
 			.optional()
 			.describe('Only what changed since this time, in ISO 8601'),
 		_updatedAt: z.string().optional(),
@@ -4140,21 +4125,16 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('The target language that the message will be translated.'),
 	}),
 	'calendar.list': z.strictObject({
-		date: z
-			.string()
-			.describe(
-				'The date for which you want to view the calendar events. Use the format YYYY-MM-DD.',
-			),
+		date: when.describe(
+			'The date for which you want to view the calendar events. Use the format YYYY-MM-DD.',
+		),
 	}),
 	'calendar.get': z.strictObject({
 		id: z.string().min(1).describe('The event ID.'),
 	}),
 	'calendar.create': z.strictObject({
-		startTime: z.string().describe('The time at which the event starts.'),
-		endTime: z
-			.string()
-			.optional()
-			.describe('The time at which the event ends.'),
+		startTime: when.describe('The time at which the event starts.'),
+		endTime: when.optional().describe('The time at which the event ends.'),
 		subject: z.string().describe('A subject for the event.'),
 		description: z.string().describe('A description for the event.'),
 		reminderMinutesBeforeStart: z
@@ -4181,11 +4161,8 @@ export const rocketchatEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.describe('The event ID (eid) of the external calendar event.'),
-		startTime: z.string().describe('The time at which the event begins.'),
-		endTime: z
-			.string()
-			.optional()
-			.describe('The time at which the event ends.'),
+		startTime: when.describe('The time at which the event begins.'),
+		endTime: when.optional().describe('The time at which the event ends.'),
 		subject: z.string().describe('The event subject.'),
 		description: z.string().describe('The event description.'),
 		reminderMinutesBeforeStart: z
@@ -4205,11 +4182,8 @@ export const rocketchatEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.describe('The event ID that you want to update.'),
-		startTime: z.string().describe('The time at which the event starts.'),
-		endTime: z
-			.string()
-			.optional()
-			.describe('The time at which the event ends.'),
+		startTime: when.describe('The time at which the event starts.'),
+		endTime: when.optional().describe('The time at which the event ends.'),
 		subject: z.string().describe('A subject for the event.'),
 		description: z.string().describe('A description for the event.'),
 		reminderMinutesBeforeStart: z
@@ -4405,14 +4379,8 @@ export const rocketchatEndpointInputSchemas = {
 		callId: z.string().min(1).describe('The call ID that you want to cancel.'),
 	}),
 	'moderation.listReportedUsers': z.strictObject({
-		oldest: z
-			.string()
-			.optional()
-			.describe('Start of the time range, in ISO 8601'),
-		latest: z
-			.string()
-			.optional()
-			.describe('End of the time range, in ISO 8601'),
+		oldest: when.optional().describe('Start of the time range, in ISO 8601'),
+		latest: when.optional().describe('End of the time range, in ISO 8601'),
 		offset: z
 			.number()
 			.int()
@@ -4443,14 +4411,8 @@ export const rocketchatEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe('How many to skip, from the start'),
-		latest: z
-			.string()
-			.optional()
-			.describe('End of the time range, in ISO 8601'),
-		oldest: z
-			.string()
-			.optional()
-			.describe('Start of the time range, in ISO 8601'),
+		latest: when.optional().describe('End of the time range, in ISO 8601'),
+		oldest: when.optional().describe('Start of the time range, in ISO 8601'),
 		sort: z
 			.record(z.string(), z.union([z.literal(1), z.literal(-1)]))
 			.optional()
@@ -4615,38 +4577,38 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
 	}),
 	'engagement.getNewUsers': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 	}),
 	'engagement.getActiveUsers': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 	}),
 	'engagement.getUsersByHour': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 	}),
 	'engagement.getBusyHours': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
 	}),
 	'engagement.getBusyDays': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
 	}),
 	'engagement.getMessagesSent': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 	}),
 	'engagement.getMessageOrigin': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 	}),
 	'engagement.getTopChannels': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 	}),
 	'engagement.listChannels': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		count: z
 			.number()
 			.int()
@@ -6152,8 +6114,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatAnalytics.getChart': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		chartName: z
 			.string()
 			.describe(
@@ -6166,8 +6128,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatAnalytics.listAgentAverageServiceTime': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		count: z
 			.number()
 			.int()
@@ -6182,8 +6144,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('How many to skip, from the start'),
 	}),
 	'livechatAnalytics.listAgentTotalServiceTime': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		offset: z
 			.number()
 			.int()
@@ -6198,8 +6160,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('How many to return. The workspace can set a limit.'),
 	}),
 	'livechatAnalytics.listAgentAvailability': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		fullReport: z
 			.boolean()
 			.optional()
@@ -6232,8 +6194,8 @@ export const rocketchatEndpointInputSchemas = {
 			.min(0)
 			.optional()
 			.describe('How many to return. The workspace can set a limit.'),
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		answered: z
 			.boolean()
 			.optional()
@@ -6245,8 +6207,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatAnalytics.listDepartmentAverageServiceTime': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		offset: z
 			.number()
 			.int()
@@ -6266,8 +6228,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatAnalytics.listDepartmentAverageDuration': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		offset: z
 			.number()
 			.int()
@@ -6287,8 +6249,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatAnalytics.listDepartmentTotalServiceTime': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		offset: z
 			.number()
 			.int()
@@ -6308,8 +6270,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatAnalytics.listDepartmentAverageWaitingTime': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		offset: z
 			.number()
 			.int()
@@ -6329,8 +6291,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatAnalytics.listDepartmentTransferredChats': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		offset: z
 			.number()
 			.int()
@@ -6350,8 +6312,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatAnalytics.listDepartmentAbandonedChats': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		offset: z
 			.number()
 			.int()
@@ -6371,8 +6333,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatDashboard.getConversationTotals': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		departmentId: z
 			.string()
 			.min(1)
@@ -6380,8 +6342,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatDashboard.getAgentTotals': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		departmentId: z
 			.string()
 			.min(1)
@@ -6389,8 +6351,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatDashboard.getChatTotals': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		departmentId: z
 			.string()
 			.min(1)
@@ -6398,8 +6360,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatDashboard.getResponseTotals': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		departmentId: z
 			.string()
 			.min(1)
@@ -6407,8 +6369,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatDashboard.getChatsByState': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		departmentId: z
 			.string()
 			.min(1)
@@ -6416,8 +6378,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatDashboard.getChatsPerAgent': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		departmentId: z
 			.string()
 			.min(1)
@@ -6425,8 +6387,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatDashboard.getChatsPerDepartment': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		departmentId: z
 			.string()
 			.min(1)
@@ -6441,8 +6403,8 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatDashboard.getTimings': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		departmentId: z
 			.string()
 			.min(1)
@@ -6450,28 +6412,28 @@ export const rocketchatEndpointInputSchemas = {
 			.describe('Department ID, from livechatDepartments.list'),
 	}),
 	'livechatReports.getByStatus': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 	}),
 	'livechatReports.getByDepartment': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 		sort: z
 			.record(z.string(), z.union([z.literal(1), z.literal(-1)]))
 			.optional()
 			.describe('Fields to sort by. 1 is ascending, -1 is descending.'),
 	}),
 	'livechatReports.getByTag': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 	}),
 	'livechatReports.getByAgent': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 	}),
 	'livechatReports.getBySource': z.strictObject({
-		start: z.string().describe('Start, in ISO 8601'),
-		end: z.string().describe('End, in ISO 8601'),
+		start: when.describe('Start, in ISO 8601'),
+		end: when.describe('End, in ISO 8601'),
 	}),
 };
 

@@ -30,7 +30,7 @@ For the workspace address, use the address you open Rocket.Chat with. It needs `
 
 Everything runs as the user of the token, with that user's permissions. For a bot, create a user with the `bot` role and make the token there.
 
-`messages.post` takes `#channel`, `@username` or a room ID. Everything that sends a message to people, rings them changes what a website visitor sees or replaces a whole list asks for approval. Reactions, pins, drafts and your own settings don't.
+`messages.post` takes `#channel`, `@username` or a room ID. Everything that sends a message to people, rings them, changes what a website visitor sees or replaces a whole list is destructive. Reactions, pins, drafts and your own settings are not.
 
 To answer a website visitor, take the conversation with `livechatInquiries.take` and write with `messages.send` to its room ID.
 
