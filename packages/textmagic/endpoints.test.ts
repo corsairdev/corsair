@@ -7,7 +7,7 @@ import { textmagic } from './index';
 
 type Id = keyof typeof textmagicEndpointSchemas;
 // Requests and replies copied from the vendor's API reference, independent of routes.ts.
-// Bodies and replies differ per operation, so they stay unknown here.
+// Arguments, bodies and replies differ per operation, so they stay unknown here.
 const wire: {
 	id: Id;
 	args: Record<string, unknown>;
@@ -26,12 +26,12 @@ const wire: {
 const options = { username: 'user-fixture', key: 'key-fixture' };
 const plugin = textmagic({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
-// Operations are called by name, so their argument types are open here.
+// Operations are called by name, so their argument and reply types are open here.
 const api = app.textmagic.api as unknown as Record<
 	string,
-	Record<string, (args: unknown) => Promise<unknown>>
+	Record<string, (args: object) => Promise<unknown>>
 >;
-const call = (id: string, args: unknown) => {
+const call = (id: string, args: object) => {
 	const [group, verb] = id.split('.');
 	return api[group!]![verb!]!(args);
 };
@@ -181,6 +181,38 @@ it('asks to check the outcome only when a change may have gone through', async (
 	await expect(call(reading.id, reading.args)).rejects.not.toThrow(
 		'Check the outcome',
 	);
+});
+
+it('says a change was accepted when only its reply is unreadable', async () => {
+	for (const body of ['<html>private</html>', '{"id":']) {
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		const lost = call(changing.id, changing.args);
+		await expect(lost).rejects.toThrow(
+			'reply could not be read. Check the outcome',
+		);
+		await expect(lost).rejects.not.toThrow('private');
+	}
+});
+
+it('takes any readable answer without an error as success where nothing useful comes back', async () => {
+	const { id, args } = wire.find((c) => c.id === 'account.removeAvatar')!;
+	const answers = ['', '{}', 'true', '{"id":1,"errors":[]}'];
+	for (const body of answers) {
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		expect(await call(id, args)).toBeNull();
+	}
+	for (const body of ['{"success":false}', '{"errors":{"name":"private"}}']) {
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		const refused = call(id, args);
+		await expect(refused).rejects.toMatchObject({ status: 400 });
+		await expect(refused).rejects.not.toThrow('private');
+	}
+	for (const body of ['<html>', '{"id":']) {
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		await expect(call(id, args)).rejects.toThrow(
+			'Check the outcome before retrying',
+		);
+	}
 });
 
 it('refuses an empty object where the vendor always sends a result', async () => {

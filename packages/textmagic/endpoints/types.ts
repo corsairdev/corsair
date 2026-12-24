@@ -1445,10 +1445,6 @@ export const textmagicEndpointInputSchemas = {
 	'lists.get': z.strictObject({ id: id }),
 	'lists.create': z.strictObject({
 		name: z.string().describe('List name.'),
-		shared: z
-			.boolean()
-			.optional()
-			.describe('Let every user of the account use this list. Default false.'),
 		favorited: z
 			.boolean()
 			.optional()

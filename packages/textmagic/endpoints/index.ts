@@ -44,9 +44,11 @@ function operation<K extends Id>(
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(
-				'Textmagic ' +
-					id +
-					' answered in an unexpected form at ' +
+				(riskLevel === 'read'
+					? 'Textmagic ' + id + ' answered in an unexpected form at '
+					: 'Textmagic accepted ' +
+						id +
+						', but its reply had an unexpected form at ') +
 					(where(output.error.issues[0]?.path) || 'the top level') +
 					'.' +
 					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),

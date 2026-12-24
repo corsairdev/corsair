@@ -28,7 +28,7 @@ export const routes = {
 		description: 'Set your account picture, a PNG or JPG of up to 10 MB.',
 		riskLevel: 'write',
 		type: 'multipart/form-data',
-		empty: true,
+		blank: true,
 		file: 'image',
 	},
 	'account.removeAvatar': {
@@ -101,7 +101,7 @@ export const routes = {
 			'Change the sound and pop-ups for new messages in the Textmagic web app.',
 		riskLevel: 'write',
 		type: 'application/json',
-		empty: true,
+		blank: true,
 	},
 	'callbacks.get': {
 		method: 'GET',
@@ -117,7 +117,7 @@ export const routes = {
 			'Change the addresses that get delivery updates and incoming messages. It replaces both.',
 		riskLevel: 'destructive',
 		type: 'application/json',
-		empty: true,
+		blank: true,
 	},
 	'lookups.phone': {
 		method: 'GET',
@@ -141,7 +141,7 @@ export const routes = {
 			'Send or schedule a text, MMS or spoken message to people. Give phones, contacts or lists, with text or templateId. It costs money for each person and message part.',
 		riskLevel: 'destructive',
 		type: 'application/json',
-		empty: true,
+		blank: true,
 	},
 	'messages.getPrice': {
 		method: 'GET',
@@ -872,7 +872,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v2/lists',
 		description:
-			'Create a contact list. With shared true, every user of the account can use it.',
+			'Create a contact list. Only you can use it until you share it with lists.update.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -880,8 +880,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/v2/lists/{id}',
 		description:
-			"Change a list's name and settings. With shared true, every user of the account can use it.",
-		riskLevel: 'write',
+			"Change a list's name and settings. With shared true, every user of the account can use it. Send every setting you want to keep.",
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'lists.remove': {
@@ -1136,7 +1136,7 @@ export const routes = {
 		description: 'Buy a dedicated number. It costs money every month.',
 		riskLevel: 'destructive',
 		type: 'application/json',
-		empty: true,
+		blank: true,
 	},
 	'numbers.remove': {
 		method: 'DELETE',
