@@ -101,7 +101,7 @@ pnpm add @corsair-dev/teamup
 | `customerFields.delete` | `teamup.api.customerFields.delete` | `destructive` | Delete a customer field. Its saved answers go too. |
 | `customerFields.get` | `teamup.api.customerFields.get` | `read` | Read one customer field. |
 | `customerFields.list` | `teamup.api.customerFields.list` | `read` | List customer fields. |
-| `customerFields.update` | `teamup.api.customerFields.update` | `write` | Change a customer field. |
+| `customerFields.update` | `teamup.api.customerFields.update` | `destructive` | Change a customer field. It can show customers' answers to all staff. |
 | `customerFieldValues.get` | `teamup.api.customerFieldValues.get` | `read` | Read one answer to a customer field. |
 | `customerFieldValues.list` | `teamup.api.customerFieldValues.list` | `read` | List answers to customer fields. |
 | `customerIssues.get` | `teamup.api.customerIssues.get` | `read` | Read one problem with a customer account. |
@@ -117,7 +117,7 @@ pnpm add @corsair-dev/teamup
 | `customerMemberships.pause` | `teamup.api.customerMemberships.pause` | `destructive` | Pause memberships from a date. This stops booking and can change payments. |
 | `customerMemberships.updatePauses` | `teamup.api.customerMemberships.updatePauses` | `destructive` | Change or end the pauses of memberships. |
 | `customers.addChild` | `teamup.api.customers.addChild` | `write` | Add a child to the family of a customer. |
-| `customers.create` | `teamup.api.customers.create` | `write` | Add a customer without telling them. Send the invitation later with customers.resendInvite. |
+| `customers.create` | `teamup.api.customers.create` | `write` | Add a customer without telling them. Send the invitation later with customers.resendInvite. The account's automations may message the customer. |
 | `customers.createAndInvite` | `teamup.api.customers.createAndInvite` | `destructive` | Add a customer and email them an invitation to set up their account. |
 | `customers.deleteMany` | `teamup.api.customers.deleteMany` | `destructive` | Delete every customer that matches a filter, such as a list of ids. The options also cancel their memberships and pending payments. Check the filter with customers.list first. |
 | `customers.get` | `teamup.api.customers.get` | `read` | Read one customer. |
@@ -126,7 +126,7 @@ pnpm add @corsair-dev/teamup
 | `customers.resendInvite` | `teamup.api.customers.resendInvite` | `destructive` | Email a customer their invitation again. |
 | `customers.resendInvites` | `teamup.api.customers.resendInvites` | `destructive` | Email many customers their invitation again, by ID or by filter. This runs in the background. |
 | `customers.sendMissingForms` | `teamup.api.customers.sendMissingForms` | `destructive` | Email a customer the list of forms and waivers they still have to complete. |
-| `customers.update` | `teamup.api.customers.update` | `write` | Edit a customer. Fields left out keep their values. |
+| `customers.update` | `teamup.api.customers.update` | `write` | Edit a customer. Fields left out keep their values. The account's automations may message the customer. |
 | `discountCodes.activateAll` | `teamup.api.discountCodes.activateAll` | `destructive` | Turn on every discount code that is off. |
 | `discountCodes.create` | `teamup.api.discountCodes.create` | `destructive` | Add a discount code. Customers can use it right away. |
 | `discountCodes.deactivateAll` | `teamup.api.discountCodes.deactivateAll` | `destructive` | Turn off every discount code. |
@@ -382,12 +382,12 @@ pnpm add @corsair-dev/teamup
 | `workflowActions.get` | `teamup.api.workflowActions.get` | `read` | Read one step of an automation. |
 | `workflowActions.list` | `teamup.api.workflowActions.list` | `read` | List steps of automations. |
 | `workflowActions.update` | `teamup.api.workflowActions.update` | `destructive` | Change a step of an automation. Steps email customers or staff. |
-| `workflows.create` | `teamup.api.workflows.create` | `write` | Add an automation. Add steps with workflowActions.create. |
+| `workflows.create` | `teamup.api.workflows.create` | `write` | Add an automation. It does nothing until you add steps with workflowActions.create. |
 | `workflows.get` | `teamup.api.workflows.get` | `read` | Read one automation. |
 | `workflows.getActionType` | `teamup.api.workflows.getActionType` | `read` | Read what a kind of automation step does and needs. |
 | `workflows.getTrigger` | `teamup.api.workflows.getTrigger` | `read` | Read what starts an automation. |
 | `workflows.list` | `teamup.api.workflows.list` | `read` | List automations. |
-| `workflows.update` | `teamup.api.workflows.update` | `write` | Change an automation. |
+| `workflows.update` | `teamup.api.workflows.update` | `destructive` | Change an automation. Its steps email customers or staff. |
 | `zoomUsers.list` | `teamup.api.zoomUsers.list` | `read` | List Zoom users. |
 
 ## Auth

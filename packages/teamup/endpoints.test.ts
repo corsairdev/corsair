@@ -143,6 +143,27 @@ it('names the refused fields and keeps their messages out', async () => {
 	expect(message).toContain('Fields: items.4.name.');
 	expect(message).not.toContain('private');
 });
+it('does not take an empty answer or a refused token for a working sign-in', async () => {
+	const check = cases.find((c) => c.id === 'businesses.list')!;
+	mock()
+		.mockResolvedValueOnce(new Response(''))
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					type: 'invalid_request_error',
+					code: 'authentication_failed',
+					message: 'The token you provided is expired or invalid',
+				},
+				{ status: 401 },
+			),
+		);
+	for (let i = 0; i < 2; i++)
+		await expect(call(check.id, check.args)).rejects.toThrow(
+			'Invalid or empty',
+		);
+	expect(await refusal(check)).toMatchObject({ status: 401 });
+});
 it.each([
 	[
 		{

@@ -13,12 +13,18 @@ const segment = identifier.refine(
 const numeric = z.union([z.number(), z.string()]);
 // A linked record comes as its ID, or in full when expand names it.
 const linked = z.looseObject({ id: identifier.nullish() });
+// A filter without a value could match everything.
+const chosen = (v: Record<string, unknown>) =>
+	Object.keys(v).length > 0 &&
+	Object.values(v).every((x) =>
+		Array.isArray(x) ? x.length > 0 : x !== '' && x !== null && x !== undefined,
+	);
 // These act on every record the filter matches. An empty one could match them all, so it is refused.
 const filter = z
 	.record(z.string(), z.json())
 	.refine(
-		(v) => Object.keys(v).length > 0,
-		'Give at least one filter, such as ids',
+		chosen,
+		'Give at least one filter, such as ids, and leave out empty ones',
 	);
 const outAttendanceRead = z.looseObject({
 	id: reference.nullish(),
@@ -7503,8 +7509,7 @@ const customerMembershipsPauseInput = z.strictObject({
 			(v) =>
 				Boolean(
 					v.customermembership_ids?.length ||
-						(v.customer_memberships &&
-							Object.keys(v.customer_memberships).length),
+						(v.customer_memberships && chosen(v.customer_memberships)),
 				),
 			{ message: 'Choose the memberships', path: ['customermembership_ids'] },
 		),
@@ -7525,8 +7530,7 @@ const customerMembershipsUpdatePausesInput = z.strictObject({
 			(v) =>
 				Boolean(
 					v.customermembership_ids?.length ||
-						(v.customer_memberships &&
-							Object.keys(v.customer_memberships).length),
+						(v.customer_memberships && chosen(v.customer_memberships)),
 				),
 			{ message: 'Choose the memberships', path: ['customermembership_ids'] },
 		),
@@ -7543,8 +7547,7 @@ const customerMembershipsExtendInput = z.strictObject({
 			(v) =>
 				Boolean(
 					v.customermembership_ids?.length ||
-						(v.customer_memberships &&
-							Object.keys(v.customer_memberships).length),
+						(v.customer_memberships && chosen(v.customer_memberships)),
 				),
 			{ message: 'Choose the memberships', path: ['customermembership_ids'] },
 		),
