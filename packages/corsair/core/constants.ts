@@ -737,6 +737,7 @@ export const BaseProviders = [
 	'heroku',
 	'hetzner',
 	'aiven',
+	'confluent',
 	'ovhcloud',
 	'strapi',
 	'unifi',
@@ -2510,6 +2511,7 @@ export const ProviderDisplayNames = {
 	heroku: 'Heroku',
 	hetzner: 'Hetzner Cloud',
 	aiven: 'Aiven',
+	confluent: 'Confluent Cloud',
 	ovhcloud: 'OVHcloud',
 	strapi: 'Strapi',
 	unifi: 'UniFi',
@@ -4290,6 +4292,7 @@ export type AllProviders =
 	| 'heroku'
 	| 'hetzner'
 	| 'aiven'
+	| 'confluent'
 	| 'ovhcloud'
 	| 'strapi'
 	| 'unifi'
