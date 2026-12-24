@@ -1,0 +1,372 @@
+---
+title: "Bitrix24 API: Checklist Items"
+sidebarTitle: "Checklist Items"
+description: "Bitrix24 API reference for Checklist Items: 10 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`checklistItems.complete`
+
+Marks a checklist item as completed. The system sets the IS_COMPLETE field to Y and fills in the TOGGLED_BY and TOGGLED_DATE fields — who changed the item status and when. A repeated call for an already completed item does not change the data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.checklistItems.complete({ TASKID: 8017, ITEMID: 433 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TASKID` | `string \| number` | Yes | — |
+| `ITEMID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`checklistItems.create`
+
+Adds a new checklist item to a task. You can check permissions for adding an item using checklistItems.isActionAllowed.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.checklistItems.create({
+	TASKID: 13,
+	FIELDS: {
+		TITLE: 'Prepare the report',
+		PARENT_ID: 457,
+		SORT_INDEX: 200,
+		IS_COMPLETE: 'N',
+		IS_IMPORTANT: 'Y',
+		MEMBERS: {
+			547: { TYPE: 'A' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TASKID` | `string \| number` | Yes | — |
+| `FIELDS` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`checklistItems.delete`
+
+Removes a checklist item together with all its subitems. If you delete the root item with PARENT_ID = 0, the entire checklist is deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.checklistItems.delete({ TASKID: 13, ITEMID: 475 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TASKID` | `string \| number` | Yes | — |
+| `ITEMID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deleteAll
+
+`checklistItems.deleteAll`
+
+Deletes all checklists of a task together with all their items, item participants, and files.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.checklistItems.deleteAll({ TASKID: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TASKID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`checklistItems.get`
+
+Retrieves the description of a checklist item by its identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.checklistItems.get({ TASKID: 8017, ITEMID: 495 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TASKID` | `string \| number` | Yes | — |
+| `ITEMID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## isActionAllowed
+
+`checklistItems.isActionAllowed`
+
+Checks whether an action is permitted for a checklist item in a task. Permissions are checked for the user on whose behalf the request is made: the webhook owner or the user for whom the application token was issued.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.checklistItems.isActionAllowed({ TASKID: 8017, ITEMID: 475, ACTIONID: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TASKID` | `string \| number` | Yes | — |
+| `ITEMID` | `string \| number` | Yes | — |
+| `ACTIONID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`checklistItems.list`
+
+Retrieves a list of checklist items in a task. Items of all checklists and nesting levels are returned as a single flat list without pagination: the start parameter is ignored, and the response has no next or total fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.checklistItems.list({
+	TASKID: 8017,
+	ORDER: { IS_COMPLETE: 'ASC' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TASKID` | `string \| number` | Yes | — |
+| `ORDER` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## moveAfter
+
+`checklistItems.moveAfter`
+
+Moves the checklist item ITEMID to a position after the item AFTERITEMID. Both items must belong to the same task TASKID. The items can be in different sublists, but after the move, ITEMID will receive the same PARENT_ID as AFTERITEMID.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.checklistItems.moveAfter({ TASKID: 13, ITEMID: 453, AFTERITEMID: 447 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TASKID` | `string \| number` | Yes | — |
+| `ITEMID` | `string \| number` | Yes | — |
+| `AFTERITEMID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `null` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## renew
+
+`checklistItems.renew`
+
+Marks a completed checklist item as incomplete. The system sets the IS_COMPLETE field to N and fills in the TOGGLED_BY and TOGGLED_DATE fields — who changed the item status and when. A repeated call for an already incomplete item does not change the data.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.checklistItems.renew({ TASKID: 13, ITEMID: 475 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TASKID` | `string \| number` | Yes | — |
+| `ITEMID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`checklistItems.update`
+
+Modifies an existing checklist item. You can check the permissions to modify the item using checklistItems.isActionAllowed.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.checklistItems.update({
+	TASKID: 13,
+	ITEMID: 475,
+	FIELDS: {
+		TITLE: 'Prepare report',
+		PARENT_ID: 447,
+		SORT_INDEX: 100,
+		IS_COMPLETE: 'N',
+		IS_IMPORTANT: 'N',
+		MEMBERS: {
+			125: { TYPE: 'U' },
+			547: { TYPE: 'A' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TASKID` | `string \| number` | Yes | — |
+| `ITEMID` | `string \| number` | Yes | — |
+| `FIELDS` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `null` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+

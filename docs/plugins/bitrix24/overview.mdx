@@ -1,0 +1,158 @@
+---
+title: "Bitrix24 plugin"
+sidebarTitle: "Overview"
+description: "Find and update CRM records, schedule events, manage tasks and Drive files, send chat messages and log calls in Bitrix24 Cloud."
+---
+
+Use **Bitrix24** through Corsair: one client, typed API calls.
+
+In Bitrix24 Cloud, open Developer resources, choose Other, then Inbound webhook. Pick the permissions, save, and copy the whole webhook URL. Anyone who has this URL can use your account, so treat it like a password. It needs a Vibe+ plan or the 15-day trial.
+
+Permissions to tick: `crm` for deals, contacts, companies and leads, `task` and `tasks` for tasks (the older and newer calls each need one), `calendar` for events, `im` for chat, `disk` for Drive files, `telephony` and `call` for calls, and `user` for colleagues. Tick only what you need.
+
+To sign in with your own application instead, create a local application in Developer resources, enter the redirect address there, and set `portal` to your account address, such as `office.bitrix24.com`.
+
+CRM records share one set of calls. Start with `items.list` and set `entity` to `deal`, `contact`, `company`, `lead`, `quote`, `smartinvoice`, or `smartprocess` followed by its type ID. `fields.list` shows the fields of your account. Newer lists take `pagination: { page, limit }`. Older ones return `next`, which you pass back as `start`.
+
+Changing a record can run your automation rules, and those can message clients. For newer calls, send the same `idempotencyKey` when you repeat a change, and Bitrix24 will not run it twice.
+
+Self-hosted Bitrix24 is not supported. Webhook events are not offered, because Bitrix24 does not sign them.
+
+[API reference](https://apidocs.bitrix24.com/)
+
+**What you get:**
+
+- 409 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/bitrix24 better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/bitrix24 better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/bitrix24 better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/bitrix24 better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { bitrix24 } from '@corsair-dev/bitrix24';
+
+export const corsair = createCorsair({
+	plugins: [
+		bitrix24({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Bitrix24 credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+bitrix24({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Bitrix24 OAuth app.
+
+```ts
+bitrix24({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'bitrix24',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Retrieves basic information about the current user. For a webhook call, this is the user who created the webhook. With an OAuth token, this is the user for whom the token was issued. When an application is opened, Bitrix24 passes AUTH_ID and DOMAIN to it in a POST request.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bitrix24.api.users.profile({});
+```
+
+
+**`activities.complete`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bitrix24.api.activities.complete({ id: 8463 });
+```
+
+
+See the full list on the [API](/plugins/bitrix24/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/bitrix24/api">
+    Every `bitrix24.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

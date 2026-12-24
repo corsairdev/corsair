@@ -1,3 +1,4 @@
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // Custom CRM fields, filters and attachments depend on portal configuration.
@@ -43,24 +44,24 @@ const retryKey = z
 
 export const bitrix24EndpointInputSchemas = {
 	'users.profile': z.strictObject({}),
-	'users.access': z.strictObject({ ACCESS: z.array(value).optional() }),
-	'users.admin': z.strictObject({}),
-	'activityBinding.bind': z.strictObject({
+	'users.checkAccess': z.strictObject({ ACCESS: z.array(value).optional() }),
+	'users.isAdmin': z.strictObject({}),
+	'activityBindings.bind': z.strictObject({
 		activityId: identifier,
 		parent: map,
 		idempotencyKey: retryKey,
 	}),
-	'activityBinding.list': z.strictObject({
+	'activityBindings.list': z.strictObject({
 		filter: z.array(value),
 		pagination: page.optional(),
 	}),
-	'activityBinding.move': z.strictObject({
+	'activityBindings.move': z.strictObject({
 		activityId: identifier,
 		from: map,
 		to: map,
 		idempotencyKey: retryKey,
 	}),
-	'activityBinding.unbind': z.strictObject({
+	'activityBindings.unbind': z.strictObject({
 		activityId: identifier,
 		parent: map,
 		idempotencyKey: retryKey,
@@ -73,11 +74,16 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'activityEmail.get': z.strictObject({
+	'emails.get': z.strictObject({
 		id: identifier,
 		select: z.array(value).optional(),
 	}),
-	'activityEmail.getThread': z.strictObject({ id: identifier }),
+	'emails.getThread': z.strictObject({ id: identifier }),
+	'emails.reply': z.strictObject({
+		id: identifier,
+		fields: map,
+		idempotencyKey: retryKey,
+	}),
 	'activities.get': z.strictObject({
 		id: identifier,
 		select: z.array(value).optional(),
@@ -92,7 +98,7 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'activityCall.get': z.strictObject({
+	'activityCalls.get': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -110,7 +116,7 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		select: z.array(value).optional(),
 	}),
-	'activityCall.list': z.strictObject({
+	'activityCalls.list': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -130,49 +136,13 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'itemActivities.complete': z.strictObject({
-		entity: z
-			.enum([
-				'company',
-				'contact',
-				'contractorcompany',
-				'contractorcontact',
-				'deal',
-				'documentcontact',
-				'lead',
-				'quote',
-				'smartdocument',
-				'smartinvoice',
-			])
-			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
-		id: identifier,
-		idempotencyKey: retryKey,
-	}),
-	'activityCounter.list': z.strictObject({
+	'activityCounters.list': z.strictObject({
 		entity: z
 			.enum(['company', 'contact', 'deal', 'lead', 'quote', 'smartinvoice'])
 			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
 		filter: z.array(value).optional(),
 	}),
-	'itemActivities.delete': z.strictObject({
-		entity: z
-			.enum([
-				'company',
-				'contact',
-				'contractorcompany',
-				'contractorcontact',
-				'deal',
-				'documentcontact',
-				'lead',
-				'quote',
-				'smartdocument',
-				'smartinvoice',
-			])
-			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
-		id: identifier,
-		idempotencyKey: retryKey,
-	}),
-	'activityEmail.list': z.strictObject({
+	'emails.list': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -192,7 +162,7 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'activityEmail.send': z.strictObject({
+	'emails.send': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -218,24 +188,6 @@ export const bitrix24EndpointInputSchemas = {
 			.catchall(value),
 		idempotencyKey: retryKey,
 	}),
-	'itemActivities.get': z.strictObject({
-		entity: z
-			.enum([
-				'company',
-				'contact',
-				'contractorcompany',
-				'contractorcontact',
-				'deal',
-				'documentcontact',
-				'lead',
-				'quote',
-				'smartdocument',
-				'smartinvoice',
-			])
-			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
-		id: identifier,
-		select: z.array(value).optional(),
-	}),
 	'itemActivities.list': z.strictObject({
 		entity: z
 			.enum([
@@ -256,7 +208,7 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'activityOpenLine.get': z.strictObject({
+	'openChannelChats.get': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -274,7 +226,7 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		select: z.array(value).optional(),
 	}),
-	'activityOpenLine.list': z.strictObject({
+	'openChannelChats.list': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -294,7 +246,7 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'activitySms.create': z.strictObject({
+	'smsMessages.create': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -312,25 +264,7 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'activitySmsField.get': z.strictObject({
-		entity: z
-			.enum([
-				'company',
-				'contact',
-				'contractorcompany',
-				'contractorcontact',
-				'deal',
-				'documentcontact',
-				'lead',
-				'quote',
-				'smartdocument',
-				'smartinvoice',
-			])
-			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
-		name: z.string(),
-		select: z.array(value).optional(),
-	}),
-	'activitySmsField.list': z.strictObject({
+	'smsFields.list': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -347,7 +281,7 @@ export const bitrix24EndpointInputSchemas = {
 			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
 		select: z.array(value).optional(),
 	}),
-	'activitySms.get': z.strictObject({
+	'smsMessages.get': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -365,7 +299,7 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		select: z.array(value).optional(),
 	}),
-	'activitySms.list': z.strictObject({
+	'smsMessages.list': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -385,7 +319,7 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'activitySms.getSendConfig': z.strictObject({
+	'smsMessages.getSendConfig': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -402,7 +336,7 @@ export const bitrix24EndpointInputSchemas = {
 			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
 		ownerId: identifier,
 	}),
-	'activitySms.send': z.strictObject({
+	'smsMessages.send': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -505,31 +439,13 @@ export const bitrix24EndpointInputSchemas = {
 		select: z.array(value).optional(),
 		idempotencyKey: retryKey,
 	}),
-	'itemActivities.reopen': z.strictObject({
-		entity: z
-			.enum([
-				'company',
-				'contact',
-				'contractorcompany',
-				'contractorcontact',
-				'deal',
-				'documentcontact',
-				'lead',
-				'quote',
-				'smartdocument',
-				'smartinvoice',
-			])
-			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
-		id: identifier,
-		idempotencyKey: retryKey,
-	}),
-	'address.list': z.strictObject({
+	'addresses.list': z.strictObject({
 		select: z.array(value).optional(),
 		filter: z.array(value).optional(),
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'address.create': z.strictObject({
+	'addresses.create': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -540,7 +456,7 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'address.delete': z.strictObject({
+	'addresses.delete': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -552,7 +468,7 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'address.get': z.strictObject({
+	'addresses.get': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -563,7 +479,7 @@ export const bitrix24EndpointInputSchemas = {
 		]),
 		id: identifier,
 	}),
-	'address.update': z.strictObject({
+	'addresses.update': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -575,7 +491,7 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'leadAddress.set': z.strictObject({
+	'leadAddresses.set': z.strictObject({
 		id: identifier,
 		fields: map,
 		idempotencyKey: retryKey,
@@ -593,11 +509,7 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'exceptionsField.get': z.strictObject({
-		name: z.string(),
-		select: z.array(value).optional(),
-	}),
-	'exceptionsField.list': z.strictObject({ select: z.array(value).optional() }),
+	'exceptionFields.list': z.strictObject({ select: z.array(value).optional() }),
 	'exceptions.list': z.strictObject({
 		select: z.array(value).optional(),
 		filter: z.array(value).optional(),
@@ -704,45 +616,41 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'quoteStage.create': z.strictObject({
+	'estimateStages.create': z.strictObject({
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'quoteStage.delete': z.strictObject({
+	'estimateStages.delete': z.strictObject({
 		id: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'quoteStage.get': z.strictObject({
+	'estimateStages.get': z.strictObject({
 		id: identifier,
 		select: z.array(value).optional(),
 	}),
-	'quoteStage.list': z.strictObject({
+	'estimateStages.list': z.strictObject({
 		select: z.array(value).optional(),
 		pagination: page.optional(),
 	}),
-	'quoteStage.replace': z.strictObject({
+	'estimateStages.replace': z.strictObject({
 		stages: z.array(value),
 		idempotencyKey: retryKey,
 	}),
-	'quoteStage.update': z.strictObject({
+	'estimateStages.update': z.strictObject({
 		id: identifier,
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'emailTemplateField.get': z.strictObject({
-		name: z.string(),
+	'emailTemplateFields.list': z.strictObject({
 		select: z.array(value).optional(),
 	}),
-	'emailTemplateField.list': z.strictObject({
-		select: z.array(value).optional(),
-	}),
-	'emailTemplate.get': z.strictObject({ id: identifier }),
-	'emailTemplate.list': z.strictObject({
+	'emailTemplates.get': z.strictObject({ id: identifier }),
+	'emailTemplates.list': z.strictObject({
 		filter: z.array(value),
 		select: z.array(value).optional(),
 		pagination: page.optional(),
 	}),
-	'fieldCustom.create': z.strictObject({
+	'customFields.create': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -760,7 +668,7 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'fieldCustom.delete': z.strictObject({
+	'customFields.delete': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -778,7 +686,7 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'fieldCustomEnum.create': z.strictObject({
+	'customFieldOptions.create': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -796,7 +704,7 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'fieldCustomEnum.delete': z.strictObject({
+	'customFieldOptions.delete': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -814,7 +722,7 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'fieldCustomEnum.get': z.strictObject({
+	'customFieldOptions.get': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -832,7 +740,7 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		select: z.array(value).optional(),
 	}),
-	'fieldCustomEnum.list': z.strictObject({
+	'customFieldOptions.list': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -852,7 +760,7 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'fieldCustomEnum.update': z.strictObject({
+	'customFieldOptions.update': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -871,7 +779,7 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'fieldCustom.get': z.strictObject({
+	'customFields.get': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -889,7 +797,7 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		select: z.array(value).optional(),
 	}),
-	'fieldCustom.list': z.strictObject({
+	'customFields.list': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -909,7 +817,7 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'fieldCustom.update': z.strictObject({
+	'customFields.update': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -928,24 +836,6 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'fields.get': z.strictObject({
-		entity: z
-			.enum([
-				'company',
-				'contact',
-				'contractorcompany',
-				'contractorcontact',
-				'deal',
-				'documentcontact',
-				'lead',
-				'mycompany',
-				'quote',
-				'smartinvoice',
-			])
-			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
-		name: z.string(),
-		select: z.array(value).optional(),
-	}),
 	'fields.list': z.strictObject({
 		entity: z
 			.enum([
@@ -963,7 +853,7 @@ export const bitrix24EndpointInputSchemas = {
 			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
 		select: z.array(value).optional(),
 	}),
-	'fieldRequired.clear': z.strictObject({
+	'requiredFields.clear': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -982,7 +872,7 @@ export const bitrix24EndpointInputSchemas = {
 		categoryId: identifier.optional(),
 		idempotencyKey: retryKey,
 	}),
-	'fieldRequired.get': z.strictObject({
+	'requiredFields.get': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -1000,7 +890,7 @@ export const bitrix24EndpointInputSchemas = {
 		fieldId: identifier,
 		categoryId: identifier.optional(),
 	}),
-	'fieldRequired.set': z.strictObject({
+	'requiredFields.set': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -1047,12 +937,12 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'contact.setPrimaryCompany': z.strictObject({
+	'contacts.setPrimaryCompany': z.strictObject({
 		id: identifier,
 		companyId: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'deal.convert': z.strictObject({
+	'deals.convert': z.strictObject({
 		id: identifier,
 		entityTypeIds: z.array(value),
 		fields: map.optional(),
@@ -1097,27 +987,7 @@ export const bitrix24EndpointInputSchemas = {
 		fields: crmFields,
 		idempotencyKey: retryKey,
 	}),
-	'items.createBasic': z
-		.strictObject({
-			entity: z.enum(['deal', 'company', 'lead', 'contact']),
-			fields: z
-				.strictObject({
-					title: z.string().optional(),
-					name: z.string().optional(),
-					lastName: z.string().optional(),
-					comments: z.string().nullish(),
-				})
-				.refine((v) => Object.keys(v).length > 0),
-			idempotencyKey: retryKey,
-		})
-		.refine(
-			(v) =>
-				v.entity === 'contact'
-					? Boolean(v.fields.name || v.fields.lastName)
-					: Boolean(v.fields.title),
-			{ path: ['fields'] },
-		),
-	'items.aggregate': z.strictObject({
+	'items.count': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -1192,7 +1062,7 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'duplicate.merge': z.strictObject({
+	'duplicates.merge': z.strictObject({
 		entity: z
 			.enum(['company', 'contact', 'deal', 'lead', 'quote', 'smartinvoice'])
 			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
@@ -1240,24 +1110,7 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'permissionsField.get': z.strictObject({
-		entity: z
-			.enum([
-				'company',
-				'contact',
-				'contractorcompany',
-				'contractorcontact',
-				'deal',
-				'documentcontact',
-				'lead',
-				'quote',
-				'smartinvoice',
-			])
-			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
-		name: z.string(),
-		select: z.array(value).optional(),
-	}),
-	'permissionsField.list': z.strictObject({
+	'permissionFields.list': z.strictObject({
 		entity: z
 			.enum([
 				'company',
@@ -1317,20 +1170,7 @@ export const bitrix24EndpointInputSchemas = {
 		fields: crmFields,
 		idempotencyKey: retryKey,
 	}),
-	'items.editDetails': z.strictObject({
-		entity: z.enum(['deal', 'company', 'lead', 'contact']),
-		id: identifier,
-		fields: z
-			.strictObject({
-				title: z.string().optional(),
-				name: z.string().optional(),
-				lastName: z.string().optional(),
-				comments: z.string().nullish(),
-			})
-			.refine((v) => Object.keys(v).length > 0),
-		idempotencyKey: retryKey,
-	}),
-	'lead.convert': z.strictObject({
+	'leads.convert': z.strictObject({
 		id: identifier,
 		entityTypeIds: z.array(value).optional(),
 		categoryId: identifier.optional(),
@@ -1340,29 +1180,29 @@ export const bitrix24EndpointInputSchemas = {
 		userFieldsSync: z.string().optional(),
 		idempotencyKey: retryKey,
 	}),
-	'myCompanyBasic.get': z.strictObject({
+	'myCompanies.getBasics': z.strictObject({
 		id: identifier,
 		select: z.array(value).optional(),
 	}),
-	'myCompanyBasic.list': z.strictObject({
+	'myCompanies.listBasics': z.strictObject({
 		select: z.array(value).optional(),
 		filter: z.array(value).optional(),
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'myCompany.getDefault': z.strictObject({}),
-	'myCompany.setDefault': z.strictObject({
+	'myCompanies.getDefault': z.strictObject({}),
+	'myCompanies.setDefault': z.strictObject({
 		id: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'quote.convert': z.strictObject({
+	'estimates.convert': z.strictObject({
 		id: identifier,
 		entityTypeId: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'lead.disable': z.strictObject({ idempotencyKey: retryKey }),
-	'lead.enable': z.strictObject({ idempotencyKey: retryKey }),
-	'lead.isEnabled': z.strictObject({}),
+	'leads.disable': z.strictObject({ idempotencyKey: retryKey }),
+	'leads.enable': z.strictObject({ idempotencyKey: retryKey }),
+	'leads.isEnabled': z.strictObject({}),
 	'products.create': z.strictObject({
 		entity: z
 			.enum(['deal', 'lead', 'quote', 'smartdocument', 'smartinvoice'])
@@ -1418,35 +1258,35 @@ export const bitrix24EndpointInputSchemas = {
 		select: z.array(value).optional(),
 		idempotencyKey: retryKey,
 	}),
-	'recurring.create': z.strictObject({
+	'recurringItems.create': z.strictObject({
 		entity: z
 			.enum(['deal', 'smartinvoice'])
 			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'recurring.delete': z.strictObject({
+	'recurringItems.delete': z.strictObject({
 		entity: z
 			.enum(['deal', 'smartinvoice'])
 			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
 		id: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'recurring.expose': z.strictObject({
+	'recurringItems.expose': z.strictObject({
 		entity: z
 			.enum(['deal', 'smartinvoice'])
 			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
 		id: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'recurring.get': z.strictObject({
+	'recurringItems.get': z.strictObject({
 		entity: z
 			.enum(['deal', 'smartinvoice'])
 			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
 		id: identifier,
 		select: z.array(value).optional(),
 	}),
-	'recurring.list': z.strictObject({
+	'recurringItems.list': z.strictObject({
 		entity: z
 			.enum(['deal', 'smartinvoice'])
 			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
@@ -1455,7 +1295,7 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'recurring.update': z.strictObject({
+	'recurringItems.update': z.strictObject({
 		entity: z
 			.enum(['deal', 'smartinvoice'])
 			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
@@ -1463,11 +1303,9 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'recycleBinField.get': z.strictObject({
-		name: z.string(),
+	'recycleBinFields.list': z.strictObject({
 		select: z.array(value).optional(),
 	}),
-	'recycleBinField.list': z.strictObject({ select: z.array(value).optional() }),
 	'recycleBin.list': z.strictObject({
 		filter: z.array(value).optional(),
 		select: z.array(value).optional(),
@@ -1478,14 +1316,10 @@ export const bitrix24EndpointInputSchemas = {
 		recordId: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'repeatSaleSegmentField.get': z.strictObject({
-		name: z.string(),
+	'repeatSaleSegmentFields.list': z.strictObject({
 		select: z.array(value).optional(),
 	}),
-	'repeatSaleSegmentField.list': z.strictObject({
-		select: z.array(value).optional(),
-	}),
-	'repeatSaleSegment.list': z.strictObject({
+	'repeatSaleSegments.list': z.strictObject({
 		select: z.array(value).optional(),
 		pagination: page.optional(),
 	}),
@@ -1528,7 +1362,7 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'requisite.create': z.strictObject({
+	'requisites.create': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -1539,7 +1373,7 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'requisiteAddress.create': z.strictObject({
+	'requisiteAddresses.create': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -1550,7 +1384,7 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'requisiteAddress.delete': z.strictObject({
+	'requisiteAddresses.delete': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -1562,7 +1396,7 @@ export const bitrix24EndpointInputSchemas = {
 		typeId: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'requisiteAddress.get': z.strictObject({
+	'requisiteAddresses.get': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -1574,7 +1408,7 @@ export const bitrix24EndpointInputSchemas = {
 		typeId: identifier,
 		select: z.array(value).optional(),
 	}),
-	'requisiteAddress.list': z.strictObject({
+	'requisiteAddresses.list': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -1587,7 +1421,7 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'requisiteAddress.update': z.strictObject({
+	'requisiteAddresses.update': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -1658,7 +1492,7 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'requisite.delete': z.strictObject({
+	'requisites.delete': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -1669,7 +1503,7 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'requisite.get': z.strictObject({
+	'requisites.get': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -1680,7 +1514,7 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		select: z.array(value).optional(),
 	}),
-	'requisite.list': z.strictObject({
+	'requisites.list': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -1693,7 +1527,7 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'requisitePreset.get': z.strictObject({
+	'requisiteTemplates.get': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -1703,7 +1537,7 @@ export const bitrix24EndpointInputSchemas = {
 		]),
 		id: identifier,
 	}),
-	'requisitePreset.list': z.strictObject({
+	'requisiteTemplates.list': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -1713,7 +1547,7 @@ export const bitrix24EndpointInputSchemas = {
 		]),
 		order: map.optional(),
 	}),
-	'requisite.update': z.strictObject({
+	'requisites.update': z.strictObject({
 		entity: z.enum([
 			'company',
 			'contact',
@@ -1725,41 +1559,33 @@ export const bitrix24EndpointInputSchemas = {
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'settingsField.get': z.strictObject({
-		name: z.string(),
-		select: z.array(value).optional(),
-	}),
-	'settingsField.list': z.strictObject({ select: z.array(value).optional() }),
+	'settingFields.list': z.strictObject({ select: z.array(value).optional() }),
 	'settings.get': z.strictObject({ id: identifier }),
 	'settings.list': z.strictObject({}),
 	'settings.set': z.strictObject({
 		id: identifier,
-		value: z.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])]),
+		value: value,
 		idempotencyKey: retryKey,
 	}),
-	'smartProcess.create': z.strictObject({
+	'smartProcesses.create': z.strictObject({
 		fields: map,
 		idempotencyKey: retryKey,
 	}),
-	'smartProcess.delete': z.strictObject({
+	'smartProcesses.delete': z.strictObject({
 		entityTypeId: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'smartProcessField.get': z.strictObject({
-		name: z.string(),
+	'smartProcessFields.list': z.strictObject({
 		select: z.array(value).optional(),
 	}),
-	'smartProcessField.list': z.strictObject({
-		select: z.array(value).optional(),
-	}),
-	'smartProcess.get': z.strictObject({ entityTypeId: identifier }),
-	'smartProcess.list': z.strictObject({
+	'smartProcesses.get': z.strictObject({ entityTypeId: identifier }),
+	'smartProcesses.list': z.strictObject({
 		select: z.array(value).optional(),
 		filter: z.array(value).optional(),
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'smartProcess.update': z.strictObject({
+	'smartProcesses.update': z.strictObject({
 		entityTypeId: identifier,
 		fields: map,
 		idempotencyKey: retryKey,
@@ -1823,30 +1649,110 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'taskPlanner.list': z.strictObject({}),
-	'tasksTaskResult.addFromComment': z.strictObject({
+	'checklistItems.create': z.strictObject({ TASKID: identifier, FIELDS: map }),
+	'checklistItems.complete': z.strictObject({
+		TASKID: identifier,
+		ITEMID: identifier,
+	}),
+	'checklistItems.deleteAll': z.strictObject({ TASKID: identifier }),
+	'checklistItems.delete': z.strictObject({
+		TASKID: identifier,
+		ITEMID: identifier,
+	}),
+	'checklistItems.list': z.strictObject({
+		TASKID: identifier,
+		ORDER: map.optional(),
+	}),
+	'checklistItems.get': z.strictObject({
+		TASKID: identifier,
+		ITEMID: identifier,
+	}),
+	'checklistItems.isActionAllowed': z.strictObject({
+		TASKID: identifier,
+		ITEMID: identifier,
+		ACTIONID: identifier,
+	}),
+	'checklistItems.moveAfter': z.strictObject({
+		TASKID: identifier,
+		ITEMID: identifier,
+		AFTERITEMID: identifier,
+	}),
+	'checklistItems.renew': z.strictObject({
+		TASKID: identifier,
+		ITEMID: identifier,
+	}),
+	'checklistItems.update': z.strictObject({
+		TASKID: identifier,
+		ITEMID: identifier,
+		FIELDS: map,
+	}),
+	'timeEntries.create': z.strictObject({ TASKID: identifier, ARFIELDS: map }),
+	'timeEntries.delete': z.strictObject({
+		TASKID: identifier,
+		ITEMID: identifier,
+	}),
+	'timeEntries.list': z.strictObject({ taskId: identifier.optional() }),
+	'timeEntries.get': z.strictObject({ TASKID: identifier, ITEMID: identifier }),
+	'timeEntries.isActionAllowed': z.strictObject({
+		TASKID: identifier,
+		ITEMID: identifier,
+		ACTIONID: identifier,
+	}),
+	'timeEntries.update': z.strictObject({
+		TASKID: identifier,
+		ITEMID: identifier,
+		ARFIELDS: map,
+	}),
+	'taskFlows.activate': z.strictObject({ flowId: identifier }),
+	'taskFlows.create': z.strictObject({ flowData: map }),
+	'taskFlows.delete': z.strictObject({ flowData: map }),
+	'taskFlows.get': z.strictObject({ flowId: identifier }),
+	'taskFlows.nameExists': z.strictObject({ flowData: map }),
+	'taskFlows.pin': z.strictObject({ flowId: identifier }),
+	'taskFlows.update': z.strictObject({ flowData: map }),
+	'taskFlowMembers.list': z.strictObject({
+		flowData: map,
+		withNavigation: z
+			.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])])
+			.optional(),
+		start: identifier.optional(),
+	}),
+	'dailyPlan.list': z.strictObject({}),
+	'taskResults.addFromComment': z.strictObject({
 		commentId: identifier,
 		params: map.optional(),
 	}),
-	'tasksTaskResult.addfromchatmessage': z.strictObject({ fields: map }),
-	'tasksTaskResult.deleteFromComment': z.strictObject({
-		commentId: identifier,
+	'taskResults.create': z.strictObject({
+		fields: map,
+		idempotencyKey: retryKey,
 	}),
-	'tasksTaskResult.delete': z.strictObject({ id: identifier }),
-	'tasksTaskResult.list': z.strictObject({
+	'taskResults.addFromChatMessage': z.strictObject({
+		fields: map,
+		idempotencyKey: retryKey,
+	}),
+	'taskResults.deleteFromComment': z.strictObject({ commentId: identifier }),
+	'taskResults.delete': z.strictObject({
+		id: identifier,
+		idempotencyKey: retryKey,
+	}),
+	'taskResults.list': z.strictObject({
 		order: map.optional(),
 		filter: z.array(value),
 		select: z.array(value).optional(),
 		pagination: page.optional(),
 	}),
-	'tasksTaskResult.update': z.strictObject({ id: identifier, fields: map }),
+	'taskResults.update': z.strictObject({
+		id: identifier,
+		fields: map,
+		idempotencyKey: retryKey,
+	}),
 	'taskStages.create': z.strictObject({
 		fields: map,
 		isAdmin: z
 			.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])])
 			.optional(),
 	}),
-	'taskStages.canmovetask': z.strictObject({
+	'taskStages.canMoveTask': z.strictObject({
 		entityId: identifier,
 		entityType: z.string(),
 	}),
@@ -1856,7 +1762,7 @@ export const bitrix24EndpointInputSchemas = {
 			.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])])
 			.optional(),
 	}),
-	'taskStages.get': z.strictObject({
+	'taskStages.list': z.strictObject({
 		entityId: identifier,
 		numeric: z
 			.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])])
@@ -1865,7 +1771,7 @@ export const bitrix24EndpointInputSchemas = {
 			.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])])
 			.optional(),
 	}),
-	'taskStages.movetask': z.strictObject({
+	'taskStages.moveTask': z.strictObject({
 		id: identifier,
 		stageId: identifier,
 		before: identifier.optional(),
@@ -1886,16 +1792,16 @@ export const bitrix24EndpointInputSchemas = {
 	'tasks.pause': z.strictObject({ taskId: identifier }),
 	'tasks.renew': z.strictObject({ taskId: identifier }),
 	'tasks.start': z.strictObject({ taskId: identifier }),
-	'taskDependence.create': z.strictObject({
+	'taskDependencies.create': z.strictObject({
 		taskIdFrom: identifier,
 		taskIdTo: identifier,
 		linkType: identifier,
 	}),
-	'taskDependence.delete': z.strictObject({
+	'taskDependencies.delete': z.strictObject({
 		taskIdFrom: identifier,
 		taskIdTo: identifier,
 	}),
-	'tasksTaskAccess.get': z.strictObject({ id: identifier }),
+	'tasks.getPermissions': z.strictObject({ id: identifier }),
 	'tasks.create': z.strictObject({
 		fields: z
 			.looseObject({
@@ -1909,19 +1815,16 @@ export const bitrix24EndpointInputSchemas = {
 		idempotencyKey: retryKey,
 	}),
 	'tasks.approve': z.strictObject({ taskId: identifier }),
-	'tasksTaskChatMessageField.get': z.strictObject({
-		name: z.string(),
-		select: z.array(value).optional(),
-	}),
-	'tasksTaskChatMessageField.list': z.strictObject({
+	'taskMessageFields.list': z.strictObject({
 		select: z.array(value).optional(),
 	}),
 	'taskMessages.send': z.strictObject({
 		fields: z
 			.looseObject({ taskId: identifier, text: z.string() })
 			.catchall(value),
+		idempotencyKey: retryKey,
 	}),
-	'tasksTaskCounters.get': z.strictObject({
+	'tasks.getCounts': z.strictObject({
 		userId: identifier.optional(),
 		groupId: identifier.optional(),
 		type: z.string().optional(),
@@ -1934,16 +1837,25 @@ export const bitrix24EndpointInputSchemas = {
 		select: z.array(value).optional(),
 	}),
 	'taskFields.list': z.strictObject({ select: z.array(value).optional() }),
-	'tasksTaskGanttLink.list': z.strictObject({
+	'tasks.attachFiles': z.strictObject({
+		taskId: identifier,
+		fileIds: z.array(value),
+		idempotencyKey: retryKey,
+	}),
+	'taskGanttLinks.list': z.strictObject({
 		filter: z.array(value),
 		select: z.array(value).optional(),
 		pagination: page.optional(),
+	}),
+	'tasks.getPermissionsForUsers': z.strictObject({
+		taskId: identifier,
+		users: z.array(value).optional(),
 	}),
 	'tasks.get': z.strictObject({
 		id: identifier,
 		select: z.array(z.string()).min(1).optional(),
 	}),
-	'tasksTaskHistory.list': z.strictObject({
+	'taskHistory.list': z.strictObject({
 		taskId: identifier,
 		filter: map.optional(),
 		order: map.optional(),
@@ -1966,8 +1878,211 @@ export const bitrix24EndpointInputSchemas = {
 			.catchall(value),
 		idempotencyKey: retryKey,
 	}),
-	'tasksTaskFavorite.create': z.strictObject({ taskId: identifier }),
-	'tasksTaskFavorite.remove': z.strictObject({ taskId: identifier }),
+	'taskTemplateChecklists.complete': z.strictObject({
+		templateId: identifier,
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateChecklists.get': z.strictObject({
+		templateId: identifier,
+		select: z.array(value).optional(),
+	}),
+	'taskTemplateChecklistItems.create': z.strictObject({
+		templateId: identifier,
+		fields: map,
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateChecklistFiles.attach': z.strictObject({
+		templateId: identifier,
+		itemId: identifier,
+		fileIds: z.array(value),
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateChecklistFiles.detach': z.strictObject({
+		templateId: identifier,
+		itemId: identifier,
+		attachmentIds: z.array(value),
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateChecklistItems.collapse': z.strictObject({
+		templateId: identifier,
+		id: identifier,
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateChecklistItems.complete': z.strictObject({
+		templateId: identifier,
+		id: identifier,
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateChecklistItems.delete': z.strictObject({
+		templateId: identifier,
+		id: identifier,
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateChecklistItems.expand': z.strictObject({
+		templateId: identifier,
+		id: identifier,
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateChecklistItems.move': z.strictObject({
+		templateId: identifier,
+		id: identifier,
+		parentId: identifier,
+		sortIndex: identifier,
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateChecklistItems.renew': z.strictObject({
+		templateId: identifier,
+		id: identifier,
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateChecklistItems.update': z.strictObject({
+		templateId: identifier,
+		id: identifier,
+		fields: map,
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateChecklists.renew': z.strictObject({
+		templateId: identifier,
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateChecklists.save': z.strictObject({
+		templateId: identifier,
+		items: z.array(value),
+		idempotencyKey: retryKey,
+	}),
+	'childTemplates.create': z.strictObject({
+		templateId: identifier,
+		templateIds: z.array(value),
+		noOverride: z
+			.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])])
+			.optional(),
+		idempotencyKey: retryKey,
+	}),
+	'childTemplates.delete': z.strictObject({
+		templateIds: z.array(value),
+		idempotencyKey: retryKey,
+	}),
+	'childTemplates.getIds': z.strictObject({
+		templateIds: z.array(value),
+		idempotencyKey: retryKey,
+	}),
+	'childTemplates.listByIds': z.strictObject({ templateIds: z.array(value) }),
+	'childTemplates.list': z.strictObject({
+		templateId: identifier,
+		select: z.array(value).optional(),
+		pagination: page.optional(),
+	}),
+	'templateRelatedTasks.create': z.strictObject({
+		templateId: identifier,
+		taskIds: z.array(value),
+		idempotencyKey: retryKey,
+	}),
+	'templateRelatedTasks.delete': z.strictObject({
+		templateId: identifier,
+		taskIds: z.array(value),
+		idempotencyKey: retryKey,
+	}),
+	'templateRelatedTasks.listByIds': z.strictObject({
+		templateId: identifier,
+		taskIds: z.array(value),
+	}),
+	'templateRelatedTasks.list': z.strictObject({
+		templateId: identifier,
+		select: z.array(value).optional(),
+		pagination: page.optional(),
+	}),
+	'taskTemplates.getPermissions': z.strictObject({ id: identifier }),
+	'taskTemplates.create': z.strictObject({
+		fields: map,
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplates.copy': z.strictObject({
+		id: identifier,
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplates.listCrmItems': z.strictObject({
+		templateId: identifier,
+		select: z.array(value).optional(),
+	}),
+	'taskTemplates.delete': z.strictObject({
+		id: identifier,
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateFiles.attach': z.strictObject({
+		templateId: identifier,
+		fileIds: z.array(value),
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateFiles.detach': z.strictObject({
+		templateId: identifier,
+		fileIds: z.array(value),
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateFiles.list': z.strictObject({
+		templateId: identifier,
+		ids: z.array(value).optional(),
+	}),
+	'taskTemplates.get': z.strictObject({
+		id: identifier,
+		select: z.array(value).optional(),
+	}),
+	'taskTemplateHistory.count': z.strictObject({
+		filter: z.array(value),
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateHistory.list': z.strictObject({
+		filter: z.array(value),
+		select: z.array(value).optional(),
+		pagination: page.optional(),
+	}),
+	'taskTemplates.list': z.strictObject({
+		select: z.array(value).optional(),
+		filter: z.array(value).optional(),
+		order: map.optional(),
+		pagination: page.optional(),
+	}),
+	'taskTemplates.setRecurrence': z.strictObject({
+		templateId: identifier,
+		replicate: z.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])]),
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplates.saveFormDefaults': z.strictObject({
+		needsControl: z
+			.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])])
+			.optional(),
+		matchesWorkTime: z
+			.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])])
+			.optional(),
+		defaultRequireResult: z
+			.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])])
+			.optional(),
+		allowsTimeTracking: z
+			.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])])
+			.optional(),
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateTasks.create': z.strictObject({
+		templateId: identifier,
+		fields: map,
+		withSubTasks: z
+			.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])])
+			.optional(),
+		view: z
+			.union([z.boolean(), z.literal(['Y', 'N', 1, 0, '1', '0'])])
+			.optional(),
+		idempotencyKey: retryKey,
+	}),
+	'taskTemplateTasks.get': z.strictObject({
+		templateId: identifier,
+		select: z.array(value).optional(),
+	}),
+	'taskTemplates.update': z.strictObject({
+		id: identifier,
+		fields: map,
+		idempotencyKey: retryKey,
+	}),
+	'favoriteTasks.create': z.strictObject({ taskId: identifier }),
+	'favoriteTasks.remove': z.strictObject({ taskId: identifier }),
 	'tasks.mute': z.strictObject({ id: identifier }),
 	'tasks.pin': z.strictObject({ id: identifier }),
 	'tasks.startWatch': z.strictObject({ taskId: identifier }),
@@ -2030,7 +2145,7 @@ export const bitrix24EndpointInputSchemas = {
 		MESSAGE_TEXT: z.string().optional(),
 	}),
 	'users.current': z.strictObject({}),
-	'users.fields': z.strictObject({}),
+	'users.listFields': z.strictObject({}),
 	'users.list': z.strictObject({
 		filter: map.optional(),
 		select: z.array(value).optional(),
@@ -2108,19 +2223,19 @@ export const bitrix24EndpointInputSchemas = {
 		UF_DISTRICT: z.string().optional(),
 		UF_PHONE_INNER: z.string().optional(),
 	}),
-	'diskAttachedObject.get': z.strictObject({ id: identifier }),
+	'attachedFiles.get': z.strictObject({ id: identifier }),
 	'files.copyTo': z.strictObject({
 		id: identifier,
 		targetFolderId: identifier,
 	}),
 	'files.delete': z.strictObject({ id: identifier }),
-	'files.getVersions': z.strictObject({
+	'files.listVersions': z.strictObject({
 		id: identifier,
 		filter: map.optional(),
 		start: identifier.optional(),
 	}),
 	'files.get': z.strictObject({ id: identifier }),
-	'files.markDeleted': z.strictObject({ id: identifier }),
+	'files.trash': z.strictObject({ id: identifier }),
 	'files.moveTo': z.strictObject({
 		id: identifier,
 		targetFolderId: identifier,
@@ -2137,7 +2252,7 @@ export const bitrix24EndpointInputSchemas = {
 		FILTER: map.optional(),
 		start: identifier.optional(),
 	}),
-	'folders.addSubFolder': z.strictObject({
+	'folders.create': z.strictObject({
 		id: identifier,
 		data: map,
 		rights: z.array(value).optional(),
@@ -2146,15 +2261,15 @@ export const bitrix24EndpointInputSchemas = {
 		id: identifier,
 		targetFolderId: identifier,
 	}),
-	'folders.deleteTree': z.strictObject({ id: identifier }),
-	'folders.getChildren': z.strictObject({
+	'folders.delete': z.strictObject({ id: identifier }),
+	'folders.listChildren': z.strictObject({
 		id: identifier,
 		filter: map.optional(),
 		order: map.optional(),
 		start: identifier.optional(),
 	}),
 	'folders.get': z.strictObject({ id: identifier }),
-	'folders.markDeleted': z.strictObject({ id: identifier }),
+	'folders.trash': z.strictObject({ id: identifier }),
 	'folders.moveTo': z.strictObject({
 		id: identifier,
 		targetFolderId: identifier,
@@ -2166,13 +2281,13 @@ export const bitrix24EndpointInputSchemas = {
 		userId: identifier,
 		taskName: z.string(),
 	}),
-	'diskRights.getTasks': z.strictObject({}),
-	'storage.addFolder': z.strictObject({
+	'folders.listAccessLevels': z.strictObject({}),
+	'folders.createInStorage': z.strictObject({
 		id: identifier,
 		data: map,
 		rights: z.array(value).optional(),
 	}),
-	'storage.getChildren': z.strictObject({
+	'storage.listChildren': z.strictObject({
 		id: identifier,
 		filter: map.optional(),
 		order: map.optional(),
@@ -2183,38 +2298,30 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		start: identifier.optional(),
 	}),
-	'storage.getTypes': z.strictObject({}),
+	'storage.listTypes': z.strictObject({}),
 	'storage.get': z.strictObject({ id: identifier }),
-	'diskVersion.get': z.strictObject({ id: identifier }),
-	'callFollowupField.get': z.strictObject({
-		name: z.string(),
+	'fileVersions.get': z.strictObject({ id: identifier }),
+	'callFollowupFields.list': z.strictObject({
 		select: z.array(value).optional(),
 	}),
-	'callFollowupField.list': z.strictObject({
-		select: z.array(value).optional(),
-	}),
-	'callFollowup.list': z.strictObject({
+	'callFollowups.list': z.strictObject({
 		filter: map,
 		select: z.array(value).optional(),
 		order: map.optional(),
 		pagination: page.optional(),
 		mentionFormat: z.string().optional(),
 	}),
-	'syncconnectorFollowupField.get': z.strictObject({
-		name: z.string(),
+	'syncCallFollowupFields.list': z.strictObject({
 		select: z.array(value).optional(),
 	}),
-	'syncconnectorFollowupField.list': z.strictObject({
-		select: z.array(value).optional(),
-	}),
-	'syncconnectorFollowup.list': z.strictObject({
+	'syncCallFollowups.list': z.strictObject({
 		filter: map,
 		select: z.array(value).optional(),
 		order: map.optional(),
 		pagination: page.optional(),
 		mentionFormat: z.string().optional(),
 	}),
-	'telephonyCall.attachTranscription': z.strictObject({
+	'calls.attachTranscription': z.strictObject({
 		CALL_ID: identifier,
 		MESSAGES: z.array(value),
 		COST: value.optional(),
@@ -2253,7 +2360,7 @@ export const bitrix24EndpointInputSchemas = {
 		LINE_NUMBER: z.string().optional(),
 		EXTERNAL_CALL_ID: identifier.optional(),
 	}),
-	'calls.searchCrmEntities': z.strictObject({ PHONE_NUMBER: z.string() }),
+	'calls.findCustomer': z.strictObject({ PHONE_NUMBER: z.string() }),
 	'calls.show': z.strictObject({
 		CALL_ID: identifier,
 		USER_ID: value.optional(),
@@ -2264,42 +2371,42 @@ export const bitrix24EndpointInputSchemas = {
 		CRM_AUTO_CREATE: z.string().optional(),
 	}),
 	'lines.delete': z.strictObject({ NUMBER: z.string() }),
-	'lines.get': z.strictObject({}),
+	'lines.list': z.strictObject({}),
 	'lines.update': z.strictObject({
 		NUMBER: z.string(),
 		NAME: z.string().optional(),
 		CRM_AUTO_CREATE: z.string().optional(),
 	}),
-	'voximplantLine.get': z.strictObject({}),
-	'voximplantLineOutgoing.get': z.strictObject({}),
-	'voximplantLineOutgoing.set': z.strictObject({ LINE_ID: identifier }),
-	'voximplantUser.activatePhone': z.strictObject({ USER_ID: identifier }),
-	'voximplantUser.deactivatePhone': z.strictObject({ USER_ID: identifier }),
-	'voximplantCallback.start': z.strictObject({
+	'lines.listOutgoing': z.strictObject({}),
+	'lines.getDefaultOutgoing': z.strictObject({}),
+	'lines.setDefaultOutgoing': z.strictObject({ LINE_ID: identifier }),
+	'phoneUsers.activate': z.strictObject({ USER_ID: identifier }),
+	'phoneUsers.deactivate': z.strictObject({ USER_ID: identifier }),
+	'callbacks.start': z.strictObject({
 		FROM_LINE: z.string(),
 		TO_NUMBER: z.string(),
 		TEXT_TO_PRONOUNCE: z.string(),
 		VOICE: z.string().optional(),
 	}),
-	'voximplantInfoCall.startWithSound': z.strictObject({
+	'automatedCalls.startWithSound': z.strictObject({
 		FROM_LINE: z.string(),
 		TO_NUMBER: z.string(),
 		URL: z.string(),
 	}),
-	'voximplantInfoCall.startWithText': z.strictObject({
+	'automatedCalls.startWithText': z.strictObject({
 		FROM_LINE: z.string(),
 		TO_NUMBER: z.string(),
 		TEXT_TO_PRONOUNCE: z.string(),
 		VOICE: z.string().optional(),
 	}),
-	'voximplantStatistic.get': z.strictObject({
+	'callHistory.list': z.strictObject({
 		FILTER: map.optional(),
 		SORT: z.string().optional(),
 		ORDER: z.string().optional(),
 		start: identifier.optional(),
 	}),
-	'voximplantTtsVoices.get': z.strictObject({}),
-	'calendarAccessibility.get': z.strictObject({
+	'automatedCalls.listVoices': z.strictObject({}),
+	'availability.get': z.strictObject({
 		users: z.array(value),
 		from: z.string(),
 		to: z.string(),
@@ -2324,18 +2431,14 @@ export const bitrix24EndpointInputSchemas = {
 		importance: z.string().optional(),
 		private_event: z.string().optional(),
 		rrule: map.optional(),
-		is_meeting: z.string().optional(),
 		location: z.string().optional(),
 		doCheckOccupancy: z.string().optional(),
 		remind: z.array(value).optional(),
-		attendees: z.array(value).optional(),
-		host: identifier.optional(),
-		meeting: map.optional(),
 		crm_fields: z.array(value).optional(),
 	}),
 	'events.delete': z.strictObject({ id: identifier }),
 	'events.get': z.strictObject({ id: identifier }),
-	'calendarEventGet.nearest': z.strictObject({
+	'events.listUpcoming': z.strictObject({
 		type: z.string().optional(),
 		ownerId: identifier.optional(),
 		days: identifier.optional(),
@@ -2384,8 +2487,8 @@ export const bitrix24EndpointInputSchemas = {
 		meeting: map.optional(),
 		crm_fields: z.array(value).optional(),
 	}),
-	'calendarMeetingStatus.get': z.strictObject({ eventId: identifier }),
-	'calendarMeetingStatus.set': z.strictObject({
+	'meetingStatus.get': z.strictObject({ eventId: identifier }),
+	'meetingStatus.set': z.strictObject({
 		eventId: identifier,
 		status: z.string(),
 	}),
@@ -2404,7 +2507,7 @@ export const bitrix24EndpointInputSchemas = {
 		ownerId: identifier.optional(),
 		id: identifier,
 	}),
-	'calendars.get': z.strictObject({
+	'calendars.list': z.strictObject({
 		type: z.string(),
 		ownerId: identifier.optional(),
 	}),
@@ -2419,12 +2522,13 @@ export const bitrix24EndpointInputSchemas = {
 		access: map.optional(),
 	}),
 	'calendarSettings.get': z.strictObject({}),
-	'calendarUserSettings.get': z.strictObject({}),
-	'calendarUserSettings.set': z.strictObject({ settings: map }),
-	'calendarResource.create': z.strictObject({ name: z.string() }),
-	'calendarResourceBooking.list': z.strictObject({ filter: map }),
-	'calendarResource.delete': z.strictObject({ resourceId: identifier }),
-	'calendarResource.update': z.strictObject({
+	'calendarSettings.getForUser': z.strictObject({}),
+	'calendarSettings.setForUser': z.strictObject({ settings: map }),
+	'calendarResources.create': z.strictObject({ name: z.string() }),
+	'resourceBookings.list': z.strictObject({ filter: map }),
+	'calendarResources.delete': z.strictObject({ resourceId: identifier }),
+	'calendarResources.list': z.strictObject({}),
+	'calendarResources.update': z.strictObject({
 		resourceId: identifier,
 		name: z.string(),
 	}),
@@ -2447,22 +2551,22 @@ export const bitrix24EndpointInputSchemas = {
 		CHAT_ID: identifier,
 		DIALOG_ID: identifier.optional(),
 	}),
-	'imChatUser.create': z.strictObject({
+	'chatUsers.create': z.strictObject({
 		CHAT_ID: identifier,
 		DIALOG_ID: identifier.optional(),
 		USERS: z.array(value),
 		HIDE_HISTORY: z.string().optional(),
 	}),
-	'imChatUser.delete': z.strictObject({
+	'chatUsers.delete': z.strictObject({
 		CHAT_ID: identifier,
 		DIALOG_ID: identifier.optional(),
 		USER_ID: identifier,
 	}),
-	'imChatUser.list': z.strictObject({
+	'chatUsers.list': z.strictObject({
 		CHAT_ID: identifier,
 		DIALOG_ID: identifier.optional(),
 	}),
-	'imDialogUsers.list': z.strictObject({
+	'dialogUsers.list': z.strictObject({
 		DIALOG_ID: identifier,
 		SKIP_EXTERNAL: z.string().optional(),
 		SKIP_EXTERNAL_EXCEPT_TYPES: z.string().optional(),
@@ -2470,20 +2574,20 @@ export const bitrix24EndpointInputSchemas = {
 		LAST_ID: identifier.optional(),
 		OFFSET: identifier.optional(),
 	}),
-	'imDepartmentColleagues.list': z.strictObject({
+	'chatDepartments.listColleagues': z.strictObject({
 		USER_DATA: z.string().optional(),
 		OFFSET: identifier.optional(),
 		LIMIT: identifier.optional(),
 	}),
-	'imDepartmentEmployees.get': z.strictObject({
+	'chatDepartments.listEmployees': z.strictObject({
 		ID: z.array(value),
 		USER_DATA: z.string().optional(),
 	}),
-	'imDepartment.get': z.strictObject({
+	'chatDepartments.get': z.strictObject({
 		ID: z.array(value),
 		USER_DATA: z.string().optional(),
 	}),
-	'imDepartmentManagers.get': z.strictObject({
+	'chatDepartments.listManagers': z.strictObject({
 		ID: z.array(value),
 		USER_DATA: z.string().optional(),
 	}),
@@ -2504,12 +2608,12 @@ export const bitrix24EndpointInputSchemas = {
 		ENTITY_ID: identifier,
 		DIALOG_ID: identifier.optional(),
 	}),
-	'imCounters.get': z.strictObject({
+	'chats.getUnreadCounts': z.strictObject({
 		ONLY_COUNTER: z.string().optional(),
 		JSON: z.string().optional(),
 	}),
 	'dialogs.get': z.strictObject({ DIALOG_ID: identifier }),
-	'recentChats.get': z.strictObject({
+	'recentChats.listRecent': z.strictObject({
 		SKIP_OPENLINES: z.string().optional(),
 		SKIP_CHAT: z.string().optional(),
 		SKIP_DIALOG: z.string().optional(),
@@ -2561,7 +2665,7 @@ export const bitrix24EndpointInputSchemas = {
 		DIALOG_ID: identifier,
 		MESSAGE_ID: identifier,
 	}),
-	'dialogs.writing': z.strictObject({
+	'dialogs.showTyping': z.strictObject({
 		DIALOG_ID: identifier.optional(),
 		CHAT_ID: identifier.optional(),
 	}),
@@ -2575,7 +2679,7 @@ export const bitrix24EndpointInputSchemas = {
 		URL_PREVIEW: z.string().optional(),
 		REPLY_ID: identifier.optional(),
 	}),
-	'messages.command': z.strictObject({
+	'messages.runBotCommand': z.strictObject({
 		MESSAGE_ID: identifier,
 		BOT_ID: identifier,
 		COMMAND: z.string(),
@@ -2600,27 +2704,27 @@ export const bitrix24EndpointInputSchemas = {
 		URL_PREVIEW: z.string().optional(),
 		IS_EDITED: z.string().optional(),
 	}),
-	'imNotify.answer': z.strictObject({
+	'notifications.answer': z.strictObject({
 		NOTIFY_ID: identifier,
 		ANSWER_TEXT: z.string(),
 	}),
-	'imNotify.confirm': z.strictObject({
+	'notifications.confirm': z.strictObject({
 		NOTIFY_ID: identifier,
 		NOTIFY_VALUE: z.string(),
 	}),
-	'imNotify.delete': z.strictObject({
+	'notifications.delete': z.strictObject({
 		ID: identifier.optional(),
 		TAG: z.string().optional(),
 		SUB_TAG: z.string().optional(),
 		CLIENT_ID: identifier.optional(),
 	}),
-	'imNotify.get': z.strictObject({
+	'notifications.list': z.strictObject({
 		LAST_ID: identifier.optional(),
 		LAST_TYPE: identifier.optional(),
 		LIMIT: identifier.optional(),
 		CONVERT_TEXT: z.string().optional(),
 	}),
-	'imNotifyHistory.search': z.strictObject({
+	'notifications.search': z.strictObject({
 		SEARCH_TEXT: z.string().optional(),
 		SEARCH_TYPE: z.string().optional(),
 		SEARCH_TYPES: z.array(value).optional(),
@@ -2633,7 +2737,7 @@ export const bitrix24EndpointInputSchemas = {
 		LIMIT: identifier.optional(),
 		CONVERT_TEXT: z.string().optional(),
 	}),
-	'imNotifyPersonal.create': z.strictObject({
+	'notifications.sendPersonal': z.strictObject({
 		USER_ID: identifier,
 		MESSAGE: z.string(),
 		MESSAGE_OUT: z.string().optional(),
@@ -2641,16 +2745,18 @@ export const bitrix24EndpointInputSchemas = {
 		SUB_TAG: z.string().optional(),
 		ATTACH: z.array(value).optional(),
 	}),
-	'imNotifyRead.list': z.strictObject({
+	'notifications.markAllRead': z.strictObject({}),
+	'notifications.markListRead': z.strictObject({
 		IDS: z.array(value),
 		ACTION: z.string().optional(),
 	}),
-	'imNotify.read': z.strictObject({
+	'notifications.setRead': z.strictObject({
 		ID: identifier.optional(),
 		ACTION: z.string().optional(),
 		ONLY_CURRENT: z.string().optional(),
 	}),
-	'imNotifySystem.create': z.strictObject({
+	'notifications.listTypes': z.strictObject({}),
+	'notifications.sendSystem': z.strictObject({
 		USER_ID: identifier,
 		MESSAGE: z.string(),
 		MESSAGE_OUT: z.string().optional(),
@@ -2658,19 +2764,24 @@ export const bitrix24EndpointInputSchemas = {
 		SUB_TAG: z.string().optional(),
 		ATTACH: z.array(value).optional(),
 	}),
-	'imSearchChat.list': z.strictObject({
+	'chats.search': z.strictObject({
 		FIND: z.string().optional(),
 		FIND_LINES: z.string().optional(),
 		OFFSET: identifier.optional(),
 		LIMIT: identifier.optional(),
 	}),
-	'imSearchDepartment.list': z.strictObject({
+	'chatDepartments.search': z.strictObject({
 		FIND: z.string(),
 		USER_DATA: z.string().optional(),
 		OFFSET: identifier.optional(),
 		LIMIT: identifier.optional(),
 	}),
-	'imSearchUser.list': z.strictObject({
+	'chats.listSearchHistory': z.strictObject({
+		SKIP_OPENLINES: z.string().optional(),
+		SKIP_CHAT: z.string().optional(),
+		SKIP_DIALOG: z.string().optional(),
+	}),
+	'chatProfiles.search': z.strictObject({
 		FIND: z.string(),
 		BUSINESS: z.string().optional(),
 		OFFSET: identifier.optional(),
@@ -2681,7 +2792,7 @@ export const bitrix24EndpointInputSchemas = {
 		DIALOG_ID: identifier.optional(),
 		MUTE: z.string().optional(),
 	}),
-	'imDialogRead.all': z.strictObject({}),
+	'dialogs.readAll': z.strictObject({}),
 	'recentChats.hide': z.strictObject({ DIALOG_ID: identifier }),
 	'recentChats.pin': z.strictObject({
 		DIALOG_ID: identifier,
@@ -2691,17 +2802,75 @@ export const bitrix24EndpointInputSchemas = {
 		DIALOG_ID: identifier,
 		ACTION: z.string().optional(),
 	}),
-	'imUser.get': z.strictObject({
+	'chatProfiles.get': z.strictObject({
 		ID: identifier.optional(),
 		AVATAR_HR: z.string().optional(),
 	}),
-	'imUserList.get': z.strictObject({
+	'chatProfiles.list': z.strictObject({
 		ID: z.array(value),
 		AVATAR_HR: z.string().optional(),
 		RESULT_TYPE: z.string().optional(),
 	}),
-	'imUserStatusIdle.start': z.strictObject({ AGO: identifier.optional() }),
-	'imUserStatus.set': z.strictObject({ STATUS: z.string() }),
+	'presence.get': z.strictObject({}),
+	'presence.endAway': z.strictObject({}),
+	'presence.startAway': z.strictObject({ AGO: identifier.optional() }),
+	'presence.set': z.strictObject({ STATUS: z.string() }),
+	'files.upload': z.strictObject({
+		id: identifier,
+		file: FileInputSchema,
+		generateUniqueName: z.boolean().optional(),
+	}),
+	'files.uploadToStorage': z.strictObject({
+		id: identifier,
+		file: FileInputSchema,
+		generateUniqueName: z.boolean().optional(),
+	}),
+	'files.uploadVersion': z.strictObject({
+		id: identifier,
+		file: FileInputSchema,
+	}),
+	'files.download': z.strictObject({ id: identifier }),
+	'callFollowups.get': z.strictObject({
+		callId: identifier,
+		outcomeId: identifier.optional(),
+		lastOutcomeId: identifier.optional(),
+		select: z.array(z.string()).optional(),
+		mentionFormat: z.enum(['bb', 'html', 'none']).optional(),
+	}),
+	'syncCallFollowups.get': z.strictObject({
+		callId: identifier,
+		select: z.array(z.string()).optional(),
+		mentionFormat: z.enum(['bb', 'html', 'none']).optional(),
+	}),
+	'events.createWithAttendees': z.strictObject({
+		type: z.string(),
+		ownerId: identifier,
+		from: z.string(),
+		to: z.string(),
+		from_ts: identifier.optional(),
+		to_ts: identifier.optional(),
+		section: identifier,
+		auto_detect_section: z.string().optional(),
+		name: z.string(),
+		skip_time: z.string().optional(),
+		timezone_from: z.string().optional(),
+		timezone_to: z.string().optional(),
+		description: z.string().optional(),
+		color: z.string().optional(),
+		text_color: z.string().optional(),
+		accessibility: z.string().optional(),
+		importance: z.string().optional(),
+		private_event: z.string().optional(),
+		rrule: map.optional(),
+		is_meeting: z.string().optional(),
+		location: z.string().optional(),
+		doCheckOccupancy: z.string().optional(),
+		remind: z.array(value).optional(),
+		attendees: z.array(value).optional(),
+		host: identifier.optional(),
+		meeting: map.optional(),
+		crm_fields: z.array(value).optional(),
+	}),
 } as const;
 export const bitrix24EndpointOutputSchemas = {
 	'users.profile': z.looseObject({
@@ -2709,32 +2878,32 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'users.access': z.looseObject({
+	'users.checkAccess': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'users.admin': z.looseObject({
+	'users.isAdmin': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activityBinding.bind': z.looseObject({
+	'activityBindings.bind': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activityBinding.list': z.looseObject({
+	'activityBindings.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activityBinding.move': z.looseObject({
+	'activityBindings.move': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activityBinding.unbind': z.looseObject({
+	'activityBindings.unbind': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -2749,13 +2918,18 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activityEmail.get': z.looseObject({
+	'emails.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activityEmail.getThread': z.looseObject({
+	'emails.getThread': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'emails.reply': z.looseObject({
+		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
@@ -2774,42 +2948,27 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activityCall.get': z.looseObject({
+	'activityCalls.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activityCall.list': z.looseObject({
+	'activityCalls.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'itemActivities.complete': z.looseObject({
-		result: z.looseObject({ result: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'activityCounter.list': z.looseObject({
+	'activityCounters.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'itemActivities.delete': z.looseObject({
-		result: z.looseObject({ result: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'activityEmail.list': z.looseObject({
+	'emails.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activityEmail.send': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'itemActivities.get': z.looseObject({
+	'emails.send': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -2819,47 +2978,42 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activityOpenLine.get': z.looseObject({
+	'openChannelChats.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activityOpenLine.list': z.looseObject({
+	'openChannelChats.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activitySms.create': z.looseObject({
+	'smsMessages.create': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activitySmsField.get': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'activitySmsField.list': z.looseObject({
+	'smsFields.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activitySms.get': z.looseObject({
+	'smsMessages.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activitySms.list': z.looseObject({
+	'smsMessages.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activitySms.getSendConfig': z.looseObject({
+	'smsMessages.getSendConfig': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'activitySms.send': z.looseObject({
+	'smsMessages.send': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -2884,37 +3038,32 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'itemActivities.reopen': z.looseObject({
-		result: z.looseObject({ result: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'address.list': z.looseObject({
+	'addresses.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'address.create': z.looseObject({
+	'addresses.create': z.looseObject({
 		result: z.looseObject({ id: identifier }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'address.delete': z.looseObject({
+	'addresses.delete': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'address.get': z.looseObject({
+	'addresses.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'address.update': z.looseObject({
+	'addresses.update': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'leadAddress.set': z.looseObject({
+	'leadAddresses.set': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -2934,12 +3083,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'exceptionsField.get': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'exceptionsField.list': z.looseObject({
+	'exceptionFields.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3004,107 +3148,97 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'quoteStage.create': z.looseObject({
+	'estimateStages.create': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'quoteStage.delete': z.looseObject({
+	'estimateStages.delete': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'quoteStage.get': z.looseObject({
+	'estimateStages.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'quoteStage.list': z.looseObject({
+	'estimateStages.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'quoteStage.replace': z.looseObject({
+	'estimateStages.replace': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'quoteStage.update': z.looseObject({
+	'estimateStages.update': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'emailTemplateField.get': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'emailTemplateField.list': z.looseObject({
+	'emailTemplateFields.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'emailTemplate.get': z.looseObject({
+	'emailTemplates.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'emailTemplate.list': z.looseObject({
+	'emailTemplates.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'fieldCustom.create': z.looseObject({
+	'customFields.create': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'fieldCustom.delete': z.looseObject({
+	'customFields.delete': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'fieldCustomEnum.create': z.looseObject({
+	'customFieldOptions.create': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'fieldCustomEnum.delete': z.looseObject({
+	'customFieldOptions.delete': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'fieldCustomEnum.get': z.looseObject({
+	'customFieldOptions.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'fieldCustomEnum.list': z.looseObject({
+	'customFieldOptions.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'fieldCustomEnum.update': z.looseObject({
+	'customFieldOptions.update': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'fieldCustom.get': z.looseObject({
+	'customFields.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'fieldCustom.list': z.looseObject({
+	'customFields.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'fieldCustom.update': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'fields.get': z.looseObject({
+	'customFields.update': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3114,17 +3248,17 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'fieldRequired.clear': z.looseObject({
+	'requiredFields.clear': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'fieldRequired.get': z.looseObject({
+	'requiredFields.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'fieldRequired.set': z.looseObject({
+	'requiredFields.set': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3139,12 +3273,12 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'contact.setPrimaryCompany': z.looseObject({
+	'contacts.setPrimaryCompany': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'deal.convert': z.looseObject({
+	'deals.convert': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3159,12 +3293,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'items.createBasic': z.looseObject({
-		result: z.looseObject({ id: identifier }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'items.aggregate': z.looseObject({
+	'items.count': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3184,7 +3313,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'duplicate.merge': z.looseObject({
+	'duplicates.merge': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3199,12 +3328,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'permissionsField.get': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'permissionsField.list': z.looseObject({
+	'permissionFields.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3224,52 +3348,47 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'items.editDetails': z.looseObject({
-		result: z.looseObject({ result: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'lead.convert': z.looseObject({
+	'leads.convert': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'myCompanyBasic.get': z.looseObject({
+	'myCompanies.getBasics': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'myCompanyBasic.list': z.looseObject({
+	'myCompanies.listBasics': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'myCompany.getDefault': z.looseObject({
+	'myCompanies.getDefault': z.looseObject({
 		result: z.looseObject({ id: identifier }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'myCompany.setDefault': z.looseObject({
+	'myCompanies.setDefault': z.looseObject({
 		result: z.looseObject({ id: identifier }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'quote.convert': z.looseObject({
+	'estimates.convert': z.looseObject({
 		result: z.looseObject({ id: identifier }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'lead.disable': z.looseObject({
+	'leads.disable': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'lead.enable': z.looseObject({
+	'leads.enable': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'lead.isEnabled': z.looseObject({
+	'leads.isEnabled': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3309,42 +3428,37 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'recurring.create': z.looseObject({
+	'recurringItems.create': z.looseObject({
 		result: z.looseObject({ id: identifier }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'recurring.delete': z.looseObject({
+	'recurringItems.delete': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'recurring.expose': z.looseObject({
+	'recurringItems.expose': z.looseObject({
 		result: z.looseObject({ id: identifier }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'recurring.get': z.looseObject({
+	'recurringItems.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'recurring.list': z.looseObject({
+	'recurringItems.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'recurring.update': z.looseObject({
+	'recurringItems.update': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'recycleBinField.get': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'recycleBinField.list': z.looseObject({
+	'recycleBinFields.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3359,17 +3473,12 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'repeatSaleSegmentField.get': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'repeatSaleSegmentField.list': z.looseObject({
+	'repeatSaleSegmentFields.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'repeatSaleSegment.list': z.looseObject({
+	'repeatSaleSegments.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3399,32 +3508,32 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'requisite.create': z.looseObject({
+	'requisites.create': z.looseObject({
 		result: z.looseObject({ id: identifier }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'requisiteAddress.create': z.looseObject({
-		result: z.looseObject({ id: identifier }),
+	'requisiteAddresses.create': z.looseObject({
+		result: z.looseObject({ id: map }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'requisiteAddress.delete': z.looseObject({
+	'requisiteAddresses.delete': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'requisiteAddress.get': z.looseObject({
+	'requisiteAddresses.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'requisiteAddress.list': z.looseObject({
+	'requisiteAddresses.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'requisiteAddress.update': z.looseObject({
+	'requisiteAddresses.update': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3454,42 +3563,37 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'requisite.delete': z.looseObject({
+	'requisites.delete': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'requisite.get': z.looseObject({
+	'requisites.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'requisite.list': z.looseObject({
+	'requisites.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'requisitePreset.get': z.looseObject({
+	'requisiteTemplates.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'requisitePreset.list': z.looseObject({
+	'requisiteTemplates.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'requisite.update': z.looseObject({
+	'requisites.update': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'settingsField.get': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'settingsField.list': z.looseObject({
+	'settingFields.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3509,37 +3613,32 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'smartProcess.create': z.looseObject({
+	'smartProcesses.create': z.looseObject({
 		result: z.looseObject({ id: identifier }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'smartProcess.delete': z.looseObject({
+	'smartProcesses.delete': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'smartProcessField.get': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'smartProcessField.list': z.looseObject({
+	'smartProcessFields.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'smartProcess.get': z.looseObject({
+	'smartProcesses.get': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'smartProcess.list': z.looseObject({
+	'smartProcesses.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'smartProcess.update': z.looseObject({
+	'smartProcesses.update': z.looseObject({
 		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3559,37 +3658,162 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'taskPlanner.list': z.looseObject({
-		result: z.array(value),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'tasksTaskResult.addFromComment': z.looseObject({
-		result: map,
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'tasksTaskResult.addfromchatmessage': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'tasksTaskResult.deleteFromComment': z.looseObject({
+	'checklistItems.create': z.looseObject({
 		result: identifier,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'tasksTaskResult.delete': z.looseObject({
+	'checklistItems.complete': z.looseObject({
+		result: z.boolean(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'checklistItems.deleteAll': z.looseObject({
+		result: z.boolean(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'checklistItems.delete': z.looseObject({
+		result: z.boolean(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'checklistItems.list': z.looseObject({
+		result: z.array(value),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'checklistItems.get': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'tasksTaskResult.list': z.looseObject({
+	'checklistItems.isActionAllowed': z.looseObject({
+		result: z.boolean(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'checklistItems.moveAfter': z.looseObject({
+		result: z.null(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'checklistItems.renew': z.looseObject({
+		result: z.boolean(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'checklistItems.update': z.looseObject({
+		result: z.null(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'timeEntries.create': z.looseObject({
+		result: identifier,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'timeEntries.delete': z.looseObject({
+		result: z.null(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'timeEntries.list': z.looseObject({
+		result: z.array(value),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'timeEntries.get': z.looseObject({
+		result: map,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'timeEntries.isActionAllowed': z.looseObject({
+		result: z.boolean(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'timeEntries.update': z.looseObject({
+		result: z.null(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskFlows.activate': z.looseObject({
+		result: z.boolean(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskFlows.create': z.looseObject({
+		result: map,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskFlows.delete': z.looseObject({
+		result: map,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskFlows.get': z.looseObject({
+		result: map,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskFlows.nameExists': z.looseObject({
+		result: map,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskFlows.pin': z.looseObject({
+		result: z.boolean(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskFlows.update': z.looseObject({
+		result: map,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskFlowMembers.list': z.looseObject({
+		result: map,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'dailyPlan.list': z.looseObject({
+		result: z.array(value),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskResults.addFromComment': z.looseObject({
+		result: map,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskResults.create': z.looseObject({
+		result: z.looseObject({ item: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskResults.addFromChatMessage': z.looseObject({
+		result: z.looseObject({ item: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskResults.deleteFromComment': z.looseObject({
+		result: z.null(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskResults.delete': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskResults.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'tasksTaskResult.update': z.looseObject({
+	'taskResults.update': z.looseObject({
 		result: z.looseObject({ item: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3599,7 +3823,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'taskStages.canmovetask': z.looseObject({
+	'taskStages.canMoveTask': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3609,12 +3833,12 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'taskStages.get': z.looseObject({
+	'taskStages.list': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'taskStages.movetask': z.looseObject({
+	'taskStages.moveTask': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3649,17 +3873,17 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'taskDependence.create': z.looseObject({
+	'taskDependencies.create': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'taskDependence.delete': z.looseObject({
+	'taskDependencies.delete': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'tasksTaskAccess.get': z.looseObject({
+	'tasks.getPermissions': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3674,22 +3898,17 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'tasksTaskChatMessageField.get': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'tasksTaskChatMessageField.list': z.looseObject({
+	'taskMessageFields.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
 	'taskMessages.send': z.looseObject({
-		result: map,
+		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'tasksTaskCounters.get': z.looseObject({
+	'tasks.getCounts': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3719,8 +3938,18 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'tasksTaskGanttLink.list': z.looseObject({
+	'tasks.attachFiles': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskGanttLinks.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'tasks.getPermissionsForUsers': z.looseObject({
+		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
@@ -3729,7 +3958,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'tasksTaskHistory.list': z.looseObject({
+	'taskHistory.list': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3744,12 +3973,212 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'tasksTaskFavorite.create': z.looseObject({
+	'taskTemplateChecklists.complete': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateChecklists.get': z.looseObject({
+		result: z.looseObject({ items: z.array(value) }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateChecklistItems.create': z.looseObject({
+		result: z.looseObject({ item: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateChecklistFiles.attach': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateChecklistFiles.detach': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateChecklistItems.collapse': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateChecklistItems.complete': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateChecklistItems.delete': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateChecklistItems.expand': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateChecklistItems.move': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateChecklistItems.renew': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateChecklistItems.update': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateChecklists.renew': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateChecklists.save': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'childTemplates.create': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'childTemplates.delete': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'childTemplates.getIds': z.looseObject({
+		result: z.looseObject({ items: z.array(value) }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'childTemplates.listByIds': z.looseObject({
+		result: z.looseObject({ items: z.array(value) }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'childTemplates.list': z.looseObject({
+		result: z.looseObject({ items: z.array(value) }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'templateRelatedTasks.create': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'templateRelatedTasks.delete': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'templateRelatedTasks.listByIds': z.looseObject({
+		result: z.looseObject({ items: z.array(value) }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'templateRelatedTasks.list': z.looseObject({
+		result: z.looseObject({ items: z.array(value) }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplates.getPermissions': z.looseObject({
+		result: map,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplates.create': z.looseObject({
+		result: z.looseObject({ item: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplates.copy': z.looseObject({
+		result: z.looseObject({ item: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplates.listCrmItems': z.looseObject({
+		result: z.looseObject({ items: z.array(value) }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplates.delete': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateFiles.attach': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateFiles.detach': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateFiles.list': z.looseObject({
+		result: z.looseObject({ items: z.array(value) }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplates.get': z.looseObject({
+		result: z.looseObject({ item: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateHistory.count': z.looseObject({
+		result: map,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateHistory.list': z.looseObject({
+		result: z.looseObject({ items: z.array(value) }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplates.list': z.looseObject({
+		result: z.looseObject({ items: z.array(value) }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplates.setRecurrence': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplates.saveFormDefaults': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateTasks.create': z.looseObject({
+		result: z.looseObject({ item: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplateTasks.get': z.looseObject({
+		result: z.looseObject({ item: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'taskTemplates.update': z.looseObject({
+		result: z.looseObject({ result: value }),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'favoriteTasks.create': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'tasksTaskFavorite.remove': z.looseObject({
+	'favoriteTasks.remove': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3794,7 +4223,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'users.fields': z.looseObject({
+	'users.listFields': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3814,7 +4243,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'diskAttachedObject.get': z.looseObject({
+	'attachedFiles.get': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3829,7 +4258,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'files.getVersions': z.looseObject({
+	'files.listVersions': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3839,7 +4268,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'files.markDeleted': z.looseObject({
+	'files.trash': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3869,7 +4298,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'folders.addSubFolder': z.looseObject({
+	'folders.create': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3879,12 +4308,12 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'folders.deleteTree': z.looseObject({
+	'folders.delete': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'folders.getChildren': z.looseObject({
+	'folders.listChildren': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3894,7 +4323,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'folders.markDeleted': z.looseObject({
+	'folders.trash': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3919,17 +4348,17 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'diskRights.getTasks': z.looseObject({
+	'folders.listAccessLevels': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'storage.addFolder': z.looseObject({
+	'folders.createInStorage': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'storage.getChildren': z.looseObject({
+	'storage.listChildren': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3939,7 +4368,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'storage.getTypes': z.looseObject({
+	'storage.listTypes': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -3949,42 +4378,32 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'diskVersion.get': z.looseObject({
+	'fileVersions.get': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'callFollowupField.get': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'callFollowupField.list': z.looseObject({
+	'callFollowupFields.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'callFollowup.list': z.looseObject({
+	'callFollowups.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'syncconnectorFollowupField.get': z.looseObject({
-		result: z.looseObject({ item: value }),
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'syncconnectorFollowupField.list': z.looseObject({
+	'syncCallFollowupFields.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'syncconnectorFollowup.list': z.looseObject({
+	'syncCallFollowups.list': z.looseObject({
 		result: z.looseObject({ items: z.array(value) }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'telephonyCall.attachTranscription': z.looseObject({
+	'calls.attachTranscription': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4004,7 +4423,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'calls.searchCrmEntities': z.looseObject({
+	'calls.findCustomer': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4024,7 +4443,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'lines.get': z.looseObject({
+	'lines.list': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4034,57 +4453,57 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'voximplantLine.get': z.looseObject({
+	'lines.listOutgoing': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'voximplantLineOutgoing.get': z.looseObject({
+	'lines.getDefaultOutgoing': z.looseObject({
 		result: identifier,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'voximplantLineOutgoing.set': z.looseObject({
+	'lines.setDefaultOutgoing': z.looseObject({
 		result: identifier,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'voximplantUser.activatePhone': z.looseObject({
+	'phoneUsers.activate': z.looseObject({
 		result: identifier,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'voximplantUser.deactivatePhone': z.looseObject({
+	'phoneUsers.deactivate': z.looseObject({
 		result: identifier,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'voximplantCallback.start': z.looseObject({
+	'callbacks.start': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'voximplantInfoCall.startWithSound': z.looseObject({
+	'automatedCalls.startWithSound': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'voximplantInfoCall.startWithText': z.looseObject({
+	'automatedCalls.startWithText': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'voximplantStatistic.get': z.looseObject({
+	'callHistory.list': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'voximplantTtsVoices.get': z.looseObject({
+	'automatedCalls.listVoices': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'calendarAccessibility.get': z.looseObject({
+	'availability.get': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4104,7 +4523,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'calendarEventGet.nearest': z.looseObject({
+	'events.listUpcoming': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4115,16 +4534,16 @@ export const bitrix24EndpointOutputSchemas = {
 		total: identifier.nullish(),
 	}),
 	'events.update': z.looseObject({
+		result: z.union([identifier, map]),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'meetingStatus.get': z.looseObject({
 		result: identifier,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'calendarMeetingStatus.get': z.looseObject({
-		result: identifier,
-		next: identifier.nullish(),
-		total: identifier.nullish(),
-	}),
-	'calendarMeetingStatus.set': z.looseObject({
+	'meetingStatus.set': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4139,7 +4558,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'calendars.get': z.looseObject({
+	'calendars.list': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4154,32 +4573,37 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'calendarUserSettings.get': z.looseObject({
+	'calendarSettings.getForUser': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'calendarUserSettings.set': z.looseObject({
+	'calendarSettings.setForUser': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'calendarResource.create': z.looseObject({
+	'calendarResources.create': z.looseObject({
 		result: identifier,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'calendarResourceBooking.list': z.looseObject({
+	'resourceBookings.list': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'calendarResource.delete': z.looseObject({
+	'calendarResources.delete': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'calendarResource.update': z.looseObject({
+	'calendarResources.list': z.looseObject({
+		result: z.array(value),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'calendarResources.update': z.looseObject({
 		result: identifier,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4204,42 +4628,42 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imChatUser.create': z.looseObject({
+	'chatUsers.create': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imChatUser.delete': z.looseObject({
+	'chatUsers.delete': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imChatUser.list': z.looseObject({
+	'chatUsers.list': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imDialogUsers.list': z.looseObject({
+	'dialogUsers.list': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imDepartmentColleagues.list': z.looseObject({
+	'chatDepartments.listColleagues': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imDepartmentEmployees.get': z.looseObject({
+	'chatDepartments.listEmployees': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imDepartment.get': z.looseObject({
+	'chatDepartments.get': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imDepartmentManagers.get': z.looseObject({
+	'chatDepartments.listManagers': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4254,7 +4678,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imCounters.get': z.looseObject({
+	'chats.getUnreadCounts': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4264,7 +4688,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'recentChats.get': z.looseObject({
+	'recentChats.listRecent': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4285,7 +4709,7 @@ export const bitrix24EndpointOutputSchemas = {
 		total: identifier.nullish(),
 	}),
 	'dialogs.read': z.looseObject({
-		result: map,
+		result: z.union([map, z.literal(false)]),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
@@ -4294,7 +4718,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'dialogs.writing': z.looseObject({
+	'dialogs.showTyping': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4304,7 +4728,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'messages.command': z.looseObject({
+	'messages.runBotCommand': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4329,62 +4753,77 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imNotify.answer': z.looseObject({
+	'notifications.answer': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imNotify.confirm': z.looseObject({
+	'notifications.confirm': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imNotify.delete': z.looseObject({
+	'notifications.delete': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imNotify.get': z.looseObject({
+	'notifications.list': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imNotifyHistory.search': z.looseObject({
+	'notifications.search': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imNotifyPersonal.create': z.looseObject({
-		result: identifier,
+	'notifications.sendPersonal': z.looseObject({
+		result: z.union([identifier, z.literal(false)]),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imNotifyRead.list': z.looseObject({
+	'notifications.markAllRead': z.looseObject({
+		result: map,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'notifications.markListRead': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imNotify.read': z.looseObject({
+	'notifications.setRead': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imNotifySystem.create': z.looseObject({
-		result: identifier,
+	'notifications.listTypes': z.looseObject({
+		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imSearchChat.list': z.looseObject({
+	'notifications.sendSystem': z.looseObject({
+		result: z.union([identifier, z.literal(false)]),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'chats.search': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imSearchDepartment.list': z.looseObject({
+	'chatDepartments.search': z.looseObject({
 		result: z.array(value),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imSearchUser.list': z.looseObject({
+	'chats.listSearchHistory': z.looseObject({
+		result: z.array(value),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'chatProfiles.search': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4394,7 +4833,7 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imDialogRead.all': z.looseObject({
+	'dialogs.readAll': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
@@ -4414,23 +4853,54 @@ export const bitrix24EndpointOutputSchemas = {
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imUser.get': z.looseObject({
+	'chatProfiles.get': z.looseObject({
 		result: map,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imUserList.get': z.looseObject({
-		result: map,
+	'chatProfiles.list': z.looseObject({
+		result: z.union([map, z.array(value)]),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imUserStatusIdle.start': z.looseObject({
+	'presence.get': z.looseObject({
+		result: identifier,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'presence.endAway': z.looseObject({
 		result: z.boolean(),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),
-	'imUserStatus.set': z.looseObject({
+	'presence.startAway': z.looseObject({
 		result: z.boolean(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'presence.set': z.looseObject({
+		result: z.boolean(),
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'files.upload': z.looseObject({
+		result: z.looseObject({ ID: identifier, NAME: z.string().nullish() }),
+	}),
+	'files.uploadToStorage': z.looseObject({
+		result: z.looseObject({ ID: identifier, NAME: z.string().nullish() }),
+	}),
+	'files.uploadVersion': z.looseObject({
+		result: z.looseObject({ ID: identifier, NAME: z.string().nullish() }),
+	}),
+	'files.download': FileOutputSchema,
+	'callFollowups.get': z.looseObject({
+		result: z.looseObject({ item: z.looseObject({ callId: identifier }) }),
+	}),
+	'syncCallFollowups.get': z.looseObject({
+		result: z.looseObject({ item: z.looseObject({ callId: identifier }) }),
+	}),
+	'events.createWithAttendees': z.looseObject({
+		result: identifier,
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),

@@ -1,0 +1,423 @@
+---
+title: "Bitrix24 API: Events"
+sidebarTitle: "Events"
+description: "Bitrix24 API reference for Events: 7 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Adds an event to a calendar without inviting anyone. Use events.createWithAttendees to invite people.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.events.create({
+	type: 'user',
+	ownerId: 2,
+	name: 'New Event Name',
+	description: 'Description for event',
+	from: '2024-06-14',
+	to: '2024-06-14',
+	skip_time: 'Y',
+	section: 5,
+	color: '#9cbe1c',
+	text_color: '#283033',
+	accessibility: 'absent',
+	importance: 'normal',
+	private_event: 'N',
+	remind: [{ type: 'min', count: 20 }],
+	location: 'New York',
+	rrule: {
+		FREQ: 'WEEKLY',
+		BYDAY: ['MO', 'WE'],
+		COUNT: 10,
+		INTERVAL: 1,
+	},
+	crm_fields: ['C_5', 'L_11'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `ownerId` | `string \| number` | Yes | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `from_ts` | `string \| number` | No | — |
+| `to_ts` | `string \| number` | No | — |
+| `section` | `string \| number` | Yes | — |
+| `auto_detect_section` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `skip_time` | `string` | No | — |
+| `timezone_from` | `string` | No | — |
+| `timezone_to` | `string` | No | — |
+| `description` | `string` | No | — |
+| `color` | `string` | No | — |
+| `text_color` | `string` | No | — |
+| `accessibility` | `string` | No | — |
+| `importance` | `string` | No | — |
+| `private_event` | `string` | No | — |
+| `rrule` | `Record<string, JsonValue>` | No | — |
+| `location` | `string` | No | — |
+| `doCheckOccupancy` | `string` | No | — |
+| `remind` | `JsonValue[]` | No | — |
+| `crm_fields` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createWithAttendees
+
+`events.createWithAttendees`
+
+Adds an event and invites the people in attendees.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.events.createWithAttendees({
+	type: 'user',
+	ownerId: 2,
+	name: 'New Event Name',
+	description: 'Description for event',
+	from: '2024-06-14',
+	to: '2024-06-14',
+	skip_time: 'Y',
+	section: 5,
+	color: '#9cbe1c',
+	text_color: '#283033',
+	accessibility: 'absent',
+	importance: 'normal',
+	is_meeting: 'Y',
+	private_event: 'N',
+	remind: [{ type: 'min', count: 20 }],
+	location: 'New York',
+	attendees: [1, 2, 3],
+	meeting: {
+		notify: true,
+		reinvite: false,
+		allow_invite: false,
+		hide_guests: false,
+	},
+	rrule: {
+		FREQ: 'WEEKLY',
+		BYDAY: ['MO', 'WE'],
+		COUNT: 10,
+		INTERVAL: 1,
+	},
+	crm_fields: ['C_5', 'L_11'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `ownerId` | `string \| number` | Yes | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `from_ts` | `string \| number` | No | — |
+| `to_ts` | `string \| number` | No | — |
+| `section` | `string \| number` | Yes | — |
+| `auto_detect_section` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `skip_time` | `string` | No | — |
+| `timezone_from` | `string` | No | — |
+| `timezone_to` | `string` | No | — |
+| `description` | `string` | No | — |
+| `color` | `string` | No | — |
+| `text_color` | `string` | No | — |
+| `accessibility` | `string` | No | — |
+| `importance` | `string` | No | — |
+| `private_event` | `string` | No | — |
+| `rrule` | `Record<string, JsonValue>` | No | — |
+| `is_meeting` | `string` | No | — |
+| `location` | `string` | No | — |
+| `doCheckOccupancy` | `string` | No | — |
+| `remind` | `JsonValue[]` | No | — |
+| `attendees` | `JsonValue[]` | No | — |
+| `host` | `string \| number` | No | — |
+| `meeting` | `Record<string, JsonValue>` | No | — |
+| `crm_fields` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`events.delete`
+
+Deletes an event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.events.delete({ id: 698 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`events.get`
+
+Retrieves information about a calendar event by its identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.events.get({ id: 324 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`events.list`
+
+Retrieves a list of calendar events.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.events.list({
+	type: 'user',
+	ownerId: 1,
+	from: '2024-06-20',
+	to: '2024-08-20',
+	section: [21, 44],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `ownerId` | `string \| number` | Yes | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `section` | `JsonValue[]` | No | — |
+| `modified_since` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listUpcoming
+
+`events.listUpcoming`
+
+Retrieves a list of upcoming events.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.events.listUpcoming({
+	type: 'user',
+	ownerId: 2,
+	days: 10,
+	forCurrentUser: true,
+	maxEventsCount: 100,
+	detailUrl: '/company/personal/user/#user_id#/calendar/',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | No | — |
+| `ownerId` | `string \| number` | No | — |
+| `days` | `string \| number` | No | — |
+| `forCurrentUser` | `boolean \| Y \| N \| 1 \| 0 \| 1 \| 0` | No | — |
+| `maxEventsCount` | `string \| number` | No | — |
+| `detailUrl` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`events.update`
+
+Updates an existing event. Attendees may be notified.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.events.update({
+	id: 699,
+	type: 'user',
+	ownerId: 2,
+	name: 'Changed Event Name',
+	description: 'New description for event',
+	from: '2024-06-17',
+	to: '2024-06-17',
+	skip_time: 'Y',
+	section: 5,
+	color: '#9cbe1c',
+	text_color: '#283033',
+	accessibility: 'free',
+	importance: 'normal',
+	is_meeting: 'Y',
+	private_event: 'Y',
+	recurrence_mode: 'next',
+	current_date_from: '2024-12-04',
+	remind: [{ type: 'min', count: 10 }],
+	location: 'London',
+	attendees: [1, 2, 3],
+	host: 2,
+	meeting: {
+		notify: true,
+		reinvite: false,
+		allow_invite: false,
+		hide_guests: false,
+	},
+	rrule: {
+		FREQ: 'WEEKLY',
+		BYDAY: ['MO', 'WE'],
+		COUNT: 10,
+		INTERVAL: 1,
+	},
+	crm_fields: ['C_5', 'L_11'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `string` | Yes | — |
+| `ownerId` | `string \| number` | Yes | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `from_ts` | `string \| number` | No | — |
+| `to_ts` | `string \| number` | No | — |
+| `section` | `string \| number` | No | — |
+| `name` | `string` | No | — |
+| `skip_time` | `string` | No | — |
+| `timezone_from` | `string` | No | — |
+| `timezone_to` | `string` | No | — |
+| `description` | `string` | No | — |
+| `color` | `string` | No | — |
+| `text_color` | `string` | No | — |
+| `accessibility` | `string` | No | — |
+| `importance` | `string` | No | — |
+| `private_event` | `string` | No | — |
+| `recurrence_mode` | `string` | No | — |
+| `current_date_from` | `string` | No | — |
+| `rrule` | `Record<string, JsonValue>` | No | — |
+| `is_meeting` | `string` | No | — |
+| `location` | `string` | No | — |
+| `doCheckOccupancy` | `string` | No | — |
+| `remind` | `JsonValue[]` | No | — |
+| `attendees` | `JsonValue[]` | No | — |
+| `host` | `string \| number` | No | — |
+| `meeting` | `Record<string, JsonValue>` | No | — |
+| `crm_fields` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number \| Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+

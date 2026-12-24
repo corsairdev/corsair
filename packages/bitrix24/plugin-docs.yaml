@@ -1,61 +1,77 @@
 displayName: Bitrix24
 domain: bitrix24.com
-description: Find and update CRM records, schedule events, manage tasks and Drive folders, send chat messages and log calls in Bitrix24
+description: Find and update CRM records, schedule events, manage tasks and Drive files, send chat messages and log calls in Bitrix24
   Cloud.
 category: crm
-readmeAuthLine: In Bitrix24 Cloud, open Developer resources and create an inbound webhook. Copy its full HTTPS URL into the inbound
-  webhook field. Treat the entire URL as a password. Run users.profile to confirm the connected user.
+readmeAuthLine: In Bitrix24 Cloud, open Developer resources, choose Other, then Inbound webhook. Pick the permissions, save, and copy
+  the whole webhook URL. Anyone who has this URL can use your account, so treat it like a password. It needs a Vibe+ plan or the 15-day
+  trial.
 recommendedAuth: api_key
 connect:
   fields:
     api_key:
       required: true
       label: Inbound webhook URL
+      example: https://office.bitrix24.com/rest/1/abc123/
   check:
     op: users.profile
-overviewNote: 'In Bitrix24 Cloud, open Developer resources and create an inbound webhook. Copy its full HTTPS URL into the inbound webhook
-  field. Treat the entire URL as a password. Run users.profile to confirm the connected user.
+overviewNote: 'In Bitrix24 Cloud, open Developer resources, choose Other, then Inbound webhook. Pick the permissions, save, and copy
+  the whole webhook URL. Anyone who has this URL can use your account, so treat it like a password. It needs a Vibe+ plan or the 15-day
+  trial.
 
 
-  Grant crm for CRM items, tasks for tasks, calendar for events, im for chat, disk for Drive, telephony and call for calls, and user
-  for the directory. Grant only the groups you need. For a local OAuth application, set portal to the Cloud account address and register
-  the callback URL when creating the application. Permissions are set on the application.
+  Permissions to tick: `crm` for deals, contacts, companies and leads, `task` and `tasks` for tasks (the older and newer calls each
+  need one), `calendar` for events, `im` for chat, `disk` for Drive files, `telephony` and `call` for calls, and `user` for colleagues.
+  Tick only what you need.
 
 
-  Start with items.list and entity deal, contact, company or lead. Use fields.list for portal-specific fields. For REST 3.0 use pagination.page
-  starting at 1, and reuse the same idempotencyKey for the same change. Older lists return next for start. Approve sends and deletes
-  carefully. Inbound events are unavailable because the outbound webhook carries a token without a body signature.
+  To sign in with your own application instead, create a local application in Developer resources, enter the redirect address there,
+  and set `portal` to your account address, such as `office.bitrix24.com`.
+
+
+  CRM records share one set of calls. Start with `items.list` and set `entity` to `deal`, `contact`, `company`, `lead`, `quote`, `smartinvoice`,
+  or `smartprocess` followed by its type ID. `fields.list` shows the fields of your account. Newer lists take `pagination: { page, limit
+  }`. Older ones return `next`, which you pass back as `start`.
+
+
+  Changing a record can run your automation rules, and those can message clients. For newer calls, send the same `idempotencyKey` when
+  you repeat a change, and Bitrix24 will not run it twice.
+
+
+  Self-hosted Bitrix24 is not supported. Webhook events are not offered, because Bitrix24 does not sign them.
 
 
   [API reference](https://apidocs.bitrix24.com/)'
 examples:
   read:
     path: users.profile
-    title: Get Basic Information About the Current User Profile.
+    title: Retrieves basic information about the current user. For a webhook call, this is the user who created the webhook. With an
+      OAuth token, this is the user for whom the token was issued. When an application is opened, Bitrix24 passes AUTH_ID and DOMAIN
+      to it in a POST request.
     args: {}
 apiExamples:
   users.profile:
     args: {}
-  users.access:
+  users.checkAccess:
     args:
       ACCESS:
       - D1
       - SG1_K
-  users.admin:
+  users.isAdmin:
     args: {}
-  activityBinding.bind:
+  activityBindings.bind:
     args:
       activityId: 8463
       parent:
         entityTypeId: 2
         entityId: 9001
-  activityBinding.list:
+  activityBindings.list:
     args:
       filter:
       - - activityId
         - '='
         - 8463
-  activityBinding.move:
+  activityBindings.move:
     args:
       activityId: 8463
       from:
@@ -64,7 +80,7 @@ apiExamples:
       to:
         entityTypeId: 2
         entityId: 9001
-  activityBinding.unbind:
+  activityBindings.unbind:
     args:
       activityId: 8463
       parent:
@@ -76,12 +92,18 @@ apiExamples:
   activities.delete:
     args:
       id: 8467
-  activityEmail.get:
+  emails.get:
     args:
       id: 1831
-  activityEmail.getThread:
+  emails.getThread:
     args:
       id: 1831
+  emails.reply:
+    args:
+      id: 8691
+      fields:
+        body: Thank you for your email! We will reply by the end of the day.
+        from: manager@example.com
   activities.get:
     args:
       id: 8463
@@ -116,7 +138,7 @@ apiExamples:
   activities.reopen:
     args:
       id: 8463
-  activityCall.get:
+  activityCalls.get:
     args:
       entity: smartprocess1038
       id: 8471
@@ -133,7 +155,7 @@ apiExamples:
       - assignedById
       - startTime
       - bindings
-  activityCall.list:
+  activityCalls.list:
     args:
       entity: smartprocess1038
       filter:
@@ -154,11 +176,7 @@ apiExamples:
         startTime: desc
       pagination:
         limit: 50
-  itemActivities.complete:
-    args:
-      entity: smartprocess1038
-      id: 8463
-  activityCounter.list:
+  activityCounters.list:
     args:
       entity: deal
       filter:
@@ -168,11 +186,7 @@ apiExamples:
       - - activityViewUserScope
         - '='
         - others
-  itemActivities.delete:
-    args:
-      entity: smartprocess1038
-      id: 8465
-  activityEmail.list:
+  emails.list:
     args:
       entity: deal
       filter:
@@ -193,7 +207,7 @@ apiExamples:
         createdTime: desc
       pagination:
         limit: 50
-  activityEmail.send:
+  emails.send:
     args:
       entity: deal
       fields:
@@ -203,19 +217,6 @@ apiExamples:
         - client@example.com
         body: Hello! Here is our sales proposal.
         from: sales@example.com
-  itemActivities.get:
-    args:
-      entity: smartprocess1038
-      id: 8463
-      select:
-      - id
-      - type
-      - providerId
-      - subject
-      - isCompleted
-      - assignedById
-      - deadlineTime
-      - bindings
   itemActivities.list:
     args:
       entity: smartprocess1038
@@ -235,7 +236,7 @@ apiExamples:
         deadlineTime: asc
       pagination:
         limit: 50
-  activityOpenLine.get:
+  openChannelChats.get:
     args:
       entity: smartprocess1038
       id: 8135
@@ -251,7 +252,7 @@ apiExamples:
       - isCompleted
       - startTime
       - bindings
-  activityOpenLine.list:
+  openChannelChats.list:
     args:
       entity: smartprocess1038
       filter:
@@ -272,7 +273,7 @@ apiExamples:
         startTime: desc
       pagination:
         limit: 50
-  activitySms.create:
+  smsMessages.create:
     args:
       entity: deal
       fields:
@@ -281,22 +282,18 @@ apiExamples:
         to: '+49300000011'
         toEntityTypeId: 3
         toEntityId: 2297
-  activitySmsField.get:
-    args:
-      entity: deal
-      name: senderId
-  activitySmsField.list:
+  smsFields.list:
     args:
       entity: deal
       select:
       - name
       - requiredGroups
       - editable
-  activitySms.get:
+  smsMessages.get:
     args:
       entity: deal
       id: 8715
-  activitySms.list:
+  smsMessages.list:
     args:
       entity: deal
       filter:
@@ -316,11 +313,11 @@ apiExamples:
         id: desc
       pagination:
         limit: 50
-  activitySms.getSendConfig:
+  smsMessages.getSendConfig:
     args:
       entity: deal
       ownerId: 741
-  activitySms.send:
+  smsMessages.send:
     args:
       entity: deal
       fields:
@@ -382,11 +379,7 @@ apiExamples:
       - deadlineTime
       - colorId
       - updatedTime
-  itemActivities.reopen:
-    args:
-      entity: smartprocess1038
-      id: 8463
-  address.list:
+  addresses.list:
     args:
       filter:
       - - ownerTypeId
@@ -407,7 +400,7 @@ apiExamples:
         id: asc
       pagination:
         limit: 50
-  address.create:
+  addresses.create:
     args:
       entity: contact
       fields:
@@ -417,22 +410,22 @@ apiExamples:
         city: Berlin
         postalCode: '10117'
         country: Germany
-  address.delete:
+  addresses.delete:
     args:
       entity: contact
       id: 633
-  address.get:
+  addresses.get:
     args:
       entity: contact
       id: 633
-  address.update:
+  addresses.update:
     args:
       entity: contact
       id: 633
       fields:
         address2: Office 10
         postalCode: '10178'
-  leadAddress.set:
+  leadAddresses.set:
     args:
       id: 1001357
       fields:
@@ -453,10 +446,7 @@ apiExamples:
     args:
       entityTypeId: 2
       id: 4521
-  exceptionsField.get:
-    args:
-      name: type
-  exceptionsField.list:
+  exceptionFields.list:
     args:
       select:
       - name
@@ -547,20 +537,20 @@ apiExamples:
       fields:
         name: Equipment and furniture procurement
         sort: 650
-  quoteStage.create:
+  estimateStages.create:
     args:
       fields:
         name: Terms review
         color: '#AABBCC'
-  quoteStage.delete:
+  estimateStages.delete:
     args:
       id: UC_9AD50Y
-  quoteStage.get:
+  estimateStages.get:
     args:
       id: UC_9AD50Y
-  quoteStage.list:
+  estimateStages.list:
     args: {}
-  quoteStage.replace:
+  estimateStages.replace:
     args:
       stages:
       - stageId: SENT
@@ -569,24 +559,21 @@ apiExamples:
         name: Price review
       - name: Signing
         color: '#FFA900'
-  quoteStage.update:
+  estimateStages.update:
     args:
       id: UC_9AD50Y
       fields:
         name: Price review
         color: '#FFA900'
-  emailTemplateField.get:
-    args:
-      name: title
-  emailTemplateField.list:
+  emailTemplateFields.list:
     args:
       select:
       - name
       - type
-  emailTemplate.get:
+  emailTemplates.get:
     args:
       id: 1
-  emailTemplate.list:
+  emailTemplates.list:
     args:
       filter:
       - - entityTypeId
@@ -597,7 +584,7 @@ apiExamples:
       - title
       pagination:
         limit: 20
-  fieldCustom.create:
+  customFields.create:
     args:
       entity: smartprocess1038
       fields:
@@ -609,11 +596,11 @@ apiExamples:
         showFilter: E
         settings:
           maxLength: 50
-  fieldCustom.delete:
+  customFields.delete:
     args:
       entity: smartprocess1038
       id: 6008209
-  fieldCustomEnum.create:
+  customFieldOptions.create:
     args:
       entity: smartprocess1038
       fields:
@@ -621,15 +608,15 @@ apiExamples:
         value: Urgent
         sort: 5
         xmlId: URGENT
-  fieldCustomEnum.delete:
+  customFieldOptions.delete:
     args:
       entity: smartprocess1038
       id: 4135
-  fieldCustomEnum.get:
+  customFieldOptions.get:
     args:
       entity: smartprocess1038
       id: 4135
-  fieldCustomEnum.list:
+  customFieldOptions.list:
     args:
       entity: smartprocess1038
       filter:
@@ -638,18 +625,18 @@ apiExamples:
       - 6008205
       order:
         sort: asc
-  fieldCustomEnum.update:
+  customFieldOptions.update:
     args:
       entity: smartprocess1038
       id: 4135
       fields:
         value: Very urgent
         sort: 1
-  fieldCustom.get:
+  customFields.get:
     args:
       entity: smartprocess1038
       id: 6008209
-  fieldCustom.list:
+  customFields.list:
     args:
       entity: smartprocess1038
       select:
@@ -659,7 +646,7 @@ apiExamples:
       - editFormLabel
       order:
         name: asc
-  fieldCustom.update:
+  customFields.update:
     args:
       entity: smartprocess1038
       id: 6008209
@@ -670,10 +657,6 @@ apiExamples:
         showFilter: S
         settings:
           maxLength: 40
-  fields.get:
-    args:
-      entity: smartprocess1038
-      name: stageId
   fields.list:
     args:
       entity: smartprocess1038
@@ -683,17 +666,17 @@ apiExamples:
       - title
       - multiple
       - editable
-  fieldRequired.clear:
+  requiredFields.clear:
     args:
       entity: smartprocess1038
       fieldId: UF_CRM_CONTRACT_NUMBER
       categoryId: 69
-  fieldRequired.get:
+  requiredFields.get:
     args:
       entity: smartprocess1038
       fieldId: UF_CRM_CONTRACT_NUMBER
       categoryId: 69
-  fieldRequired.set:
+  requiredFields.set:
     args:
       entity: smartprocess1038
       fieldId: UF_CRM_CONTRACT_NUMBER
@@ -738,11 +721,11 @@ apiExamples:
         createdTime: asc
       pagination:
         limit: 50
-  contact.setPrimaryCompany:
+  contacts.setPrimaryCompany:
     args:
       id: 3215
       companyId: 3159
-  deal.convert:
+  deals.convert:
     args:
       id: 9787
       entityTypeIds:
@@ -765,12 +748,7 @@ apiExamples:
         assignedById: 1
         opportunity: 150000
         currencyId: EUR
-  items.createBasic:
-    args:
-      entity: deal
-      fields:
-        title: Annual maintenance
-  items.aggregate:
+  items.count:
     args:
       entity: smartprocess1038
       select:
@@ -800,7 +778,7 @@ apiExamples:
     args:
       entity: smartprocess1038
       id: 15
-  duplicate.merge:
+  duplicates.merge:
     args:
       entity: deal
       primaryId: 4521
@@ -845,11 +823,7 @@ apiExamples:
       pagination:
         limit: 2
         page: 1
-  permissionsField.get:
-    args:
-      entity: deal
-      name: allowedStagesId
-  permissionsField.list:
+  permissionFields.list:
     args:
       entity: deal
       select:
@@ -872,13 +846,7 @@ apiExamples:
       fields:
         title: Equipment purchase request
         opportunity: 180000
-  items.editDetails:
-    args:
-      entity: deal
-      fields:
-        title: Annual maintenance
-      id: 15
-  lead.convert:
+  leads.convert:
     args:
       id: 1001627
       entityTypeIds:
@@ -888,7 +856,7 @@ apiExamples:
       fields:
         deal:
           title: Equipment supply
-  myCompanyBasic.get:
+  myCompanies.getBasics:
     args:
       id: 3
       select:
@@ -902,7 +870,7 @@ apiExamples:
       - requisites.inn
       - bankRequisites.id
       - bankRequisites.bankName
-  myCompanyBasic.list:
+  myCompanies.listBasics:
     args:
       select:
       - id
@@ -922,20 +890,20 @@ apiExamples:
         title: ASC
       pagination:
         limit: 10
-  myCompany.getDefault:
+  myCompanies.getDefault:
     args: {}
-  myCompany.setDefault:
+  myCompanies.setDefault:
     args:
       id: 3
-  quote.convert:
+  estimates.convert:
     args:
       id: 37
       entityTypeId: 2
-  lead.disable:
+  leads.disable:
     args: {}
-  lead.enable:
+  leads.enable:
     args: {}
-  lead.isEnabled:
+  leads.isEnabled:
     args: {}
   products.create:
     args:
@@ -1032,7 +1000,7 @@ apiExamples:
       - price
       - quantity
       - sort
-  recurring.create:
+  recurringItems.create:
     args:
       entity: deal
       fields:
@@ -1052,15 +1020,15 @@ apiExamples:
             mode: offset
             unit: day
             value: 14
-  recurring.delete:
+  recurringItems.delete:
     args:
       entity: deal
       id: 10231
-  recurring.expose:
+  recurringItems.expose:
     args:
       entity: deal
       id: 10235
-  recurring.get:
+  recurringItems.get:
     args:
       entity: deal
       id: 10235
@@ -1073,7 +1041,7 @@ apiExamples:
       - createdCount
       - schedule
       - onCreate
-  recurring.list:
+  recurringItems.list:
     args:
       entity: deal
       filter:
@@ -1089,20 +1057,13 @@ apiExamples:
         id: DESC
       pagination:
         limit: 3
-  recurring.update:
+  recurringItems.update:
     args:
       entity: deal
       id: 10235
       fields:
         isActive: false
-  recycleBinField.get:
-    args:
-      name: title
-      select:
-      - name
-      - filterable
-      - sortable
-  recycleBinField.list:
+  recycleBinFields.list:
     args:
       select:
       - name
@@ -1134,15 +1095,12 @@ apiExamples:
   recycleBin.restore:
     args:
       recordId: 14533
-  repeatSaleSegmentField.get:
-    args:
-      name: id
-  repeatSaleSegmentField.list:
+  repeatSaleSegmentFields.list:
     args:
       select:
       - name
       - type
-  repeatSaleSegment.list:
+  repeatSaleSegments.list:
     args:
       select:
       - id
@@ -1189,7 +1147,7 @@ apiExamples:
       fields:
         requisiteId: 3
         bankRequisiteId: 3
-  requisite.create:
+  requisites.create:
     args:
       entity: company
       fields:
@@ -1200,7 +1158,7 @@ apiExamples:
         inn: 21/815/08150
         vatNumber: DE123456789
         usrle: HRB 123456
-  requisiteAddress.create:
+  requisiteAddresses.create:
     args:
       entity: company
       fields:
@@ -1210,12 +1168,12 @@ apiExamples:
         city: Berlin
         postalCode: '10117'
         country: Germany
-  requisiteAddress.delete:
+  requisiteAddresses.delete:
     args:
       entity: company
       requisiteId: 549
       typeId: 6
-  requisiteAddress.get:
+  requisiteAddresses.get:
     args:
       entity: company
       requisiteId: 549
@@ -1225,7 +1183,7 @@ apiExamples:
       - address1
       - city
       - postalCode
-  requisiteAddress.list:
+  requisiteAddresses.list:
     args:
       entity: company
       filter:
@@ -1239,7 +1197,7 @@ apiExamples:
       - postalCode
       order:
         typeId: asc
-  requisiteAddress.update:
+  requisiteAddresses.update:
     args:
       entity: company
       requisiteId: 549
@@ -1298,11 +1256,11 @@ apiExamples:
       fields:
         comments: For supplier payments
         bankAddress: Kurfürstendamm 21, 10719 Berlin, Germany
-  requisite.delete:
+  requisites.delete:
     args:
       entity: company
       id: 549
-  requisite.get:
+  requisites.get:
     args:
       entity: company
       id: 549
@@ -1316,7 +1274,7 @@ apiExamples:
       - addresses.typeId
       - addresses.city
       - bankRequisites.name
-  requisite.list:
+  requisites.list:
     args:
       entity: company
       filter:
@@ -1334,26 +1292,23 @@ apiExamples:
         id: asc
       pagination:
         limit: 50
-  requisitePreset.get:
+  requisiteTemplates.get:
     args:
       entity: company
       id: 1
-  requisitePreset.list:
+  requisiteTemplates.list:
     args:
       entity: company
       order:
         sort: asc
-  requisite.update:
+  requisites.update:
     args:
       entity: company
       id: 549
       fields:
         vatNumber: DE987654321
         active: true
-  settingsField.get:
-    args:
-      name: value
-  settingsField.list:
+  settingFields.list:
     args:
       select:
       - name
@@ -1367,7 +1322,7 @@ apiExamples:
     args:
       id: crm.deal.default_list_view
       value: 3
-  smartProcess.create:
+  smartProcesses.create:
     args:
       fields:
         title: Supplier Requests
@@ -1376,22 +1331,19 @@ apiExamples:
         isCategoriesEnabled: true
         isStagesEnabled: true
         isClientEnabled: true
-  smartProcess.delete:
+  smartProcesses.delete:
     args:
       entityTypeId: 1038
-  smartProcessField.get:
-    args:
-      name: daysBeforeClose
-  smartProcessField.list:
+  smartProcessFields.list:
     args:
       select:
       - name
       - type
       - editable
-  smartProcess.get:
+  smartProcesses.get:
     args:
       entityTypeId: 1038
-  smartProcess.list:
+  smartProcesses.list:
     args:
       select:
       - entityTypeId
@@ -1406,7 +1358,7 @@ apiExamples:
         entityTypeId: ASC
       pagination:
         limit: 3
-  smartProcess.update:
+  smartProcesses.update:
     args:
       entityTypeId: 1038
       fields:
@@ -1448,22 +1400,171 @@ apiExamples:
         createdTime: desc
       pagination:
         limit: 50
-  taskPlanner.list:
+  checklistItems.create:
+    args:
+      TASKID: 13
+      FIELDS:
+        TITLE: Prepare the report
+        PARENT_ID: 457
+        SORT_INDEX: 200
+        IS_COMPLETE: N
+        IS_IMPORTANT: Y
+        MEMBERS:
+          '547':
+            TYPE: A
+  checklistItems.complete:
+    args:
+      TASKID: 8017
+      ITEMID: 433
+  checklistItems.deleteAll:
+    args:
+      TASKID: 13
+  checklistItems.delete:
+    args:
+      TASKID: 13
+      ITEMID: 475
+  checklistItems.list:
+    args:
+      TASKID: 8017
+      ORDER:
+        IS_COMPLETE: ASC
+  checklistItems.get:
+    args:
+      TASKID: 8017
+      ITEMID: 495
+  checklistItems.isActionAllowed:
+    args:
+      TASKID: 8017
+      ITEMID: 475
+      ACTIONID: 2
+  checklistItems.moveAfter:
+    args:
+      TASKID: 13
+      ITEMID: 453
+      AFTERITEMID: 447
+  checklistItems.renew:
+    args:
+      TASKID: 13
+      ITEMID: 475
+  checklistItems.update:
+    args:
+      TASKID: 13
+      ITEMID: 475
+      FIELDS:
+        TITLE: Prepare report
+        PARENT_ID: 447
+        SORT_INDEX: 100
+        IS_COMPLETE: N
+        IS_IMPORTANT: N
+        MEMBERS:
+          '547':
+            TYPE: A
+          '125':
+            TYPE: U
+  timeEntries.create:
+    args:
+      TASKID: 691
+      ARFIELDS:
+        SECONDS: 113
+        COMMENT_TEXT: comment text
+  timeEntries.delete:
+    args:
+      TASKID: 691
+      ITEMID: 5
+  timeEntries.list:
+    args:
+      taskId: 3839
+  timeEntries.get:
+    args:
+      TASKID: 691
+      ITEMID: 1
+  timeEntries.isActionAllowed:
+    args:
+      TASKID: 691
+      ITEMID: 5
+      ACTIONID: 1
+  timeEntries.update:
+    args:
+      TASKID: 691
+      ITEMID: 5
+      ARFIELDS:
+        SECONDS: 113
+        COMMENT_TEXT: comment text
+  taskFlows.activate:
+    args:
+      flowId: 517
+  taskFlows.create:
+    args:
+      flowData:
+        name: Unique Flow Name
+        description: Flow description
+        plannedCompletionTime: 7200
+        distributionType: manually
+        responsibleList:
+        - - user
+          - '3'
+        taskCreators:
+        - - meta-user
+          - all-users
+        matchWorkTime: 1
+        notifyAtHalfTime: 0
+  taskFlows.delete:
+    args:
+      flowData:
+        id: 517
+  taskFlows.get:
+    args:
+      flowId: 517
+  taskFlows.nameExists:
+    args:
+      flowData:
+        name: Flow Name
+  taskFlows.pin:
+    args:
+      flowId: 517
+  taskFlows.update:
+    args:
+      flowData:
+        id: 517
+        name: Updated Flow Name
+        description: Updated description
+        plannedCompletionTime: 7200
+        distributionType: manually
+        responsibleList:
+        - - user
+          - '3'
+        taskCreators:
+        - - meta-user
+          - all-users
+        matchWorkTime: 1
+        notifyAtHalfTime: 0
+  taskFlowMembers.list:
+    args:
+      flowData:
+        id: 517
+      withNavigation: true
+      start: 0
+  dailyPlan.list:
     args: {}
-  tasksTaskResult.addFromComment:
+  taskResults.addFromComment:
     args:
       commentId: 3199
-  tasksTaskResult.addfromchatmessage:
+  taskResults.create:
+    args:
+      fields:
+        taskId: 51
+        text: Task completed
+  taskResults.addFromChatMessage:
     args:
       fields:
         messageId: 335
-  tasksTaskResult.deleteFromComment:
+  taskResults.deleteFromComment:
     args:
       commentId: 3199
-  tasksTaskResult.delete:
+  taskResults.delete:
     args:
       id: 17
-  tasksTaskResult.list:
+  taskResults.list:
     args:
       filter:
       - - taskId
@@ -1481,7 +1582,7 @@ apiExamples:
       pagination:
         limit: 10
         offset: 0
-  tasksTaskResult.update:
+  taskResults.update:
     args:
       id: 17
       fields:
@@ -1494,17 +1595,17 @@ apiExamples:
         AFTER_ID: 1
         ENTITY_ID: 1
       isAdmin: false
-  taskStages.canmovetask:
+  taskStages.canMoveTask:
     args:
       entityId: 1
       entityType: U
   taskStages.delete:
     args:
       id: 5
-  taskStages.get:
+  taskStages.list:
     args:
       entityId: 0
-  taskStages.movetask:
+  taskStages.moveTask:
     args:
       id: 1
       stageId: 2
@@ -1530,16 +1631,16 @@ apiExamples:
   tasks.start:
     args:
       taskId: 1
-  taskDependence.create:
+  taskDependencies.create:
     args:
       taskIdFrom: 100
       taskIdTo: 101
       linkType: 0
-  taskDependence.delete:
+  taskDependencies.delete:
     args:
       taskIdFrom: 100
       taskIdTo: 101
-  tasksTaskAccess.get:
+  tasks.getPermissions:
     args:
       id: 8017
   tasks.create:
@@ -1554,18 +1655,7 @@ apiExamples:
   tasks.approve:
     args:
       taskId: 8017
-  tasksTaskChatMessageField.get:
-    args:
-      name: taskId
-      select:
-      - name
-      - type
-      - title
-      - description
-      - filterable
-      - sortable
-      - multiple
-  tasksTaskChatMessageField.list:
+  taskMessageFields.list:
     args:
       select:
       - name
@@ -1580,7 +1670,7 @@ apiExamples:
       fields:
         taskId: 51
         text: Message from external system
-  tasksTaskCounters.get:
+  tasks.getCounts:
     args:
       userId: 547
       groupId: 0
@@ -1616,7 +1706,13 @@ apiExamples:
       - filterable
       - sortable
       - multiple
-  tasksTaskGanttLink.list:
+  tasks.attachFiles:
+    args:
+      taskId: 8017
+      fileIds:
+      - 1065
+      - 1077
+  taskGanttLinks.list:
     args:
       filter:
       - taskId
@@ -1629,13 +1725,19 @@ apiExamples:
       pagination:
         limit: 10
         offset: 0
+  tasks.getPermissionsForUsers:
+    args:
+      taskId: 8017
+      users:
+      - 503
+      - 547
   tasks.get:
     args:
       id: 8017
       select:
       - responsible.name
       - responsible.email
-  tasksTaskHistory.list:
+  taskHistory.list:
     args:
       taskId: 8137
       filter:
@@ -1669,10 +1771,314 @@ apiExamples:
         responsibleId: 1
         crmItemIds:
         - L_1000959
-  tasksTaskFavorite.create:
+  taskTemplateChecklists.complete:
+    args:
+      templateId: 115
+  taskTemplateChecklists.get:
+    args:
+      templateId: 115
+      select:
+      - id
+      - parentId
+      - sortIndex
+      - title
+      - isComplete
+      - accomplices.name
+      - attachments.objectId
+  taskTemplateChecklistItems.create:
+    args:
+      templateId: 115
+      fields:
+        title: Collect data
+        parentId: 149
+        isImportant: true
+        accomplices:
+        - id: 1269
+        auditors:
+        - id: 1
+  taskTemplateChecklistFiles.attach:
+    args:
+      templateId: 115
+      itemId: 153
+      fileIds:
+      - 11577
+  taskTemplateChecklistFiles.detach:
+    args:
+      templateId: 115
+      itemId: 153
+      attachmentIds:
+      - 651
+  taskTemplateChecklistItems.collapse:
+    args:
+      templateId: 115
+      id: 149
+  taskTemplateChecklistItems.complete:
+    args:
+      templateId: 115
+      id: 153
+  taskTemplateChecklistItems.delete:
+    args:
+      templateId: 115
+      id: 165
+  taskTemplateChecklistItems.expand:
+    args:
+      templateId: 115
+      id: 149
+  taskTemplateChecklistItems.move:
+    args:
+      templateId: 115
+      id: 153
+      parentId: 149
+      sortIndex: 0
+  taskTemplateChecklistItems.renew:
+    args:
+      templateId: 115
+      id: 153
+  taskTemplateChecklistItems.update:
+    args:
+      templateId: 115
+      id: 155
+      fields:
+        title: Double-check data
+        isImportant: true
+  taskTemplateChecklists.renew:
+    args:
+      templateId: 115
+  taskTemplateChecklists.save:
+    args:
+      templateId: 129
+      items:
+      - id: 159
+        title: Stage 2
+      - title: Step 1
+        parentId: 159
+      - title: Step 2
+        parentId: 159
+        isImportant: true
+        accomplices:
+        - id: 1269
+  childTemplates.create:
+    args:
+      templateId: 117
+      templateIds:
+      - 119
+      - 121
+      noOverride: true
+  childTemplates.delete:
+    args:
+      templateIds:
+      - 119
+      - 121
+  childTemplates.getIds:
+    args:
+      templateIds:
+      - 117
+      - 119
+  childTemplates.listByIds:
+    args:
+      templateIds:
+      - 117
+      - 119
+  childTemplates.list:
+    args:
+      templateId: 117
+      select:
+      - id
+      - title
+      - responsibleId
+      - deadlineAfterTs
+      - subTemplateIds
+      pagination:
+        page: 1
+        limit: 20
+  templateRelatedTasks.create:
+    args:
+      templateId: 117
+      taskIds:
+      - 4399
+      - 4401
+  templateRelatedTasks.delete:
+    args:
+      templateId: 117
+      taskIds:
+      - 4401
+  templateRelatedTasks.listByIds:
+    args:
+      templateId: 117
+      taskIds:
+      - 4399
+      - 4405
+  templateRelatedTasks.list:
+    args:
+      templateId: 117
+      select:
+      - title
+      - status
+      - deadline
+      - responsible.name
+      pagination:
+        page: 1
+        limit: 20
+  taskTemplates.getPermissions:
+    args:
+      id: 125
+  taskTemplates.create:
+    args:
+      fields:
+        title: Weekly sales report
+        description: Collect sales data for the week
+        creatorId: 1269
+        responsibleId: 1269
+        auditors:
+        - id: 1
+        priority: high
+        deadlineAfterTs: 86400
+        tags:
+        - name: report
+        replicate: true
+        replicateParams:
+          period: weekly
+          everyWeek: '1'
+          weekDays:
+          - 5
+          time: '10:00'
+          repeatTill: endless
+  taskTemplates.copy:
+    args:
+      id: 143
+  taskTemplates.listCrmItems:
+    args:
+      templateId: 125
+      select:
+      - id
+      - type
+      - title
+  taskTemplates.delete:
+    args:
+      id: 151
+  taskTemplateFiles.attach:
+    args:
+      templateId: 113
+      fileIds:
+      - 11573
+      - 11575
+  taskTemplateFiles.detach:
+    args:
+      templateId: 113
+      fileIds:
+      - 647
+  taskTemplateFiles.list:
+    args:
+      templateId: 113
+      ids:
+      - 647
+      - 649
+  taskTemplates.get:
+    args:
+      id: 143
+      select:
+      - id
+      - title
+      - description
+      - creatorId
+      - creator.name
+      - responsibleCollection
+      - auditors
+      - priority
+      - deadlineAfterTs
+      - replicate
+      - replicateParams
+      - tags
+      - permissions
+  taskTemplateHistory.count:
+    args:
+      filter:
+      - - templateId
+        - '='
+        - 47
+  taskTemplateHistory.list:
+    args:
+      filter:
+      - - templateId
+        - '='
+        - 47
+      select:
+      - id
+      - type
+      - created
+      - message
+      - relatedTaskId
+      - errors
+      pagination:
+        limit: 3
+        offset: 0
+  taskTemplates.list:
+    args:
+      select:
+      - id
+      - title
+      - priority
+      - replicate
+      - templateChildrenCount
+      filter:
+      - - title
+        - like
+        - '%report%'
+      - - creatorId
+        - '='
+        - 1269
+      order:
+        id: desc
+      pagination:
+        limit: 2
+  taskTemplates.setRecurrence:
+    args:
+      templateId: 125
+      replicate: true
+  taskTemplates.saveFormDefaults:
+    args:
+      needsControl: true
+      defaultRequireResult: true
+  taskTemplateTasks.create:
+    args:
+      templateId: 125
+      fields:
+        title: Prepare a report
+        deadline: '2026-12-31T16:00:00+01:00'
+        priority: high
+      withSubTasks: true
+      view: true
+  taskTemplateTasks.get:
+    args:
+      templateId: 125
+      select:
+      - title
+      - description
+      - responsibleId
+      - deadline
+      - priority
+      - crmItemIds
+  taskTemplates.update:
+    args:
+      id: 143
+      fields:
+        title: Monthly sales report
+        priority: high
+        replicateParams:
+          period: monthly
+          monthlyType: '1'
+          monthlyDayNum: '25'
+          monthlyMonthNum1: '1'
+          time: 09:00
+          repeatTill: times
+          times: '6'
+        permissions:
+        - accessCode: U29
+          permission: read_only
+  favoriteTasks.create:
     args:
       taskId: 119
-  tasksTaskFavorite.remove:
+  favoriteTasks.remove:
     args:
       taskId: 119
   tasks.mute:
@@ -1700,7 +2106,7 @@ apiExamples:
       - 1
   users.current:
     args: {}
-  users.fields:
+  users.listFields:
     args: {}
   users.list:
     args:
@@ -1727,7 +2133,7 @@ apiExamples:
       ID: 1
       NAME: Administrator
       LAST_NAME: SomeLastName
-  diskAttachedObject.get:
+  attachedFiles.get:
     args:
       id: 495
   files.copyTo:
@@ -1737,7 +2143,7 @@ apiExamples:
   files.delete:
     args:
       id: 9035
-  files.getVersions:
+  files.listVersions:
     args:
       id: 9043
       filter:
@@ -1745,7 +2151,7 @@ apiExamples:
   files.get:
     args:
       id: 9043
-  files.markDeleted:
+  files.trash:
     args:
       id: 9037
   files.moveTo:
@@ -1769,7 +2175,7 @@ apiExamples:
       TYPE: all
       FILTER:
         STORAGE_ID: 1
-  folders.addSubFolder:
+  folders.create:
     args:
       id: 8907
       data:
@@ -1781,10 +2187,10 @@ apiExamples:
     args:
       id: 8930
       targetFolderId: 8895
-  folders.deleteTree:
+  folders.delete:
     args:
       id: 8942
-  folders.getChildren:
+  folders.listChildren:
     args:
       id: 8907
       filter:
@@ -1794,7 +2200,7 @@ apiExamples:
   folders.get:
     args:
       id: 8930
-  folders.markDeleted:
+  folders.trash:
     args:
       id: 8996
   folders.moveTo:
@@ -1813,9 +2219,9 @@ apiExamples:
       id: 8994
       userId: 1271
       taskName: disk_access_read
-  diskRights.getTasks:
+  folders.listAccessLevels:
     args: {}
-  storage.addFolder:
+  folders.createInStorage:
     args:
       id: 1357
       data:
@@ -1823,7 +2229,7 @@ apiExamples:
       rights:
       - TASK_ID: 71
         ACCESS_CODE: U1271
-  storage.getChildren:
+  storage.listChildren:
     args:
       id: 1357
       filter:
@@ -1836,32 +2242,21 @@ apiExamples:
         NAME: '%Bitrix24%'
       order:
         NAME: DESC
-  storage.getTypes:
+  storage.listTypes:
     args: {}
   storage.get:
     args:
       id: 1357
-  diskVersion.get:
+  fileVersions.get:
     args:
       id: 7169
-  callFollowupField.get:
-    args:
-      name: callId
-      select:
-      - name
-      - type
-      - title
-      - description
-      - filterable
-      - sortable
-      - multiple
-  callFollowupField.list:
+  callFollowupFields.list:
     args:
       select:
       - name
       - type
       - description
-  callFollowup.list:
+  callFollowups.list:
     args:
       filter:
         startDate:
@@ -1878,16 +2273,13 @@ apiExamples:
       pagination:
         limit: 20
       mentionFormat: html
-  syncconnectorFollowupField.get:
-    args:
-      name: uuid
-  syncconnectorFollowupField.list:
+  syncCallFollowupFields.list:
     args:
       select:
       - name
       - type
       - description
-  syncconnectorFollowup.list:
+  syncCallFollowups.list:
     args:
       filter:
         startDate:
@@ -1904,7 +2296,7 @@ apiExamples:
       pagination:
         limit: 20
       mentionFormat: html
-  telephonyCall.attachTranscription:
+  calls.attachTranscription:
     args:
       CALL_ID: externalCall.716f1cb73def9700a23842adf9c4c568.1773130779
       MESSAGES:
@@ -1938,7 +2330,7 @@ apiExamples:
       SHOW: 1
       LINE_NUMBER: '3'
       EXTERNAL_CALL_ID: asterisk-1710140185.18441
-  calls.searchCrmEntities:
+  calls.findCustomer:
     args:
       PHONE_NUMBER: '19062195047'
   calls.show:
@@ -1953,44 +2345,44 @@ apiExamples:
   lines.delete:
     args:
       NUMBER: '14151234567'
-  lines.get:
+  lines.list:
     args: {}
   lines.update:
     args:
       NUMBER: '14151234567'
       NAME: Support Line
       CRM_AUTO_CREATE: N
-  voximplantLine.get:
+  lines.listOutgoing:
     args: {}
-  voximplantLineOutgoing.get:
+  lines.getDefaultOutgoing:
     args: {}
-  voximplantLineOutgoing.set:
+  lines.setDefaultOutgoing:
     args:
       LINE_ID: reg150907
-  voximplantUser.activatePhone:
+  phoneUsers.activate:
     args:
       USER_ID: 1269
-  voximplantUser.deactivatePhone:
+  phoneUsers.deactivate:
     args:
       USER_ID: 1269
-  voximplantCallback.start:
+  callbacks.start:
     args:
       FROM_LINE: reg151083
       TO_NUMBER: '+19991234567'
       TEXT_TO_PRONOUNCE: You have received a callback request
       VOICE: internalfemale
-  voximplantInfoCall.startWithSound:
+  automatedCalls.startWithSound:
     args:
       FROM_LINE: reg151083
       TO_NUMBER: '1234567890'
       URL: https://example.com/sound/notice.mp3
-  voximplantInfoCall.startWithText:
+  automatedCalls.startWithText:
     args:
       FROM_LINE: reg151083
       TO_NUMBER: '+19991234567'
       TEXT_TO_PRONOUNCE: Good afternoon. This is a reminder for your appointment.
       VOICE: usenglishmale
-  voximplantStatistic.get:
+  callHistory.list:
     args:
       FILTER:
         ID:
@@ -1999,9 +2391,9 @@ apiExamples:
         '>=CALL_START_DATE': '2025-01-01T00:00:00+01:00'
       SORT: ID
       ORDER: ASC
-  voximplantTtsVoices.get:
+  automatedCalls.listVoices:
     args: {}
-  calendarAccessibility.get:
+  availability.get:
     args:
       from: '2024-06-20'
       to: '2024-12-20'
@@ -2023,21 +2415,11 @@ apiExamples:
       text_color: '#283033'
       accessibility: absent
       importance: normal
-      is_meeting: Y
       private_event: N
       remind:
       - type: min
         count: 20
       location: New York
-      attendees:
-      - 1
-      - 2
-      - 3
-      meeting:
-        notify: true
-        reinvite: false
-        allow_invite: false
-        hide_guests: false
       rrule:
         FREQ: WEEKLY
         BYDAY:
@@ -2054,7 +2436,7 @@ apiExamples:
   events.get:
     args:
       id: 324
-  calendarEventGet.nearest:
+  events.listUpcoming:
     args:
       type: user
       ownerId: 2
@@ -2114,10 +2496,10 @@ apiExamples:
       crm_fields:
       - C_5
       - L_11
-  calendarMeetingStatus.get:
+  meetingStatus.get:
     args:
       eventId: 651
-  calendarMeetingStatus.set:
+  meetingStatus.set:
     args:
       eventId: 651
       status: Y
@@ -2137,7 +2519,7 @@ apiExamples:
       type: user
       ownerId: 2
       id: 521
-  calendars.get:
+  calendars.list:
     args:
       type: user
       ownerId: 1
@@ -2152,9 +2534,9 @@ apiExamples:
       text_color: '#283099'
   calendarSettings.get:
     args: {}
-  calendarUserSettings.get:
+  calendarSettings.getForUser:
     args: {}
-  calendarUserSettings.set:
+  calendarSettings.setForUser:
     args:
       settings:
         view: month
@@ -2181,10 +2563,10 @@ apiExamples:
           withTime:
           - type: min
             count: 50
-  calendarResource.create:
+  calendarResources.create:
     args:
       name: My resource title
-  calendarResourceBooking.list:
+  resourceBookings.list:
     args:
       filter:
         resourceTypeIdList:
@@ -2195,10 +2577,12 @@ apiExamples:
         - 10853
         from: '2024-06-20'
         to: '2024-08-20'
-  calendarResource.delete:
+  calendarResources.delete:
     args:
       resourceId: 521
-  calendarResource.update:
+  calendarResources.list:
+    args: {}
+  calendarResources.update:
     args:
       resourceId: 197
       name: Changed Resource Name
@@ -2217,44 +2601,44 @@ apiExamples:
   chats.leave:
     args:
       CHAT_ID: 2935
-  imChatUser.create:
+  chatUsers.create:
     args:
       CHAT_ID: 2935
       USERS:
       - 99
       - 1271
       HIDE_HISTORY: N
-  imChatUser.delete:
+  chatUsers.delete:
     args:
       CHAT_ID: 2935
       USER_ID: 1291
-  imChatUser.list:
+  chatUsers.list:
     args:
       CHAT_ID: 2935
-  imDialogUsers.list:
+  dialogUsers.list:
     args:
       DIALOG_ID: chat2935
       SKIP_EXTERNAL: Y
       LIMIT: 20
       OFFSET: 0
-  imDepartmentColleagues.list:
+  chatDepartments.listColleagues:
     args:
       USER_DATA: Y
       OFFSET: 0
       LIMIT: 5
-  imDepartmentEmployees.get:
+  chatDepartments.listEmployees:
     args:
       ID:
       - 3
       - 7
       USER_DATA: Y
-  imDepartment.get:
+  chatDepartments.get:
     args:
       ID:
       - 3
       - 7
       USER_DATA: Y
-  imDepartmentManagers.get:
+  chatDepartments.listManagers:
     args:
       ID:
       - 3
@@ -2276,12 +2660,12 @@ apiExamples:
     args:
       ENTITY_TYPE: CRM
       ENTITY_ID: DEAL|1663
-  imCounters.get:
+  chats.getUnreadCounts:
     args: {}
   dialogs.get:
     args:
       DIALOG_ID: chat1435
-  recentChats.get:
+  recentChats.listRecent:
     args:
       SKIP_OPENLINES: Y
       LAST_UPDATE: '2026-02-25T18:30:00+01:00'
@@ -2320,7 +2704,7 @@ apiExamples:
     args:
       DIALOG_ID: chat1489
       MESSAGE_ID: 84869
-  dialogs.writing:
+  dialogs.showTyping:
     args:
       DIALOG_ID: chat2935
   messages.send:
@@ -2330,7 +2714,7 @@ apiExamples:
       SYSTEM: N
       URL_PREVIEW: Y
       REPLY_ID: 34237
-  messages.command:
+  messages.runBotCommand:
     args:
       MESSAGE_ID: 34261
       BOT_ID: 1291
@@ -2352,30 +2736,30 @@ apiExamples:
     args:
       MESSAGE_ID: 34239
       MESSAGE: Updated text
-  imNotify.answer:
+  notifications.answer:
     args:
       NOTIFY_ID: 270
       ANSWER_TEXT: I will participate
-  imNotify.confirm:
+  notifications.confirm:
     args:
       NOTIFY_ID: 288
       NOTIFY_VALUE: Y
-  imNotify.delete:
+  notifications.delete:
     args:
       ID: 101
-  imNotify.get:
+  notifications.list:
     args:
       LAST_ID: 1500
       LAST_TYPE: 3
       LIMIT: 20
-  imNotifyHistory.search:
+  notifications.search:
     args:
       SEARCH_TEXT: invoice
       SEARCH_TYPE: rest|rest_notify
       SEARCH_DATE_FROM: '2026-11-01T00:00:00+01:00'
       SEARCH_DATE_TO: '2026-11-10T00:00:00+01:00'
       LIMIT: 20
-  imNotifyPersonal.create:
+  notifications.sendPersonal:
     args:
       USER_ID: 5
       MESSAGE: Approve invoice [B]#42[/B]
@@ -2385,19 +2769,23 @@ apiExamples:
       - LINK:
           NAME: Open invoice
           LINK: https://example.com/invoice/42
-  imNotifyRead.list:
+  notifications.markAllRead:
+    args: {}
+  notifications.markListRead:
     args:
       IDS:
       - 101
       - 102
       - 103
       ACTION: Y
-  imNotify.read:
+  notifications.setRead:
     args:
       ID: 101
       ACTION: Y
       ONLY_CURRENT: Y
-  imNotifySystem.create:
+  notifications.listTypes:
+    args: {}
+  notifications.sendSystem:
     args:
       USER_ID: 5
       MESSAGE: Invoice [B]#42[/B] has been paid
@@ -2407,18 +2795,23 @@ apiExamples:
       - LINK:
           NAME: Open invoice
           LINK: https://example.com/invoice/42
-  imSearchChat.list:
+  chats.search:
     args:
       FIND: Project
       OFFSET: 0
       LIMIT: 10
-  imSearchDepartment.list:
+  chatDepartments.search:
     args:
       FIND: Department
       USER_DATA: Y
       OFFSET: 0
       LIMIT: 10
-  imSearchUser.list:
+  chats.listSearchHistory:
+    args:
+      SKIP_OPENLINES: N
+      SKIP_CHAT: N
+      SKIP_DIALOG: N
+  chatProfiles.search:
     args:
       FIND: John
       BUSINESS: N
@@ -2428,7 +2821,7 @@ apiExamples:
     args:
       CHAT_ID: 1489
       MUTE: Y
-  imDialogRead.all:
+  dialogs.readAll:
     args: {}
   recentChats.hide:
     args:
@@ -2441,20 +2834,94 @@ apiExamples:
     args:
       DIALOG_ID: chat2941
       ACTION: Y
-  imUser.get:
+  chatProfiles.get:
     args:
       ID: 5
       AVATAR_HR: Y
-  imUserList.get:
+  chatProfiles.list:
     args:
       ID:
       - 4
       - 5
       AVATAR_HR: Y
       RESULT_TYPE: array
-  imUserStatusIdle.start:
+  presence.get:
+    args: {}
+  presence.endAway:
+    args: {}
+  presence.startAway:
     args:
       AGO: 10
-  imUserStatus.set:
+  presence.set:
     args:
       STATUS: dnd
+  files.upload:
+    args:
+      id: 8930
+      file:
+        url: data:text/plain;base64,aGVsbG8=
+        filename: offer.txt
+      generateUniqueName: true
+  files.uploadToStorage:
+    args:
+      id: 8930
+      file:
+        url: data:text/plain;base64,aGVsbG8=
+        filename: offer.txt
+      generateUniqueName: true
+  files.uploadVersion:
+    args:
+      id: 8930
+      file:
+        url: data:text/plain;base64,aGVsbG8=
+        filename: offer.txt
+  files.download:
+    args:
+      id: 20199
+  callFollowups.get:
+    args:
+      callId: 12345
+      mentionFormat: html
+  syncCallFollowups.get:
+    args:
+      callId: 12345
+      mentionFormat: html
+  events.createWithAttendees:
+    args:
+      type: user
+      ownerId: 2
+      name: New Event Name
+      description: Description for event
+      from: '2024-06-14'
+      to: '2024-06-14'
+      skip_time: Y
+      section: 5
+      color: '#9cbe1c'
+      text_color: '#283033'
+      accessibility: absent
+      importance: normal
+      is_meeting: Y
+      private_event: N
+      remind:
+      - type: min
+        count: 20
+      location: New York
+      attendees:
+      - 1
+      - 2
+      - 3
+      meeting:
+        notify: true
+        reinvite: false
+        allow_invite: false
+        hide_guests: false
+      rrule:
+        FREQ: WEEKLY
+        BYDAY:
+        - MO
+        - WE
+        COUNT: 10
+        INTERVAL: 1
+      crm_fields:
+      - C_5
+      - L_11

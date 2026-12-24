@@ -1,0 +1,414 @@
+---
+title: "Bitrix24 API: Folders"
+sidebarTitle: "Folders"
+description: "Bitrix24 API reference for Folders: 12 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copyTo
+
+`folders.copyTo`
+
+Copies a folder and its contents to the specified folder. Nested files and folders without read or download permission are skipped along with their contents; the rest are copied. The response does not report skipped objects. The response contains only the new root folder object of the copy.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.folders.copyTo({ id: 8930, targetFolderId: 8895 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `targetFolderId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`folders.create`
+
+Creates a subfolder.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.folders.create({
+	id: 8907,
+	data: { NAME: 'Folder in Folder' },
+	rights: [{ TASK_ID: 71, ACCESS_CODE: 'U1271' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+| `rights` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createInStorage
+
+`folders.createInStorage`
+
+Creates a folder in the root of the storage.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.folders.createInStorage({
+	id: 1357,
+	data: { NAME: 'Neuer Ordner' },
+	rights: [{ TASK_ID: 71, ACCESS_CODE: 'U1271' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+| `rights` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`folders.delete`
+
+Permanently deletes a folder and all its contents. If you want to move the folder to the trash, use folders.trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.folders.delete({ id: 8942 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`folders.get`
+
+Returns data about a folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.folders.get({ id: 8930 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listAccessLevels
+
+`folders.listAccessLevels`
+
+Returns a list of available access levels. Use the obtained access level identifiers to set permissions on files during their upload.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.folders.listAccessLevels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listChildren
+
+`folders.listChildren`
+
+Returns a list of files and folders located in the folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.folders.listChildren({
+	id: 8907,
+	filter: { '>=CREATE_TIME': '2026-01-12' },
+	order: { NAME: 'DESC' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `filter` | `Record<string, JsonValue>` | No | — |
+| `order` | `Record<string, JsonValue>` | No | — |
+| `start` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## moveTo
+
+`folders.moveTo`
+
+Moves a folder and all its contents to the specified folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.folders.moveTo({ id: 8968, targetFolderId: 8907 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `targetFolderId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## rename
+
+`folders.rename`
+
+Renames a folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.folders.rename({ id: 8968, newName: 'Neuer Ordnername' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `newName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## restore
+
+`folders.restore`
+
+Restores a folder from the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.folders.restore({ id: 8996 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## shareToUser
+
+`folders.shareToUser`
+
+Assigns access permissions to a folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.folders.shareToUser({ id: 8994, userId: 1271, taskName: 'disk_access_read' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number` | Yes | — |
+| `taskName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## trash
+
+`folders.trash`
+
+Moves a folder to the trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.folders.trash({ id: 8996 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+

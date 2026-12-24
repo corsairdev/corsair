@@ -64,7 +64,7 @@ it.each(wire)('$id $method', async (c) => {
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 });
 it('covers every published operation', () =>
-	expect(wire.map((c) => c.id).sort()).toEqual(
+	expect([...wire.map((c) => c.id), 'files.download'].sort()).toEqual(
 		Object.keys(endpointMeta).sort(),
 	));
 const readCase = wire.find((c) => c.risk === 'read')!;
@@ -112,6 +112,7 @@ it('refuses credentials for other accounts, tenants and older SDKs', async () =>
 		),
 	).rejects.toThrow();
 });
+const tasks = wire.find((c) => c.id === 'tasks.create')!.args;
 it.each([
 	'https://example.org/rest/1/fixture/',
 	'https://name.bitrix24.com.evil.org/rest/1/fixture/',
@@ -153,9 +154,170 @@ it('redacts Drive download credentials', async () => {
 		result: { ID: '3', NAME: 'Project' },
 	});
 });
+it('downloads a Drive file without sending credentials to the link', async () => {
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				result: {
+					ID: '3',
+					NAME: 'offer.txt',
+					DOWNLOAD_URL:
+						'https://office.bitrix24.com/rest/download.json?token=x',
+				},
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response('hello', { headers: { 'Content-Type': 'text/plain' } }),
+		);
+	expect(await call('files.download', { id: 3 })).toMatchObject({
+		text: 'hello',
+		filename: 'offer.txt',
+		contentType: 'text/plain',
+	});
+	expect(JSON.stringify(mock.mock.calls[1]![1]?.headers)).not.toContain(
+		'fixture',
+	);
+	mock.mockResolvedValueOnce(
+		Response.json({
+			result: {
+				ID: '3',
+				NAME: 'offer.txt',
+				DOWNLOAD_URL: 'https://example.org/x',
+			},
+		}),
+	);
+	await expect(call('files.download', { id: 3 })).rejects.toThrow(
+		/No download link/,
+	);
+	expect(mock).toHaveBeenCalledTimes(3);
+});
+it.each([
+	[401, 'ACCESS_DENIED', 403, /Vibe\+ plan/],
+	[503, 'QUERY_LIMIT_EXCEEDED', 429, /nothing ran/],
+	[429, 'OPERATION_TIME_LIMIT', 429, /5 minutes/],
+	[401, 'expired_token', 401, /Connect Bitrix24 again/],
+	[200, '', 400, /refused/],
+])('explains %s %s', async (status, error, mapped, text) => {
+	mock.mockResolvedValueOnce(
+		Response.json({ error, error_description: 'private' }, { status }),
+	);
+	const e = await call('tasks.create', tasks).catch((x: Error) => x);
+	expect(e).toMatchObject({ status: mapped });
+	expect(String(e)).toMatch(text);
+	expect(String(e)).not.toContain('private');
+});
+it('keeps invitations out of the plain event call', async () => {
+	const event = wire.find((c) => c.id === 'events.create')!.args;
+	await expect(
+		call('events.create', { ...event, attendees: [2] }),
+	).rejects.toThrow(/Invalid/);
+	expect(mock).not.toHaveBeenCalled();
+});
 it('surfaces error codes without the provider description', async () => {
 	mock.mockResolvedValueOnce(
 		Response.json({ error: { code: 'ACCESS_DENIED', message: 'private' } }),
 	);
 	await expect(call('users.profile', {})).rejects.toThrow(/ACCESS_DENIED/);
+});
+
+it.each([
+	[
+		'events.update',
+		{
+			result: {
+				originalDate: '12/24/2024 05:59:00 pm',
+				originalDavXmlId:
+					'20241205T124346Z-e3ccab8aebc16d0c5cccecb63fef2bc3@b24evo.lan',
+				instanceTz: 'Europe/Riga',
+				recEventId: 1261,
+				id: 1260,
+			},
+		},
+	],
+	['dialogs.read', { result: false }],
+	['notifications.sendPersonal', { result: false }],
+	['notifications.sendSystem', { result: false }],
+	[
+		'chatProfiles.list',
+		{
+			result: [
+				{
+					id: 4,
+					active: true,
+					name: 'Emily Smith',
+					first_name: 'Emily',
+					last_name: 'Smith',
+					work_position: 'Analyst',
+					color: '#df532d',
+					avatar: 'https://example.bitrix24.com/upload/main/avatar4.png',
+					avatar_hr: 'https://example.bitrix24.com/upload/main/avatar4_hr.png',
+					gender: 'F',
+					birthday: '',
+					extranet: false,
+					network: false,
+					bot: false,
+					connector: false,
+					external_auth_id: 'default',
+					internal_account: true,
+					intranet_user: true,
+					status: 'online',
+					idle: false,
+					last_activity_date: '2026-03-02T09:30:00+01:00',
+					mobile_last_date: false,
+					desktop_last_date: false,
+					absent: false,
+					departments: [7, 5],
+					phones: {
+						work_phone: '+12123456789',
+						personal_mobile: '+12123456789',
+						inner_phone: '22',
+					},
+					website: 'example.com',
+					email: 'emily.smith@example.com',
+					bot_data: null,
+					type: 'user',
+				},
+				{
+					id: 5,
+					active: true,
+					name: 'John Johnson',
+					first_name: 'John',
+					last_name: 'Johnson',
+					work_position: 'Manager',
+					color: '#048bd0',
+					avatar: 'https://example.bitrix24.com/upload/main/avatar.png',
+					avatar_hr: 'https://example.bitrix24.com/upload/main/avatar_hr.png',
+					gender: 'M',
+					birthday: '',
+					extranet: false,
+					network: false,
+					bot: false,
+					connector: false,
+					external_auth_id: 'default',
+					internal_account: true,
+					intranet_user: true,
+					status: 'online',
+					idle: false,
+					last_activity_date: '2026-03-02T09:30:00+01:00',
+					mobile_last_date: false,
+					desktop_last_date: false,
+					absent: false,
+					departments: [10],
+					phones: {
+						work_phone: '+12123456788',
+						personal_mobile: '+12123456788',
+						inner_phone: '21',
+					},
+					website: 'example.com',
+					email: 'user@example.com',
+					bot_data: null,
+					type: 'user',
+				},
+			],
+		},
+	],
+] as const)('accepts the other documented reply of %s', async (id, reply) => {
+	const c = wire.find((w) => w.id === id)!;
+	mock.mockResolvedValueOnce(Response.json(reply));
+	expect(await call(id, c.args)).toEqual(reply);
 });
