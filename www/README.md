@@ -90,8 +90,6 @@ The post is live a few seconds later. `status: draft` saves it without showing i
 
 `updatedAt` is the "Updated" date that readers and search engines see. A pulled post names its date, so a small fix leaves it as it is. After a real change to the text, delete that line, and the post is dated the moment you save it. A date can also be written there.
 
-`updatedAt` is the "Updated" date that readers and search engines see. A pulled post names its date, so a small fix leaves it as it is. After a real change to the text, delete that line, and the post is dated the moment you save it. A date can also be written there.
-
 A post can hold H2 and H3 headings, paragraphs, lists, quotes, links, code blocks (```` ```toml title="config.toml" ````), tables and images; anything else is refused with a message that names it.
 
 To undo a change, open the post's History in the Blog tab. With access to the database, this does the same. Another column, like `share_image` or `faqs`, goes in `SET` the same way:
