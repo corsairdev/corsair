@@ -1,0 +1,110 @@
+import { createHmac, randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { processWebhook } from 'corsair';
+import { createCorsair } from 'corsair/core';
+import { zeffy } from './index';
+import { webhookContract as contract } from './webhooks';
+
+const secret = randomBytes(24).toString('hex');
+it('checks the documented signature before running hooks', async () => {
+	const after = jest.fn();
+	const app = createCorsair({
+		plugins: [
+			zeffy({
+				webhookSecret: secret,
+				webhookHooks: { payments: { completed: { after } } },
+			}),
+		],
+	});
+
+	// https://api.zeffy.com/api/docs, "Webhook signatures"
+	const data = JSON.parse(
+		readFileSync(join(__dirname, 'wire.json'), 'utf8'),
+	).find((w: { id: string }) => w.id === 'payments.get').response;
+	const rawBody = JSON.stringify({
+		id: 'evt_1',
+		type: 'payment.completed',
+		version: 1,
+		dispatchedAt: '2026-12-01T10:00:00.000Z',
+		data: { ...data, buyer: { ...data.buyer, email: 'private@example.org' } },
+	});
+	const t = Math.floor(Date.now() / 1000);
+	const headers = {
+		'Zeffy-Signature':
+			't=' +
+			t +
+			',v1=' +
+			createHmac('sha256', secret)
+				.update(t + '.' + rawBody)
+				.digest('hex'),
+	};
+	const expected = {
+		eventId: 'evt_1',
+		paymentId: data.id,
+		contactId: data.contact,
+		campaignId: data.campaign_id,
+		status: data.status,
+	};
+
+	const req = { headers, rawBody, query: {}, url: 'https://example.org/hook' };
+	expect(await contract.verify(req, secret)).toBe(true);
+	expect(await contract.verify(req, 'wrong')).toBe(false);
+	expect(contract.eventName(req)).toBe('payments.completed');
+	const result = await processWebhook(app, headers, rawBody);
+	expect(result.response).toMatchObject({ success: true });
+	expect(after).toHaveBeenCalledTimes(1);
+	expect(after.mock.calls[0]![1]).toMatchObject({ data: expected });
+	expect(JSON.stringify(after.mock.calls[0]![1].data)).not.toContain(
+		'private@example.org',
+	);
+});
+
+it('routes every documented event and refuses an old or altered delivery', async () => {
+	const sign = (body: string, at = Math.floor(Date.now() / 1000)) => ({
+		'zeffy-signature':
+			't=' +
+			at +
+			',v1=' +
+			createHmac('sha256', secret)
+				.update(at + '.' + body)
+				.digest('hex'),
+	});
+	for (const type of [
+		'payment.completed',
+		'payment.created',
+		'payment.updated',
+		'payment.deleted',
+		'contact.created',
+		'contact.updated',
+		'contact.deleted',
+	]) {
+		const rawBody = JSON.stringify({
+			id: 'evt_1',
+			type,
+			version: 1,
+			dispatchedAt: '2026-12-01T10:00:00.000Z',
+			data: { id: 'r1', object: type.split('.')[0] },
+		});
+		const req = {
+			headers: sign(rawBody),
+			rawBody,
+			query: {},
+			url: 'https://example.org',
+		};
+		expect(await contract.verify(req, secret)).toBe(true);
+		expect(contract.eventName(req)).toBe(type.replace('.', 's.'));
+		expect(
+			await contract.verify(
+				{ ...req, rawBody: rawBody.replace('r1', 'r2') },
+				secret,
+			),
+		).toBe(false);
+		expect(
+			await contract.verify(
+				{ ...req, headers: sign(rawBody, Math.floor(Date.now() / 1000) - 301) },
+				secret,
+			),
+		).toBe(false);
+	}
+});

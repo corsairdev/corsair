@@ -1,0 +1,541 @@
+---
+title: "Zeffy webhooks"
+sidebarTitle: "Webhooks"
+description: "Zeffy incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Zeffy plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/zeffy/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `contacts`
+  - `created` (`contacts.created`)
+  - `deleted` (`contacts.deleted`)
+  - `updated` (`contacts.updated`)
+- `payments`
+  - `completed` (`payments.completed`)
+  - `created` (`payments.created`)
+  - `deleted` (`payments.deleted`)
+  - `updated` (`payments.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Contacts
+
+### Created
+
+`contacts.created`
+
+A contact was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `contact.created` | Yes | — |
+| `version` | `number \| null` | No | — |
+| `dispatchedAt` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  status: string | null,
+  contact: number | string | null,
+  campaign_id: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted,
+  eventId: string,
+  occurredAt?: string | null,
+  paymentId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zeffy({
+    webhookHooks: {
+        contacts: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`contacts.deleted`
+
+A contact was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `contact.deleted` | Yes | — |
+| `version` | `number \| null` | No | — |
+| `dispatchedAt` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  status: string | null,
+  contact: number | string | null,
+  campaign_id: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted,
+  eventId: string,
+  occurredAt?: string | null,
+  paymentId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zeffy({
+    webhookHooks: {
+        contacts: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`contacts.updated`
+
+A contact field changed. Read contacts.get for the current state.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `contact.updated` | Yes | — |
+| `version` | `number \| null` | No | — |
+| `dispatchedAt` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  status: string | null,
+  contact: number | string | null,
+  campaign_id: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted,
+  eventId: string,
+  occurredAt?: string | null,
+  paymentId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zeffy({
+    webhookHooks: {
+        contacts: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payments
+
+### Completed
+
+`payments.completed`
+
+A payment went through.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `payment.completed` | Yes | — |
+| `version` | `number \| null` | No | — |
+| `dispatchedAt` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  status: string | null,
+  contact: number | string | null,
+  campaign_id: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted,
+  eventId: string,
+  occurredAt?: string | null,
+  paymentId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zeffy({
+    webhookHooks: {
+        payments: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`payments.created`
+
+A payment was recorded, whatever its status.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `payment.created` | Yes | — |
+| `version` | `number \| null` | No | — |
+| `dispatchedAt` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  status: string | null,
+  contact: number | string | null,
+  campaign_id: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted,
+  eventId: string,
+  occurredAt?: string | null,
+  paymentId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zeffy({
+    webhookHooks: {
+        payments: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`payments.deleted`
+
+A payment was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `payment.deleted` | Yes | — |
+| `version` | `number \| null` | No | — |
+| `dispatchedAt` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  status: string | null,
+  contact: number | string | null,
+  campaign_id: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted,
+  eventId: string,
+  occurredAt?: string | null,
+  paymentId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zeffy({
+    webhookHooks: {
+        payments: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`payments.updated`
+
+A payment's status, amount, refunds, dispute, receipt, contact or fund changed. Read payments.get for the current state.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `payment.updated` | Yes | — |
+| `version` | `number \| null` | No | — |
+| `dispatchedAt` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  status: string | null,
+  contact: number | string | null,
+  campaign_id: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: payment.completed | payment.created | payment.updated | payment.deleted | contact.created | contact.updated | contact.deleted,
+  eventId: string,
+  occurredAt?: string | null,
+  paymentId: number | string | null,
+  contactId: number | string | null,
+  campaignId: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+zeffy({
+    webhookHooks: {
+        payments: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
