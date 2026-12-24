@@ -67,7 +67,7 @@ pnpm add @corsair-dev/dotdigital
 | `campaigns.removeAttachment` | `dotdigital.api.campaigns.removeAttachment` | `destructive` | Remove a document from a campaign. |
 | `campaigns.send` | `dotdigital.api.campaigns.send` | `destructive` | Send an email campaign to lists, segments or contacts, now or later. |
 | `campaigns.sendTimeOptimised` | `dotdigital.api.campaigns.sendTimeOptimised` | `destructive` | Send an email campaign at the best time for each contact. |
-| `campaigns.update` | `dotdigital.api.campaigns.update` | `destructive` | Change an email campaign. A triggered campaign in use sends the new version from then on. |
+| `campaigns.update` | `dotdigital.api.campaigns.update` | `destructive` | Change an email campaign. A triggered campaign in use sends the new version from then on. Send every value you want to keep, since one you leave out can be reset. |
 | `chats.assign` | `dotdigital.api.chats.assign` | `write` | Assign a chat to a team or agent. |
 | `chats.close` | `dotdigital.api.chats.close` | `write` | Close a chat without the closing message. |
 | `chats.closeWithMessage` | `dotdigital.api.chats.closeWithMessage` | `destructive` | Close a chat and send the team's closing message. |
@@ -82,15 +82,15 @@ pnpm add @corsair-dev/dotdigital
 | `chats.sendForm` | `dotdigital.api.chats.sendForm` | `destructive` | Send a form to a chat. |
 | `chats.sendMessage` | `dotdigital.api.chats.sendMessage` | `destructive` | Send a message to a chat. |
 | `chats.setChannel` | `dotdigital.api.chats.setChannel` | `destructive` | Move a chat to another channel, which later replies go out on. |
-| `chats.update` | `dotdigital.api.chats.update` | `write` | Change a chat's name or description. |
+| `chats.update` | `dotdigital.api.chats.update` | `write` | Change a chat's name or description. What you leave out is read first and sent back as it was. |
 | `chatSettings.deleteAppMessaging` | `dotdigital.api.chatSettings.deleteAppMessaging` | `destructive` | Remove a team's live chat settings. |
 | `chatSettings.deleteTeam` | `dotdigital.api.chatSettings.deleteTeam` | `destructive` | Remove all chat settings of a team. |
 | `chatSettings.deleteTeamSettings` | `dotdigital.api.chatSettings.deleteTeamSettings` | `destructive` | Remove a team's general settings, such as its automatic messages. |
 | `chatSettings.get` | `dotdigital.api.chatSettings.get` | `read` | Get the chat settings of all teams. |
 | `chatSettings.getTeam` | `dotdigital.api.chatSettings.getTeam` | `read` | Get a chat team and its members. |
-| `chatSettings.updateAppMessaging` | `dotdigital.api.chatSettings.updateAppMessaging` | `destructive` | Change a team's live chat settings, such as the welcome message visitors get. |
-| `chatSettings.updateTeam` | `dotdigital.api.chatSettings.updateTeam` | `destructive` | Change a team's avatar and the automatic messages customers get. |
-| `contacts.create` | `dotdigital.api.contacts.create` | `write` | Create a contact. Email starts as subscribed, and your account's opt-in settings apply. The account's automations may message the customer. |
+| `chatSettings.updateAppMessaging` | `dotdigital.api.chatSettings.updateAppMessaging` | `destructive` | Change a team's live chat settings, such as the welcome message visitors get. Send every value you want to keep, since one you leave out can be reset. |
+| `chatSettings.updateTeam` | `dotdigital.api.chatSettings.updateTeam` | `destructive` | Change a team's avatar and the automatic messages customers get. Send every value you want to keep, since one you leave out can be reset. |
+| `contacts.create` | `dotdigital.api.contacts.create` | `write` | Create a contact, subscribed to email. If your account enforces double opt-in for all signups, Dotdigital emails the contact to confirm. The account's automations may message the customer. |
 | `contacts.createWithSubscriptions` | `dotdigital.api.contacts.createWithSubscriptions` | `destructive` | Create a contact and set its channel subscriptions and preferences. The account's automations may message the customer. |
 | `contacts.delete` | `dotdigital.api.contacts.delete` | `destructive` | Delete a contact. |
 | `contacts.deleteMany` | `dotdigital.api.contacts.deleteMany` | `destructive` | Delete many contacts in one job. |
@@ -115,7 +115,7 @@ pnpm add @corsair-dev/dotdigital
 | `contacts.setPreferences` | `dotdigital.api.contacts.setPreferences` | `destructive` | Opt a contact in to or out of preferences. The account's automations may message the customer. |
 | `contacts.suppress` | `dotdigital.api.contacts.suppress` | `destructive` | Suppress many contacts, so they get no more email. |
 | `contacts.unsubscribe` | `dotdigital.api.contacts.unsubscribe` | `destructive` | Unsubscribe a contact from the whole account. |
-| `contacts.update` | `dotdigital.api.contacts.update` | `write` | Change the values you pass for a contact. An email address is changed with contacts.updateSubscriptions, since that can subscribe the new address. The account's automations may message the customer. |
+| `contacts.update` | `dotdigital.api.contacts.update` | `write` | Change the values you pass for a contact. An email address is changed with contacts.updateSubscriptions, since that can subscribe the new address. If no contact matches and you send a mobile number, Dotdigital creates one. The account's automations may message the customer. |
 | `contacts.updateSubscriptions` | `dotdigital.api.contacts.updateSubscriptions` | `destructive` | Change a contact with its channel subscriptions and preferences. It can resubscribe someone. The account's automations may message the customer. |
 | `content.delete` | `dotdigital.api.content.delete` | `destructive` | Delete an uploaded file. |
 | `content.get` | `dotdigital.api.content.get` | `read` | Download an uploaded file. |
@@ -131,11 +131,12 @@ pnpm add @corsair-dev/dotdigital
 | `conversations.markMessages` | `dotdigital.api.conversations.markMessages` | `write` | Mark a conversation's messages as delivered or read. |
 | `conversations.removeParticipants` | `dotdigital.api.conversations.removeParticipants` | `destructive` | Remove profiles from a conversation. |
 | `conversations.sendMessage` | `dotdigital.api.conversations.sendMessage` | `destructive` | Send a message to a conversation. |
-| `conversations.update` | `dotdigital.api.conversations.update` | `destructive` | Change a conversation, including what its roles may do. |
+| `conversations.update` | `dotdigital.api.conversations.update` | `destructive` | Change a conversation, including what its roles may do. Send every value you want to keep, since one you leave out can be reset. |
 | `customIdentifiers.create` | `dotdigital.api.customIdentifiers.create` | `write` | Create a custom contact identifier. |
 | `customIdentifiers.delete` | `dotdigital.api.customIdentifiers.delete` | `destructive` | Delete a custom contact identifier. |
 | `customIdentifiers.list` | `dotdigital.api.customIdentifiers.list` | `read` | List custom contact identifiers. |
-| `dataFields.create` | `dotdigital.api.dataFields.create` | `write` | Create a contact data field. |
+| `dataFields.create` | `dotdigital.api.dataFields.create` | `write` | Create a private contact data field. |
+| `dataFields.createPublic` | `dotdigital.api.dataFields.createPublic` | `destructive` | Create a contact data field that can be shown to contacts. |
 | `dataFields.delete` | `dotdigital.api.dataFields.delete` | `destructive` | Delete a contact data field and its values. |
 | `dataFields.list` | `dotdigital.api.dataFields.list` | `read` | List contact data fields. |
 | `dataFirehose.create` | `dotdigital.api.dataFirehose.create` | `destructive` | Send account events to a storage bucket or file server from now on. |
@@ -148,7 +149,7 @@ pnpm add @corsair-dev/dotdigital
 | `documents.listFolders` | `dotdigital.api.documents.listFolders` | `read` | List document folders. |
 | `documents.upload` | `dotdigital.api.documents.upload` | `write` | Upload a document to a folder. |
 | `events.export` | `dotdigital.api.events.export` | `read` | Get the oldest waiting events of an export subscription. They stay in the queue until events.exportNext confirms them. |
-| `events.exportNext` | `dotdigital.api.events.exportNext` | `write` | Confirm the last page of exported events with its checkPoint, which removes it from the queue, and get the next one. |
+| `events.exportNext` | `dotdigital.api.events.exportNext` | `destructive` | Confirm the last page of exported events with its checkPoint, which removes it from the queue, and get the next one. |
 | `events.getLargeObject` | `dotdigital.api.events.getLargeObject` | `read` | Download a large value that an exported event refers to. |
 | `events.import` | `dotdigital.api.events.import` | `write` | Add custom events to the timelines of contacts. The account's automations may message the customer. |
 | `eventSubscriptions.create` | `dotdigital.api.eventSubscriptions.create` | `destructive` | Create an event export subscription. It can send alerts to any email address. |
@@ -170,7 +171,7 @@ pnpm add @corsair-dev/dotdigital
 | `inboundRules.delete` | `dotdigital.api.inboundRules.delete` | `destructive` | Delete a rule for incoming messages. |
 | `inboundRules.get` | `dotdigital.api.inboundRules.get` | `read` | Get a rule for incoming messages. |
 | `inboundRules.list` | `dotdigital.api.inboundRules.list` | `read` | List rules for incoming messages. |
-| `inboundRules.update` | `dotdigital.api.inboundRules.update` | `destructive` | Change a rule for incoming messages. |
+| `inboundRules.update` | `dotdigital.api.inboundRules.update` | `destructive` | Change a rule for incoming messages. Send every value you want to keep, since one you leave out can be reset. |
 | `insightData.createCollection` | `dotdigital.api.insightData.createCollection` | `write` | Create an Insight data collection. |
 | `insightData.deleteAccountRecord` | `dotdigital.api.insightData.deleteAccountRecord` | `destructive` | Delete a record from an account collection. |
 | `insightData.deleteAccountRecords` | `dotdigital.api.insightData.deleteAccountRecords` | `destructive` | Delete many records from an account collection. |
@@ -184,16 +185,16 @@ pnpm add @corsair-dev/dotdigital
 | `insightData.getImport` | `dotdigital.api.insightData.getImport` | `read` | Get the progress and faults of an import job. |
 | `insightData.getJob` | `dotdigital.api.insightData.getJob` | `read` | Get the progress of a job that deletes or empties data. |
 | `insightData.getSchema` | `dotdigital.api.insightData.getSchema` | `read` | Get the schema of a collection. |
-| `insightData.import` | `dotdigital.api.insightData.import` | `write` | Add or replace many records in one job. The account's automations may message the customer. |
+| `insightData.import` | `dotdigital.api.insightData.import` | `destructive` | Add many records in one job. A record with a key that exists is overwritten. The account's automations may message the customer. |
 | `insightData.listAccountCollections` | `dotdigital.api.insightData.listAccountCollections` | `read` | List collections that belong to the account. |
 | `insightData.listAccountRecords` | `dotdigital.api.insightData.listAccountRecords` | `read` | List records in an account collection. |
 | `insightData.listAllContactRecords` | `dotdigital.api.insightData.listAllContactRecords` | `read` | List the records of all contacts in a contact collection. |
 | `insightData.listCollections` | `dotdigital.api.insightData.listCollections` | `read` | List Insight data collections, such as orders and carts. |
 | `insightData.listContactCollections` | `dotdigital.api.insightData.listContactCollections` | `read` | List collections that hold data on a contact. |
 | `insightData.listContactRecords` | `dotdigital.api.insightData.listContactRecords` | `read` | List one contact's records in a collection. |
-| `insightData.saveAccountRecord` | `dotdigital.api.insightData.saveAccountRecord` | `write` | Create or replace a record in an account collection. The account's automations may message the customer. |
-| `insightData.saveContactRecord` | `dotdigital.api.insightData.saveContactRecord` | `write` | Create or replace one of a contact's records. The account's automations may message the customer. |
-| `lists.create` | `dotdigital.api.lists.create` | `write` | Create a contact list. |
+| `insightData.saveAccountRecord` | `dotdigital.api.insightData.saveAccountRecord` | `destructive` | Create a record in an account collection, or replace the whole one with this ID. The account's automations may message the customer. |
+| `insightData.saveContactRecord` | `dotdigital.api.insightData.saveContactRecord` | `destructive` | Create one of a contact's records, or replace the whole one with this ID. The account's automations may message the customer. |
+| `lists.create` | `dotdigital.api.lists.create` | `write` | Create a private contact list. lists.setVisibility can make it public. |
 | `lists.delete` | `dotdigital.api.lists.delete` | `destructive` | Delete a contact list. |
 | `lists.get` | `dotdigital.api.lists.get` | `read` | Get a contact list. |
 | `lists.list` | `dotdigital.api.lists.list` | `read` | List contact lists. |
@@ -209,8 +210,9 @@ pnpm add @corsair-dev/dotdigital
 | `lists.removeContacts` | `dotdigital.api.lists.removeContacts` | `destructive` | Remove many contacts from a list. |
 | `lists.resubscribeContact` | `dotdigital.api.lists.resubscribeContact` | `destructive` | Resubscribe a contact to a list. Dotdigital emails them to confirm. The account's automations may message the customer. |
 | `lists.resubscribeContactWithoutConfirmation` | `dotdigital.api.lists.resubscribeContactWithoutConfirmation` | `destructive` | Resubscribe a contact to a list without asking them to confirm. Only use it with proof of consent. The account's automations may message the customer. |
+| `lists.setVisibility` | `dotdigital.api.lists.setVisibility` | `destructive` | Make a contact list public or private. Contacts can join or leave a public list themselves in a preference centre. |
 | `lists.unsubscribeContact` | `dotdigital.api.lists.unsubscribeContact` | `destructive` | Unsubscribe a contact from a list. |
-| `lists.update` | `dotdigital.api.lists.update` | `write` | Change a list's name or visibility. |
+| `lists.update` | `dotdigital.api.lists.update` | `write` | Rename a contact list. Its visibility is read first and sent back as it was. |
 | `marketingEmail.send` | `dotdigital.api.marketingEmail.send` | `destructive` | Send a marketing email to one contact. |
 | `marketingEmail.sendBatch` | `dotdigital.api.marketingEmail.sendBatch` | `destructive` | Send many marketing emails. The reply says which went out. |
 | `messages.delete` | `dotdigital.api.messages.delete` | `destructive` | Delete a message. |
@@ -222,17 +224,19 @@ pnpm add @corsair-dev/dotdigital
 | `messageTemplates.delete` | `dotdigital.api.messageTemplates.delete` | `destructive` | Delete a message template. |
 | `messageTemplates.get` | `dotdigital.api.messageTemplates.get` | `read` | Get a message template. |
 | `messageTemplates.list` | `dotdigital.api.messageTemplates.list` | `read` | List message templates. |
-| `messageTemplates.update` | `dotdigital.api.messageTemplates.update` | `destructive` | Change a message template. Anything that uses it sends the new version from then on. |
+| `messageTemplates.update` | `dotdigital.api.messageTemplates.update` | `destructive` | Change a message template. Anything that uses it sends the new version from then on. Send every value you want to keep, since one you leave out can be reset. |
 | `phoneValidation.check` | `dotdigital.api.phoneValidation.check` | `destructive` | Check whether a phone number is live. Dotdigital can charge for each check. |
 | `phoneValidation.get` | `dotdigital.api.phoneValidation.get` | `read` | Get the progress of a bulk phone number check. |
 | `phoneValidation.getResult` | `dotdigital.api.phoneValidation.getResult` | `read` | Download the results of a bulk phone number check as CSV. |
 | `phoneValidation.list` | `dotdigital.api.phoneValidation.list` | `read` | List bulk phone number checks. |
 | `phoneValidation.start` | `dotdigital.api.phoneValidation.start` | `destructive` | Check a CSV file of phone numbers. Dotdigital can charge for each number. |
-| `preferences.create` | `dotdigital.api.preferences.create` | `write` | Create a marketing preference or category. |
+| `preferences.create` | `dotdigital.api.preferences.create` | `write` | Create a marketing preference that contacts don't see. preferences.setVisibility can make it public. |
+| `preferences.createCategory` | `dotdigital.api.preferences.createCategory` | `destructive` | Create a category for marketing preferences. Dotdigital wants categories public, so contacts can see its public name. |
 | `preferences.delete` | `dotdigital.api.preferences.delete` | `destructive` | Delete a preference, or a category with all its preferences. |
 | `preferences.list` | `dotdigital.api.preferences.list` | `read` | List marketing preferences and their categories. |
 | `preferences.listChanges` | `dotdigital.api.preferences.listChanges` | `read` | List marketing preferences changed since a date. |
-| `preferences.update` | `dotdigital.api.preferences.update` | `write` | Change a marketing preference or category. |
+| `preferences.setVisibility` | `dotdigital.api.preferences.setVisibility` | `destructive` | Show a marketing preference to contacts in signup forms and preference centres, or hide it. |
+| `preferences.update` | `dotdigital.api.preferences.update` | `write` | Change a marketing preference or category. What you leave out, visibility included, is read first and sent back as it was. |
 | `presence.listAgents` | `dotdigital.api.presence.listAgents` | `read` | Get whether chat agents are available. |
 | `presence.listUsers` | `dotdigital.api.presence.listUsers` | `read` | Get whether App Messaging users are online. |
 | `productRecommendations.list` | `dotdigital.api.productRecommendations.list` | `read` | List product recommendations. |
@@ -278,7 +282,7 @@ pnpm add @corsair-dev/dotdigital
 | `smsCampaigns.get` | `dotdigital.api.smsCampaigns.get` | `read` | Get an SMS campaign. |
 | `smsCampaigns.list` | `dotdigital.api.smsCampaigns.list` | `read` | List SMS campaigns. |
 | `smsCampaigns.listMetrics` | `dotdigital.api.smsCampaigns.listMetrics` | `read` | List results of SMS campaigns between two dates. |
-| `smsCampaigns.update` | `dotdigital.api.smsCampaigns.update` | `destructive` | Change an SMS campaign. A program that uses it sends the new version from then on. |
+| `smsCampaigns.update` | `dotdigital.api.smsCampaigns.update` | `destructive` | Change an SMS campaign. A program that uses it sends the new version from then on. Send every value you want to keep, since one you leave out can be reset. |
 | `templates.create` | `dotdigital.api.templates.create` | `write` | Create an email template. |
 | `templates.get` | `dotdigital.api.templates.get` | `read` | Get an email template with its content. |
 | `templates.list` | `dotdigital.api.templates.list` | `read` | List email templates. |
@@ -294,7 +298,7 @@ pnpm add @corsair-dev/dotdigital
 | `webhooks.list` | `dotdigital.api.webhooks.list` | `read` | List webhooks, without their secrets. |
 | `webhooks.listEventGroups` | `dotdigital.api.webhooks.listEventGroups` | `read` | List ready-made groups of webhook events. |
 | `webhooks.listEvents` | `dotdigital.api.webhooks.listEvents` | `read` | List the events a webhook can send. |
-| `webhooks.update` | `dotdigital.api.webhooks.update` | `destructive` | Change a webhook, including where it sends events. |
+| `webhooks.update` | `dotdigital.api.webhooks.update` | `destructive` | Change a webhook, including where it sends events. Send every value you want to keep, since one you leave out can be reset. |
 | `whatsapp.addNumber` | `dotdigital.api.whatsapp.addNumber` | `destructive` | Connect a WhatsApp number to the account. |
 | `whatsapp.getNumber` | `dotdigital.api.whatsapp.getNumber` | `read` | Get a WhatsApp number and its limits. |
 | `whatsapp.getTemplate` | `dotdigital.api.whatsapp.getTemplate` | `read` | Get a WhatsApp message template. |

@@ -92,7 +92,7 @@ export const routes = {
 		path: '/contacts/v3',
 		riskLevel: 'write',
 		description:
-			"Create a contact. Email starts as subscribed, and your account's opt-in settings apply. The account's automations may message the customer.",
+			"Create a contact, subscribed to email. If your account enforces double opt-in for all signups, Dotdigital emails the contact to confirm. The account's automations may message the customer.",
 		query: [],
 	},
 	'contacts.createWithSubscriptions': {
@@ -108,7 +108,7 @@ export const routes = {
 		path: '/contacts/v3/{identifier}/{value}',
 		riskLevel: 'write',
 		description:
-			"Change the values you pass for a contact. An email address is changed with contacts.updateSubscriptions, since that can subscribe the new address. The account's automations may message the customer.",
+			"Change the values you pass for a contact. An email address is changed with contacts.updateSubscriptions, since that can subscribe the new address. If no contact matches and you send a mobile number, Dotdigital creates one. The account's automations may message the customer.",
 		query: ['mergeOption'],
 		names: { mergeOption: 'merge-option' },
 	},
@@ -312,8 +312,17 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/data-fields',
 		riskLevel: 'write',
-		description: 'Create a contact data field.',
+		description: 'Create a private contact data field.',
 		query: [],
+		fixed: { visibility: 'Private' },
+	},
+	'dataFields.createPublic': {
+		method: 'POST',
+		path: '/v2/data-fields',
+		riskLevel: 'destructive',
+		description: 'Create a contact data field that can be shown to contacts.',
+		query: [],
+		fixed: { visibility: 'Public' },
 	},
 	'dataFields.delete': {
 		method: 'DELETE',
@@ -354,14 +363,25 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/address-books',
 		riskLevel: 'write',
-		description: 'Create a contact list.',
+		description:
+			'Create a private contact list. lists.setVisibility can make it public.',
 		query: [],
+		fixed: { visibility: 'Private' },
 	},
 	'lists.update': {
 		method: 'PUT',
 		path: '/v2/address-books/{id}',
 		riskLevel: 'write',
-		description: "Change a list's name or visibility.",
+		description:
+			'Rename a contact list. Its visibility is read first and sent back as it was.',
+		query: [],
+	},
+	'lists.setVisibility': {
+		method: 'PUT',
+		path: '/v2/address-books/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Make a contact list public or private. Contacts can join or leave a public list themselves in a preference centre.',
 		query: [],
 	},
 	'lists.delete': {
@@ -493,14 +513,35 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/preferences',
 		riskLevel: 'write',
-		description: 'Create a marketing preference or category.',
+		description:
+			"Create a marketing preference that contacts don't see. preferences.setVisibility can make it public.",
 		query: [],
+		fixed: { isPreference: true, isPublic: false },
 	},
 	'preferences.update': {
 		method: 'PUT',
 		path: '/v2/preferences/{id}',
 		riskLevel: 'write',
-		description: 'Change a marketing preference or category.',
+		description:
+			'Change a marketing preference or category. What you leave out, visibility included, is read first and sent back as it was.',
+		query: [],
+		repeat: 'id',
+	},
+	'preferences.createCategory': {
+		method: 'POST',
+		path: '/v2/preferences',
+		riskLevel: 'destructive',
+		description:
+			'Create a category for marketing preferences. Dotdigital wants categories public, so contacts can see its public name.',
+		query: [],
+		fixed: { isPreference: false, isPublic: true },
+	},
+	'preferences.setVisibility': {
+		method: 'PUT',
+		path: '/v2/preferences/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Show a marketing preference to contacts in signup forms and preference centres, or hide it.',
 		query: [],
 		repeat: 'id',
 	},
@@ -565,9 +606,9 @@ export const routes = {
 	'insightData.import': {
 		method: 'PUT',
 		path: '/insightData/v3/import',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Add or replace many records in one job. The account's automations may message the customer.",
+			"Add many records in one job. A record with a key that exists is overwritten. The account's automations may message the customer.",
 		query: [],
 	},
 	'insightData.getImport': {
@@ -603,9 +644,9 @@ export const routes = {
 	'insightData.saveAccountRecord': {
 		method: 'PUT',
 		path: '/insightData/v3/account/{collectionName}/{recordId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or replace a record in an account collection. The account's automations may message the customer.",
+			"Create a record in an account collection, or replace the whole one with this ID. The account's automations may message the customer.",
 		query: [],
 		raw: 'data',
 		empty: true,
@@ -653,9 +694,9 @@ export const routes = {
 	'insightData.saveContactRecord': {
 		method: 'PUT',
 		path: '/insightData/v3/contacts/{identifier}/{value}/{collectionName}/{recordId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create or replace one of a contact's records. The account's automations may message the customer.",
+			"Create one of a contact's records, or replace the whole one with this ID. The account's automations may message the customer.",
 		query: [],
 		raw: 'data',
 		empty: true,
@@ -703,7 +744,7 @@ export const routes = {
 	'events.exportNext': {
 		method: 'GET',
 		path: '/events/v3/export/{subscriptionId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Confirm the last page of exported events with its checkPoint, which removes it from the queue, and get the next one.',
 		query: ['limit', 'checkPoint'],
@@ -852,7 +893,7 @@ export const routes = {
 		path: '/v2/campaigns/{id}',
 		riskLevel: 'destructive',
 		description:
-			'Change an email campaign. A triggered campaign in use sends the new version from then on.',
+			'Change an email campaign. A triggered campaign in use sends the new version from then on. Send every value you want to keep, since one you leave out can be reset.',
 		query: [],
 	},
 	'campaigns.delete': {
@@ -1317,7 +1358,7 @@ export const routes = {
 		path: '/v2/sms/campaigns/{campaignId}',
 		riskLevel: 'destructive',
 		description:
-			'Change an SMS campaign. A program that uses it sends the new version from then on.',
+			'Change an SMS campaign. A program that uses it sends the new version from then on. Send every value you want to keep, since one you leave out can be reset.',
 		query: [],
 	},
 	'smsCampaigns.delete': {
@@ -1493,7 +1534,7 @@ export const routes = {
 		path: '/cpaas/templates/{templateId}',
 		riskLevel: 'destructive',
 		description:
-			'Change a message template. Anything that uses it sends the new version from then on.',
+			'Change a message template. Anything that uses it sends the new version from then on. Send every value you want to keep, since one you leave out can be reset.',
 		query: [],
 	},
 	'messageTemplates.delete': {
@@ -1745,7 +1786,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/cpaas/chats/{chatId}',
 		riskLevel: 'write',
-		description: "Change a chat's name or description.",
+		description:
+			"Change a chat's name or description. What you leave out is read first and sent back as it was.",
 		query: [],
 	},
 	'chats.assign': {
@@ -1830,7 +1872,7 @@ export const routes = {
 		path: '/cpaas/chat/config/teams/{teamId}/appMessaging',
 		riskLevel: 'destructive',
 		description:
-			"Change a team's live chat settings, such as the welcome message visitors get.",
+			"Change a team's live chat settings, such as the welcome message visitors get. Send every value you want to keep, since one you leave out can be reset.",
 		query: [],
 	},
 	'chatSettings.updateTeam': {
@@ -1838,7 +1880,7 @@ export const routes = {
 		path: '/cpaas/chat/config/teams/{teamId}/settings',
 		riskLevel: 'destructive',
 		description:
-			"Change a team's avatar and the automatic messages customers get.",
+			"Change a team's avatar and the automatic messages customers get. Send every value you want to keep, since one you leave out can be reset.",
 		query: [],
 	},
 	'chatSettings.deleteAppMessaging': {
@@ -1927,7 +1969,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/cpaas/conversations/{conversationId}',
 		riskLevel: 'destructive',
-		description: 'Change a conversation, including what its roles may do.',
+		description:
+			'Change a conversation, including what its roles may do. Send every value you want to keep, since one you leave out can be reset.',
 		query: [],
 	},
 	'conversations.delete': {
@@ -1997,7 +2040,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/cpaas/automation/inboundrules/{messageRulesId}',
 		riskLevel: 'destructive',
-		description: 'Change a rule for incoming messages.',
+		description:
+			'Change a rule for incoming messages. Send every value you want to keep, since one you leave out can be reset.',
 		query: [],
 	},
 	'inboundRules.delete': {
@@ -2261,7 +2305,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/cpaas/webhooks/{webhookId}',
 		riskLevel: 'destructive',
-		description: 'Change a webhook, including where it sends events.',
+		description:
+			'Change a webhook, including where it sends events. Send every value you want to keep, since one you leave out can be reset.',
 		query: [],
 	},
 	'webhooks.delete': {

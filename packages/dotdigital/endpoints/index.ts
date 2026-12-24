@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
 import { send } from '../client';
 import type { DotdigitalContext } from '../index';
+import type { Route } from './routes';
 import { routes } from './routes';
 import {
 	dotdigitalEndpointInputSchemas as inputs,
@@ -51,14 +52,15 @@ function operation<K extends OperationId>(
 		);
 		const output = outputs[id].safeParse(reply);
 		if (!output.success) {
+			// The change is made, and this call has nothing to tell.
+			const route: Route = routes[id];
+			if (route.empty) return null as Output<K>;
 			const field =
 				nameOf(outputs[id], output.error.issues[0]?.path) || 'the top level';
-			const warning =
-				routes[id].riskLevel === 'read'
-					? ''
-					: ' The request was accepted, so check the outcome before retrying.';
 			throw new Error(
-				`Dotdigital ${id} sent a reply this plugin does not recognise at ${field}.${warning}`,
+				route.riskLevel === 'read'
+					? `Dotdigital ${id} sent a reply this plugin does not recognise at ${field}.`
+					: `Dotdigital ${id}: the service made the change, but its reply was unexpected at ${field}. Check the outcome before retrying.`,
 			);
 		}
 		// This ID picked the schema that just validated the value.
@@ -131,6 +133,7 @@ export const endpoints = {
 	dataFields: {
 		list: operation('dataFields.list'),
 		create: operation('dataFields.create'),
+		createPublic: operation('dataFields.createPublic'),
 		delete: operation('dataFields.delete'),
 	},
 	lists: {
@@ -140,6 +143,7 @@ export const endpoints = {
 		get: operation('lists.get'),
 		create: operation('lists.create'),
 		update: operation('lists.update'),
+		setVisibility: operation('lists.setVisibility'),
 		delete: operation('lists.delete'),
 		listCampaigns: operation('lists.listCampaigns'),
 		listUnsubscribed: operation('lists.listUnsubscribed'),
@@ -165,6 +169,8 @@ export const endpoints = {
 		listChanges: operation('preferences.listChanges'),
 		create: operation('preferences.create'),
 		update: operation('preferences.update'),
+		createCategory: operation('preferences.createCategory'),
+		setVisibility: operation('preferences.setVisibility'),
 		delete: operation('preferences.delete'),
 	},
 	insightData: {

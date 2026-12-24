@@ -1471,7 +1471,7 @@ export const dotdigitalEndpointInputSchemas = {
 							openTracking: z
 								.enum(['unknown', 'subscribed', 'unsubscribed'])
 								.describe(
-									'Specifies if you are allowed to track email opens for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown and no explicit opt-in or opt-out record is',
+									'Specifies if you are allowed to track email opens for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown and no explicit opt-in or opt-out record is written.',
 								)
 								.optional(),
 						})
@@ -1712,7 +1712,7 @@ export const dotdigitalEndpointInputSchemas = {
 						openTracking: z
 							.enum(['unknown', 'subscribed', 'unsubscribed'])
 							.describe(
-								'Specifies if you are allowed to track email opens for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown and no explicit opt-in or opt-out record is',
+								'Specifies if you are allowed to track email opens for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown and no explicit opt-in or opt-out record is written.',
 							)
 							.optional(),
 						resubscribeOptions: z
@@ -1916,7 +1916,7 @@ export const dotdigitalEndpointInputSchemas = {
 						openTracking: z
 							.enum(['unknown', 'subscribed', 'unsubscribed'])
 							.describe(
-								'Specifies if you are allowed to track email opens for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown and no explicit opt-in or opt-out record is',
+								'Specifies if you are allowed to track email opens for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown and no explicit opt-in or opt-out record is written.',
 							)
 							.optional(),
 						resubscribeOptions: z
@@ -2127,7 +2127,7 @@ export const dotdigitalEndpointInputSchemas = {
 										openTracking: z
 											.enum(['unknown', 'subscribed', 'unsubscribed'])
 											.describe(
-												'Specifies if you are allowed to track email opens for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown and no explicit opt-in or opt-out record is',
+												'Specifies if you are allowed to track email opens for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown and no explicit opt-in or opt-out record is written.',
 											)
 											.optional(),
 										resubscribeOptions: z
@@ -2505,10 +2505,23 @@ export const dotdigitalEndpointInputSchemas = {
 		type: z
 			.enum(['String', 'Numeric', 'Date', 'Boolean'])
 			.describe("The data type of the contact data field you''re creating."),
-		visibility: z
-			.enum(['Private', 'Public'])
-			.describe('Choose for your data field to be either private or public')
+		defaultValue: z
+			.string()
+			.describe(
+				'The default value of your data field. It can be any data type.',
+			)
 			.optional(),
+	}),
+	'dataFields.createPublic': z.strictObject({
+		name: z
+			.string()
+			.max(20)
+			.describe(
+				'The name of the contact data field being created. It can be a maximum of 20 characters in length and must contain alphanumeric characters only, with hyphens and underscores if required.',
+			),
+		type: z
+			.enum(['String', 'Numeric', 'Date', 'Boolean'])
+			.describe("The data type of the contact data field you''re creating."),
 		defaultValue: z
 			.string()
 			.describe(
@@ -2556,22 +2569,18 @@ export const dotdigitalEndpointInputSchemas = {
 			.string()
 			.max(128)
 			.describe('The name of the list. (max 128 characters)'),
-		visibility: z
-			.enum(['Private', 'Public'])
-			.describe(
-				"All lists are created as 'Private' by default but you can set it as 'Public' upon creation should you wish to.",
-			)
-			.optional(),
 	}),
 	'lists.update': z.strictObject({
 		id: segment.describe('The ID of the list'),
 		name: z.string().describe('The name of the list. (max 128 characters)'),
+	}),
+	'lists.setVisibility': z.strictObject({
+		id: segment.describe('The ID of the list'),
 		visibility: z
 			.enum(['Private', 'Public'])
 			.describe(
 				"All lists are created as 'Private' by default but you can set it as 'Public' upon creation should you wish to.",
-			)
-			.optional(),
+			),
 	}),
 	'lists.delete': z.strictObject({
 		id: segment.describe('The ID of the list / list'),
@@ -2743,23 +2752,11 @@ export const dotdigitalEndpointInputSchemas = {
 			.describe(
 				"The private name of the preference or the preference category. Contacts can't see private names in the preference centre or in signup forms.",
 			),
-		isPreference: z
-			.boolean()
-			.describe(
-				'If this value is true, a new preference is created. If this value is false, a new preference category is created.',
-			)
-			.optional(),
 		order: z
 			.union([z.number().int().min(0), z.enum(['top', 'bottom'])])
 			.describe('Position on the preferences page')
 			.optional(),
-		isPublic: z
-			.boolean()
-			.describe(
-				'For preferences, if this value is true, the preference is visible in signup forms and preference centres.',
-			)
-			.optional(),
-		categoryID: z
+		categoryId: z
 			.number()
 			.int()
 			.describe(
@@ -2767,8 +2764,37 @@ export const dotdigitalEndpointInputSchemas = {
 			)
 			.optional(),
 	}),
-	'preferences.update': z.strictObject({
-		id: segment,
+	'preferences.update': z
+		.strictObject({
+			id: segment,
+			publicName: z
+				.string()
+				.describe(
+					'The public name of the preference or the preference category. Contacts can see the public names of preferences in preference centres and signup forms.',
+				)
+				.optional(),
+			privateName: z
+				.string()
+				.describe(
+					"The private name of the preference or the preference category. Contacts can't see private names in the preference centre or in signup forms.",
+				)
+				.optional(),
+			order: z
+				.union([z.number().int().min(0), z.enum(['top', 'bottom'])])
+				.describe('Position on the preferences page')
+				.optional(),
+			categoryId: z
+				.number()
+				.int()
+				.describe(
+					'For preferences, the unique ID of the preference category that you want to add the preference to. Default for preferences: 0. Default for preference categories: null',
+				)
+				.optional(),
+		})
+		.refine((v) => Object.keys(v).length > 1, {
+			message: 'Pass something to change',
+		}),
+	'preferences.createCategory': z.strictObject({
 		publicName: z
 			.string()
 			.describe(
@@ -2779,29 +2805,18 @@ export const dotdigitalEndpointInputSchemas = {
 			.describe(
 				"The private name of the preference or the preference category. Contacts can't see private names in the preference centre or in signup forms.",
 			),
-		isPreference: z
-			.boolean()
-			.describe(
-				'If this value is true, a new preference is created. If this value is false, a new preference category is created.',
-			)
-			.optional(),
 		order: z
 			.union([z.number().int().min(0), z.enum(['top', 'bottom'])])
 			.describe('Position on the preferences page')
 			.optional(),
+	}),
+	'preferences.setVisibility': z.strictObject({
+		id: segment,
 		isPublic: z
 			.boolean()
 			.describe(
 				'For preferences, if this value is true, the preference is visible in signup forms and preference centres.',
-			)
-			.optional(),
-		categoryID: z
-			.number()
-			.int()
-			.describe(
-				'For preferences, the unique ID of the preference category that you want to add the preference to. Default for preferences: 0. Default for preference categories: null',
-			)
-			.optional(),
+			),
 	}),
 	'preferences.delete': z.strictObject({ id: segment }),
 	'insightData.listCollections': z.strictObject({}),
@@ -2893,7 +2908,7 @@ export const dotdigitalEndpointInputSchemas = {
 								'If targeting a contact scoped collection you must specify the contact that owns this record',
 							)
 							.optional(),
-						key: z.string().describe('The unique key for the record'),
+						key: identifier.describe('The unique key for the record'),
 						json: settings,
 					})
 					.describe('An Insight data record to be upserted'),
@@ -6400,11 +6415,18 @@ export const dotdigitalEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'chats.update': z.strictObject({
-		chatId: segment.describe('The id of the chat'),
-		name: z.string().describe('The name of the chat'),
-		description: z.string().describe('The description of the chat').optional(),
-	}),
+	'chats.update': z
+		.strictObject({
+			chatId: segment.describe('The id of the chat'),
+			name: z.string().describe('The name of the chat').optional(),
+			description: z
+				.string()
+				.describe('The description of the chat')
+				.optional(),
+		})
+		.refine((v) => v.name || v.description, {
+			message: 'Pass a name or description',
+		}),
 	'chats.assign': z.strictObject({
 		chatId: segment.describe('The id of the chat'),
 		teamId: identifier.describe('The id of the team'),
@@ -7913,6 +7935,12 @@ export const dotdigitalEndpointOutputSchemas = {
 		visibility: text.nullish(),
 		defaultValue: z.unknown().nullish(),
 	}),
+	'dataFields.createPublic': z.looseObject({
+		name: text.nullish(),
+		type: text.nullish(),
+		visibility: text.nullish(),
+		defaultValue: z.unknown().nullish(),
+	}),
 	'dataFields.delete': z.looseObject({
 		dependencies: z.array(text).nullish(),
 		result: flag.nullish(),
@@ -7954,6 +7982,12 @@ export const dotdigitalEndpointOutputSchemas = {
 		contacts: numeric.nullish(),
 	}),
 	'lists.update': z.looseObject({
+		id: value,
+		name: text.nullish(),
+		visibility: text.nullish(),
+		contacts: numeric.nullish(),
+	}),
+	'lists.setVisibility': z.looseObject({
 		id: value,
 		name: text.nullish(),
 		visibility: text.nullish(),
@@ -8203,6 +8237,8 @@ export const dotdigitalEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
+	'preferences.createCategory': z.record(z.string(), z.unknown()),
+	'preferences.setVisibility': z.record(z.string(), z.unknown()),
 	'preferences.delete': z.string(),
 	'insightData.listCollections': z.array(CollectionSummary),
 	'insightData.listAccountCollections': z.array(CollectionSummary),

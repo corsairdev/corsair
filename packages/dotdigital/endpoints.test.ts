@@ -3,8 +3,12 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import type { OperationId } from './endpoints';
 import { endpointMeta, endpointSchemas } from './endpoints';
+import type { Route } from './endpoints/routes';
+import { routes } from './endpoints/routes';
 import { dotdigital } from './index';
 
+// Any JSON the vendor documents. The table is read at runtime, so nothing stricter is known.
+type Json = unknown;
 // Requests and replies taken from the vendor's reference, kept apart from the route table.
 const wire: {
 	id: OperationId;
@@ -12,13 +16,14 @@ const wire: {
 	method: string;
 	path: string;
 	query: string[][];
-	// Any JSON the vendor documents.
-	body: unknown;
-	response: unknown;
+	body: Json;
+	response: Json;
 	status: number;
 	risk: string;
 	contentType?: string;
 	accept?: string;
+	/** What the reads before the change answer, for calls that look first. */
+	before?: Json[];
 }[] = JSON.parse(readFileSync(join(__dirname, 'wire.json'), 'utf8'));
 const options = {
 	key: 'fixture',
@@ -27,12 +32,12 @@ const options = {
 };
 const plugin = dotdigital({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
-// The table covers every operation, so calls are looked up by name.
+// The table covers every operation, so calls are looked up by name, past the typed tree.
 const api = app.dotdigital.api as unknown as Record<
 	string,
-	Record<string, (args: unknown) => Promise<unknown>>
+	Record<string, (args: Json) => Promise<Json>>
 >;
-function call(id: string, args: unknown) {
+function call(id: string, args: Json) {
 	const [group = '', verb = ''] = id.split('.');
 	return api[group]![verb]!(args);
 }
@@ -63,16 +68,21 @@ beforeEach(() => {
 afterAll(() => {
 	mock.mockRestore();
 });
+const reads = (c: (typeof wire)[number]) => {
+	for (const reply of c.before ?? [])
+		mock.mockResolvedValueOnce(vendorReply(reply));
+};
 const row = (id: OperationId) => wire.find((c) => c.id === id)!;
 const read = row('account.get');
 const change = wire.find((c) => c.risk === 'destructive')!;
 
 describe('requests and replies', () => {
 	it.each(wire)('$id sends $method $path', async (c) => {
+		reads(c);
 		mock.mockResolvedValueOnce(vendorReply(c.response, c.status));
 		expect(await call(c.id, c.args)).toEqual(c.response);
-		expect(mock).toHaveBeenCalledTimes(1);
-		const [target, init] = mock.mock.calls[0]!;
+		expect(mock).toHaveBeenCalledTimes((c.before?.length ?? 0) + 1);
+		const [target, init] = mock.mock.calls.at(-1)!;
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe(
 			'https://r2-api.dotdigital.com' + c.path,
@@ -190,6 +200,35 @@ describe('errors', () => {
 			status: 429,
 		});
 		expect(mock).toHaveBeenCalledTimes(1);
+	});
+
+	it('takes a blank reply or any JSON as done, and says when it can not be read', async () => {
+		for (const c of wire) {
+			const route: Route = routes[c.id];
+			if (!route.empty) continue;
+			for (const body of ['', '{}', 'true', '{"note":"x"}']) {
+				reads(c);
+				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+				await call(c.id, c.args);
+			}
+			for (const body of ['<html>ok</html>', '{"note":']) {
+				reads(c);
+				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+				await expect(call(c.id, c.args)).rejects.toThrow(
+					c.risk === 'read' ? 'unreadable' : 'accepted the change',
+				);
+			}
+		}
+	});
+
+	it('never reports an accepted change as a plain failure', async () => {
+		for (const c of wire.filter((row) => row.risk !== 'read').slice(0, 12)) {
+			reads(c);
+			mock.mockResolvedValueOnce(new Response('{"cut', { status: 200 }));
+			await expect(call(c.id, c.args)).rejects.toThrow(
+				/accepted the change.*Check the outcome before retrying/,
+			);
+		}
 	});
 
 	it('says to check the outcome when a change may have gone through', async () => {
@@ -433,5 +472,57 @@ describe('Dotdigital behaviour', () => {
 		expect((limited as { retryAfter?: number }).retryAfter).toBeGreaterThan(
 			80_000,
 		);
+	});
+
+	it('shows nothing to contacts without approval', () => {
+		refuses('lists.create', { name: 'News', visibility: 'Public' });
+		refuses('lists.update', { id: 1, name: 'News', visibility: 'Public' });
+		refuses('preferences.create', {
+			publicName: 'a',
+			privateName: 'a',
+			isPublic: true,
+		});
+		refuses('preferences.update', { id: 1, isPublic: true });
+		refuses('dataFields.create', {
+			name: 'A',
+			type: 'String',
+			visibility: 'Public',
+		});
+		for (const id of [
+			'lists.setVisibility',
+			'preferences.setVisibility',
+			'preferences.createCategory',
+			'dataFields.createPublic',
+			'insightData.import',
+			'insightData.saveAccountRecord',
+			'insightData.saveContactRecord',
+			'events.exportNext',
+		] as const)
+			expect(endpointMeta[id].riskLevel).toBe('destructive');
+	});
+
+	it('changes nothing when it can not read the record first', async () => {
+		mock.mockResolvedValueOnce(vendorReply([]));
+		await expect(
+			app.dotdigital.api.preferences.update({ id: 9, publicName: 'a' }),
+		).rejects.toThrow('nothing was changed');
+		expect(mock).toHaveBeenCalledTimes(1);
+	});
+
+	it('takes the vendor example with a number as record key', () => {
+		expect(
+			endpointSchemas['insightData.import'].input.safeParse({
+				collectionName: 'Orders',
+				collectionScope: 'contact',
+				collectionType: 'orders',
+				records: [
+					{
+						contactIdentity: { identifier: 'email', value: 'a@example.org' },
+						key: 24938,
+						json: { TotalExTax: 56 },
+					},
+				],
+			}).success,
+		).toBe(true);
 	});
 });

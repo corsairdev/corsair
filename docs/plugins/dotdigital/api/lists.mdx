@@ -1,7 +1,7 @@
 ---
 title: "Dotdigital API: Lists"
 sidebarTitle: "Lists"
-description: "Dotdigital API reference for Lists: 18 `dotdigital.api.*` operations with input and output types."
+description: "Dotdigital API reference for Lists: 19 `dotdigital.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,12 +13,12 @@ Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists eve
 
 `lists.create`
 
-Create a contact list.
+Create a private contact list. lists.setVisibility can make it public.
 
 **Risk:** `write`
 
 ```ts
-await corsair.dotdigital.api.lists.create({ name: 'Newsletter', visibility: 'Private' });
+await corsair.dotdigital.api.lists.create({ name: 'Newsletter' });
 ```
 
 **Input**
@@ -26,7 +26,6 @@ await corsair.dotdigital.api.lists.create({ name: 'Newsletter', visibility: 'Pri
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `name` | `string` | Yes | The name of the list. (max 128 characters) |
-| `visibility` | `Private \| Public` | No | All lists are created as 'Private' by default but you can set it as 'Public' upon creation should you wish to. |
 
 
 
@@ -686,6 +685,40 @@ await corsair.dotdigital.api.lists.resubscribeContactWithoutConfirmation({
 
 ---
 
+## setVisibility
+
+`lists.setVisibility`
+
+Make a contact list public or private. Contacts can join or leave a public list themselves in a preference centre.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.lists.setVisibility({ id: 1024, visibility: 'Public' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the list |
+| `visibility` | `Private \| Public` | Yes | All lists are created as 'Private' by default but you can set it as 'Public' upon creation should you wish to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `visibility` | `string \| number \| boolean \| null` | No | — |
+| `contacts` | `number \| string \| null` | No | — |
+
+
+
+---
+
 ## unsubscribeContact
 
 `lists.unsubscribeContact`
@@ -739,7 +772,7 @@ await corsair.dotdigital.api.lists.unsubscribeContact({ id: 1024, email: 'alex@e
 
 `lists.update`
 
-Change a list's name or visibility.
+Rename a contact list. Its visibility is read first and sent back as it was.
 
 **Risk:** `write`
 
@@ -753,7 +786,6 @@ await corsair.dotdigital.api.lists.update({ id: 1024, name: 'Newsletter' });
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | The ID of the list |
 | `name` | `string` | Yes | The name of the list. (max 128 characters) |
-| `visibility` | `Private \| Public` | No | All lists are created as 'Private' by default but you can set it as 'Public' upon creation should you wish to. |
 
 
 

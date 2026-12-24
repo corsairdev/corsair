@@ -1496,7 +1496,8 @@
     },
     "body": {
       "name": "BIRTHDAY",
-      "type": "Date"
+      "type": "Date",
+      "visibility": "Private"
     },
     "response": {
       "name": "BIRTHDAY",
@@ -1506,6 +1507,29 @@
     },
     "status": 201,
     "risk": "write"
+  },
+  {
+    "id": "dataFields.createPublic",
+    "method": "POST",
+    "path": "/v2/data-fields",
+    "query": [],
+    "args": {
+      "name": "SHOE_SIZE",
+      "type": "Numeric"
+    },
+    "body": {
+      "name": "SHOE_SIZE",
+      "type": "Numeric",
+      "visibility": "Public"
+    },
+    "response": {
+      "name": "BIRTHDAY",
+      "type": "Date",
+      "visibility": "Private",
+      "defaultValue": null
+    },
+    "status": 201,
+    "risk": "destructive"
   },
   {
     "id": "dataFields.delete",
@@ -1631,8 +1655,7 @@
     "path": "/v2/address-books",
     "query": [],
     "args": {
-      "name": "Newsletter",
-      "visibility": "Private"
+      "name": "Newsletter"
     },
     "body": {
       "name": "Newsletter",
@@ -1657,7 +1680,8 @@
       "name": "Newsletter"
     },
     "body": {
-      "name": "Newsletter"
+      "name": "Newsletter",
+      "visibility": "Public"
     },
     "response": {
       "id": 1,
@@ -1666,7 +1690,45 @@
       "contacts": 0
     },
     "status": 200,
-    "risk": "write"
+    "risk": "write",
+    "before": [
+      {
+        "id": 1024,
+        "name": "News",
+        "visibility": "Public",
+        "contacts": 3
+      }
+    ]
+  },
+  {
+    "id": "lists.setVisibility",
+    "method": "PUT",
+    "path": "/v2/address-books/1024",
+    "query": [],
+    "args": {
+      "id": 1024,
+      "visibility": "Public"
+    },
+    "body": {
+      "name": "News",
+      "visibility": "Public"
+    },
+    "response": {
+      "id": 1,
+      "name": "My Updated Address Book",
+      "visibility": "Private",
+      "contacts": 0
+    },
+    "status": 200,
+    "risk": "destructive",
+    "before": [
+      {
+        "id": 1024,
+        "name": "News",
+        "visibility": "Private",
+        "contacts": 3
+      }
+    ]
   },
   {
     "id": "lists.delete",
@@ -2227,18 +2289,16 @@
     "path": "/v2/preferences",
     "query": [],
     "args": {
-      "publicName": "Preferred contact method",
-      "privateName": "Preferred contact method",
-      "isPreference": true,
-      "isPublic": true,
-      "order": 0
+      "publicName": "Newsletter",
+      "privateName": "Newsletter",
+      "categoryId": 23
     },
     "body": {
-      "publicName": "Preferred contact method",
-      "privateName": "Preferred contact method",
+      "publicName": "Newsletter",
+      "privateName": "Newsletter",
+      "categoryId": 23,
       "isPreference": true,
-      "isPublic": true,
-      "order": 0
+      "isPublic": false
     },
     "response": {
       "id": 23,
@@ -2259,17 +2319,16 @@
     "query": [],
     "args": {
       "id": 2,
-      "publicName": "Newsletter",
-      "privateName": "Newsletter",
-      "order": 1,
-      "isPublic": false
+      "publicName": "Newsletter"
     },
     "body": {
       "id": 2,
       "publicName": "Newsletter",
-      "privateName": "Newsletter",
+      "privateName": "News",
+      "isPreference": true,
       "order": 1,
-      "isPublic": false
+      "isPublic": true,
+      "categoryId": 23
     },
     "response": {
       "id": 2,
@@ -2281,7 +2340,96 @@
       "categoryId": 23
     },
     "status": 200,
-    "risk": "write"
+    "risk": "write",
+    "before": [
+      [
+        {
+          "id": 23,
+          "publicName": "Contact by",
+          "privateName": "Contact by",
+          "isPreference": false,
+          "order": 0,
+          "isPublic": true,
+          "categoryId": null,
+          "preferences": [
+            {
+              "id": 2,
+              "publicName": "News",
+              "privateName": "News",
+              "isPreference": true,
+              "order": 1,
+              "isPublic": true,
+              "categoryId": 23
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "preferences.createCategory",
+    "method": "POST",
+    "path": "/v2/preferences",
+    "query": [],
+    "args": {
+      "publicName": "Contact by",
+      "privateName": "Contact by"
+    },
+    "body": {
+      "publicName": "Contact by",
+      "privateName": "Contact by",
+      "isPreference": false,
+      "isPublic": true
+    },
+    "response": {},
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "preferences.setVisibility",
+    "method": "PUT",
+    "path": "/v2/preferences/2",
+    "query": [],
+    "args": {
+      "id": 2,
+      "isPublic": false
+    },
+    "body": {
+      "id": 2,
+      "publicName": "News",
+      "privateName": "News",
+      "isPreference": true,
+      "order": 1,
+      "isPublic": false,
+      "categoryId": 23
+    },
+    "response": {},
+    "status": 200,
+    "risk": "destructive",
+    "before": [
+      [
+        {
+          "id": 23,
+          "publicName": "Contact by",
+          "privateName": "Contact by",
+          "isPreference": false,
+          "order": 0,
+          "isPublic": true,
+          "categoryId": null,
+          "preferences": [
+            {
+              "id": 2,
+              "publicName": "News",
+              "privateName": "News",
+              "isPreference": true,
+              "order": 1,
+              "isPublic": true,
+              "categoryId": 23
+            }
+          ]
+        }
+      ]
+    ]
   },
   {
     "id": "preferences.delete",
@@ -2479,7 +2627,7 @@
       "importId": "d7de900d-d337-43f6-b1e1-c8ec73e1a434"
     },
     "status": 202,
-    "risk": "write"
+    "risk": "destructive"
   },
   {
     "id": "insightData.getImport",
@@ -2643,7 +2791,7 @@
     },
     "response": null,
     "status": 201,
-    "risk": "write"
+    "risk": "destructive"
   },
   {
     "id": "insightData.deleteAccountRecord",
@@ -2861,7 +3009,7 @@
     },
     "response": null,
     "status": 201,
-    "risk": "write"
+    "risk": "destructive"
   },
   {
     "id": "insightData.deleteContactRecord",
@@ -3011,7 +3159,7 @@
       ]
     },
     "status": 200,
-    "risk": "write"
+    "risk": "destructive"
   },
   {
     "id": "events.getLargeObject",
@@ -7625,7 +7773,8 @@
       "name": "Order question"
     },
     "body": {
-      "name": "Order question"
+      "name": "Order question",
+      "description": "About an order"
     },
     "response": {
       "id": "1024",
@@ -7650,7 +7799,14 @@
       "_updatedBy": "example"
     },
     "status": 200,
-    "risk": "write"
+    "risk": "write",
+    "before": [
+      {
+        "id": "53880d0b-de0f-48b0-8d68-17d9400fea02",
+        "name": "Question",
+        "description": "About an order"
+      }
+    ]
   },
   {
     "id": "chats.assign",

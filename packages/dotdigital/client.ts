@@ -107,6 +107,15 @@ function errorCode(body: string, args: object) {
 	}
 }
 
+/** Whether a reply that should say nothing names an error after all. */
+function holdsError(reply: unknown) {
+	if (!reply || typeof reply !== 'object') return false;
+	const { error, errors, errorCode } = reply as Record<string, unknown>;
+	return Boolean(
+		error || errorCode || (Array.isArray(errors) ? errors.length : errors),
+	);
+}
+
 function reason(status: number) {
 	switch (status) {
 		case 403:
@@ -127,7 +136,7 @@ function reason(status: number) {
 	}
 }
 
-export async function send(
+async function request(
 	key: string,
 	id: keyof typeof routes,
 	// The operation's own input schema has already checked these values.
@@ -190,6 +199,7 @@ export async function send(
 	}
 	const unsure =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	let accepted = false;
 	try {
 		const response = await fetch(url, {
 			method: route.method,
@@ -199,6 +209,7 @@ export async function send(
 			// The vendor's own limit is 120 seconds.
 			signal: AbortSignal.timeout(121_000),
 		});
+		accepted = response.ok && route.riskLevel !== 'read';
 		const read = readBytes(response);
 		// An error keeps its status even when its text can't be read.
 		const bytes = await (response.ok
@@ -226,13 +237,99 @@ export async function send(
 			);
 		if (!text.trim() && route.empty) return null;
 		if (route.text) return text.trim().replace(/^"(.*)"$/, '$1');
+		if (route.empty && holdsError(JSON.parse(text)))
+			throw new ApiError(
+				{ method: route.method, url: id },
+				{
+					url: id,
+					ok: false,
+					status: 422,
+					statusText: 'Request failed',
+					body: undefined,
+				},
+				`Dotdigital ${id}: the service refused the request (422${errorCode(text, args)}).`,
+			);
 		return withoutSecrets(id, JSON.parse(text));
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
+		// The status said yes, so the change is made even if its reply is cut off or no JSON.
+		if (accepted)
+			throw new Error(
+				`Dotdigital ${id}: the service accepted the change, but its reply couldn't be read.${unsure}`,
+			);
 		const problem =
 			error instanceof ReplyTooLarge
 				? 'the reply is larger than 25 MB. Ask for a smaller page or date range'
 				: 'the request failed or the reply was unreadable';
 		throw new Error(`Dotdigital ${id}: ${problem}.${unsure}`);
 	}
+}
+
+type Preference = {
+	id?: number | string;
+	publicName?: string;
+	privateName?: string;
+	isPreference?: boolean;
+	order?: number | string;
+	isPublic?: boolean;
+	categoryId?: number | null;
+	preferences?: Preference[] | null;
+};
+
+// These calls replace the whole record, so what the caller left out is sent back as it was.
+async function current(
+	key: string,
+	id: keyof typeof routes,
+	args: Record<string, unknown>,
+): Promise<object> {
+	if (id === 'lists.update' || id === 'lists.setVisibility') {
+		const now = (await request(key, 'lists.get', { id: args.id })) as {
+			name?: string;
+			visibility?: string;
+		} | null;
+		if (!now?.name || !now.visibility) throw new Error(unread(id));
+		return { name: now.name, visibility: now.visibility };
+	}
+	if (id === 'chats.update') {
+		const now = (await request(key, 'chats.get', { chatId: args.chatId })) as {
+			name?: string;
+			description?: string | null;
+		} | null;
+		if (!now?.name) throw new Error(unread(id));
+		return {
+			name: now.name,
+			...(now.description == null ? {} : { description: now.description }),
+		};
+	}
+	if (id === 'preferences.update' || id === 'preferences.setVisibility') {
+		const reply = await request(key, 'preferences.list', {});
+		const all = (Array.isArray(reply) ? (reply as Preference[]) : []).flatMap(
+			(row) => [row, ...(row.preferences ?? [])],
+		);
+		const now = all.find((row) => String(row.id) === String(args.id));
+		if (!now?.publicName || !now.privateName || now.isPublic == null)
+			throw new Error(unread(id));
+		const { publicName, privateName, isPreference, order, isPublic } = now;
+		return {
+			publicName,
+			privateName,
+			isPreference,
+			order,
+			isPublic,
+			categoryId: now.categoryId,
+		};
+	}
+	return {};
+}
+
+const unread = (id: string) =>
+	`Dotdigital ${id}: could not read the record as it is now, so nothing was changed.`;
+
+export async function send(
+	key: string,
+	id: keyof typeof routes,
+	// The operation's own input schema has already checked these values.
+	args: Record<string, unknown>,
+) {
+	return request(key, id, { ...(await current(key, id, args)), ...args });
 }
