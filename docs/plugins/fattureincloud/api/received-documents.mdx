@@ -1,0 +1,2045 @@
+---
+title: "Fatture in Cloud API: Received Documents"
+sidebarTitle: "Received Documents"
+description: "Fatture in Cloud API reference for Received Documents: 12 `fattureincloud.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fatture in Cloud API reference](/plugins/fattureincloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`receivedDocuments.create`
+
+Record an expense, supplier credit note or delivery note you received.
+
+**Risk:** `write`
+
+```ts
+await corsair.fattureincloud.api.receivedDocuments.create({
+	company_id: '12345',
+	body: {
+		data: {
+			type: 'expense',
+			description: 'Soggiorno di lavoro',
+			amortization: 1,
+			rc_center: '',
+			invoice_number: '',
+			is_marked: false,
+			is_detailed: false,
+			e_invoice: false,
+			entity: { id: 111, name: 'Hotel Rubino Palace' },
+			date: '2021-08-15',
+			next_due_date: '2021-08-15',
+			currency: { id: 'EUR', exchange_rate: '1.00000', symbol: '€' },
+			amount_net: 592,
+			amount_vat: 0,
+			amount_gross: 592,
+			amount_withholding_tax: 0,
+			amount_other_withholding_tax: 0,
+			tax_deductibility: 50,
+			vat_deductibility: 100,
+			payments_list: [{
+				amount: 592,
+				due_date: '2021-08-15',
+				paid_date: '2021-08-15',
+				id: 777,
+				payment_terms: { days: 0, type: 'standard' },
+				status: 'paid',
+				payment_account: { id: 222, name: 'Contanti', virtual: false },
+			}],
+			attachment_token: 'bnopjao8gvydtgnewgiovs74yrfqwefEF',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pending_id?: number | string | null,
+  data?: {
+    id?: number | string | null,
+    type?: expense | passive_credit_note | passive_delivery_note | self_invoice,
+    entity?: {
+      id?: number | string | null,
+      code?: string | null,
+      name?: string | null,
+      type?: company | person | pa | condo | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      contact_person?: string | null,
+      vat_number?: string | null,
+      tax_code?: string | null,
+      address_street?: string | null,
+      address_postal_code?: string | null,
+      address_city?: string | null,
+      address_province?: string | null,
+      address_extra?: string | null,
+      country?: string | null,
+      country_iso?: string | null,
+      email?: string | null,
+      certified_email?: string | null,
+      phone?: string | null,
+      fax?: string | null,
+      notes?: string | null,
+      default_payment_terms?: number | null,
+      default_vat?: {
+        id?: number | string | null,
+        value?: number | null,
+        description?: string | null,
+        notes?: string | null,
+        e_invoice?: boolean | string | null,
+        ei_type?: string | number | null,
+        ei_description?: string | null,
+        editable?: boolean | null,
+        is_disabled?: boolean | null,
+        default?: boolean | null
+      } | null,
+      default_payment_terms_type?: standard | end_of_month,
+      default_payment_method?: {
+        id?: number | string | null,
+        name?: string | null,
+        type?: standard | riba,
+        is_default?: boolean | null,
+        default_payment_account?: {
+          id?: number | string | null,
+          name?: string | null,
+          type?: standard | bank,
+          iban?: string | null,
+          sia?: string | null,
+          cuc?: string | null,
+          virtual?: boolean | null
+        } | null | null,
+        details?: {
+          title?: string | null,
+          description?: string | null
+        }[] | null,
+        bank_iban?: string | null,
+        bank_name?: string | null,
+        bank_beneficiary?: string | null,
+        ei_payment_method?: string | null
+      } | null | null,
+      bank_name?: string | null,
+      bank_iban?: string | null,
+      bank_swift_code?: string | null,
+      shipping_address?: string | null,
+      e_invoice?: boolean | null,
+      ei_code?: string | null,
+      has_intent_declaration?: boolean | null,
+      intent_declaration_protocol_number?: string | null,
+      intent_declaration_protocol_date?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    },
+    date?: string | null,
+    category?: string | null,
+    description?: string | null,
+    amount_net?: number | null,
+    amount_vat?: number | null,
+    amount_withholding_tax?: number | null,
+    amount_other_withholding_tax?: number | null,
+    amount_gross?: number | null,
+    amortization?: number | null,
+    rc_center?: string | null,
+    invoice_number?: string | null,
+    is_marked?: boolean | null,
+    is_detailed?: boolean | null,
+    e_invoice?: boolean | null,
+    next_due_date?: string | null,
+    currency?: {
+      id?: number | string | null,
+      symbol?: string | null,
+      exchange_rate?: string | null,
+      html_symbol?: string | null
+    },
+    tax_deductibility?: number | null,
+    vat_deductibility?: number | null,
+    items_list?: {
+      id?: number | string | null,
+      product_id?: number | string | null,
+      code?: string | null,
+      name?: string | null,
+      measure?: string | null,
+      net_price?: number | null,
+      category?: string | null,
+      qty?: number | null,
+      vat?: {
+        id?: number | string | null,
+        value?: number | null,
+        description?: string | null,
+        notes?: string | null,
+        e_invoice?: boolean | string | null,
+        ei_type?: string | number | null,
+        ei_description?: string | null,
+        editable?: boolean | null,
+        is_disabled?: boolean | null,
+        default?: boolean | null
+      } | null,
+      stock?: number | null,
+      deductibility_vat_percentage?: number | null
+    }[] | null,
+    payments_list?: {
+      id?: number | string | null,
+      amount?: number | null,
+      due_date?: string | null,
+      paid_date?: string | null,
+      payment_terms?: {
+        days?: number | null,
+        type?: standard | end_of_month
+      } | null,
+      status?: string | null,
+      payment_account?: {
+        id?: number | string | null,
+        name?: string | null,
+        type?: standard | bank,
+        iban?: string | null,
+        sia?: string | null,
+        cuc?: string | null,
+        virtual?: boolean | null
+      } | null | null
+    }[] | null,
+    attachment_url?: string | null,
+    attachment_preview_url?: string | null,
+    auto_calculate?: boolean | null,
+    attachment_token?: string | null,
+    locked?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    ei_reception_date?: string | null,
+    is_from_pending_expenses?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entity?: {
+    id?: number | string | null,
+    code?: string | null,
+    name?: string | null,
+    type?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person?: string | null,
+    vat_number?: string | null,
+    tax_code?: string | null,
+    address_street?: string | null,
+    address_postal_code?: string | null,
+    address_city?: string | null,
+    address_province?: string | null,
+    address_extra?: string | null,
+    country?: string | null,
+    country_iso?: string | null,
+    email?: string | null,
+    certified_email?: string | null,
+    phone?: string | null,
+    fax?: string | null,
+    notes?: string | null,
+    default_payment_terms?: number | string | null,
+    default_vat?: {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null | null,
+    default_payment_terms_type?: string | null,
+    default_payment_method?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      is_default?: boolean | null,
+      default_payment_account?: {
+        id?: number | string | null,
+        name?: string | null,
+        type?: string | null,
+        iban?: string | null,
+        sia?: string | null,
+        cuc?: string | null,
+        virtual?: boolean | null
+      } | null | null,
+      details?: {
+        title?: string | null,
+        description?: string | null
+      }[] | null,
+      bank_iban?: string | null,
+      bank_name?: string | null,
+      bank_beneficiary?: string | null,
+      ei_payment_method?: string | null
+    } | null | null,
+    bank_name?: string | null,
+    bank_iban?: string | null,
+    bank_swift_code?: string | null,
+    shipping_address?: string | null,
+    e_invoice?: boolean | null,
+    ei_code?: string | null,
+    has_intent_declaration?: boolean | null,
+    intent_declaration_protocol_number?: string | null,
+    intent_declaration_protocol_date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  date?: string | null,
+  category?: string | null,
+  description?: string | null,
+  amount_net?: number | string | null,
+  amount_vat?: number | string | null,
+  amount_withholding_tax?: number | string | null,
+  amount_other_withholding_tax?: number | string | null,
+  amount_gross?: number | string | null,
+  amortization?: number | string | null,
+  rc_center?: string | null,
+  invoice_number?: string | null,
+  is_marked?: boolean | null,
+  is_detailed?: boolean | null,
+  e_invoice?: boolean | null,
+  next_due_date?: string | null,
+  currency?: {
+    id?: number | string | null,
+    symbol?: string | null,
+    exchange_rate?: string | null,
+    html_symbol?: string | null
+  } | null,
+  tax_deductibility?: number | string | null,
+  vat_deductibility?: number | string | null,
+  items_list?: {
+    id?: number | string | null,
+    product_id?: number | string | null,
+    code?: string | null,
+    name?: string | null,
+    measure?: string | null,
+    net_price?: number | string | null,
+    category?: string | null,
+    qty?: number | string | null,
+    vat?: {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null | null,
+    stock?: number | string | null,
+    deductibility_vat_percentage?: number | string | null
+  }[] | null,
+  payments_list?: {
+    id?: number | string | null,
+    amount?: number | string | null,
+    due_date?: string | null,
+    paid_date?: string | null,
+    payment_terms?: {
+      days?: number | string | null,
+      type?: string | null
+    } | null,
+    status?: string | null,
+    payment_account?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null
+  }[] | null,
+  attachment_url?: string | null,
+  attachment_preview_url?: string | null,
+  auto_calculate?: boolean | null,
+  attachment_token?: string | null,
+  locked?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ei_reception_date?: string | null,
+  is_from_pending_expenses?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`receivedDocuments.delete`
+
+Move a received document to the bin. bin.recoverReceivedDocument can bring it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fattureincloud.api.receivedDocuments.delete({ company_id: '12345', document_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAttachment
+
+`receivedDocuments.deleteAttachment`
+
+Delete the file attached to a received document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fattureincloud.api.receivedDocuments.deleteAttachment({ company_id: '12345', document_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`receivedDocuments.get`
+
+Read one received document. Set fieldset to detailed for items and payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.receivedDocuments.get({ company_id: '12345', document_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+| `fields` | `string` | No | — |
+| `fieldset` | `basic \| detailed \| fic_view` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entity?: {
+    id?: number | string | null,
+    code?: string | null,
+    name?: string | null,
+    type?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person?: string | null,
+    vat_number?: string | null,
+    tax_code?: string | null,
+    address_street?: string | null,
+    address_postal_code?: string | null,
+    address_city?: string | null,
+    address_province?: string | null,
+    address_extra?: string | null,
+    country?: string | null,
+    country_iso?: string | null,
+    email?: string | null,
+    certified_email?: string | null,
+    phone?: string | null,
+    fax?: string | null,
+    notes?: string | null,
+    default_payment_terms?: number | string | null,
+    default_vat?: {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null | null,
+    default_payment_terms_type?: string | null,
+    default_payment_method?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      is_default?: boolean | null,
+      default_payment_account?: {
+        id?: number | string | null,
+        name?: string | null,
+        type?: string | null,
+        iban?: string | null,
+        sia?: string | null,
+        cuc?: string | null,
+        virtual?: boolean | null
+      } | null | null,
+      details?: {
+        title?: string | null,
+        description?: string | null
+      }[] | null,
+      bank_iban?: string | null,
+      bank_name?: string | null,
+      bank_beneficiary?: string | null,
+      ei_payment_method?: string | null
+    } | null | null,
+    bank_name?: string | null,
+    bank_iban?: string | null,
+    bank_swift_code?: string | null,
+    shipping_address?: string | null,
+    e_invoice?: boolean | null,
+    ei_code?: string | null,
+    has_intent_declaration?: boolean | null,
+    intent_declaration_protocol_number?: string | null,
+    intent_declaration_protocol_date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  date?: string | null,
+  category?: string | null,
+  description?: string | null,
+  amount_net?: number | string | null,
+  amount_vat?: number | string | null,
+  amount_withholding_tax?: number | string | null,
+  amount_other_withholding_tax?: number | string | null,
+  amount_gross?: number | string | null,
+  amortization?: number | string | null,
+  rc_center?: string | null,
+  invoice_number?: string | null,
+  is_marked?: boolean | null,
+  is_detailed?: boolean | null,
+  e_invoice?: boolean | null,
+  next_due_date?: string | null,
+  currency?: {
+    id?: number | string | null,
+    symbol?: string | null,
+    exchange_rate?: string | null,
+    html_symbol?: string | null
+  } | null,
+  tax_deductibility?: number | string | null,
+  vat_deductibility?: number | string | null,
+  items_list?: {
+    id?: number | string | null,
+    product_id?: number | string | null,
+    code?: string | null,
+    name?: string | null,
+    measure?: string | null,
+    net_price?: number | string | null,
+    category?: string | null,
+    qty?: number | string | null,
+    vat?: {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null | null,
+    stock?: number | string | null,
+    deductibility_vat_percentage?: number | string | null
+  }[] | null,
+  payments_list?: {
+    id?: number | string | null,
+    amount?: number | string | null,
+    due_date?: string | null,
+    paid_date?: string | null,
+    payment_terms?: {
+      days?: number | string | null,
+      type?: string | null
+    } | null,
+    status?: string | null,
+    payment_account?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null
+  }[] | null,
+  attachment_url?: string | null,
+  attachment_preview_url?: string | null,
+  auto_calculate?: boolean | null,
+  attachment_token?: string | null,
+  locked?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ei_reception_date?: string | null,
+  is_from_pending_expenses?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCreateInfo
+
+`receivedDocuments.getCreateInfo`
+
+Read the categories, accounts and VAT types you need before you record a document of this type.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.receivedDocuments.getCreateInfo({ company_id: '12345', type: 'expense' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `type` | `expense \| passive_credit_note \| passive_delivery_note \| self_invoice` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  default_values?: {
+    detailed?: boolean | null
+  } | null,
+  items_default_values?: {
+    vat?: number | string | null
+  } | null,
+  countries_list?: string[] | null,
+  currencies_list?: {
+    id?: number | string | null,
+    symbol?: string | null,
+    exchange_rate?: string | null,
+    html_symbol?: string | null
+  }[] | null,
+  categories_list?: string[] | null,
+  payment_accounts_list?: (
+    {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null
+  )[] | null,
+  vat_types_list?: (
+    {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPending
+
+`receivedDocuments.getPending`
+
+Read one document that is waiting to be recorded.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.receivedDocuments.getPending({ company_id: '12345', document_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+| `fields` | `string` | No | — |
+| `fieldset` | `basic \| detailed \| fic_view` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  subject?: string | null,
+  filename?: string | null,
+  type?: string | null,
+  attachment_url?: string | null,
+  amount_gross?: number | string | null,
+  currency?: {
+    id?: number | string | null,
+    symbol?: string | null,
+    exchange_rate?: string | null,
+    html_symbol?: string | null
+  } | null,
+  document_type?: string | null,
+  supplier_name?: string | null,
+  cost_center?: string | null,
+  category?: string | null,
+  other_attachments?: {
+    filename?: string | null,
+    attachment?: string | null
+  }[] | null,
+  emssion_date?: string | null,
+  payments_list?: {
+    amount?: number | string | null,
+    due_date?: string | null,
+    paid_date?: string | null,
+    payment_terms?: {
+      days?: number | string | null,
+      type?: string | null
+    } | null,
+    status?: string | null,
+    paid_with_ts_pay?: boolean | null,
+    payment_account?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null
+  }[] | null,
+  amount_net?: number | string | null,
+  amount_vat?: number | string | null,
+  import_error?: string | null,
+  extracted_data?: {
+    mining?: {
+      save_entity?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`receivedDocuments.list`
+
+List expenses, supplier credit notes or delivery notes you received. Filter with q, for example "date &gt; '2026-01-01'". Raise page up to last_page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.receivedDocuments.list({
+	company_id: '12345',
+	type: 'expense',
+	page: 1,
+	per_page: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `type` | `expense \| passive_credit_note \| passive_delivery_note \| self_invoice` | Yes | — |
+| `fields` | `string` | No | — |
+| `fieldset` | `basic \| detailed \| fic_view` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `q` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number \| string \| null` | No | — |
+| `first_page_url` | `string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `last_page_url` | `string \| null` | No | — |
+| `next_page_url` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `prev_page_url` | `string \| null` | No | — |
+| `to` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entity?: {
+    id?: number | string | null,
+    code?: string | null,
+    name?: string | null,
+    type?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person?: string | null,
+    vat_number?: string | null,
+    tax_code?: string | null,
+    address_street?: string | null,
+    address_postal_code?: string | null,
+    address_city?: string | null,
+    address_province?: string | null,
+    address_extra?: string | null,
+    country?: string | null,
+    country_iso?: string | null,
+    email?: string | null,
+    certified_email?: string | null,
+    phone?: string | null,
+    fax?: string | null,
+    notes?: string | null,
+    default_payment_terms?: number | string | null,
+    default_vat?: {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null | null,
+    default_payment_terms_type?: string | null,
+    default_payment_method?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      is_default?: boolean | null,
+      default_payment_account?: {
+        id?: number | string | null,
+        name?: string | null,
+        type?: string | null,
+        iban?: string | null,
+        sia?: string | null,
+        cuc?: string | null,
+        virtual?: boolean | null
+      } | null | null,
+      details?: {
+        title?: string | null,
+        description?: string | null
+      }[] | null,
+      bank_iban?: string | null,
+      bank_name?: string | null,
+      bank_beneficiary?: string | null,
+      ei_payment_method?: string | null
+    } | null | null,
+    bank_name?: string | null,
+    bank_iban?: string | null,
+    bank_swift_code?: string | null,
+    shipping_address?: string | null,
+    e_invoice?: boolean | null,
+    ei_code?: string | null,
+    has_intent_declaration?: boolean | null,
+    intent_declaration_protocol_number?: string | null,
+    intent_declaration_protocol_date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  date?: string | null,
+  category?: string | null,
+  description?: string | null,
+  amount_net?: number | string | null,
+  amount_vat?: number | string | null,
+  amount_withholding_tax?: number | string | null,
+  amount_other_withholding_tax?: number | string | null,
+  amount_gross?: number | string | null,
+  amortization?: number | string | null,
+  rc_center?: string | null,
+  invoice_number?: string | null,
+  is_marked?: boolean | null,
+  is_detailed?: boolean | null,
+  e_invoice?: boolean | null,
+  next_due_date?: string | null,
+  currency?: {
+    id?: number | string | null,
+    symbol?: string | null,
+    exchange_rate?: string | null,
+    html_symbol?: string | null
+  } | null,
+  tax_deductibility?: number | string | null,
+  vat_deductibility?: number | string | null,
+  items_list?: {
+    id?: number | string | null,
+    product_id?: number | string | null,
+    code?: string | null,
+    name?: string | null,
+    measure?: string | null,
+    net_price?: number | string | null,
+    category?: string | null,
+    qty?: number | string | null,
+    vat?: {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null | null,
+    stock?: number | string | null,
+    deductibility_vat_percentage?: number | string | null
+  }[] | null,
+  payments_list?: {
+    id?: number | string | null,
+    amount?: number | string | null,
+    due_date?: string | null,
+    paid_date?: string | null,
+    payment_terms?: {
+      days?: number | string | null,
+      type?: string | null
+    } | null,
+    status?: string | null,
+    payment_account?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null
+  }[] | null,
+  attachment_url?: string | null,
+  attachment_preview_url?: string | null,
+  auto_calculate?: boolean | null,
+  attachment_token?: string | null,
+  locked?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ei_reception_date?: string | null,
+  is_from_pending_expenses?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPending
+
+`receivedDocuments.listPending`
+
+List documents that arrived but are not recorded yet, by where they came from: agyo for e-invoices, mail or browser. Raise page up to last_page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.receivedDocuments.listPending({
+	company_id: '12345',
+	type: 'agyo',
+	page: 1,
+	per_page: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `type` | `agyo \| mail \| browser` | Yes | — |
+| `fields` | `string` | No | — |
+| `fieldset` | `basic \| detailed \| fic_view` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `q` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number \| string \| null` | No | — |
+| `first_page_url` | `string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `last_page_url` | `string \| null` | No | — |
+| `next_page_url` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `prev_page_url` | `string \| null` | No | — |
+| `to` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  subject?: string | null,
+  filename?: string | null,
+  type?: string | null,
+  attachment_url?: string | null,
+  amount_gross?: number | string | null,
+  currency?: {
+    id?: number | string | null,
+    symbol?: string | null,
+    exchange_rate?: string | null,
+    html_symbol?: string | null
+  } | null,
+  document_type?: string | null,
+  supplier_name?: string | null,
+  cost_center?: string | null,
+  category?: string | null,
+  other_attachments?: {
+    filename?: string | null,
+    attachment?: string | null
+  }[] | null,
+  emssion_date?: string | null,
+  payments_list?: {
+    amount?: number | string | null,
+    due_date?: string | null,
+    paid_date?: string | null,
+    payment_terms?: {
+      days?: number | string | null,
+      type?: string | null
+    } | null,
+    status?: string | null,
+    paid_with_ts_pay?: boolean | null,
+    payment_account?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null
+  }[] | null,
+  amount_net?: number | string | null,
+  amount_vat?: number | string | null,
+  import_error?: string | null,
+  extracted_data?: {
+    mining?: {
+      save_entity?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewTotals
+
+`receivedDocuments.previewTotals`
+
+Work out the totals of a received document you have not saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.receivedDocuments.previewTotals({
+	company_id: '12345',
+	body: {
+		data: {
+			type: 'expense',
+			description: 'Soggiorno di lavoro',
+			amortization: 1,
+			rc_center: '',
+			invoice_number: '',
+			is_marked: false,
+			is_detailed: false,
+			e_invoice: false,
+			created_at: '2021-08-15 14:02:02',
+			updated_at: '2021-08-15 14:02:02',
+			entity: { id: 111, name: 'Hotel Rubino Palace' },
+			date: '2021-08-15',
+			next_due_date: '2021-08-15',
+			currency: { id: 'EUR', exchange_rate: '1.00000', symbol: '€' },
+			amount_net: 592,
+			amount_vat: 10,
+			amount_withholding_tax: 0,
+			amount_other_withholding_tax: 0,
+			tax_deductibility: 50,
+			vat_deductibility: 100,
+			payments_list: [{
+				amount: 592,
+				due_date: '2021-08-15',
+				paid_date: '2021-08-15',
+				id: 777,
+				payment_terms: { days: 0, type: 'standard' },
+				status: 'paid',
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: {
+    id?: number | string | null,
+    type?: expense | passive_credit_note | passive_delivery_note | self_invoice,
+    entity?: {
+      id?: number | string | null,
+      code?: string | null,
+      name?: string | null,
+      type?: company | person | pa | condo | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      contact_person?: string | null,
+      vat_number?: string | null,
+      tax_code?: string | null,
+      address_street?: string | null,
+      address_postal_code?: string | null,
+      address_city?: string | null,
+      address_province?: string | null,
+      address_extra?: string | null,
+      country?: string | null,
+      country_iso?: string | null,
+      email?: string | null,
+      certified_email?: string | null,
+      phone?: string | null,
+      fax?: string | null,
+      notes?: string | null,
+      default_payment_terms?: number | null,
+      default_vat?: {
+        id?: number | string | null,
+        value?: number | null,
+        description?: string | null,
+        notes?: string | null,
+        e_invoice?: boolean | string | null,
+        ei_type?: string | number | null,
+        ei_description?: string | null,
+        editable?: boolean | null,
+        is_disabled?: boolean | null,
+        default?: boolean | null
+      } | null,
+      default_payment_terms_type?: standard | end_of_month,
+      default_payment_method?: {
+        id?: number | string | null,
+        name?: string | null,
+        type?: standard | riba,
+        is_default?: boolean | null,
+        default_payment_account?: {
+          id?: number | string | null,
+          name?: string | null,
+          type?: standard | bank,
+          iban?: string | null,
+          sia?: string | null,
+          cuc?: string | null,
+          virtual?: boolean | null
+        } | null | null,
+        details?: {
+          title?: string | null,
+          description?: string | null
+        }[] | null,
+        bank_iban?: string | null,
+        bank_name?: string | null,
+        bank_beneficiary?: string | null,
+        ei_payment_method?: string | null
+      } | null | null,
+      bank_name?: string | null,
+      bank_iban?: string | null,
+      bank_swift_code?: string | null,
+      shipping_address?: string | null,
+      e_invoice?: boolean | null,
+      ei_code?: string | null,
+      has_intent_declaration?: boolean | null,
+      intent_declaration_protocol_number?: string | null,
+      intent_declaration_protocol_date?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    },
+    date?: string | null,
+    category?: string | null,
+    description?: string | null,
+    amount_net?: number | null,
+    amount_vat?: number | null,
+    amount_withholding_tax?: number | null,
+    amount_other_withholding_tax?: number | null,
+    amount_gross?: number | null,
+    amortization?: number | null,
+    rc_center?: string | null,
+    invoice_number?: string | null,
+    is_marked?: boolean | null,
+    is_detailed?: boolean | null,
+    e_invoice?: boolean | null,
+    next_due_date?: string | null,
+    currency?: {
+      id?: number | string | null,
+      symbol?: string | null,
+      exchange_rate?: string | null,
+      html_symbol?: string | null
+    },
+    tax_deductibility?: number | null,
+    vat_deductibility?: number | null,
+    items_list?: {
+      id?: number | string | null,
+      product_id?: number | string | null,
+      code?: string | null,
+      name?: string | null,
+      measure?: string | null,
+      net_price?: number | null,
+      category?: string | null,
+      qty?: number | null,
+      vat?: {
+        id?: number | string | null,
+        value?: number | null,
+        description?: string | null,
+        notes?: string | null,
+        e_invoice?: boolean | string | null,
+        ei_type?: string | number | null,
+        ei_description?: string | null,
+        editable?: boolean | null,
+        is_disabled?: boolean | null,
+        default?: boolean | null
+      } | null,
+      stock?: number | null,
+      deductibility_vat_percentage?: number | null
+    }[] | null,
+    payments_list?: {
+      id?: number | string | null,
+      amount?: number | null,
+      due_date?: string | null,
+      paid_date?: string | null,
+      payment_terms?: {
+        days?: number | null,
+        type?: standard | end_of_month
+      } | null,
+      status?: string | null,
+      payment_account?: {
+        id?: number | string | null,
+        name?: string | null,
+        type?: standard | bank,
+        iban?: string | null,
+        sia?: string | null,
+        cuc?: string | null,
+        virtual?: boolean | null
+      } | null | null
+    }[] | null,
+    attachment_url?: string | null,
+    attachment_preview_url?: string | null,
+    auto_calculate?: boolean | null,
+    attachment_token?: string | null,
+    locked?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    ei_reception_date?: string | null,
+    is_from_pending_expenses?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount_net?: number | string | null,
+  amount_vat?: number | string | null,
+  amount_gross?: number | string | null,
+  amount_withholding_tax?: number | string | null,
+  amount_other_withholding_tax?: number | string | null,
+  amount_due?: number | string | null,
+  payments_sum?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewUpdatedTotals
+
+`receivedDocuments.previewUpdatedTotals`
+
+Work out the totals a saved received document would have with your changes. Nothing is saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.receivedDocuments.previewUpdatedTotals({
+	company_id: '12345',
+	document_id: 1,
+	body: {
+		data: { amount_vat: 20 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: {
+    id?: number | string | null,
+    type?: expense | passive_credit_note | passive_delivery_note | self_invoice,
+    entity?: {
+      id?: number | string | null,
+      code?: string | null,
+      name?: string | null,
+      type?: company | person | pa | condo | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      contact_person?: string | null,
+      vat_number?: string | null,
+      tax_code?: string | null,
+      address_street?: string | null,
+      address_postal_code?: string | null,
+      address_city?: string | null,
+      address_province?: string | null,
+      address_extra?: string | null,
+      country?: string | null,
+      country_iso?: string | null,
+      email?: string | null,
+      certified_email?: string | null,
+      phone?: string | null,
+      fax?: string | null,
+      notes?: string | null,
+      default_payment_terms?: number | null,
+      default_vat?: {
+        id?: number | string | null,
+        value?: number | null,
+        description?: string | null,
+        notes?: string | null,
+        e_invoice?: boolean | string | null,
+        ei_type?: string | number | null,
+        ei_description?: string | null,
+        editable?: boolean | null,
+        is_disabled?: boolean | null,
+        default?: boolean | null
+      } | null,
+      default_payment_terms_type?: standard | end_of_month,
+      default_payment_method?: {
+        id?: number | string | null,
+        name?: string | null,
+        type?: standard | riba,
+        is_default?: boolean | null,
+        default_payment_account?: {
+          id?: number | string | null,
+          name?: string | null,
+          type?: standard | bank,
+          iban?: string | null,
+          sia?: string | null,
+          cuc?: string | null,
+          virtual?: boolean | null
+        } | null | null,
+        details?: {
+          title?: string | null,
+          description?: string | null
+        }[] | null,
+        bank_iban?: string | null,
+        bank_name?: string | null,
+        bank_beneficiary?: string | null,
+        ei_payment_method?: string | null
+      } | null | null,
+      bank_name?: string | null,
+      bank_iban?: string | null,
+      bank_swift_code?: string | null,
+      shipping_address?: string | null,
+      e_invoice?: boolean | null,
+      ei_code?: string | null,
+      has_intent_declaration?: boolean | null,
+      intent_declaration_protocol_number?: string | null,
+      intent_declaration_protocol_date?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    },
+    date?: string | null,
+    category?: string | null,
+    description?: string | null,
+    amount_net?: number | null,
+    amount_vat?: number | null,
+    amount_withholding_tax?: number | null,
+    amount_other_withholding_tax?: number | null,
+    amount_gross?: number | null,
+    amortization?: number | null,
+    rc_center?: string | null,
+    invoice_number?: string | null,
+    is_marked?: boolean | null,
+    is_detailed?: boolean | null,
+    e_invoice?: boolean | null,
+    next_due_date?: string | null,
+    currency?: {
+      id?: number | string | null,
+      symbol?: string | null,
+      exchange_rate?: string | null,
+      html_symbol?: string | null
+    },
+    tax_deductibility?: number | null,
+    vat_deductibility?: number | null,
+    items_list?: {
+      id?: number | string | null,
+      product_id?: number | string | null,
+      code?: string | null,
+      name?: string | null,
+      measure?: string | null,
+      net_price?: number | null,
+      category?: string | null,
+      qty?: number | null,
+      vat?: {
+        id?: number | string | null,
+        value?: number | null,
+        description?: string | null,
+        notes?: string | null,
+        e_invoice?: boolean | string | null,
+        ei_type?: string | number | null,
+        ei_description?: string | null,
+        editable?: boolean | null,
+        is_disabled?: boolean | null,
+        default?: boolean | null
+      } | null,
+      stock?: number | null,
+      deductibility_vat_percentage?: number | null
+    }[] | null,
+    payments_list?: {
+      id?: number | string | null,
+      amount?: number | null,
+      due_date?: string | null,
+      paid_date?: string | null,
+      payment_terms?: {
+        days?: number | null,
+        type?: standard | end_of_month
+      } | null,
+      status?: string | null,
+      payment_account?: {
+        id?: number | string | null,
+        name?: string | null,
+        type?: standard | bank,
+        iban?: string | null,
+        sia?: string | null,
+        cuc?: string | null,
+        virtual?: boolean | null
+      } | null | null
+    }[] | null,
+    attachment_url?: string | null,
+    attachment_preview_url?: string | null,
+    auto_calculate?: boolean | null,
+    attachment_token?: string | null,
+    locked?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    ei_reception_date?: string | null,
+    is_from_pending_expenses?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount_net?: number | string | null,
+  amount_vat?: number | string | null,
+  amount_gross?: number | string | null,
+  amount_withholding_tax?: number | string | null,
+  amount_other_withholding_tax?: number | string | null,
+  amount_due?: number | string | null,
+  payments_sum?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`receivedDocuments.update`
+
+Change a received document. The items and payments you send replace the saved ones. Read it first and send the whole record: Fatture in Cloud does not say what happens to fields you leave out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fattureincloud.api.receivedDocuments.update({
+	company_id: '12345',
+	document_id: 1,
+	body: {
+		data: {
+			type: 'expense',
+			description: 'Soggiorno di lavoro',
+			amortization: 1,
+			rc_center: '',
+			invoice_number: '',
+			is_marked: false,
+			is_detailed: false,
+			e_invoice: false,
+			entity: { id: 111, name: 'Hotel Rubino Palace' },
+			date: '2021-08-15',
+			next_due_date: '2021-08-15',
+			currency: { id: 'EUR', exchange_rate: '1.00000', symbol: '€' },
+			amount_net: 592,
+			amount_vat: 0,
+			amount_gross: 592,
+			amount_withholding_tax: 0,
+			amount_other_withholding_tax: 0,
+			tax_deductibility: 50,
+			vat_deductibility: 100,
+			payments_list: [{
+				amount: 592,
+				due_date: '2021-08-15',
+				paid_date: '2021-08-15',
+				id: 777,
+				payment_terms: { days: 0, type: 'standard' },
+				status: 'paid',
+				payment_account: { id: 222, name: 'Contanti', virtual: false },
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: {
+    id?: number | string | null,
+    type?: expense | passive_credit_note | passive_delivery_note | self_invoice,
+    entity?: {
+      id?: number | string | null,
+      code?: string | null,
+      name?: string | null,
+      type?: company | person | pa | condo | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      contact_person?: string | null,
+      vat_number?: string | null,
+      tax_code?: string | null,
+      address_street?: string | null,
+      address_postal_code?: string | null,
+      address_city?: string | null,
+      address_province?: string | null,
+      address_extra?: string | null,
+      country?: string | null,
+      country_iso?: string | null,
+      email?: string | null,
+      certified_email?: string | null,
+      phone?: string | null,
+      fax?: string | null,
+      notes?: string | null,
+      default_payment_terms?: number | null,
+      default_vat?: {
+        id?: number | string | null,
+        value?: number | null,
+        description?: string | null,
+        notes?: string | null,
+        e_invoice?: boolean | string | null,
+        ei_type?: string | number | null,
+        ei_description?: string | null,
+        editable?: boolean | null,
+        is_disabled?: boolean | null,
+        default?: boolean | null
+      } | null,
+      default_payment_terms_type?: standard | end_of_month,
+      default_payment_method?: {
+        id?: number | string | null,
+        name?: string | null,
+        type?: standard | riba,
+        is_default?: boolean | null,
+        default_payment_account?: {
+          id?: number | string | null,
+          name?: string | null,
+          type?: standard | bank,
+          iban?: string | null,
+          sia?: string | null,
+          cuc?: string | null,
+          virtual?: boolean | null
+        } | null | null,
+        details?: {
+          title?: string | null,
+          description?: string | null
+        }[] | null,
+        bank_iban?: string | null,
+        bank_name?: string | null,
+        bank_beneficiary?: string | null,
+        ei_payment_method?: string | null
+      } | null | null,
+      bank_name?: string | null,
+      bank_iban?: string | null,
+      bank_swift_code?: string | null,
+      shipping_address?: string | null,
+      e_invoice?: boolean | null,
+      ei_code?: string | null,
+      has_intent_declaration?: boolean | null,
+      intent_declaration_protocol_number?: string | null,
+      intent_declaration_protocol_date?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    },
+    date?: string | null,
+    category?: string | null,
+    description?: string | null,
+    amount_net?: number | null,
+    amount_vat?: number | null,
+    amount_withholding_tax?: number | null,
+    amount_other_withholding_tax?: number | null,
+    amount_gross?: number | null,
+    amortization?: number | null,
+    rc_center?: string | null,
+    invoice_number?: string | null,
+    is_marked?: boolean | null,
+    is_detailed?: boolean | null,
+    e_invoice?: boolean | null,
+    next_due_date?: string | null,
+    currency?: {
+      id?: number | string | null,
+      symbol?: string | null,
+      exchange_rate?: string | null,
+      html_symbol?: string | null
+    },
+    tax_deductibility?: number | null,
+    vat_deductibility?: number | null,
+    items_list?: {
+      id?: number | string | null,
+      product_id?: number | string | null,
+      code?: string | null,
+      name?: string | null,
+      measure?: string | null,
+      net_price?: number | null,
+      category?: string | null,
+      qty?: number | null,
+      vat?: {
+        id?: number | string | null,
+        value?: number | null,
+        description?: string | null,
+        notes?: string | null,
+        e_invoice?: boolean | string | null,
+        ei_type?: string | number | null,
+        ei_description?: string | null,
+        editable?: boolean | null,
+        is_disabled?: boolean | null,
+        default?: boolean | null
+      } | null,
+      stock?: number | null,
+      deductibility_vat_percentage?: number | null
+    }[] | null,
+    payments_list?: {
+      id?: number | string | null,
+      amount?: number | null,
+      due_date?: string | null,
+      paid_date?: string | null,
+      payment_terms?: {
+        days?: number | null,
+        type?: standard | end_of_month
+      } | null,
+      status?: string | null,
+      payment_account?: {
+        id?: number | string | null,
+        name?: string | null,
+        type?: standard | bank,
+        iban?: string | null,
+        sia?: string | null,
+        cuc?: string | null,
+        virtual?: boolean | null
+      } | null | null
+    }[] | null,
+    attachment_url?: string | null,
+    attachment_preview_url?: string | null,
+    auto_calculate?: boolean | null,
+    attachment_token?: string | null,
+    locked?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    ei_reception_date?: string | null,
+    is_from_pending_expenses?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entity?: {
+    id?: number | string | null,
+    code?: string | null,
+    name?: string | null,
+    type?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person?: string | null,
+    vat_number?: string | null,
+    tax_code?: string | null,
+    address_street?: string | null,
+    address_postal_code?: string | null,
+    address_city?: string | null,
+    address_province?: string | null,
+    address_extra?: string | null,
+    country?: string | null,
+    country_iso?: string | null,
+    email?: string | null,
+    certified_email?: string | null,
+    phone?: string | null,
+    fax?: string | null,
+    notes?: string | null,
+    default_payment_terms?: number | string | null,
+    default_vat?: {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null | null,
+    default_payment_terms_type?: string | null,
+    default_payment_method?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      is_default?: boolean | null,
+      default_payment_account?: {
+        id?: number | string | null,
+        name?: string | null,
+        type?: string | null,
+        iban?: string | null,
+        sia?: string | null,
+        cuc?: string | null,
+        virtual?: boolean | null
+      } | null | null,
+      details?: {
+        title?: string | null,
+        description?: string | null
+      }[] | null,
+      bank_iban?: string | null,
+      bank_name?: string | null,
+      bank_beneficiary?: string | null,
+      ei_payment_method?: string | null
+    } | null | null,
+    bank_name?: string | null,
+    bank_iban?: string | null,
+    bank_swift_code?: string | null,
+    shipping_address?: string | null,
+    e_invoice?: boolean | null,
+    ei_code?: string | null,
+    has_intent_declaration?: boolean | null,
+    intent_declaration_protocol_number?: string | null,
+    intent_declaration_protocol_date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  date?: string | null,
+  category?: string | null,
+  description?: string | null,
+  amount_net?: number | string | null,
+  amount_vat?: number | string | null,
+  amount_withholding_tax?: number | string | null,
+  amount_other_withholding_tax?: number | string | null,
+  amount_gross?: number | string | null,
+  amortization?: number | string | null,
+  rc_center?: string | null,
+  invoice_number?: string | null,
+  is_marked?: boolean | null,
+  is_detailed?: boolean | null,
+  e_invoice?: boolean | null,
+  next_due_date?: string | null,
+  currency?: {
+    id?: number | string | null,
+    symbol?: string | null,
+    exchange_rate?: string | null,
+    html_symbol?: string | null
+  } | null,
+  tax_deductibility?: number | string | null,
+  vat_deductibility?: number | string | null,
+  items_list?: {
+    id?: number | string | null,
+    product_id?: number | string | null,
+    code?: string | null,
+    name?: string | null,
+    measure?: string | null,
+    net_price?: number | string | null,
+    category?: string | null,
+    qty?: number | string | null,
+    vat?: {
+      id?: number | string | null,
+      value?: number | string | null,
+      description?: string | null,
+      notes?: string | null,
+      e_invoice?: boolean | string | null,
+      ei_type?: string | number | null,
+      ei_description?: string | null,
+      editable?: boolean | null,
+      is_disabled?: boolean | null,
+      default?: boolean | null
+    } | null | null,
+    stock?: number | string | null,
+    deductibility_vat_percentage?: number | string | null
+  }[] | null,
+  payments_list?: {
+    id?: number | string | null,
+    amount?: number | string | null,
+    due_date?: string | null,
+    paid_date?: string | null,
+    payment_terms?: {
+      days?: number | string | null,
+      type?: string | null
+    } | null,
+    status?: string | null,
+    payment_account?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null
+  }[] | null,
+  attachment_url?: string | null,
+  attachment_preview_url?: string | null,
+  auto_calculate?: boolean | null,
+  attachment_token?: string | null,
+  locked?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ei_reception_date?: string | null,
+  is_from_pending_expenses?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadAttachment
+
+`receivedDocuments.uploadAttachment`
+
+Upload a file up to 25 MB (PNG, JPG, GIF, PDF, ZIP, XLS, XLSX, DOC or DOCX). It is attached once you pass the returned attachment_token to receivedDocuments.create or receivedDocuments.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.fattureincloud.api.receivedDocuments.uploadAttachment({ company_id: 12345, file: 'https://example.org/receipt.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachment_token: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

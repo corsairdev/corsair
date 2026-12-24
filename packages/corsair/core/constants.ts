@@ -550,6 +550,7 @@ export const BaseProviders = [
 	'fastly',
 	'fathom',
 	'fathomai',
+	'fattureincloud',
 	'favro',
 	'feedbin',
 	'feathery',
@@ -2334,6 +2335,7 @@ export const ProviderDisplayNames = {
 	fastly: 'Fastly',
 	fathom: 'Fathom',
 	fathomai: 'Fathom AI Notetaker',
+	fattureincloud: 'Fatture in Cloud',
 	favro: 'Favro',
 	feedbin: 'Feedbin',
 	feathery: 'Feathery',
@@ -4125,6 +4127,7 @@ export type AllProviders =
 	| 'fastly'
 	| 'fathom'
 	| 'fathomai'
+	| 'fattureincloud'
 	| 'favro'
 	| 'feedbin'
 	| 'feathery'

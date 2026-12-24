@@ -1,0 +1,206 @@
+---
+title: "Fatture in Cloud plugin"
+sidebarTitle: "Overview"
+description: "Manage invoices, e-invoices, expenses, receipts, clients, suppliers, products, payments and taxes in Fatture in Cloud, and get signed events."
+---
+
+Use **Fatture in Cloud** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a **public** app in the [Fatture in Cloud developer area](https://developers.fattureincloud.it/docs/basics/create-an-app) with the redirect URL Corsair shows you, then save its client ID and client secret and sign in. API access must be active on the company you connect.
+
+Start with `user.listCompanies`: almost every operation needs a `company_id`. Lists return 5 rows a page unless you set `per_page` (up to 100). Raise `page` until `last_page`.
+
+To issue an e-invoice, call `issuedDocuments.previewTotals`, then `issuedDocuments.create` with `e_invoice: true`, `eInvoices.verifyXml` and `eInvoices.send`. Creating a document never sends it. To turn a quote into an invoice, pass the full reply of `issuedDocuments.previewTransform` to `issuedDocuments.create`, `options` included.
+
+Upload a file first with `uploadAttachment`, then pass its `attachment_token` when you create or edit the record.
+
+Fatture in Cloud allows 1,000 calls an hour and 40,000 a month for each company and app. Over the limit it answers 403 or 429 and says how long to wait.
+
+**Webhooks.** Notices are signed with Fatture in Cloud's own key and carry record IDs only. Set `webhookSecret` to the https address you registered: Corsair refuses a notice signed for another address. Before the first notice, Fatture in Cloud sends a **GET** request with a challenge. Answer it from your own route with `webhookContract.handshake`, or call `subscriptions.verify` to have it sent again.
+
+**What you get:**
+
+- 123 typed API operations
+- 78 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/fattureincloud better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/fattureincloud better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/fattureincloud better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/fattureincloud better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { fattureincloud } from '@corsair-dev/fattureincloud';
+
+export const corsair = createCorsair({
+	plugins: [
+		fattureincloud({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Create a public app at developers.fattureincloud.it with the redirect URL shown here. Copy its client ID and client secret.
+
+```ts
+fattureincloud({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+One-click sign-in needs a Corsair app registered with Fatture in Cloud. Use your own app until Hub offers it.
+
+```ts
+fattureincloud({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'fattureincloud',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the companies the signed-in user can open**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fattureincloud.api.user.listCompanies({});
+```
+
+
+**Add a client**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fattureincloud.api.clients.create({
+	company_id: '12345',
+	body: {
+		data: {
+			code: 'AE86',
+			name: 'Avv. Maria Rossi',
+			type: 'person',
+			first_name: 'Maria',
+			last_name: 'Rossi',
+			contact_person: '',
+			vat_number: 'IT12345640962',
+			tax_code: 'BLTGNI5ABCDA794E',
+			address_street: 'Via Roma, 1',
+			address_postal_code: '20900',
+			address_city: 'Milano',
+			address_province: 'MI',
+			address_extra: '',
+			country: 'Italia',
+			email: 'maria.rossi@example.com',
+			certified_email: 'maria.rossi@pec.example.com',
+			phone: '1234567890',
+			fax: '',
+			notes: '',
+			default_payment_terms: 1,
+			default_payment_terms_type: 'standard',
+			bank_name: 'Indesa',
+			bank_iban: 'IT40P123456781000000123456',
+			bank_swift_code: 'AK86PCT',
+			shipping_address: 'Corso Magellano 4',
+			e_invoice: true,
+			ei_code: '111111',
+			default_vat: {
+				id: 54321,
+				value: 45,
+				description: '',
+				is_disabled: false,
+			},
+			price_list_id: '10',
+		},
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/fattureincloud/api) page.
+
+## Webhooks
+
+This plugin registers **78** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/fattureincloud/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/fattureincloud/api">
+    Every `fattureincloud.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/fattureincloud/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

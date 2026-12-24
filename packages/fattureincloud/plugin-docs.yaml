@@ -1,0 +1,1082 @@
+displayName: Fatture in Cloud
+domain: fattureincloud.it
+description: Manage invoices, e-invoices, expenses, receipts, clients, suppliers, products, payments and taxes in Fatture in Cloud, and get signed events.
+category: finance
+docsUrl: https://developers.fattureincloud.it/
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: Create a public app at developers.fattureincloud.it with the redirect URL shown here. Copy its client ID and client secret.
+  managed: One-click sign-in needs a Corsair app registered with Fatture in Cloud. Use your own app until Hub offers it.
+overviewNote: 'Create a **public** app in the [Fatture in Cloud developer area](https://developers.fattureincloud.it/docs/basics/create-an-app) with the redirect URL Corsair
+  shows you, then save its client ID and client secret and sign in. API access must be active on the company you connect.
+
+
+  Start with `user.listCompanies`: almost every operation needs a `company_id`. Lists return 5 rows a page unless you set `per_page` (up to 100). Raise `page` until `last_page`.
+
+
+  To issue an e-invoice, call `issuedDocuments.previewTotals`, then `issuedDocuments.create` with `e_invoice: true`, `eInvoices.verifyXml` and `eInvoices.send`. Creating a
+  document never sends it. To turn a quote into an invoice, pass the full reply of `issuedDocuments.previewTransform` to `issuedDocuments.create`, `options` included.
+
+
+  Upload a file first with `uploadAttachment`, then pass its `attachment_token` when you create or edit the record.
+
+
+  Fatture in Cloud allows 1,000 calls an hour and 40,000 a month for each company and app. Over the limit it answers 403 or 429 and says how long to wait.
+
+
+  **Webhooks.** Notices are signed with Fatture in Cloud''s own key and carry record IDs only. Set `webhookSecret` to the https address you registered: Corsair refuses a notice
+  signed for another address. Before the first notice, Fatture in Cloud sends a **GET** request with a challenge. Answer it from your own route with `webhookContract.handshake`,
+  or call `subscriptions.verify` to have it sent again.'
+examples:
+  read:
+    path: user.listCompanies
+    title: List the companies the signed-in user can open
+    args: {}
+  write:
+    path: clients.create
+    title: Add a client
+    args:
+      company_id: '12345'
+      body:
+        data:
+          code: AE86
+          name: Avv. Maria Rossi
+          type: person
+          first_name: Maria
+          last_name: Rossi
+          contact_person: ''
+          vat_number: IT12345640962
+          tax_code: BLTGNI5ABCDA794E
+          address_street: Via Roma, 1
+          address_postal_code: '20900'
+          address_city: Milano
+          address_province: MI
+          address_extra: ''
+          country: Italia
+          email: maria.rossi@example.com
+          certified_email: maria.rossi@pec.example.com
+          phone: '1234567890'
+          fax: ''
+          notes: ''
+          default_payment_terms: 1
+          default_payment_terms_type: standard
+          bank_name: Indesa
+          bank_iban: IT40P123456781000000123456
+          bank_swift_code: AK86PCT
+          shipping_address: Corso Magellano 4
+          e_invoice: true
+          ei_code: '111111'
+          default_vat:
+            id: 54321
+            value: 45
+            description: ''
+            is_disabled: false
+          price_list_id: '10'
+apiExamples:
+  company.get:
+    args:
+      company_id: '12345'
+  company.getPlanUsage:
+    args:
+      company_id: '12345'
+      category: clients
+  company.getTaxProfile:
+    args:
+      company_id: '12345'
+  clients.list:
+    args:
+      company_id: '12345'
+      page: 1
+      per_page: 5
+  clients.get:
+    args:
+      company_id: '12345'
+      client_id: 1
+  clients.create:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          code: AE86
+          name: Avv. Maria Rossi
+          type: person
+          first_name: Maria
+          last_name: Rossi
+          contact_person: ''
+          vat_number: IT12345640962
+          tax_code: BLTGNI5ABCDA794E
+          address_street: Via Roma, 1
+          address_postal_code: '20900'
+          address_city: Milano
+          address_province: MI
+          address_extra: ''
+          country: Italia
+          email: maria.rossi@example.com
+          certified_email: maria.rossi@pec.example.com
+          phone: '1234567890'
+          fax: ''
+          notes: ''
+          default_payment_terms: 1
+          default_payment_terms_type: standard
+          bank_name: Indesa
+          bank_iban: IT40P123456781000000123456
+          bank_swift_code: AK86PCT
+          shipping_address: Corso Magellano 4
+          e_invoice: true
+          ei_code: '111111'
+          default_vat:
+            id: 54321
+            value: 45
+            description: ''
+            is_disabled: false
+          price_list_id: '10'
+  clients.update:
+    args:
+      company_id: '12345'
+      client_id: 1
+      body:
+        data:
+          code: AE86
+          name: Avv. Maria Rossi
+          type: person
+          first_name: Maria
+          last_name: Rossi
+          contact_person: ''
+          vat_number: IT12345640962
+          tax_code: BLTGNI5ABCDA794E
+          address_street: Via Roma, 1
+          address_postal_code: '20900'
+          address_city: Milano
+          address_province: MI
+          address_extra: ''
+          country: Italia
+          email: maria.rossi@example.com
+          certified_email: maria.rossi@pec.example.com
+          phone: '1234567890'
+          fax: ''
+          notes: ''
+          default_payment_terms: 1
+          default_payment_terms_type: standard
+          bank_name: Indesa
+          bank_iban: IT40P123456781000000123456
+          bank_swift_code: AK86PCT
+          shipping_address: Corso Magellano 4
+          e_invoice: true
+          ei_code: '111111'
+          default_vat:
+            id: 54321
+            value: 45
+            description: ''
+            is_disabled: false
+          price_list_id: '10'
+  clients.delete:
+    args:
+      company_id: '12345'
+      client_id: 1
+  suppliers.list:
+    args:
+      company_id: '12345'
+      page: 1
+      per_page: 5
+  suppliers.get:
+    args:
+      company_id: '12345'
+      supplier_id: 1
+  suppliers.create:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          id: 12345
+          code: AE86
+          name: Mario Rossi S.R.L.
+          type: company
+          first_name: Mario
+          last_name: Rossi
+          contact_person: ''
+          vat_number: '111222333'
+          tax_code: '111122233'
+          address_street: Corso Magellano, 46
+          address_postal_code: '20146'
+          address_city: Milano
+          address_province: MI
+          address_extra: ''
+          country: Italia
+          email: mario.rossi@example.com
+          certified_email: mario.rossi@pec.example.com
+          phone: '1234567890'
+          fax: '123456789'
+          notes: ''
+  suppliers.update:
+    args:
+      company_id: '12345'
+      supplier_id: 1
+      body:
+        data:
+          id: 12345
+          code: AE86
+          name: Mario Rossi S.R.L.
+          type: company
+          first_name: Mario
+          last_name: Rossi
+          contact_person: ''
+          vat_number: '111222333'
+          tax_code: '111122233'
+          address_street: Corso Magellano, 46
+          address_postal_code: '20146'
+          address_city: Milano
+          address_province: MI
+          address_extra: ''
+          country: Italia
+          email: mario.rossi@example.com
+          certified_email: mario.rossi@pec.example.com
+          phone: '1234567890'
+          fax: '123456789'
+          notes: ''
+  suppliers.delete:
+    args:
+      company_id: '12345'
+      supplier_id: 1
+  clients.getCreateInfo:
+    args:
+      company_id: '12345'
+  products.list:
+    args:
+      company_id: '12345'
+      page: 1
+      per_page: 5
+  products.get:
+    args:
+      company_id: '12345'
+      product_id: 1
+  products.create:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          name: Tavolo di marmo
+          code: TAVOLO003
+          net_price: 240
+          net_cost: 0
+          measure: ''
+          description: Tavolo in marmo pregiato
+          category: arredamento
+          in_stock: true
+          default_vat:
+            id: 3
+            value: 22
+            description: Non imponibile art. 123
+            notes: IVA non imponibile ai sensi dell'articolo 123, comma 2
+            is_disabled: false
+  products.update:
+    args:
+      company_id: '12345'
+      product_id: 1
+      body:
+        data:
+          name: Tavolo di marmo
+          code: TAVOLO003
+          net_price: 240
+          net_cost: 0
+          measure: ''
+          description: Tavolo in marmo pregiato
+          category: arredamento
+          in_stock: true
+          default_vat:
+            id: 3
+            value: 22
+            description: Non imponibile art. 123
+            notes: IVA non imponibile ai sensi dell'articolo 123, comma 2
+            is_disabled: false
+  products.delete:
+    args:
+      company_id: '12345'
+      product_id: 1
+  issuedDocuments.list:
+    args:
+      company_id: '12345'
+      type: invoice
+      page: 1
+      per_page: 5
+  issuedDocuments.get:
+    args:
+      company_id: '12345'
+      document_id: 1
+  issuedDocuments.create:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          type: receipt
+          numeration: rec123
+          subject: ''
+          visible_subject: ''
+          amount_net: 68.18
+          amount_vat: 6.82
+          amount_due_discount: 0
+          entity:
+            id: 54321
+            name: Mary Red S.r.L.
+            vat_number: IT05432181211
+            tax_code: IT05432181211
+            address_street: Via Italia, 66
+            address_postal_code: '20900'
+            address_city: Milano
+            address_province: MI
+            address_extra: ''
+            country: Italia
+            certified_email: mary@pec.red.com
+            ei_code: ABCXCR1
+          date: '2021-08-20'
+          number: 1
+          next_due_date: '2021-12-31'
+          attachment_token: ypbqqe4u8w8bdabcd5fd5b1a
+          items_list:
+          - product_id: 333
+            code: SG3
+            name: Soggiorno
+            measure: ''
+            net_price: 68.18182
+            category: ''
+            id: 277875565
+            gross_price: 75
+            apply_withholding_taxes: true
+            discount: 0
+            discount_highlight: false
+            in_dn: false
+            qty: 1
+            vat:
+              id: 3
+              value: 10
+              description: ''
+            stock: true
+            description: ''
+            not_taxable: false
+          payments_list:
+          - amount: 75
+            due_date: '2020-08-23'
+            id: 444
+            payment_terms:
+              days: 0
+              type: standard
+            status: not_paid
+          payment_method:
+            id: 4
+          price_list_id: '10'
+  issuedDocuments.update:
+    args:
+      company_id: '12345'
+      document_id: 1
+      body:
+        data:
+          type: receipt
+          numeration: rec123
+          subject: ''
+          visible_subject: ''
+          amount_net: 68.18
+          amount_vat: 6.82
+          amount_due_discount: 0
+          entity:
+            id: 54321
+            name: Mary Red S.r.L.
+            vat_number: IT05432181211
+            tax_code: IT05432181211
+            address_street: Via Italia, 66
+            address_postal_code: '20900'
+            address_city: Milano
+            address_province: MI
+            address_extra: ''
+            country: Italia
+            certified_email: mary@pec.red.com
+            ei_code: ABCXCR1
+          date: '2021-08-20'
+          number: 1
+          next_due_date: '2021-12-31'
+          attachment_token: ypbqqe4u8w8bdabcd5fd5b1a
+          items_list:
+          - product_id: 333
+            code: SG3
+            name: Soggiorno
+            measure: ''
+            net_price: 68.18182
+            category: ''
+            id: 277875565
+            gross_price: 75
+            apply_withholding_taxes: true
+            discount: 0
+            discount_highlight: false
+            in_dn: false
+            qty: 1
+            vat:
+              id: 3
+              value: 10
+              description: ''
+            stock: true
+            description: ''
+            not_taxable: false
+          payments_list:
+          - amount: 75
+            due_date: '2020-08-23'
+            id: 444
+            payment_terms:
+              days: 0
+              type: standard
+            status: not_paid
+  issuedDocuments.delete:
+    args:
+      company_id: '12345'
+      document_id: 1
+  issuedDocuments.previewUpdatedTotals:
+    args:
+      company_id: '12345'
+      document_id: 1
+      body:
+        data:
+          rivalsa: 20
+  issuedDocuments.deleteAttachment:
+    args:
+      company_id: '12345'
+      document_id: 1
+  issuedDocuments.getCreateInfo:
+    args:
+      company_id: '12345'
+      type: invoice
+  issuedDocuments.previewTransform:
+    args:
+      company_id: '12345'
+      original_document_id: 1
+      new_type: sample
+  issuedDocuments.previewJoin:
+    args:
+      company_id: '12345'
+      ids: 1,2,3,4
+      type: orders
+      group: 1
+  issuedDocuments.getEmail:
+    args:
+      company_id: '12345'
+      document_id: 1
+  issuedDocuments.sendEmail:
+    args:
+      company_id: '12345'
+      document_id: 1
+      body:
+        data:
+          sender_email: mariorossi@fattureincloud.it
+          recipient_email: mary.red@example.com
+          subject: Nostra pro forma nr. 1
+          body: Gentile Mario Rossi,<br>per vedere la nostra pro forma di  o per scaricarne una copia in versione PDF prema sul bottone sottostante.<br><br>{{allegati}}<br><br>Cordiali
+            saluti,<br><b>Mario Rossi</b>
+          include:
+            document: false
+            delivery_note: false
+            attachment: false
+            accompanying_invoice: false
+          attach_pdf: true
+          send_copy: false
+  eInvoices.send:
+    args:
+      company_id: '12345'
+      document_id: 1
+      body:
+        data:
+          withholding_tax_causal: causale
+  eInvoices.verifyXml:
+    args:
+      company_id: '12345'
+      document_id: 1
+  eInvoices.getRejectionReason:
+    args:
+      company_id: '12345'
+      document_id: 1
+  receivedDocuments.list:
+    args:
+      company_id: '12345'
+      type: expense
+      page: 1
+      per_page: 5
+  receivedDocuments.get:
+    args:
+      company_id: '12345'
+      document_id: 1
+  receivedDocuments.create:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          type: expense
+          description: Soggiorno di lavoro
+          amortization: 1
+          rc_center: ''
+          invoice_number: ''
+          is_marked: false
+          is_detailed: false
+          e_invoice: false
+          entity:
+            id: 111
+            name: Hotel Rubino Palace
+          date: '2021-08-15'
+          next_due_date: '2021-08-15'
+          currency:
+            id: EUR
+            exchange_rate: '1.00000'
+            symbol: €
+          amount_net: 592
+          amount_vat: 0
+          amount_gross: 592
+          amount_withholding_tax: 0
+          amount_other_withholding_tax: 0
+          tax_deductibility: 50
+          vat_deductibility: 100
+          payments_list:
+          - amount: 592
+            due_date: '2021-08-15'
+            paid_date: '2021-08-15'
+            id: 777
+            payment_terms:
+              days: 0
+              type: standard
+            status: paid
+            payment_account:
+              id: 222
+              name: Contanti
+              virtual: false
+          attachment_token: bnopjao8gvydtgnewgiovs74yrfqwefEF
+  receivedDocuments.update:
+    args:
+      company_id: '12345'
+      document_id: 1
+      body:
+        data:
+          type: expense
+          description: Soggiorno di lavoro
+          amortization: 1
+          rc_center: ''
+          invoice_number: ''
+          is_marked: false
+          is_detailed: false
+          e_invoice: false
+          entity:
+            id: 111
+            name: Hotel Rubino Palace
+          date: '2021-08-15'
+          next_due_date: '2021-08-15'
+          currency:
+            id: EUR
+            exchange_rate: '1.00000'
+            symbol: €
+          amount_net: 592
+          amount_vat: 0
+          amount_gross: 592
+          amount_withholding_tax: 0
+          amount_other_withholding_tax: 0
+          tax_deductibility: 50
+          vat_deductibility: 100
+          payments_list:
+          - amount: 592
+            due_date: '2021-08-15'
+            paid_date: '2021-08-15'
+            id: 777
+            payment_terms:
+              days: 0
+              type: standard
+            status: paid
+            payment_account:
+              id: 222
+              name: Contanti
+              virtual: false
+  receivedDocuments.delete:
+    args:
+      company_id: '12345'
+      document_id: 1
+  receivedDocuments.listPending:
+    args:
+      company_id: '12345'
+      type: agyo
+      page: 1
+      per_page: 5
+  receivedDocuments.getPending:
+    args:
+      company_id: '12345'
+      document_id: 1
+  receivedDocuments.previewTotals:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          type: expense
+          description: Soggiorno di lavoro
+          amortization: 1
+          rc_center: ''
+          invoice_number: ''
+          is_marked: false
+          is_detailed: false
+          e_invoice: false
+          created_at: '2021-08-15 14:02:02'
+          updated_at: '2021-08-15 14:02:02'
+          entity:
+            id: 111
+            name: Hotel Rubino Palace
+          date: '2021-08-15'
+          next_due_date: '2021-08-15'
+          currency:
+            id: EUR
+            exchange_rate: '1.00000'
+            symbol: €
+          amount_net: 592
+          amount_vat: 10
+          amount_withholding_tax: 0
+          amount_other_withholding_tax: 0
+          tax_deductibility: 50
+          vat_deductibility: 100
+          payments_list:
+          - amount: 592
+            due_date: '2021-08-15'
+            paid_date: '2021-08-15'
+            id: 777
+            payment_terms:
+              days: 0
+              type: standard
+            status: paid
+  receivedDocuments.previewUpdatedTotals:
+    args:
+      company_id: '12345'
+      document_id: 1
+      body:
+        data:
+          amount_vat: 20
+  receivedDocuments.deleteAttachment:
+    args:
+      company_id: '12345'
+      document_id: 1
+  receivedDocuments.getCreateInfo:
+    args:
+      company_id: '12345'
+      type: expense
+  receipts.list:
+    args:
+      company_id: '12345'
+      page: 1
+      per_page: 5
+  receipts.get:
+    args:
+      company_id: '12345'
+      document_id: 1
+  receipts.create:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          date: '2021-08-19'
+          number: 6
+          numeration: REC006
+          amount_net: 8.2
+          amount_vat: 1.8
+          type: sales_receipt
+          description: cassa 1
+          rc_center: ''
+          payment_account:
+            id: 555
+            name: contanti
+          items_list:
+          - id: 888
+            amount_net: 8.2
+            amount_vat: 1.8
+            category: altro
+            vat:
+              id: 0
+              value: 22
+              description: iva
+  receipts.update:
+    args:
+      company_id: '12345'
+      document_id: 1
+      body:
+        data:
+          date: '2021-08-19'
+          number: 6
+          numeration: REC006
+          amount_net: 8.2
+          amount_vat: 1.8
+          type: sales_receipt
+          description: cassa 1
+          rc_center: ''
+          payment_account:
+            id: 555
+            name: contanti
+          items_list:
+          - id: 888
+            amount_net: 8.2
+            amount_vat: 1.8
+            category: altro
+            vat:
+              id: 0
+              value: 22
+              description: iva
+  receipts.delete:
+    args:
+      company_id: '12345'
+      document_id: 1
+  receipts.getCreateInfo:
+    args:
+      company_id: '12345'
+  receipts.getMonthlyTotals:
+    args:
+      company_id: '12345'
+      type: sales_receipt
+      year: sample
+  f24.list:
+    args:
+      company_id: '12345'
+      page: 1
+      per_page: 5
+  f24.get:
+    args:
+      company_id: '12345'
+      document_id: 1
+  f24.create:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          amount: 840.36
+          description: PAGAMENTO IVA 2021
+          due_date: '2021-12-31'
+          status: paid
+          payment_account:
+            id: 111
+          attachment_token: b19c01da9b1688fb73d0d9e8ad
+  f24.update:
+    args:
+      company_id: '12345'
+      document_id: 1
+      body:
+        data:
+          amount: 840.36
+          description: PAGAMENTO IVA 2021
+          due_date: '2021-12-31'
+          status: paid
+          payment_account:
+            id: 111
+  f24.delete:
+    args:
+      company_id: '12345'
+      document_id: 1
+  f24.deleteAttachment:
+    args:
+      company_id: '12345'
+      document_id: 1
+  archive.list:
+    args:
+      company_id: '12345'
+      page: 1
+      per_page: 5
+  archive.get:
+    args:
+      company_id: '12345'
+      document_id: 1
+  archive.create:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          date: '2021-08-20'
+          category: Altri documenti
+          description: spesa 1
+          attachment_token: ibfjdbf94ey9w94g3w894qbasrga
+  archive.update:
+    args:
+      company_id: '12345'
+      document_id: 1
+      body:
+        data:
+          date: '2021-08-20'
+          category: Altri documenti
+          description: spesa 2
+  archive.delete:
+    args:
+      company_id: '12345'
+      document_id: 1
+  cashbook.list:
+    args:
+      company_id: '12345'
+      date_from: '2026-01-15'
+      date_to: '2026-01-15'
+  cashbook.get:
+    args:
+      company_id: '12345'
+      document_id: a1b2c3
+  cashbook.create:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          date: '2021-08-24'
+          amount_in: 122
+          payment_account_in:
+            id: 333
+          description: Fattura n. 201/2021
+          entity_name: Rossi S.r.l.
+          kind: issued_document
+          document:
+            id: 54321
+          type: in
+  cashbook.update:
+    args:
+      company_id: '12345'
+      document_id: a1b2c3
+      body:
+        data:
+          date: '2021-08-24'
+          amount_in: 122
+          payment_account_in:
+            id: 333
+          description: Fattura n. 201/2021
+          entity_name: Rossi S.r.l.
+  cashbook.delete:
+    args:
+      company_id: '12345'
+      document_id: a1b2c3
+  info.listRevenueCenters:
+    args:
+      company_id: '12345'
+  info.listCostCenters:
+    args:
+      company_id: '12345'
+  info.listProductCategories:
+    args:
+      company_id: '12345'
+      context: products
+  info.listExpenseCategories:
+    args:
+      company_id: '12345'
+  info.listArchiveCategories:
+    args:
+      company_id: '12345'
+  paymentMethods.list:
+    args:
+      company_id: '12345'
+  paymentMethods.get:
+    args:
+      company_id: '12345'
+      payment_method_id: 1
+  paymentMethods.create:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          id: 386683
+          name: Bonifico bancario
+          is_default: true
+          type: standard
+          details:
+          - title: Banca
+            description: Sao Paulo
+          default_payment_account:
+            id: 12345
+            name: conto banca SP
+  paymentMethods.update:
+    args:
+      company_id: '12345'
+      payment_method_id: 1
+      body:
+        data:
+          id: 386683
+          name: Bonifico bancario
+          is_default: true
+          type: standard
+          details:
+          - title: Banca
+            description: Sao Paulo
+          default_payment_account:
+            id: 12345
+            name: conto banca SP
+  paymentMethods.delete:
+    args:
+      company_id: '12345'
+      payment_method_id: 1
+  paymentAccounts.list:
+    args:
+      company_id: '12345'
+  paymentAccounts.get:
+    args:
+      company_id: '12345'
+      payment_account_id: 1
+  paymentAccounts.create:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          id: 12345
+          name: Indesa
+          type: bank
+          iban: IT17Q0051343200000003497636
+          sia: T1234
+          virtual: false
+  paymentAccounts.update:
+    args:
+      company_id: '12345'
+      payment_account_id: 1
+      body:
+        data:
+          id: 0
+          name: Conto Banca Intesa
+          type: standard
+          iban: string
+          sia: string
+          cuc: string
+          virtual: true
+  paymentAccounts.delete:
+    args:
+      company_id: '12345'
+      payment_account_id: 1
+  vatTypes.list:
+    args:
+      company_id: '12345'
+  vatTypes.get:
+    args:
+      company_id: '12345'
+      vat_type_id: 1
+  vatTypes.create:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          id: 0
+          value: 22
+          description: Non imponibile art. 123
+          notes: IVA non imponibile ai sensi dell'articolo 123, comma 2
+          e_invoice: true
+          ei_type: 2
+          ei_description: string
+          editable: true
+          is_disabled: true
+  vatTypes.update:
+    args:
+      company_id: '12345'
+      vat_type_id: 1
+      body:
+        data:
+          id: 0
+          value: 22
+          description: Non imponibile art. 123
+          notes: IVA non imponibile ai sensi dell'articolo 123, comma 2
+          e_invoice: true
+          ei_type: 2
+          ei_description: string
+          editable: true
+          is_disabled: true
+  vatTypes.delete:
+    args:
+      company_id: '12345'
+      vat_type_id: 1
+  templates.list:
+    args:
+      company_id: '12345'
+  templates.get:
+    args:
+      company_id: '12345'
+      template_id: 1
+  emails.list:
+    args:
+      company_id: '12345'
+      page: 1
+      per_page: 5
+  priceLists.list:
+    args:
+      company_id: '12345'
+  priceLists.listItems:
+    args:
+      company_id: '12345'
+      price_list_id: a1b2c3
+  subscriptions.list:
+    args:
+      company_id: '12345'
+  subscriptions.get:
+    args:
+      company_id: '12345'
+      subscription_id: SUB123
+  subscriptions.create:
+    args:
+      company_id: '12345'
+      body:
+        data:
+          sink: https://example.org/notifications
+          types:
+          - it.fattureincloud.webhooks.issued_documents.invoices.create
+          verification_method: header
+          config:
+            mapping: binary
+  subscriptions.update:
+    args:
+      company_id: '12345'
+      subscription_id: SUB123
+      body:
+        data:
+          sink: https://example.org/notifications
+          types:
+          - it.fattureincloud.webhooks.issued_documents.invoices.create
+          verification_method: header
+          config:
+            mapping: binary
+  subscriptions.delete:
+    args:
+      company_id: '12345'
+      subscription_id: SUB123
+  subscriptions.verify:
+    args:
+      company_id: '12345'
+      subscription_id: SUB123
+      body:
+        data:
+          verification_method: header
+  bin.listIssuedDocuments:
+    args:
+      company_id: '12345'
+  bin.getIssuedDocument:
+    args:
+      company_id: '12345'
+      document_id: 1
+  bin.deleteIssuedDocument:
+    args:
+      company_id: '12345'
+      document_id: 1
+  bin.recoverIssuedDocument:
+    args:
+      company_id: '12345'
+      document_id: 1
+  bin.listReceivedDocuments:
+    args:
+      company_id: '12345'
+  bin.getReceivedDocument:
+    args:
+      company_id: '12345'
+      document_id: 1
+  bin.deleteReceivedDocument:
+    args:
+      company_id: '12345'
+      document_id: 1
+  bin.recoverReceivedDocument:
+    args:
+      company_id: '12345'
+      document_id: 1
+  issuedDocuments.uploadAttachment:
+    args:
+      company_id: 12345
+      file: https://example.org/receipt.pdf
+  receivedDocuments.uploadAttachment:
+    args:
+      company_id: 12345
+      file: https://example.org/receipt.pdf
+  f24.uploadAttachment:
+    args:
+      company_id: 12345
+      file: https://example.org/receipt.pdf
+  archive.uploadAttachment:
+    args:
+      company_id: 12345
+      file: https://example.org/receipt.pdf
+  eInvoices.getXml:
+    args:
+      company_id: 12345
+      document_id: 12345
