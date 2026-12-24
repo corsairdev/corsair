@@ -133,6 +133,7 @@ function verify(
 export function match(req: RawWebhookRequest) {
 	return Boolean(header(req.headers, 'x-hub-signature-256') && parse(req.body));
 }
+// Requests protectHooks already verified. A slow before hook must not make them look stale.
 const transformed = new WeakMap<WebhookRequest, Payload>();
 function receive(
 	event: Event,
@@ -140,7 +141,11 @@ function receive(
 	return {
 		match: (req) => match(req) && parse(req.body)?.kind === event,
 		handler: async (ctx, request) => {
-			if (request.hubVerified !== true && !verify(request, ctx.key))
+			if (
+				request.hubVerified !== true &&
+				!transformed.has(request) &&
+				!verify(request, ctx.key)
+			)
 				return {
 					success: false,
 					statusCode: 401,
