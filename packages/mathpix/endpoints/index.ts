@@ -347,7 +347,7 @@ const operations = {
 	'images.recognize': operation(
 		z.strictObject({ file: FileInputSchema, ...imageOptions }),
 		recognition,
-		'Recognize printed or handwritten text, equations and tables. Returns a JSON file. Metered at $0.002 per image at the first tier, or the $0.005 page rate above 12 rows.',
+		'Recognize printed or handwritten text, equations and tables. Returns a JSON file. Metered at $0.002 per image at the first tier, or the $0.005 page rate above 12 rows. Mathpix may keep the input to improve its service. Set metadata.improve_mathpix to false to opt out.',
 		({ file, ...body }) => ({
 			method: 'POST',
 			path: 'v3/text',
@@ -360,7 +360,7 @@ const operations = {
 	'images.recognizeUrl': operation(
 		z.strictObject({ src: https, ...imageOptions }),
 		recognition,
-		'Have Mathpix fetch an HTTPS image. Recognize printed or handwritten text, equations and tables. Returns a JSON file. Metered at $0.002 per image at the first tier, or the $0.005 page rate above 12 rows.',
+		'Have Mathpix fetch an HTTPS image. Recognize printed or handwritten text, equations and tables. Returns a JSON file. Metered at $0.002 per image at the first tier, or the $0.005 page rate above 12 rows. Mathpix may keep the input to improve its service. Set metadata.improve_mathpix to false to opt out.',
 		(body) => ({
 			method: 'POST',
 			path: 'v3/text',
@@ -379,14 +379,14 @@ const operations = {
 				.optional(),
 		}),
 		z.object({ request_id: text }),
-		'Queue non-interactive OCR for $0.002 per image at the first tier ($0.005 above 12 rows). Find the result by tag with results.images.',
+		'Queue non-interactive OCR for $0.002 per image at the first tier ($0.005 above 12 rows). Find the result by tag with results.images. Mathpix may keep the image to improve its service, and a queued image can\u2019t opt out. Use images.recognize for private images.',
 		(a) => ({ method: 'POST', path: 'v3/text', body: { ...a, async: true } }),
 		'read',
 	),
 	'strokes.recognize': operation(
 		z.strictObject({ strokes, ...imageOptions }),
 		recognition,
-		'Recognize digital ink from matching x and y coordinate arrays, one array per stroke. Returns a JSON file. First tier costs $0.002 per request.',
+		'Recognize digital ink from matching x and y coordinate arrays, one array per stroke. Returns a JSON file. First tier costs $0.002 per request. Mathpix may keep the input to improve its service. Set metadata.improve_mathpix to false to opt out.',
 		({ strokes, ...options }) => ({
 			method: 'POST',
 			path: 'v3/strokes',
