@@ -39,8 +39,16 @@ const fieldValues = z
 	.refine((fields) => !reserved.some((name) => name in fields), {
 		message: `Not here: ${reserved.join(', ')}`,
 	});
-const filled = (value: unknown) =>
-	value !== undefined && !['', '[]'].includes(String(value).trim());
+/** A condition can be a list or its JSON text. An empty or unreadable one is no filter. */
+function filters(condition: unknown) {
+	try {
+		const rows =
+			typeof condition === 'string' ? JSON.parse(condition) : condition;
+		return Array.isArray(rows) && rows.length > 0;
+	} catch {
+		return false;
+	}
+}
 /** Bulk calls name their records. Without a target Ontraport would take every one. */
 const targeted = (input: {
 	ids?: unknown;
@@ -52,8 +60,8 @@ const targeted = (input: {
 	input.ids !== undefined ||
 	(input.performAll === 1 &&
 		(Boolean(Number(input.group_id)) ||
-			filled(input.condition) ||
-			filled(input.search)));
+			filters(input.condition) ||
+			Boolean(String(input.search ?? '').trim())));
 const target = {
 	message: 'Send ids, or performAll 1 with a group_id, condition or search',
 	path: ['ids'],

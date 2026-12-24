@@ -238,6 +238,8 @@ describe('Ontraport behaviour', () => {
 		refuses('contacts.setConsent', { id: 1, bulk_sms: 2 });
 		refuses('contacts.deleteMany', { performAll: 1, search: ' ' });
 		refuses('contacts.deleteMany', { performAll: 1, condition: [] });
+		refuses('contacts.deleteMany', { performAll: 1, condition: '[ ]' });
+		accepts('contacts.deleteMany', { performAll: 1, search: '[]' });
 		accepts('contacts.deleteMany', { performAll: 1, search: 'test' });
 	});
 
