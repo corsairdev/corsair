@@ -241,19 +241,29 @@ export const webhookContract: PluginWebhookContract = {
 				subscriptions,
 				name: marker(target),
 			};
-			let vendorId: string;
-			if (have) {
-				vendorId = String(have.id);
-				// Reads leave the secret out, so it is always sent again.
-				await send(key, 'webhooks.update', { id: vendorId, body });
-			} else {
+			const make = async () => {
 				const made = z.object({ id }).parse(
 					await send(key, 'webhooks.create', {
 						body: { ...body, url: target },
 					}),
 				);
-				vendorId = String(made.id);
-			}
+				return String(made.id);
+			};
+			let vendorId = have && String(have.id);
+			if (vendorId) {
+				// Reads leave the secret out, so it is always sent again.
+				const saved = z
+					.object({
+						subscriptions: z
+							.array(z.object({ disabledAt: z.string().nullish() }))
+							.nullish(),
+					})
+					.parse(await send(key, 'webhooks.update', { id: vendorId, body }));
+				// Systeme.io switches off events after too many failures. If saving
+				// didn't switch them on again, a new webhook takes over.
+				if (saved.subscriptions?.some((s) => s.disabledAt))
+					vendorId = await make();
+			} else vendorId = await make();
 			// Systeme.io can't change an address, so the old webhook goes once the new one works.
 			const old = new Set(same.map((h) => String(h.id)));
 			if (current?.vendorId) old.add(current.vendorId);

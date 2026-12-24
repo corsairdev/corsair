@@ -2,39 +2,37 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { systemeio, systemeioEndpointSchemas } from './index';
 
+// Fixtures and replies are read at runtime, so nothing stricter is known about them.
+type Json = unknown;
 const wire: {
 	id: string;
 	args: object;
 	method: string;
 	path: string;
 	query: string[][];
-	// The fixture harness exercises heterogeneous operation types and malformed payloads.
-	body: unknown;
-	// The fixture harness exercises heterogeneous operation types and malformed payloads.
-	response: unknown;
+	body: Json;
+	response: Json;
 	status: number;
 	risk: string;
 	accept: string;
 	contentType: string;
 }[] = JSON.parse(readFileSync(join(__dirname, 'wire.json'), 'utf8'));
-// The fixture harness exercises heterogeneous operation types and malformed payloads.
-const examples: unknown = JSON.parse(
+const examples: Json = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
 );
 // Fixtures are snapshots from the API reference, independent of runtime routing.
 const options = { key: 'fixture', ...{} };
 const plugin = systemeio({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
-// The fixture harness exercises heterogeneous operation types and malformed payloads.
+// Calls are looked up by name, past the typed tree.
 const api = app.systemeio.api as unknown as Record<
 	string,
-	// The fixture harness exercises heterogeneous operation types and malformed payloads.
-	Record<string, (args: unknown) => Promise<unknown>>
+	Record<string, (args: Json) => Promise<Json>>
 >;
-// The fixture harness exercises heterogeneous operation types and malformed payloads.
-function call(id: string, args: unknown) {
+function call(id: string, args: Json) {
 	const [group, verb] = id.split('.');
 	return api[group!]![verb!]!(args);
 }
@@ -80,10 +78,8 @@ it.each(wire)('$id $method $path', async (c) => {
 it('parses vendor examples', () => {
 	for (const v of examples as {
 		id: keyof typeof systemeioEndpointSchemas;
-		// The fixture harness exercises heterogeneous operation types and malformed payloads.
-		input?: unknown;
-		// The fixture harness exercises heterogeneous operation types and malformed payloads.
-		output?: unknown;
+		input?: Json;
+		output?: Json;
 	}[]) {
 		const io = 'input' in v ? 'input' : 'output';
 		const parsed = systemeioEndpointSchemas[v.id][io].safeParse(v[io]);
@@ -183,4 +179,21 @@ it('hides receiver credentials without filtering customer fields', async () => {
 	expect(
 		systemeioEndpointSchemas['contacts.list'].output.safeParse({}).success,
 	).toBe(false);
+});
+
+it('takes a blank reply or any JSON as done, and says when it can not be read', async () => {
+	const silent = wire.filter((c) => routes[c.id as keyof typeof routes].empty);
+	expect(silent.length).toBeGreaterThan(20);
+	for (const c of silent) {
+		for (const body of ['', '{}', 'true', '{"note":"x"}']) {
+			mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+			await call(c.id, c.args);
+		}
+		for (const body of ['<html>ok</html>', '{"note":']) {
+			mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+			await expect(call(c.id, c.args)).rejects.toThrow(
+				/accepted the change.*Check the outcome before retrying/,
+			);
+		}
+	}
 });

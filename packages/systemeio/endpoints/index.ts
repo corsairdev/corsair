@@ -36,7 +36,7 @@ function nameOf(schema: object, path: PropertyKey[] = []) {
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<SystemeioContext, Input<K>, Output<K>> {
-	const { riskLevel } = routes[id];
+	const { riskLevel, empty } = routes[id];
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
 		if (!input.success)
@@ -49,13 +49,17 @@ function operation<K extends Id>(
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
-		if (!output.success)
+		if (!output.success) {
+			// The change is made, and this call has nothing to tell.
+			if (empty) return null as Output<K>;
 			throw new Error(
-				'Invalid or empty Systemeio ' +
-					id +
-					' response.' +
-					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
+				riskLevel === 'read'
+					? 'Invalid or empty Systemeio ' + id + ' response.'
+					: 'Systemeio ' +
+							id +
+							': the service made the change, but its reply was unexpected. Check the outcome before retrying.',
 			);
+		}
 		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as Output<K>;
 	};

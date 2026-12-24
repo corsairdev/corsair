@@ -480,7 +480,7 @@ export const routes = {
 		path: '/api/contacts/{id}/tags/{tagId}',
 		description:
 			"Remove a tag from a contact. The account's automations may message the customer.",
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: '',
 		empty: true,
@@ -671,7 +671,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/mailing/newsletters/{id}',
 		description:
-			'Edit newsletter content. Supply the complete bodyJson when editing a visual email.',
+			'Edit newsletter content. Supply the complete bodyJson when editing a visual email. A newsletter that is already scheduled may go out with the new text.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/merge-patch+json',
@@ -803,7 +803,7 @@ export const routes = {
 	'newsletters.getExcludedTags': {
 		method: 'GET',
 		path: '/api/mailing/newsletters/{id}/excluded-tags',
-		description: 'List mailing tag records.',
+		description: 'List the tags whose contacts do not get a newsletter.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -824,7 +824,7 @@ export const routes = {
 	'newsletters.getIncludedTags': {
 		method: 'GET',
 		path: '/api/mailing/newsletters/{id}/included-tags',
-		description: 'List mailing tag records.',
+		description: 'List the tags whose contacts get a newsletter.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -906,7 +906,7 @@ export const routes = {
 	'automationEmails.create': {
 		method: 'POST',
 		path: '/api/mailing/automation-emails',
-		description: 'Create a automation email.',
+		description: 'Create an automation email.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -926,7 +926,7 @@ export const routes = {
 	'addressedEmails.create': {
 		method: 'POST',
 		path: '/api/mailing/automation-emails-to-specific-address',
-		description: 'Create a automation email to specific address.',
+		description: 'Create an automation email that goes to a set address.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -936,7 +936,7 @@ export const routes = {
 	'addressedEmails.get': {
 		method: 'GET',
 		path: '/api/mailing/automation-emails-to-specific-address/{id}',
-		description: 'Retrieve the automation email to specific address.',
+		description: 'Get an automation email that goes to a set address.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -978,7 +978,8 @@ export const routes = {
 	'automationEmails.statistics': {
 		method: 'GET',
 		path: '/api/mailing/automation-emails/{id}/statistics',
-		description: '[Beta] Retrieve the automation email.',
+		description:
+			'[Beta] Get the delivery, open and click numbers of an automation email.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -988,7 +989,8 @@ export const routes = {
 	'campaignSteps.statistics': {
 		method: 'GET',
 		path: '/api/mailing/campaign-steps/{id}/statistics',
-		description: '[Beta] Retrieve the campaign step.',
+		description:
+			'[Beta] Get the delivery, open and click numbers of a campaign step.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -998,7 +1000,8 @@ export const routes = {
 	'newsletters.statistics': {
 		method: 'GET',
 		path: '/api/mailing/newsletters/{id}/statistics',
-		description: '[Beta] Retrieve the newsletter.',
+		description:
+			'[Beta] Get the delivery, open and click numbers of a newsletter.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -1380,7 +1383,7 @@ export const routes = {
 	'offers.create': {
 		method: 'POST',
 		path: '/api/payment/offers',
-		description: 'Create a offer.',
+		description: 'Create an offer.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1520,7 +1523,7 @@ export const routes = {
 	'smsTemplates.create': {
 		method: 'POST',
 		path: '/api/sms/templates',
-		description: 'Create a sms template.',
+		description: 'Create an SMS template.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -1906,7 +1909,7 @@ export const routes = {
 	'tags.rename': {
 		method: 'PUT',
 		path: '/api/tags/{id}',
-		description: 'Replace the tag.',
+		description: 'Rename a tag.',
 		riskLevel: 'write',
 		accept: 'application/json',
 		contentType: 'application/json',

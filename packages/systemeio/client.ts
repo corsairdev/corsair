@@ -74,6 +74,7 @@ export async function send(
 	const payload = body === undefined ? undefined : JSON.stringify(body);
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	let accepted = false;
 	try {
 		const res = await fetch(url, {
 			method,
@@ -113,9 +114,23 @@ export async function send(
 				{ retryAfter: retryAfter(res) },
 			);
 		}
+		accepted = route.riskLevel !== 'read';
 		const text = await read(res);
-		if (!text && route.empty) return null;
+		if (!text.trim() && route.empty) return null;
 		const result = JSON.parse(text);
+		// A reply that should say nothing can still name an error.
+		if (route.empty && (result?.error || result?.violations?.length))
+			throw new ApiError(
+				{ method, url: id },
+				{
+					status: 422,
+					ok: false,
+					statusText: 'Request failed',
+					url: id,
+					body: undefined,
+				},
+				'Systemeio ' + id + ' ' + reason(422) + ' (422)',
+			);
 		if (id.startsWith('webhooks.')) {
 			for (const row of id === 'webhooks.list' ? result.items : [result]) {
 				if (!row || typeof row !== 'object') continue;
@@ -157,6 +172,14 @@ export async function send(
 		return result;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
+		// The status said yes, so the change is made even if its reply is cut off or no JSON.
+		if (accepted)
+			throw new Error(
+				'Systemeio ' +
+					id +
+					": the service accepted the change, but its reply couldn't be read." +
+					warning,
+			);
 		const reason =
 			error instanceof Error && error.message === 'Response too large'
 				? 'Response too large'

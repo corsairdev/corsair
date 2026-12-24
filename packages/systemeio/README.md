@@ -12,20 +12,20 @@ pnpm add @corsair-dev/systemeio
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `addressedEmails.create` | `systemeio.api.addressedEmails.create` | `write` | Create a automation email to specific address. |
-| `addressedEmails.get` | `systemeio.api.addressedEmails.get` | `read` | Retrieve the automation email to specific address. |
+| `addressedEmails.create` | `systemeio.api.addressedEmails.create` | `write` | Create an automation email that goes to a set address. |
+| `addressedEmails.get` | `systemeio.api.addressedEmails.get` | `read` | Get an automation email that goes to a set address. |
 | `addressedEmails.list` | `systemeio.api.addressedEmails.list` | `read` | List automation email to specific address records. |
 | `addressedEmails.update` | `systemeio.api.addressedEmails.update` | `destructive` | Change an automation email that goes to a set address. Rules and workflows that use it send the new version. |
 | `attachments.create` | `systemeio.api.attachments.create` | `write` | [Beta] Creates community post attachments. |
 | `attachments.delete` | `systemeio.api.attachments.delete` | `destructive` | [Beta] Deletes a community post attachment. |
 | `attachments.list` | `systemeio.api.attachments.list` | `read` | [Beta] Lists attachments of a community post. |
 | `attachments.update` | `systemeio.api.attachments.update` | `write` | [Beta] Updates a community post attachment. |
-| `automationEmails.create` | `systemeio.api.automationEmails.create` | `write` | Create a automation email. |
+| `automationEmails.create` | `systemeio.api.automationEmails.create` | `write` | Create an automation email. |
 | `automationEmails.get` | `systemeio.api.automationEmails.get` | `read` | Retrieve the automation email. |
 | `automationEmails.list` | `systemeio.api.automationEmails.list` | `read` | List automation email records. |
 | `automationEmails.listStatistics` | `systemeio.api.automationEmails.listStatistics` | `read` | [Beta] List automation email statistics list item records. |
 | `automationEmails.recipients` | `systemeio.api.automationEmails.recipients` | `read` | List automation email recipient statistics |
-| `automationEmails.statistics` | `systemeio.api.automationEmails.statistics` | `read` | [Beta] Retrieve the automation email. |
+| `automationEmails.statistics` | `systemeio.api.automationEmails.statistics` | `read` | [Beta] Get the delivery, open and click numbers of an automation email. |
 | `automationEmails.summary` | `systemeio.api.automationEmails.summary` | `read` | [Beta] Retrieve automation email statistics overview |
 | `automationEmails.update` | `systemeio.api.automationEmails.update` | `destructive` | Change an automation email. Rules and workflows that use it send the new version. |
 | `availability.create` | `systemeio.api.availability.create` | `destructive` | Create a user availability. |
@@ -45,7 +45,7 @@ pnpm add @corsair-dev/systemeio
 | `campaignSteps.listStatistics` | `systemeio.api.campaignSteps.listStatistics` | `read` | [Beta] List campaign step statistics list item records. |
 | `campaignSteps.recipients` | `systemeio.api.campaignSteps.recipients` | `read` | List campaign step recipient statistics |
 | `campaignSteps.sendTest` | `systemeio.api.campaignSteps.sendTest` | `destructive` | Send a campaign test email to testRecipientEmail. |
-| `campaignSteps.statistics` | `systemeio.api.campaignSteps.statistics` | `read` | [Beta] Retrieve the campaign step. |
+| `campaignSteps.statistics` | `systemeio.api.campaignSteps.statistics` | `read` | [Beta] Get the delivery, open and click numbers of a campaign step. |
 | `campaignSteps.summary` | `systemeio.api.campaignSteps.summary` | `read` | [Beta] Retrieve campaign step statistics overview |
 | `campaignSteps.update` | `systemeio.api.campaignSteps.update` | `destructive` | Edit campaign content or activate a step that sends messages. |
 | `communities.create` | `systemeio.api.communities.create` | `destructive` | Create a community. |
@@ -63,7 +63,7 @@ pnpm add @corsair-dev/systemeio
 | `contacts.delete` | `systemeio.api.contacts.delete` | `destructive` | Remove the contact. |
 | `contacts.get` | `systemeio.api.contacts.get` | `read` | Retrieve the contact. |
 | `contacts.list` | `systemeio.api.contacts.list` | `read` | List contact records. |
-| `contacts.removeTag` | `systemeio.api.contacts.removeTag` | `destructive` | Remove a tag from a contact. The account's automations may message the customer. |
+| `contacts.removeTag` | `systemeio.api.contacts.removeTag` | `write` | Remove a tag from a contact. The account's automations may message the customer. |
 | `contacts.update` | `systemeio.api.contacts.update` | `write` | Update a contact. Set a field value to null to clear it. The account's automations may message the customer. |
 | `coupons.create` | `systemeio.api.coupons.create` | `destructive` | Create a coupon. |
 | `coupons.delete` | `systemeio.api.coupons.delete` | `destructive` | Remove the coupon. |
@@ -135,8 +135,8 @@ pnpm add @corsair-dev/systemeio
 | `newsletters.create` | `systemeio.api.newsletters.create` | `write` | Create a newsletter draft. Choose bodyHtml for classic content or bodyJson for the visual editor. |
 | `newsletters.delete` | `systemeio.api.newsletters.delete` | `destructive` | Remove the newsletter. |
 | `newsletters.get` | `systemeio.api.newsletters.get` | `read` | Retrieve the newsletter. |
-| `newsletters.getExcludedTags` | `systemeio.api.newsletters.getExcludedTags` | `read` | List mailing tag records. |
-| `newsletters.getIncludedTags` | `systemeio.api.newsletters.getIncludedTags` | `read` | List mailing tag records. |
+| `newsletters.getExcludedTags` | `systemeio.api.newsletters.getExcludedTags` | `read` | List the tags whose contacts do not get a newsletter. |
+| `newsletters.getIncludedTags` | `systemeio.api.newsletters.getIncludedTags` | `read` | List the tags whose contacts get a newsletter. |
 | `newsletters.getSchedule` | `systemeio.api.newsletters.getSchedule` | `read` | Retrieve the newsletter schedule. |
 | `newsletters.list` | `systemeio.api.newsletters.list` | `read` | List newsletter records. |
 | `newsletters.listStatistics` | `systemeio.api.newsletters.listStatistics` | `read` | [Beta] List newsletter statistics list item records. |
@@ -146,10 +146,10 @@ pnpm add @corsair-dev/systemeio
 | `newsletters.schedule` | `systemeio.api.newsletters.schedule` | `destructive` | Schedule delivery of this newsletter to the selected audience. |
 | `newsletters.send` | `systemeio.api.newsletters.send` | `destructive` | Send the newsletter to its selected recipients. |
 | `newsletters.sendTest` | `systemeio.api.newsletters.sendTest` | `destructive` | Send a test newsletter to testRecipientEmail. |
-| `newsletters.statistics` | `systemeio.api.newsletters.statistics` | `read` | [Beta] Retrieve the newsletter. |
+| `newsletters.statistics` | `systemeio.api.newsletters.statistics` | `read` | [Beta] Get the delivery, open and click numbers of a newsletter. |
 | `newsletters.summary` | `systemeio.api.newsletters.summary` | `read` | [Beta] Retrieve newsletter statistics overview |
-| `newsletters.update` | `systemeio.api.newsletters.update` | `write` | Edit newsletter content. Supply the complete bodyJson when editing a visual email. |
-| `offers.create` | `systemeio.api.offers.create` | `destructive` | Create a offer. |
+| `newsletters.update` | `systemeio.api.newsletters.update` | `write` | Edit newsletter content. Supply the complete bodyJson when editing a visual email. A newsletter that is already scheduled may go out with the new text. |
+| `offers.create` | `systemeio.api.offers.create` | `destructive` | Create an offer. |
 | `offers.get` | `systemeio.api.offers.get` | `read` | Retrieve the offer. |
 | `offers.update` | `systemeio.api.offers.update` | `destructive` | Update the offer. |
 | `pages.applyTemplate` | `systemeio.api.pages.applyTemplate` | `destructive` | Replace page content using a template. A 202 means accepted, not completed. |
@@ -185,7 +185,7 @@ pnpm add @corsair-dev/systemeio
 | `sms.getAccount` | `systemeio.api.sms.getAccount` | `read` | Retrieve the sms twilio account. |
 | `sms.listNumbers` | `systemeio.api.sms.listNumbers` | `read` | Retrieve the sms phone numbers. |
 | `sms.listServices` | `systemeio.api.sms.listServices` | `read` | List sms message service records. |
-| `smsTemplates.create` | `systemeio.api.smsTemplates.create` | `write` | Create a sms template. |
+| `smsTemplates.create` | `systemeio.api.smsTemplates.create` | `write` | Create an SMS template. |
 | `smsTemplates.delete` | `systemeio.api.smsTemplates.delete` | `destructive` | Remove the sms template. |
 | `smsTemplates.get` | `systemeio.api.smsTemplates.get` | `read` | Retrieve the sms template. |
 | `smsTemplates.list` | `systemeio.api.smsTemplates.list` | `read` | List sms template records. |
@@ -196,7 +196,7 @@ pnpm add @corsair-dev/systemeio
 | `tags.delete` | `systemeio.api.tags.delete` | `destructive` | Remove the tag. |
 | `tags.get` | `systemeio.api.tags.get` | `read` | Retrieve the tag. |
 | `tags.list` | `systemeio.api.tags.list` | `read` | List tag records. |
-| `tags.rename` | `systemeio.api.tags.rename` | `write` | Replace the tag. |
+| `tags.rename` | `systemeio.api.tags.rename` | `write` | Rename a tag. |
 | `topics.create` | `systemeio.api.topics.create` | `write` | Create a topic. |
 | `topics.delete` | `systemeio.api.topics.delete` | `destructive` | Remove the topic. |
 | `topics.get` | `systemeio.api.topics.get` | `read` | Retrieve the topic. |

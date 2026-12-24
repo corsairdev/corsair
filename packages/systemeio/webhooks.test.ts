@@ -47,6 +47,7 @@ it('keeps one webhook per address, repairs it, and leaves others alone', async (
 	// A small stand-in for the vendor's webhooks.
 	let hooks: Hook[] = [{ id: 'other', name: 'Other', url: target }];
 	let next = 1;
+	let stuck = '';
 	const mock = jest
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async (input, init) => {
@@ -63,7 +64,11 @@ it('keeps one webhook per address, repairs it, and leaves others alone', async (
 				hooks = hooks.filter((h) => h.id !== id);
 				return new Response(null, { status: 204 });
 			}
-			return Response.json(Object.assign(known, body));
+			Object.assign(known, body);
+			return Response.json({
+				...known,
+				subscriptions: [{ disabledAt: id === stuck ? '2026-11-04' : null }],
+			});
 		});
 	try {
 		const current = await contract.subscribe!(ctx, req);
@@ -82,9 +87,18 @@ it('keeps one webhook per address, repairs it, and leaves others alone', async (
 			current,
 		});
 		expect(hooks.map((h) => h.id)).toEqual(['other', moved.vendorId]);
+		// An event that stays switched off after a save calls for a new webhook.
+		stuck = moved.vendorId;
+		const fresh = await contract.subscribe!(ctx, {
+			...req,
+			target: target + '/new',
+			current: moved,
+		});
+		expect(fresh.vendorId).not.toBe(moved.vendorId);
+		expect(hooks.map((h) => h.id)).toEqual(['other', fresh.vendorId]);
 		hooks[1]!.name = 'Renamed';
-		await contract.unsubscribe!(ctx, { ...moved, resource: '' });
-		await contract.unsubscribe!(ctx, { ...moved, resource: '' });
+		await contract.unsubscribe!(ctx, { ...fresh, resource: '' });
+		await contract.unsubscribe!(ctx, { ...fresh, resource: '' });
 		expect(hooks.map((h) => h.id)).toEqual(['other']);
 	} finally {
 		mock.mockRestore();
