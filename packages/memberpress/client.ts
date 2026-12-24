@@ -101,9 +101,11 @@ export async function send(
 			? undefined
 			: JSON.stringify(
 					{ ...(args.custom as object | undefined), ...(args.body as object) },
-					(_, v: unknown) => (typeof v === 'boolean' ? Number(v) : v),
+					(_, v) => (typeof v === 'boolean' ? Number(v) : v),
 				);
+	// The reply is unknown until the schema of this operation has read it.
 	const run = async (): Promise<unknown> => {
+		let accepted = false;
 		const headers = new Headers({
 			Accept: 'application/json',
 			'MEMBERPRESS-API-KEY': key,
@@ -118,6 +120,7 @@ export async function send(
 				redirect: 'manual',
 				signal: AbortSignal.timeout(60000),
 			});
+			accepted = res.ok && route.riskLevel !== 'read';
 			// Following a redirect would hand the key to another address.
 			if (res.status >= 300 && res.status < 400)
 				throw new ApiError(
@@ -146,6 +149,7 @@ export async function send(
 			if (!res.ok || info.failed) {
 				const status = realStatus[String(info.code)] ?? res.status;
 				const secrets = [key];
+				// Error bodies vary: a code can be text, a number or missing.
 				const word = (value: unknown) => {
 					const text = String(value ?? '');
 					return /^[A-Za-z0-9_.:[\]-]{1,96}$/.test(text) &&
@@ -194,6 +198,7 @@ export async function send(
 					{ retryAfter: retryAfter(res) },
 				);
 			}
+			// Blank is fine where the vendor sends nothing back. Text that can't be read leaves the outcome open.
 			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
 
@@ -214,6 +219,13 @@ export async function send(
 			return data;
 		} catch (e) {
 			if (e instanceof ApiError) throw e;
+			if (accepted)
+				throw new Error(
+					'MemberPress accepted ' +
+						id +
+						", but its reply couldn't be read." +
+						warning,
+				);
 			throw new Error(
 				'MemberPress ' +
 					id +
@@ -254,6 +266,7 @@ function hideHashes(value: unknown, member = false) {
 		return;
 	}
 	if (!value || typeof value !== 'object') return;
+	// Only the fields named here are followed. The rest of the row stays unread.
 	const row = value as Record<string, unknown>;
 	if (member) Reflect.deleteProperty(row, 'password');
 	for (const k of ['member', 'parent', 'author']) hideHashes(row[k], true);

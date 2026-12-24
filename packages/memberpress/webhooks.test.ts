@@ -135,7 +135,7 @@ it('passes on no email or password field from a member event', async () => {
 });
 
 it('publishes the record a before hook receives, for every event', async () => {
-	const bodies: unknown[] = Object.keys({
+	const bodies = Object.keys({
 		'transaction-completed': 'transactions.completed',
 		'member-added': 'members.added',
 		'member-signup-completed': 'members.signupCompleted',

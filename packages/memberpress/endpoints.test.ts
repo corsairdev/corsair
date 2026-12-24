@@ -72,7 +72,7 @@ it.each(wire)('$id sends the documented request', async (t) => {
 		t.args.body === undefined
 			? undefined
 			: JSON.parse(
-					JSON.stringify(t.args.body, (_, v: unknown) =>
+					JSON.stringify(t.args.body, (_, v) =>
 						typeof v === 'boolean' ? Number(v) : v,
 					),
 				),
@@ -92,7 +92,7 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
-	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
+	const e = await call(first.id, {}).catch((err) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
 	expect(e.message).toContain('slow_down');
@@ -163,9 +163,7 @@ it('finds the site from the home page or an admin page, and only trusts https', 
 		const c = createCorsair({
 			plugins: [memberpress({ ...opts, siteUrl: site })],
 		});
-		await (
-			c.memberpress.api.memberships.list as (a: object) => Promise<unknown>
-		)({});
+		await c.memberpress.api.memberships.list({});
 		expect(String(mock.mock.calls.at(-1)![0]).split('?')[0]).toBe(
 			root + plain.url.split('?')[0]!.replace('https://club.example.org', ''),
 		);
@@ -263,9 +261,7 @@ it('reads the errors MemberPress sends as 500 for what they are', async () => {
 				{ status: 500 },
 			),
 		);
-		const e: unknown = await call('subscriptions.cancel', { id: 9 }).catch(
-			(err: unknown) => err,
-		);
+		const e = await call('subscriptions.cancel', { id: 9 }).catch((err) => err);
 		if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 		expect(e.status).toBe(status);
 		expect(e.message).toContain(text);
@@ -446,4 +442,28 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 	});
 	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
 	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+
+it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
+	const reply = async (t: Sample, body: string) => {
+		const mock = intercept();
+		if ('id' in t.args && t.id !== 'webhooks.remove')
+			mock.mockResolvedValueOnce(Response.json({ id: t.args.id }));
+		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		return call(t.id, t.args).finally(() => mock.mockRestore());
+	};
+	const writes = wire.filter((t) => t.risk !== 'read');
+	// Cut off or not JSON: the change may have gone through.
+	for (const t of writes)
+		for (const body of ['<html>', '{"id":'])
+			await expect(reply(t, body)).rejects.toThrow(
+				/ accepted .+, but its reply couldn't be read\. Check the outcome before retrying/,
+			);
+	// Readable, but not what the reference describes.
+	for (const t of writes.filter(
+		(t) => !schemas[t.id].output.safeParse([[]]).success,
+	))
+		await expect(reply(t, '[[]]')).rejects.toThrow(
+			/ accepted .+Check the outcome before retrying/,
+		);
 });
