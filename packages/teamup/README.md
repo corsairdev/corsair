@@ -36,7 +36,7 @@ pnpm add @corsair-dev/teamup
 | `broadcasts.getEmailQuota` | `teamup.api.broadcasts.getEmailQuota` | `read` | Read how many emails the business can still send this billing period. |
 | `broadcasts.previewRecipients` | `teamup.api.broadcasts.previewRecipients` | `read` | Count who would get a message, by channel. Nothing is sent. |
 | `broadcasts.send` | `teamup.api.broadcasts.send` | `destructive` | Send a message to its customers by email, text or push. It cannot be taken back. Check who gets it with broadcasts.previewRecipients. |
-| `broadcasts.sendTest` | `teamup.api.broadcasts.sendTest` | `write` | Send a test of a message to your own email address. |
+| `broadcasts.sendTest` | `teamup.api.broadcasts.sendTest` | `destructive` | Send a test of a message to your own email address. |
 | `broadcasts.update` | `teamup.api.broadcasts.update` | `write` | Edit a message to many customers before it is sent. |
 | `bulkActions.get` | `teamup.api.bulkActions.get` | `read` | Read the progress of a job on many records. |
 | `bulkActions.listResults` | `teamup.api.bulkActions.listResults` | `read` | List what a job on many records did to each one. |
@@ -115,7 +115,6 @@ pnpm add @corsair-dev/teamup
 | `customerMemberships.listPlanOptions` | `teamup.api.customerMemberships.listPlanOptions` | `read` | List the plans a membership can switch to, with the price difference. |
 | `customerMemberships.listSharedWith` | `teamup.api.customerMemberships.listSharedWith` | `read` | List the customers who can use a membership. |
 | `customerMemberships.pause` | `teamup.api.customerMemberships.pause` | `destructive` | Pause memberships from a date. This stops booking and can change payments. |
-| `customerMemberships.share` | `teamup.api.customerMemberships.share` | `destructive` | Let other customers use a membership. |
 | `customerMemberships.updatePauses` | `teamup.api.customerMemberships.updatePauses` | `destructive` | Change or end the pauses of memberships. |
 | `customers.addChild` | `teamup.api.customers.addChild` | `write` | Add a child to the family of a customer. |
 | `customers.create` | `teamup.api.customers.create` | `write` | Add a customer without telling them. Send the invitation later with customers.resendInvite. |
@@ -230,8 +229,6 @@ pnpm add @corsair-dev/teamup
 | `offerings.list` | `teamup.api.offerings.list` | `read` | List services, such as class and appointment types. |
 | `offerings.reorder` | `teamup.api.offerings.reorder` | `write` | Change the order of services. |
 | `offerings.update` | `teamup.api.offerings.update` | `destructive` | Change a service, such as a class or appointment type. Customers see the change, including the drop-in price. |
-| `paymentMethods.delete` | `teamup.api.paymentMethods.delete` | `destructive` | Delete a saved payment method. |
-| `paymentMethods.list` | `teamup.api.paymentMethods.list` | `read` | List saved payment methods. |
 | `paymentPlans.create` | `teamup.api.paymentPlans.create` | `destructive` | Add a payment plan of a membership. Customers can buy the membership at this price. |
 | `paymentPlans.get` | `teamup.api.paymentPlans.get` | `read` | Read one payment plan of a membership. |
 | `paymentPlans.list` | `teamup.api.paymentPlans.list` | `read` | List payment plans of memberships. |
@@ -259,9 +256,6 @@ pnpm add @corsair-dev/teamup
 | `purchaseFees.list` | `teamup.api.purchaseFees.list` | `read` | List taxes and fees on purchases. |
 | `pushSettings.get` | `teamup.api.pushSettings.get` | `read` | Read which push notifications customers get. |
 | `pushSettings.update` | `teamup.api.pushSettings.update` | `destructive` | Turn push notifications to customers on or off. Types you leave out keep their setting. |
-| `recurringBookings.get` | `teamup.api.recurringBookings.get` | `read` | Read one standing booking. |
-| `recurringBookings.list` | `teamup.api.recurringBookings.list` | `read` | List standing bookings. |
-| `recurringBookings.update` | `teamup.api.recurringBookings.update` | `destructive` | Change a standing booking. |
 | `registrationBlocks.get` | `teamup.api.registrationBlocks.get` | `read` | Read one block that stops a customer from booking. |
 | `registrationBlocks.list` | `teamup.api.registrationBlocks.list` | `read` | List blocks that stop customers from booking. |
 | `registrationOptions.list` | `teamup.api.registrationOptions.list` | `read` | List ways to book services. |
@@ -383,11 +377,11 @@ pnpm add @corsair-dev/teamup
 | `wellhubVenues.delete` | `teamup.api.wellhubVenues.delete` | `destructive` | Delete a link between a venue and a Wellhub gym. |
 | `wellhubVenues.list` | `teamup.api.wellhubVenues.list` | `read` | List links between venues and Wellhub gyms. |
 | `wellhubVenues.update` | `teamup.api.wellhubVenues.update` | `destructive` | Change a link between a venue and a Wellhub gym. |
-| `workflowActions.create` | `teamup.api.workflowActions.create` | `destructive` | Add a step of an automation. Steps can email or text customers. |
+| `workflowActions.create` | `teamup.api.workflowActions.create` | `destructive` | Add a step of an automation. Steps email customers or staff. |
 | `workflowActions.delete` | `teamup.api.workflowActions.delete` | `destructive` | Delete a step of an automation. |
 | `workflowActions.get` | `teamup.api.workflowActions.get` | `read` | Read one step of an automation. |
 | `workflowActions.list` | `teamup.api.workflowActions.list` | `read` | List steps of automations. |
-| `workflowActions.update` | `teamup.api.workflowActions.update` | `destructive` | Change a step of an automation. Steps can email or text customers. |
+| `workflowActions.update` | `teamup.api.workflowActions.update` | `destructive` | Change a step of an automation. Steps email customers or staff. |
 | `workflows.create` | `teamup.api.workflows.create` | `write` | Add an automation. Add steps with workflowActions.create. |
 | `workflows.get` | `teamup.api.workflows.get` | `read` | Read one automation. |
 | `workflows.getActionType` | `teamup.api.workflows.getActionType` | `read` | Read what a kind of automation step does and needs. |
@@ -398,7 +392,7 @@ pnpm add @corsair-dev/teamup
 
 ## Auth
 
-Auth: API key, OAuth 2.0, Managed OAuth (default API key). Set `authType` on the plugin factory to pick one.
+Auth: API key, OAuth 2.0, Managed OAuth (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 

@@ -21,6 +21,7 @@ export const teamupAuthConfig = {
 	managed: {},
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://goteamup.com/api/v2/auth/refresh_access_token';
+const defaultAuthType = 'oauth_2' as const;
 export type TeamupPluginOptions = {
 	key?: string;
 	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
@@ -44,7 +45,7 @@ export type TeamupPlugin<T extends TeamupPluginOptions> = CorsairPlugin<
 	typeof endpoints,
 	{},
 	T,
-	'oauth_2',
+	typeof defaultAuthType,
 	typeof teamupAuthConfig
 >;
 
@@ -55,7 +56,7 @@ export function teamup<const T extends TeamupPluginOptions>(
 ): TeamupPlugin<T> {
 	const options = {
 		...incoming,
-		authType: incoming.authType ?? ('oauth_2' as const),
+		authType: incoming.authType ?? defaultAuthType,
 	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};

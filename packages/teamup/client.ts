@@ -133,7 +133,10 @@ export async function send(
 	}
 	if (!bytes)
 		throw new Error(
-			'TeamUp ' + id + ' reply is over 32 MB. Ask for a smaller page.',
+			'TeamUp ' +
+				id +
+				' reply is over 32 MB, which is more than this can read.' +
+				warning,
 		);
 	const text = route.binary && response.ok ? '' : bytes.toString('utf8');
 	let value: unknown = null;
@@ -193,7 +196,9 @@ export async function withRenewal<T>(
 			riskLevel === 'read'
 		)
 			throw error;
-		return run(await ctx._refreshAuth());
+		// An upload takes several calls. The next one starts with the new token.
+		ctx.key = await ctx._refreshAuth();
+		return run(ctx.key);
 	}
 }
 export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>

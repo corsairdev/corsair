@@ -74,7 +74,7 @@ export const uploadImage: CorsairEndpoint<
 	const { file, contentType } = await resolveFileInput(input.data.file, {
 		maxBytes: 10 * 1024 * 1024,
 	});
-	if (!contentType.startsWith('image/'))
+	if (!/^image\//i.test(contentType))
 		throw new Error(
 			'TeamUp takes an image here. Set contentType if the link does not state one.',
 		);

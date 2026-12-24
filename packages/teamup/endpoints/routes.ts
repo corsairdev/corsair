@@ -546,8 +546,7 @@ export const routes = {
 		path: '/crm/workflow_actions',
 		query: [],
 		riskLevel: 'destructive',
-		description:
-			'Add a step of an automation. Steps can email or text customers.',
+		description: 'Add a step of an automation. Steps email customers or staff.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'workflowActions.update': {
@@ -556,7 +555,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a step of an automation. Steps can email or text customers.',
+			'Change a step of an automation. Steps email customers or staff.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'workflowActions.delete': {
@@ -2319,7 +2318,7 @@ export const routes = {
 		method: 'POST',
 		path: '/communication/broadcast_messages/send_test_email',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Send a test of a message to your own email address.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
@@ -3387,6 +3386,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Count late cancels and no-shows, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.attendanceStrikes': {
 		method: 'GET',
@@ -3410,6 +3410,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on late cancels and no-shows, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.attendancesGrouped': {
 		method: 'GET',
@@ -3441,6 +3442,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description: 'Count class bookings, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.attendances': {
 		method: 'GET',
@@ -3471,6 +3473,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on class bookings, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.classesGrouped': {
 		method: 'GET',
@@ -3496,6 +3499,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description: 'Count classes, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.classes': {
 		method: 'GET',
@@ -3522,6 +3526,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on classes, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.contentViewsGrouped': {
 		method: 'GET',
@@ -3540,6 +3545,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Count on-demand video views, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.contentViews': {
 		method: 'GET',
@@ -3558,6 +3564,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on on-demand video views, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.courseSessionAttendancesGrouped': {
 		method: 'GET',
@@ -3585,6 +3592,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Count course session bookings, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.courseSessionAttendances': {
 		method: 'GET',
@@ -3610,6 +3618,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on course session bookings, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.customerCredits': {
 		method: 'GET',
@@ -3627,6 +3636,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on account credit, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.customerCrmProgression': {
 		method: 'GET',
@@ -3645,6 +3655,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on how customers move through statuses, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.customerFieldChanges': {
 		method: 'GET',
@@ -3663,6 +3674,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on changes to customer fields, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.customerMembershipHoldsGrouped': {
 		method: 'GET',
@@ -3694,6 +3706,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description: 'Count membership pauses, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.customerMembershipHolds': {
 		method: 'GET',
@@ -3724,6 +3737,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on membership pauses, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.customerMembershipsGrouped': {
 		method: 'GET',
@@ -3778,6 +3792,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Count memberships customers have, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.customerMemberships': {
 		method: 'GET',
@@ -3830,6 +3845,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on memberships customers have, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.customerReferralsGrouped': {
 		method: 'GET',
@@ -3854,6 +3870,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description: 'Count referrals, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.customerReferrals': {
 		method: 'GET',
@@ -3879,6 +3896,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on referrals, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.customersGrouped': {
 		method: 'GET',
@@ -3928,6 +3946,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description: 'Count customers, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.customers': {
 		method: 'GET',
@@ -3978,6 +3997,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on customers, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.discountCodeUsesGrouped': {
 		method: 'GET',
@@ -3998,6 +4018,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Count uses of discount codes, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.discountCodeUses': {
 		method: 'GET',
@@ -4018,6 +4039,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on uses of discount codes, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.giftCards': {
 		method: 'GET',
@@ -4036,6 +4058,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on gift cards, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.instructedSessions': {
 		method: 'GET',
@@ -4057,6 +4080,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on sessions instructors taught, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.instructors': {
 		method: 'GET',
@@ -4076,6 +4100,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on what each instructor taught and earned, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.invoiceLineItemsGrouped': {
 		method: 'GET',
@@ -4097,6 +4122,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description: 'Count invoice lines, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.invoiceLineItems': {
 		method: 'GET',
@@ -4119,6 +4145,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on invoice lines, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.invoicesGrouped': {
 		method: 'GET',
@@ -4148,6 +4175,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description: 'Count invoices, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.invoices': {
 		method: 'GET',
@@ -4178,6 +4206,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on invoices, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.smsMessagesGrouped': {
 		method: 'GET',
@@ -4196,6 +4225,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description: 'Count text messages, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.smsMessages': {
 		method: 'GET',
@@ -4215,6 +4245,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on text messages, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.storeOrderItemsGrouped': {
 		method: 'GET',
@@ -4234,6 +4265,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description: 'Count shop items sold, grouped by the columns you choose.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.storeOrderItems': {
 		method: 'GET',
@@ -4254,6 +4286,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on shop items sold, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.storeOrders': {
 		method: 'GET',
@@ -4273,6 +4306,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on shop orders, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'reports.waiverSignatures': {
 		method: 'GET',
@@ -4291,5 +4325,6 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the report on signed waivers, one row each. Choose columns, dates and filters.',
+		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 } as const satisfies Record<string, Route>;

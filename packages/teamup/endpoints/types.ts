@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 // IDs appear as numbers in some replies and as text in others. Take either.
 const identifier = z.union([z.number(), z.string().min(1)]);
+// The same in replies, where an empty text means that there is none.
+const reference = z.union([z.number(), z.string()]);
 // One path segment. encodeURIComponent handles the rest.
 const segment = identifier.refine(
 	(v) =>
@@ -19,14 +21,14 @@ const filter = z
 		'Give at least one filter, such as ids',
 	);
 const outAttendanceRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	customer: z.union([numeric.nullable(), linked]).nullish(),
 	event: z.union([numeric, linked]).nullish(),
 	status: z.string().nullish(),
 	customer_membership: z.union([numeric, linked]).nullish(),
 	booking_source: z
-		.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+		.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 		.nullish(),
 	gympass_booking: linked.nullish(),
 	waitlist_spot: linked.nullish(),
@@ -72,7 +74,7 @@ const outAvailabilityScheduleOfferingType = z.looseObject({
 	venue_rooms: z.union([z.array(numeric), z.array(linked)]).nullish(),
 });
 const outVenueRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
@@ -143,10 +145,10 @@ const outOfferingTypeRead = z.looseObject({
 	dropin_price: z.string().nullish(),
 	has_active_schedules: z.boolean().nullish(),
 	has_pricing: z.boolean().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	image: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			url: z.string().nullish(),
 			original_width: numeric.nullish(),
 			original_height: numeric.nullish(),
@@ -190,7 +192,7 @@ const outICalendarLinks = z.looseObject({
 	integrations: z.array(z.json()).nullish(),
 });
 const outInstructor = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	picture_url: z.string().nullish(),
@@ -229,7 +231,7 @@ const inIntervalsRequest = z.strictObject({
 	end: z.string(),
 });
 const outBusinessClosure = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	closure_date: z.string().nullish(),
 });
@@ -250,7 +252,7 @@ const outUniversalCheckoutRead = z.looseObject({
 		.array(
 			z.union([
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -303,7 +305,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					event: numeric.nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -358,7 +360,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					downgrade_from_customer_membership: numeric.nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -413,7 +415,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					store_order: numeric.nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -467,7 +469,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					renew_from_customer_membership: numeric.nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -523,7 +525,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					customer_membership_checkout_item: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -579,7 +581,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					customer_membership_checkout_item: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -633,7 +635,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					event: numeric.nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -688,7 +690,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					customer_membership: numeric.nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -741,7 +743,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					course_date: numeric.nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -796,7 +798,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					customer_membership: numeric.nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -849,7 +851,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					membership: numeric.nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -904,7 +906,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					renew_from_customer_membership: numeric.nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -957,7 +959,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					joining_fee: numeric.nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -1014,7 +1016,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					personal_message: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -1068,7 +1070,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					event: numeric.nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -1123,7 +1125,7 @@ const outUniversalCheckoutRead = z.looseObject({
 					upgrade_from_customer_membership: numeric.nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					item_type: z.string().nullish(),
 					quantity: numeric.nullish(),
 					unit_price: z
@@ -1182,7 +1184,7 @@ const outUniversalCheckoutRead = z.looseObject({
 	created_at: z.string().nullish(),
 	customer: z.union([numeric, linked]).nullish(),
 	discount_code: z.string().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	origin: z.string().nullish(),
 	status: z.string().nullish(),
 	return_to: z.string().nullish(),
@@ -1196,14 +1198,14 @@ const inUniversalCheckoutWriteRequest = z.strictObject({
 	use_account_credit: z.boolean().optional(),
 });
 const outContent = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	collection: numeric.nullish(),
 	thumbnail: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			url: z.string().nullish(),
 			original_width: numeric.nullish(),
 			original_height: numeric.nullish(),
@@ -1219,14 +1221,14 @@ const outContentThumbnail = z.looseObject({
 	original_height: numeric.nullish(),
 });
 const outContentCollection = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	order: numeric.nullish(),
 	thumbnail: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			url: z.string().nullish(),
 			original_width: numeric.nullish(),
 			original_height: numeric.nullish(),
@@ -1238,13 +1240,13 @@ const outContentCollection = z.looseObject({
 	content_thumbnail: outContentThumbnail.nullish(),
 });
 const outContentFilter = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	order: numeric.nullish(),
 	tags: z.array(linked).nullish(),
 });
 const outCourseSeriesRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	course: numeric.nullish(),
@@ -1256,7 +1258,7 @@ const outCourseSeriesRead = z.looseObject({
 	course_sessions: z.union([z.string(), z.array(linked)]).nullish(),
 });
 const outCourseSessionRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	starts_at: z.string().nullish(),
@@ -1274,7 +1276,7 @@ const outCourseSessionRead = z.looseObject({
 	provider_url: z.string().nullish(),
 });
 const outCourseRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
@@ -1282,7 +1284,7 @@ const outCourseRead = z.looseObject({
 	published: z.boolean().nullish(),
 	image: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			url: z.string().nullish(),
 			original_width: numeric.nullish(),
 			original_height: numeric.nullish(),
@@ -1294,12 +1296,12 @@ const outCourseRead = z.looseObject({
 	timeframe: z.string().nullish(),
 	category: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			object: z.json().nullish(),
 			name: z.string().nullish(),
 			image: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					url: z.string().nullish(),
 					original_width: numeric.nullish(),
 					original_height: numeric.nullish(),
@@ -1338,7 +1340,7 @@ const outCourseRead = z.looseObject({
 	course_series: z.union([z.string(), z.array(linked)]).nullish(),
 });
 const outCRMBulkStatusEvaluation = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	status: z.string().nullish(),
 	dispatch_at: z.string().nullish(),
@@ -1349,7 +1351,7 @@ const outCRMBulkStatusEvaluation = z.looseObject({
 });
 const outFilterCriteria = z.looseObject({
 	query: z.string().nullish(),
-	ids: z.array(identifier).nullish(),
+	ids: z.array(reference).nullish(),
 	status: z.array(z.string()).nullish(),
 	lead_source: z.array(numeric).nullish(),
 	is_claimed: z.boolean().nullish(),
@@ -1378,7 +1380,7 @@ const outFilterCriteria = z.looseObject({
 	last_broadcast_at_lte: z.string().nullish(),
 });
 const outCustomerSegmentRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	segment_type: numeric.nullish(),
@@ -1425,7 +1427,7 @@ const inPatchedCustomerSegmentUpdateRequest = z.strictObject({
 	name: z.string().optional(),
 });
 const outCRMInteractionRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	customer: numeric.nullish(),
 	logged_by: numeric.nullish(),
@@ -1444,9 +1446,9 @@ const inCRMInteractionWriteRequest = z.strictObject({
 	note: z.string().optional(),
 });
 const outLeadForm = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
-	uuid: identifier.nullish(),
+	uuid: reference.nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	lead_source: z.union([numeric.nullable(), linked]).nullish(),
@@ -1473,7 +1475,7 @@ const inPatchedLeadFormRequest = z.strictObject({
 	customer_fields: z.array(inLeadFormCustomerFieldRequest).optional(),
 });
 const outLeadSource = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
@@ -1490,7 +1492,7 @@ const inPatchedLeadSourceRequest = z.strictObject({
 	archived: z.boolean().optional(),
 });
 const outCRMStatusChange = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	customer: z.union([numeric, linked]).nullish(),
 	new_status: z.string().nullish(),
@@ -1499,7 +1501,7 @@ const outCRMStatusChange = z.looseObject({
 	created_at: z.string().nullish(),
 });
 const outCRMStatusRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
@@ -1708,7 +1710,7 @@ const inEmailTemplateRequest = z.strictObject({
 	body: z.string(),
 });
 const outCRMWorkflowRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	trigger: z.string().nullish(),
@@ -1727,7 +1729,7 @@ const outFieldChoice = z.looseObject({
 	created_at: z.string().nullish(),
 });
 const outCustomerField = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	created_at: z.string().nullish(),
 	object: z.json().nullish(),
 	label: z.string().nullish(),
@@ -1815,12 +1817,12 @@ const inPatchedCustomerFieldCreateUpdateRequest = z.strictObject({
 	show_on_new_customer_form: z.boolean().optional(),
 });
 const outCustomerFormSubmission = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	latest_values: z
 		.array(
 			z.union([
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					field: z.union([numeric, linked]).nullish(),
 					value: z.string().nullish(),
@@ -1828,7 +1830,7 @@ const outCustomerFormSubmission = z.looseObject({
 					last_updated_at: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					field: z.union([numeric, linked]).nullish(),
 					value: outReadValue.nullish(),
@@ -1836,7 +1838,7 @@ const outCustomerFormSubmission = z.looseObject({
 					last_updated_at: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					field: z.union([numeric, linked]).nullish(),
 					value: numeric.nullish(),
@@ -1844,7 +1846,7 @@ const outCustomerFormSubmission = z.looseObject({
 					last_updated_at: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					field: z.union([numeric, linked]).nullish(),
 					value: outValueRead.nullish(),
@@ -1852,7 +1854,7 @@ const outCustomerFormSubmission = z.looseObject({
 					last_updated_at: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					field: z.union([numeric, linked]).nullish(),
 					value: z.array(z.string()).nullish(),
@@ -1904,7 +1906,7 @@ const inCustomerFormSubmissionRequest = z.strictObject({
 	form: z.number().int(),
 });
 const outCustomerFormRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	created_at: z.string().nullish(),
 	order: numeric.nullish(),
@@ -1948,7 +1950,7 @@ const inCustomerFormCreateUpdateRequest = z.strictObject({
 	fields: z.array(z.number().int()).optional(),
 });
 const outCustomerFormCreateUpdate = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	created_at: z.string().nullish(),
 	order: numeric.nullish(),
@@ -1983,7 +1985,7 @@ const inPatchedCustomerFormCreateUpdateRequest = z.strictObject({
 });
 const outProviderCaseType = z.looseObject({ name: z.string().nullish() });
 const outCustomerIssueRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	customer: numeric.nullish(),
@@ -1993,7 +1995,7 @@ const outCustomerIssueRead = z.looseObject({
 	case_type: outProviderCaseType.nullish(),
 });
 const outCustomerMembershipHold = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	customer_membership: z.union([numeric, linked]).nullish(),
 	active: z.boolean().nullish(),
@@ -2144,7 +2146,7 @@ const outCoolingOffRead = z.looseObject({
 	nothing_paid: z.boolean().nullish(),
 });
 const outCustomerMembershipRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	start_date: z.string().nullish(),
@@ -2224,14 +2226,14 @@ const inCustomerMembershipCreateRequest = z.strictObject({
 	payment_plan: z.number().int().optional(),
 });
 const outCustomerRegistrationBlockRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	customer: numeric.nullish(),
 	is_active: z.boolean().nullish(),
 	created_at: z.string().nullish(),
 	deactivated_at: z.string().nullish(),
 });
 const outDiscountCodeApplicabilityRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	allow_use: z.boolean().nullish(),
 	item: z.string().nullish(),
@@ -2258,11 +2260,11 @@ const inPatchedDiscountCodeApplicabilityWriteRequest = z.strictObject({
 	item: inDiscountApplicableItemWriteFieldRequest.optional(),
 });
 const outDiscountCodeGroupRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 });
 const outDiscountCodeRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	code: z.string().nullish(),
@@ -2322,7 +2324,7 @@ const outActiveRegistrationStatus = z.looseObject({
 	cancellation_closes_at: z.string().nullish(),
 });
 const outEventRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	starts_at: z.string().nullish(),
@@ -2354,16 +2356,16 @@ const outEventRead = z.looseObject({
 	overriden_registration_timelines: z.array(linked).nullish(),
 });
 const outCalendarSourceAccountRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	calendar_source: z.string().nullish(),
-	account_id: identifier.nullish(),
+	account_id: reference.nullish(),
 	username: z.string().nullish(),
 });
 const outProviderUserReciprocalCalendarSettingsRead = z.looseObject({
-	base64_calendar_source_calendar_id: identifier.nullish(),
-	calendar_source_calendar_id: identifier.nullish(),
+	base64_calendar_source_calendar_id: reference.nullish(),
+	calendar_source_calendar_id: reference.nullish(),
 	constrain_only_busy: z.boolean().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	is_active: z.boolean().nullish(),
 	is_destination_for_teamup_events: z.boolean().nullish(),
 	is_source_for_busy_periods: z.boolean().nullish(),
@@ -2395,7 +2397,7 @@ const inPatchedProviderUserReciprocalCalendarSettingsUpdateRequest =
 		set_external_reminders_for_pushed_events: z.boolean().optional(),
 	});
 const outGiftCardRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	provider: z.union([numeric, linked]).nullish(),
 	purchaser: z.union([numeric, linked]).nullish(),
@@ -2415,7 +2417,7 @@ const outGiftCardRead = z.looseObject({
 		.nullish(),
 	image: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			object: z.json().nullish(),
 			url: z.string().nullish(),
 			profile: numeric.nullish(),
@@ -2448,7 +2450,7 @@ const outTieredRateRead = z.looseObject({
 		.nullish(),
 });
 const outInstructorPayRateRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	status: z.string().nullish(),
 	created_at: z.string().nullish(),
@@ -2551,7 +2553,7 @@ const inInstructorCreateRequest = z.strictObject({
 	}),
 });
 const outKisiGroup = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	exclude_blocked_customer_memberships: z.boolean().nullish(),
@@ -2562,9 +2564,9 @@ const outKisiGroup = z.looseObject({
 	synced_offering_types: z.union([z.string(), z.array(linked)]).nullish(),
 });
 const outGympassVenueMappingRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
-	gym_id: identifier.nullish(),
+	gym_id: reference.nullish(),
 	venue: z.union([numeric, linked]).nullish(),
 	offering_types: z.union([z.string(), z.array(linked)]).nullish(),
 });
@@ -2577,7 +2579,7 @@ const inGympassVenueMappingUpdateRequest = z.strictObject({
 	offering_types: z.string(),
 });
 const outInvoiceRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	status: z.string().nullish(),
 	due_date: z.string().nullish(),
@@ -2595,7 +2597,7 @@ const outInvoiceRead = z.looseObject({
 	payer: z
 		.union([
 			numeric,
-			z.looseObject({ id: identifier.nullish(), name: z.string().nullish() }),
+			z.looseObject({ id: reference.nullish(), name: z.string().nullish() }),
 		])
 		.nullish(),
 	legacy_invoice_key: z.string().nullish(),
@@ -2609,7 +2611,7 @@ const outInvoiceRead = z.looseObject({
 	credit_notes: z.array(linked).nullish(),
 });
 const outMembershipCategoryRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	order: numeric.nullish(),
@@ -2625,7 +2627,7 @@ const inPatchedMembershipCategoryUpdateRequest = z.strictObject({
 	order: z.number().int().optional(),
 });
 const outMembershipPaymentPlanRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	status: z.string().nullish(),
 	membership: numeric.nullish(),
@@ -2698,7 +2700,7 @@ const inPatchedMembershipPaymentPlanUpdateRequest = z.strictObject({
 	status: z.enum(['for_sale', 'unavailable']).optional(),
 });
 const outMembershipPenaltySystemRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	memberships: z.union([z.array(numeric), z.array(linked)]).nullish(),
 	name: z.string().nullish(),
@@ -2812,7 +2814,7 @@ const inPatchedMembershipPenaltySystemWriteRequest = z.strictObject({
 	deferred_charge_days: z.number().int().optional(),
 });
 const outMembershipRegistrationGrant = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	membership: numeric.nullish(),
 	registration_option: z.union([numeric, linked]).nullish(),
@@ -2832,7 +2834,7 @@ const inMembershipRegistrationGrantRequest = z.strictObject({
 	on_allotment_price: z.string(),
 });
 const outMembershipTermsRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	membership: numeric.nullish(),
 	plan: numeric.nullish(),
@@ -2842,7 +2844,7 @@ const inMembershipTermsUpdateRequest = z.strictObject({
 	base_terms: z.string(),
 });
 const outMembershipRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	type: z.string().nullish(),
 	name: z.string().nullish(),
@@ -2898,12 +2900,12 @@ const outMembershipRead = z.looseObject({
 	shareable: z.boolean().nullish(),
 });
 const outOfferingTypeCategoryRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	image: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			url: z.string().nullish(),
 			original_width: numeric.nullish(),
 			original_height: numeric.nullish(),
@@ -2949,7 +2951,7 @@ const inPatchedOfferingTypeUpdateRequest = z.strictObject({
 	status: z.enum(['active', 'archived']).optional(),
 });
 const outPolicy = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	current_or_impending_version: z.union([numeric, linked]).nullish(),
 	status: z.string().nullish(),
@@ -2983,13 +2985,13 @@ const outAddress = z.looseObject({
 	timezone: z.string().nullish(),
 });
 const outProviderRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
 	logo: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			url: z.string().nullish(),
 			original_width: numeric.nullish(),
 			original_height: numeric.nullish(),
@@ -3015,14 +3017,14 @@ const outPurchaseFeeRead = z.looseObject({
 			currency_symbol_position: z.string().nullish(),
 		})
 		.nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	percent_fee: z.string().nullish(),
 	rounding_strategy: z.string().nullish(),
 	type: z.string().nullish(),
 });
 const outRegistrationOption = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	offering_type: z.union([numeric, linked]).nullish(),
 	drop_in_price: z
@@ -3039,13 +3041,13 @@ const outRegistrationOption = z.looseObject({
 	time_slots: z.array(linked).nullish(),
 });
 const outRegistrationTimelineRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	audience_type: z.string().nullish(),
 	thumbnail: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			url: z.string().nullish(),
 			original_width: numeric.nullish(),
 			original_height: numeric.nullish(),
@@ -3054,7 +3056,7 @@ const outRegistrationTimelineRead = z.looseObject({
 });
 const outSlotRead = z.looseObject({
 	object: z.string().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	offering_type: numeric.nullish(),
 	instructor: numeric.nullish(),
 	venue: numeric.nullish(),
@@ -3072,12 +3074,12 @@ const outSlotRead = z.looseObject({
 	cancellation_cutoff: z.string().nullish(),
 });
 const outStaffRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	image: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			url: z.string().nullish(),
 			original_width: numeric.nullish(),
 			original_height: numeric.nullish(),
@@ -3137,7 +3139,7 @@ const inStaffCreateRequest = z.strictObject({
 	}),
 });
 const outProductVariantInventoryAdjustmentRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	created_at: z.string().nullish(),
 	product_variant: numeric.nullish(),
@@ -3157,7 +3159,7 @@ const inProductVariantInventoryAdjustmentWriteRequest = z.strictObject({
 	description: z.string().optional(),
 });
 const outOrderItemRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	price: z
@@ -3193,10 +3195,10 @@ const inPatchedOrderItemUpdateRequest = z.strictObject({
 	quantity: z.number().int().optional(),
 });
 const outOrderRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	number: z.string().nullish(),
-	cart_uuid: identifier.nullish(),
+	cart_uuid: reference.nullish(),
 	customer: z.union([numeric.nullable(), linked]).nullish(),
 	comments: z.string().nullish(),
 	status: z.string().nullish(),
@@ -3245,10 +3247,10 @@ const outCustomerRead = z.looseObject({
 	family_role: z.string().nullish(),
 	family: numeric.nullish(),
 	first_name: z.string().nullish(),
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	image: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			url: z.string().nullish(),
 			original_width: numeric.nullish(),
 			original_height: numeric.nullish(),
@@ -3269,7 +3271,7 @@ const outCustomerRead = z.looseObject({
 		.array(
 			z.union([
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					field: z.union([numeric, linked]).nullish(),
 					value: z.string().nullish(),
@@ -3277,7 +3279,7 @@ const outCustomerRead = z.looseObject({
 					last_updated_at: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					field: z.union([numeric, linked]).nullish(),
 					value: outReadValue.nullish(),
@@ -3285,7 +3287,7 @@ const outCustomerRead = z.looseObject({
 					last_updated_at: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					field: z.union([numeric, linked]).nullish(),
 					value: numeric.nullish(),
@@ -3293,7 +3295,7 @@ const outCustomerRead = z.looseObject({
 					last_updated_at: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					field: z.union([numeric, linked]).nullish(),
 					value: outValueRead.nullish(),
@@ -3301,7 +3303,7 @@ const outCustomerRead = z.looseObject({
 					last_updated_at: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					field: z.union([numeric, linked]).nullish(),
 					value: z.array(z.string()).nullish(),
@@ -3331,7 +3333,7 @@ const inOrderCreateRequest = z.strictObject({
 	comments: z.string().optional(),
 });
 const outProductVariantAttribute = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	order: numeric.nullish(),
@@ -3341,7 +3343,7 @@ const inProductVariantAttributeRequest = z.strictObject({
 	order: z.number().int().optional(),
 });
 const outProductVariantRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	product: z.union([numeric, linked]).nullish(),
 	sku: z.string().nullish(),
@@ -3392,11 +3394,11 @@ const outProductVariantRead = z.looseObject({
 			z.array(numeric),
 			z.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					image: z
 						.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							url: z.string().nullish(),
 							original_width: numeric.nullish(),
 							original_height: numeric.nullish(),
@@ -3451,7 +3453,7 @@ const outProductPriceRange = z.looseObject({
 	max: z.string().nullish(),
 });
 const outProductRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
@@ -3460,11 +3462,11 @@ const outProductRead = z.looseObject({
 			z.array(numeric),
 			z.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					image: z
 						.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							url: z.string().nullish(),
 							original_width: numeric.nullish(),
 							original_height: numeric.nullish(),
@@ -3516,14 +3518,14 @@ const inPatchedProductWriteRequest = z.strictObject({
 	product_variant_attributes: z.array(z.number().int()).optional(),
 });
 const outVenueRoom = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	status: z.string().nullish(),
 	name: z.string().nullish(),
 	venue: z.union([numeric, linked]).nullish(),
 	thumbnail: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			object: z.json().nullish(),
 			url: z.string().nullish(),
 			profile: numeric.nullish(),
@@ -3546,7 +3548,7 @@ const inPatchedUpdateVenueRoomRequest = z.strictObject({
 	thumbnail: z.number().int().nullable().optional(),
 });
 const outWaiverAgreement = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	waiver: z.union([numeric, linked]).nullish(),
 	customer: z.union([numeric, linked]).nullish(),
@@ -3559,7 +3561,7 @@ const inWaiverAgreementRequest = z.strictObject({
 	signature_image: z.string().nullable().optional(),
 });
 const outWaiverRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	name: z.string().nullish(),
 	text: z.string().nullish(),
 	object: z.json().nullish(),
@@ -3616,7 +3618,7 @@ const inPatchedWaiverWriteRequest = z.strictObject({
 	membership_settings: z.array(inWaiverMembershipSettingRequest).optional(),
 });
 const outWebhookDestination = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	url: z.string().nullish(),
 	status: z.string().nullish(),
@@ -3706,7 +3708,7 @@ const inPatchedWebhookDestinationRequest = z.strictObject({
 	application: z.number().int().optional(),
 });
 const outJoiningFee = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	amount: z
 		.looseObject({
@@ -3720,7 +3722,7 @@ const outJoiningFee = z.looseObject({
 	applies_to: z.string().nullish(),
 });
 const outPaymentProcessor = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	type: numeric.nullish(),
 	name: z.string().nullish(),
@@ -3728,7 +3730,7 @@ const outPaymentProcessor = z.looseObject({
 	is_offline: z.boolean().nullish(),
 });
 const outPaymentSubscription = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	plan: z.union([numeric.nullable(), linked]).nullish(),
 	retry_count: numeric.nullish(),
@@ -3739,7 +3741,7 @@ const outPaymentSubscription = z.looseObject({
 			numeric.nullable(),
 			z.union([
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					type: z.string().nullish(),
 					profile: z.looseObject({ name: z.string().nullish() }).nullish(),
@@ -3754,7 +3756,7 @@ const outPaymentSubscription = z.looseObject({
 					expiration_year: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					type: z.string().nullish(),
 					profile: z.looseObject({ name: z.string().nullish() }).nullish(),
@@ -3764,7 +3766,7 @@ const outPaymentSubscription = z.looseObject({
 					label: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					type: z.string().nullish(),
 					profile: z.looseObject({ name: z.string().nullish() }).nullish(),
@@ -3775,7 +3777,7 @@ const outPaymentSubscription = z.looseObject({
 					email: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					type: z.string().nullish(),
 					profile: z.looseObject({ name: z.string().nullish() }).nullish(),
@@ -3788,7 +3790,7 @@ const outPaymentSubscription = z.looseObject({
 					account_number_ending: z.string().nullish(),
 				}),
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					object: z.json().nullish(),
 					type: z.string().nullish(),
 					profile: z.looseObject({ name: z.string().nullish() }).nullish(),
@@ -3804,7 +3806,7 @@ const outPaymentSubscription = z.looseObject({
 		.nullish(),
 });
 const outZoomUser = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	first_name: z.string().nullish(),
 	last_name: z.string().nullish(),
 	email: z.string().nullish(),
@@ -3822,7 +3824,7 @@ const inPatchedBusinessAdvisorConfigUpdateRequest = z.strictObject({
 	additional_context: z.string().nullable().optional(),
 });
 const outBusinessAdvisorReport = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	start_date: z.string().nullish(),
 	end_date: z.string().nullish(),
@@ -3853,13 +3855,13 @@ const inPatchedAvailabilityOverridesRequest = z.strictObject({
 	overrides: z.array(inAvailabilityOverrideRequest).optional(),
 });
 const outBulkAction = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	type: z.string().nullish(),
 	job: z.union([numeric.nullable(), linked]).nullish(),
 });
 const outBulkActionResult = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	primary_object: numeric.nullish(),
 	status: z.string().nullish(),
@@ -3875,7 +3877,7 @@ const inCheckinCreateRequest = z.strictObject({
 	comped: z.boolean().optional(),
 });
 const outCheckinRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	timestamp: z.string().nullish(),
 	comped: z.boolean().nullish(),
@@ -3889,7 +3891,7 @@ const inPatchedCheckinSettingsRequest = z.strictObject({
 	enabled: z.boolean().optional(),
 	granularity: z.enum(['business', 'venue']).optional(),
 });
-const outAssociatedCheckoutItem = z.looseObject({ id: identifier.nullish() });
+const outAssociatedCheckoutItem = z.looseObject({ id: reference.nullish() });
 const inUniversalCheckoutItemPriceRequest = z.strictObject({
 	recurring_price: z.string().nullable().optional(),
 	unit_price: z.string().nullable().optional(),
@@ -4003,7 +4005,7 @@ const outDiscountCodePreviewRead = z.looseObject({
 		.nullish(),
 	discount_code: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			code: z.string().nullish(),
 			name: z.string().nullish(),
 		})
@@ -4016,7 +4018,7 @@ const outBroadcastMessageContentCheck = z.looseObject({
 	acknowledged: z.boolean().nullish(),
 });
 const outBroadcastMessageRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	message: z.string().nullish(),
 	subject: z.string().nullish(),
 	channel: z.string().nullish(),
@@ -4077,7 +4079,7 @@ const outSendTestEmail = z.looseObject({
 	body_html: z.string().nullish(),
 });
 const outMembershipPenaltyMessageRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	email_template: outEmailTemplate.nullish(),
 	trigger_type: z.string().nullish(),
@@ -4094,7 +4096,7 @@ const inPatchedMembershipPenaltyMessageWriteRequest = z.strictObject({
 	penalty_systems: z.array(z.number().int()).optional(),
 });
 const outMissingFormsWaiversSettingsRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	enabled: z.boolean().nullish(),
 	frequency: z.string().nullish(),
 	resend_interval_days: numeric.nullish(),
@@ -4129,7 +4131,7 @@ const inPatchedPushSettingsWriteRequest = z.strictObject({
 		.optional(),
 });
 const outEventPushScheduleRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	minutes: numeric.nullish(),
 	timing: z.string().nullish(),
@@ -4145,7 +4147,7 @@ const inPatchedEventPushScheduleWriteRequest = z.strictObject({
 	timing: z.enum(['before', 'after']).optional(),
 });
 const outCRMConfig = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	allow_backward_status_transitions: z.boolean().nullish(),
 	earliest_backward_transition_status: numeric.nullish(),
@@ -4382,7 +4384,7 @@ const outUsageRead = z.looseObject({
 							max_uses: z.json().nullish(),
 							offering_type: z
 								.looseObject({
-									id: identifier.nullish(),
+									id: reference.nullish(),
 									name: z.string().nullish(),
 								})
 								.nullish(),
@@ -4411,7 +4413,7 @@ const inBulkCreateHoldsRequest = z.strictObject({
 	extend_expirations: z.boolean().optional(),
 });
 const outBulkCreateHolds = z.looseObject({
-	customermembership_ids: z.array(identifier).nullish(),
+	customermembership_ids: z.array(reference).nullish(),
 	customer_memberships: z.record(z.string(), z.json()).nullish(),
 	hold_type: z.string().nullish(),
 	start_date: z.string().nullish(),
@@ -4429,7 +4431,7 @@ const inBulkEditHoldsRequest = z.strictObject({
 	make_open_ended: z.boolean().optional(),
 });
 const outBulkEditHolds = z.looseObject({
-	customermembership_ids: z.array(identifier).nullish(),
+	customermembership_ids: z.array(reference).nullish(),
 	customer_memberships: z.record(z.string(), z.json()).nullish(),
 	start_date: z.string().nullish(),
 	end_date: z.string().nullish(),
@@ -4443,7 +4445,7 @@ const inBulkExtendExpirationDatesRequest = z.strictObject({
 	customer_memberships: z.record(z.string(), z.json()).optional(),
 });
 const outBulkExtendExpirationDates = z.looseObject({
-	customermembership_ids: z.array(identifier).nullish(),
+	customermembership_ids: z.array(reference).nullish(),
 	days: numeric.nullish(),
 	customer_memberships: z.record(z.string(), z.json()).nullish(),
 });
@@ -4677,12 +4679,12 @@ const inEventBulkUncancelParamsRequest = z.strictObject({
 	events: z.record(z.string(), z.json()),
 });
 const outCalendarSourceEventRead = z.looseObject({
-	base64_calendar_source_calendar_id: identifier.nullish(),
+	base64_calendar_source_calendar_id: reference.nullish(),
 	calendar_is_primary: z.string().nullish(),
 	calendar_name: z.string().nullish(),
-	calendar_source_calendar_id: identifier.nullish(),
+	calendar_source_calendar_id: reference.nullish(),
 	calendar_source_created_at: z.string().nullish(),
-	calendar_source_event_id: identifier.nullish(),
+	calendar_source_event_id: reference.nullish(),
 	calendar_source_updated_at: z.string().nullish(),
 	calendar_timezone: z.string().nullish(),
 	description: z.string().nullish(),
@@ -4764,7 +4766,7 @@ const outFeesBulkCalculatorResponse = z.looseObject({
 	results: z.array(outCalculatedFee).nullish(),
 });
 const outGiftCardConfigRead = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	is_enabled_provider_site: z.boolean().nullish(),
 	is_enabled_customer_site: z.boolean().nullish(),
 	image_choices: z.array(linked).nullish(),
@@ -4784,7 +4786,7 @@ const inPatchedGiftCardConfigWriteRequest = z.strictObject({
 	redemption_email_template: inEmailTemplateRequest.optional(),
 });
 const outReadImage = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	url: z.string().nullish(),
 	profile: numeric.nullish(),
@@ -4801,7 +4803,6 @@ const outKisiConfig = z.looseObject({
 	enabled: z.boolean().nullish(),
 	organization_name: z.string().nullish(),
 });
-const inKisiConfigRequest = z.strictObject({});
 const outMarketingSuiteConfig = z.looseObject({
 	object: z.json().nullish(),
 	status: z.string().nullish(),
@@ -4812,7 +4813,7 @@ const inPatchedMarketingSuiteConfigWriteRequest = z.strictObject({
 	send_teamup_invite: z.boolean().optional(),
 });
 const outJob = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	result_url: z.string().nullish(),
 	total_items: numeric.nullish(),
@@ -4823,7 +4824,7 @@ const outOfferingTypeLimitRead = z.looseObject({
 	is_extra: z.boolean().nullish(),
 	allow_zero: z.boolean().nullish(),
 	offering_type: z
-		.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+		.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 		.nullish(),
 });
 const outPeriodLimitRead = z.looseObject({
@@ -4885,7 +4886,7 @@ const outProviderAccountStatus = z.looseObject({
 			in_retry: z.boolean().nullish(),
 			retry_count: numeric.nullish(),
 			payment_errors: z.array(outTeamUpPaymentError).nullish(),
-			subscription: z.looseObject({ id: identifier.nullish() }).nullish(),
+			subscription: z.looseObject({ id: reference.nullish() }).nullish(),
 			has_payment_method: z.boolean().nullish(),
 			is_comped: z.boolean().nullish(),
 			referee_service_fee_discount: outRefereeServiceFeeDiscount.nullish(),
@@ -4950,11 +4951,11 @@ const outProviderPlatformSubscription = z.looseObject({
 		.nullish(),
 });
 const outProviderTheme = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	homescreen_logo: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			url: z.string().nullish(),
 			original_width: numeric.nullish(),
 			original_height: numeric.nullish(),
@@ -4984,7 +4985,7 @@ const outTrialStatus = z.looseObject({
 	days_remaining: numeric.nullish(),
 	show_chat: z.boolean().nullish(),
 	only_customer: z
-		.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+		.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 		.nullish(),
 });
 const inRegistrationEligibilityParamsRequest = z.strictObject({
@@ -5080,39 +5081,13 @@ const outBlockedTimes = z.looseObject({
 		.nullish(),
 	applicable_to_availability_schedule_type: z.string().nullish(),
 });
-const inPatchedInstructorRequest = z.strictObject({
-	permissions: z
-		.strictObject({
-			email_notifications: z.boolean().optional(),
-			revenue: z.boolean().optional(),
-			attendances: z.boolean().optional(),
-			super_admin: z.boolean().optional(),
-			customers: z.boolean().optional(),
-			discount_codes: z.boolean().optional(),
-			manage_events: z.boolean().optional(),
-			store: z.boolean().optional(),
-			developer: z.boolean().optional(),
-			customer_payments: z.boolean().optional(),
-			instructor_attendances: z.boolean().optional(),
-			instructor_manage_events: z.boolean().optional(),
-			pos: z.boolean().optional(),
-			crm_all_customer_records: z.boolean().optional(),
-			crm_own_customer_records: z.boolean().optional(),
-			crm_lifecycle_status_admin: z.boolean().optional(),
-			perform_by_boxmate: z.boolean().optional(),
-			marketing_suite: z.boolean().optional(),
-			on_demand: z.boolean().optional(),
-			kiosk: z.boolean().optional(),
-		})
-		.optional(),
-});
 const inArchiveAndCopyRequest = z.strictObject({
 	apply_signatures: z.boolean().optional(),
 });
 const outArchiveAndCopyResponse = z.looseObject({
 	waiver: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			name: z.string().nullish(),
 			text: z.string().nullish(),
 			object: z.json().nullish(),
@@ -5131,7 +5106,7 @@ const outArchiveAndCopyResponse = z.looseObject({
 		.nullish(),
 	job: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			object: z.json().nullish(),
 			result_url: z.string().nullish(),
 			total_items: numeric.nullish(),
@@ -5141,14 +5116,14 @@ const outArchiveAndCopyResponse = z.looseObject({
 });
 const inSendWaiverRequest = z.strictObject({ customer: z.number().int() });
 const outWebhook = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	destination: z.union([numeric, linked]).nullish(),
 	feed_item: z
 		.union([
 			numeric,
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				object: z.json().nullish(),
 				type: z.string().nullish(),
 				created_at: z.string().nullish(),
@@ -7978,7 +7953,7 @@ const kisiSetKeyInput = z.strictObject({
 	provider_id: segment.optional(),
 	expand: z.array(z.string()).optional(),
 	fields: z.array(z.string()).optional(),
-	body: inKisiConfigRequest,
+	body: z.strictObject({ api_key: z.string().min(1).max(100).nullable() }),
 });
 const marketingSuiteGetConfigInput = z.strictObject({
 	provider_id: segment.optional(),
@@ -8127,7 +8102,7 @@ const instructorsSetBlockedTimesInput = z.strictObject({
 	expand: z.array(z.string()).optional(),
 	fields: z.array(z.string()).optional(),
 	id: segment,
-	body: inPatchedInstructorRequest,
+	body: inPatchedBlockedTimesRequest,
 });
 const waiversArchiveInput = z.strictObject({
 	provider_id: segment.optional(),
@@ -8371,6 +8346,7 @@ const reportsAttendanceStrikesGroupedInput = z.strictObject({
 		)
 		.optional(),
 	venues: z.array(z.number().int()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsAttendanceStrikesInput = z.strictObject({
 	attendance_status: z.array(z.enum(['late_cancel', 'no_show'])).optional(),
@@ -8462,6 +8438,7 @@ const reportsAttendanceStrikesInput = z.strictObject({
 		)
 		.optional(),
 	venues: z.array(z.number().int()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsAttendancesGroupedInput = z.strictObject({
 	attendance_status: z
@@ -8519,6 +8496,7 @@ const reportsAttendancesGroupedInput = z.strictObject({
 	updated_at_gte: z.string().optional(),
 	updated_at_lte: z.string().optional(),
 	venues: z.array(z.number().int()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsAttendancesInput = z.strictObject({
 	attendance_status: z
@@ -8597,6 +8575,7 @@ const reportsAttendancesInput = z.strictObject({
 	updated_at_gte: z.string().optional(),
 	updated_at_lte: z.string().optional(),
 	venues: z.array(z.number().int()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsClassesGroupedInput = z.strictObject({
 	columns: z.array(
@@ -8653,6 +8632,7 @@ const reportsClassesGroupedInput = z.strictObject({
 	updated_at_gte: z.string().optional(),
 	updated_at_lte: z.string().optional(),
 	venues: z.array(z.number().int()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsClassesInput = z.strictObject({
 	columns: z
@@ -8711,6 +8691,7 @@ const reportsClassesInput = z.strictObject({
 	updated_at_gte: z.string().optional(),
 	updated_at_lte: z.string().optional(),
 	venues: z.array(z.number().int()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsContentViewsGroupedInput = z.strictObject({
 	columns: z.array(
@@ -8740,6 +8721,7 @@ const reportsContentViewsGroupedInput = z.strictObject({
 	viewed_at_gte: z.string().optional(),
 	viewed_at_lte: z.string().optional(),
 	viewed_at_timeframe: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsContentViewsInput = z.strictObject({
 	columns: z
@@ -8769,6 +8751,7 @@ const reportsContentViewsInput = z.strictObject({
 	viewed_at_gte: z.string().optional(),
 	viewed_at_lte: z.string().optional(),
 	viewed_at_timeframe: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsCourseSessionAttendancesGroupedInput = z.strictObject({
 	booking_methods: z
@@ -8819,6 +8802,7 @@ const reportsCourseSessionAttendancesGroupedInput = z.strictObject({
 	sort: z.array(z.string()).optional(),
 	status: z.array(z.enum(['no_show', 'registered', 'attended'])).optional(),
 	venues: z.array(z.number().int()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsCourseSessionAttendancesInput = z.strictObject({
 	booking_methods: z
@@ -8888,6 +8872,7 @@ const reportsCourseSessionAttendancesInput = z.strictObject({
 	sort: z.array(z.string()).optional(),
 	status: z.array(z.enum(['no_show', 'registered', 'attended'])).optional(),
 	venues: z.array(z.number().int()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsCustomerCreditsInput = z.strictObject({
 	columns: z
@@ -8914,6 +8899,7 @@ const reportsCustomerCreditsInput = z.strictObject({
 	page: z.number().int().optional(),
 	page_size: z.number().int().optional(),
 	sort: z.array(z.string()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsCustomerCrmProgressionInput = z.strictObject({
 	columns: z.array(
@@ -8941,6 +8927,7 @@ const reportsCustomerCrmProgressionInput = z.strictObject({
 	sort: z.array(z.string()).optional(),
 	status_first_assigned_at_gte: z.string().optional(),
 	status_first_assigned_at_lte: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsCustomerFieldChangesInput = z.strictObject({
 	changed_at_gte: z.string().optional(),
@@ -8972,6 +8959,7 @@ const reportsCustomerFieldChangesInput = z.strictObject({
 	page: z.number().int().optional(),
 	page_size: z.number().int().optional(),
 	sort: z.array(z.string()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsCustomerMembershipHoldsGroupedInput = z.strictObject({
 	columns: z.array(
@@ -9017,6 +9005,7 @@ const reportsCustomerMembershipHoldsGroupedInput = z.strictObject({
 	status: z.array(z.enum(['active', 'ended', 'upcoming'])).optional(),
 	updated_at_gte: z.string().optional(),
 	updated_at_lte: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsCustomerMembershipHoldsInput = z.strictObject({
 	columns: z
@@ -9091,6 +9080,7 @@ const reportsCustomerMembershipHoldsInput = z.strictObject({
 	status: z.array(z.enum(['active', 'ended', 'upcoming'])).optional(),
 	updated_at_gte: z.string().optional(),
 	updated_at_lte: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsCustomerMembershipsGroupedInput = z.strictObject({
 	active_hold_end_date_gte: z.string().optional(),
@@ -9170,6 +9160,7 @@ const reportsCustomerMembershipsGroupedInput = z.strictObject({
 	upgrade_date_gte: z.string().optional(),
 	upgrade_date_lte: z.string().optional(),
 	upgrade_date_timeframe: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsCustomerMembershipsInput = z.strictObject({
 	active_hold_end_date_gte: z.string().optional(),
@@ -9266,6 +9257,7 @@ const reportsCustomerMembershipsInput = z.strictObject({
 	upgrade_date_gte: z.string().optional(),
 	upgrade_date_lte: z.string().optional(),
 	upgrade_date_timeframe: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsCustomerReferralsGroupedInput = z.strictObject({
 	columns: z.array(
@@ -9303,6 +9295,7 @@ const reportsCustomerReferralsGroupedInput = z.strictObject({
 	status: z.array(z.enum(['pending', 'confirmed'])).optional(),
 	updated_at_gte: z.string().optional(),
 	updated_at_lte: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsCustomerReferralsInput = z.strictObject({
 	columns: z
@@ -9368,6 +9361,7 @@ const reportsCustomerReferralsInput = z.strictObject({
 	status: z.array(z.enum(['pending', 'confirmed'])).optional(),
 	updated_at_gte: z.string().optional(),
 	updated_at_lte: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsCustomersGroupedInput = z.strictObject({
 	active_memberships: z.array(z.number().int()).optional(),
@@ -9443,6 +9437,7 @@ const reportsCustomersGroupedInput = z.strictObject({
 	status: z.array(z.string()).optional(),
 	total_spend_amount_gte: z.string().optional(),
 	total_spend_amount_lte: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsCustomersInput = z.strictObject({
 	active_memberships: z.array(z.number().int()).optional(),
@@ -9591,6 +9586,7 @@ const reportsCustomersInput = z.strictObject({
 	status: z.array(z.string()).optional(),
 	total_spend_amount_gte: z.string().optional(),
 	total_spend_amount_lte: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsDiscountCodeUsesGroupedInput = z.strictObject({
 	columns: z.array(
@@ -9643,6 +9639,7 @@ const reportsDiscountCodeUsesGroupedInput = z.strictObject({
 	used_at_gte: z.string().optional(),
 	used_at_lte: z.string().optional(),
 	used_at_timeframe: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsDiscountCodeUsesInput = z.strictObject({
 	columns: z
@@ -9697,6 +9694,7 @@ const reportsDiscountCodeUsesInput = z.strictObject({
 	used_at_gte: z.string().optional(),
 	used_at_lte: z.string().optional(),
 	used_at_timeframe: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsGiftCardsInput = z.strictObject({
 	columns: z
@@ -9732,6 +9730,7 @@ const reportsGiftCardsInput = z.strictObject({
 	status: z
 		.array(z.enum(['scheduled', 'delivered', 'redeemed', 'expired']))
 		.optional(),
+	provider_id: segment.optional(),
 });
 const reportsInstructedSessionsInput = z.strictObject({
 	columns: z
@@ -9794,6 +9793,7 @@ const reportsInstructedSessionsInput = z.strictObject({
 	starts_at_lte: z.string().optional(),
 	timeframe: z.string().optional(),
 	venues: z.array(z.number().int()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsInstructorsInput = z.strictObject({
 	instructors: z.string().optional(),
@@ -9806,6 +9806,7 @@ const reportsInstructorsInput = z.strictObject({
 	starts_at_lte: z.string().optional(),
 	timeframe: z.string().optional(),
 	venues: z.array(z.number().int()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsInvoiceLineItemsGroupedInput = z.strictObject({
 	columns: z.array(z.enum(['total_amount', 'type'])).optional(),
@@ -9821,6 +9822,7 @@ const reportsInvoiceLineItemsGroupedInput = z.strictObject({
 	page: z.number().int().optional(),
 	page_size: z.number().int().optional(),
 	sort: z.array(z.string()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsInvoiceLineItemsInput = z.strictObject({
 	columns: z
@@ -9884,6 +9886,7 @@ const reportsInvoiceLineItemsInput = z.strictObject({
 	page: z.number().int().optional(),
 	page_size: z.number().int().optional(),
 	sort: z.array(z.string()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsInvoicesGroupedInput = z.strictObject({
 	columns: z.array(
@@ -9931,6 +9934,7 @@ const reportsInvoicesGroupedInput = z.strictObject({
 	status: z.string().optional(),
 	updated_at_gte: z.string().optional(),
 	updated_at_lte: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsInvoicesInput = z.strictObject({
 	columns: z
@@ -10004,6 +10008,7 @@ const reportsInvoicesInput = z.strictObject({
 	status: z.string().optional(),
 	updated_at_gte: z.string().optional(),
 	updated_at_lte: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsSmsMessagesGroupedInput = z.strictObject({
 	columns: z.array(
@@ -10059,6 +10064,7 @@ const reportsSmsMessagesGroupedInput = z.strictObject({
 	status_updated_at_gte: z.string().optional(),
 	status_updated_at_lte: z.string().optional(),
 	status_updated_at_timeframe: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsSmsMessagesInput = z.strictObject({
 	columns: z
@@ -10118,6 +10124,7 @@ const reportsSmsMessagesInput = z.strictObject({
 	status_updated_at_gte: z.string().optional(),
 	status_updated_at_lte: z.string().optional(),
 	status_updated_at_timeframe: z.string().optional(),
+	provider_id: segment.optional(),
 });
 const reportsStoreOrderItemsGroupedInput = z.strictObject({
 	columns: z.array(
@@ -10145,6 +10152,7 @@ const reportsStoreOrderItemsGroupedInput = z.strictObject({
 	payment_status: z.array(z.enum(['paid', 'not_paid'])).optional(),
 	products: z.array(z.number().int()).optional(),
 	sort: z.array(z.string()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsStoreOrderItemsInput = z.strictObject({
 	columns: z
@@ -10194,6 +10202,7 @@ const reportsStoreOrderItemsInput = z.strictObject({
 	payment_status: z.array(z.enum(['paid', 'not_paid'])).optional(),
 	products: z.array(z.number().int()).optional(),
 	sort: z.array(z.string()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsStoreOrdersInput = z.strictObject({
 	columns: z
@@ -10228,6 +10237,7 @@ const reportsStoreOrdersInput = z.strictObject({
 	page_size: z.number().int().optional(),
 	payment_status: z.array(z.enum(['paid', 'not_paid'])).optional(),
 	sort: z.array(z.string()).optional(),
+	provider_id: segment.optional(),
 });
 const reportsWaiverSignaturesInput = z.strictObject({
 	columns: z
@@ -10258,6 +10268,7 @@ const reportsWaiverSignaturesInput = z.strictObject({
 	signed_at_timeframe: z.string().optional(),
 	sort: z.array(z.string()).optional(),
 	waivers: z.array(z.number().int()).optional(),
+	provider_id: segment.optional(),
 });
 export const teamupEndpointInputSchemas: {
 	'attendances.list': typeof attendancesListInput;
@@ -11043,7 +11054,7 @@ const availabilitySchedulesListOutput = z.looseObject({
 	results: z.array(
 		z.union([
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				object: z.json().nullish(),
 				name: z.string().nullish(),
 				venue: z.union([numeric.nullable(), outVenueRead]).nullish(),
@@ -11061,7 +11072,7 @@ const availabilitySchedulesListOutput = z.looseObject({
 					.nullish(),
 			}),
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				object: z.json().nullish(),
 				name: z.string().nullish(),
 				venue: z.union([numeric.nullable(), outVenueRead]).nullish(),
@@ -11088,7 +11099,7 @@ const availabilitySchedulesListOutput = z.looseObject({
 });
 const availabilitySchedulesGetOutput = z.union([
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		venue: z.union([numeric.nullable(), outVenueRead]).nullish(),
@@ -11106,7 +11117,7 @@ const availabilitySchedulesGetOutput = z.union([
 			.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		venue: z.union([numeric.nullable(), outVenueRead]).nullish(),
@@ -11129,7 +11140,7 @@ const availabilitySchedulesGetOutput = z.union([
 ]);
 const availabilitySchedulesCreateOutput = z.union([
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		venue: z.union([numeric.nullable(), outVenueRead]).nullish(),
@@ -11147,7 +11158,7 @@ const availabilitySchedulesCreateOutput = z.union([
 			.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		venue: z.union([numeric.nullable(), outVenueRead]).nullish(),
@@ -11170,7 +11181,7 @@ const availabilitySchedulesCreateOutput = z.union([
 ]);
 const availabilitySchedulesUpdateOutput = z.union([
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		venue: z.union([numeric.nullable(), outVenueRead]).nullish(),
@@ -11188,7 +11199,7 @@ const availabilitySchedulesUpdateOutput = z.union([
 			.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		venue: z.union([numeric.nullable(), outVenueRead]).nullish(),
@@ -11362,7 +11373,7 @@ const workflowActionsListOutput = z.looseObject({
 	results: z.array(
 		z.union([
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				object: z.json().nullish(),
 				name: z.string().nullish(),
 				action_type: z.string().nullish(),
@@ -11390,7 +11401,7 @@ const workflowActionsListOutput = z.looseObject({
 				use_case: z.string().nullish(),
 			}),
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				object: z.json().nullish(),
 				name: z.string().nullish(),
 				action_type: z.string().nullish(),
@@ -11423,7 +11434,7 @@ const workflowActionsListOutput = z.looseObject({
 });
 const workflowActionsGetOutput = z.union([
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		action_type: z.string().nullish(),
@@ -11451,7 +11462,7 @@ const workflowActionsGetOutput = z.union([
 		use_case: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		action_type: z.string().nullish(),
@@ -11480,7 +11491,7 @@ const workflowActionsGetOutput = z.union([
 ]);
 const workflowActionsCreateOutput = z.union([
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		action_type: z.string().nullish(),
@@ -11508,7 +11519,7 @@ const workflowActionsCreateOutput = z.union([
 		use_case: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		action_type: z.string().nullish(),
@@ -11537,7 +11548,7 @@ const workflowActionsCreateOutput = z.union([
 ]);
 const workflowActionsUpdateOutput = z.union([
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		action_type: z.string().nullish(),
@@ -11565,7 +11576,7 @@ const workflowActionsUpdateOutput = z.union([
 		use_case: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		action_type: z.string().nullish(),
@@ -11611,7 +11622,7 @@ const customerFieldValuesListOutput = z.looseObject({
 	results: z.array(
 		z.union([
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				object: z.json().nullish(),
 				field: z.union([numeric, outCustomerField]).nullish(),
 				value: z.string().nullish(),
@@ -11619,7 +11630,7 @@ const customerFieldValuesListOutput = z.looseObject({
 				last_updated_at: z.string().nullish(),
 			}),
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				object: z.json().nullish(),
 				field: z.union([numeric, outCustomerField]).nullish(),
 				value: outReadValue.nullish(),
@@ -11627,7 +11638,7 @@ const customerFieldValuesListOutput = z.looseObject({
 				last_updated_at: z.string().nullish(),
 			}),
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				object: z.json().nullish(),
 				field: z.union([numeric, outCustomerField]).nullish(),
 				value: numeric.nullish(),
@@ -11635,7 +11646,7 @@ const customerFieldValuesListOutput = z.looseObject({
 				last_updated_at: z.string().nullish(),
 			}),
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				object: z.json().nullish(),
 				field: z.union([numeric, outCustomerField]).nullish(),
 				value: outValueRead.nullish(),
@@ -11643,7 +11654,7 @@ const customerFieldValuesListOutput = z.looseObject({
 				last_updated_at: z.string().nullish(),
 			}),
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				object: z.json().nullish(),
 				field: z.union([numeric, outCustomerField]).nullish(),
 				value: z.array(z.string()).nullish(),
@@ -11657,7 +11668,7 @@ const customerFieldValuesListOutput = z.looseObject({
 });
 const customerFieldValuesGetOutput = z.union([
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		field: z.union([numeric, outCustomerField]).nullish(),
 		value: z.string().nullish(),
@@ -11665,7 +11676,7 @@ const customerFieldValuesGetOutput = z.union([
 		last_updated_at: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		field: z.union([numeric, outCustomerField]).nullish(),
 		value: outReadValue.nullish(),
@@ -11673,7 +11684,7 @@ const customerFieldValuesGetOutput = z.union([
 		last_updated_at: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		field: z.union([numeric, outCustomerField]).nullish(),
 		value: numeric.nullish(),
@@ -11681,7 +11692,7 @@ const customerFieldValuesGetOutput = z.union([
 		last_updated_at: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		field: z.union([numeric, outCustomerField]).nullish(),
 		value: outValueRead.nullish(),
@@ -11689,7 +11700,7 @@ const customerFieldValuesGetOutput = z.union([
 		last_updated_at: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		field: z.union([numeric, outCustomerField]).nullish(),
 		value: z.array(z.string()).nullish(),
@@ -12054,10 +12065,10 @@ const storeOrdersListOutput = z.looseObject({
 	page_size: numeric.nullish(),
 });
 const storeOrdersGetOutput = z.looseObject({
-	id: identifier.nullish(),
+	id: reference.nullish(),
 	object: z.json().nullish(),
 	number: z.string().nullish(),
-	cart_uuid: identifier.nullish(),
+	cart_uuid: reference.nullish(),
 	customer: z.union([numeric.nullable(), outCustomerRead]).nullish(),
 	comments: z.string().nullish(),
 	status: z.string().nullish(),
@@ -12224,7 +12235,7 @@ const advisorListReportsOutput = z.looseObject({
 const availabilityOfferingsUpdateOutput = z.null();
 const availabilitySchedulesRemoveOfferingOutput = z.union([
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		venue: z.union([numeric.nullable(), outVenueRead]).nullish(),
@@ -12242,7 +12253,7 @@ const availabilitySchedulesRemoveOfferingOutput = z.union([
 			.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		object: z.json().nullish(),
 		name: z.string().nullish(),
 		venue: z.union([numeric.nullable(), outVenueRead]).nullish(),
@@ -12282,7 +12293,7 @@ const checkinsUpdateSettingsOutput = outCheckinSettings;
 const checkoutsAddItemOutput = outUniversalCheckoutRead;
 const checkoutsGetItemOutput = z.union([
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -12335,7 +12346,7 @@ const checkoutsGetItemOutput = z.union([
 		event: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -12390,7 +12401,7 @@ const checkoutsGetItemOutput = z.union([
 		downgrade_from_customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -12445,7 +12456,7 @@ const checkoutsGetItemOutput = z.union([
 		store_order: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -12499,7 +12510,7 @@ const checkoutsGetItemOutput = z.union([
 		renew_from_customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -12555,7 +12566,7 @@ const checkoutsGetItemOutput = z.union([
 		customer_membership_checkout_item: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -12611,7 +12622,7 @@ const checkoutsGetItemOutput = z.union([
 		customer_membership_checkout_item: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -12665,7 +12676,7 @@ const checkoutsGetItemOutput = z.union([
 		event: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -12720,7 +12731,7 @@ const checkoutsGetItemOutput = z.union([
 		customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -12773,7 +12784,7 @@ const checkoutsGetItemOutput = z.union([
 		course_date: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -12828,7 +12839,7 @@ const checkoutsGetItemOutput = z.union([
 		customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -12881,7 +12892,7 @@ const checkoutsGetItemOutput = z.union([
 		membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -12936,7 +12947,7 @@ const checkoutsGetItemOutput = z.union([
 		renew_from_customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -12989,7 +13000,7 @@ const checkoutsGetItemOutput = z.union([
 		joining_fee: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13046,7 +13057,7 @@ const checkoutsGetItemOutput = z.union([
 		personal_message: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13100,7 +13111,7 @@ const checkoutsGetItemOutput = z.union([
 		event: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13155,7 +13166,7 @@ const checkoutsGetItemOutput = z.union([
 		upgrade_from_customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13211,7 +13222,7 @@ const checkoutsGetItemOutput = z.union([
 const checkoutsRemoveItemOutput = z.null();
 const checkoutsSetItemPriceOutput = z.union([
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13264,7 +13275,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		event: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13319,7 +13330,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		downgrade_from_customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13374,7 +13385,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		store_order: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13428,7 +13439,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		renew_from_customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13484,7 +13495,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		customer_membership_checkout_item: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13540,7 +13551,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		customer_membership_checkout_item: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13594,7 +13605,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		event: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13649,7 +13660,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13702,7 +13713,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		course_date: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13757,7 +13768,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13810,7 +13821,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13865,7 +13876,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		renew_from_customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13918,7 +13929,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		joining_fee: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -13975,7 +13986,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		personal_message: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14029,7 +14040,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		event: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14084,7 +14095,7 @@ const checkoutsSetItemPriceOutput = z.union([
 		upgrade_from_customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14139,7 +14150,7 @@ const checkoutsSetItemPriceOutput = z.union([
 ]);
 const checkoutsSetItemQuantityOutput = z.union([
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14192,7 +14203,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		event: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14247,7 +14258,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		downgrade_from_customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14302,7 +14313,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		store_order: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14356,7 +14367,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		renew_from_customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14412,7 +14423,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		customer_membership_checkout_item: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14468,7 +14479,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		customer_membership_checkout_item: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14522,7 +14533,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		event: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14577,7 +14588,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14630,7 +14641,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		course_date: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14685,7 +14696,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14738,7 +14749,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14793,7 +14804,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		renew_from_customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14846,7 +14857,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		joining_fee: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14903,7 +14914,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		personal_message: z.string().nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -14957,7 +14968,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		event: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -15012,7 +15023,7 @@ const checkoutsSetItemQuantityOutput = z.union([
 		upgrade_from_customer_membership: numeric.nullish(),
 	}),
 	z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		item_type: z.string().nullish(),
 		quantity: numeric.nullish(),
 		unit_price: z
@@ -15208,7 +15219,27 @@ const giftCardsGetTemplateFieldsOutput = z.looseObject({
 });
 const imagesGetOutput = outReadImage;
 const instructorsGetAvailabilityOutput = outInstructor;
-const instructorsGetBlockedTimesOutput = outInstructor;
+const instructorsGetBlockedTimesOutput = z.looseObject({
+	data: z.array(
+		z.union([
+			z.looseObject({
+				date: z.string().nullish(),
+				blocked_times: z.array(outIntervals).nullish(),
+				created_at: z.string().nullish(),
+				applicable_to_availability_schedule_type: z.string().nullish(),
+				venue: numeric.nullish(),
+			}),
+			z.looseObject({
+				date: z.string().nullish(),
+				blocked_times: z.array(outIntervals).nullish(),
+				created_at: z.string().nullish(),
+				applicable_to_availability_schedule_type: z.string().nullish(),
+				instructor: numeric.nullish(),
+			}),
+		]),
+	),
+	applicable_to_availability_schedule_type: z.string().nullish(),
+});
 const instructorsGetPayCoverageOutput = outInstructorPayRateCoverage;
 const integrationsGetOutput = z.null();
 const kisiGetConfigOutput = outKisiConfig;
@@ -15232,7 +15263,18 @@ const businessesGetBookingSettingsOutput = outRegistrationSettingsRead;
 const businessesGetThemeOutput = outProviderTheme;
 const businessesUpdateThemeOutput = outProviderTheme;
 const businessesGetTrialStatusOutput = outTrialStatus;
-const bookingsCheckOptionsOutput = z.null();
+const bookingsCheckOptionsOutput = z.looseObject({
+	global_restrictions: z.json().nullish(),
+	membership_options: z.array(z.json()).nullish(),
+	membership_purchase_options: z.array(z.json()).nullish(),
+	prerequisites: z
+		.looseObject({
+			deferred_forms: z.array(z.json()).nullish(),
+			deferred_waivers: z.array(z.json()).nullish(),
+		})
+		.nullish(),
+	completion_url: z.string().nullish(),
+});
 const slotsRegisterOutput = outSlotRegisterSuccess;
 const storeOrderItemsConfirmDeliveryOutput = outOrderItemRead;
 const storeOrdersCancelOutput = outOrderRead;
@@ -15263,7 +15305,7 @@ const venuesGetBlockedTimesOutput = z.looseObject({
 	applicable_to_availability_schedule_type: z.string().nullish(),
 });
 const venuesSetBlockedTimesOutput = outBlockedTimes;
-const instructorsSetBlockedTimesOutput = outInstructor;
+const instructorsSetBlockedTimesOutput = outBlockedTimes;
 const waiversArchiveOutput = outWaiverRead;
 const waiversReplaceOutput = outArchiveAndCopyResponse;
 const waiversSendOutput = z.null();
@@ -15308,7 +15350,7 @@ const reportsAttendanceStrikesGroupedOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
@@ -15320,13 +15362,13 @@ const reportsAttendanceStrikesGroupedOutput = z.looseObject({
 					.looseObject({
 						offering_type: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
 						venue: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -15337,7 +15379,7 @@ const reportsAttendanceStrikesGroupedOutput = z.looseObject({
 					.looseObject({
 						membership: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -15371,10 +15413,10 @@ const reportsAttendanceStrikesOutput = z.looseObject({
 	rows: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 						thumbnail_url: z.string().nullish(),
@@ -15388,7 +15430,7 @@ const reportsAttendanceStrikesOutput = z.looseObject({
 						days: numeric.nullish(),
 						system: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -15398,7 +15440,7 @@ const reportsAttendanceStrikesOutput = z.looseObject({
 					.looseObject({
 						offering_type: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -15406,7 +15448,7 @@ const reportsAttendanceStrikesOutput = z.looseObject({
 						starts_at: z.string().nullish(),
 						venue: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -15416,7 +15458,7 @@ const reportsAttendanceStrikesOutput = z.looseObject({
 					.looseObject({
 						membership: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -15440,7 +15482,7 @@ const reportsAttendanceStrikesOutput = z.looseObject({
 								due_date: z.string().nullish(),
 							})
 							.nullish(),
-						id: identifier.nullish(),
+						id: reference.nullish(),
 					})
 					.nullish(),
 			}),
@@ -15471,7 +15513,7 @@ const reportsAttendancesGroupedOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
@@ -15479,10 +15521,10 @@ const reportsAttendancesGroupedOutput = z.looseObject({
 				day_of_week: z.string().nullish(),
 				event: z.looseObject({ start_time: z.string().nullish() }).nullish(),
 				offering_type: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				venue: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				booking_method: z.string().nullish(),
 				booking_source: z.string().nullish(),
@@ -15514,11 +15556,11 @@ const reportsAttendancesOutput = z.looseObject({
 	rows: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				updated_at: z.string().nullish(),
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 						thumbnail_url: z.string().nullish(),
@@ -15526,22 +15568,22 @@ const reportsAttendancesOutput = z.looseObject({
 					.nullish(),
 				event: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						starts_at: z.string().nullish(),
 						ends_at: z.string().nullish(),
 						name: z.string().nullish(),
 					})
 					.nullish(),
 				offering_type: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				venue: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				instructors: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							name: z.string().nullish(),
 						}),
 					)
@@ -15549,10 +15591,10 @@ const reportsAttendancesOutput = z.looseObject({
 				booking_method: z.string().nullish(),
 				customer_membership: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						membership: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -15591,14 +15633,14 @@ const reportsClassesGroupedOutput = z.looseObject({
 				start_time: z.string().nullish(),
 				day_of_week: z.string().nullish(),
 				offering_type: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				venue: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				duration_minutes: numeric.nullish(),
 				instructor: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				year: numeric.nullish(),
 				month: numeric.nullish(),
@@ -15630,20 +15672,20 @@ const reportsClassesOutput = z.looseObject({
 	rows: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				starts_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				status: z.string().nullish(),
 				offering_type: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				venue: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				instructors: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							name: z.string().nullish(),
 						}),
 					)
@@ -15685,13 +15727,13 @@ const reportsContentViewsGroupedOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
 					.nullish(),
 				content: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				month: numeric.nullish(),
 				year: numeric.nullish(),
@@ -15724,13 +15766,13 @@ const reportsContentViewsOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
 					.nullish(),
 				content: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				viewed_at: z.string().nullish(),
 			}),
@@ -15761,16 +15803,16 @@ const reportsCourseSessionAttendancesGroupedOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
 					.nullish(),
 				venue: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				offering_type: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				booking_method: z.string().nullish(),
 				is_makeup: z.boolean().nullish(),
@@ -15808,33 +15850,33 @@ const reportsCourseSessionAttendancesOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
 					.nullish(),
 				course_session: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						starts_at: z.string().nullish(),
 					})
 					.nullish(),
 				course: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				course_series: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				offering_type: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				venue: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				instructors: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							name: z.string().nullish(),
 						}),
 					)
@@ -15842,10 +15884,10 @@ const reportsCourseSessionAttendancesOutput = z.looseObject({
 				booking_method: z.string().nullish(),
 				customer_membership: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						membership: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -15881,7 +15923,7 @@ const reportsCustomerCreditsOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
@@ -15934,13 +15976,13 @@ const reportsCustomerCrmProgressionOutput = z.looseObject({
 			z.looseObject({
 				max_progressed_status: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						slug: z.string().nullish(),
 					})
 					.nullish(),
 				current_status: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				count: numeric.nullish(),
 			}),
@@ -15971,16 +16013,13 @@ const reportsCustomerFieldChangesOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
 					.nullish(),
 				field: z
-					.looseObject({
-						id: identifier.nullish(),
-						label: z.string().nullish(),
-					})
+					.looseObject({ id: reference.nullish(), label: z.string().nullish() })
 					.nullish(),
 				changed_at: z.string().nullish(),
 				previous_value: z.string().nullish(),
@@ -16051,7 +16090,7 @@ const reportsCustomerMembershipHoldsOutput = z.looseObject({
 	rows: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				start_date: z.string().nullish(),
@@ -16079,12 +16118,12 @@ const reportsCustomerMembershipHoldsOutput = z.looseObject({
 				is_payment_resolution_customized: z.boolean().nullish(),
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 						venue: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -16092,10 +16131,10 @@ const reportsCustomerMembershipHoldsOutput = z.looseObject({
 					.nullish(),
 				customer_membership: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						membership: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								type: z.string().nullish(),
 								name: z.string().nullish(),
 							})
@@ -16110,10 +16149,10 @@ const reportsCustomerMembershipHoldsOutput = z.looseObject({
 				other_active_customer_memberships: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							membership: z
 								.looseObject({
-									id: identifier.nullish(),
+									id: reference.nullish(),
 									name: z.string().nullish(),
 								})
 								.nullish(),
@@ -16159,7 +16198,7 @@ const reportsCustomerMembershipsGroupedOutput = z.looseObject({
 				cancelled_month: numeric.nullish(),
 				cancelled_year: numeric.nullish(),
 				membership: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				count: numeric.nullish(),
 				billed_price: z
@@ -16197,16 +16236,16 @@ const reportsCustomerMembershipsOutput = z.looseObject({
 	rows: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				updated_at: z.string().nullish(),
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 						venue: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -16215,10 +16254,10 @@ const reportsCustomerMembershipsOutput = z.looseObject({
 				other_active: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							membership: z
 								.looseObject({
-									id: identifier.nullish(),
+									id: reference.nullish(),
 									name: z.string().nullish(),
 								})
 								.nullish(),
@@ -16226,7 +16265,7 @@ const reportsCustomerMembershipsOutput = z.looseObject({
 					)
 					.nullish(),
 				membership: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				type: z.string().nullish(),
 				status: z.string().nullish(),
@@ -16279,13 +16318,13 @@ const reportsCustomerReferralsGroupedOutput = z.looseObject({
 			z.looseObject({
 				referring_customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
 					.nullish(),
 				signup_membership: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				signup_month: z.string().nullish(),
 				signup_year: z.string().nullish(),
@@ -16317,15 +16356,15 @@ const reportsCustomerReferralsOutput = z.looseObject({
 	rows: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				referring_customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 						venue: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -16333,12 +16372,12 @@ const reportsCustomerReferralsOutput = z.looseObject({
 					.nullish(),
 				signup_customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 						venue: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -16346,11 +16385,11 @@ const reportsCustomerReferralsOutput = z.looseObject({
 					.nullish(),
 				signup_customer_membership: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						status: z.string().nullish(),
 						membership: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -16429,7 +16468,7 @@ const reportsCustomersOutput = z.looseObject({
 	rows: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				full_name: z.string().nullish(),
 				first_name: z.string().nullish(),
 				last_name: z.string().nullish(),
@@ -16460,13 +16499,13 @@ const reportsCustomersOutput = z.looseObject({
 				has_retry_payments: z.boolean().nullish(),
 				family: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						role: z.string().nullish(),
 						managers: z
 							.array(
 								z.looseObject({
-									id: identifier.nullish(),
+									id: reference.nullish(),
 									name: z.string().nullish(),
 									email: z.string().nullish(),
 								}),
@@ -16475,20 +16514,20 @@ const reportsCustomersOutput = z.looseObject({
 					})
 					.nullish(),
 				venue: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				instructor: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				referral_code: z.string().nullish(),
 				thumbnail_url: z.string().nullish(),
 				active_customer_memberships: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							membership: z
 								.looseObject({
-									id: identifier.nullish(),
+									id: reference.nullish(),
 									name: z.string().nullish(),
 								})
 								.nullish(),
@@ -16498,10 +16537,10 @@ const reportsCustomersOutput = z.looseObject({
 				inactive_customer_memberships: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							membership: z
 								.looseObject({
-									id: identifier.nullish(),
+									id: reference.nullish(),
 									name: z.string().nullish(),
 								})
 								.nullish(),
@@ -16511,10 +16550,10 @@ const reportsCustomersOutput = z.looseObject({
 				on_hold_customer_memberships: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							membership: z
 								.looseObject({
-									id: identifier.nullish(),
+									id: reference.nullish(),
 									name: z.string().nullish(),
 								})
 								.nullish(),
@@ -16522,7 +16561,7 @@ const reportsCustomersOutput = z.looseObject({
 					)
 					.nullish(),
 				referring_member: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				account_credit_balance: z
 					.looseObject({
@@ -16560,7 +16599,7 @@ const reportsCustomersOutput = z.looseObject({
 				no_shows_count: numeric.nullish(),
 				latest_registration: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						starts_at: z.string().nullish(),
 						name: z.string().nullish(),
 						type: z.string().nullish(),
@@ -16569,14 +16608,14 @@ const reportsCustomersOutput = z.looseObject({
 				next_registration: z
 					.looseObject({
 						starts_at: z.string().nullish(),
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						type: z.string().nullish(),
 					})
 					.nullish(),
 				last_registration: z
 					.looseObject({
 						starts_at: z.string().nullish(),
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						type: z.string().nullish(),
 					})
 					.nullish(),
@@ -16593,7 +16632,7 @@ const reportsCustomersOutput = z.looseObject({
 				issues: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							name: z.string().nullish(),
 						}),
 					)
@@ -16626,20 +16665,20 @@ const reportsDiscountCodeUsesGroupedOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
 					.nullish(),
 				discount_code: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						code: z.string().nullish(),
 					})
 					.nullish(),
 				group: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				use_type: z.string().nullish(),
 				month: numeric.nullish(),
@@ -16673,25 +16712,25 @@ const reportsDiscountCodeUsesOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
 					.nullish(),
 				discount_code: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						code: z.string().nullish(),
 					})
 					.nullish(),
 				group: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				use_type: z.string().nullish(),
 				used_for: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						label: z.string().nullish(),
 						type: z.string().nullish(),
 					})
@@ -16699,7 +16738,7 @@ const reportsDiscountCodeUsesOutput = z.looseObject({
 				used_for_items: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							label: z.string().nullish(),
 							type: z.string().nullish(),
 						}),
@@ -16732,9 +16771,9 @@ const reportsGiftCardsOutput = z.looseObject({
 	rows: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				purchased_at: z.string().nullish(),
-				purchaser_id: identifier.nullish(),
+				purchaser_id: reference.nullish(),
 				purchaser_name: z.string().nullish(),
 				recipient_email: z.string().nullish(),
 				recipient_name: z.string().nullish(),
@@ -16782,21 +16821,21 @@ const reportsInstructedSessionsOutput = z.looseObject({
 	rows: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				name: z.string().nullish(),
 				offering_type: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				instructor: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						thumbnail_url: z.string().nullish(),
 					})
 					.nullish(),
 				starts_at: z.string().nullish(),
 				venue: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				venue_timezone: z.string().nullish(),
 				max_occupancy: numeric.nullish(),
@@ -16808,7 +16847,7 @@ const reportsInstructedSessionsOutput = z.looseObject({
 				session_type: z.string().nullish(),
 				instructor_pay_rate: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						type: z.string().nullish(),
 						base: z.string().nullish(),
@@ -16864,7 +16903,7 @@ const reportsInstructorsOutput = z.looseObject({
 	rows: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				name: z.string().nullish(),
 				total_sessions: numeric.nullish(),
 				total_hours: numeric.nullish(),
@@ -16931,10 +16970,10 @@ const reportsInvoiceLineItemsOutput = z.looseObject({
 	rows: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				invoice: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						due_date: z.string().nullish(),
 						number: z.string().nullish(),
 						confirmed_at: z.string().nullish(),
@@ -16952,12 +16991,12 @@ const reportsInvoiceLineItemsOutput = z.looseObject({
 					.nullish(),
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 						venue: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -16976,7 +17015,7 @@ const reportsInvoiceLineItemsOutput = z.looseObject({
 				billed_item: z
 					.looseObject({
 						object: z.string().nullish(),
-						id: identifier.nullish(),
+						id: reference.nullish(),
 					})
 					.nullish(),
 				description: z.string().nullish(),
@@ -17045,7 +17084,7 @@ const reportsInvoicesGroupedOutput = z.looseObject({
 				status: z.string().nullish(),
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
@@ -17087,22 +17126,22 @@ const reportsInvoicesOutput = z.looseObject({
 	rows: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				due_date: z.string().nullish(),
 				confirmed_at: z.string().nullish(),
 				paid_at: z.string().nullish(),
 				status: z.string().nullish(),
 				is_credit_note: z.boolean().nullish(),
-				refunded_invoice: z.looseObject({ id: identifier.nullish() }).nullish(),
+				refunded_invoice: z.looseObject({ id: reference.nullish() }).nullish(),
 				number: z.string().nullish(),
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 						venue: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -17244,7 +17283,7 @@ const reportsSmsMessagesGroupedOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
@@ -17280,7 +17319,7 @@ const reportsSmsMessagesOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
@@ -17320,7 +17359,7 @@ const reportsStoreOrderItemsGroupedOutput = z.looseObject({
 					.looseObject({
 						product: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
@@ -17367,7 +17406,7 @@ const reportsStoreOrderItemsOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
@@ -17376,11 +17415,11 @@ const reportsStoreOrderItemsOutput = z.looseObject({
 					.looseObject({
 						product: z
 							.looseObject({
-								id: identifier.nullish(),
+								id: reference.nullish(),
 								name: z.string().nullish(),
 							})
 							.nullish(),
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						details: z
 							.array(
 								z.looseObject({
@@ -17393,7 +17432,7 @@ const reportsStoreOrderItemsOutput = z.looseObject({
 					.nullish(),
 				order: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						number: z.string().nullish(),
 						ordered_at: z.string().nullish(),
 						comments: z.string().nullish(),
@@ -17446,10 +17485,10 @@ const reportsStoreOrdersOutput = z.looseObject({
 	rows: z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
@@ -17460,13 +17499,13 @@ const reportsStoreOrdersOutput = z.looseObject({
 				items: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: reference.nullish(),
 							product_variant: z
 								.looseObject({
-									id: identifier.nullish(),
+									id: reference.nullish(),
 									product: z
 										.looseObject({
-											id: identifier.nullish(),
+											id: reference.nullish(),
 											name: z.string().nullish(),
 										})
 										.nullish(),
@@ -17533,13 +17572,13 @@ const reportsWaiverSignaturesOutput = z.looseObject({
 			z.looseObject({
 				customer: z
 					.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 					})
 					.nullish(),
 				waiver: z
-					.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+					.looseObject({ id: reference.nullish(), name: z.string().nullish() })
 					.nullish(),
 				signed_at: z.string().nullish(),
 				download_url: z.string().nullish(),
