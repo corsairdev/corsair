@@ -1,0 +1,156 @@
+---
+title: "Textmagic plugin"
+sidebarTitle: "Overview"
+description: "Send, schedule and read text messages, and manage contacts, lists, templates, chats, numbers and email campaigns in Textmagic."
+---
+
+Use **Textmagic** through Corsair: one client, typed API calls.
+
+Create an API key in Textmagic under [Services &gt; API &gt; REST API keys](https://my.textmagic.com/online/api/rest-api/keys) and copy it together with your username. A key can do what its user can. Only parent and administrator accounts see invoices and sub-accounts.
+
+`messages.send` sends to `phones`, `contacts` or `lists`, now or at `sendingDateTime`. It costs money for each person and each part of the message, so it is destructive. `messages.getPrice` and `messages.preview` show the cost and the text first, without sending. Write numbers with the country code, such as 447860021130. Textmagic allows 50 calls a second.
+
+The reply to a send usually names a `type`. It is null when Textmagic takes the message in without an answer; `messages.list` and `schedules.list` then show it. A `message` went to one person, a `session` to several, a `schedule` waits, and a `bulk` of more than 1,000 people is still being worked through. Read it with `bulks.get`.
+
+To add a picture, call `messages.uploadMms` and pass the returned `resource` as `resources` with `destination: "mms"`. To link a file, use `messages.uploadAttachment`.
+
+Many calls with `ids` also take `all: true`, which covers the whole account.
+
+Textmagic doesn't sign its callbacks, so this plugin has no events. Read new messages with `replies.list`, or set your own address with `callbacks.update`.
+
+In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. Approvals are kept in the `database` of `createCorsair`. Without one, a call that needs approval is refused.
+
+[API reference](https://docs.textmagic.com/)
+
+**What you get:**
+
+- 154 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/textmagic better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/textmagic better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/textmagic better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/textmagic better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { textmagic } from '@corsair-dev/textmagic';
+
+export const corsair = createCorsair({
+	plugins: [
+		textmagic({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Textmagic credentials for the selected tenant and account. Supply `api_key`, `username`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+textmagic({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'textmagic',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**See what a message costs**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.textmagic.api.messages.getPrice({ text: 'Your order is ready to collect.', phones: '447860021130,447860021131', local: false });
+```
+
+
+**Add a contact**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.textmagic.api.contacts.create({
+	phone: '447860021130',
+	firstName: 'Charles',
+	lastName: 'Conway',
+	email: 'charles@example.com',
+	lists: '10541',
+	local: false,
+	tags: [12],
+	customFieldValues: [{ id: 554, value: 'Gold' }],
+});
+```
+
+
+See the full list on the [API](/plugins/textmagic/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/textmagic/api">
+    Every `textmagic.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

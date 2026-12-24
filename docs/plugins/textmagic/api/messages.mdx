@@ -1,0 +1,759 @@
+---
+title: "Textmagic API: Messages"
+sidebarTitle: "Messages"
+description: "Textmagic API reference for Messages: 12 `textmagic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Textmagic API reference](/plugins/textmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`messages.get`
+
+Read one sent message with its delivery status.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.messages.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `sender` | `string \| number \| null` | No | — |
+| `receiver` | `string \| number \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `rejectReason` | `string \| null` | No | — |
+| `contactId` | `number \| null` | No | — |
+| `sessionId` | `number \| null` | No | — |
+| `messageTime` | `string \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `deliveredAt` | `string \| null` | No | — |
+| `charset` | `string \| null` | No | — |
+| `charsetLabel` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `price` | `number \| null` | No | — |
+| `partsCount` | `number \| null` | No | — |
+| `fromEmail` | `string \| null` | No | — |
+| `fromNumber` | `string \| null` | No | — |
+| `senderSource` | `object \| null` | No | — |
+| `session` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="senderSource full type">
+
+```text
+{
+  id?: number | null,
+  phone?: string | null,
+  type?: string | null,
+  countryId?: string | null,
+  label?: string | null,
+  status?: string | null,
+  carrierStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="session full type">
+
+```text
+{
+  id?: number | null,
+  startTime?: string | null,
+  text?: string | null,
+  price?: number | null,
+  numbersCount?: number | null,
+  destination?: string | null,
+  source?: string | null,
+  referenceId?: string | null,
+  initiatorId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrice
+
+`messages.getPrice`
+
+Work out what a message would cost. Nothing is sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.messages.getPrice({ text: 'Your order is ready to collect.', phones: '447860021130,447860021131', local: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeBlocked` | `boolean` | No | Include blocked contacts |
+| `text` | `string` | No | Message text. Leave it out with templateId. |
+| `templateId` | `string \| number` | No | Template to use instead of text |
+| `sendingDateTime` | `string` | No | When it would go out, as 2027-05-27 13:05:10 in sendingTimezone |
+| `sendingTimezone` | `string` | No | Time zone name or ID, such as America/New_York. Default is the account's. |
+| `contacts` | `string` | No | Contact IDs, separated by commas |
+| `lists` | `string` | No | List IDs, separated by commas |
+| `phones` | `string` | No | Phone numbers with the country code, separated by commas, such as 447860021130 |
+| `cutExtra` | `boolean` | No | Cut text that does not fit in partsCount. Otherwise the message is refused. |
+| `partsCount` | `number` | No | Most message parts to send, 1 to 6 |
+| `from` | `string` | No | One of the allowed Sender ID (phone number or alphanumeric sender ID). If the specified Sender ID is not allowed for some destinations, a fallback default Sender ID will be used to ensure delivery. |
+| `tts` | `boolean` | No | Send a Text-to-Speech message. |
+| `local` | `boolean` | No | Read phone numbers as local ones, without the country code |
+| `localCountry` | `string` | No | Two-letter country code for local numbers. Default is the account's country. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `parts` | `number \| null` | No | — |
+| `countries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  country?: string | null,
+  countryName?: string | null,
+  allowDedicated?: boolean | null,
+  count?: number | null,
+  max?: number | null,
+  sum?: string | number | null,
+  landline?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`messages.list`
+
+List sent messages, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.messages.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `lastId` | `string \| number` | No | Only messages with a lower ID. page is then ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  id?: number | null,
+  sender?: string | number | null,
+  receiver?: string | number | null,
+  text?: string | null,
+  status?: string | null,
+  rejectReason?: string | null,
+  contactId?: number | null,
+  sessionId?: number | null,
+  messageTime?: string | null,
+  avatar?: string | null,
+  deleted?: boolean | null,
+  deliveredAt?: string | null,
+  charset?: string | null,
+  charsetLabel?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  price?: number | null,
+  partsCount?: number | null,
+  fromEmail?: string | null,
+  fromNumber?: string | null,
+  senderSource?: {
+    id?: number | null,
+    phone?: string | null,
+    type?: string | null,
+    countryId?: string | null,
+    label?: string | null,
+    status?: string | null,
+    carrierStatus?: string | null
+  } | null,
+  session?: {
+    id?: number | null,
+    startTime?: string | null,
+    text?: string | null,
+    price?: number | null,
+    numbersCount?: number | null,
+    destination?: string | null,
+    source?: string | null,
+    referenceId?: string | null,
+    initiatorId?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`messages.listHistory`
+
+List sent messages with a cursor. Pass nextLastId back as lastId.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.messages.listHistory({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `lastId` | `string \| number` | No | Only messages with a lower ID. page is then ignored. |
+| `query` | `string` | No | Find message by specified search query. |
+| `orderBy` | `id \| phone \| sender \| firstName \| lastName \| messageTime` | No | Order results by some field. Default is id. |
+| `direction` | `asc \| desc` | No | Order direction. Default is desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastId` | `number \| null` | No | — |
+| `nextLastId` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  id?: number | null,
+  sender?: string | number | null,
+  receiver?: string | number | null,
+  text?: string | null,
+  status?: string | null,
+  rejectReason?: string | null,
+  contactId?: number | null,
+  sessionId?: number | null,
+  messageTime?: string | null,
+  avatar?: string | null,
+  deleted?: boolean | null,
+  deliveredAt?: string | null,
+  charset?: string | null,
+  charsetLabel?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  price?: number | null,
+  partsCount?: number | null,
+  fromEmail?: string | null,
+  fromNumber?: string | null,
+  senderSource?: {
+    id?: number | null,
+    phone?: string | null,
+    type?: string | null,
+    countryId?: string | null,
+    label?: string | null,
+    status?: string | null,
+    carrierStatus?: string | null
+  } | null,
+  session?: {
+    id?: number | null,
+    startTime?: string | null,
+    text?: string | null,
+    price?: number | null,
+    numbersCount?: number | null,
+    destination?: string | null,
+    source?: string | null,
+    referenceId?: string | null,
+    initiatorId?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`messages.preview`
+
+Show how a message would read for up to 100 people. Nothing is sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.messages.preview({ templateId: 10541, lists: '55313' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | Message text. Leave it out with templateId. |
+| `templateId` | `string \| number` | No | Template to use instead of text |
+| `sendingDateTime` | `string` | No | When it would go out, as 2027-05-27 13:05:10 in sendingTimezone |
+| `sendingTimezone` | `string` | No | Time zone name or ID, such as America/New_York. Default is the account's. |
+| `contacts` | `string` | No | Contact IDs, separated by commas |
+| `lists` | `string` | No | List IDs, separated by commas |
+| `phones` | `string` | No | Phone numbers with the country code, separated by commas, such as 447860021130 |
+| `cutExtra` | `boolean` | No | Cut text that does not fit in partsCount. Otherwise the message is refused. |
+| `partsCount` | `number` | No | Most message parts to send, 1 to 6 |
+| `from` | `string` | No | One of the allowed Sender ID (phone number or alphanumeric sender ID). If the specified Sender ID is not allowed for some destinations, a fallback default Sender ID will be used to ensure delivery. |
+| `tts` | `boolean` | No | Send Text-to-Speech message. |
+| `local` | `boolean` | No | Read phone numbers as local ones, without the country code |
+| `localCountry` | `string` | No | Two-letter country code for local numbers. Default is the account's country. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: number | null,
+  sender?: string | number | null,
+  receiver?: string | number | null,
+  text?: string | null,
+  status?: string | null,
+  rejectReason?: string | null,
+  contactId?: number | null,
+  sessionId?: number | null,
+  messageTime?: string | null,
+  avatar?: string | null,
+  deleted?: boolean | null,
+  deliveredAt?: string | null,
+  charset?: string | null,
+  charsetLabel?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  price?: number | null,
+  partsCount?: number | null,
+  fromEmail?: string | null,
+  fromNumber?: string | null,
+  senderSource?: {
+    id?: number | null,
+    phone?: string | null,
+    type?: string | null,
+    countryId?: string | null,
+    label?: string | null,
+    status?: string | null,
+    carrierStatus?: string | null
+  } | null,
+  session?: {
+    id?: number | null,
+    startTime?: string | null,
+    text?: string | null,
+    price?: number | null,
+    numbersCount?: number | null,
+    destination?: string | null,
+    source?: string | null,
+    referenceId?: string | null,
+    initiatorId?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`messages.remove`
+
+Delete one sent message from your account. The person keeps it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.messages.remove({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## removeAll
+
+`messages.removeAll`
+
+Delete every sent message in the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.messages.removeAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null \| null`
+
+
+---
+
+## removeMany
+
+`messages.removeMany`
+
+Delete sent messages by ID, or every one with all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.messages.removeMany({ all: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | IDs, separated by commas |
+| `all` | `boolean` | No | Every one this call covers. Leave ids out then. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## search
+
+`messages.search`
+
+Find sent messages by text, status, session or ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.messages.search({
+	query: 'order',
+	statuses: 'd',
+	includeDeleted: true,
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `lastId` | `string \| number` | No | Only messages with a lower ID. page is then ignored. |
+| `ids` | `string` | No | IDs, separated by commas |
+| `sessionId` | `string \| number` | No | Find messages by session ID. |
+| `statuses` | `q \| s \| e \| r \| a \| d \| b \| f \| u \| j \| i \| p \| h` | No | Delivery status, such as d for delivered, f for failed or q for queued |
+| `includeDeleted` | `boolean` | No | Search also in deleted messages. |
+| `query` | `string` | No | Find messages by specified search query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  id?: number | null,
+  sender?: string | number | null,
+  receiver?: string | number | null,
+  text?: string | null,
+  status?: string | null,
+  rejectReason?: string | null,
+  contactId?: number | null,
+  sessionId?: number | null,
+  messageTime?: string | null,
+  avatar?: string | null,
+  deleted?: boolean | null,
+  deliveredAt?: string | null,
+  charset?: string | null,
+  charsetLabel?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  price?: number | null,
+  partsCount?: number | null,
+  fromEmail?: string | null,
+  fromNumber?: string | null,
+  senderSource?: {
+    id?: number | null,
+    phone?: string | null,
+    type?: string | null,
+    countryId?: string | null,
+    label?: string | null,
+    status?: string | null,
+    carrierStatus?: string | null
+  } | null,
+  session?: {
+    id?: number | null,
+    startTime?: string | null,
+    text?: string | null,
+    price?: number | null,
+    numbersCount?: number | null,
+    destination?: string | null,
+    source?: string | null,
+    referenceId?: string | null,
+    initiatorId?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Send or schedule a text, MMS or spoken message to people. Give phones, contacts or lists, with text or templateId. It costs money for each person and message part.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.messages.send({ text: 'Your order is ready to collect.', phones: '447860021130', referenceId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | Message text. Leave it out with templateId. |
+| `templateId` | `string \| number` | No | Template to use instead of text |
+| `sendingTime` | `number` | No | Unix time to send at. Textmagic asks for it as the start when rrule is given. Otherwise use sendingDateTime. |
+| `sendingDateTime` | `string` | No | Send later, as 2027-05-27 13:05:10 in sendingTimezone. Use 10 or more for the seconds. |
+| `sendingTimezone` | `string` | No | Time zone name or ID, such as America/New_York. Default is the account's. |
+| `contacts` | `string` | No | Contact IDs, separated by commas |
+| `lists` | `string` | No | List IDs, separated by commas |
+| `phones` | `string` | No | Phone numbers with the country code, separated by commas, such as 447860021130 |
+| `cutExtra` | `boolean` | No | Cut text that does not fit in partsCount. Otherwise the message is refused. |
+| `partsCount` | `number` | No | Most message parts to send, 1 to 6 |
+| `referenceId` | `string \| number` | No | Your own number for this message. It comes back in delivery updates. |
+| `from` | `string` | No | Number or sender ID from senders.list. Another one is used where it is not allowed. |
+| `rrule` | `string` | No | Repeat rule in iCal form, such as FREQ=WEEKLY;COUNT=4 |
+| `createChat` | `boolean` | No | Open a chat with each person if there is none |
+| `tts` | `boolean` | No | Call and read the text aloud |
+| `local` | `boolean` | No | Read phone numbers as local ones, without the country code |
+| `localCountry` | `string` | No | Two-letter country code for local numbers. Default is the account's country. |
+| `destination` | `mms \| tts` | No | mms sends the file in resources, tts calls and reads the text aloud |
+| `resources` | `string` | No | resource from messages.uploadMms |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `href` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `sessionId` | `number \| null` | No | — |
+| `bulkId` | `number \| null` | No | — |
+| `messageId` | `number \| null` | No | — |
+| `scheduleId` | `number \| null` | No | — |
+| `chatId` | `number \| null` | No | — |
+
+
+
+---
+
+## uploadAttachment
+
+`messages.uploadAttachment`
+
+Upload a file of up to 10 MB to link in a message. Anyone with the link can open it. Put https://my.textmagic.com/ before the returned href.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.messages.uploadAttachment({
+	file: { url: 'https://example.com/menu.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chars` | `number \| null` | No | — |
+| `href` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `resource` | `string \| null` | No | — |
+
+
+
+---
+
+## uploadMms
+
+`messages.uploadMms`
+
+Upload a file of up to 10 MB for an MMS. Pass the returned resource to messages.send as resources, with destination mms.
+
+**Risk:** `write`
+
+```ts
+await corsair.textmagic.api.messages.uploadMms({
+	file: { url: 'https://example.com/menu.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chars` | `number \| null` | No | — |
+| `href` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `resource` | `string \| null` | No | — |
+
+
+
+---
+

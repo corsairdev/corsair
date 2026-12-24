@@ -1,0 +1,340 @@
+---
+title: "Textmagic API: Schedules"
+sidebarTitle: "Schedules"
+description: "Textmagic API reference for Schedules: 5 `textmagic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Textmagic API reference](/plugins/textmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`schedules.get`
+
+Read one scheduled message.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.schedules.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `nextSend` | `string \| null` | No | — |
+| `rrule` | `string \| null` | No | — |
+| `session` | `object \| null` | No | — |
+| `lastSent` | `string \| null` | No | — |
+| `contactName` | `string \| null` | No | — |
+| `parameters` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `textParameters` | `object \| null` | No | — |
+| `firstOccurrence` | `string \| null` | No | — |
+| `lastOccurrence` | `string \| null` | No | — |
+| `recipientsCount` | `number \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `completed` | `boolean \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="session full type">
+
+```text
+{
+  id?: number | null,
+  startTime?: string | null,
+  text?: string | null,
+  source?: string | null,
+  referenceId?: string | null,
+  price?: number | null,
+  numbersCount?: number | null,
+  destination?: string | null,
+  initiatorId?: number | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  text?: string | null,
+  recipients?: {
+    contacts?: number[] | null,
+    groups?: number[] | null,
+    numbers?: string[] | null,
+    filteredViews?: number[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="textParameters full type">
+
+```text
+{
+  cost?: number | null,
+  parts?: number | null,
+  chars?: number | null,
+  encoding?: string | null,
+  countries?: string[] | null,
+  charsetLabel?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`schedules.list`
+
+List scheduled messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.schedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `status` | `a \| c \| x` | No | Fetch schedules with a specific status: a - actual, c - completed, x - all. |
+| `orderBy` | `id \| nextSend \| lastSend` | No | Order results by some field. Default is id. |
+| `direction` | `asc \| desc` | No | Order direction. Default is desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  id?: number | null,
+  nextSend?: string | null,
+  rrule?: string | null,
+  session?: {
+    id?: number | null,
+    startTime?: string | null,
+    text?: string | null,
+    source?: string | null,
+    referenceId?: string | null,
+    price?: number | null,
+    numbersCount?: number | null,
+    destination?: string | null,
+    initiatorId?: number | null,
+    title?: string | null
+  } | null,
+  lastSent?: string | null,
+  contactName?: string | null,
+  parameters?: {
+    text?: string | null,
+    recipients?: {
+      contacts?: number[] | null,
+      groups?: number[] | null,
+      numbers?: string[] | null,
+      filteredViews?: number[] | null
+    } | null
+  } | null,
+  type?: string | null,
+  summary?: string | null,
+  textParameters?: {
+    cost?: number | null,
+    parts?: number | null,
+    chars?: number | null,
+    encoding?: string | null,
+    countries?: string[] | null,
+    charsetLabel?: string | null
+  } | null,
+  firstOccurrence?: string | null,
+  lastOccurrence?: string | null,
+  recipientsCount?: number | null,
+  timezone?: string | null,
+  completed?: boolean | null,
+  avatar?: string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`schedules.remove`
+
+Cancel and delete a scheduled message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.schedules.remove({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## removeMany
+
+`schedules.removeMany`
+
+Cancel and delete scheduled messages by ID, or every one with all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.schedules.removeMany({ ids: '55,56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | IDs, separated by commas |
+| `all` | `boolean` | No | Every one this call covers. Leave ids out then. |
+| `status` | `string` | No | Default is an empty string (false). If set, all entities with specified status will be affected. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## search
+
+`schedules.search`
+
+Find scheduled messages by text or ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.schedules.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `query` | `string` | No | Find messages by specified search query. |
+| `ids` | `string` | No | IDs, separated by commas |
+| `status` | `x \| a \| c` | No | Fetch schedules with a specific status: a - actual, c - completed, x - all. |
+| `orderBy` | `id \| nextSend \| lastSend` | No | Order results by some field. Default is id. |
+| `direction` | `asc \| desc` | No | Order direction. Default is desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  id?: number | null,
+  nextSend?: string | null,
+  rrule?: string | null,
+  session?: {
+    id?: number | null,
+    startTime?: string | null,
+    text?: string | null,
+    source?: string | null,
+    referenceId?: string | null,
+    price?: number | null,
+    numbersCount?: number | null,
+    destination?: string | null,
+    initiatorId?: number | null,
+    title?: string | null
+  } | null,
+  lastSent?: string | null,
+  contactName?: string | null,
+  parameters?: {
+    text?: string | null,
+    recipients?: {
+      contacts?: number[] | null,
+      groups?: number[] | null,
+      numbers?: string[] | null,
+      filteredViews?: number[] | null
+    } | null
+  } | null,
+  type?: string | null,
+  summary?: string | null,
+  textParameters?: {
+    cost?: number | null,
+    parts?: number | null,
+    chars?: number | null,
+    encoding?: string | null,
+    countries?: string[] | null,
+    charsetLabel?: string | null
+  } | null,
+  firstOccurrence?: string | null,
+  lastOccurrence?: string | null,
+  recipientsCount?: number | null,
+  timezone?: string | null,
+  completed?: boolean | null,
+  avatar?: string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

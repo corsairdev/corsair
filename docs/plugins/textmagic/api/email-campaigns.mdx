@@ -1,0 +1,288 @@
+---
+title: "Textmagic API: Email Campaigns"
+sidebarTitle: "Email Campaigns"
+description: "Textmagic API reference for Email Campaigns: 3 `textmagic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Textmagic API reference](/plugins/textmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listSenders
+
+`emailCampaigns.listSenders`
+
+List the email senders you can use for campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.emailCampaigns.listSenders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainId` | `string \| number` | No | Filter email senders by specific domain ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  domainId?: number | null,
+  email?: string | null,
+  createdAt?: string | null,
+  domainStatus?: string | null,
+  fromName?: string | null,
+  replyTo?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`emailCampaigns.schedule`
+
+Schedule an email campaign, once or repeating. It costs money for each person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.emailCampaigns.schedule({
+	emailSenderId: 7,
+	subject: 'Weekly news',
+	message: '<p>Hello</p>',
+	recipients: {
+		contactIds: [],
+		emails: [],
+		groupIds: [10541],
+	},
+	scheduleParams: { startDateTime: '2026-12-01T09:00:00Z', timezone: 'America/New_York', rrule: 'FREQ=WEEKLY;COUNT=10' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailSenderId` | `string \| number` | Yes | Email sender ID from your configured senders. |
+| `subject` | `string` | Yes | Email subject line. |
+| `message` | `string` | Yes | HTML email content. |
+| `fromName` | `string \| null` | No | Optional custom sender name. |
+| `replyToEmail` | `string \| null` | No | Optional custom reply-to email address. |
+| `recipients` | `object` | Yes | Campaign recipients configuration. |
+| `scheduleParams` | `object` | Yes | Scheduling configuration for the campaign. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  contactIds: (string | number)[],
+  emails: string[],
+  groupIds: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="scheduleParams full type">
+
+```text
+{
+  startDateTime: string,
+  timezone: string,
+  rrule?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign` | `object \| null` | No | — |
+| `cost` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  emailSenderId?: number | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  nextSendAt?: string | null,
+  createdBy?: {
+    id?: number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    avatarUrl?: string | null,
+    email?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyToEmail?: string | null,
+  subject?: string | null,
+  html?: string | null,
+  recipientsCount?: number | null,
+  sendingTimezone?: string | null,
+  rrule?: string | null,
+  occurrenceSummary?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`emailCampaigns.send`
+
+Send an email campaign to people now. It costs money for each person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.emailCampaigns.send({
+	emailSenderId: 7,
+	subject: 'We moved',
+	message: '<p>Find us at our new shop.</p>',
+	recipients: {
+		contactIds: [150],
+		emails: ['sam@example.com'],
+		groupIds: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailSenderId` | `string \| number` | Yes | Email sender ID from your configured senders. |
+| `subject` | `string` | Yes | Email subject line. |
+| `message` | `string` | Yes | HTML email content. |
+| `fromName` | `string \| null` | No | Optional custom sender name. |
+| `replyToEmail` | `string \| null` | No | Optional custom reply-to email address. |
+| `recipients` | `object` | Yes | Campaign recipients configuration. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  contactIds: (string | number)[],
+  emails: string[],
+  groupIds: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `emailSenderId` | `number \| null` | No | — |
+| `startAt` | `string \| null` | No | — |
+| `createdBy` | `object \| null` | No | — |
+| `fromName` | `string \| null` | No | — |
+| `fromEmail` | `string \| null` | No | — |
+| `replyToEmail` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `html` | `string \| null` | No | — |
+| `cost` | `number \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `outboundEmail` | `object \| null` | No | — |
+| `failedReason` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: number | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  avatarUrl?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  recipients?: number | null,
+  delivered?: number | null,
+  rejected?: number | null,
+  failed?: number | null,
+  opened?: number | null,
+  clicked?: number | null,
+  spamReports?: number | null,
+  unsubscribed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="outboundEmail full type">
+
+```text
+{
+  id?: number | null,
+  sendTime?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyToEmail?: string | null,
+  recipientFullName?: string | null,
+  recipientEmail?: string | null,
+  emailSubject?: string | null,
+  emailContent?: string | null,
+  source?: string | null,
+  status?: string | null,
+  cost?: number | null,
+  statusReason?: string | null,
+  contactId?: number | null,
+  initiatorId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

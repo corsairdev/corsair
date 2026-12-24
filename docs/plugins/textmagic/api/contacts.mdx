@@ -1,0 +1,1611 @@
+---
+title: "Textmagic API: Contacts"
+sidebarTitle: "Contacts"
+description: "Textmagic API reference for Contacts: 16 `textmagic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Textmagic API reference](/plugins/textmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Add a contact to one or more lists. Get their agreement before you text them. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.textmagic.api.contacts.create({
+	phone: '447860021130',
+	firstName: 'Charles',
+	lastName: 'Conway',
+	email: 'charles@example.com',
+	lists: '10541',
+	local: false,
+	tags: [12],
+	customFieldValues: [{ id: 554, value: 'Gold' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | No | Contact first name. |
+| `lastName` | `string` | No | Contact last name. |
+| `phone` | `string` | Yes | Phone number in E.164 format. |
+| `email` | `string` | No | Contact email address. |
+| `companyName` | `string` | No | Company name. |
+| `lists` | `string` | Yes | List IDs, separated by commas |
+| `favorited` | `boolean` | No | Is the contact marked as favorite? |
+| `type` | `0 \| 1` | No | Force type of phone. Possible values: 0 is landline; 1 is mobile; default is -1 (auto-detection). |
+| `customFieldValues` | `object[]` | No | Custom field values |
+| `local` | `boolean` | No | Read phone numbers as local ones, without the country code |
+| `country` | `string` | No | Two-letter country code, such as GB |
+| `tags` | `number[]` | No | An array of tag IDs that will be assigned to the contact. |
+| `owner` | `number` | No | Contact Owner ID |
+
+<AccordionGroup>
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  id: string | number,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Read one contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.contacts.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `favorited` | `boolean \| null` | No | — |
+| `blocked` | `boolean \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `country` | `object \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `customFieldValues` | `object[] \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `phoneType` | `string \| null` | No | — |
+| `avatar` | `object \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `whatsappPhone` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="country full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: number | null,
+  userCustomFieldId?: number | null,
+  name?: string | null,
+  value?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  fieldId?: number | null,
+  fieldTitle?: string | null,
+  fieldType?: string | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  displayTimeFormat?: string | null,
+  username?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  status?: string | null,
+  balance?: number | null,
+  phone?: string | null,
+  company?: string | null,
+  currency?: {
+    id?: string | null,
+    unicodeSymbol?: string | null,
+    htmlSymbol?: string | null
+  } | null,
+  country?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  timezone?: {
+    id?: number | null,
+    area?: string | null,
+    dst?: number | null,
+    offset?: number | null,
+    timezone?: string | null
+  } | null,
+  subaccountType?: string | null,
+  emailAccepted?: boolean | null,
+  phoneAccepted?: boolean | null,
+  avatar?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  favorited?: boolean | null,
+  membersCount?: number | null,
+  user?: {
+    id?: number | null,
+    displayTimeFormat?: string | null,
+    username?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    status?: string | null,
+    balance?: number | null,
+    phone?: string | null,
+    company?: string | null,
+    currency?: {
+      id?: string | null,
+      unicodeSymbol?: string | null,
+      htmlSymbol?: string | null
+    } | null,
+    country?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    timezone?: {
+      id?: number | null,
+      area?: string | null,
+      dst?: number | null,
+      offset?: number | null,
+      timezone?: string | null
+    } | null,
+    subaccountType?: string | null,
+    emailAccepted?: boolean | null,
+    phoneAccepted?: boolean | null,
+    avatar?: {
+      href?: string | null
+    } | null
+  } | null,
+  service?: boolean | null,
+  shared?: boolean | null,
+  avatar?: {
+    href?: string | null
+  } | null,
+  isDefault?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | null,
+  displayTimeFormat?: string | null,
+  username?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  status?: string | null,
+  balance?: number | null,
+  phone?: string | null,
+  company?: string | null,
+  currency?: {
+    id?: string | null,
+    unicodeSymbol?: string | null,
+    htmlSymbol?: string | null
+  } | null,
+  country?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  timezone?: {
+    id?: number | null,
+    area?: string | null,
+    dst?: number | null,
+    offset?: number | null,
+    timezone?: string | null
+  } | null,
+  subaccountType?: string | null,
+  emailAccepted?: boolean | null,
+  phoneAccepted?: boolean | null,
+  avatar?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="avatar full type">
+
+```text
+{
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: number | null,
+  createdAt?: string | null,
+  note?: string | null,
+  user?: {
+    id?: number | null,
+    displayTimeFormat?: string | null,
+    username?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    status?: string | null,
+    balance?: number | null,
+    phone?: string | null,
+    company?: string | null,
+    currency?: {
+      id?: string | null,
+      unicodeSymbol?: string | null,
+      htmlSymbol?: string | null
+    } | null,
+    country?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    timezone?: {
+      id?: number | null,
+      area?: string | null,
+      dst?: number | null,
+      offset?: number | null,
+      timezone?: string | null
+    } | null,
+    subaccountType?: string | null,
+    emailAccepted?: boolean | null,
+    phoneAccepted?: boolean | null,
+    avatar?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByPhone
+
+`contacts.getByPhone`
+
+Read the contact with a phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.contacts.getByPhone({ phone: '447860021130' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `favorited` | `boolean \| null` | No | — |
+| `blocked` | `boolean \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `country` | `object \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `customFieldValues` | `object[] \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `phoneType` | `string \| null` | No | — |
+| `avatar` | `object \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `whatsappPhone` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="country full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: number | null,
+  userCustomFieldId?: number | null,
+  name?: string | null,
+  value?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  fieldId?: number | null,
+  fieldTitle?: string | null,
+  fieldType?: string | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  displayTimeFormat?: string | null,
+  username?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  status?: string | null,
+  balance?: number | null,
+  phone?: string | null,
+  company?: string | null,
+  currency?: {
+    id?: string | null,
+    unicodeSymbol?: string | null,
+    htmlSymbol?: string | null
+  } | null,
+  country?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  timezone?: {
+    id?: number | null,
+    area?: string | null,
+    dst?: number | null,
+    offset?: number | null,
+    timezone?: string | null
+  } | null,
+  subaccountType?: string | null,
+  emailAccepted?: boolean | null,
+  phoneAccepted?: boolean | null,
+  avatar?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  favorited?: boolean | null,
+  membersCount?: number | null,
+  user?: {
+    id?: number | null,
+    displayTimeFormat?: string | null,
+    username?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    status?: string | null,
+    balance?: number | null,
+    phone?: string | null,
+    company?: string | null,
+    currency?: {
+      id?: string | null,
+      unicodeSymbol?: string | null,
+      htmlSymbol?: string | null
+    } | null,
+    country?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    timezone?: {
+      id?: number | null,
+      area?: string | null,
+      dst?: number | null,
+      offset?: number | null,
+      timezone?: string | null
+    } | null,
+    subaccountType?: string | null,
+    emailAccepted?: boolean | null,
+    phoneAccepted?: boolean | null,
+    avatar?: {
+      href?: string | null
+    } | null
+  } | null,
+  service?: boolean | null,
+  shared?: boolean | null,
+  avatar?: {
+    href?: string | null
+  } | null,
+  isDefault?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | null,
+  displayTimeFormat?: string | null,
+  username?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  status?: string | null,
+  balance?: number | null,
+  phone?: string | null,
+  company?: string | null,
+  currency?: {
+    id?: string | null,
+    unicodeSymbol?: string | null,
+    htmlSymbol?: string | null
+  } | null,
+  country?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  timezone?: {
+    id?: number | null,
+    area?: string | null,
+    dst?: number | null,
+    offset?: number | null,
+    timezone?: string | null
+  } | null,
+  subaccountType?: string | null,
+  emailAccepted?: boolean | null,
+  phoneAccepted?: boolean | null,
+  avatar?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="avatar full type">
+
+```text
+{
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: number | null,
+  createdAt?: string | null,
+  note?: string | null,
+  user?: {
+    id?: number | null,
+    displayTimeFormat?: string | null,
+    username?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    status?: string | null,
+    balance?: number | null,
+    phone?: string | null,
+    company?: string | null,
+    currency?: {
+      id?: string | null,
+      unicodeSymbol?: string | null,
+      htmlSymbol?: string | null
+    } | null,
+    country?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    timezone?: {
+      id?: number | null,
+      area?: string | null,
+      dst?: number | null,
+      offset?: number | null,
+      timezone?: string | null
+    } | null,
+    subaccountType?: string | null,
+    emailAccepted?: boolean | null,
+    phoneAccepted?: boolean | null,
+    avatar?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getImport
+
+`contacts.getImport`
+
+Read how far an import has come. 1 is waiting, 3 running, 4 failed and 5 done.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.contacts.getImport({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `processed` | `number \| null` | No | — |
+
+
+
+---
+
+## import
+
+`contacts.import`
+
+Import contacts from a CSV, XLS or XLSX file. column says which column holds what, such as 0:firstName;1:lastName;3:phone. It runs in the background. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.textmagic.api.contacts.import({
+	file: { url: 'https://example.com/contacts.csv' },
+	column: '0:firstName;1:lastName;3:phone',
+	listId: 10541,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `column` | `string` | Yes | Which column holds what, counted from 0, such as 0:firstName;1:lastName;3:phone;4:email |
+| `listId` | `string \| number` | No | List to add the contacts to. Left out when listName is given. |
+| `listName` | `string` | No | Name of a new list to create for them |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `shared` | `boolean` | No | Include contacts shared by other users of the account |
+| `orderBy` | `id \| firstName \| lastName` | No | Order results by some field. Default is id. |
+| `direction` | `asc \| desc` | No | Order direction. Default is desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+(
+  {
+    id?: number | null,
+    favorited?: boolean | null,
+    blocked?: boolean | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    companyName?: string | null,
+    phone?: string | number | null,
+    email?: string | null,
+    country?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    customFields?: {
+      id?: number | null,
+      userCustomFieldId?: number | null,
+      name?: string | null,
+      value?: string | null,
+      createdAt?: string | null
+    }[] | null,
+    customFieldValues?: {
+      fieldId?: number | null,
+      fieldTitle?: string | null,
+      fieldType?: string | null,
+      value?: JsonValue | null
+    }[] | null,
+    user?: {
+      id?: number | null,
+      displayTimeFormat?: string | null,
+      username?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null,
+      status?: string | null,
+      balance?: number | null,
+      phone?: string | null,
+      company?: string | null,
+      currency?: {
+        id?: string | null,
+        unicodeSymbol?: string | null,
+        htmlSymbol?: string | null
+      } | null,
+      country?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      timezone?: {
+        id?: number | null,
+        area?: string | null,
+        dst?: number | null,
+        offset?: number | null,
+        timezone?: string | null
+      } | null,
+      subaccountType?: string | null,
+      emailAccepted?: boolean | null,
+      phoneAccepted?: boolean | null,
+      avatar?: {
+        href?: string | null
+      } | null
+    } | null,
+    lists?: {
+      id?: number | null,
+      name?: string | null,
+      description?: string | null,
+      favorited?: boolean | null,
+      membersCount?: number | null,
+      user?: {
+        id?: number | null,
+        displayTimeFormat?: string | null,
+        username?: string | null,
+        firstName?: string | null,
+        lastName?: string | null,
+        email?: string | null,
+        status?: string | null,
+        balance?: number | null,
+        phone?: string | null,
+        company?: string | null,
+        currency?: {
+          id?: string | null,
+          unicodeSymbol?: string | null,
+          htmlSymbol?: string | null
+        } | null,
+        country?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        timezone?: {
+          id?: number | null,
+          area?: string | null,
+          dst?: number | null,
+          offset?: number | null,
+          timezone?: string | null
+        } | null,
+        subaccountType?: string | null,
+        emailAccepted?: boolean | null,
+        phoneAccepted?: boolean | null,
+        avatar?: {
+          href?: string | null
+        } | null
+      } | null,
+      service?: boolean | null,
+      shared?: boolean | null,
+      avatar?: {
+        href?: string | null
+      } | null,
+      isDefault?: boolean | null
+    }[] | null,
+    owner?: {
+      id?: number | null,
+      displayTimeFormat?: string | null,
+      username?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null,
+      status?: string | null,
+      balance?: number | null,
+      phone?: string | null,
+      company?: string | null,
+      currency?: {
+        id?: string | null,
+        unicodeSymbol?: string | null,
+        htmlSymbol?: string | null
+      } | null,
+      country?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      timezone?: {
+        id?: number | null,
+        area?: string | null,
+        dst?: number | null,
+        offset?: number | null,
+        timezone?: string | null
+      } | null,
+      subaccountType?: string | null,
+      emailAccepted?: boolean | null,
+      phoneAccepted?: boolean | null,
+      avatar?: {
+        href?: string | null
+      } | null
+    } | null,
+    tags?: {
+      id?: number | null,
+      title?: string | null
+    }[] | null,
+    phoneType?: string | null,
+    avatar?: {
+      href?: string | null
+    } | null,
+    notes?: {
+      id?: number | null,
+      createdAt?: string | null,
+      note?: string | null,
+      user?: {
+        id?: number | null,
+        displayTimeFormat?: string | null,
+        username?: string | null,
+        firstName?: string | null,
+        lastName?: string | null,
+        email?: string | null,
+        status?: string | null,
+        balance?: number | null,
+        phone?: string | null,
+        company?: string | null,
+        currency?: {
+          id?: string | null,
+          unicodeSymbol?: string | null,
+          htmlSymbol?: string | null
+        } | null,
+        country?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        timezone?: {
+          id?: number | null,
+          area?: string | null,
+          dst?: number | null,
+          offset?: number | null,
+          timezone?: string | null
+        } | null,
+        subaccountType?: string | null,
+        emailAccepted?: boolean | null,
+        phoneAccepted?: boolean | null,
+        avatar?: {
+          href?: string | null
+        } | null
+      } | null
+    }[] | null,
+    whatsappPhone?: string | number | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFavorites
+
+`contacts.listFavorites`
+
+List favourite contacts and lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.contacts.listFavorites({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `query` | `string` | No | Find contacts or lists by specified search query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  entityId?: number | null,
+  entityType?: string | null,
+  primaryLabel?: string | null,
+  secondaryLabel?: string | null,
+  tertiaryLabel?: string | null,
+  avatar?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLists
+
+`contacts.listLists`
+
+List the lists a contact is on.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.contacts.listLists({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  favorited?: boolean | null,
+  membersCount?: number | null,
+  user?: {
+    id?: number | null,
+    displayTimeFormat?: string | null,
+    username?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    status?: string | null,
+    balance?: number | null,
+    phone?: string | null,
+    company?: string | null,
+    currency?: {
+      id?: string | null,
+      unicodeSymbol?: string | null,
+      htmlSymbol?: string | null
+    } | null,
+    country?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    timezone?: {
+      id?: number | null,
+      area?: string | null,
+      dst?: number | null,
+      offset?: number | null,
+      timezone?: string | null
+    } | null,
+    subaccountType?: string | null,
+    emailAccepted?: boolean | null,
+    phoneAccepted?: boolean | null,
+    avatar?: {
+      href?: string | null
+    } | null
+  } | null,
+  service?: boolean | null,
+  shared?: boolean | null,
+  avatar?: {
+    href?: string | null
+  } | null,
+  isDefault?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`contacts.remove`
+
+Delete a contact, also from shared lists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.contacts.remove({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## removeAll
+
+`contacts.removeAll`
+
+Delete every contact in the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.contacts.removeAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null \| null`
+
+
+---
+
+## removeAvatar
+
+`contacts.removeAvatar`
+
+Delete a contact's picture.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.contacts.removeAvatar({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## removeMany
+
+`contacts.removeMany`
+
+Delete contacts by ID, or every one with all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.contacts.removeMany({ ids: '150,151' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | IDs, separated by commas |
+| `all` | `boolean` | No | Every one this call covers. Leave ids out then. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## search
+
+`contacts.search`
+
+Find contacts by text, ID, list, tag or country.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.contacts.search({
+	query: 'conway',
+	exactMatch: false,
+	shared: true,
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `shared` | `boolean` | No | Include contacts shared by other users of the account |
+| `ids` | `string` | No | IDs, separated by commas |
+| `listId` | `string \| number` | No | Find contacts by List ID. |
+| `includeBlocked` | `boolean` | No | Include blocked contacts |
+| `query` | `string` | No | Find contacts by specified search query. |
+| `local` | `boolean` | No | Read phone numbers as local ones, without the country code |
+| `exactMatch` | `boolean` | No | Only exact matches |
+| `country` | `string` | No | Two-letter country code, such as GB |
+| `orderBy` | `id \| firstName \| lastName` | No | Order results by some field. Default is id. |
+| `direction` | `asc \| desc` | No | Order direction. Default is desc. |
+| `tagIds` | `string` | No | Tag IDs, separated by commas |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+(
+  {
+    id?: number | null,
+    favorited?: boolean | null,
+    blocked?: boolean | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    companyName?: string | null,
+    phone?: string | number | null,
+    email?: string | null,
+    country?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    customFields?: {
+      id?: number | null,
+      userCustomFieldId?: number | null,
+      name?: string | null,
+      value?: string | null,
+      createdAt?: string | null
+    }[] | null,
+    customFieldValues?: {
+      fieldId?: number | null,
+      fieldTitle?: string | null,
+      fieldType?: string | null,
+      value?: JsonValue | null
+    }[] | null,
+    user?: {
+      id?: number | null,
+      displayTimeFormat?: string | null,
+      username?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null,
+      status?: string | null,
+      balance?: number | null,
+      phone?: string | null,
+      company?: string | null,
+      currency?: {
+        id?: string | null,
+        unicodeSymbol?: string | null,
+        htmlSymbol?: string | null
+      } | null,
+      country?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      timezone?: {
+        id?: number | null,
+        area?: string | null,
+        dst?: number | null,
+        offset?: number | null,
+        timezone?: string | null
+      } | null,
+      subaccountType?: string | null,
+      emailAccepted?: boolean | null,
+      phoneAccepted?: boolean | null,
+      avatar?: {
+        href?: string | null
+      } | null
+    } | null,
+    lists?: {
+      id?: number | null,
+      name?: string | null,
+      description?: string | null,
+      favorited?: boolean | null,
+      membersCount?: number | null,
+      user?: {
+        id?: number | null,
+        displayTimeFormat?: string | null,
+        username?: string | null,
+        firstName?: string | null,
+        lastName?: string | null,
+        email?: string | null,
+        status?: string | null,
+        balance?: number | null,
+        phone?: string | null,
+        company?: string | null,
+        currency?: {
+          id?: string | null,
+          unicodeSymbol?: string | null,
+          htmlSymbol?: string | null
+        } | null,
+        country?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        timezone?: {
+          id?: number | null,
+          area?: string | null,
+          dst?: number | null,
+          offset?: number | null,
+          timezone?: string | null
+        } | null,
+        subaccountType?: string | null,
+        emailAccepted?: boolean | null,
+        phoneAccepted?: boolean | null,
+        avatar?: {
+          href?: string | null
+        } | null
+      } | null,
+      service?: boolean | null,
+      shared?: boolean | null,
+      avatar?: {
+        href?: string | null
+      } | null,
+      isDefault?: boolean | null
+    }[] | null,
+    owner?: {
+      id?: number | null,
+      displayTimeFormat?: string | null,
+      username?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      email?: string | null,
+      status?: string | null,
+      balance?: number | null,
+      phone?: string | null,
+      company?: string | null,
+      currency?: {
+        id?: string | null,
+        unicodeSymbol?: string | null,
+        htmlSymbol?: string | null
+      } | null,
+      country?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      timezone?: {
+        id?: number | null,
+        area?: string | null,
+        dst?: number | null,
+        offset?: number | null,
+        timezone?: string | null
+      } | null,
+      subaccountType?: string | null,
+      emailAccepted?: boolean | null,
+      phoneAccepted?: boolean | null,
+      avatar?: {
+        href?: string | null
+      } | null
+    } | null,
+    tags?: {
+      id?: number | null,
+      title?: string | null
+    }[] | null,
+    phoneType?: string | null,
+    avatar?: {
+      href?: string | null
+    } | null,
+    notes?: {
+      id?: number | null,
+      createdAt?: string | null,
+      note?: string | null,
+      user?: {
+        id?: number | null,
+        displayTimeFormat?: string | null,
+        username?: string | null,
+        firstName?: string | null,
+        lastName?: string | null,
+        email?: string | null,
+        status?: string | null,
+        balance?: number | null,
+        phone?: string | null,
+        company?: string | null,
+        currency?: {
+          id?: string | null,
+          unicodeSymbol?: string | null,
+          htmlSymbol?: string | null
+        } | null,
+        country?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        timezone?: {
+          id?: number | null,
+          area?: string | null,
+          dst?: number | null,
+          offset?: number | null,
+          timezone?: string | null
+        } | null,
+        subaccountType?: string | null,
+        emailAccepted?: boolean | null,
+        phoneAccepted?: boolean | null,
+        avatar?: {
+          href?: string | null
+        } | null
+      } | null
+    }[] | null,
+    whatsappPhone?: string | number | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAvatar
+
+`contacts.setAvatar`
+
+Set a contact's picture, a PNG or JPG of up to 10 MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.textmagic.api.contacts.setAvatar({
+	id: 1,
+	file: { url: 'https://example.com/photo.jpg' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## suggest
+
+`contacts.suggest`
+
+Suggest contacts and lists that match a few letters.
+
+**Risk:** `read`
+
+```ts
+await corsair.textmagic.api.contacts.suggest({ query: 'con', lists: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Results per page, up to 100. Default 10. |
+| `query` | `string` | Yes | Find recipients by specified search query. |
+| `lists` | `boolean` | No | Also return lists |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entityId?: number | null,
+  entityType?: string | null,
+  value?: string | number | null,
+  label?: string | null,
+  sharedBy?: string | null,
+  isShared?: boolean | null,
+  avatar?: string | null,
+  favorited?: boolean | null,
+  userId?: number | null,
+  countryName?: string | null,
+  qposition?: number | string | null,
+  rposition?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Replace a contact's details and the lists it is on. Send the values you want to keep too, since what you leave out can be cleared. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.textmagic.api.contacts.update({
+	id: 1,
+	phone: '447860021130',
+	firstName: 'Charles',
+	lists: '10541,10542',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstName` | `string` | No | Contact first name. |
+| `lastName` | `string` | No | Contact last name. |
+| `phone` | `string` | Yes | Phone number in E.164 format. |
+| `email` | `string` | No | Contact email address. |
+| `companyName` | `string` | No | Contact company name. |
+| `lists` | `string` | Yes | List IDs, separated by commas |
+| `favorited` | `boolean` | No | Is the contact marked as favorite? |
+| `type` | `0 \| 1` | No | Force type of phone. Possible values: 0 is landline; 1 is mobile; default is -1 (auto-detection). |
+| `customFieldValues` | `object[]` | No | Custom field values |
+| `local` | `boolean` | No | Read phone numbers as local ones, without the country code |
+| `country` | `string` | No | Two-letter country code, such as GB |
+| `tags` | `number[]` | No | An array of tag IDs that will be assigned to the contact. |
+| `owner` | `number` | No | Contact Owner ID |
+
+<AccordionGroup>
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  id: string | number,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
