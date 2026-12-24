@@ -63,7 +63,7 @@ await corsair.sumup.api.readers.get({});
 
 `readers.getCheckout`
 
-Check the outcome of a reader payment using the checkout_id returned by readers.startCheckout. OAuth requires readers.read.
+Check the outcome of a reader payment using the checkout_id returned by readers.startCheckout. SumUp returns this amount with two decimal places for every currency, so CLP 1000 reads as 100000. OAuth requires readers.read.
 
 **Risk:** `read`
 
@@ -343,7 +343,7 @@ await corsair.sumup.api.readers.rename({});
 
 `readers.startCheckout`
 
-Start a payment on an online reader in minor units. Acceptance is asynchronous. Check readers.getCheckout before retrying. A return_url receives checkout notifications. OAuth requires readers.write.
+Start a payment on an online reader in minor units, such as 500 for EUR 5.00 or 1000 for CLP 1000. Acceptance is asynchronous. Check readers.getCheckout with the returned checkout_id. If the reply is lost, check readers.status, or send affiliate.foreign_transaction_id and find it with transactions.get before trying again. A return_url receives checkout notifications. OAuth requires readers.write.
 
 **Risk:** `destructive`
 
@@ -418,7 +418,7 @@ await corsair.sumup.api.readers.startCheckout({});
 
 `readers.startGoCheckout`
 
-Take a payment on a Go terminal in minor units. Keep the same client_transaction_id if retrying so the terminal does not charge twice. OAuth requires payments or readers.write.
+Take a payment on a Go terminal in minor units, such as 500 for EUR 5.00. total_amount includes any tip_amount. Keep the same client_transaction_id if retrying so the terminal does not charge twice. OAuth requires payments or readers.write.
 
 **Risk:** `destructive`
 
@@ -547,7 +547,7 @@ await corsair.sumup.api.readers.terminateCheckout({});
 
 
 
-**Output:** `null`
+**Output:** _empty object_
 
 
 ---
@@ -573,7 +573,7 @@ await corsair.sumup.api.readers.unpair({});
 
 
 
-**Output:** `null`
+**Output:** _empty object_
 
 
 ---

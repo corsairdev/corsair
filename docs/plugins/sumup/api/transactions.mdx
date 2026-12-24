@@ -303,12 +303,16 @@ await corsair.sumup.api.transactions.history({
 
 `transactions.refund`
 
-Refund part of a payment in the original currency, in major units. Money goes back to the payer. Verify the refunded amount with transactions.get before retrying. OAuth requires payments or refunds.write.
+Refund part of a payment. amount_minor is a whole number of the smallest unit, such as 500 for EUR 5.00. CLP, COP and HUF have no decimals, so 500 is CLP 500. Money goes back to the payer. Verify the refunded amount with transactions.get before retrying. OAuth requires payments or refunds.write.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.sumup.api.transactions.refund({});
+await corsair.sumup.api.transactions.refund({
+	merchant_code: 'MH4H92C7',
+	transaction_id: '4ffb8dfc-7f2b-413d-a497-2ad00766585e',
+	body: { amount_minor: 2442 },
+});
 ```
 
 **Input**
@@ -324,7 +328,7 @@ await corsair.sumup.api.transactions.refund({});
 
 ```text
 {
-  amount: number
+  amount_minor: number
 }
 ```
 </Accordion>

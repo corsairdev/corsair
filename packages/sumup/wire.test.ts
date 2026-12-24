@@ -41,7 +41,11 @@ it.each(cases)('$id sends the documented request', async (row) => {
 	if (row.method !== 'GET')
 		expect(headers.get('content-type')).toBe('application/json');
 	expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-		'body' in row.args ? row.args.body : undefined,
+		row.id === 'transactions.refund'
+			? { amount: 2442 }
+			: 'body' in row.args
+				? row.args.body
+				: undefined,
 	);
 });
 it.each(examples)(
@@ -152,7 +156,7 @@ it('keeps payment and refund approvals separate from reversible edits', () => {
 	] as const)
 		expect(routes[id].riskLevel).toBe('destructive');
 	const ids = { merchant_code: 'M123', transaction_id: 'id' };
-	for (const body of [undefined, {}, { amount: 0 }, { amount: -1 }])
+	for (const body of [undefined, {}, { amount_minor: 0 }, { amount: 5 }])
 		expect(
 			endpointSchemas['transactions.refund'].input.safeParse({ ...ids, body })
 				.success,
@@ -288,7 +292,7 @@ it.each([429, 503])(
 			account.api.transactions.refund({
 				merchant_code: 'M1',
 				transaction_id: 'tx',
-				body: { amount: 3 },
+				body: { amount_minor: 300 },
 			}),
 		).rejects.toThrow(String(status));
 		expect(mock).toHaveBeenCalledTimes(1);

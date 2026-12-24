@@ -11,7 +11,7 @@ export const routes = {
 		path: '/v0.1/checkouts',
 		query: [],
 		description:
-			'Create an unpaid checkout in major currency units. Use a unique reference. Setting return_url sends payment updates to that address. OAuth requires payments or checkouts.write.',
+			'Create an unpaid checkout. The amount is in major currency units, such as 5.00 for EUR 5.00. Use a unique reference. Setting return_url sends payment updates to that address. OAuth requires payments or checkouts.write.',
 		riskLevel: 'destructive',
 	},
 	'checkouts.prepare': {
@@ -19,7 +19,7 @@ export const routes = {
 		path: '/v0.1/checkouts',
 		query: [],
 		description:
-			'Prepare an unpaid checkout without callback addresses. This does not take payment. Requires payments or checkouts.write.',
+			'Prepare an unpaid checkout without callback addresses. The amount is in major currency units, such as 5.00 for EUR 5.00. This does not take payment. Requires payments or checkouts.write.',
 		riskLevel: 'write',
 	},
 	'checkouts.list': {
@@ -51,7 +51,7 @@ export const routes = {
 		path: '/v0.1/checkouts/{checkout_id}',
 		query: [],
 		description:
-			'Charge a checkout using a saved payment instrument and customer ID, wallet or supported local method. A next_step requires customer action. Verify with checkouts.get before another attempt. OAuth requires payments or checkouts.write.',
+			'Charge a checkout using a saved payment instrument and customer ID, wallet or supported local method. A next_step requires customer action. CHECKOUT_PROCESSED means an earlier attempt finished, so read checkouts.get for its result. Verify with checkouts.get before another attempt. OAuth requires payments or checkouts.write.',
 		riskLevel: 'destructive',
 	},
 	'checkouts.deactivate': {
@@ -107,7 +107,7 @@ export const routes = {
 		path: '/v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds',
 		query: [],
 		description:
-			'Refund part of a payment in the original currency, in major units. Money goes back to the payer. Verify the refunded amount with transactions.get before retrying. OAuth requires payments or refunds.write.',
+			'Refund part of a payment. amount_minor is a whole number of the smallest unit, such as 500 for EUR 5.00. CLP, COP and HUF have no decimals, so 500 is CLP 500. Money goes back to the payer. Verify the refunded amount with transactions.get before retrying. OAuth requires payments or refunds.write.',
 		riskLevel: 'destructive',
 	},
 	'transactions.refundFull': {
@@ -174,7 +174,7 @@ export const routes = {
 		path: '/v0/merchants/{merchant_code}/readers/{reader_id}/go-checkout',
 		query: [],
 		description:
-			'Take a payment on a Go terminal in minor units. Keep the same client_transaction_id if retrying so the terminal does not charge twice. OAuth requires payments or readers.write.',
+			'Take a payment on a Go terminal in minor units, such as 500 for EUR 5.00. total_amount includes any tip_amount. Keep the same client_transaction_id if retrying so the terminal does not charge twice. OAuth requires payments or readers.write.',
 		riskLevel: 'destructive',
 	},
 	'memberships.list': {
@@ -375,7 +375,7 @@ export const routes = {
 		path: '/v0.1/merchants/{merchant_code}/readers/{reader_id}/checkout',
 		query: [],
 		description:
-			'Start a payment on an online reader in minor units. Acceptance is asynchronous. Check readers.getCheckout before retrying. A return_url receives checkout notifications. OAuth requires readers.write.',
+			'Start a payment on an online reader in minor units, such as 500 for EUR 5.00 or 1000 for CLP 1000. Acceptance is asynchronous. Check readers.getCheckout with the returned checkout_id. If the reply is lost, check readers.status, or send affiliate.foreign_transaction_id and find it with transactions.get before trying again. A return_url receives checkout notifications. OAuth requires readers.write.',
 		riskLevel: 'destructive',
 	},
 	'readers.status': {
@@ -414,7 +414,7 @@ export const routes = {
 		path: '/v0.1/merchants/{merchant_code}/readers/{reader_id}/checkout/{checkout_id}',
 		query: [],
 		description:
-			'Check the outcome of a reader payment using the checkout_id returned by readers.startCheckout. OAuth requires readers.read.',
+			'Check the outcome of a reader payment using the checkout_id returned by readers.startCheckout. SumUp returns this amount with two decimal places for every currency, so CLP 1000 reads as 100000. OAuth requires readers.read.',
 		riskLevel: 'read',
 	},
 } as const;

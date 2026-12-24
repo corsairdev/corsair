@@ -11,6 +11,24 @@ const identifier = z.union([z.string().min(1), z.number().int()]);
 const pathId = segment.or(z.number().int());
 
 import { FileOutputSchema } from 'corsair/http';
+
+// SumUp documents no body here. An empty object is accepted too, anything else is refused.
+const done = z.strictObject({}).nullable();
+// Online amounts are in major units. These currencies have no decimals.
+const wholeOnly = new Set(['CLP', 'COP', 'HUF']);
+const payable = (v: {
+	amount: number;
+	currency: string;
+	purpose?: string;
+	customer_id?: string | number;
+}) =>
+	(v.amount > 0 ||
+		// Saving a card for later charges nothing.
+		(v.amount === 0 &&
+			v.purpose === 'SETUP_RECURRING_PAYMENT' &&
+			Boolean(v.customer_id))) &&
+	(!wholeOnly.has(v.currency) || Number.isInteger(v.amount));
+
 export const sumupEndpointInputSchemas = {
 	'merchants.paymentMethods': z.strictObject({
 		merchant_code: pathId,
@@ -48,9 +66,7 @@ export const sumupEndpointInputSchemas = {
 				redirect_url: z.string().optional(),
 				hosted_checkout: z.strictObject({ enabled: z.boolean() }).optional(),
 			})
-			.refine((v) => v.amount === undefined || v.amount > 0, {
-				path: ['amount'],
-			}),
+			.refine(payable, { path: ['amount'] }),
 	}),
 	'checkouts.prepare': z.strictObject({
 		body: z
@@ -84,7 +100,7 @@ export const sumupEndpointInputSchemas = {
 				hosted_checkout: z.strictObject({ enabled: z.boolean() }).optional(),
 			})
 			.omit({ return_url: true, redirect_url: true })
-			.refine((v) => v.amount > 0, { path: ['amount'] }),
+			.refine(payable, { path: ['amount'] }),
 	}),
 	'checkouts.list': z.strictObject({
 		checkout_reference: z.string().optional(),
@@ -249,7 +265,10 @@ export const sumupEndpointInputSchemas = {
 	'transactions.refund': z.strictObject({
 		merchant_code: pathId,
 		transaction_id: pathId,
-		body: z.strictObject({ amount: z.number().positive() }),
+		// The unit is in the name: SumUp counts cents here, but whole euros for online checkouts.
+		body: z.strictObject({
+			amount_minor: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+		}),
 	}),
 	'transactions.refundFull': z.strictObject({
 		merchant_code: pathId,
@@ -372,7 +391,7 @@ export const sumupEndpointInputSchemas = {
 					.strictObject({ app_id: identifier, key: z.string() })
 					.optional(),
 				client_transaction_id: identifier,
-				tip_amount: z.number().int().optional(),
+				tip_amount: z.number().int().min(0).optional(),
 				total_amount: z.strictObject({
 					currency: z.string(),
 					value: z.number().int(),
@@ -380,6 +399,10 @@ export const sumupEndpointInputSchemas = {
 			})
 			.refine((v) => v.total_amount.value > 0, {
 				path: ['total_amount', 'value'],
+			})
+			// The total already includes the tip.
+			.refine((v) => (v.tip_amount ?? 0) <= v.total_amount.value, {
+				path: ['tip_amount'],
 			}),
 	}),
 	'memberships.list': z.strictObject({
@@ -563,7 +586,17 @@ export const sumupEndpointInputSchemas = {
 				description: z.string().optional(),
 				installments: z.number().int().min(1).nullable().optional(),
 				return_url: z.string().optional(),
-				tip_rates: z.array(z.number().min(0.01).max(1)).min(3).optional(),
+				tip_rates: z
+					.array(z.number().min(0.01).max(0.99))
+					.length(3)
+					.refine(
+						(rates) =>
+							new Set(rates).size === 3 &&
+							rates.every(
+								(rate) => Math.abs(rate * 100 - Math.round(rate * 100)) < 1e-9,
+							),
+					)
+					.optional(),
 				tip_timeout: z.number().int().min(30).max(120).optional(),
 				total_amount: z.strictObject({
 					currency: z.string(),
@@ -1047,7 +1080,7 @@ export const sumupEndpointOutputSchemas = {
 			created_at: z.string().nullish(),
 		}),
 	),
-	'customers.deactivateInstrument': z.null(),
+	'customers.deactivateInstrument': done,
 	'transactions.refund': z.looseObject({}).nullable(),
 	'transactions.refundFull': z.looseObject({}).nullable(),
 	'transactions.get': z
@@ -1525,7 +1558,7 @@ export const sumupEndpointOutputSchemas = {
 		})
 		.refine((value) => Object.keys(value).length > 0)
 		.nullable(),
-	'members.remove': z.null(),
+	'members.remove': done,
 	'roles.list': z
 		.looseObject({
 			items: z.array(
@@ -1567,7 +1600,7 @@ export const sumupEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		})
 		.refine((value) => Object.keys(value).length > 0),
-	'roles.remove': z.null(),
+	'roles.remove': done,
 	'roles.update': z
 		.looseObject({
 			id: identifier.nullish(),
@@ -1864,7 +1897,7 @@ export const sumupEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		})
 		.refine((value) => Object.keys(value).length > 0),
-	'readers.unpair': z.null(),
+	'readers.unpair': done,
 	'readers.update': z
 		.looseObject({
 			id: identifier.nullish(),
@@ -2134,7 +2167,7 @@ export const sumupEndpointOutputSchemas = {
 		})
 		.refine((value) => Object.keys(value).length > 0)
 		.nullable(),
-	'readers.terminateCheckout': z.null(),
+	'readers.terminateCheckout': done,
 	'readers.getCheckout': z
 		.looseObject({
 			data: z

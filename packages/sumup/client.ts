@@ -44,10 +44,19 @@ export async function send(
 		Accept: args.format === 'csv' ? 'text/csv' : 'application/json',
 		'User-Agent': 'Corsair-SumUp/0.1',
 	});
-	const body = JSON.stringify(args.body);
+	// The input names its unit. SumUp's own field is just `amount`.
+	const body = JSON.stringify(
+		id === 'transactions.refund' && isObject(args.body)
+			? { amount: args.body.amount_minor }
+			: args.body,
+	);
 	if (method !== 'GET') headers.set('Content-Type', 'application/json');
 	const warning =
-		riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+		riskLevel === 'read'
+			? ''
+			: id === 'readers.startCheckout'
+				? ' Check readers.status, or find your affiliate.foreign_transaction_id with transactions.get, before retrying.'
+				: ' Check the outcome before retrying.';
 	let response: Response;
 	try {
 		response = await fetch(url, {
@@ -64,12 +73,10 @@ export async function send(
 	if (!response.ok) {
 		// Error bodies may be plain text, empty, or JSON depending on the gateway.
 		const failureBody: unknown = await response.json().catch(() => undefined);
-		const problem =
-			failureBody && typeof failureBody === 'object'
-				? // The object check above allows looking up vendor-specific error fields.
-					(failureBody as Fields)
-				: {};
-		const code = errorCode(problem, key);
+		const first: unknown = Array.isArray(failureBody)
+			? failureBody[0]
+			: failureBody;
+		const code = errorCode(isObject(first) ? first : {}, key);
 		const status = response.status;
 		throw new ApiError(
 			{ method, url: id },
@@ -80,7 +87,11 @@ export async function send(
 				status +
 				(code ? ' ' + code : '') +
 				')' +
-				(status >= 500 || status === 408 ? warning : ''),
+				(code === 'CHECKOUT_PROCESSED'
+					? '. An earlier attempt finished, so the payment may have gone through. Read checkouts.get for the result.'
+					: status >= 500 || status === 408
+						? warning
+						: ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
@@ -240,6 +251,19 @@ function safeCode(value: unknown, credential: string) {
 		: '';
 }
 function errorCode(problem: Fields, credential: string) {
+	// SumUp nests some reasons in `errors`, as one object or as a list.
+	const nested = Array.isArray(problem.errors)
+		? problem.errors[0]
+		: problem.errors;
+	if (isObject(nested)) {
+		const max = nested.max_refundable_amount;
+		const parts = [
+			safeCode(nested.code ?? nested.type, credential),
+			safeCode(nested.reason, credential),
+			typeof max === 'number' ? 'max_refundable_amount=' + max : '',
+		].filter(Boolean);
+		if (parts.length) return parts.join(' ');
+	}
 	return safeCode(
 		problem.error_code ??
 			problem.errorCode ??
