@@ -227,16 +227,23 @@ describe('a change keeps what the server would reset', () => {
 	test('the times of a task', async () => {
 		const time_log = '[[1,2,"Old",true]]';
 		await expect(
-			change('tasks.update', { time_log }, { description: 'New' }),
-		).resolves.toEqual({ description: 'New', time_log });
+			change(
+				'tasks.update',
+				{ time_log, number: '0042' },
+				{ description: 'New' },
+			),
+		).resolves.toEqual({ description: 'New', time_log, number: '0042' });
 	});
 	test('the other times when one is added', async () => {
 		const body = await change(
 			'tasks.addTime',
-			{ time_log: '[[1,2,"Old",false]]' },
+			{ time_log: '[[1,2,"Old",false]]', number: '0042' },
 			{ start: 3, end: 4 },
 		);
-		expect(body).toEqual({ time_log: '[[1,2,"Old",false],[3,4,"",true]]' });
+		expect(body).toEqual({
+			number: '0042',
+			time_log: '[[1,2,"Old",false],[3,4,"",true]]',
+		});
 	});
 	test('the currency of a client, or of its group', async () => {
 		await expect(
@@ -302,7 +309,12 @@ describe('a change keeps what the server would reset', () => {
 		for (const [name, now, args] of [
 			['tasks.update', {}, { description: 'x' }],
 			['tasks.addTime', {}, { start: 3, end: 4 }],
-			['tasks.addTime', { time_log: 'broken' }, { start: 3, end: 4 }],
+			[
+				'tasks.addTime',
+				{ time_log: 'broken', number: '1' },
+				{ start: 3, end: 4 },
+			],
+			['tasks.update', { time_log: '[]' }, { description: 'x' }],
 			['products.update', {}, { price: 3 }],
 			['clients.update', { settings: 'broken' }, { name: 'x' }],
 			['groupSettings.update', {}, { name: 'x' }],
@@ -319,7 +331,7 @@ describe('a change keeps what the server would reset', () => {
 			change(
 				'groupSettings.update',
 				{ settings: { currency_id: '1', payment_terms: '7' } },
-				{ settings: { payment_terms: '30' } },
+				{ settings: { payment_terms: '30', currency_id: undefined } },
 			),
 		).resolves.toEqual({
 			settings: { currency_id: '1', payment_terms: '30' },
@@ -348,11 +360,12 @@ describe('a change keeps what the server would reset', () => {
 		await send(options, 'products.update', { id, quantity: 2 });
 		await send(options, 'tasks.update', {
 			id,
+			number: '7',
 			time_log: [{ start: 1, end: 2 }],
 		});
 		expect(calls.map(({ body }) => body)).toEqual([
 			{ quantity: 2 },
-			{ time_log: '[[1,2,"",true]]' },
+			{ number: '7', time_log: '[[1,2,"",true]]' },
 		]);
 	});
 	test('changes a sent document only when told to', async () => {
@@ -457,6 +470,23 @@ describe('replies', () => {
 		await expect(
 			send(options, 'webhooks.archive', { ids: [id] }),
 		).resolves.toMatchObject({ data: [shown] });
+	});
+	test('hide the values in the address of a webhook', async () => {
+		const target_url = 'https://example.org/hook?token=private';
+		const shown = 'https://example.org/hook?token=[set]';
+		replies = [json({ data: { id, event_id: '4', target_url } })];
+		await expect(send(options, 'webhooks.get', { id })).resolves.toMatchObject({
+			data: { target_url: shown },
+		});
+		// The address that is read first and sent back is the whole one.
+		replies = [
+			json({ data: { id, event_id: '4', rest_method: 'post', target_url } }),
+		];
+		await send(options, 'webhooks.update', { id, headers: { a: 'b' } });
+		expect(calls.at(-1)?.body).toMatchObject({ target_url });
+		await expect(
+			send(options, 'webhooks.update', { id, target_url: shown }),
+		).rejects.toThrow('stands for a value');
 	});
 	test('keep a time log that cannot be read as it is', async () => {
 		replies = [json({ data: { id, time_log: 'broken' } })];

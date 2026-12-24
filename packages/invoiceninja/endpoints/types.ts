@@ -1881,7 +1881,9 @@ export const invoiceninjaEndpointInputSchemas = {
 		payment_date: z
 			.string()
 			.optional()
-			.describe('When you paid it. As 2026-12-31'),
+			.describe(
+				'When you paid it. A setting of the company emails the vendor about that. As 2026-12-31',
+			),
 		payment_type_id: id.optional().describe('Payment type id from statics.get'),
 		currency_id: id.optional().describe('Currency id from statics.get'),
 		invoice_currency_id: id.optional(),
@@ -1940,7 +1942,9 @@ export const invoiceninjaEndpointInputSchemas = {
 			payment_date: z
 				.string()
 				.optional()
-				.describe('When you paid it. As 2026-12-31'),
+				.describe(
+					'When you paid it. A setting of the company emails the vendor about that. As 2026-12-31',
+				),
 			payment_type_id: id
 				.optional()
 				.describe('Payment type id from statics.get'),
@@ -2155,7 +2159,9 @@ export const invoiceninjaEndpointInputSchemas = {
 		payment_date: z
 			.string()
 			.optional()
-			.describe('When you paid it. As 2026-12-31'),
+			.describe(
+				'When you paid it. A setting of the company emails the vendor about that. As 2026-12-31',
+			),
 		payment_type_id: id.optional().describe('Payment type id from statics.get'),
 		currency_id: id.optional().describe('Currency id from statics.get'),
 		invoice_currency_id: id.optional(),
@@ -2227,7 +2233,9 @@ export const invoiceninjaEndpointInputSchemas = {
 			payment_date: z
 				.string()
 				.optional()
-				.describe('When you paid it. As 2026-12-31'),
+				.describe(
+					'When you paid it. A setting of the company emails the vendor about that. As 2026-12-31',
+				),
 			payment_type_id: id
 				.optional()
 				.describe('Payment type id from statics.get'),

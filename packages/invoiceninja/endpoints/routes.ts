@@ -990,7 +990,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a credit note that is still a draft. Fields you leave out keep their value. credits.updateSent changes one that was sent. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
+			'Changes a credit note that is still a draft, which is checked just before the change. Fields you leave out keep their value. credits.updateSent changes one that was sent. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
 	},
 	'credits.updateSent': {
 		method: 'PUT',
@@ -1472,7 +1472,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a quote that is still a draft. Fields you leave out keep their value. quotes.updateSent changes one that was sent. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
+			'Changes a quote that is still a draft, which is checked just before the change. Fields you leave out keep their value. quotes.updateSent changes one that was sent. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
 	},
 	'quotes.updateSent': {
 		method: 'PUT',
@@ -1605,7 +1605,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes an invoice that is still a draft. Fields you leave out keep their value. invoices.updateSent changes one that was sent. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
+			'Changes an invoice that is still a draft, which is checked just before the change. Fields you leave out keep their value. invoices.updateSent changes one that was sent. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
 	},
 	'invoices.updateSent': {
 		method: 'PUT',
@@ -1755,7 +1755,8 @@ export const routes = {
 		path: '/api/v1/projects',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Adds a project.',
+		description:
+			'Adds a project. A second one with the same name can exist, so look with projects.list first.',
 	},
 	'projects.get': {
 		method: 'GET',
@@ -1825,7 +1826,8 @@ export const routes = {
 		path: '/api/v1/vendors',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Adds a vendor, with its contacts.',
+		description:
+			'Adds a vendor, with its contacts. A second one with the same name can exist, so look with vendors.list first.',
 	},
 	'vendors.get': {
 		method: 'GET',
@@ -1841,7 +1843,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a vendor. Fields you leave out keep their value. vendors.setContacts changes its contacts.',
+			'Changes a vendor. Fields you leave out keep their value. vendors.setContacts changes its contacts. A vendor without a country gets that of your company.',
 	},
 	'vendors.setContacts': {
 		method: 'PUT',
@@ -1900,7 +1902,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Records a payment you received, and pays invoices with it. A draft invoice becomes sent. It does not charge the client. The amount cannot be changed later.',
+			'Records a payment you received, and pays invoices with it. A draft invoice becomes sent. It does not charge the client. The amount cannot be changed later. A second call records a second payment, unless both have the same idempotency_key.',
 	},
 	'payments.get': {
 		method: 'GET',
@@ -2008,7 +2010,8 @@ export const routes = {
 		path: '/api/v1/clients',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Adds a client, with its contacts.',
+		description:
+			'Adds a client, with its contacts. A second one with the same name can exist, so look with clients.list first.',
 	},
 	'clients.get': {
 		method: 'GET',
@@ -2024,7 +2027,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a client. Fields you leave out keep their value. clients.setContacts changes its contacts.',
+			'Changes a client. Fields you leave out keep their value. clients.setContacts changes its contacts. A client without a country gets that of your company.',
 	},
 	'clients.setContacts': {
 		method: 'PUT',
@@ -2142,7 +2145,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a purchase order that is still a draft. Fields you leave out keep their value. purchaseOrders.updateSent changes one that was sent.',
+			'Changes a purchase order that is still a draft, which is checked just before the change. Fields you leave out keep their value. purchaseOrders.updateSent changes one that was sent.',
 	},
 	'purchaseOrders.updateSent': {
 		method: 'PUT',
@@ -2298,7 +2301,8 @@ export const routes = {
 		path: '/api/v1/products',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Adds a product.',
+		description:
+			'Adds a product. A second one with the same name can exist, so look with products.list first.',
 	},
 	'products.get': {
 		method: 'GET',

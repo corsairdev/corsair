@@ -1,6 +1,7 @@
 import { ApiError } from 'corsair/http';
 import type { Goal } from './actions';
 import { actions, events } from './actions';
+import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
@@ -108,6 +109,7 @@ export async function send(
 			);
 		}
 	};
+	if (id.startsWith('webhooks.')) refuseHidden(args);
 	const route: Route = routes[id];
 	const read = async (include?: string) => {
 		const reply = await call(
@@ -167,6 +169,12 @@ function whole(id: string, value: unknown): Loose {
 		throw unreadable(id);
 	return { ...value };
 }
+/** What was given: undefined is the same as left out. */
+function stated(value: unknown): Loose {
+	return Object.fromEntries(
+		Object.entries(Object(value)).filter(([, item]) => item !== undefined),
+	);
+}
 
 /** Fields the server resets when a change leaves them out, read first and sent back. */
 async function kept(
@@ -225,23 +233,28 @@ async function kept(
 			return {
 				settings: {
 					...whole(id, (await read()).settings),
-					...Object(args.settings),
+					...stated(args.settings),
 				},
 			};
 		case 'designs.update':
 			return {
 				design: {
 					...whole(id, (await read()).design),
-					...Object(args.design),
+					...stated(args.design),
 				},
 			};
 		case 'tasks.update':
 			// The server drops every recorded time of a task otherwise.
-			return args.time_log ? {} : back('time_log');
+			// It also gives the task a new number.
+			return back('number', ...(args.time_log ? [] : ['time_log']));
 		case 'tasks.addTime': {
-			const { time_log } = await read();
-			if (typeof time_log !== 'string') throw unreadable(id);
-			return { time_log: JSON.stringify([...times(time_log), entry(args)]) };
+			const { time_log, number } = await read();
+			if (typeof time_log !== 'string' || number === undefined)
+				throw unreadable(id);
+			return {
+				number: number || undefined,
+				time_log: JSON.stringify([...times(time_log), entry(args)]),
+			};
 		}
 	}
 	return {};
@@ -265,7 +278,11 @@ async function prepare(
 		values.status = ['active'];
 	switch (id) {
 		case 'tasks.addTime':
-			return { id: args.id, time_log: values.time_log };
+			return {
+				id: args.id,
+				number: values.number,
+				time_log: values.time_log,
+			};
 		// Without these, the client gets an email.
 		case 'payments.create':
 			return { ...values, email_receipt: args.email_receipt ?? false };
@@ -342,6 +359,7 @@ async function act(
 	id: string,
 	[action, goal]: readonly [string, Goal?],
 	args: Loose,
+	// Its reply passes the schema of the operation later.
 	call: (values: Loose) => Promise<unknown>,
 ) {
 	const ids = [...new Set(args.ids as string[])];
@@ -496,6 +514,7 @@ function finish(id: string, reply: unknown, args: Loose): unknown {
 	if (group === 'webhooks')
 		return only(reply, (hook) => ({
 			...hook,
+			target_url: hidden(hook.target_url),
 			event: Object.keys(events).find((name) => events[name] === hook.event_id),
 			// They usually hold a secret.
 			headers: Object.fromEntries(
