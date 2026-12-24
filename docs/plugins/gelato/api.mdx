@@ -504,7 +504,7 @@ await corsair.gelato.api.orders.getShippingAddress({ id: '37365096-6628-4538-a9c
 
 `orders.quote`
 
-Quote shipment methods and prices without submitting an order.
+Quote print and shipping prices without submitting an order. A shipping price of null means Gelato cannot send it there now: shipmentMethodUid says why, such as api_out_of_stock.
 
 **Risk:** `read`
 
@@ -590,6 +590,7 @@ await corsair.gelato.api.orders.quote({
 |------|------|----------|-------------|
 | `orderReferenceId` | `string` | Yes | — |
 | `quotes` | `object[]` | Yes | — |
+| `errors` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="quotes full type">
@@ -598,19 +599,34 @@ await corsair.gelato.api.orders.quote({
 {
   id: string,
   itemReferenceIds: string[],
-  fulfillmentCountry?: string,
+  fulfillmentCountry?: string | null,
+  products?: {
+    itemReferenceId: string,
+    productUid: string,
+    quantity?: number | null,
+    price?: number | null,
+    currency?: string | null
+  }[] | null,
   shipmentMethods: {
     shipmentMethodUid: string,
     name: string,
-    type?: string,
+    type?: string | null,
     isBusiness?: boolean,
     isPrivate?: boolean,
-    price: number,
+    price: number | null,
     currency: string,
-    minDeliveryDays?: number,
-    maxDeliveryDays?: number
+    minDeliveryDays?: number | null,
+    maxDeliveryDays?: number | null
   }[]
 }[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1608,7 +1624,7 @@ await corsair.gelato.api.shipping.methods({});
 {
   shipmentMethodUid: string,
   name: string,
-  type?: string,
+  type?: string | null,
   isBusiness?: boolean,
   isPrivate?: boolean
 }[]
