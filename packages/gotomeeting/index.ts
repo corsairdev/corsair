@@ -26,10 +26,10 @@ import {
 // Keep the public schema structural. The package validator requires this
 // directory import, which NodeNext consumers cannot resolve in declarations.
 const GoToMeetingSchema = schema;
-const secret = { account: ['webhook_secret', 'webhook_keys'] as const };
+// Both grant types already include the optional webhook_signature field.
 export const gotomeetingAuthConfig = {
-	oauth_2: secret,
-	managed: secret,
+	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://authentication.logmeininc.com/oauth/token';
 export type GoToMeetingPluginOptions = {
@@ -126,7 +126,7 @@ export function gotomeeting<const T extends GoToMeetingPluginOptions>(
 			}
 			if (source === 'webhook') {
 				return (
-					(await stored(() => ctx.keys?.get_webhook_secret?.())) ??
+					(await stored(() => ctx.keys?.get_webhook_signature?.())) ??
 					(fallback &&
 					options.authType !== 'managed' &&
 					ctx.authType !== 'managed'

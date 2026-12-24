@@ -9,7 +9,7 @@ const target = 'https://example.org/callback';
 const request = { target, secret: 'hub-generated', resource: '' };
 const ctx = {
 	key: 'bound',
-	keys: { get_webhook_secret: async () => 'fixture' },
+	keys: { get_webhook_signature: async () => 'fixture' },
 };
 afterEach(() => jest.restoreAllMocks());
 // GoTo's signing guide uses OpenSSL HMAC-SHA256 over milliseconds, colon,
@@ -227,9 +227,12 @@ it('shares app definitions but uses per-organizer callbacks', async () => {
 	const managed = {
 		...ctx,
 		authType: 'managed',
-		keys: { ...ctx.keys, get_webhook_keys: async () => JSON.stringify(keys) },
+		keys: ctx.keys,
 	};
-	const saved = await contract.subscribe(managed, request);
+	const saved = await contract.subscribe(managed, {
+		...request,
+		resource: JSON.stringify(keys),
+	});
 	expect(users).toHaveLength(5);
 	await contract.unsubscribe(managed, { ...saved, resource: '' });
 	expect(log.every((line) => line.endsWith('userSubscriptions'))).toBe(true);
@@ -238,6 +241,8 @@ it('shares app definitions but uses per-organizer callbacks', async () => {
 });
 it('never rotates an app signing key during organizer setup', async () => {
 	const { log } = vendor();
+	// A REST-only user must not need webhook setup to finish connecting.
+	expect(gotomeeting().authConfig).toEqual({ managed: {}, oauth_2: {} });
 	await expect(
 		contract.subscribe(
 			{

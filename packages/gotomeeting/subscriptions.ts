@@ -10,8 +10,7 @@ type Context = {
 	key: string;
 	authType?: string;
 	keys?: {
-		get_webhook_secret?: () => Promise<string | null | undefined>;
-		get_webhook_keys?: () => Promise<string | null | undefined>;
+		get_webhook_signature?: () => Promise<string | null | undefined>;
 	};
 	tenantId?: string;
 	hasExplicitAccount?: boolean;
@@ -121,7 +120,7 @@ export async function unsubscribe(
 }
 export async function subscribe(
 	ctx: Context,
-	{ current, target }: WebhookSubscribeRequest,
+	{ current, target, resource }: WebhookSubscribeRequest,
 ) {
 	const url = new URL(target);
 	if (url.protocol !== 'https:' || url.username || url.password || url.hash)
@@ -129,7 +128,7 @@ export async function subscribe(
 	// A signing key belongs to the entire developer app. Never rotate it as
 	// a side effect of connecting another organizer.
 	const secret =
-		(await ctx.keys?.get_webhook_secret?.()) ??
+		(await ctx.keys?.get_webhook_signature?.()) ??
 		(ctx.authType !== 'managed' &&
 		ctx.tenantId === 'default' &&
 		ctx.hasExplicitAccount === false
@@ -139,9 +138,10 @@ export async function subscribe(
 		throw new WebhookSubscribeError(
 			'needs_admin',
 			undefined,
-			'Save the GoTo application signing key as webhook_secret before connecting organizers.',
+			'Save the GoTo application signing key as webhook_signature before connecting organizers.',
 		);
-	const configured = await ctx.keys?.get_webhook_keys?.();
+	// The optional resource contains shared event keys, never a signing secret.
+	const configured = resource.trim().startsWith('{') ? resource : undefined;
 	const shared = configured
 		? z.record(z.string(), key).parse(JSON.parse(configured))
 		: undefined;

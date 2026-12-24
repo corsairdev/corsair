@@ -114,7 +114,7 @@ pnpm add @corsair-dev/gotomeeting
 
 [Create a GoTo OAuth client](https://developer.goto.com/guides/Get%20Started/02_HOW_createClient/). Set the exact callback URI and select the products you use. Save the client ID and secret. Use oauth_2 until a Corsair Hub provider is configured. Call identity.me for the organizer ID and account list. Keep long identifiers as strings.
 
-To receive signed Webinar events, save the application signing key as webhook_secret. Use a unique HTTPS callback per organizer. Setup activates developer webhooks and subscribes the organizer. For shared apps, provide the five existing webhooks as a JSON map in webhook_keys. Never rotate a shared signing key when connecting an organizer.
+To receive signed Webinar events, save the application signing key as webhook_signature. Use a unique HTTPS callback per organizer. Setup activates developer webhooks and subscribes the organizer. For shared apps, provide the five existing webhooks as a JSON map in the subscription resource. Never rotate a shared signing key when connecting an organizer.
 
 ## Webhooks
 
