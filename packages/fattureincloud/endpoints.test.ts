@@ -141,6 +141,45 @@ it('reports the status, code and wait of a throttled read', async () => {
 		headersRetryAfterMs: 4000,
 	});
 });
+it('names the refused fields and keeps their messages out', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{ error: { fields: { 'items.4.name': ['private'], 'a b': [] } } },
+			{ status: 422 },
+		),
+	);
+	const { message } = await refusal(byRisk('destructive'));
+	expect(message).toContain('Fields: items.4.name.');
+	expect(message).not.toContain('private');
+});
+it.each([
+	[
+		{
+			error: {
+				message: 'Il totale dei pagamenti non corrisponde al totale da pagare.',
+				validation_result: null,
+			},
+		},
+		'The payments must add up to the total due, which issuedDocuments.previewTotals shows',
+	],
+	[
+		{ error: { message: 'License expired.', validation_result: null } },
+		'The Fatture in Cloud licence has expired',
+	],
+	[
+		{
+			error: {
+				message: 'This app is not enabled to register webhooks',
+				validation_result: null,
+			},
+		},
+		'Fatture in Cloud has not enabled webhooks for this app',
+	],
+])('explains %j', async (body, text) => {
+	mock().mockResolvedValueOnce(Response.json(body, { status: 403 }));
+	const { message } = await refusal(byRisk('destructive'));
+	expect(message).toContain(text);
+});
 it('never retries a throttled write and warns after an uncertain one', async () => {
 	const c = byRisk('destructive');
 	mock()

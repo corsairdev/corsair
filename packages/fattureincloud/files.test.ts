@@ -132,3 +132,23 @@ it('tells a used-up quota from a missing permission', async () => {
 		'does not allow this',
 	);
 });
+
+it('says what is wrong with the XML of an e-invoice', async () => {
+	// The example in the vendor's Errors page.
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					message: 'Validation step 1',
+					validation_result: {
+						xml_errors: ['Il Codice Fiscale del cliente non è valido.'],
+					},
+				},
+			},
+			{ status: 422 },
+		),
+	);
+	await expect(
+		endpoints.eInvoices.verifyXml(ctx, { company_id: 1, document_id: 2 }),
+	).rejects.toThrow('Il Codice Fiscale del cliente non è valido');
+});

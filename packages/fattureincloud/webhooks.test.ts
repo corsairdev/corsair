@@ -3,7 +3,7 @@ import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { fattureincloud } from './index';
 import { publicKey } from './public-key';
-import { webhookContract } from './webhooks';
+import { webhookContract, webhookSchemas } from './webhooks';
 
 // The vendor signs with a key only it has, so the tests publish a key of their own.
 // The token's parts and claims follow the table in its Notifications page.
@@ -170,6 +170,10 @@ it('passes IDs to a hook only after the check', async () => {
 		time: '2023-04-04T12:54:21+02:00',
 		ids: [3062300],
 	});
+	const { payload } = before.mock.calls[0]![1];
+	expect(payload).toEqual(JSON.parse(rawBody));
+	const published = webhookSchemas['entities.clientsCreate'].payload;
+	expect(published.parse(payload)).toEqual(payload);
 	await processWebhook(
 		client,
 		{ ...headers, authorization: 'Bearer ' + token({ aud: 'x' }) },
