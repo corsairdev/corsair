@@ -1,0 +1,176 @@
+---
+title: "TeamUp plugin"
+sidebarTitle: "Overview"
+description: "Run a fitness studio in TeamUp: classes, bookings, customers, memberships, waivers, shop, messages, leads and reports."
+---
+
+Use **TeamUp** through Corsair: one client, typed API calls.
+
+This is [TeamUp](https://goteamup.com/), software for fitness studios. It isn't Teamup Calendar.
+
+There are two ways to connect, and both need an account with full admin access.
+
+- **`oauth_2`** (the default): in the TeamUp dashboard, open **Settings &gt; Integrations &gt; API Integration** and create an application with the redirect URL Corsair shows you. Save its client ID and client secret and sign in. A sign-in lasts 2 hours, and Corsair renews it and saves the new refresh token.
+- **`api_key`**: a machine-to-machine (M2M) token from the same page. It acts for the business, not a person, so it can't create or send broadcast messages.
+
+If you manage several businesses, take an ID from `businesses.list` and pass it as `provider_id`.
+
+Lists return up to 100 rows. Raise `page` until `next` is empty. Use `expand` to get linked records in the same call, for example `expand: ["event", "customer"]` in `attendances.list`. TeamUp allows 250 calls a minute.
+
+`events.list` holds classes and appointments, `offerings` the kinds of class you offer, `memberships` what you sell and `customerMemberships` what customers have. Ask `bookings.checkOptions` how a customer can book before you call `events.register`.
+
+`customers.create` and `broadcasts.create` save without telling anyone. `customers.createAndInvite`, `broadcasts.createAndSend` and `broadcasts.send` send emails or texts.
+
+TeamUp does not sign its webhooks, so Corsair does not accept them as verified events. `webhookDestinations.create` can still point one at your own server.
+
+**What you get:**
+
+- 383 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/teamup better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/teamup better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/teamup better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/teamup better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { teamup } from '@corsair-dev/teamup';
+
+export const corsair = createCorsair({
+	plugins: [
+		teamup({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+In your TeamUp dashboard, open Settings, Integrations, API Integration, and create an application with the redirect URL shown here. Copy its client ID and client secret.
+
+```ts
+teamup({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+One-click sign-in needs a Corsair app registered with TeamUp. Use your own app until Hub offers it.
+
+```ts
+teamup({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
+
+Before the first authenticated call, store the TeamUp credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+teamup({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'teamup',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List businesses the connection can use**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.teamup.api.businesses.list({ page: 1, page_size: 1 });
+```
+
+
+**Add an availability schedule**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.teamup.api.availabilitySchedules.create({
+	body: {},
+});
+```
+
+
+See the full list on the [API](/plugins/teamup/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/teamup/api">
+    Every `teamup.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

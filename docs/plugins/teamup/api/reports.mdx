@@ -1,0 +1,3845 @@
+---
+title: "TeamUp API: Reports"
+sidebarTitle: "Reports"
+description: "TeamUp API reference for Reports: 36 `teamup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [TeamUp API reference](/plugins/teamup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attendances
+
+`reports.attendances`
+
+Read the report on class bookings, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.attendances({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendance_status` | `(attended \| registered \| no_show \| late_cancelled)[]` | No | — |
+| `booking_methods` | `(membership \| dropin \| free)[]` | No | — |
+| `booking_sources` | `string[]` | No | — |
+| `columns` | `(id \| updated_at \| customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| customer_thumbnail_url \| customer.thumbnail_url \| event_id \| event.id \| event \| event_starts_at \| event.starts_at \| event_ends_at \| event.ends_at \| event_name \| event.name \| offering_type_id \| offering_type.id \| offering_type \| offering_type_name \| offering_type.name \| venue_id \| venue.id \| venue \| venue_name \| venue.name \| instructors \| booking_method \| customer_membership_id \| customer_membership.id \| customer_membership \| membership_id \| customer_membership.membership.id \| customer_membership.membership \| membership_name \| customer_membership.membership.name \| booking_source \| status \| checkin_ocurred_at \| checkin.ocurred_at \| checkin \| is_first_attendance)[]` | No | — |
+| `customer_memberships` | `number[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `event_start_gte` | `string` | No | — |
+| `event_start_lte` | `string` | No | — |
+| `event_timeframe` | `string` | No | — |
+| `event_types` | `(appointment \| class)[]` | No | — |
+| `include_future` | `boolean` | No | — |
+| `instructors` | `string` | No | — |
+| `memberships` | `number[]` | No | — |
+| `offering_types` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `(attended \| registered \| no_show \| late_cancelled)[]` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+| `venues` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | string | null,
+  updated_at?: string | null,
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null,
+    thumbnail_url?: string | null
+  } | null,
+  event?: {
+    id?: number | string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    name?: string | null
+  } | null,
+  offering_type?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  venue?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  instructors?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  booking_method?: string | null,
+  customer_membership?: {
+    id?: number | string | null,
+    membership?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  booking_source?: string | null,
+  status?: string | null,
+  checkin?: {
+    ocurred_at?: string | null
+  } | null,
+  is_first_attendance?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attendancesGrouped
+
+`reports.attendancesGrouped`
+
+Count class bookings, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.attendancesGrouped({
+	columns: ['customer_id'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendance_status` | `(attended \| registered \| no_show \| late_cancelled)[]` | No | — |
+| `booking_methods` | `(membership \| dropin \| free)[]` | No | — |
+| `booking_sources` | `string[]` | No | — |
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| day_of_week \| event_start_time \| event.start_time \| event \| offering_type_id \| offering_type.id \| offering_type \| offering_type_name \| offering_type.name \| venue_id \| venue.id \| venue \| venue_name \| venue.name \| booking_method \| booking_source \| status \| count)[]` | Yes | — |
+| `customer_memberships` | `number[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `event_start_gte` | `string` | No | — |
+| `event_start_lte` | `string` | No | — |
+| `event_timeframe` | `string` | No | — |
+| `event_types` | `(appointment \| class)[]` | No | — |
+| `include_future` | `boolean` | No | — |
+| `instructors` | `string` | No | — |
+| `max_pivot_columns` | `number` | No | — |
+| `memberships` | `number[]` | No | — |
+| `offering_types` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `pivot` | `all \| year \| month \| week` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `(attended \| registered \| no_show \| late_cancelled)[]` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+| `venues` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  day_of_week?: string | null,
+  event?: {
+    start_time?: string | null
+  } | null,
+  offering_type?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  venue?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  booking_method?: string | null,
+  booking_source?: string | null,
+  status?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attendanceStrikes
+
+`reports.attendanceStrikes`
+
+Read the report on late cancels and no-shows, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.attendanceStrikes({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendance_status` | `(late_cancel \| no_show)[]` | No | — |
+| `columns` | `(id \| customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| customer_thumbnail_url \| customer.thumbnail_url \| status \| rule_applies_to \| rule.applies_to \| rule \| penalty_rule_max_infractions \| rule.max_infractions \| penalty_rule_days \| rule.days \| penalty_system_id \| rule.system.id \| rule.system \| penalty_system_name \| rule.system.name \| offering_type_id \| event.offering_type.id \| event \| event.offering_type \| offering_type_name \| event.offering_type.name \| membership_id \| customer_membership.membership.id \| customer_membership \| customer_membership.membership \| membership_name \| customer_membership.membership.name \| event_type \| event.type \| event_starts_at \| event.starts_at \| attendance_status \| attendance.status \| attendance \| venue_id \| event.venue.id \| event.venue \| venue_name \| event.venue.name \| sequence_position \| penalty_charge_amount \| penalty.charge.amount \| penalty \| penalty.charge \| penalty_charge_due_date \| penalty.charge.due_date \| penalty_id \| penalty.id)[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `event_starts_at_gte` | `string` | No | — |
+| `event_starts_at_lte` | `string` | No | — |
+| `memberships` | `number[]` | No | — |
+| `offering_types` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `penalty` | `number` | No | — |
+| `rule_applies_to` | `(no_shows \| late_cancels \| late_cancels_or_no_shows)[]` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `(open \| voided \| expired \| in_penalty_sequence \| upcoming_charge \| charged \| charge_skipped)[]` | No | — |
+| `venues` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | string | null,
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null,
+    thumbnail_url?: string | null
+  } | null,
+  status?: string | null,
+  rule?: {
+    applies_to?: string | null,
+    max_infractions?: number | string | null,
+    days?: number | string | null,
+    system?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  event?: {
+    offering_type?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    type?: string | null,
+    starts_at?: string | null,
+    venue?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  customer_membership?: {
+    membership?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  attendance?: {
+    status?: string | null
+  } | null,
+  sequence_position?: number | string | null,
+  penalty?: {
+    charge?: {
+      amount?: {
+        decimal?: number | string | null,
+        string?: string | null,
+        iso_currency_code?: string | null,
+        currency_symbol?: string | null,
+        currency_symbol_position?: string | null
+      } | null,
+      due_date?: string | null
+    } | null,
+    id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attendanceStrikesGrouped
+
+`reports.attendanceStrikesGrouped`
+
+Count late cancels and no-shows, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.attendanceStrikesGrouped({
+	columns: ['customer_id'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendance_status` | `(late_cancel \| no_show)[]` | No | — |
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| status \| attendance_status \| attendance.status \| attendance \| rule_applies_to \| rule.applies_to \| rule \| offering_type_id \| event.offering_type.id \| event \| event.offering_type \| offering_type_name \| event.offering_type.name \| venue_id \| event.venue.id \| event.venue \| venue_name \| event.venue.name \| membership_id \| customer_membership.membership.id \| customer_membership \| customer_membership.membership \| membership_name \| customer_membership.membership.name \| day_of_week \| event_start_time \| event.start_time \| count)[]` | Yes | — |
+| `customers` | `number[]` | No | — |
+| `event_starts_at_gte` | `string` | No | — |
+| `event_starts_at_lte` | `string` | No | — |
+| `max_pivot_columns` | `number` | No | — |
+| `memberships` | `number[]` | No | — |
+| `offering_types` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `penalty` | `number` | No | — |
+| `pivot` | `all \| year \| month \| week` | No | — |
+| `rule_applies_to` | `(no_shows \| late_cancels \| late_cancels_or_no_shows)[]` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `(open \| voided \| expired \| in_penalty_sequence \| upcoming_charge \| charged \| charge_skipped)[]` | No | — |
+| `venues` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  status?: string | null,
+  attendance?: {
+    status?: string | null
+  } | null,
+  rule?: {
+    applies_to?: string | null
+  } | null,
+  event?: {
+    offering_type?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    venue?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    start_time?: string | null
+  } | null,
+  customer_membership?: {
+    membership?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  day_of_week?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## classes
+
+`reports.classes`
+
+Read the report on classes, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.classes({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(id \| starts_at \| updated_at \| status \| offering_type_id \| offering_type.id \| offering_type \| offering_type_name \| offering_type.name \| venue_id \| venue.id \| venue \| venue_name \| venue.name \| instructors \| start_time \| duration_minutes \| day_of_week \| attendance_count \| late_cancel_count \| no_show_count \| notes)[]` | No | — |
+| `day_of_week` | `(sunday \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday)[]` | No | — |
+| `durations` | `number[]` | No | — |
+| `has_notes` | `boolean` | No | — |
+| `include_future` | `boolean` | No | — |
+| `instructors` | `string` | No | — |
+| `offering_types` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `starts_at_gte` | `string` | No | — |
+| `starts_at_lte` | `string` | No | — |
+| `status` | `string` | No | — |
+| `timeframe` | `string` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+| `venues` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | string | null,
+  starts_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  offering_type?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  venue?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  instructors?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  start_time?: string | null,
+  duration_minutes?: number | string | null,
+  day_of_week?: string | null,
+  attendance_count?: number | string | null,
+  late_cancel_count?: number | string | null,
+  no_show_count?: number | string | null,
+  notes?: {
+    content?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## classesGrouped
+
+`reports.classesGrouped`
+
+Count classes, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.classesGrouped({
+	columns: ['start_time'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(start_time \| day_of_week \| offering_type_id \| offering_type.id \| offering_type \| offering_type_name \| offering_type.name \| venue_id \| venue.id \| venue \| venue_name \| venue.name \| duration_minutes \| instructor_id \| instructor.id \| instructor \| instructor_name \| instructor.name \| year \| month \| average_attendees \| count)[]` | Yes | — |
+| `day_of_week` | `(sunday \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday)[]` | No | — |
+| `durations` | `number[]` | No | — |
+| `has_notes` | `boolean` | No | — |
+| `include_future` | `boolean` | No | — |
+| `instructors` | `string` | No | — |
+| `offering_types` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `starts_at_gte` | `string` | No | — |
+| `starts_at_lte` | `string` | No | — |
+| `status` | `string` | No | — |
+| `timeframe` | `string` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+| `venues` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  start_time?: string | null,
+  day_of_week?: string | null,
+  offering_type?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  venue?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  duration_minutes?: number | string | null,
+  instructor?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  year?: number | string | null,
+  month?: number | string | null,
+  average_attendees?: number | string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contentViews
+
+`reports.contentViews`
+
+Read the report on on-demand video views, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.contentViews({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| content_id \| content.id \| content \| content_name \| content.name \| viewed_at)[]` | No | — |
+| `content` | `number[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `viewed_at_gte` | `string` | No | — |
+| `viewed_at_lte` | `string` | No | — |
+| `viewed_at_timeframe` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  content?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  viewed_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contentViewsGrouped
+
+`reports.contentViewsGrouped`
+
+Count on-demand video views, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.contentViewsGrouped({
+	columns: ['customer_id'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| content_id \| content.id \| content \| content_name \| content.name \| month \| year \| count)[]` | Yes | — |
+| `content` | `number[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `viewed_at_gte` | `string` | No | — |
+| `viewed_at_lte` | `string` | No | — |
+| `viewed_at_timeframe` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  content?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  month?: number | string | null,
+  year?: number | string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## courseSessionAttendances
+
+`reports.courseSessionAttendances`
+
+Read the report on course session bookings, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.courseSessionAttendances({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_methods` | `(session_dropin \| membership \| course_dropin)[]` | No | — |
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| course_session_id \| course_session.id \| course_session \| course_session_starts_at \| course_session.starts_at \| course_id \| course.id \| course \| course_name \| course.name \| course_series_id \| course_series.id \| course_series \| course_series_name \| course_series.name \| offering_type_id \| offering_type.id \| offering_type \| offering_type_name \| offering_type.name \| venue_id \| venue.id \| venue \| venue_name \| venue.name \| instructors \| booking_method \| customer_membership_id \| customer_membership.id \| customer_membership \| membership_id \| customer_membership.membership.id \| customer_membership.membership \| membership_name \| customer_membership.membership.name \| is_makeup \| status)[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `include_future` | `boolean` | No | — |
+| `instructors` | `string` | No | — |
+| `is_makeup` | `boolean` | No | — |
+| `memberships` | `number[]` | No | — |
+| `offering_types` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `session_starts_at_gte` | `string` | No | — |
+| `session_starts_at_lte` | `string` | No | — |
+| `session_timeframe` | `string` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `(no_show \| registered \| attended)[]` | No | — |
+| `venues` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  course_session?: {
+    id?: number | string | null,
+    starts_at?: string | null
+  } | null,
+  course?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  course_series?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  offering_type?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  venue?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  instructors?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  booking_method?: string | null,
+  customer_membership?: {
+    id?: number | string | null,
+    membership?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  is_makeup?: boolean | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## courseSessionAttendancesGrouped
+
+`reports.courseSessionAttendancesGrouped`
+
+Count course session bookings, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.courseSessionAttendancesGrouped({
+	columns: ['customer_id'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_methods` | `(session_dropin \| membership \| course_dropin)[]` | No | — |
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| venue_id \| venue.id \| venue \| venue_name \| venue.name \| offering_type_id \| offering_type.id \| offering_type \| offering_type_name \| offering_type.name \| booking_method \| is_makeup \| status \| course_session_start_time \| course_session.start_time \| course_session \| day_of_week \| count)[]` | Yes | — |
+| `customers` | `number[]` | No | — |
+| `include_future` | `boolean` | No | — |
+| `instructors` | `string` | No | — |
+| `is_makeup` | `boolean` | No | — |
+| `max_pivot_columns` | `number` | No | — |
+| `memberships` | `number[]` | No | — |
+| `offering_types` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `pivot` | `all \| year \| month \| week` | No | — |
+| `session_starts_at_gte` | `string` | No | — |
+| `session_starts_at_lte` | `string` | No | — |
+| `session_timeframe` | `string` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `(no_show \| registered \| attended)[]` | No | — |
+| `venues` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  venue?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  offering_type?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  booking_method?: string | null,
+  is_makeup?: boolean | null,
+  status?: string | null,
+  course_session?: {
+    start_time?: string | null
+  } | null,
+  day_of_week?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customerCredits
+
+`reports.customerCredits`
+
+Read the report on account credit, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.customerCredits({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| created_at \| amount \| balance \| memo)[]` | No | — |
+| `created_at_gte` | `string` | No | — |
+| `created_at_lte` | `string` | No | — |
+| `created_at_timeframe` | `string` | No | — |
+| `customers` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  created_at?: string | null,
+  amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  balance?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  memo?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customerCrmProgression
+
+`reports.customerCrmProgression`
+
+Read the report on how customers move through statuses, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.customerCrmProgression({
+	columns: ['max_progressed_status_id'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(max_progressed_status_id \| max_progressed_status.id \| max_progressed_status \| max_progressed_status_name \| max_progressed_status.name \| max_progressed_status_slug \| max_progressed_status.slug \| current_status_id \| current_status.id \| current_status \| current_status_name \| current_status.name \| count)[]` | Yes | — |
+| `first_reached_status` | `number` | No | — |
+| `first_reached_status_at_gte` | `string` | No | — |
+| `first_reached_status_at_lte` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `status_first_assigned_at_gte` | `string` | No | — |
+| `status_first_assigned_at_lte` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  max_progressed_status?: {
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  current_status?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customerFieldChanges
+
+`reports.customerFieldChanges`
+
+Read the report on changes to customer fields, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.customerFieldChanges({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed_at_gte` | `string` | No | — |
+| `changed_at_lte` | `string` | No | — |
+| `changed_at_timeframe` | `string` | No | — |
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| field_id \| field.id \| field \| field_label \| field.label \| changed_at \| previous_value \| new_value)[]` | No | — |
+| `customer_fields` | `number[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  field?: {
+    id?: number | string | null,
+    label?: string | null
+  } | null,
+  changed_at?: string | null,
+  previous_value?: string | null,
+  new_value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customerMembershipHolds
+
+`reports.customerMembershipHolds`
+
+Read the report on membership pauses, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.customerMembershipHolds({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(id \| created_at \| updated_at \| start_date \| end_date \| status \| is_usage_prorated \| credit_amount \| reactivation_charge_amount \| is_payment_resolution_customized \| customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| customer_venue_id \| customer.venue.id \| customer.venue \| customer_venue_name \| customer.venue.name \| customer_membership_id \| customer_membership.id \| customer_membership \| membership_id \| customer_membership.membership.id \| customer_membership.membership \| membership_type \| customer_membership.membership.type \| membership_name \| customer_membership.membership.name \| membership_start_date \| customer_membership.start_date \| membership_expiration_date \| customer_membership.expiration_date \| membership_allowed_cancellation_date \| customer_membership.allowed_cancellation_date \| previous_expiration_date \| previous_allowed_cancellation_date \| other_active_customer_memberships \| days_to_add)[]` | No | — |
+| `created_at_gte` | `string` | No | — |
+| `created_at_lte` | `string` | No | — |
+| `created_at_timeframe` | `string` | No | — |
+| `customers` | `number[]` | No | — |
+| `end_date_gte` | `string` | No | — |
+| `end_date_lte` | `string` | No | — |
+| `end_timeframe` | `string` | No | — |
+| `is_usage_prorated` | `boolean` | No | — |
+| `membership_types` | `(pack \| prepaid \| recurring)[]` | No | — |
+| `memberships` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `payment_resolution_type` | `(charge \| credit \| none)[]` | No | — |
+| `sort` | `string[]` | No | — |
+| `start_date_gte` | `string` | No | — |
+| `start_date_lte` | `string` | No | — |
+| `start_timeframe` | `string` | No | — |
+| `status` | `(active \| ended \| upcoming)[]` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  is_usage_prorated?: boolean | null,
+  credit_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  reactivation_charge_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  is_payment_resolution_customized?: boolean | null,
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null,
+    venue?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  customer_membership?: {
+    id?: number | string | null,
+    membership?: {
+      id?: number | string | null,
+      type?: string | null,
+      name?: string | null
+    } | null,
+    start_date?: string | null,
+    expiration_date?: string | null,
+    allowed_cancellation_date?: string | null
+  } | null,
+  previous_expiration_date?: string | null,
+  previous_allowed_cancellation_date?: string | null,
+  other_active_customer_memberships?: {
+    id?: number | string | null,
+    membership?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  days_to_add?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customerMembershipHoldsGrouped
+
+`reports.customerMembershipHoldsGrouped`
+
+Count membership pauses, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.customerMembershipHoldsGrouped({
+	columns: ['status'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(status \| membership_name \| membership.name \| membership \| membership_type \| membership.type \| payment_resolution_type \| start_month \| start_year \| end_month \| end_year \| average_hold_duration \| count)[]` | Yes | — |
+| `created_at_gte` | `string` | No | — |
+| `created_at_lte` | `string` | No | — |
+| `created_at_timeframe` | `string` | No | — |
+| `customers` | `number[]` | No | — |
+| `end_date_gte` | `string` | No | — |
+| `end_date_lte` | `string` | No | — |
+| `end_timeframe` | `string` | No | — |
+| `is_usage_prorated` | `boolean` | No | — |
+| `max_pivot_columns` | `number` | No | — |
+| `membership_types` | `(pack \| prepaid \| recurring)[]` | No | — |
+| `memberships` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `payment_resolution_type` | `(charge \| credit \| none)[]` | No | — |
+| `pivot` | `all \| year \| month \| week` | No | — |
+| `sort` | `string[]` | No | — |
+| `start_date_gte` | `string` | No | — |
+| `start_date_lte` | `string` | No | — |
+| `start_timeframe` | `string` | No | — |
+| `status` | `(active \| ended \| upcoming)[]` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  status?: string | null,
+  membership?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  payment_resolution_type?: string | null,
+  start_month?: number | string | null,
+  start_year?: number | string | null,
+  end_month?: number | string | null,
+  end_year?: number | string | null,
+  average_hold_duration?: number | string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customerMemberships
+
+`reports.customerMemberships`
+
+Read the report on memberships customers have, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.customerMemberships({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_hold_end_date_gte` | `string` | No | — |
+| `active_hold_end_date_lte` | `string` | No | — |
+| `active_hold_start_date_gte` | `string` | No | — |
+| `active_hold_start_date_lte` | `string` | No | — |
+| `cancelled_at_gte` | `string` | No | — |
+| `cancelled_at_lte` | `string` | No | — |
+| `cancelled_at_timeframe` | `string` | No | — |
+| `columns` | `(id \| updated_at \| customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| customer_venue_id \| customer.venue.id \| customer.venue \| customer_venue_name \| customer.venue.name \| other_active \| membership_id \| membership.id \| membership \| membership_name \| membership.name \| type \| status \| payment_processor \| purchase_date \| start_date \| expiration_date \| renewal_date \| cancelled_date \| downgraded_date \| upgraded_date \| has_custom_limits \| is_first_membership \| billed_price \| cancellation_reason \| completed_at)[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `downgrade_date_gte` | `string` | No | — |
+| `downgrade_date_lte` | `string` | No | — |
+| `downgrade_date_timeframe` | `string` | No | — |
+| `expiration_date_gte` | `string` | No | — |
+| `expiration_date_lte` | `string` | No | — |
+| `expiration_date_timeframe` | `string` | No | — |
+| `has_active_hold` | `boolean` | No | — |
+| `has_custom_limits` | `boolean` | No | — |
+| `has_expiration_date` | `boolean` | No | — |
+| `ids` | `(number \| string)[]` | No | — |
+| `is_first_membership` | `boolean` | No | — |
+| `is_first_recurring_membership` | `boolean` | No | — |
+| `membership_categories` | `number[]` | No | — |
+| `memberships` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `payment_processors` | `string[]` | No | — |
+| `purchased_at_gte` | `string` | No | — |
+| `purchased_at_lte` | `string` | No | — |
+| `purchased_at_timeframe` | `string` | No | — |
+| `renewal_date_gte` | `string` | No | — |
+| `renewal_date_lte` | `string` | No | — |
+| `renewal_date_timeframe` | `string` | No | — |
+| `sort` | `string[]` | No | — |
+| `start_date_gte` | `string` | No | — |
+| `start_date_lte` | `string` | No | — |
+| `start_date_timeframe` | `string` | No | — |
+| `status` | `(active \| hold \| cancelled \| completed \| upgraded \| downgraded)[]` | No | — |
+| `types` | `(pack \| prepaid \| recurring)[]` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+| `upgrade_date_gte` | `string` | No | — |
+| `upgrade_date_lte` | `string` | No | — |
+| `upgrade_date_timeframe` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | string | null,
+  updated_at?: string | null,
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null,
+    venue?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  other_active?: {
+    id?: number | string | null,
+    membership?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  membership?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  type?: string | null,
+  status?: string | null,
+  payment_processor?: string | null,
+  purchase_date?: string | null,
+  start_date?: string | null,
+  expiration_date?: string | null,
+  renewal_date?: string | null,
+  cancelled_date?: string | null,
+  downgraded_date?: string | null,
+  upgraded_date?: string | null,
+  has_custom_limits?: boolean | null,
+  is_first_membership?: boolean | null,
+  billed_price?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  cancellation_reason?: string | null,
+  completed_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customerMembershipsGrouped
+
+`reports.customerMembershipsGrouped`
+
+Count memberships customers have, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.customerMembershipsGrouped({
+	columns: ['type'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_hold_end_date_gte` | `string` | No | — |
+| `active_hold_end_date_lte` | `string` | No | — |
+| `active_hold_start_date_gte` | `string` | No | — |
+| `active_hold_start_date_lte` | `string` | No | — |
+| `cancelled_at_gte` | `string` | No | — |
+| `cancelled_at_lte` | `string` | No | — |
+| `cancelled_at_timeframe` | `string` | No | — |
+| `columns` | `(type \| status \| payment_processor \| purchase_month \| purchase_year \| start_month \| start_year \| expiration_month \| expiration_year \| cancelled_month \| cancelled_year \| membership_id \| membership.id \| membership \| membership_name \| membership.name \| count \| billed_price)[]` | Yes | — |
+| `customers` | `number[]` | No | — |
+| `downgrade_date_gte` | `string` | No | — |
+| `downgrade_date_lte` | `string` | No | — |
+| `downgrade_date_timeframe` | `string` | No | — |
+| `expiration_date_gte` | `string` | No | — |
+| `expiration_date_lte` | `string` | No | — |
+| `expiration_date_timeframe` | `string` | No | — |
+| `has_active_hold` | `boolean` | No | — |
+| `has_custom_limits` | `boolean` | No | — |
+| `has_expiration_date` | `boolean` | No | — |
+| `ids` | `(number \| string)[]` | No | — |
+| `is_first_membership` | `boolean` | No | — |
+| `is_first_recurring_membership` | `boolean` | No | — |
+| `max_pivot_columns` | `number` | No | — |
+| `membership_categories` | `number[]` | No | — |
+| `memberships` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `payment_processors` | `string[]` | No | — |
+| `pivot` | `active_by_year \| active_by_month` | No | — |
+| `purchased_at_gte` | `string` | No | — |
+| `purchased_at_lte` | `string` | No | — |
+| `purchased_at_timeframe` | `string` | No | — |
+| `renewal_date_gte` | `string` | No | — |
+| `renewal_date_lte` | `string` | No | — |
+| `renewal_date_timeframe` | `string` | No | — |
+| `sort` | `string[]` | No | — |
+| `start_date_gte` | `string` | No | — |
+| `start_date_lte` | `string` | No | — |
+| `start_date_timeframe` | `string` | No | — |
+| `status` | `(active \| hold \| cancelled \| completed \| upgraded \| downgraded)[]` | No | — |
+| `types` | `(pack \| prepaid \| recurring)[]` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+| `upgrade_date_gte` | `string` | No | — |
+| `upgrade_date_lte` | `string` | No | — |
+| `upgrade_date_timeframe` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  payment_processor?: string | null,
+  purchase_month?: number | string | null,
+  purchase_year?: number | string | null,
+  start_month?: number | string | null,
+  start_year?: number | string | null,
+  expiration_month?: number | string | null,
+  expiration_year?: number | string | null,
+  cancelled_month?: number | string | null,
+  cancelled_year?: number | string | null,
+  membership?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  count?: number | string | null,
+  billed_price?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customerReferrals
+
+`reports.customerReferrals`
+
+Read the report on referrals, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.customerReferrals({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(id \| referring_customer_id \| referring_customer.id \| referring_customer \| referrering_customer_name \| referring_customer.name \| referrering_customer_email \| referring_customer.email \| referring_customer_venue_id \| referring_customer.venue.id \| referring_customer.venue \| referring_customer_venue_name \| referring_customer.venue.name \| signup_customer_id \| signup_customer.id \| signup_customer \| signup_customer_name \| signup_customer.name \| signup_customer_email \| signup_customer.email \| customer_membership_id \| signup_customer_membership.id \| signup_customer_membership \| customer_membership_status \| signup_customer_membership.status \| signup_customer_venue_id \| signup_customer.venue.id \| signup_customer.venue \| signup_customer_venue_name \| signup_customer.venue.name \| membership_id \| signup_customer_membership.membership.id \| signup_customer_membership.membership \| membership_name \| signup_customer_membership.membership.name \| credit_given \| signup_date \| confirmation_date \| updated_at \| status \| membership_use_count \| signup_customer_membership.use_count)[]` | No | — |
+| `confirmation_date_gte` | `string` | No | — |
+| `confirmation_date_lte` | `string` | No | — |
+| `confirmation_date_timeframe` | `string` | No | — |
+| `memberships` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `referring_customers` | `number[]` | No | — |
+| `signup_customers` | `number[]` | No | — |
+| `signup_date_gte` | `string` | No | — |
+| `signup_date_lte` | `string` | No | — |
+| `signup_date_timeframe` | `string` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `(pending \| confirmed)[]` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | string | null,
+  referring_customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null,
+    venue?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  signup_customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null,
+    venue?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  signup_customer_membership?: {
+    id?: number | string | null,
+    status?: string | null,
+    membership?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    use_count?: string | null
+  } | null,
+  credit_given?: string | null,
+  signup_date?: string | null,
+  confirmation_date?: string | null,
+  updated_at?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customerReferralsGrouped
+
+`reports.customerReferralsGrouped`
+
+Count referrals, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.customerReferralsGrouped({
+	columns: ['referring_customer_id'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(referring_customer_id \| referring_customer.id \| referring_customer \| referrering_customer_name \| referring_customer.name \| referrering_customer_email \| referring_customer.email \| membership_id \| signup_membership.id \| signup_membership \| membership_name \| signup_membership.name \| signup_month \| signup_year \| status \| count)[]` | Yes | — |
+| `confirmation_date_gte` | `string` | No | — |
+| `confirmation_date_lte` | `string` | No | — |
+| `confirmation_date_timeframe` | `string` | No | — |
+| `memberships` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `referring_customers` | `number[]` | No | — |
+| `signup_customers` | `number[]` | No | — |
+| `signup_date_gte` | `string` | No | — |
+| `signup_date_lte` | `string` | No | — |
+| `signup_date_timeframe` | `string` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `(pending \| confirmed)[]` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  referring_customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  signup_membership?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  signup_month?: string | null,
+  signup_year?: string | null,
+  status?: string | null,
+  count?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customers
+
+`reports.customers`
+
+Read the report on customers, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.customers({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_memberships` | `number[]` | No | — |
+| `assigned_staff` | `number[]` | No | — |
+| `columns` | `(id \| full_name \| first_name \| last_name \| email \| created_at \| deleted_at \| is_active \| date_of_birth \| age \| phone_number \| address \| days_until_birthday \| gender \| is_claimed \| is_new \| is_slipping_away \| registration_blocked \| has_failed_payments \| has_retry_payments \| family_id \| family.id \| family \| family_name \| family.name \| family_role \| family.role \| family_managers \| family.managers \| venue_id \| venue.id \| venue \| venue_name \| venue.name \| instructor_id \| instructor.id \| instructor \| instructor_name \| instructor.name \| referral_code \| thumbnail_url \| active_customer_memberships \| inactive_customer_memberships \| on_hold_customer_memberships \| referring_member_id \| referring_member.id \| referring_member \| referrering_member_name \| referring_member.name \| account_credit_balance \| total_spend_amount \| last_payment_at \| last_payment_amount \| last_broadcast_at \| registered_and_attended_count \| registrations_count \| attendances_count \| late_cancels_count \| no_shows_count \| latest_registration \| next_registration_starts_at \| next_registration.starts_at \| next_registration \| next_registration_id \| next_registration.id \| next_registration_type \| next_registration.type \| last_registration_starts_at \| last_registration.starts_at \| last_registration \| last_registration_id \| last_registration.id \| last_registration_type \| last_registration.type \| emergency_contact_name \| emergency_contact.name \| emergency_contact \| emergency_contact_relationship \| emergency_contact.relationship \| emergency_contact_phone \| emergency_contact.phone \| lead_source \| lead_source.name \| is_lead \| status_slug \| status.slug \| status \| issues)[]` | No | — |
+| `created_at_gte` | `string` | No | — |
+| `created_at_lte` | `string` | No | — |
+| `created_at_timeframe` | `string` | No | — |
+| `date_of_birth_gte` | `string` | No | — |
+| `date_of_birth_lte` | `string` | No | — |
+| `has_account_credit` | `boolean` | No | — |
+| `has_active_membership` | `boolean` | No | — |
+| `has_failed_payments` | `boolean` | No | — |
+| `has_open_issues` | `boolean` | No | — |
+| `ids` | `(number \| string)[]` | No | — |
+| `include_deleted` | `boolean` | No | — |
+| `is_active` | `boolean` | No | — |
+| `is_any` | `(new \| claimed \| slipping_away \| inactive \| active \| registration_blocked \| lead)[]` | No | — |
+| `is_claimed` | `boolean \| null` | No | — |
+| `is_new` | `boolean` | No | — |
+| `is_slipping_away` | `boolean` | No | — |
+| `last_broadcast_at_gte` | `string` | No | — |
+| `last_broadcast_at_lte` | `string` | No | — |
+| `last_payment_amount_gte` | `string` | No | — |
+| `last_payment_amount_lte` | `string` | No | — |
+| `last_registration_starts_at_gte` | `string` | No | — |
+| `last_registration_starts_at_lte` | `string` | No | — |
+| `latest_registration_starts_at_gte` | `string` | No | — |
+| `latest_registration_starts_at_lte` | `string` | No | — |
+| `lead_source` | `number[]` | No | — |
+| `next_registration_starts_at_gte` | `string` | No | — |
+| `next_registration_starts_at_lte` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `query` | `string` | No | — |
+| `registered_and_attended_count_gte` | `number` | No | — |
+| `registered_and_attended_count_lte` | `number` | No | — |
+| `registration_blocked` | `boolean` | No | — |
+| `segment` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `string[]` | No | — |
+| `total_spend_amount_gte` | `string` | No | — |
+| `total_spend_amount_lte` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | string | null,
+  full_name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  is_active?: boolean | null,
+  date_of_birth?: string | null,
+  age?: number | string | null,
+  phone_number?: string | null,
+  address?: {
+    first_line?: string | null,
+    second_line?: string | null,
+    city?: string | null,
+    region?: string | null,
+    country?: string | null,
+    postal_code?: string | null
+  } | null,
+  days_until_birthday?: number | string | null,
+  gender?: string | null,
+  is_claimed?: boolean | null,
+  is_new?: boolean | null,
+  is_slipping_away?: boolean | null,
+  registration_blocked?: boolean | null,
+  has_failed_payments?: boolean | null,
+  has_retry_payments?: boolean | null,
+  family?: {
+    id?: number | string | null,
+    name?: string | null,
+    role?: string | null,
+    managers?: {
+      id?: number | string | null,
+      name?: string | null,
+      email?: string | null
+    }[] | null
+  } | null,
+  venue?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  instructor?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  referral_code?: string | null,
+  thumbnail_url?: string | null,
+  active_customer_memberships?: {
+    id?: number | string | null,
+    membership?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  inactive_customer_memberships?: {
+    id?: number | string | null,
+    membership?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  on_hold_customer_memberships?: {
+    id?: number | string | null,
+    membership?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  referring_member?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  account_credit_balance?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  total_spend_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  last_payment_at?: string | null,
+  last_payment_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  last_broadcast_at?: string | null,
+  registered_and_attended_count?: number | string | null,
+  registrations_count?: number | string | null,
+  attendances_count?: number | string | null,
+  late_cancels_count?: number | string | null,
+  no_shows_count?: number | string | null,
+  latest_registration?: {
+    id?: number | string | null,
+    starts_at?: string | null,
+    name?: string | null,
+    type?: string | null
+  } | null,
+  next_registration?: {
+    starts_at?: string | null,
+    id?: number | string | null,
+    type?: string | null
+  } | null,
+  last_registration?: {
+    starts_at?: string | null,
+    id?: number | string | null,
+    type?: string | null
+  } | null,
+  emergency_contact?: {
+    name?: string | null,
+    relationship?: string | null,
+    phone?: string | null
+  } | null,
+  lead_source?: {
+    name?: string | null
+  } | null,
+  is_lead?: boolean | null,
+  status?: {
+    slug?: string | null
+  } | null,
+  issues?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customersGrouped
+
+`reports.customersGrouped`
+
+Count customers, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.customersGrouped({
+	columns: ['created_date'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_memberships` | `number[]` | No | — |
+| `assigned_staff` | `number[]` | No | — |
+| `columns` | `(created_date \| is_claimed \| is_active \| has_account_credit \| created_month \| created_year \| birth_month \| gender \| created_hour \| age \| is_new \| is_slipping_away \| registration_blocked \| status_slug \| status.slug \| status \| count)[]` | Yes | — |
+| `created_at_gte` | `string` | No | — |
+| `created_at_lte` | `string` | No | — |
+| `created_at_timeframe` | `string` | No | — |
+| `date_of_birth_gte` | `string` | No | — |
+| `date_of_birth_lte` | `string` | No | — |
+| `has_account_credit` | `boolean` | No | — |
+| `has_active_membership` | `boolean` | No | — |
+| `has_failed_payments` | `boolean` | No | — |
+| `has_open_issues` | `boolean` | No | — |
+| `ids` | `(number \| string)[]` | No | — |
+| `include_deleted` | `boolean` | No | — |
+| `is_active` | `boolean` | No | — |
+| `is_any` | `(new \| claimed \| slipping_away \| inactive \| active \| registration_blocked \| lead)[]` | No | — |
+| `is_claimed` | `boolean \| null` | No | — |
+| `is_new` | `boolean` | No | — |
+| `is_slipping_away` | `boolean` | No | — |
+| `last_broadcast_at_gte` | `string` | No | — |
+| `last_broadcast_at_lte` | `string` | No | — |
+| `last_payment_amount_gte` | `string` | No | — |
+| `last_payment_amount_lte` | `string` | No | — |
+| `last_registration_starts_at_gte` | `string` | No | — |
+| `last_registration_starts_at_lte` | `string` | No | — |
+| `latest_registration_starts_at_gte` | `string` | No | — |
+| `latest_registration_starts_at_lte` | `string` | No | — |
+| `lead_source` | `number[]` | No | — |
+| `next_registration_starts_at_gte` | `string` | No | — |
+| `next_registration_starts_at_lte` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `query` | `string` | No | — |
+| `registered_and_attended_count_gte` | `number` | No | — |
+| `registered_and_attended_count_lte` | `number` | No | — |
+| `registration_blocked` | `boolean` | No | — |
+| `segment` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `string[]` | No | — |
+| `total_spend_amount_gte` | `string` | No | — |
+| `total_spend_amount_lte` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  created_date?: string | null,
+  is_claimed?: boolean | null,
+  is_active?: boolean | null,
+  has_account_credit?: boolean | null,
+  created_month?: number | string | null,
+  created_year?: number | string | null,
+  birth_month?: number | string | null,
+  gender?: string | null,
+  created_hour?: number | string | null,
+  age?: number | string | null,
+  is_new?: boolean | null,
+  is_slipping_away?: boolean | null,
+  registration_blocked?: boolean | null,
+  status?: {
+    slug?: string | null
+  } | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discountCodeUses
+
+`reports.discountCodeUses`
+
+Read the report on uses of discount codes, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.discountCodeUses({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| discount_code_id \| discount_code.id \| discount_code \| discount_code_name \| discount_code.name \| discount_code_code \| discount_code.code \| group_id \| group.id \| group \| group_name \| group.name \| use_type \| used_for \| used_for_items \| used_at)[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `discount_codes` | `number[]` | No | — |
+| `groups` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `use_types` | `(class \| course \| appointment \| room_rental \| membership \| store_order \| joining_fee \| mixed)[]` | No | — |
+| `used_at_gte` | `string` | No | — |
+| `used_at_lte` | `string` | No | — |
+| `used_at_timeframe` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  discount_code?: {
+    id?: number | string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  group?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  use_type?: string | null,
+  used_for?: {
+    id?: number | string | null,
+    label?: string | null,
+    type?: string | null
+  } | null,
+  used_for_items?: {
+    id?: number | string | null,
+    label?: string | null,
+    type?: string | null
+  }[] | null,
+  used_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discountCodeUsesGrouped
+
+`reports.discountCodeUsesGrouped`
+
+Count uses of discount codes, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.discountCodeUsesGrouped({
+	columns: ['customer_id'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| discount_code_id \| discount_code.id \| discount_code \| discount_code_name \| discount_code.name \| discount_code_code \| discount_code.code \| group_id \| group.id \| group \| group_name \| group.name \| use_type \| month \| year \| count)[]` | Yes | — |
+| `customers` | `number[]` | No | — |
+| `discount_codes` | `number[]` | No | — |
+| `groups` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `use_types` | `(class \| course \| appointment \| room_rental \| membership \| store_order \| joining_fee \| mixed)[]` | No | — |
+| `used_at_gte` | `string` | No | — |
+| `used_at_lte` | `string` | No | — |
+| `used_at_timeframe` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  discount_code?: {
+    id?: number | string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  group?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  use_type?: string | null,
+  month?: number | string | null,
+  year?: number | string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## giftCards
+
+`reports.giftCards`
+
+Read the report on gift cards, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.giftCards({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(id \| purchased_at \| purchaser_pk \| purchaser_id \| purchaser_name \| recipient_email \| recipient_name \| amount \| redeem_by \| deliver_on_date \| is_delivered \| delivered_at \| is_redeemed \| redeemed_at \| status \| is_paid \| personal_message)[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `purchased_at_gte` | `string` | No | — |
+| `purchased_at_lte` | `string` | No | — |
+| `purchased_at_timeframe` | `string` | No | — |
+| `purchasers` | `number[]` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `(scheduled \| delivered \| redeemed \| expired)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | string | null,
+  purchased_at?: string | null,
+  purchaser_id?: number | string | null,
+  purchaser_name?: string | null,
+  recipient_email?: string | null,
+  recipient_name?: string | null,
+  amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  redeem_by?: string | null,
+  deliver_on_date?: string | null,
+  is_delivered?: boolean | null,
+  delivered_at?: string | null,
+  is_redeemed?: boolean | null,
+  redeemed_at?: string | null,
+  status?: string | null,
+  is_paid?: boolean | null,
+  personal_message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instructedSessions
+
+`reports.instructedSessions`
+
+Read the report on sessions instructors taught, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.instructedSessions({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(id \| name \| offering_type_id \| offering_type.id \| offering_type \| offering_type_name \| offering_type.name \| instructor_id \| instructor.id \| instructor \| instructor_name \| instructor.name \| instructor_thumbnail_url \| instructor.thumbnail_url \| starts_at \| venue_id \| venue.id \| venue \| venue_name \| venue.name \| venue_timezone \| max_occupancy \| hours \| attended_count \| no_show_count \| late_cancel_count \| attended_comped_count \| comped_counts.attended \| comped_counts \| session_type \| instructor_pay_rate_id \| instructor_pay_rate.id \| instructor_pay_rate \| instructor_pay_rate_name \| instructor_pay_rate.name \| instructor_pay_rate_type \| instructor_pay_rate.type \| instructor_pay_rate_base \| instructor_pay_rate.base \| instructor_pay \| pay_rate_tiers \| instructor_pay_rate.tiers \| instructor_pay_calculation_pending)[]` | No | — |
+| `instructors` | `string` | No | — |
+| `offering_types` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `pay_rates` | `number[]` | No | — |
+| `session_types` | `(class \| course_session)[]` | No | — |
+| `sort` | `string[]` | No | — |
+| `starts_at_gte` | `string` | No | — |
+| `starts_at_lte` | `string` | No | — |
+| `timeframe` | `string` | No | — |
+| `venues` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  offering_type?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  instructor?: {
+    id?: number | string | null,
+    name?: string | null,
+    thumbnail_url?: string | null
+  } | null,
+  starts_at?: string | null,
+  venue?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  venue_timezone?: string | null,
+  max_occupancy?: number | string | null,
+  hours?: number | string | null,
+  attended_count?: number | string | null,
+  no_show_count?: number | string | null,
+  late_cancel_count?: number | string | null,
+  comped_counts?: {
+    attended?: number | string | null
+  } | null,
+  session_type?: string | null,
+  instructor_pay_rate?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    base?: string | null,
+    tiers?: {
+      upper_bound?: number | string | null,
+      lower_bound?: number | string | null,
+      per_customer_amount?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null
+    }[] | null
+  } | null,
+  instructor_pay?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  instructor_pay_calculation_pending?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instructors
+
+`reports.instructors`
+
+Read the report on what each instructor taught and earned, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.instructors({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instructors` | `string` | No | — |
+| `offering_types` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `pay_rates` | `number[]` | No | — |
+| `sort` | `string[]` | No | — |
+| `starts_at_gte` | `string` | No | — |
+| `starts_at_lte` | `string` | No | — |
+| `timeframe` | `string` | No | — |
+| `venues` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  total_sessions?: number | string | null,
+  total_hours?: number | string | null,
+  total_pay?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoiceLineItems
+
+`reports.invoiceLineItems`
+
+Read the report on invoice lines, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.invoiceLineItems({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(id \| invoice_id \| invoice.id \| invoice \| due_date \| invoice.due_date \| invoice_number \| invoice.number \| invoice_confirmed_at \| invoice.confirmed_at \| paid_at \| invoice.paid_at \| invoice_updated_at \| invoice.updated_at \| invoice_status \| invoice.status \| invoice_is_credit_note \| invoice.is_credit_note \| discount_code_name \| invoice.discount_code.name \| invoice.discount_code \| discount_code \| invoice.discount_code.code \| customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| customer_venue_id \| customer.venue.id \| customer.venue \| customer_venue_name \| customer.venue.name \| amount \| type \| billed_item \| description \| tax_amount \| discount_amount \| credit_amount \| refund_amount)[]` | No | — |
+| `invoice_confirmed_at_gte` | `string` | No | — |
+| `invoice_confirmed_at_lte` | `string` | No | — |
+| `invoice_due_date_gte` | `string` | No | — |
+| `invoice_due_date_lte` | `string` | No | — |
+| `invoice_paid_at_gte` | `string` | No | — |
+| `invoice_paid_at_lte` | `string` | No | — |
+| `invoice_status` | `string` | No | — |
+| `invoice_updated_at_gte` | `string` | No | — |
+| `invoice_updated_at_lte` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | string | null,
+  invoice?: {
+    id?: number | string | null,
+    due_date?: string | null,
+    number?: string | null,
+    confirmed_at?: string | null,
+    paid_at?: string | null,
+    updated_at?: string | null,
+    status?: string | null,
+    is_credit_note?: boolean | null,
+    discount_code?: {
+      name?: string | null,
+      code?: string | null
+    } | null
+  } | null,
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null,
+    venue?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  type?: string | null,
+  billed_item?: {
+    object?: string | null,
+    id?: number | string | null
+  } | null,
+  description?: string | null,
+  tax_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  discount_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  credit_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  refund_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoiceLineItemsGrouped
+
+`reports.invoiceLineItemsGrouped`
+
+Count invoice lines, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.invoiceLineItemsGrouped({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(total_amount \| type)[]` | No | — |
+| `invoice_confirmed_at_gte` | `string` | No | — |
+| `invoice_confirmed_at_lte` | `string` | No | — |
+| `invoice_due_date_gte` | `string` | No | — |
+| `invoice_due_date_lte` | `string` | No | — |
+| `invoice_paid_at_gte` | `string` | No | — |
+| `invoice_paid_at_lte` | `string` | No | — |
+| `invoice_status` | `string` | No | — |
+| `invoice_updated_at_gte` | `string` | No | — |
+| `invoice_updated_at_lte` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  total_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoices
+
+`reports.invoices`
+
+Read the report on invoices, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.invoices({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(id \| due_date \| confirmed_at \| paid_at \| status \| is_credit_note \| refunded_invoice_id \| refunded_invoice.id \| refunded_invoice \| number \| customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| customer_venue_id \| customer.venue.id \| customer.venue \| customer_venue_name \| customer.venue.name \| total_amount \| subtotal_amount \| discount_amount \| tax_amount \| credit_amount \| adjustment_amount \| expected_payment_amount \| refund_amount \| refund_date \| discount_code_name \| discount_code.name \| discount_code \| discount_code.code \| payment_processor \| purchase_type \| purchase_items \| payout \| applied_credits \| charges \| updated_at \| legacy_mapping)[]` | No | — |
+| `confirmed_at_gte` | `string` | No | — |
+| `confirmed_at_lte` | `string` | No | — |
+| `credit_applied` | `boolean` | No | — |
+| `customer_memberships` | `number[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `discount_applied` | `boolean` | No | — |
+| `due_date_gte` | `string` | No | — |
+| `due_date_lte` | `string` | No | — |
+| `due_date_timeframe` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `paid_at_gte` | `string` | No | — |
+| `paid_at_lte` | `string` | No | — |
+| `paid_at_timeframe` | `string` | No | — |
+| `payment_processors` | `number[]` | No | — |
+| `purchase_types` | `(class \| course \| course_session \| membership \| store)[]` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `string` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | string | null,
+  due_date?: string | null,
+  confirmed_at?: string | null,
+  paid_at?: string | null,
+  status?: string | null,
+  is_credit_note?: boolean | null,
+  refunded_invoice?: {
+    id?: number | string | null
+  } | null,
+  number?: string | null,
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null,
+    venue?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  total_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  subtotal_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  discount_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  tax_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  credit_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  adjustment_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  expected_payment_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  refund_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  refund_date?: string | null,
+  discount_code?: {
+    name?: string | null,
+    code?: string | null
+  } | null,
+  payment_processor?: string | null,
+  purchase_type?: string | null,
+  purchase_items?: string | null,
+  payout?: string | null,
+  applied_credits?: {
+    amount?: {
+      decimal?: string | null
+    } | null
+  }[] | null,
+  charges?: {
+    created_at?: string | null,
+    amount?: {
+      decimal?: string | null,
+      currency?: string | null
+    } | null,
+    confirmed_at?: string | null
+  }[] | null,
+  updated_at?: string | null,
+  legacy_mapping?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoicesGrouped
+
+`reports.invoicesGrouped`
+
+Count invoices, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.invoicesGrouped({
+	columns: ['status'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(status \| customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| purchase_type \| payment_processor \| due_date_month \| due_date_year \| payment_month \| payment_year \| payout_month \| payout_year \| purchased_item \| purchase_fee_type \| count)[]` | Yes | — |
+| `confirmed_at_gte` | `string` | No | — |
+| `confirmed_at_lte` | `string` | No | — |
+| `credit_applied` | `boolean` | No | — |
+| `customer_memberships` | `number[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `discount_applied` | `boolean` | No | — |
+| `due_date_gte` | `string` | No | — |
+| `due_date_lte` | `string` | No | — |
+| `due_date_timeframe` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `paid_at_gte` | `string` | No | — |
+| `paid_at_lte` | `string` | No | — |
+| `paid_at_timeframe` | `string` | No | — |
+| `payment_processors` | `number[]` | No | — |
+| `purchase_types` | `(class \| course \| course_session \| membership \| store)[]` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `string` | No | — |
+| `updated_at_gte` | `string` | No | — |
+| `updated_at_lte` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  status?: string | null,
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  purchase_type?: string | null,
+  payment_processor?: string | null,
+  due_date_month?: string | null,
+  due_date_year?: string | null,
+  payment_month?: number | string | null,
+  payment_year?: number | string | null,
+  payout_month?: string | null,
+  payout_year?: string | null,
+  purchased_item?: Record<string, JsonValue> | null,
+  purchase_fee_type?: string | null,
+  count?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## smsMessages
+
+`reports.smsMessages`
+
+Read the report on text messages, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.smsMessages({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| status \| status_updated_at \| queued_at \| content \| interaction_trigger \| interaction.trigger \| interaction)[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `interaction_triggers` | `(waitlist_added \| waitlist_spot_available \| waitlist_spot_expired \| waitlist_removed \| event_cancelled \| event_changed \| event_registration_confirmed \| event_reminder \| verification_code \| two_factor_authentication \| broadcast_message \| boxmate_journey)[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `(queued \| sent \| external_error \| delivered \| failed \| undelivered)[]` | No | — |
+| `status_updated_at_gte` | `string` | No | — |
+| `status_updated_at_lte` | `string` | No | — |
+| `status_updated_at_timeframe` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  status?: string | null,
+  status_updated_at?: string | null,
+  queued_at?: string | null,
+  content?: string | null,
+  interaction?: {
+    trigger?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## smsMessagesGrouped
+
+`reports.smsMessagesGrouped`
+
+Count text messages, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.smsMessagesGrouped({
+	columns: ['customer_id'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| status \| interaction_trigger \| interaction.trigger \| interaction \| count)[]` | Yes | — |
+| `customers` | `number[]` | No | — |
+| `interaction_triggers` | `(waitlist_added \| waitlist_spot_available \| waitlist_spot_expired \| waitlist_removed \| event_cancelled \| event_changed \| event_registration_confirmed \| event_reminder \| verification_code \| two_factor_authentication \| broadcast_message \| boxmate_journey)[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `string[]` | No | — |
+| `status` | `(queued \| sent \| external_error \| delivered \| failed \| undelivered)[]` | No | — |
+| `status_updated_at_gte` | `string` | No | — |
+| `status_updated_at_lte` | `string` | No | — |
+| `status_updated_at_timeframe` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  status?: string | null,
+  interaction?: {
+    trigger?: string | null
+  } | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## storeOrderItems
+
+`reports.storeOrderItems`
+
+Read the report on shop items sold, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.storeOrderItems({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| product_id \| product_variant.product.id \| product_variant \| product_variant.product \| product_name \| product_variant.product.name \| product_variant_id \| product_variant.id \| product_variant_detials \| product_variant.details \| order_id \| order.id \| order \| order_number \| order.number \| ordered_at \| order.ordered_at \| order_comments \| order.comments \| payment_status \| delivery_status \| quantity \| unit_price \| line_total)[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `delivery_status` | `(delivered \| not_delivered)[]` | No | — |
+| `ordered_at_gte` | `string` | No | — |
+| `ordered_at_lte` | `string` | No | — |
+| `ordered_at_timeframe` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `payment_status` | `(paid \| not_paid)[]` | No | — |
+| `products` | `number[]` | No | — |
+| `sort` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  product_variant?: {
+    product?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    id?: number | string | null,
+    details?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  order?: {
+    id?: number | string | null,
+    number?: string | null,
+    ordered_at?: string | null,
+    comments?: string | null
+  } | null,
+  payment_status?: string | null,
+  delivery_status?: string | null,
+  quantity?: number | string | null,
+  unit_price?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  line_total?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## storeOrderItemsGrouped
+
+`reports.storeOrderItemsGrouped`
+
+Count shop items sold, grouped by the columns you choose.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.storeOrderItemsGrouped({
+	columns: ['product_id'],
+	page: 1,
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(product_id \| product_variant.product.id \| product_variant \| product_variant.product \| product_name \| product_variant.product.name \| total_quantity \| summed_line_total \| orders_count \| month \| year)[]` | Yes | — |
+| `customers` | `number[]` | No | — |
+| `delivery_status` | `(delivered \| not_delivered)[]` | No | — |
+| `ordered_at_gte` | `string` | No | — |
+| `ordered_at_lte` | `string` | No | — |
+| `ordered_at_timeframe` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `payment_status` | `(paid \| not_paid)[]` | No | — |
+| `products` | `number[]` | No | — |
+| `sort` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  product_variant?: {
+    product?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null
+  } | null,
+  total_quantity?: number | string | null,
+  summed_line_total?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  orders_count?: number | string | null,
+  month?: number | string | null,
+  year?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## storeOrders
+
+`reports.storeOrders`
+
+Read the report on shop orders, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.storeOrders({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(id \| customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| number \| ordered_at \| comments \| items \| payment_status \| delivery_status \| items_count \| total_price \| total_price_for_display)[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `delivery_status` | `(delivered \| not_delivered)[]` | No | — |
+| `ordered_at_gte` | `string` | No | — |
+| `ordered_at_lte` | `string` | No | — |
+| `ordered_at_timeframe` | `string` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `payment_status` | `(paid \| not_paid)[]` | No | — |
+| `sort` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | string | null,
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  number?: string | null,
+  ordered_at?: string | null,
+  comments?: string | null,
+  items?: {
+    id?: number | string | null,
+    product_variant?: {
+      id?: number | string | null,
+      product?: {
+        id?: number | string | null,
+        name?: string | null
+      } | null,
+      details?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    quantity?: number | string | null
+  }[] | null,
+  payment_status?: string | null,
+  delivery_status?: string | null,
+  items_count?: number | string | null,
+  total_price?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  total_price_for_display?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## waiverSignatures
+
+`reports.waiverSignatures`
+
+Read the report on signed waivers, one row each. Choose columns, dates and filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.reports.waiverSignatures({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `(customer_id \| customer.id \| customer \| customer_name \| customer.name \| customer_email \| customer.email \| waiver_id \| waiver.id \| waiver \| waiver_name \| waiver.name \| signed_at \| download_url)[]` | No | — |
+| `customers` | `number[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `signed_at_gte` | `string` | No | — |
+| `signed_at_lte` | `string` | No | — |
+| `signed_at_timeframe` | `string` | No | — |
+| `sort` | `string[]` | No | — |
+| `waivers` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `column_headers` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="column_headers full type">
+
+```text
+{
+  label?: string | null,
+  key?: string | null,
+  sortable?: boolean | null,
+  holds_customer_id?: boolean | null,
+  sorted?: {
+    order?: string | null,
+    priority?: number | string | null
+  } | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  customer?: {
+    id?: number | string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  waiver?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  signed_at?: string | null,
+  download_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

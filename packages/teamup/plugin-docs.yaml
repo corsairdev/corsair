@@ -1,0 +1,1623 @@
+displayName: TeamUp
+domain: goteamup.com
+description: 'Run a fitness studio in TeamUp: classes, bookings, customers, memberships, waivers, shop, messages, leads and reports.'
+category: commerce
+docsUrl: https://docs.goteamup.com/
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: In your TeamUp dashboard, open Settings, Integrations, API Integration, and create an application with the redirect URL shown here. Copy its client ID and client
+    secret.
+  managed: One-click sign-in needs a Corsair app registered with TeamUp. Use your own app until Hub offers it.
+connect:
+  fields:
+    api_key:
+      label: M2M token
+      required: true
+  check:
+    op: businesses.list
+overviewNote: 'This is [TeamUp](https://goteamup.com/), software for fitness studios. It isn''t Teamup Calendar.
+
+
+  There are two ways to connect, and both need an account with full admin access.
+
+
+  - **`oauth_2`** (the default): in the TeamUp dashboard, open **Settings > Integrations > API Integration** and create an application with the redirect URL Corsair shows you.
+  Save its client ID and client secret and sign in. A sign-in lasts 2 hours, and Corsair renews it and saves the new refresh token.
+
+  - **`api_key`**: a machine-to-machine (M2M) token from the same page. It acts for the business, not a person, so it can''t create or send broadcast messages.
+
+
+  If you manage several businesses, take an ID from `businesses.list` and pass it as `provider_id`.
+
+
+  Lists return up to 100 rows. Raise `page` until `next` is empty. Use `expand` to get linked records in the same call, for example `expand: ["event", "customer"]` in `attendances.list`.
+  TeamUp allows 250 calls a minute.
+
+
+  `events.list` holds classes and appointments, `offerings` the kinds of class you offer, `memberships` what you sell and `customerMemberships` what customers have. Ask `bookings.checkOptions`
+  how a customer can book before you call `events.register`.
+
+
+  `customers.create` and `broadcasts.create` save without telling anyone. `customers.createAndInvite`, `broadcasts.createAndSend` and `broadcasts.send` send emails or texts.
+
+
+  TeamUp does not sign its webhooks, so Corsair does not accept them as verified events. `webhookDestinations.create` can still point one at your own server.'
+examples:
+  read:
+    path: businesses.list
+    title: List businesses the connection can use
+    args:
+      page: 1
+      page_size: 1
+  write:
+    path: availabilitySchedules.create
+    title: Add an availability schedule
+    args:
+      body: {}
+apiExamples:
+  businesses.list:
+    args:
+      page: 1
+      page_size: 1
+  attendances.list:
+    args:
+      page: 1
+      page_size: 1
+  attendances.get:
+    args:
+      id: 1
+  availabilityOfferings.list:
+    args:
+      page: 1
+      page_size: 1
+  availabilitySchedules.list:
+    args:
+      page: 1
+      page_size: 1
+  availabilitySchedules.get:
+    args:
+      id: a1b2c3
+  availabilitySchedules.create:
+    args:
+      body: {}
+  availabilitySchedules.update:
+    args:
+      id: a1b2c3
+      body: {}
+  availabilitySchedules.delete:
+    args:
+      id: a1b2c3
+  closures.list:
+    args:
+      page: 1
+      page_size: 1
+  closures.delete:
+    args:
+      id: 1
+  checkouts.list:
+    args:
+      page: 1
+      page_size: 1
+  checkouts.get:
+    args:
+      id: a1b2c3
+  checkouts.create:
+    args:
+      body: {}
+  checkouts.delete:
+    args:
+      id: a1b2c3
+  content.list:
+    args:
+      page: 1
+      page_size: 1
+  content.get:
+    args:
+      id: 1
+  contentCollections.list:
+    args:
+      page: 1
+      page_size: 1
+  contentCollections.get:
+    args:
+      id: 1
+  contentFilters.list:
+    args:
+      page: 1
+      page_size: 1
+  courseSeries.list:
+    args:
+      page: 1
+      page_size: 1
+  courseSeries.get:
+    args:
+      id: 1
+  courseSessions.list:
+    args:
+      page: 1
+      page_size: 1
+  courseSessions.get:
+    args:
+      id: 1
+  courses.list:
+    args:
+      page: 1
+      page_size: 1
+  courses.get:
+    args:
+      id: 1
+  statusEvaluations.list:
+    args:
+      page: 1
+      page_size: 1
+  statusEvaluations.get:
+    args:
+      id: 1
+  segments.list:
+    args:
+      page: 1
+      page_size: 1
+  segments.get:
+    args:
+      id: 1
+  segments.create:
+    args:
+      body:
+        name: sample
+        segment_type: 1
+        query: {}
+  segments.update:
+    args:
+      id: 1
+      body: {}
+  segments.delete:
+    args:
+      id: 1
+  interactions.list:
+    args:
+      page: 1
+      page_size: 1
+  interactions.create:
+    args:
+      body:
+        customer: 1
+        interaction_type: Call
+  leadForms.list:
+    args:
+      page: 1
+      page_size: 1
+  leadForms.get:
+    args:
+      id: 1
+  leadForms.create:
+    args:
+      body:
+        name: sample
+  leadForms.update:
+    args:
+      id: 1
+      body: {}
+  leadForms.delete:
+    args:
+      id: 1
+  leadSources.list:
+    args:
+      page: 1
+      page_size: 1
+  leadSources.get:
+    args:
+      id: 1
+  leadSources.create:
+    args:
+      body:
+        name: sample
+  leadSources.update:
+    args:
+      id: 1
+      body: {}
+  statusChanges.list:
+    args:
+      page: 1
+      page_size: 1
+  statusChanges.get:
+    args:
+      id: 1
+  statuses.list:
+    args:
+      page: 1
+      page_size: 1
+  statuses.get:
+    args:
+      id: 1
+  statuses.update:
+    args:
+      id: 1
+      body:
+        name: sample
+        enabled: true
+        color: sample
+        condition_match_type: all
+        conditions:
+        - condition_type: attendance_penalty_exists
+  workflowActions.list:
+    args:
+      page: 1
+      page_size: 1
+  workflowActions.get:
+    args:
+      id: 1
+  workflowActions.create:
+    args:
+      body:
+        action_type: email_customer
+        workflow: 1
+        conditions:
+        - condition_type: status_change
+          operator: equals
+          label: sample
+        email_template:
+          subject: sample
+          body: sample
+        scheduled_delay: sample
+  workflowActions.update:
+    args:
+      id: 1
+      body:
+        action_type: email_customer
+        workflow: 1
+        conditions:
+        - condition_type: status_change
+          operator: equals
+          label: sample
+        email_template:
+          subject: sample
+          body: sample
+        scheduled_delay: sample
+  workflowActions.delete:
+    args:
+      id: 1
+  workflows.list:
+    args:
+      page: 1
+      page_size: 1
+  workflows.get:
+    args:
+      id: 1
+  workflows.create:
+    args:
+      body:
+        trigger: lead_form.submitted
+  workflows.update:
+    args:
+      id: 1
+      body: {}
+  customerFieldValues.list:
+    args:
+      page: 1
+      page_size: 1
+  customerFieldValues.get:
+    args:
+      id: 1
+  customerFields.list:
+    args:
+      page: 1
+      page_size: 1
+  customerFields.get:
+    args:
+      id: 1
+  customerFields.create:
+    args:
+      body:
+        type: short_text
+  customerFields.update:
+    args:
+      id: 1
+      body: {}
+  customerFields.delete:
+    args:
+      id: 1
+  formSubmissions.list:
+    args:
+      page: 1
+      page_size: 1
+  formSubmissions.get:
+    args:
+      id: 1
+  formSubmissions.create:
+    args:
+      body:
+        values:
+        - field: 1
+          customer: 1
+          value:
+            answer: true
+        customer: 1
+        form: 1
+  forms.list:
+    args:
+      page: 1
+      page_size: 1
+  forms.get:
+    args:
+      id: 1
+  forms.create:
+    args:
+      body:
+        name: sample
+  forms.update:
+    args:
+      id: 1
+      body: {}
+  forms.delete:
+    args:
+      id: 1
+  customerIssues.list:
+    args:
+      page: 1
+      page_size: 1
+  customerIssues.get:
+    args:
+      id: 1
+  membershipHolds.list:
+    args:
+      page: 1
+      page_size: 1
+  membershipHolds.get:
+    args:
+      id: 1
+  customerMemberships.list:
+    args:
+      page: 1
+      page_size: 1
+  customerMemberships.get:
+    args:
+      id: 1
+  customerMemberships.create:
+    args:
+      body:
+        customer: 1
+        membership: 1
+  registrationBlocks.list:
+    args:
+      page: 1
+      page_size: 1
+  registrationBlocks.get:
+    args:
+      id: 1
+  discountRules.list:
+    args:
+      page: 1
+      page_size: 1
+  discountRules.get:
+    args:
+      id: 1
+  discountRules.create:
+    args:
+      body:
+        discount_code: 1
+        item:
+          id: 1
+          type: store_product
+  discountRules.update:
+    args:
+      id: 1
+      body: {}
+  discountRules.delete:
+    args:
+      id: 1
+  discountGroups.list:
+    args:
+      page: 1
+      page_size: 1
+  discountCodes.list:
+    args:
+      page: 1
+      page_size: 1
+  discountCodes.get:
+    args:
+      id: 1
+  discountCodes.create:
+    args:
+      body:
+        name: sample
+        allowed_uses: 1
+        allowed_uses_per_customer: 1
+        discount_type: flat
+        discount_amount: '10.00'
+        usable_purchase_types:
+        - event
+        usable_by_new_customers_only: true
+        usable_by_default_for_purchase_types: true
+        applicable_billing_cycles: 1
+        code: sample
+  discountCodes.update:
+    args:
+      id: 1
+      body: {}
+  events.list:
+    args:
+      page: 1
+      page_size: 1
+  events.get:
+    args:
+      id: 1
+  events.create:
+    args:
+      body:
+        starts_at: '2026-01-15T09:00:00Z'
+        ends_at: '2026-01-15T09:00:00Z'
+        name: sample
+        venue: 1
+        offering_type: 1
+        instructors:
+        - 1
+  events.update:
+    args:
+      id: 1
+      body:
+        starts_at: '2026-01-15T09:00:00Z'
+        ends_at: '2026-01-15T09:00:00Z'
+        name: sample
+        venue: 1
+        instructors:
+        - 1
+  calendarAccounts.list:
+    args:
+      page: 1
+      page_size: 1
+  calendarAccounts.get:
+    args:
+      id: 1
+  calendarAccounts.delete:
+    args:
+      id: 1
+  calendarSync.list:
+    args:
+      page: 1
+      page_size: 1
+  calendarSync.get:
+    args:
+      id: 1
+  calendarSync.create:
+    args:
+      body:
+        calendar_source_account: 1
+        is_destination_for_teamup_events: true
+        is_source_for_busy_periods: true
+  calendarSync.update:
+    args:
+      id: 1
+      body: {}
+  calendarSync.delete:
+    args:
+      id: 1
+  giftCards.get:
+    args:
+      id: a1b2c3
+  payRates.list:
+    args:
+      page: 1
+      page_size: 1
+  payRates.get:
+    args:
+      id: 1
+  payRates.create:
+    args:
+      body:
+        name: sample
+        instructor: 1
+        type: per_customer
+  payRates.update:
+    args:
+      id: 1
+      body: {}
+  instructors.list:
+    args:
+      page: 1
+      page_size: 1
+  instructors.get:
+    args:
+      id: 1
+  instructors.create:
+    args:
+      body:
+        name: sample
+        email: sam@example.org
+        permissions: {}
+  kisiGroups.list:
+    args:
+      page: 1
+      page_size: 1
+  kisiGroups.get:
+    args:
+      id: 1
+  wellhubVenues.list:
+    args:
+      page: 1
+      page_size: 1
+  wellhubVenues.create:
+    args:
+      body:
+        gym_id: 1
+        venue: 1
+        offering_types: sample
+  wellhubVenues.update:
+    args:
+      id: 1
+      body:
+        offering_types: sample
+  wellhubVenues.delete:
+    args:
+      id: 1
+  invoices.list:
+    args:
+      page: 1
+      page_size: 1
+  invoices.get:
+    args:
+      id: 1
+  membershipCategories.list:
+    args:
+      page: 1
+      page_size: 1
+  membershipCategories.create:
+    args:
+      body:
+        name: sample
+  membershipCategories.update:
+    args:
+      id: 1
+      body: {}
+  membershipCategories.delete:
+    args:
+      id: 1
+  paymentPlans.list:
+    args:
+      page: 1
+      page_size: 1
+  paymentPlans.get:
+    args:
+      id: 1
+  paymentPlans.create:
+    args:
+      body:
+        membership: 1
+        price: '10.99'
+        billing_period_length: 1
+        billing_period_unit: months
+  paymentPlans.update:
+    args:
+      id: 1
+      body: {}
+  penaltySystems.list:
+    args:
+      page: 1
+      page_size: 1
+  penaltySystems.get:
+    args:
+      id: 1
+  penaltySystems.create:
+    args:
+      body:
+        name: sample
+        memberships:
+        - 1
+  penaltySystems.update:
+    args:
+      id: 1
+      body: {}
+  membershipGrants.list:
+    args:
+      page: 1
+      page_size: 1
+  membershipGrants.create:
+    args:
+      body:
+        membership: 1
+        registration_option: 1
+        on_allotment_price: '10.99'
+  membershipTerms.list:
+    args:
+      page: 1
+      page_size: 1
+  membershipTerms.update:
+    args:
+      id: 1
+      body:
+        base_terms: sample
+  memberships.list:
+    args:
+      page: 1
+      page_size: 1
+  memberships.get:
+    args:
+      id: 1
+  memberships.create:
+    args:
+      body:
+        name: sample
+        category: 1
+        allow_repeat_purchases: true
+        visible_to_customers: true
+        purchasable_only_by_provider: true
+        new_customers_only: true
+        one_time_fee: '10.99'
+  memberships.update:
+    args:
+      id: 1
+      body:
+        name: sample
+        category: 1
+        allow_repeat_purchases: true
+        visible_to_customers: true
+        purchasable_only_by_provider: true
+        new_customers_only: true
+        one_time_fee: '10.99'
+  offeringCategories.list:
+    args:
+      page: 1
+      page_size: 1
+  offerings.list:
+    args:
+      page: 1
+      page_size: 1
+  offerings.get:
+    args:
+      id: 1
+  offerings.create:
+    args:
+      body:
+        name: Yoga
+        description: A slow class for all levels
+  offerings.update:
+    args:
+      id: 1
+      body: {}
+  policies.list:
+    args:
+      page: 1
+      page_size: 1
+  policies.get:
+    args:
+      id: 1
+  businesses.get:
+    args:
+      id: 1
+  purchaseFees.list:
+    args:
+      page: 1
+      page_size: 1
+  purchaseFees.get:
+    args:
+      id: 1
+  registrationOptions.list:
+    args:
+      page: 1
+      page_size: 1
+  registrationTimelines.list:
+    args:
+      page: 1
+      page_size: 1
+  slots.list:
+    args:
+      offering_type: 1
+      page: 1
+      page_size: 1
+  slots.get:
+    args:
+      id: a1b2c3
+  staff.list:
+    args:
+      page: 1
+      page_size: 1
+  staff.create:
+    args:
+      body:
+        name: sample
+        email: sam@example.org
+        permissions: {}
+  storeInventory.list:
+    args:
+      page: 1
+      page_size: 1
+  storeInventory.create:
+    args:
+      body:
+        product_variant: 1
+        type: inventory_addition
+        quantity: 1
+  storeOrderItems.list:
+    args:
+      page: 1
+      page_size: 1
+  storeOrderItems.create:
+    args:
+      body:
+        order: 1
+        product_variant: 1
+        quantity: 1
+  storeOrderItems.update:
+    args:
+      id: 1
+      body: {}
+  storeOrderItems.delete:
+    args:
+      id: 1
+  storeOrders.list:
+    args:
+      page: 1
+      page_size: 1
+  storeOrders.get:
+    args:
+      id: 1
+  storeOrders.create:
+    args:
+      body:
+        customer: 1
+  storeAttributes.list:
+    args:
+      page: 1
+      page_size: 1
+  storeAttributes.create:
+    args:
+      body:
+        name: sample
+  storeAttributes.delete:
+    args:
+      id: 1
+  storeVariants.list:
+    args:
+      page: 1
+      page_size: 1
+  storeVariants.get:
+    args:
+      id: 1
+  storeVariants.create:
+    args:
+      body:
+        product: 1
+  storeVariants.update:
+    args:
+      id: 1
+      body: {}
+  storeVariants.delete:
+    args:
+      id: 1
+  storeProducts.list:
+    args:
+      page: 1
+      page_size: 1
+  storeProducts.get:
+    args:
+      id: 1
+  storeProducts.create:
+    args:
+      body:
+        name: sample
+        base_price: '10.99'
+  storeProducts.update:
+    args:
+      id: 1
+      body: {}
+  storeProducts.delete:
+    args:
+      id: 1
+  rooms.list:
+    args:
+      page: 1
+      page_size: 1
+  rooms.get:
+    args:
+      id: 1
+  rooms.create:
+    args:
+      body:
+        name: sample
+        venue: 1
+  rooms.update:
+    args:
+      id: 1
+      body: {}
+  venues.list:
+    args:
+      page: 1
+      page_size: 1
+  venues.get:
+    args:
+      id: 1
+  venues.create:
+    args:
+      body:
+        name: sample
+        venue_type: physical
+        timezone: sample
+  venues.update:
+    args:
+      id: 1
+      body: {}
+  signedWaivers.list:
+    args:
+      page: 1
+      page_size: 1
+  signedWaivers.get:
+    args:
+      id: 1
+  signedWaivers.create:
+    args:
+      body:
+        waiver: 1
+        customer: 1
+  waivers.list:
+    args:
+      page: 1
+      page_size: 1
+  waivers.get:
+    args:
+      id: 1
+  waivers.create:
+    args:
+      body:
+        name: sample
+        text: sample
+  waivers.update:
+    args:
+      id: 1
+      body: {}
+  webhookDestinations.list:
+    args:
+      page: 1
+      page_size: 1
+  webhookDestinations.get:
+    args:
+      id: 1
+  webhookDestinations.create:
+    args:
+      body:
+        url: https://example.org/page
+        feed_item_types:
+        - '*'
+        application: 1
+  webhookDestinations.update:
+    args:
+      id: 1
+      body: {}
+  webhookDestinations.delete:
+    args:
+      id: 1
+  joiningFees.list:
+    args:
+      page: 1
+      page_size: 1
+  paymentProcessors.list:
+    args:
+      page: 1
+      page_size: 1
+  paymentSubscriptions.list:
+    args:
+      page: 1
+      page_size: 1
+  paymentMethods.list:
+    args:
+      page: 1
+      page_size: 1
+  paymentMethods.delete:
+    args:
+      id: 1
+  recurringBookings.list:
+    args:
+      page: 1
+      page_size: 1
+  recurringBookings.get:
+    args:
+      id: 1
+  recurringBookings.update:
+    args:
+      id: 1
+      body: {}
+  zoomUsers.list:
+    args:
+      page: 1
+      page_size: 1
+  advisor.updateConfig:
+    args:
+      body: {}
+  advisor.listReports:
+    args:
+      page: 1
+      page_size: 1
+  availabilityOfferings.update:
+    args:
+      body:
+        items:
+        - offering_type: 1
+          availability_schedule: 1
+  availabilitySchedules.removeOffering:
+    args:
+      id: a1b2c3
+      offering_type_id: a1b2c3
+  availabilitySchedules.listOverrides:
+    args:
+      id: a1b2c3
+  availabilitySchedules.setOverrides:
+    args:
+      id: a1b2c3
+      body: {}
+  availabilitySchedules.deleteOverrides:
+    args:
+      id: a1b2c3
+  bulkActions.get:
+    args:
+      id: a1b2c3
+  bulkActions.listResults:
+    args:
+      id: a1b2c3
+      page: 1
+      page_size: 1
+  closures.create:
+    args:
+      body:
+        dates:
+        - '2026-01-15'
+  checkins.create:
+    args:
+      body:
+        date: '2026-01-15'
+        venue: 1
+        customer: 1
+  checkins.updateSettings:
+    args:
+      body: {}
+  checkouts.addItem:
+    args:
+      id: a1b2c3
+      body:
+        event: 1
+  checkouts.getItem:
+    args:
+      id: a1b2c3
+      item_id: a1b2c3
+  checkouts.removeItem:
+    args:
+      id: a1b2c3
+      item_id: a1b2c3
+  checkouts.setItemPrice:
+    args:
+      id: a1b2c3
+      item_id: a1b2c3
+      body: {}
+  checkouts.setItemQuantity:
+    args:
+      id: a1b2c3
+      item_id: a1b2c3
+      body:
+        quantity: 1
+  checkouts.previewDiscount:
+    args:
+      body:
+        item:
+          event: 1
+        discount_code: sample
+  broadcasts.get:
+    args:
+      id: 1
+  broadcasts.update:
+    args:
+      id: 1
+      body: {}
+  broadcasts.send:
+    args:
+      id: 1
+  broadcasts.previewRecipients:
+    args:
+      body:
+        channel: sms
+        target_recipients:
+          query: {}
+          query_type: attendance
+  broadcasts.sendTest:
+    args:
+      body:
+        subject: sample
+        body_html: sample
+  penaltyMessages.list:
+    args:
+      page: 1
+      page_size: 1
+  penaltyMessages.get:
+    args:
+      id: a1b2c3
+  penaltyMessages.create:
+    args:
+      body:
+        email_template:
+          subject: sample
+          body: sample
+        trigger_type: non_penalized_infraction
+        penalty_systems:
+        - 1
+  penaltyMessages.update:
+    args:
+      id: a1b2c3
+      body: {}
+  penaltyMessages.delete:
+    args:
+      id: a1b2c3
+  formReminders.update:
+    args:
+      body: {}
+  pushSettings.update:
+    args:
+      body: {}
+  classReminders.list:
+    args:
+      page: 1
+      page_size: 1
+  classReminders.get:
+    args:
+      id: 1
+  classReminders.create:
+    args:
+      body:
+        minutes: 1
+        timing: before
+  classReminders.update:
+    args:
+      id: 1
+      body: {}
+  classReminders.delete:
+    args:
+      id: 1
+  crmSettings.update:
+    args:
+      body: {}
+  statuses.getDefaults:
+    args:
+      id: 1
+  workflows.getActionType:
+    args:
+      type: a1b2c3
+  workflows.getTrigger:
+    args:
+      trigger: a1b2c3
+  forms.send:
+    args:
+      id: 1
+      body:
+        customer: 1
+  forms.reorder:
+    args:
+      body: {}
+  membershipHolds.getPaymentResolution:
+    args:
+      id: 1
+  customerMemberships.cancel:
+    args:
+      id: 1
+      body: {}
+  customerMemberships.listPlanOptions:
+    args:
+      id: 1
+      page: 1
+      page_size: 1
+  customerMemberships.share:
+    args:
+      id: 1
+      body:
+        customers:
+        - 1
+  customerMemberships.listSharedWith:
+    args:
+      id: 1
+  customerMemberships.getUsage:
+    args:
+      id: 1
+  customerMemberships.pause:
+    args:
+      body:
+        customermembership_ids:
+        - 31
+        hold_type: finite
+        start_date: '2026-02-01'
+        end_date: '2026-02-28'
+  customerMemberships.updatePauses:
+    args:
+      body:
+        customermembership_ids:
+        - 31
+        end_immediately: true
+  customerMemberships.extend:
+    args:
+      body:
+        customermembership_ids:
+        - 31
+        days: 7
+  customers.list:
+    args:
+      page: 1
+      page_size: 1
+  customers.get:
+    args:
+      id: 1
+  customers.update:
+    args:
+      id: 1
+      body:
+        first_name: Jane
+        last_name: Doe
+  customers.addChild:
+    args:
+      id: 1
+      body:
+        first_name: sample
+        last_name: sample
+  customers.getMissingForms:
+    args:
+      id: 1
+  customers.resendInvite:
+    args:
+      id: 1
+  customers.sendMissingForms:
+    args:
+      id: 1
+  customers.deleteMany:
+    args:
+      body:
+        customers:
+          ids:
+          - 12
+          - 13
+        cancel_active_memberships: false
+  customers.resendInvites:
+    args:
+      body:
+        ids:
+        - 12
+        - 13
+  events.confirmAttendance:
+    args:
+      id: 1
+      body:
+        customer: 1
+  events.markNoShow:
+    args:
+      id: 1
+      body:
+        customer: 1
+  events.register:
+    args:
+      id: 1
+      body:
+        customer: 1
+  events.unregister:
+    args:
+      id: 1
+      body:
+        customer: 1
+  events.getDeadlines:
+    args:
+      id: 1
+  events.cancel:
+    args:
+      body:
+        events:
+          ids:
+          - 120
+          - 121
+  events.reinstate:
+    args:
+      body:
+        events:
+          ids:
+          - 120
+          - 121
+  events.saveByExternalId:
+    args:
+      external_id: spin-2026-01-15
+      body:
+        starts_at: '2026-01-15T09:00:00Z'
+        ends_at: '2026-01-15T09:00:00Z'
+        name: sample
+        venue: 1
+        offering_type: 1
+        instructors:
+        - 1
+  calendarAccounts.listCalendars:
+    args:
+      id: 1
+  calendarAccounts.getCalendar:
+    args:
+      base64_calendar_id: Y2FsQGV4YW1wbGUub3Jn
+      id: 1
+  calendarAccounts.listEvents:
+    args:
+      page: 1
+      page_size: 1
+  fees.calculate:
+    args:
+      body:
+        purchase_type: event
+  fees.calculateMany:
+    args:
+      body:
+        items:
+        - purchase_type: event
+  giftCards.deliver:
+    args:
+      id: 1
+  giftCards.redeem:
+    args:
+      id: a1b2c3
+  giftCards.updateSettings:
+    args:
+      body: {}
+  images.get:
+    args:
+      id: 1
+  instructors.getAvailability:
+    args:
+      id: 1
+  instructors.getBlockedTimes:
+    args:
+      id: 1
+  instructors.getPayCoverage:
+    args:
+      id: 1
+  integrations.get:
+    args:
+      page: 1
+      page_size: 1
+  kisi.setKey:
+    args:
+      body: {}
+  marketingSuite.updateConfig:
+    args:
+      body: {}
+  jobs.get:
+    args:
+      id: a1b2c3
+  membershipCategories.reorder:
+    args:
+      body: {}
+  penaltySystems.voidPending:
+    args:
+      id: 1
+  memberships.getAllotment:
+    args:
+      id: 1
+  memberships.setAllotment:
+    args:
+      id: 1
+      body:
+        types:
+        - sample
+        period_limits:
+        - max_uses: 1
+          period: sample
+          type: sample
+          offering_type_limits:
+          - offering_type: 1
+            max_uses: 1
+            is_extra: true
+  memberships.shareWithFamilies:
+    args:
+      id: 1
+  memberships.reorder:
+    args:
+      body: {}
+  offerings.reorder:
+    args:
+      body: {}
+  businesses.getAccountStatus:
+    args:
+      id: 1
+  businesses.getReferralSettings:
+    args:
+      id: 1
+  businesses.getEmailSettings:
+    args:
+      id: 1
+  businesses.getEntitlements:
+    args:
+      id: 1
+  businesses.getSubscription:
+    args:
+      id: 1
+  businesses.getBookingSettings:
+    args:
+      id: 1
+  businesses.getTheme:
+    args:
+      id: 1
+  businesses.updateTheme:
+    args:
+      id: 1
+      body: {}
+  businesses.getTrialStatus:
+    args:
+      id: 1
+  bookings.checkOptions:
+    args:
+      body:
+        target_type: appointment_slot
+        customer: 1
+  slots.register:
+    args:
+      id: a1b2c3
+      body:
+        customer: 1
+  storeOrderItems.confirmDelivery:
+    args:
+      id: 1
+  storeOrders.cancel:
+    args:
+      id: 1
+  storeOrders.getCheckoutLink:
+    args:
+      body:
+        order: 1
+  storeProducts.reorder:
+    args:
+      body: {}
+  storeSettings.update:
+    args:
+      body: {}
+  rooms.reorder:
+    args:
+      body: {}
+  venues.getBlockedTimes:
+    args:
+      id: 1
+  venues.setBlockedTimes:
+    args:
+      id: 1
+      body: {}
+  instructors.setBlockedTimes:
+    args:
+      id: 1
+      body: {}
+  waivers.archive:
+    args:
+      id: 1
+  waivers.replace:
+    args:
+      id: 1
+      body: {}
+  waivers.send:
+    args:
+      id: 1
+      body:
+        customer: 1
+  waivers.reorder:
+    args:
+      body: {}
+  webhookDeliveries.list:
+    args:
+      destination: 1
+      page: 1
+      page_size: 1
+  webhookDeliveries.get:
+    args:
+      id: 1
+  advisor.getReport:
+    args:
+      id: 1
+  courses.getBookingState:
+    args:
+      id: 1
+  customers.create:
+    args:
+      body:
+        first_name: Jane
+        last_name: Doe
+        email: jane@example.org
+        send_invitation_email: false
+  customers.createAndInvite:
+    args:
+      body:
+        first_name: Jane
+        last_name: Doe
+        email: jane@example.org
+        send_invitation_email: true
+  broadcasts.create:
+    args:
+      body:
+        message: We are closed on Monday.
+        use_case: general
+        target_recipients:
+          query: {}
+          query_type: attendance
+        channel: sms
+        defer_sending: true
+  broadcasts.createAndSend:
+    args:
+      body:
+        message: We are closed on Monday.
+        use_case: general
+        target_recipients:
+          query: {}
+          query_type: attendance
+        channel: sms
+        defer_sending: false
+  venues.setArchived:
+    args:
+      id: 1
+      body:
+        archived: true
+  reports.attendanceStrikesGrouped:
+    args:
+      columns:
+      - customer_id
+      page: 1
+      page_size: 1
+  reports.attendanceStrikes:
+    args:
+      page: 1
+      page_size: 1
+  reports.attendancesGrouped:
+    args:
+      columns:
+      - customer_id
+      page: 1
+      page_size: 1
+  reports.attendances:
+    args:
+      page: 1
+      page_size: 1
+  reports.classesGrouped:
+    args:
+      columns:
+      - start_time
+      page: 1
+      page_size: 1
+  reports.classes:
+    args:
+      page: 1
+      page_size: 1
+  reports.contentViewsGrouped:
+    args:
+      columns:
+      - customer_id
+      page: 1
+      page_size: 1
+  reports.contentViews:
+    args:
+      page: 1
+      page_size: 1
+  reports.courseSessionAttendancesGrouped:
+    args:
+      columns:
+      - customer_id
+      page: 1
+      page_size: 1
+  reports.courseSessionAttendances:
+    args:
+      page: 1
+      page_size: 1
+  reports.customerCredits:
+    args:
+      page: 1
+      page_size: 1
+  reports.customerCrmProgression:
+    args:
+      columns:
+      - max_progressed_status_id
+      page: 1
+      page_size: 1
+  reports.customerFieldChanges:
+    args:
+      page: 1
+      page_size: 1
+  reports.customerMembershipHoldsGrouped:
+    args:
+      columns:
+      - status
+      page: 1
+      page_size: 1
+  reports.customerMembershipHolds:
+    args:
+      page: 1
+      page_size: 1
+  reports.customerMembershipsGrouped:
+    args:
+      columns:
+      - type
+      page: 1
+      page_size: 1
+  reports.customerMemberships:
+    args:
+      page: 1
+      page_size: 1
+  reports.customerReferralsGrouped:
+    args:
+      columns:
+      - referring_customer_id
+      page: 1
+      page_size: 1
+  reports.customerReferrals:
+    args:
+      page: 1
+      page_size: 1
+  reports.customersGrouped:
+    args:
+      columns:
+      - created_date
+      page: 1
+      page_size: 1
+  reports.customers:
+    args:
+      page: 1
+      page_size: 1
+  reports.discountCodeUsesGrouped:
+    args:
+      columns:
+      - customer_id
+      page: 1
+      page_size: 1
+  reports.discountCodeUses:
+    args:
+      page: 1
+      page_size: 1
+  reports.giftCards:
+    args:
+      page: 1
+      page_size: 1
+  reports.instructedSessions:
+    args:
+      page: 1
+      page_size: 1
+  reports.instructors:
+    args:
+      page: 1
+      page_size: 1
+  reports.invoiceLineItemsGrouped:
+    args:
+      page: 1
+      page_size: 1
+  reports.invoiceLineItems:
+    args:
+      page: 1
+      page_size: 1
+  reports.invoicesGrouped:
+    args:
+      columns:
+      - status
+      page: 1
+      page_size: 1
+  reports.invoices:
+    args:
+      page: 1
+      page_size: 1
+  reports.smsMessagesGrouped:
+    args:
+      columns:
+      - customer_id
+      page: 1
+      page_size: 1
+  reports.smsMessages:
+    args:
+      page: 1
+      page_size: 1
+  reports.storeOrderItemsGrouped:
+    args:
+      columns:
+      - product_id
+      page: 1
+      page_size: 1
+  reports.storeOrderItems:
+    args:
+      page: 1
+      page_size: 1
+  reports.storeOrders:
+    args:
+      page: 1
+      page_size: 1
+  reports.waiverSignatures:
+    args:
+      page: 1
+      page_size: 1
+  images.upload:
+    args:
+      file: https://example.org/studio.jpg
+  signedWaivers.downloadPdf:
+    args:
+      id: 123
