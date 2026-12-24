@@ -96,11 +96,22 @@ it('signs in once, shares the token, and replaces one the service refuses', asyn
 });
 
 it('renews before the token runs out', async () => {
+	// Its own credentials, so no token of another test is in the way.
+	const other = createCorsair({
+		plugins: [
+			hotmart({
+				...{ key: 'fixture', clientId: 'client' },
+				key: 'renewal',
+				permissions: { mode: 'open' },
+			}),
+		],
+	});
+	const again = () => other.hotmart.api.account.me({});
 	mock
-		.mockResolvedValueOnce(new Response('', { status: 401 }))
 		.mockResolvedValueOnce(token('short', 120))
 		.mockResolvedValueOnce(reply());
-	await read();
+	await again();
+	expect(bearer(1)).toBe('Bearer short');
 	jest.useFakeTimers({
 		now: Date.now() + 61_000,
 		doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'],
@@ -109,7 +120,7 @@ it('renews before the token runs out', async () => {
 		.mockReset()
 		.mockResolvedValueOnce(token('fresh', 120))
 		.mockResolvedValueOnce(reply());
-	await read();
+	await again();
 	expect(bearer(1)).toBe('Bearer fresh');
 	jest.useRealTimers();
 });

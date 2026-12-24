@@ -844,8 +844,8 @@ export const hotmartEndpointInputSchemas = {
 		code: z.string().max(25).describe('Coupon code (max length = 25)'),
 		discount: z
 			.number()
-			.min(0.01)
-			.max(0.98)
+			.gt(0)
+			.lt(0.99)
 			.describe('Share taken off, above 0 and below 0.99'),
 		start_date: z
 			.number()

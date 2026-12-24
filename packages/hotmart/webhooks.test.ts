@@ -70,6 +70,10 @@ it('gives hooks codes and IDs, not buyer details, and only after checking the ho
 	expect(JSON.stringify(after.mock.calls[0]?.[1])).not.toContain(
 		'buyer@email.com',
 	);
+	expect(before).toHaveBeenCalledTimes(1);
+	const seen = before.mock.calls[0]?.[1] as { headers: object };
+	expect(Object.keys(seen.headers)).not.toContain('X-HOTMART-HOTTOK');
+	expect(JSON.stringify(seen)).not.toMatch(/hottok/i);
 });
 
 it('names events by their place in the webhook tree', () => {

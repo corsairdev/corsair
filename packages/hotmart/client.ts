@@ -91,6 +91,7 @@ async function request(
 		delete rest[name];
 		return encodeURIComponent(value);
 	});
+	Object.assign(rest, route.fixed);
 	const url = new URL(HOSTS[environment] + path);
 	for (const name of route.query) {
 		const value = rest[name];
@@ -99,7 +100,6 @@ async function request(
 		for (const item of Array.isArray(value) ? value : [value])
 			url.searchParams.append(name, String(item));
 	}
-	Object.assign(rest, route.fixed);
 	const headers: Record<string, string> = {
 		Accept: 'application/json',
 		Authorization: `Bearer ${token}`,
@@ -119,7 +119,9 @@ async function request(
 			redirect: 'error',
 			signal: AbortSignal.timeout(60_000),
 		});
-		const text = await readText(response);
+		const read = readText(response);
+		// An error keeps its status even when its text can't be read.
+		const text = await (response.ok ? read : read.catch(() => ''));
 		if (!response.ok)
 			throw new ApiError(
 				{ method: route.method, url: id },

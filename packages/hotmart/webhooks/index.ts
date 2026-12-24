@@ -61,6 +61,14 @@ const descriptions: Record<Event, string> = {
 const id = z.union([z.string(), z.number()]);
 const numeric = z.union([z.number(), z.string()]);
 const record = z.object({ id: id.nullish() });
+
+// The hottok never changes, so it stays out of what a before hook could log.
+const withoutToken = (headers: RawWebhookRequest['headers']) =>
+	Object.fromEntries(
+		Object.entries(headers).filter(
+			([name]) => name.toLowerCase() !== 'x-hotmart-hottok',
+		),
+	);
 // What the vendor sends, as far as this plugin reads it.
 const incoming = z.object({
 	id,
@@ -236,7 +244,8 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([name, path]) => [
 		path,
 		{
-			payload: incoming,
+			// What a before hook receives. The vendor's own shape is `incoming`.
+			payload: delivery,
 			response: delivery,
 			description: descriptions[name as Event],
 		},
@@ -287,7 +296,7 @@ export function protectHooks(
 				if (!payload || events[payload.event] !== path)
 					return { ctx, args: request, continue: true };
 				const next = await before(ctx, {
-					headers: { ...request.headers },
+					headers: withoutToken(request.headers),
 					query: request.query,
 					payload,
 				});

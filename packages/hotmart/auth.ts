@@ -48,6 +48,10 @@ async function exchange(credentials: Credentials): Promise<Token> {
 				body: undefined,
 			},
 			`Hotmart sign-in failed (${response.status}). Check the Client ID and Client Secret, and that the credential type matches the environment.`,
+			{
+				retryAfter:
+					Number(response.headers.get('Retry-After')) * 1000 || undefined,
+			},
 		);
 	}
 	// Both fields are checked below, whatever the service sent.
