@@ -1,0 +1,825 @@
+---
+title: "Metricool API: Hashtag Tracker"
+sidebarTitle: "Hashtag Tracker"
+description: "Metricool API reference for Hashtag Tracker: 13 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countXPosts
+
+`hashtagTracker.countXPosts`
+
+Count the X posts of a tracking session by kind.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.hashtagTracker.countXPosts({ blogId: 123456, id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, number \| string>`
+
+
+---
+
+## delete
+
+`hashtagTracker.delete`
+
+Delete a tracking session with its results.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.hashtagTracker.delete({ blogId: 123456, id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## get
+
+`hashtagTracker.get`
+
+Get one tracking session.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.hashtagTracker.get({ blogId: 123456, id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `postsCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getDistribution
+
+`hashtagTracker.getDistribution`
+
+Get the results of a tracking session split by a property.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.hashtagTracker.getDistribution({
+	id: 25,
+	blogId: 123456,
+	network: 'instagram',
+	metric: 'example',
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `network` | `string` | Yes | Social network: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, tiktokads, gmb, threads, bluesky or twitch. |
+| `metric` | `string` | Yes | Metric of that network. analytics.getTimeline lists the names. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `subject` | `string` | No | What to measure, such as account, posts, reels or stories. Instagram needs it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInstagramTimeline
+
+`hashtagTracker.getInstagramTimeline`
+
+Get the Instagram numbers of a tracking session over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.hashtagTracker.getInstagramTimeline({ blogId: 123456, id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, (string \| number)[][]>`
+
+
+---
+
+## getTimeline
+
+`hashtagTracker.getTimeline`
+
+Get the posts, reach and other numbers of a tracking session over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.hashtagTracker.getTimeline({ blogId: 123456, id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `minutes` | `string` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, (string \| number)[][]>`
+
+
+---
+
+## list
+
+`hashtagTracker.list`
+
+List the hashtag tracking sessions of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.hashtagTracker.list({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  blogId?: string | number | null,
+  hash?: string | number | null,
+  start?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  end?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  consolidatedDateTime?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  consolidated?: boolean | number | string | null,
+  scanned?: boolean | number | string | null,
+  duration?: number | string | null,
+  query?: string | number | null,
+  tweetsCount?: number | string | null,
+  igPostsCount?: number | string | null,
+  logo?: string | number | null,
+  enabledNetworks?: (string | number)[] | null,
+  manualConsolidationTodayCounter?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstagramPosts
+
+`hashtagTracker.listInstagramPosts`
+
+List the Instagram posts found in a tracking session.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.hashtagTracker.listInstagramPosts({ blogId: 123456, id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `q` | `string` | No | Text to search for. |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  postId?: string | number | null,
+  userId?: string | number | null,
+  businessId?: string | number | null,
+  type?: string | number | null,
+  publishedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  filter?: string | number | null,
+  url?: string | number | null,
+  content?: string | number | null,
+  imageUrl?: string | number | null,
+  likes?: number | string | null,
+  comments?: number | string | null,
+  shares?: number | string | null,
+  interactions?: number | string | null,
+  engagement?: number | string | null,
+  reach?: number | string | null,
+  saved?: number | string | null,
+  follows?: number | string | null,
+  impressionsPaid?: number | string | null,
+  impressionsTotal?: number | string | null,
+  views?: number | string | null,
+  reachPaid?: number | string | null,
+  videoViewsPaid?: number | string | null,
+  videoViewsTotal?: number | string | null,
+  postClicksPaid?: number | string | null,
+  postInteractionsPaid?: number | string | null,
+  spend?: number | string | null,
+  hashtags?: (string | number)[] | null,
+  clicks?: number | string | null,
+  impressions?: number | string | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null,
+  contentId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listParticipants
+
+`hashtagTracker.listParticipants`
+
+List the people who posted in a tracking session.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.hashtagTracker.listParticipants({ blogId: 123456, id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId?: string | number | null,
+  name?: string | number | null,
+  screenName?: string | number | null,
+  imageURL?: string | number | null,
+  sources?: string | number | null,
+  followers?: number | string | null,
+  tweetsCount?: number | string | null,
+  picturesCount?: number | string | null,
+  impressionsCount?: number | string | null,
+  likes?: number | string | null,
+  retweets?: number | string | null,
+  originalTws?: number | string | null,
+  twRetweets?: number | string | null,
+  twReplays?: number | string | null,
+  mentioned?: number | string | null,
+  interactions?: number | string | null,
+  interactionsPerFollower?: number | string | null,
+  interactionsPerTweet?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTrends
+
+`hashtagTracker.listTrends`
+
+List the words and hashtags used most in a tracking session.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.hashtagTracker.listTrends({ blogId: 123456, id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  placeId?: string | number | null,
+  name?: string | number | null,
+  parentId?: string | number | null,
+  countryCode?: string | number | null,
+  placeType?: string | number | null,
+  minutes?: number | string | null,
+  start?: string | number | null,
+  end?: string | number | null,
+  startTS?: number | string | null,
+  endTS?: number | string | null,
+  country?: string | number | null,
+  id?: string | number | null,
+  hashtagid?: number | string | null,
+  volume?: number | string | null,
+  position?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listXPosts
+
+`hashtagTracker.listXPosts`
+
+List the X posts found in a tracking session.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.hashtagTracker.listXPosts({ blogId: 123456, id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `q` | `string` | No | Text to search for. |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  blogId?: string | number | null,
+  id?: string | number | null,
+  idStr?: string | number | null,
+  userId?: string | number | null,
+  createdAt?: string | number | null,
+  text?: string | number | null,
+  updatedAt?: string | number | null,
+  favoriteCount?: number | string | null,
+  retweetCount?: number | string | null,
+  linkClicks?: number | string | null,
+  promoted?: boolean | number | string | null,
+  metricsV2?: Record<string, Record<string, JsonValue>> | null,
+  userName?: string | number | null,
+  screenName?: string | number | null,
+  followers?: number | string | null,
+  impressions?: number | string | null,
+  imageUrl?: string | number | null,
+  timestamp?: number | string | null,
+  source?: string | number | null,
+  interactions?: number | string | null,
+  engagement?: number | string | null,
+  picture?: string | number | null,
+  ownerPicture?: string | number | null,
+  hasVideo?: boolean | number | string | null,
+  hasPhoto?: boolean | number | string | null,
+  hasUrls?: boolean | number | string | null,
+  isRetweet?: boolean | number | string | null,
+  inReplyToScreenName?: string | number | null,
+  inReplyToStatusIdStr?: string | number | null,
+  inReplyToStatusId?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    screenName?: string | number | null,
+    profileImageUrl?: string | number | null,
+    profileBannerUrl?: string | number | null,
+    url?: string | number | null,
+    description?: string | number | null,
+    followersCount?: number | string | null,
+    listedCount?: number | string | null,
+    createdAt?: number | string | null,
+    email?: string | number | null,
+    idStr?: string | number | null,
+    timeZone?: string | number | null,
+    language?: string | number | null,
+    location?: string | number | null,
+    verified?: boolean | number | string | null,
+    status?: JsonValue | null,
+    followers?: number | string | null,
+    profileUrl?: string | number | null,
+    name?: string | number | null,
+    profile_image_url_https?: string | number | null,
+    picture?: string | number | null,
+    profile_background_image_url_https?: string | number | null,
+    profile_background_color?: string | number | null,
+    statuses_count?: number | string | null,
+    friends_count?: number | string | null,
+    favourites_count?: number | string | null,
+    protected?: boolean | number | string | null,
+    subscription_type?: string | number | null
+  } | null,
+  retweetedStatus?: JsonValue | null,
+  entities?: {
+    hashtags?: {
+      text?: string | number | null
+    }[] | null,
+    userMentions?: {
+      screenName?: string | number | null,
+      name?: string | number | null,
+      idStr?: string | number | null,
+      id?: string | number | null
+    }[] | null,
+    media?: {
+      id?: string | number | null,
+      type?: string | number | null,
+      mediaUrl?: string | number | null,
+      mediaUrlHttps?: string | number | null,
+      videoInfo?: {
+        variants?: {
+          contentType?: string | number | null,
+          url?: string | number | null,
+          bitRate?: number | string | null
+        }[] | null
+      } | null,
+      mediaSecureUrl?: string | number | null
+    }[] | null,
+    urls?: {
+      url?: string | number | null,
+      expandedUrl?: string | number | null,
+      displayUrl?: string | number | null
+    }[] | null
+  } | null,
+  extendedEntities?: {
+    hashtags?: {
+      text?: string | number | null
+    }[] | null,
+    userMentions?: {
+      screenName?: string | number | null,
+      name?: string | number | null,
+      idStr?: string | number | null,
+      id?: string | number | null
+    }[] | null
+  } | null,
+  coordinates?: {
+    type?: string | number | null,
+    coordinates?: (number | string)[] | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  extendedTweet?: {
+    fullText?: string | number | null,
+    entities?: {
+      hashtags?: {
+        text?: string | number | null
+      }[] | null,
+      userMentions?: {
+        screenName?: string | number | null,
+        name?: string | number | null,
+        idStr?: string | number | null,
+        id?: string | number | null
+      }[] | null,
+      media?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        mediaUrl?: string | number | null,
+        mediaUrlHttps?: string | number | null,
+        videoInfo?: {
+          variants?: {
+            contentType?: string | number | null,
+            url?: string | number | null,
+            bitRate?: number | string | null
+          }[] | null
+        } | null,
+        mediaSecureUrl?: string | number | null
+      }[] | null,
+      urls?: {
+        url?: string | number | null,
+        expandedUrl?: string | number | null,
+        displayUrl?: string | number | null
+      }[] | null
+    } | null
+  } | null,
+  truncated?: boolean | number | string | null,
+  created?: string | number | null,
+  retweet?: boolean | number | string | null,
+  retweets?: number | string | null,
+  favorites?: number | string | null,
+  tweetId?: string | number | null,
+  fullText?: string | number | null,
+  hasMedia?: boolean | number | string | null,
+  hasTags?: boolean | number | string | null,
+  lang?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## start
+
+`hashtagTracker.start`
+
+Track a hashtag or word for some days. It uses up tracking days, which are bought.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.hashtagTracker.start({
+	blogId: 123456,
+	start: { dateTime: '2027-01-15T10:00:00', timezone: 'Europe/Madrid' },
+	duration: 3,
+	query: 'example',
+	networks: ['instagram'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `start` | `object` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `query` | `string` | Yes | — |
+| `networks` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="start full type">
+
+```text
+{
+  dateTime: string,
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  blogId?: string | number | null,
+  hash?: string | number | null,
+  start?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  end?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  consolidatedDateTime?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  consolidated?: boolean | number | string | null,
+  scanned?: boolean | number | string | null,
+  duration?: number | string | null,
+  query?: string | number | null,
+  tweetsCount?: number | string | null,
+  igPostsCount?: number | string | null,
+  logo?: string | number | null,
+  enabledNetworks?: (string | number)[] | null,
+  manualConsolidationTodayCounter?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggest
+
+`hashtagTracker.suggest`
+
+Suggest popular hashtags for a word, with how often each is used.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.hashtagTracker.suggest({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `q` | `string` | No | Text to search for. |
+| `limit` | `number` | No | How many to return. |
+
+
+
+**Output:** `Record<string, number \| string>`
+
+
+---
+
