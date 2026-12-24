@@ -17,6 +17,25 @@ const longKey = z.union([
 ]);
 const pathId = segment.or(z.number().int());
 
+const slot = z.strictObject({ startTime: z.string(), endTime: z.string() });
+// A sequence replaces times with the first slot, a last date and a pattern.
+const recurrence = {
+	recurrenceStart: slot.optional(),
+	recurrenceEnd: z.string().optional(),
+	recurrencePattern: z.enum(['daily', 'weekly', 'monthly']).optional(),
+};
+function scheduled(v: {
+	type?: string;
+	times?: unknown[];
+	recurrenceStart?: object;
+	recurrenceEnd?: string;
+	recurrencePattern?: string;
+}) {
+	const rule = [v.recurrenceStart, v.recurrenceEnd, v.recurrencePattern];
+	return v.type === 'sequence'
+		? !v.times && rule.every(Boolean)
+		: !!v.times?.length && !rule.some(Boolean);
+}
 export const gotomeetingEndpointInputSchemas = {
 	'identity.me': z.strictObject({}),
 	'meetingReports.organizerAttendees': z.strictObject({
@@ -136,9 +155,8 @@ export const gotomeetingEndpointInputSchemas = {
 			.strictObject({
 				subject: z.string(),
 				description: z.string().optional(),
-				times: z.array(
-					z.strictObject({ startTime: z.string(), endTime: z.string() }),
-				),
+				times: z.array(slot).optional(),
+				...recurrence,
 				timeZone: z.string().optional(),
 				type: z.string().optional(),
 				locale: z
@@ -169,7 +187,7 @@ export const gotomeetingEndpointInputSchemas = {
 					})
 					.optional(),
 			})
-			.refine((v) => v.times.length > 0, { path: ['times'] }),
+			.refine(scheduled, { path: ['times'] }),
 	}),
 	'webinars.schedule': z.strictObject({
 		organizerKey: pathId,
@@ -177,9 +195,8 @@ export const gotomeetingEndpointInputSchemas = {
 			.strictObject({
 				subject: z.string(),
 				description: z.string().optional(),
-				times: z.array(
-					z.strictObject({ startTime: z.string(), endTime: z.string() }),
-				),
+				times: z.array(slot).optional(),
+				...recurrence,
 				timeZone: z.string().optional(),
 				type: z.string().optional(),
 				locale: z
@@ -211,7 +228,7 @@ export const gotomeetingEndpointInputSchemas = {
 					.optional(),
 			})
 			.omit({ emailSettings: true })
-			.refine((v) => v.times.length > 0, { path: ['times'] }),
+			.refine(scheduled, { path: ['times'] }),
 	}),
 	'webinars.inSession': z.strictObject({
 		organizerKey: pathId,

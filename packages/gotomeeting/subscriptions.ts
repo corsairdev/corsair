@@ -199,7 +199,8 @@ export async function subscribe(
 				(x) => matches(x) && x.webhookKey === webhookKey,
 			);
 			if (existing) {
-				if (existing.userSubscriptionState !== 'ACTIVE')
+				let state = existing.activationState;
+				if (existing.userSubscriptionState !== 'ACTIVE') {
 					await call(ctx, 'activateUser', [
 						{
 							webhookKey,
@@ -207,7 +208,14 @@ export async function subscribe(
 							userSubscriptionState: 'ACTIVE',
 						},
 					]);
-				else if (existing.activationState !== 'ACTIVE' && shared)
+					// Read it again: the shared app webhook can still be off.
+					if (shared)
+						state =
+							(await getSubs(ctx)).find(
+								(x) => x.userSubscriptionKey === existing.userSubscriptionKey,
+							)?.activationState ?? '';
+				}
+				if (state !== 'ACTIVE' && shared)
 					throw new WebhookSubscribeError(
 						'needs_admin',
 						undefined,

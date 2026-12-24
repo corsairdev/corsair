@@ -192,14 +192,15 @@ export const routes = {
 		path: '/G2W/rest/v2/organizers/{organizerKey}/webinars',
 		query: [],
 		description:
-			'Schedule a webinar. Email settings can enable confirmation, reminder and follow-up messages.',
+			'Schedule a webinar. Email settings can enable confirmation, reminder and follow-up messages. Send times, or for type sequence send recurrenceStart, recurrenceEnd and recurrencePattern instead.',
 		riskLevel: 'destructive',
 	},
 	'webinars.schedule': {
 		method: 'POST',
 		path: '/G2W/rest/v2/organizers/{organizerKey}/webinars',
 		query: [],
-		description: 'Schedule a webinar without configuring email campaigns.',
+		description:
+			'Schedule a webinar without configuring email campaigns. Send times, or for type sequence send recurrenceStart, recurrenceEnd and recurrencePattern instead.',
 		riskLevel: 'write',
 	},
 	'webinars.inSession': {

@@ -85,7 +85,7 @@ pnpm add @corsair-dev/gotomeeting
 | `webinars.attendees` | `gotomeeting.api.webinars.attendees` | `read` | Returns all attendees for all sessions of the specified webinar. |
 | `webinars.cancel` | `gotomeeting.api.webinars.cancel` | `destructive` | Cancel a webinar. By default all sessions in the series are deleted. Set deleteAll to false for a single session. sendCancellationEmails emails registrants. |
 | `webinars.copy` | `gotomeeting.api.webinars.copy` | `destructive` | Copy a webinar including its session and email settings. This can schedule participant messages. |
-| `webinars.create` | `gotomeeting.api.webinars.create` | `destructive` | Schedule a webinar. Email settings can enable confirmation, reminder and follow-up messages. |
+| `webinars.create` | `gotomeeting.api.webinars.create` | `destructive` | Schedule a webinar. Email settings can enable confirmation, reminder and follow-up messages. Send times, or for type sequence send recurrenceStart, recurrenceEnd and recurrencePattern instead. |
 | `webinars.get` | `gotomeeting.api.webinars.get` | `read` | Retrieve information on a specific webinar. |
 | `webinars.getAudio` | `gotomeeting.api.webinars.getAudio` | `read` | Retrieves the audio/conferencing information for a specific webinar. |
 | `webinars.getStartUrl` | `gotomeeting.api.webinars.getStartUrl` | `read` | Get a start URL. The organizer must sign in to launch the webinar. |
@@ -94,7 +94,7 @@ pnpm add @corsair-dev/gotomeeting
 | `webinars.listForAccount` | `gotomeeting.api.webinars.listForAccount` | `read` | Retrieves the list of webinars for an account within a given date range. |
 | `webinars.performance` | `gotomeeting.api.webinars.performance` | `read` | Gets performance details for all sessions of a specific webinar. |
 | `webinars.replace` | `gotomeeting.api.webinars.replace` | `destructive` | Replace the entire webinar session, series or sequence. Include all details to retain. notifyParticipants sends email. Acceptance is asynchronous, check webinars.get. |
-| `webinars.schedule` | `gotomeeting.api.webinars.schedule` | `write` | Schedule a webinar without configuring email campaigns. |
+| `webinars.schedule` | `gotomeeting.api.webinars.schedule` | `write` | Schedule a webinar without configuring email campaigns. Send times, or for type sequence send recurrenceStart, recurrenceEnd and recurrencePattern instead. |
 | `webinars.times` | `gotomeeting.api.webinars.times` | `read` | Retrieves the meeting times for a webinar. |
 | `webinars.updateAudio` | `gotomeeting.api.webinars.updateAudio` | `destructive` | Change webinar audio access details. notifyParticipants sends an update to participants. |
 | `webinarSessions.attendee` | `gotomeeting.api.webinarSessions.attendee` | `read` | Retrieve registration details for a particular attendee of a specific webinar session. |

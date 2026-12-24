@@ -122,3 +122,35 @@ it('leaves webhooks alone, without an alert, when no signing key is saved', asyn
 		} as Parameters<typeof subscribe>[1]),
 	).rejects.toMatchObject({ code: 'not_supported' });
 });
+
+it.each(['webinars.create', 'webinars.schedule'] as const)(
+	'%s takes a sequence by its recurrence and other types by their times',
+	(id) => {
+		const { input } = endpointSchemas[id];
+		const accepts = (body: object) =>
+			input.safeParse({
+				organizerKey: '1',
+				body: { subject: 'Course', ...body },
+			}).success;
+		// Values from GoTo's reference for "type".
+		const slot = {
+			startTime: '2012-06-12T16:00:00Z',
+			endTime: '2012-06-12T17:00:00Z',
+		};
+		const sequence = {
+			type: 'sequence',
+			recurrenceStart: slot,
+			recurrenceEnd: '2012-07-10',
+			recurrencePattern: 'daily',
+		};
+		expect(accepts(sequence)).toBe(true);
+		expect(accepts({ times: [slot] })).toBe(true);
+		expect(accepts({ type: 'series', times: [slot, slot] })).toBe(true);
+		expect(accepts({})).toBe(false);
+		expect(accepts({ times: [] })).toBe(false);
+		expect(accepts({ ...sequence, times: [slot] })).toBe(false);
+		expect(accepts({ ...sequence, recurrenceEnd: undefined })).toBe(false);
+		expect(accepts({ ...sequence, type: 'series' })).toBe(false);
+		expect(accepts({ ...sequence, recurrencePattern: 'yearly' })).toBe(false);
+	},
+);

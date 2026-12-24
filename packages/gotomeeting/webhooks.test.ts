@@ -255,3 +255,37 @@ it('never rotates an app signing key during organizer setup', async () => {
 	).rejects.toMatchObject({ code: 'not_supported' });
 	expect(log).toEqual([]);
 });
+
+it('accepts a standalone webinar, whose recurrenceKey is null', () => {
+	const body = JSON.stringify({
+		product: 'g2w',
+		eventName: 'webinar.created',
+		eventVersion: '1.0.0',
+		eventKey: 'e',
+		webinarKey: '1',
+		recurrenceKey: null,
+	});
+	const delivery = { rawBody: body, headers: {}, url: target, query: {} };
+	expect(contract.eventName(delivery)).toBe('events.webinarCreated');
+});
+it('does not report success while the shared app webhook is still off', async () => {
+	const { hooks, users } = vendor();
+	const keys = Object.fromEntries(
+		Object.values(events).map((eventName) => {
+			hooks.push({ ...hooks[0]!, eventName, webhookKey: eventName });
+			return [eventName, eventName];
+		}),
+	);
+	const shared = { ...request, resource: JSON.stringify(keys) };
+	await contract.subscribe(ctx, shared);
+	users[0]!.userSubscriptionState = 'INACTIVE';
+	users[0]!.activationState = 'INACTIVE';
+	await expect(contract.subscribe(ctx, shared)).rejects.toMatchObject({
+		code: 'needs_admin',
+	});
+	// Repairing the organizer's own subscription is enough once the app is on.
+	users[0]!.userSubscriptionState = 'INACTIVE';
+	users[0]!.activationState = 'ACTIVE';
+	await contract.subscribe(ctx, shared);
+	expect(users[0]!.userSubscriptionState).toBe('ACTIVE');
+});

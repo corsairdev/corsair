@@ -30,7 +30,8 @@ const payload = z.object({
 	accountKey: id.optional(),
 	organizerKey: id.optional(),
 	webinarCreatorKey: id.optional(),
-	recurrenceKey: id.optional(),
+	// Null for a webinar that isn't part of a series.
+	recurrenceKey: id.nullish(),
 });
 const result = payload;
 // SDK matchers can receive a parsed body or the raw vendor bytes.
