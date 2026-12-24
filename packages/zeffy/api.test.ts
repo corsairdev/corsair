@@ -16,14 +16,14 @@ if (!enabled)
 		const { db, cleanup } = createTestDatabase();
 		try {
 			await createIntegrationAndAccount(db, 'zeffy');
-			const { zeffy: account } = createCorsair({
+			const { zeffy: connection } = createCorsair({
 				plugins: [zeffy()],
 				database: db,
 				kek: randomBytes(32).toString('base64'),
 			});
-			await account.keys.issue_new_dek();
-			await account.keys.set_api_key(key);
-			expect(await account.api.campaigns.list({})).toBeDefined();
+			await connection.keys.issue_new_dek();
+			await connection.keys.set_api_key(key);
+			expect(await connection.api.campaigns.list({})).toBeDefined();
 		} finally {
 			cleanup();
 		}

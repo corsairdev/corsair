@@ -60,6 +60,51 @@ it('checks the documented signature before running hooks', async () => {
 	);
 });
 
+it('does not time out a delivery while a before hook runs', async () => {
+	const after = jest.fn();
+	const now = Date.now();
+	const t = Math.floor(now / 1000) - 299;
+	const clock = jest.spyOn(Date, 'now').mockReturnValue(now);
+	const app = createCorsair({
+		plugins: [
+			zeffy({
+				webhookSecret: secret,
+				webhookHooks: {
+					payments: {
+						created: {
+							before: async (ctx, args) => {
+								clock.mockReturnValue(now + 5000);
+								return { ctx, args };
+							},
+							after,
+						},
+					},
+				},
+			}),
+		],
+	});
+	const rawBody = JSON.stringify({
+		id: 'evt_2',
+		type: 'payment.created',
+		data: { id: 'p1' },
+	});
+	const { response } = await processWebhook(
+		app,
+		{
+			'zeffy-signature':
+				't=' +
+				t +
+				',v1=' +
+				createHmac('sha256', secret)
+					.update(t + '.' + rawBody)
+					.digest('hex'),
+		},
+		rawBody,
+	);
+	expect(response).toMatchObject({ success: true });
+	expect(after).toHaveBeenCalledTimes(1);
+});
+
 it('routes every documented event and refuses an old or altered delivery', async () => {
 	const sign = (body: string, at = Math.floor(Date.now() / 1000)) => ({
 		'zeffy-signature':

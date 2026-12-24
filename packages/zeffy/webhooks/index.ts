@@ -111,18 +111,17 @@ function verify(
 		!/^[a-f0-9]{64}$/.test(v1 ?? '')
 	)
 		return false;
-	return (
-		timingSafeEqual(
-			Buffer.from(v1!, 'hex'),
-			createHmac('sha256', secret.trim())
-				.update(t + '.' + rawBody)
-				.digest(),
-		) && !!parse(rawBody)
+	return timingSafeEqual(
+		Buffer.from(v1!, 'hex'),
+		createHmac('sha256', secret.trim())
+			.update(t + '.' + rawBody)
+			.digest(),
 	);
 }
 export function match(req: RawWebhookRequest) {
 	return Boolean(header(req.headers, 'zeffy-signature') && parse(req.body));
 }
+// Requests protectHooks already verified. A slow before hook must not make them look stale.
 const transformed = new WeakMap<WebhookRequest, Payload>();
 function receive(
 	event: Event,
@@ -130,7 +129,11 @@ function receive(
 	return {
 		match: (req) => match(req) && parse(req.body)?.kind === event,
 		handler: async (ctx, request) => {
-			if (request.hubVerified !== true && !verify(request, ctx.key))
+			if (
+				request.hubVerified !== true &&
+				!transformed.has(request) &&
+				!verify(request, ctx.key)
+			)
 				return {
 					success: false,
 					statusCode: 401,

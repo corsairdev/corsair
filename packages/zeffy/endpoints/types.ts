@@ -282,7 +282,7 @@ export const zeffyEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Only the provided address fields are changed; null clears the whole address',
+					'The whole address: line1, city, state, postal_code and country are all needed. Null clears it.',
 				),
 		}),
 	}),
@@ -307,7 +307,7 @@ export const zeffyEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Only the provided address fields are changed; null clears the whole address',
+					'The whole address: line1, city, state, postal_code and country are all needed. Null clears it.',
 				),
 		}),
 	}),
@@ -481,7 +481,11 @@ export const zeffyEndpointOutputSchemas = {
 							question: z.string().nullish(),
 							type: z.string().nullish(),
 							answer: z
-								.union([z.string(), z.array(z.string()), z.boolean()])
+								.union([
+									z.string(),
+									z.array(z.string().nullable()),
+									z.boolean(),
+								])
 								.nullish(),
 						}),
 					)
@@ -545,7 +549,7 @@ export const zeffyEndpointOutputSchemas = {
 		next_cursor: z.string().nullish(),
 	}),
 	'payments.get': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		object: z.string().nullish(),
 		created: z.union([z.number(), z.string()]).nullish(),
 		amount: z.union([z.number(), z.string()]).nullish(),
@@ -621,7 +625,7 @@ export const zeffyEndpointOutputSchemas = {
 					question: z.string().nullish(),
 					type: z.string().nullish(),
 					answer: z
-						.union([z.string(), z.array(z.string()), z.boolean()])
+						.union([z.string(), z.array(z.string().nullable()), z.boolean()])
 						.nullish(),
 				}),
 			)
@@ -645,7 +649,11 @@ export const zeffyEndpointOutputSchemas = {
 							question: z.string().nullish(),
 							type: z.string().nullish(),
 							answer: z
-								.union([z.string(), z.array(z.string()), z.boolean()])
+								.union([
+									z.string(),
+									z.array(z.string().nullable()),
+									z.boolean(),
+								])
 								.nullish(),
 						}),
 					)
@@ -681,7 +689,7 @@ export const zeffyEndpointOutputSchemas = {
 		metadata: z.record(z.string(), z.json()).nullish(),
 	}),
 	'payments.create': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		object: z.string().nullish(),
 		created: z.union([z.number(), z.string()]).nullish(),
 		amount: z.union([z.number(), z.string()]).nullish(),
@@ -757,7 +765,7 @@ export const zeffyEndpointOutputSchemas = {
 					question: z.string().nullish(),
 					type: z.string().nullish(),
 					answer: z
-						.union([z.string(), z.array(z.string()), z.boolean()])
+						.union([z.string(), z.array(z.string().nullable()), z.boolean()])
 						.nullish(),
 				}),
 			)
@@ -781,7 +789,11 @@ export const zeffyEndpointOutputSchemas = {
 							question: z.string().nullish(),
 							type: z.string().nullish(),
 							answer: z
-								.union([z.string(), z.array(z.string()), z.boolean()])
+								.union([
+									z.string(),
+									z.array(z.string().nullable()),
+									z.boolean(),
+								])
 								.nullish(),
 						}),
 					)
@@ -817,7 +829,7 @@ export const zeffyEndpointOutputSchemas = {
 		metadata: z.record(z.string(), z.json()).nullish(),
 	}),
 	'payments.remove': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		object: z.string().nullish(),
 		created: z.union([z.number(), z.string()]).nullish(),
 		amount: z.union([z.number(), z.string()]).nullish(),
@@ -893,7 +905,7 @@ export const zeffyEndpointOutputSchemas = {
 					question: z.string().nullish(),
 					type: z.string().nullish(),
 					answer: z
-						.union([z.string(), z.array(z.string()), z.boolean()])
+						.union([z.string(), z.array(z.string().nullable()), z.boolean()])
 						.nullish(),
 				}),
 			)
@@ -917,7 +929,11 @@ export const zeffyEndpointOutputSchemas = {
 							question: z.string().nullish(),
 							type: z.string().nullish(),
 							answer: z
-								.union([z.string(), z.array(z.string()), z.boolean()])
+								.union([
+									z.string(),
+									z.array(z.string().nullable()),
+									z.boolean(),
+								])
 								.nullish(),
 						}),
 					)
@@ -987,7 +1003,7 @@ export const zeffyEndpointOutputSchemas = {
 		next_cursor: z.string().nullish(),
 	}),
 	'contacts.get': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		object: z.string().nullish(),
 		created: z.union([z.number(), z.string()]).nullish(),
 		updated: z.union([z.number(), z.string()]).nullish(),
@@ -1014,7 +1030,7 @@ export const zeffyEndpointOutputSchemas = {
 		metadata: z.record(z.string(), z.json()).nullish(),
 	}),
 	'contacts.create': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		object: z.string().nullish(),
 		created: z.union([z.number(), z.string()]).nullish(),
 		updated: z.union([z.number(), z.string()]).nullish(),
@@ -1041,7 +1057,7 @@ export const zeffyEndpointOutputSchemas = {
 		metadata: z.record(z.string(), z.json()).nullish(),
 	}),
 	'contacts.upsert': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		object: z.string().nullish(),
 		created: z.union([z.number(), z.string()]).nullish(),
 		updated: z.union([z.number(), z.string()]).nullish(),
@@ -1068,7 +1084,7 @@ export const zeffyEndpointOutputSchemas = {
 		metadata: z.record(z.string(), z.json()).nullish(),
 	}),
 	'contacts.update': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		object: z.string().nullish(),
 		created: z.union([z.number(), z.string()]).nullish(),
 		updated: z.union([z.number(), z.string()]).nullish(),
@@ -1143,7 +1159,7 @@ export const zeffyEndpointOutputSchemas = {
 							type: z.string().nullish(),
 							required: z.boolean().nullish(),
 							scope: z.string().nullish(),
-							rate_ids: z.array(z.string()).nullish(),
+							rate_ids: z.array(z.string().nullable()).nullish(),
 							choices: z
 								.array(
 									z.looseObject({
@@ -1187,7 +1203,7 @@ export const zeffyEndpointOutputSchemas = {
 		next_cursor: z.string().nullish(),
 	}),
 	'campaigns.get': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		object: z.string().nullish(),
 		created: z.union([z.number(), z.string()]).nullish(),
 		updated: z.union([z.number(), z.string()]).nullish(),
@@ -1231,7 +1247,7 @@ export const zeffyEndpointOutputSchemas = {
 					type: z.string().nullish(),
 					required: z.boolean().nullish(),
 					scope: z.string().nullish(),
-					rate_ids: z.array(z.string()).nullish(),
+					rate_ids: z.array(z.string().nullable()).nullish(),
 					choices: z
 						.array(
 							z.looseObject({
@@ -1286,7 +1302,7 @@ export const zeffyEndpointOutputSchemas = {
 		next_cursor: z.string().nullish(),
 	}),
 	'users.get': z.looseObject({
-		id: identifier.nullish(),
+		id: identifier,
 		object: z.string().nullish(),
 		created: z.union([z.number(), z.string()]).nullish(),
 		email: z.string().nullish(),

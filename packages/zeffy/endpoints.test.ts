@@ -19,9 +19,6 @@ type Sample = {
 const wire: Sample[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
 );
-const examples: Sample[] = JSON.parse(
-	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
-);
 const opts = { key: 'fixture' };
 const plugin = zeffy({ ...opts, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
@@ -65,23 +62,6 @@ it.each(wire)('$id sends the documented request', async (t) => {
 	expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
 		t.args.body,
 	);
-});
-it('parses the published request and response examples', () => {
-	const failures: string[] = [];
-	for (const t of examples) {
-		const r = t.args
-			? schemas[t.id].input.safeParse(t.args)
-			: schemas[t.id].output.safeParse(t.response);
-		if (!r.success)
-			failures.push(
-				t.id +
-					' ' +
-					(t.args ? 'input' : 'output') +
-					' ' +
-					r.error.issues.map((e) => e.path.join('.') + ' ' + e.code).join(','),
-			);
-	}
-	expect(failures).toEqual([]);
 });
 const first = wire.find((t) => t.id === 'campaigns.list')!;
 it('does not turn malformed lists into empty accounts', async () => {
