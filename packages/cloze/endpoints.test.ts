@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { parse } from './client';
 import { endpointMeta } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import type { clozeEndpointSchemas } from './index';
@@ -148,4 +149,72 @@ it('keeps sharing and campaigns out of a plain update', async () => {
 		call('people.startCampaign', { body: { name: 'Abby Vine' } }),
 	).rejects.toThrow(/campaignId/);
 	expect(mock).not.toHaveBeenCalled();
+});
+it('keeps sharing and campaigns out of linked people and companies too', async () => {
+	const person = { emails: [{ value: 'ana@example.com' }] };
+	for (const extra of [
+		{ shareTo: 'team' },
+		{ shareTimeline: true },
+		{ node: '/USA' },
+		{ campaignId: 'x' },
+	])
+		for (const [id, body] of [
+			['people.update', { ...person, companies: [{ name: 'Vine', ...extra }] }],
+			['people.create', { ...person, companies: [{ name: 'Vine', ...extra }] }],
+			[
+				'projects.update',
+				{ name: '12 Oak St', clientpeople: [{ ...person, ...extra }] },
+			],
+			[
+				'projects.create',
+				{
+					name: '12 Oak St',
+					partnerpeople: [
+						{ ...person, companies: [{ name: 'Vine', ...extra }] },
+					],
+				},
+			],
+			[
+				'projects.update',
+				{ name: '12 Oak St', clientcompanies: [{ name: 'Vine', ...extra }] },
+			],
+		] as const)
+			await expect(call(id, { body })).rejects.toThrow(/Invalid/);
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(Response.json({ errorcode: 0 }));
+	await call('people.update', {
+		body: { ...person, companies: [{ name: 'Vine' }] },
+	});
+	expect(JSON.parse(String(mock.mock.calls[0]![1]!.body)).companies).toEqual([
+		{ name: 'Vine' },
+	]);
+});
+it('takes project stages and places in the hierarchy', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ errorcode: 0, availablecount: 2 }),
+	);
+	await call('projects.find', {
+		stage: 'won',
+		scope: 'hierarchy:/USA/West',
+		countonly: true,
+	});
+	expect(String(mock.mock.calls[0]![0])).toContain('stage=won');
+	await expect(call('people.find', { stage: 'won' })).rejects.toThrow(
+		/Invalid/,
+	);
+});
+it('reads long decimals and long ids in one reply', () => {
+	const note = 'a "9007199254740993" \\ 1';
+	expect(
+		parse(
+			'{"lat":0.123456789012345678,"far":-1.5e300,"id":9007199254740993,"note":' +
+				JSON.stringify(note) +
+				'}',
+		),
+	).toEqual({
+		lat: 0.123456789012345678,
+		far: -1.5e300,
+		id: '9007199254740993',
+		note,
+	});
 });

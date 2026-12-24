@@ -39,7 +39,7 @@ pnpm add @corsair-dev/cloze
 | `companies.update` | `cloze.api.companies.update` | `write` | Updates a company found by domain name, syncKey or another identifier. Only the fields you send change. |
 | `messages.getBody` | `cloze.api.messages.getBody` | `read` | Returns the full body of a message for display. Only fetch it when it is needed, since it can be slow. |
 | `messages.getMany` | `cloze.api.messages.getMany` | `read` | Returns the content of messages by their keys, which the listTimeline calls return. |
-| `messages.listOpens` | `cloze.api.messages.listOpens` | `read` | Returns who opened the emails you sent. Pass next back as from while more is true. |
+| `messages.listOpens` | `cloze.api.messages.listOpens` | `read` | Returns who opened the emails you sent. While more is true, next holds a link. Send the from value in that link to get the next batch. |
 | `people.create` | `cloze.api.people.create` | `write` | Creates a person, or adds to one who already has the same email, phone or other identifier. |
 | `people.delete` | `cloze.api.people.delete` | `destructive` | Deletes a person. |
 | `people.find` | `cloze.api.people.find` | `read` | Searches people by text, stage, segment, step or assignee, with sorting and pages. countonly returns just the number. |

@@ -36,8 +36,12 @@ type Json = Record<string, unknown>;
 // Ids can be longer than a JavaScript number holds exactly. Those arrive as strings.
 export function parse(text: string): unknown {
 	return JSON.parse(
-		text.replace(/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d{16,}(?![\d.eE])/g, (m) =>
-			m[0] === '"' || Number.isSafeInteger(Number(m)) ? m : '"' + m + '"',
+		text.replace(
+			/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
+			(m) =>
+				/^-?\d{16,}$/.test(m) && !Number.isSafeInteger(Number(m))
+					? '"' + m + '"'
+					: m,
 		),
 	);
 }
@@ -60,6 +64,9 @@ function meaning(_: string): string | undefined {
 	return undefined;
 }
 const wait = retryAfter;
+function plain(_text: string, _res: Response) {
+	return '';
+}
 function explain(status: number) {
 	return status === 401
 		? 'The sign-in is wrong or has expired. Connect Cloze again.'
@@ -87,7 +94,9 @@ export async function send(
 		query: readonly string[];
 		body?: boolean;
 		force?: Json;
+		fixed?: Record<string, string>;
 		empty?: boolean;
+		none?: boolean;
 		riskLevel: string;
 	};
 	const { method } = route;
@@ -107,6 +116,8 @@ export async function send(
 		for (const item of Array.isArray(v) ? v : [v])
 			if (item != null) url.searchParams.append(name, String(item));
 	}
+	for (const [name, v] of Object.entries(route.fixed ?? {}))
+		url.searchParams.append(name, v);
 	const headers: Record<string, string> = {
 		Accept: 'application/json',
 		Authorization: 'Bearer ' + (auth.token ?? auth.key),
@@ -156,9 +167,9 @@ export async function send(
 		try {
 			data = text ? parse(text) : undefined;
 		} catch {
-			if (res.ok) throw new Error('Unreadable');
+			if (res.ok && !route.none) throw new Error('Unreadable');
 		}
-		const code = codeOf(data);
+		const code = codeOf(data) || plain(text, res);
 		const safe =
 			code &&
 			/^[A-Za-z0-9_.:-]{1,96}$/.test(code) &&
@@ -167,6 +178,8 @@ export async function send(
 				: '';
 		if (!res.ok) throw fail(statusOf(safe, res.status), safe, res);
 		if (failed(data)) throw fail(statusOf(safe, 400), safe, res);
+		// The change went through. No reply is documented, so whatever came with it is left out.
+		if (route.none) return null;
 		if (data === undefined) {
 			if (route.empty) return null;
 			throw new Error('Unreadable');

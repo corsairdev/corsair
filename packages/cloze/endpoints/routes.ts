@@ -430,7 +430,7 @@ export const routes = {
 		query: ['from'],
 		riskLevel: 'read',
 		description:
-			'Returns who opened the emails you sent. Pass next back as from while more is true.',
+			'Returns who opened the emails you sent. While more is true, next holds a link. Send the from value in that link to get the next batch.',
 	},
 	'team.listMembers': {
 		method: 'GET',

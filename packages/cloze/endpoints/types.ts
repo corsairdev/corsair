@@ -385,7 +385,7 @@ const Job = z.looseObject({
 	title: z.string().nullish(),
 	archived: z.boolean().nullish(),
 });
-const CompanyRef = z.looseObject({
+const LinkedCompany = z.looseObject({
 	syncKey: z.string().nullish(),
 	portableId: number.nullish(),
 	uniqueids: z.array(z.string()).nullish(),
@@ -410,12 +410,8 @@ const CompanyRef = z.looseObject({
 	archived: z.boolean().nullish(),
 	atAGlanceNotes: z.string().nullish(),
 	notes: z.string().nullish(),
-	shareTo: z.string().nullish(),
-	shareTimeline: z.boolean().nullish(),
 	assignTo: z.string().nullish(),
 	defaultAssignTo: z.string().nullish(),
-	node: z.string().nullish(),
-	defaultNode: z.string().nullish(),
 	keywords: z.array(z.string()).nullish(),
 	domains: z.array(z.string()).nullish(),
 	emails: z.array(ContactEmail).nullish(),
@@ -430,6 +426,65 @@ const CompanyRef = z.looseObject({
 	dateFormat: z.string().nullish(),
 	dryrun: z.boolean().nullish(),
 	skipWithoutIds: z.boolean().nullish(),
+});
+const LinkedPerson = z.looseObject({
+	syncKey: z.string().nullish(),
+	portableId: number.nullish(),
+	uniqueids: z.array(z.string()).nullish(),
+	account: z.string().nullish(),
+	name: z.string().nullish(),
+	first: z.string().nullish(),
+	middle: z.string().nullish(),
+	last: z.string().nullish(),
+	headline: z.string().nullish(),
+	household: z.string().nullish(),
+	picture: z.string().nullish(),
+	pictures: z.array(PictureRef).nullish(),
+	private: z.boolean().nullish(),
+	stage: z.string().nullish(),
+	segment: z.string().nullish(),
+	step: z.string().nullish(),
+	defaultStage: z.string().nullish(),
+	defaultSegment: z.string().nullish(),
+	defaultStep: z.string().nullish(),
+	recycleStage: z.boolean().nullish(),
+	recycleSegment: z.boolean().nullish(),
+	country: z.string().nullish(),
+	location: z.string().nullish(),
+	locale: z.string().nullish(),
+	gender: z.string().nullish(),
+	formality: z.string().nullish(),
+	birthday: z.string().nullish(),
+	replaceIdentity: z.string().nullish(),
+	archived: z.boolean().nullish(),
+	atAGlanceNotes: z.string().nullish(),
+	notes: z.string().nullish(),
+	timelineNotes: z.array(z.string()).nullish(),
+	timelineStyle: z.string().nullish(),
+	timelineTemplate: z.string().nullish(),
+	timelineRe: z.array(TimelineRelationRef).nullish(),
+	timelineFields: z.array(value).nullish(),
+	assignTo: z.string().nullish(),
+	defaultAssignTo: z.string().nullish(),
+	bucket: z.string().nullish(),
+	keywords: z.array(z.string()).nullish(),
+	emails: z.array(ContactEmail).nullish(),
+	phones: z.array(ContactPhone).nullish(),
+	faxes: z.array(ContactFax).nullish(),
+	addresses: z.array(ContactAddress).nullish(),
+	socials: z.array(ContactSocial).nullish(),
+	customFields: z.array(value).nullish(),
+	appLinks: z.array(AppLink).nullish(),
+	urls: z.array(ContactURL).nullish(),
+	workHistory: z.array(Job).nullish(),
+	companies: z.array(LinkedCompany).nullish(),
+	projects: z.array(value).nullish(),
+	splitAt: z.string().nullish(),
+	dateFormat: z.string().nullish(),
+	dryrun: z.boolean().nullish(),
+	skipWithoutIds: z.boolean().nullish(),
+	stripAliases: z.boolean().nullish(),
+	reason: z.string().nullish(),
 });
 const PersonRef = z.looseObject({
 	syncKey: z.string().nullish(),
@@ -486,8 +541,8 @@ const PersonRef = z.looseObject({
 	appLinks: z.array(AppLink).nullish(),
 	urls: z.array(ContactURL).nullish(),
 	workHistory: z.array(Job).nullish(),
-	companies: z.array(CompanyRef).nullish(),
-	projects: z.array(value).nullish(),
+	companies: z.array(LinkedCompany).nullish(),
+	projects: z.array(LinkedPerson).nullish(),
 	splitAt: z.string().nullish(),
 	dateFormat: z.string().nullish(),
 	dryrun: z.boolean().nullish(),
@@ -1369,8 +1424,10 @@ const appLinkInput = z.strictObject({
 		.string()
 		.optional()
 		.describe('URL to view the item in the other application'),
-	source: z.string().describe('App Domain Name (e.g.'),
-	uniqueid: z.string().describe('Unique Id within the source (e.g.'),
+	source: z.string().describe('App Domain Name (e.g. na16.salesforce.com)'),
+	uniqueid: z
+		.string()
+		.describe("Unique Id within the source (e.g. Salesforce's key)."),
 	archived: z.boolean().optional().describe('Archive this app link'),
 });
 const contactURLInput = z.strictObject({
@@ -1387,7 +1444,7 @@ const jobInput = z.strictObject({
 		.describe('The job title within the organization'),
 	archived: z.boolean().optional().describe('Archive this job'),
 });
-const companyRefInput = z.strictObject({
+const linkedCompanyInput = z.strictObject({
 	syncKey: z
 		.string()
 		.optional()
@@ -1410,11 +1467,14 @@ const companyRefInput = z.strictObject({
 	name: z.string().optional().describe('name of the company'),
 	description: z.string().optional().describe('description of the company'),
 	industry: z.string().optional().describe('Industry the company belongs to'),
-	businessSize: z.string().optional().describe('Size of the business (e.g.'),
+	businessSize: z
+		.string()
+		.optional()
+		.describe('Size of the business (e.g. revenue range)'),
 	employees: z
 		.string()
 		.optional()
-		.describe('Range of number of employees (e.g.'),
+		.describe('Range of number of employees (e.g. 10-100)'),
 	headline: z.string().optional().describe('headline for the company'),
 	picture: z
 		.string()
@@ -1461,14 +1521,6 @@ const companyRefInput = z.strictObject({
 		.optional()
 		.describe('At a Glance Notes for the company'),
 	notes: z.string().optional().describe('About Notes for the company'),
-	shareTo: z
-		.string()
-		.optional()
-		.describe('Send a copy of this company to this team member'),
-	shareTimeline: z
-		.boolean()
-		.optional()
-		.describe('Share the timeline for this person.'),
 	assignTo: z
 		.string()
 		.optional()
@@ -1479,8 +1531,6 @@ const companyRefInput = z.strictObject({
 		.describe(
 			'Assign this company to this team member if not currently assigned',
 		),
-	node: z.string().optional().describe('Hierarchy feature only.'),
-	defaultNode: z.string().optional().describe('Hierarchy feature only.'),
 	keywords: z
 		.array(z.string())
 		.optional()
@@ -1700,6 +1750,52 @@ const FormResponse = z.looseObject({
 	message: z.string().nullish(),
 	timelineNoteId: number.nullish(),
 });
+const CompanyRef = z.looseObject({
+	syncKey: z.string().nullish(),
+	portableId: number.nullish(),
+	uniqueids: z.array(z.string()).nullish(),
+	account: z.string().nullish(),
+	name: z.string().nullish(),
+	description: z.string().nullish(),
+	industry: z.string().nullish(),
+	businessSize: z.string().nullish(),
+	employees: z.string().nullish(),
+	headline: z.string().nullish(),
+	picture: z.string().nullish(),
+	pictures: z.array(PictureRef).nullish(),
+	stage: z.string().nullish(),
+	segment: z.string().nullish(),
+	step: z.string().nullish(),
+	defaultStage: z.string().nullish(),
+	defaultSegment: z.string().nullish(),
+	defaultStep: z.string().nullish(),
+	country: z.string().nullish(),
+	location: z.string().nullish(),
+	locale: z.string().nullish(),
+	archived: z.boolean().nullish(),
+	atAGlanceNotes: z.string().nullish(),
+	notes: z.string().nullish(),
+	shareTo: z.string().nullish(),
+	shareTimeline: z.boolean().nullish(),
+	assignTo: z.string().nullish(),
+	defaultAssignTo: z.string().nullish(),
+	node: z.string().nullish(),
+	defaultNode: z.string().nullish(),
+	keywords: z.array(z.string()).nullish(),
+	domains: z.array(z.string()).nullish(),
+	emails: z.array(ContactEmail).nullish(),
+	phones: z.array(ContactPhone).nullish(),
+	faxes: z.array(ContactFax).nullish(),
+	addresses: z.array(ContactAddress).nullish(),
+	socials: z.array(ContactSocial).nullish(),
+	customFields: z.array(value).nullish(),
+	appLinks: z.array(AppLink).nullish(),
+	urls: z.array(ContactURL).nullish(),
+	splitAt: z.string().nullish(),
+	dateFormat: z.string().nullish(),
+	dryrun: z.boolean().nullish(),
+	skipWithoutIds: z.boolean().nullish(),
+});
 const ProjectRef = z.looseObject({
 	syncKey: z.string().nullish(),
 	portableId: number.nullish(),
@@ -1738,10 +1834,10 @@ const ProjectRef = z.looseObject({
 	dryrun: z.boolean().nullish(),
 	skipWithoutIds: z.boolean().nullish(),
 	forceCreate: z.boolean().nullish(),
-	clientpeople: z.array(PersonRef).nullish(),
-	partnerpeople: z.array(PersonRef).nullish(),
-	clientcompanies: z.array(CompanyRef).nullish(),
-	partnercompanies: z.array(CompanyRef).nullish(),
+	clientpeople: z.array(LinkedPerson).nullish(),
+	partnerpeople: z.array(LinkedPerson).nullish(),
+	clientcompanies: z.array(LinkedCompany).nullish(),
+	partnercompanies: z.array(LinkedCompany).nullish(),
 });
 const pictureRefInput = z.strictObject({
 	url: z.string().describe('URL of the picture'),
@@ -1752,7 +1848,7 @@ const pictureRefInput = z.strictObject({
 		.optional()
 		.describe('Make this the preferred picture.'),
 });
-const personRefInput = z.strictObject({
+const linkedPersonInput = z.strictObject({
 	syncKey: z
 		.string()
 		.optional()
@@ -1878,14 +1974,6 @@ const personRefInput = z.strictObject({
 		.array(timelineFieldInput)
 		.optional()
 		.describe('Array of custom fields to add to the timeline notes'),
-	shareTo: z
-		.string()
-		.optional()
-		.describe('Send a copy of this person to this team member.'),
-	shareTimeline: z
-		.boolean()
-		.optional()
-		.describe('Share the timeline for this person.'),
 	assignTo: z
 		.string()
 		.optional()
@@ -1895,13 +1983,6 @@ const personRefInput = z.strictObject({
 		.optional()
 		.describe(
 			'Assign this person to this team member if not currently assigned',
-		),
-	node: z.string().optional().describe('Hierarchy feature only.'),
-	defaultNode: z.string().optional().describe('Hierarchy feature only.'),
-	campaignId: id
-		.optional()
-		.describe(
-			'Trigger the campaign matching this ID when processing the person',
 		),
 	bucket: z
 		.string()
@@ -1941,7 +2022,7 @@ const personRefInput = z.strictObject({
 	urls: z.array(contactURLInput).optional().describe('Array of URLs'),
 	workHistory: z.array(jobInput).optional().describe('Array of jobs.'),
 	companies: z
-		.array(companyRefInput)
+		.array(linkedCompanyInput)
 		.optional()
 		.describe(
 			'Create or update one or more companies and link this person to them',
@@ -1990,7 +2071,10 @@ const recipientRefInput = z.strictObject({
 const contentLinkInput = z.strictObject({
 	title: z.string().optional().describe('Title for this link'),
 	value: z.string().describe('Link to include with the URL'),
-	mimeType: z.string().optional().describe('MIME type for this link (e.g.'),
+	mimeType: z
+		.string()
+		.optional()
+		.describe('MIME type for this link (e.g. "application/pdf")'),
 	displayType: z
 		.enum(['link', 'attachment'])
 		.optional()
@@ -2255,9 +2339,11 @@ export const clozeEndpointInputSchemas = {
 		sortdir: z.enum(['asc', 'dec']).optional().describe('sort direction'),
 		group: z.enum(['stage', 'subteam']).optional().describe('group order'),
 		scope: z
-			.enum(['local', 'team', 'hierarchy:/X/Y/Z', 'hierarchy:X/Y/Z/*'])
+			.string()
 			.optional()
-			.describe('scope of relation(person, project, and company).'),
+			.describe(
+				'local, team, or a place in the team hierarchy such as hierarchy:/USA/West or hierarchy:/USA/.',
+			),
 		freeformquery: z
 			.string()
 			.optional()
@@ -2265,7 +2351,7 @@ export const clozeEndpointInputSchemas = {
 				'Supports the same natural language query expressions that can be entered directly using the Cloze UI, or as a selected suggestion from the Cloze UI.',
 			),
 		stage: z
-			.enum(['lead', 'future', 'current', 'past', 'out'])
+			.enum(['lead', 'future', 'current', 'past', 'out', 'none', 'any'])
 			.optional()
 			.describe('Stage of the person, project or company.'),
 		segment: z
@@ -2332,11 +2418,13 @@ export const clozeEndpointInputSchemas = {
 				'find and feed operations, limit on results per page or cursored operation, default 10, limit 1000 (10,000 in keysonly mode) For feed operations, set this on...',
 			),
 		scope: z
-			.enum(['local', 'team', 'hierarchy:/X/Y/Z', 'hierarchy:X/Y/Z/*'])
+			.string()
 			.optional()
-			.describe('scope of relation(person, project, and company).'),
+			.describe(
+				'local, team, or a place in the team hierarchy such as hierarchy:/USA/West or hierarchy:/USA/.',
+			),
 		stage: z
-			.enum(['lead', 'future', 'current', 'past', 'out'])
+			.enum(['lead', 'future', 'current', 'past', 'out', 'none', 'any'])
 			.optional()
 			.describe('Stage of the person, project or company.'),
 		segment: z
@@ -2541,7 +2629,7 @@ export const clozeEndpointInputSchemas = {
 			urls: z.array(contactURLInput).optional().describe('Array of URLs'),
 			workHistory: z.array(jobInput).optional().describe('Array of jobs.'),
 			companies: z
-				.array(companyRefInput)
+				.array(linkedCompanyInput)
 				.optional()
 				.describe(
 					'Create or update one or more companies and link this person to them',
@@ -2760,7 +2848,7 @@ export const clozeEndpointInputSchemas = {
 			urls: z.array(contactURLInput).optional().describe('Array of URLs'),
 			workHistory: z.array(jobInput).optional().describe('Array of jobs.'),
 			companies: z
-				.array(companyRefInput)
+				.array(linkedCompanyInput)
 				.optional()
 				.describe(
 					'Create or update one or more companies and link this person to them',
@@ -2860,9 +2948,11 @@ export const clozeEndpointInputSchemas = {
 		sortdir: z.enum(['asc', 'dec']).optional().describe('sort direction'),
 		group: z.enum(['stage', 'subteam']).optional().describe('group order'),
 		scope: z
-			.enum(['local', 'team', 'hierarchy:/X/Y/Z', 'hierarchy:X/Y/Z/*'])
+			.string()
 			.optional()
-			.describe('scope of relation(person, project, and company).'),
+			.describe(
+				'local, team, or a place in the team hierarchy such as hierarchy:/USA/West or hierarchy:/USA/.',
+			),
 		freeformquery: z
 			.string()
 			.optional()
@@ -2870,7 +2960,7 @@ export const clozeEndpointInputSchemas = {
 				'Supports the same natural language query expressions that can be entered directly using the Cloze UI, or as a selected suggestion from the Cloze UI.',
 			),
 		stage: z
-			.enum(['lead', 'future', 'current', 'past', 'out'])
+			.enum(['lead', 'future', 'current', 'past', 'out', 'none', 'any'])
 			.optional()
 			.describe('Stage of the person, project or company.'),
 		segment: z
@@ -2940,11 +3030,13 @@ export const clozeEndpointInputSchemas = {
 				'find and feed operations, limit on results per page or cursored operation, default 10, limit 1000 (10,000 in keysonly mode) For feed operations, set this on...',
 			),
 		scope: z
-			.enum(['local', 'team', 'hierarchy:/X/Y/Z', 'hierarchy:X/Y/Z/*'])
+			.string()
 			.optional()
-			.describe('scope of relation(person, project, and company).'),
+			.describe(
+				'local, team, or a place in the team hierarchy such as hierarchy:/USA/West or hierarchy:/USA/.',
+			),
 		stage: z
-			.enum(['lead', 'future', 'current', 'past', 'out'])
+			.enum(['lead', 'future', 'current', 'past', 'out', 'none', 'any'])
 			.optional()
 			.describe('Stage of the person, project or company.'),
 		segment: z
@@ -2999,11 +3091,11 @@ export const clozeEndpointInputSchemas = {
 			businessSize: z
 				.string()
 				.optional()
-				.describe('Size of the business (e.g.'),
+				.describe('Size of the business (e.g. revenue range)'),
 			employees: z
 				.string()
 				.optional()
-				.describe('Range of number of employees (e.g.'),
+				.describe('Range of number of employees (e.g. 10-100)'),
 			headline: z.string().optional().describe('headline for the company'),
 			picture: z
 				.string()
@@ -3148,11 +3240,11 @@ export const clozeEndpointInputSchemas = {
 			businessSize: z
 				.string()
 				.optional()
-				.describe('Size of the business (e.g.'),
+				.describe('Size of the business (e.g. revenue range)'),
 			employees: z
 				.string()
 				.optional()
-				.describe('Range of number of employees (e.g.'),
+				.describe('Range of number of employees (e.g. 10-100)'),
 			headline: z.string().optional().describe('headline for the company'),
 			picture: z
 				.string()
@@ -3327,9 +3419,11 @@ export const clozeEndpointInputSchemas = {
 		sortdir: z.enum(['asc', 'dec']).optional().describe('sort direction'),
 		group: z.enum(['stage', 'subteam']).optional().describe('group order'),
 		scope: z
-			.enum(['local', 'team', 'hierarchy:/X/Y/Z', 'hierarchy:X/Y/Z/*'])
+			.string()
 			.optional()
-			.describe('scope of relation(person, project, and company).'),
+			.describe(
+				'local, team, or a place in the team hierarchy such as hierarchy:/USA/West or hierarchy:/USA/.',
+			),
 		freeformquery: z
 			.string()
 			.optional()
@@ -3340,9 +3434,9 @@ export const clozeEndpointInputSchemas = {
 			.optional()
 			.describe('for projects hide lost/done projects'),
 		stage: z
-			.enum(['lead', 'future', 'current', 'past', 'out'])
+			.enum(['future', 'current', 'pending', 'won', 'lost', 'none', 'any'])
 			.optional()
-			.describe('Stage of the person, project or company.'),
+			.describe('Stage of the project.'),
 		segment: z
 			.string()
 			.optional()
@@ -3431,13 +3525,15 @@ export const clozeEndpointInputSchemas = {
 				'find and feed operations, limit on results per page or cursored operation, default 10, limit 1000 (10,000 in keysonly mode) For feed operations, set this on...',
 			),
 		scope: z
-			.enum(['local', 'team', 'hierarchy:/X/Y/Z', 'hierarchy:X/Y/Z/*'])
+			.string()
 			.optional()
-			.describe('scope of relation(person, project, and company).'),
+			.describe(
+				'local, team, or a place in the team hierarchy such as hierarchy:/USA/West or hierarchy:/USA/.',
+			),
 		stage: z
-			.enum(['lead', 'future', 'current', 'past', 'out'])
+			.enum(['future', 'current', 'pending', 'won', 'lost', 'none', 'any'])
 			.optional()
-			.describe('Stage of the person, project or company.'),
+			.describe('Stage of the project.'),
 		segment: z
 			.string()
 			.optional()
@@ -3518,9 +3614,11 @@ export const clozeEndpointInputSchemas = {
 	}),
 	'projects.getHistogram': z.strictObject({
 		scope: z
-			.enum(['local', 'team', 'hierarchy:/X/Y/Z', 'hierarchy:X/Y/Z/*'])
+			.string()
 			.optional()
-			.describe('scope of relation(person, project, and company).'),
+			.describe(
+				'local, team, or a place in the team hierarchy such as hierarchy:/USA/West or hierarchy:/USA/.',
+			),
 		freeformquery: z
 			.string()
 			.optional()
@@ -3625,12 +3723,14 @@ export const clozeEndpointInputSchemas = {
 			startDate: z
 				.string()
 				.optional()
-				.describe('Date project started (or will start) - i.e.'),
+				.describe(
+					'Date project started (or will start) - i.e. when it moves to active stage',
+				),
 			pendingDate: z
 				.string()
 				.optional()
 				.describe(
-					'Date project became pending (or will become pending) - i.e.',
+					'Date project became pending (or will become pending) - i.e. when it moves to pending stage',
 				),
 			endDate: z
 				.string()
@@ -3685,19 +3785,19 @@ export const clozeEndpointInputSchemas = {
 					'Create record when there are no unique identifiers available',
 				),
 			clientpeople: z
-				.array(personRefInput)
+				.array(linkedPersonInput)
 				.optional()
 				.describe('Array of people that are clients for this project'),
 			partnerpeople: z
-				.array(personRefInput)
+				.array(linkedPersonInput)
 				.optional()
 				.describe('Array of people that are partners for this project'),
 			clientcompanies: z
-				.array(companyRefInput)
+				.array(linkedCompanyInput)
 				.optional()
 				.describe('Array of companies that are clients for this project'),
 			partnercompanies: z
-				.array(companyRefInput)
+				.array(linkedCompanyInput)
 				.optional()
 				.describe('Array of companies that are partners for this project'),
 		}),
@@ -3791,12 +3891,14 @@ export const clozeEndpointInputSchemas = {
 			startDate: z
 				.string()
 				.optional()
-				.describe('Date project started (or will start) - i.e.'),
+				.describe(
+					'Date project started (or will start) - i.e. when it moves to active stage',
+				),
 			pendingDate: z
 				.string()
 				.optional()
 				.describe(
-					'Date project became pending (or will become pending) - i.e.',
+					'Date project became pending (or will become pending) - i.e. when it moves to pending stage',
 				),
 			endDate: z
 				.string()
@@ -3851,19 +3953,19 @@ export const clozeEndpointInputSchemas = {
 					'Create record when there are no unique identifiers available',
 				),
 			clientpeople: z
-				.array(personRefInput)
+				.array(linkedPersonInput)
 				.optional()
 				.describe('Array of people that are clients for this project'),
 			partnerpeople: z
-				.array(personRefInput)
+				.array(linkedPersonInput)
 				.optional()
 				.describe('Array of people that are partners for this project'),
 			clientcompanies: z
-				.array(companyRefInput)
+				.array(linkedCompanyInput)
 				.optional()
 				.describe('Array of companies that are clients for this project'),
 			partnercompanies: z
-				.array(companyRefInput)
+				.array(linkedCompanyInput)
 				.optional()
 				.describe('Array of companies that are partners for this project'),
 		}),
@@ -4032,7 +4134,9 @@ export const clozeEndpointInputSchemas = {
 			measureas: z
 				.string()
 				.optional()
-				.describe('Classify the communication as the specified measure, e.g.'),
+				.describe(
+					'Classify the communication as the specified measure, e.g. "inquiry"',
+				),
 			links: z
 				.array(contentLinkInput)
 				.optional()
@@ -4109,7 +4213,7 @@ export const clozeEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'The source that this content record originally came from (e.g.',
+					'The source that this content record originally came from (e.g. todoist.com).',
 				),
 			threadid: z
 				.string()
@@ -4311,10 +4415,10 @@ export const clozeEndpointInputSchemas = {
 				.optional()
 				.describe('human readable label for this subscription'),
 			scope: z
-				.enum(['local', 'team', 'hierarchy:/X/Y/Z', 'hierarchy:/X/Y/Z/*'])
+				.string()
 				.optional()
 				.describe(
-					"scope of subscription, changes to the user's local person, project, and company may be monitored, or team relations may be monitored, or team hierarchies can be monitored",
+					'local, team, or a place in the team hierarchy such as hierarchy:/USA/West or hierarchy:/USA/.',
 				),
 			filters: value
 				.optional()
@@ -4322,7 +4426,9 @@ export const clozeEndpointInputSchemas = {
 			client_type: z
 				.string()
 				.optional()
-				.describe('optional client or implementation information, e.g.'),
+				.describe(
+					'optional client or implementation information, e.g. "human" format means record fields are returned in the same values you’d normally see displayed in the UI.',
+				),
 			client_reference: z
 				.string()
 				.optional()
@@ -4490,21 +4596,21 @@ export const clozeEndpointOutputSchemas = {
 	'account.getProfile': z
 		.looseObject({
 			errorcode: number.nullish(),
-			message: value.optional(),
+			message: z.string().nullish(),
 			profile: UserProfile.nullish(),
 		})
 		.extend({ errorcode: number }),
 	'account.listCustomFields': z
 		.looseObject({
 			errorcode: number.nullish(),
-			message: value.optional(),
+			message: z.string().nullish(),
 			list: z.array(FieldCustomization).nullish(),
 		})
 		.extend({ errorcode: number }),
 	'account.listPeopleStages': z
 		.looseObject({
 			errorcode: number.nullish(),
-			message: value.optional(),
+			message: z.string().nullish(),
 			list: z
 				.array(
 					z.looseObject({
@@ -4518,7 +4624,7 @@ export const clozeEndpointOutputSchemas = {
 	'account.listProjectStages': z
 		.looseObject({
 			errorcode: number.nullish(),
-			message: value.optional(),
+			message: z.string().nullish(),
 			list: z
 				.array(
 					z.looseObject({
@@ -4532,7 +4638,7 @@ export const clozeEndpointOutputSchemas = {
 	'account.listPeopleSegments': z
 		.looseObject({
 			errorcode: number.nullish(),
-			message: value.optional(),
+			message: z.string().nullish(),
 			list: z
 				.array(
 					z.looseObject({
@@ -4546,7 +4652,7 @@ export const clozeEndpointOutputSchemas = {
 	'account.listProjectSegments': z
 		.looseObject({
 			errorcode: number.nullish(),
-			message: value.optional(),
+			message: z.string().nullish(),
 			list: z
 				.array(
 					z.looseObject({
@@ -4560,7 +4666,7 @@ export const clozeEndpointOutputSchemas = {
 	'account.listSteps': z
 		.looseObject({
 			errorcode: number.nullish(),
-			message: value.optional(),
+			message: z.string().nullish(),
 			segments: z
 				.looseObject({
 					stages: z
@@ -4580,7 +4686,7 @@ export const clozeEndpointOutputSchemas = {
 	'account.listViews': z
 		.looseObject({
 			errorcode: number.nullish(),
-			message: value.optional(),
+			message: z.string().nullish(),
 			people: z
 				.looseObject({
 					label: z
@@ -4640,7 +4746,7 @@ export const clozeEndpointOutputSchemas = {
 	'account.listKeywords': z
 		.looseObject({
 			errorcode: number.nullish(),
-			message: value.optional(),
+			message: z.string().nullish(),
 			keywords: z
 				.array(z.looseObject({ id: number.nullish(), count: number.nullish() }))
 				.nullish(),
@@ -4649,7 +4755,7 @@ export const clozeEndpointOutputSchemas = {
 	'account.listRecipientLists': z
 		.looseObject({
 			errorcode: number.nullish(),
-			message: value.optional(),
+			message: z.string().nullish(),
 			keywords: z
 				.array(
 					z.looseObject({
@@ -4920,19 +5026,19 @@ export const clozeEndpointOutputSchemas = {
 	'webhookSubscriptions.list': z
 		.looseObject({
 			errorcode: number.nullish(),
-			message: value.optional(),
+			message: z.string().nullish(),
 			list: z.array(SubscriptionRef).nullish(),
 		})
 		.extend({ errorcode: number }),
 	'webhookSubscriptions.create': z
 		.looseObject({
 			errorcode: number.nullish(),
-			message: value.optional(),
+			message: z.string().nullish(),
 			uniqueid: z.string().nullish(),
 		})
 		.extend({ errorcode: number }),
 	'webhookSubscriptions.delete': z
-		.looseObject({ errorcode: number.nullish(), message: value.optional() })
+		.looseObject({ errorcode: number.nullish(), message: z.string().nullish() })
 		.extend({ errorcode: number }),
 	'people.share': BasicResponse.extend({ errorcode: number }),
 	'people.startCampaign': BasicResponse.extend({ errorcode: number }),
