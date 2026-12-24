@@ -1,0 +1,1324 @@
+displayName: Dotdigital
+domain: dotdigital.com
+category: marketing
+description: Manage contacts, lists, email and SMS campaigns, and send messages by email, SMS, WhatsApp or push. Read campaign results and run customer
+  chats.
+readmeAuthLine: In Dotdigital, open **Settings > Access > API users**, create an API user and copy its email address and password.
+recommendedAuth: api_key
+connect:
+  fields:
+    username:
+      required: true
+      label: API user email
+      placeholder: apiuser-1a2b3c@apiconnector.com
+      example: apiuser-1a2b3c@apiconnector.com
+    api_key:
+      required: true
+      label: API user password
+    region:
+      required: true
+      label: Region
+      placeholder: r1, r2 or r3
+      example: r1
+  check:
+    op: account.get
+overviewNote: |-
+  Create an API user in Dotdigital, then enter its email address, its password and your region here.
+
+  1. In Dotdigital, open **Settings > Access > API users** and select **New user**. Dotdigital fills in an email address that ends in `@apiconnector.com`.
+  2. Set a password and save. The rate limiting scheme can stay on **Tiered**.
+  3. Your region is the first part of the API endpoint on the same page: `r1` for Europe, `r2` for North America, `r3` for Asia Pacific. You can also paste the whole endpoint.
+
+  Campaigns are created as drafts. Sending, enrolling in programs, consent changes and edits to campaigns that may be in use ask for approval. Creating or changing a contact, or adding it to a list, can still start a program or a welcome email that you set up in Dotdigital.
+
+  Contact lists are called address books in some fields, and a segment ID works in their place. Calls that return many rows take `select` and `skip`, or `limit` and the `marker` from the last reply. Dates in a path are plain dates, such as `2026-01-31`. Mobile numbers have a country code and no plus sign, such as `447123123123`.
+
+  Phone number checks are a paid Dotdigital service, so each one asks for approval. Marketing email is a public preview at Dotdigital and can change.
+
+  **Webhooks.** Corsair can create the webhook for you. To do it by hand, use `webhooks.create` with the URL from Corsair and a secret of at least 16 characters, and save the same secret here. Single events work best. In a batch, the first event decides which trigger runs, and `items` holds them all. Automatic setup leaves out agent presence, session starts and send requests, which are frequent.
+
+  [API reference](https://marketing.developer.dotdigital.com/reference)
+examples:
+  read:
+    path: contacts.list
+    title: Get contacts changed since a date
+    args:
+      modifiedSince: '2026-11-01T00:00:00Z'
+      include:
+      - lists
+      limit: 50
+  write:
+    path: contacts.create
+    title: Add a contact to a list
+    args:
+      identifiers:
+        email: alex@example.org
+      dataFields:
+        FIRSTNAME: Alex
+      lists:
+      - 54321
+apiExamples:
+  contacts.get:
+    args:
+      identifier: email
+      value: alex@example.org
+  contacts.create:
+    args:
+      identifiers:
+        email: alex@example.org
+      dataFields:
+        FIRSTNAME: Alex
+      lists:
+      - 54321
+  contacts.createWithSubscriptions:
+    args:
+      identifiers:
+        email: alex@example.org
+        mobileNumber: '447123123123'
+      channelProperties:
+        email:
+          status: subscribed
+          optInType: double
+        sms:
+          status: noSubscription
+      preferences:
+      - id: 26
+        isOptedIn: true
+  contacts.update:
+    args:
+      identifier: email
+      value: alex@example.org
+      identifiers:
+        mobileNumber: '447700900184'
+        loyaltyId: LOY-000184
+      dataFields:
+        FIRSTNAME: Amelia
+        LASTNAME: Thornbury
+        GENDER: female
+        POSTCODE: ZZ1 4AB
+  contacts.updateSubscriptions:
+    args:
+      identifier: email
+      value: alex@example.org
+      channelProperties:
+        email:
+          resubscribeOptions:
+            resubscribeWithNoChallenge: false
+            preferredLocale: en-EN
+  contacts.replace:
+    args:
+      identifier: email
+      value: alex@example.org
+      identifiers:
+        email: amelia.thornbury@emailsim.io
+        mobileNumber: '447700900184'
+        loyaltyId: LOY-000184
+      dataFields:
+        FIRSTNAME: Amelia
+        LASTNAME: Thornbury
+        GENDER: female
+        LOYALTYTIER: Platinum
+      lists:
+      - 345579
+      - 345612
+      preferences:
+      - id: 1021
+        isOptedIn: true
+  contacts.delete:
+    args:
+      identifier: email
+      value: alex@example.org
+  contacts.deleteMany:
+    args:
+      contacts:
+      - contactId: 35211876
+      - email: marcus.oldacre@emailsim.io
+      - mobileNumber: '447700900527'
+      - loyaltyId: LOY-000433
+  contacts.getDeletion:
+    args:
+      deleteId: c4920aee-3add-44e4-b8c0-dcbfacbfee40
+  contacts.import:
+    args:
+      mergeOption: overwrite
+      contacts:
+      - matchIdentifier: email
+        identifiers:
+          email: amelia.thornbury@emailsim.io
+          mobileNumber: '447700900184'
+          loyaltyId: LOY-000184
+        dataFields:
+          FIRSTNAME: Amelia
+          LASTNAME: Thornbury
+          GENDER: female
+          POSTCODE: ZZ1 4AB
+      - matchIdentifier: email
+        identifiers:
+          email: rohan.castellane@emailsim.io
+          mobileNumber: '447700900527'
+          loyaltyId: LOY-000527
+        dataFields:
+          FIRSTNAME: Rohan
+          LASTNAME: Castellane
+          GENDER: male
+          POSTCODE: ZZ9 7QD
+  contacts.getImport:
+    args:
+      importId: d7de900d-d337-43f6-b1e1-c8ec73e1a434
+  contacts.getImportFaults:
+    args:
+      id: 1024
+  contacts.unsubscribe:
+    args:
+      email: john.smith@emailsim.io
+  contacts.suppress:
+    args:
+      contacts:
+      - id: 123
+      - email: bob.smith@emailsim.co
+      - email: unknown@emailsim.co
+  contacts.resubscribe:
+    args:
+      unsubscribedContact:
+        email: john.smith@emailsim.io
+        dataFields:
+        - key: FIRSTNAME
+          value: Nelson
+        - key: LASTNAME
+          value: Redeker
+      preferredLocale: de-DE
+      returnUrlToUseIfChallenged: https://www.mywebsite.com/news
+  contacts.resubscribeWithoutConfirmation:
+    args:
+      unsubscribedContact:
+        email: john.smith@emailsim.io
+        dataFields:
+        - key: FIRSTNAME
+          value: Nelson
+        - key: LASTNAME
+          value: Redeker
+  contacts.listSuppressed:
+    args:
+      date: '2026-01-31'
+  contacts.listUnsubscribed:
+    args:
+      date: '2026-01-31'
+  contacts.getSubscriptions:
+    args:
+      email: alex@example.org
+  contacts.listPreferences:
+    args:
+      contactIdentifier: alex@example.org
+  contacts.setPreferences:
+    args:
+      contactIdentifier: alex@example.org
+      preferences:
+      - id: 14
+        isPreference: false
+        preferences:
+        - id: 26
+          isPreference: true
+          isOptedIn: true
+        - id: 19
+          isPreference: true
+          isOptedIn: false
+      - id: 1027
+        isPreference: true
+        isOptedIn: true
+  contacts.listByPreference:
+    args:
+      preferenceId: 1024
+  contacts.listPreferenceChanges:
+    args:
+      preferenceId: 1024
+      date: '2026-01-31'
+  contacts.listScoreChanges:
+    args:
+      date: '2026-01-31'
+  contacts.getScore:
+    args:
+      contactIdentifier: bob@example.com
+  customIdentifiers.create:
+    args:
+      name: crm-id
+  customIdentifiers.delete:
+    args:
+      name: crm-id
+  dataFields.create:
+    args:
+      name: BIRTHDAY
+      type: Date
+  dataFields.delete:
+    args:
+      name: BIRTHDAY
+  lists.get:
+    args:
+      id: 1024
+  lists.create:
+    args:
+      name: Newsletter
+      visibility: Private
+  lists.update:
+    args:
+      id: 1024
+      name: Newsletter
+  lists.delete:
+    args:
+      id: 1024
+  lists.listCampaigns:
+    args:
+      id: 1024
+  lists.listUnsubscribed:
+    args:
+      id: 1024
+      date: '2026-01-31'
+  lists.unsubscribeContact:
+    args:
+      id: 1024
+      email: alex@example.org
+  lists.resubscribeContact:
+    args:
+      id: 1024
+      unsubscribedContact:
+        email: john.smith@emailsim.io
+        dataFields:
+        - key: FIRSTNAME
+          value: Nelson
+        - key: LASTNAME
+          value: Redeker
+      preferredLocale: de-DE
+      returnUrlToUseIfChallenged: https://www.mywebsite.com/news
+  lists.resubscribeContactWithoutConfirmation:
+    args:
+      id: 1024
+      unsubscribedContact:
+        email: alex@example.org
+  lists.removeContact:
+    args:
+      listId: 1024
+      contactId: 1024
+  lists.removeContacts:
+    args:
+      listId: 1024
+      contactIds:
+      - 35211876
+      - 35211877
+  lists.removeAllContacts:
+    args:
+      listId: 1024
+  lists.listContactsByPreference:
+    args:
+      listId: 1024
+      preferenceId: 1024
+  lists.listPreferenceChanges:
+    args:
+      listId: 1024
+      preferenceId: 1024
+      date: '2026-01-31'
+  lists.listScores:
+    args:
+      id: 1024
+  segments.refresh:
+    args:
+      id: 1024
+  segments.getRefresh:
+    args:
+      id: 1024
+  preferences.listChanges:
+    args:
+      date: '2026-01-31'
+  preferences.create:
+    args:
+      publicName: Preferred contact method
+      privateName: Preferred contact method
+      isPreference: true
+      isPublic: true
+      order: 0
+  preferences.update:
+    args:
+      id: 2
+      publicName: Newsletter
+      privateName: Newsletter
+      order: 1
+      isPublic: false
+  preferences.delete:
+    args:
+      id: 1024
+  insightData.listContactCollections:
+    args:
+      identifier: email
+      value: alex@example.org
+  insightData.getSchema:
+    args:
+      collectionName: Orders
+  insightData.createCollection:
+    args:
+      collectionName: Orders
+      collectionScope: account
+      collectionType: cartInsight
+  insightData.deleteCollection:
+    args:
+      collectionName: Orders
+  insightData.emptyCollection:
+    args:
+      collectionName: Orders
+  insightData.import:
+    args:
+      collectionName: catalog_myStore
+      collectionScope: account
+      collectionType: catalog
+      records:
+      - key: '24938'
+        json:
+          name: Armani Jeans beanie hat
+          price: 56
+          url: https://mystore.fake.com/product/24938
+          sku: hat-24938-men
+  insightData.getImport:
+    args:
+      importId: d7de900d-d337-43f6-b1e1-c8ec73e1a434
+  insightData.getJob:
+    args:
+      jobId: d7de900d-d337-43f6-b1e1-c8ec73e1a434
+  insightData.listAccountRecords:
+    args:
+      collectionName: Orders
+  insightData.getAccountRecord:
+    args:
+      collectionName: Orders
+      recordId: '1024'
+  insightData.saveAccountRecord:
+    args:
+      collectionName: Products
+      recordId: '24938'
+      data:
+        name: Beanie hat
+        price: 56
+        sku: hat-24938
+  insightData.deleteAccountRecord:
+    args:
+      collectionName: Orders
+      recordId: '1024'
+  insightData.deleteAccountRecords:
+    args:
+      collectionName: Orders
+      keys:
+      - MKS-123
+      - ABS-9932-A
+      - XXX-unknown
+  insightData.listAllContactRecords:
+    args:
+      collectionName: Orders
+  insightData.listContactRecords:
+    args:
+      identifier: email
+      value: alex@example.org
+      collectionName: Orders
+  insightData.getContactRecord:
+    args:
+      identifier: email
+      value: alex@example.org
+      collectionName: Orders
+      recordId: '1024'
+  insightData.saveContactRecord:
+    args:
+      identifier: email
+      value: alex@example.org
+      collectionName: Orders
+      recordId: '1024'
+      data:
+        id: '1024'
+        order_total: 56.5
+        currency: EUR
+  insightData.deleteContactRecord:
+    args:
+      identifier: email
+      value: alex@example.org
+      collectionName: Orders
+      recordId: '1024'
+  insightData.deleteContactRecords:
+    args:
+      identifier: email
+      value: alex@example.org
+      collectionName: Orders
+      keys:
+      - MKS-123
+      - ABS-9932-A
+      - XXX-unknown
+  insightData.emptyContactRecords:
+    args:
+      identifier: email
+      value: alex@example.org
+      collectionName: Orders
+  events.import:
+    args:
+      events:
+      - contactIdentity:
+          identifier: contactId
+          value: fred.bloggs@emailsim.io
+        type: Search destination
+  events.export:
+    args:
+      subscriptionId: 1234
+  events.getLargeObject:
+    args:
+      lobId: d4699dd5-c7fb-4313-a62e-a81998180da0
+  eventSubscriptions.get:
+    args:
+      subscriptionId: 1234
+  eventSubscriptions.create:
+    args:
+      name: Campaign events
+      status: active
+      subscribedEventTypes:
+      - eventType: message.sent
+      - eventType: message.status
+        filters:
+        - field: $.channel
+          matchPattern: sms
+        - field: $.status
+          matchPattern: failed
+      alertsConfiguration:
+        alertChannels: emailAndInApp
+        email: alerts@emailsim.io
+  eventSubscriptions.update:
+    args:
+      subscriptionId: 1234
+      name: Campaign events
+      status: inactive
+      subscribedEventTypes:
+      - eventType: message.sent
+      - eventType: message.status
+        filters:
+        - field: $.channel
+          matchPattern: sms
+      alertsConfiguration:
+        alertChannels: none
+  eventSubscriptions.delete:
+    args:
+      subscriptionId: 1234
+  dataFirehose.get:
+    args:
+      id: '1234'
+  dataFirehose.create:
+    args:
+      events:
+      - eventType: email.click
+      frequency: daily
+      target:
+        platform: amazonS3
+        configuration:
+          bucketName: dataPool1
+          regionEndpoint: eu-central-1
+          folderPath: events/test
+          addAccountIdToPath: true
+        authentication:
+          authType: sas
+          accessKey: key123123
+          secretAccessKey: some-secret
+      alertsConfiguration:
+        alertChannels: email
+        email: hi@emailsim.io
+  dataFirehose.update:
+    args:
+      id: '1234'
+      events:
+      - eventType: email.click
+      frequency: daily
+      target:
+        platform: amazonS3
+        configuration:
+          bucketName: dataPool1
+          regionEndpoint: eu-central-1
+          folderPath: events/test
+          addAccountIdToPath: true
+        authentication:
+          authType: sas
+          accessKey: key123123
+          secretAccessKey: some-secret
+      alertsConfiguration:
+        alertChannels: email
+        email: hi@emailsim.io
+  dataFirehose.setStatus:
+    args:
+      id: '1234'
+      newStatus: enabled
+  dataFirehose.delete:
+    args:
+      id: '1234'
+  campaigns.get:
+    args:
+      id: 1024
+  campaigns.create:
+    args:
+      name: New product promotion
+      subject: New products
+      fromName: Example Shop
+      htmlContent: <html><body><h1>New products</h1><a href="http://$unsub$">Unsubscribe</a></body></html>
+      plainTextContent: 'New products. Unsubscribe: http://$unsub$'
+  campaigns.createSplitTest:
+    args:
+      name: Split Test Campaign
+      subjects:
+      - My subject variation A
+      - My subject variation B
+      - My subject variation C
+      fromNames:
+      - My name variation A
+      - My name variation B
+      - My name variation C
+      fromAddresses:
+      - email: hello@my-domain.com
+      - email: hello@my-other-domain.com
+      - email: hello@my-experimental-domain.com
+      htmlContents:
+      - <!-- Easy Editor --><table>...Unsubscribe from this newsletter...</table>
+      - <!-- Easy Editor --><table>...Don't want to hear from us?...</table>
+      - <!-- Easy Editor --><table>...Remove me from this list...</table>
+      plainTextContents:
+      - Want to unsubscribe? $UNSUB$
+      - Don't want to hear from us? $UNSUB$
+      - Remove me from this list $UNSUB$
+      replyAction: Unset
+      replyToAddress: reply@my-domain.com
+      customReplyToAddress: replies@my-domain.com
+  campaigns.copy:
+    args:
+      id: 1024
+  campaigns.update:
+    args:
+      id: 1024
+      subject: New products this week
+  campaigns.delete:
+    args:
+      id: 1024
+  campaigns.send:
+    args:
+      campaignID: 1024
+      addressBookIDs:
+      - 54321
+      sendDate: '2026-11-05T09:00:00'
+  campaigns.sendTimeOptimised:
+    args:
+      campaignID: 1024
+      addressBookIDs:
+      - 54321
+  campaigns.getSend:
+    args:
+      id: 1024
+  campaigns.listAttachments:
+    args:
+      campaignId: 1024
+  campaigns.addAttachment:
+    args:
+      campaignId: 1024
+      id: 3
+  campaigns.removeAttachment:
+    args:
+      campaignId: 1024
+      documentId: 1024
+  campaigns.listLists:
+    args:
+      id: 1024
+  campaigns.listActive:
+    args:
+      date: '2026-01-31'
+  campaigns.listMetrics:
+    args:
+      startDate: '2026-01-01T00:00:00Z'
+      endDate: '2026-01-07T00:00:00Z'
+  campaigns.getSummary:
+    args:
+      id: 1024
+  campaigns.getSplitTest:
+    args:
+      id: 1024
+  campaigns.listActivity:
+    args:
+      id: 1024
+  campaigns.listActivitySince:
+    args:
+      id: 1024
+      date: '2026-01-31'
+  campaigns.getContactActivity:
+    args:
+      campaignId: 1024
+      contactId: 1024
+  campaigns.listOpens:
+    args:
+      id: 1024
+  campaigns.listOpensSince:
+    args:
+      id: 1024
+      date: '2026-01-31'
+  campaigns.listContactOpens:
+    args:
+      campaignId: 1024
+      contactId: 1024
+  campaigns.listClicks:
+    args:
+      id: 1024
+  campaigns.listClicksWithGroups:
+    args:
+      id: 1024
+  campaigns.listClicksSince:
+    args:
+      id: 1024
+      date: '2026-01-31'
+  campaigns.listClicksWithGroupsSince:
+    args:
+      id: 1024
+      date: '2026-01-31'
+  campaigns.listContactClicks:
+    args:
+      campaignId: 1024
+      contactId: 1024
+  campaigns.listContactClicksWithGroups:
+    args:
+      campaignId: 1024
+      contactId: 1024
+  campaigns.listPageViewsSince:
+    args:
+      id: 1024
+      date: '2026-01-31'
+  campaigns.listContactPageViews:
+    args:
+      campaignId: 1024
+      contactId: 1024
+  campaigns.listContactReplies:
+    args:
+      campaignId: 1024
+      contactId: 1024
+  campaigns.listRoiSince:
+    args:
+      id: 1024
+      date: '2026-01-31'
+  campaigns.listContactRoi:
+    args:
+      campaignId: 1024
+      contactId: 1024
+  campaigns.listSocialViews:
+    args:
+      id: 1024
+  campaigns.listContactSocialViews:
+    args:
+      campaignId: 1024
+      contactId: 1024
+  campaigns.listHardBounces:
+    args:
+      id: 1024
+  campaigns.getRevenueSince:
+    args:
+      campaignId: 1024
+      date: '2026-01-31'
+  campaigns.getContactRevenue:
+    args:
+      campaignId: 1024
+      contactId: 1024
+  templates.get:
+    args:
+      id: 1024
+  templates.create:
+    args:
+      name: New product promotion
+      subject: New products
+      fromName: Example Shop
+      htmlContent: <html><body><h1>New products</h1><a href="http://$unsub$">Unsubscribe</a></body></html>
+      plainTextContent: 'New products. Unsubscribe: http://$unsub$'
+  templates.update:
+    args:
+      id: 1024
+      name: New product promotion
+      subject: New products
+      fromName: Example Shop
+      htmlContent: <html><body><h1>New products</h1><a href="http://$unsub$">Unsubscribe</a></body></html>
+      plainTextContent: 'New products. Unsubscribe: http://$unsub$'
+  documents.createFolder:
+    args:
+      id: 1024
+      name: Events
+  documents.list:
+    args:
+      id: 1024
+  documents.upload:
+    args:
+      id: 0
+      file:
+        base64: c2t1LHByaWNlCmhhdCw1Ngo=
+        filename: prices.csv
+        contentType: text/csv
+  images.getFolder:
+    args:
+      id: 1024
+  images.createFolder:
+    args:
+      id: 1024
+      name: Product-images
+  images.upload:
+    args:
+      id: 0
+      file:
+        base64: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==
+        filename: logo.png
+        contentType: image/png
+  forms.listActive:
+    args:
+      date: '2026-01-31'
+  forms.get:
+    args:
+      id: 1024
+  forms.listFields:
+    args:
+      id: 1024
+  forms.listResponses:
+    args:
+      id: 1024
+  forms.listResponsesSince:
+    args:
+      id: 1024
+      date: '2026-01-31'
+  programs.get:
+    args:
+      id: 1024
+  programs.enrol:
+    args:
+      programId: 1024
+      contacts:
+      - 35211876
+  programs.getEnrolment:
+    args:
+      enrolmentId: 1024
+  programs.listEnrolments:
+    args:
+      status: Processing
+  programs.getEnrolmentFaults:
+    args:
+      id: 13bf8b50-6532-494c-8e2d-02f9bf22f93a
+  smsCampaigns.get:
+    args:
+      campaignId: 12345
+  smsCampaigns.create:
+    args:
+      name: Autumn sale
+      message: Our autumn sale starts today.
+      sendingIdentity: Example
+      toggleShortLinks: false
+  smsCampaigns.copy:
+    args:
+      campaignId: 12345
+      copyName: Autumn sale 2
+  smsCampaigns.update:
+    args:
+      campaignId: 12345
+      name: Autumn sale
+      message: Our autumn sale starts tomorrow.
+  smsCampaigns.delete:
+    args:
+      campaignId: 12345
+  smsCampaigns.listMetrics:
+    args:
+      startDate: '2024-01-01'
+  sms.send:
+    args:
+      telephoneNumber: '447123123123'
+      message: Hello. We're pleased to tell you that your order has now been dispatched.
+  transactionalEmail.send:
+    args:
+      toAddresses:
+      - alex@example.org
+      subject: Your receipt
+      plainTextContent: Thank you for your order.
+  transactionalEmail.sendBatch:
+    args:
+      emails:
+      - toAddresses:
+        - alex@example.org
+        subject: Your receipt
+        plainTextContent: Thank you for your order.
+  transactionalEmail.sendCampaign:
+    args:
+      toAddresses:
+      - alex@example.org
+      campaignId: 1024
+      personalizationValues:
+      - name: FIRSTNAME
+        value: Alex
+  transactionalEmail.sendCampaignBatch:
+    args:
+      emails:
+      - toAddresses:
+        - test1@example.com
+        campaignId: 1043
+      - toAddresses:
+        - test2@example.com
+        - test3@example.com
+        campaignId: 456
+  transactionalEmail.getStats:
+    args:
+      date: '2026-01-31'
+  marketingEmail.send:
+    args:
+      to: alex@example.org
+      content:
+        source: template
+        campaignId: 1024
+        personalizationValues:
+        - name: FIRSTNAME
+          value: Alex
+  marketingEmail.sendBatch:
+    args:
+      emails:
+      - to: alex@example.org
+        content:
+          source: html
+          subject: New products
+          htmlContent: <html><body><h1>New products</h1><a href="http://$unsub$">Unsubscribe</a></body></html>
+  messages.get:
+    args:
+      messageId: e5da0d77-7249-4d18-886d-c2d3b1126a50
+  messages.send:
+    args:
+      to:
+        phoneNumber: '447123123123'
+      body: Your order is on its way.
+      rules:
+      - sms
+  messages.sendBatch:
+    args:
+      messages:
+      - to:
+          phoneNumber: '447123123123'
+        body: Your order is on its way.
+        rules:
+        - sms
+  messages.redact:
+    args:
+      messageId: e5da0d77-7249-4d18-886d-c2d3b1126a50
+  messages.delete:
+    args:
+      messageId: e5da0d77-7249-4d18-886d-c2d3b1126a50
+  messageTemplates.get:
+    args:
+      templateId: order-sent
+  messageTemplates.create:
+    args:
+      name: Order sent
+      messageParts:
+      - name: body
+        type: text/plain
+        data: Your order is on its way.
+  messageTemplates.update:
+    args:
+      templateId: order-sent
+      name: Order sent
+      messageParts:
+      - name: body
+        type: text/plain
+        data: Your order left today.
+  messageTemplates.delete:
+    args:
+      templateId: order-sent
+  profiles.get:
+    args:
+      id: alex
+  profiles.listMessages:
+    args:
+      profileId: alex
+  profiles.export:
+    args:
+      format: json
+  profiles.create:
+    args:
+      profile:
+        id: alex
+        name: Alex
+        email: alex@example.org
+  profiles.update:
+    args:
+      id: alex
+      profile:
+        name: Alex Lee
+  profiles.updateMany:
+    args:
+      profiles:
+      - id: alex
+        name: Alex Lee
+  profiles.updateAndRemove:
+    args:
+      id: alex
+      deletes:
+      - nickname
+      profile:
+        name: Alex Lee
+  profiles.restore:
+    args:
+      id: alex
+  profiles.replace:
+    args:
+      id: alex
+      profile:
+        name: Alex Lee
+  profiles.delete:
+    args:
+      id: alex
+  profiles.deleteMany:
+    args:
+      id:
+      - alex
+      - sam
+  profiles.optIn:
+    args:
+      id: alex
+      channels:
+      - sms
+  profiles.optOut:
+    args:
+      id: alex
+      channel:
+      - sms
+  profiles.setPrimary:
+    args:
+      id: alex
+      linkedId: alex-2
+  profiles.removePrimary:
+    args:
+      id: alex
+      linkedId: alex-2
+  profiles.link:
+    args:
+      id: alex
+      linkedId: alex-2
+  profiles.unlink:
+    args:
+      id: alex
+      linkedId: alex-2
+  profiles.removeDevice:
+    args:
+      apiSpaceId: '1024'
+      id: alex
+      deviceId: '1024'
+  profiles.checkPush:
+    args:
+      apiSpaceId: c224cf6e-4352-4b26-a71a-c9032bea7a01
+      ids:
+      - alex
+  sessions.get:
+    args:
+      id: '1024'
+  sessions.end:
+    args:
+      id: '1024'
+  chats.get:
+    args:
+      chatId: 53880d0b-de0f-48b0-8d68-17d9400fea02
+  chats.listParticipants:
+    args:
+      chatId: 53880d0b-de0f-48b0-8d68-17d9400fea02
+  chats.listMessages:
+    args:
+      chatId: 53880d0b-de0f-48b0-8d68-17d9400fea02
+      limit: 50
+  chats.listEvents:
+    args:
+      chatId: 53880d0b-de0f-48b0-8d68-17d9400fea02
+      from: 0
+      limit: 50
+  chats.create:
+    args:
+      name: Order question
+      teamId: Customer_Services
+      channelId: sms
+      participants:
+      - id: alex
+        role: participant
+  chats.update:
+    args:
+      chatId: 53880d0b-de0f-48b0-8d68-17d9400fea02
+      name: Order question
+  chats.assign:
+    args:
+      chatId: 53880d0b-de0f-48b0-8d68-17d9400fea02
+      teamId: Customer_Services
+  chats.setChannel:
+    args:
+      chatId: 53880d0b-de0f-48b0-8d68-17d9400fea02
+      channelId: email
+  chats.sendMessage:
+    args:
+      chatId: 53880d0b-de0f-48b0-8d68-17d9400fea02
+      parts:
+      - name: body
+        type: text/plain
+        data: How can we help?
+  chats.sendForm:
+    args:
+      chatId: 53880d0b-de0f-48b0-8d68-17d9400fea02
+      formTemplateId: '1024'
+  chats.markMessages:
+    args:
+      chatId: 53880d0b-de0f-48b0-8d68-17d9400fea02
+      updates:
+      - messageIds:
+        - e5da0d77-7249-4d18-886d-c2d3b1126a50
+        status: read
+        timestamp: '2026-11-04T12:00:00Z'
+  chats.close:
+    args:
+      chatId: 53880d0b-de0f-48b0-8d68-17d9400fea02
+  chats.closeWithMessage:
+    args:
+      chatId: 53880d0b-de0f-48b0-8d68-17d9400fea02
+  chats.delete:
+    args:
+      chatId: 53880d0b-de0f-48b0-8d68-17d9400fea02
+  chatSettings.getTeam:
+    args:
+      teamId: Customer_Services
+  chatSettings.updateAppMessaging:
+    args:
+      teamId: Customer_Services
+      replyAs: team
+      welcomeMessage:
+        timeout: 5
+        text: Hello, how can we help?
+  chatSettings.updateTeam:
+    args:
+      teamId: Customer_Services
+      outOfHoursMessage: We are back on Monday.
+      outOfHoursMessageEnabled: true
+  chatSettings.deleteAppMessaging:
+    args:
+      teamId: Customer_Services
+  chatSettings.deleteTeamSettings:
+    args:
+      teamId: Customer_Services
+  chatSettings.deleteTeam:
+    args:
+      teamId: Customer_Services
+  presence.listAgents:
+    args:
+      id: alex
+  presence.listUsers:
+    args:
+      id: alex
+  conversations.get:
+    args:
+      conversationId: support-1
+  conversations.listParticipants:
+    args:
+      conversationId: support-1
+  conversations.listMessages:
+    args:
+      conversationId: support-1
+      limit: 50
+  conversations.listEvents:
+    args:
+      conversationId: support-1
+      from: 0
+      limit: 50
+  conversations.create:
+    args:
+      id: support-1
+      name: Support
+      roles:
+        owner:
+          canSend: true
+          canAddParticipants: true
+          canRemoveParticipants: true
+        participant:
+          canSend: true
+          canAddParticipants: false
+          canRemoveParticipants: false
+      isPublic: false
+      participants:
+      - id: alex
+        role: owner
+  conversations.update:
+    args:
+      conversationId: support-1
+      name: Support
+      roles:
+        owner:
+          canSend: true
+          canAddParticipants: true
+          canRemoveParticipants: true
+        participant:
+          canSend: true
+          canAddParticipants: false
+          canRemoveParticipants: false
+  conversations.delete:
+    args:
+      conversationId: support-1
+  conversations.addParticipants:
+    args:
+      conversationId: support-1
+      participants:
+      - id: alex
+        role: participant
+  conversations.removeParticipants:
+    args:
+      conversationId: support-1
+      id:
+      - alex
+      - sam
+  conversations.sendMessage:
+    args:
+      conversationId: support-1
+      parts:
+      - name: body
+        type: text/plain
+        data: How can we help?
+  conversations.markMessages:
+    args:
+      conversationId: support-1
+      updates:
+      - messageIds:
+        - e5da0d77-7249-4d18-886d-c2d3b1126a50
+        status: read
+        timestamp: '2026-11-04T12:00:00Z'
+  inboundRules.get:
+    args:
+      messageRulesId: '1024'
+  inboundRules.create:
+    args:
+      channel: sms
+      inbound: '447123123123'
+      keyword: HELP
+      action: replyMessage
+      actionData:
+        messageParts:
+        - type: text/plain
+          data: We will call you back.
+  inboundRules.update:
+    args:
+      messageRulesId: '1024'
+      channel: sms
+      keyword: HELP
+      action: startChat
+      actionData:
+        chatTeamId: Customer_Services
+  inboundRules.delete:
+    args:
+      messageRulesId: '1024'
+  content.upload:
+    args:
+      file:
+        base64: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==
+        filename: logo.png
+        contentType: image/png
+  content.get:
+    args:
+      fileId: '1024'
+  content.delete:
+    args:
+      fileId: '1024'
+  whatsapp.getNumber:
+    args:
+      phoneNumber: '447123123123'
+  whatsapp.addNumber:
+    args:
+      phoneNumberId: '1024'
+      wabaId: '1024'
+  whatsapp.registerNumber:
+    args:
+      phoneNumber: '447123123123'
+  whatsapp.removeNumber:
+    args:
+      phoneNumber: '447123123123'
+  whatsapp.listTemplates:
+    args:
+      wabaId: '226114410888722'
+  whatsapp.getTemplate:
+    args:
+      wabaId: '226114410888722'
+      templateId: '226114410888722'
+  phoneValidation.check:
+    args:
+      phoneNumber: '447123123123'
+  phoneValidation.start:
+    args:
+      file:
+        base64: UGhvbmUsTmFtZQo0NDcxMjMxMjMxMjMsQWxleAo=
+        filename: numbers.csv
+        contentType: text/csv
+      separator: comma
+      country: GBR
+      isHeader: true
+      isInternational: true
+      phoneField: Phone
+  phoneValidation.get:
+    args:
+      jobId: 12547
+  phoneValidation.getResult:
+    args:
+      jobId: 12547
+  analytics.getChats:
+    args:
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-01-31T00:00:00Z'
+  analytics.getConversationMessages:
+    args:
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-01-31T00:00:00Z'
+  analytics.getMessages:
+    args:
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-01-31T00:00:00Z'
+  analytics.getDeliveryTimes:
+    args:
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-01-31T00:00:00Z'
+  analytics.getSessions:
+    args:
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-01-31T00:00:00Z'
+  analytics.getInboundSms:
+    args:
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-01-31T00:00:00Z'
+  analytics.getOutboundSms:
+    args:
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-01-31T00:00:00Z'
+  analytics.getSmsClicks:
+    args:
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-01-31T00:00:00Z'
+  analytics.getSmsVerifications:
+    args:
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-01-31T00:00:00Z'
+  analytics.getWhatsappConversations:
+    args:
+      to: '2026-01-31T00:00:00Z'
+      from: '2026-01-01T00:00:00Z'
+  webhooks.get:
+    args:
+      webhookId: '1024'
+  webhooks.create:
+    args:
+      name: CRM
+      url: https://example.org/hook
+      secret: a-long-shared-secret
+      subscriptions:
+      - type: message.inbound
+        filters:
+        - name: channel
+          value: sms
+      - type: message.failed
+        filters: []
+  webhooks.update:
+    args:
+      webhookId: '1024'
+      name: CRM
+      url: https://example.org/hook
+      subscriptions:
+      - type: message.inbound
+        filters:
+        - name: channel
+          value: sms
+      - type: message.failed
+        filters: []
+  webhooks.delete:
+    args:
+      webhookId: '1024'

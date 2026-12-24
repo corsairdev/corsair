@@ -1,0 +1,2192 @@
+---
+title: "Dotdigital API: Contacts"
+sidebarTitle: "Contacts"
+description: "Dotdigital API reference for Contacts: 27 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a contact. Email starts as subscribed, and your account's opt-in settings apply.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.contacts.create({
+	identifiers: { email: 'alex@example.org' },
+	dataFields: { FIRSTNAME: 'Alex' },
+	lists: [54321],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifiers` | `object` | Yes | Identifiers this contact can be referenced by |
+| `dataFields` | `Record<string, any>` | No | Additional data fields for the contact |
+| `lists` | `number[]` | No | List IDs for the lists the contact should be added to |
+| `consentRecords` | `object[]` | No | The marketing consent records to be associated with the contact |
+
+<AccordionGroup>
+<Accordion title="identifiers full type">
+
+```text
+{
+  email?: string | null,
+  mobileNumber?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="consentRecords full type">
+
+```text
+{
+  text: string,
+  dateTimeConsented: string,
+  url: string,
+  ipAddress: string | string,
+  userAgent: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `created` | `string \| number \| boolean \| null` | No | — |
+| `updated` | `string \| number \| boolean \| null` | No | — |
+| `identifiers` | `object \| null` | No | — |
+| `dataFields` | `Record<string, any> \| null` | No | — |
+| `channelProperties` | `object \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+| `preferences` | `object[] \| null` | No | — |
+| `consentRecords` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identifiers full type">
+
+```text
+{
+  email?: string | number | boolean | null,
+  mobileNumber?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channelProperties full type">
+
+```text
+{
+  email?: {
+    emailType?: string | number | boolean | null,
+    optInType?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    openTracking?: string | number | boolean | null
+  } | null,
+  sms?: {
+    countryCode?: string | number | boolean | null,
+    status?: string | number | boolean | null
+  } | null,
+  whatsApp?: {
+    status?: string | number | boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  status?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  id?: string | number | null,
+  isOptedIn?: boolean | number | string | null,
+  publicName?: string | number | boolean | null,
+  privateName?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="consentRecords full type">
+
+```text
+{
+  text?: string | number | boolean | null,
+  dateTimeConsented?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  dateTimeCreated?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithSubscriptions
+
+`contacts.createWithSubscriptions`
+
+Create a contact and set its channel subscriptions and preferences.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.contacts.createWithSubscriptions({
+	identifiers: { email: 'alex@example.org', mobileNumber: '447123123123' },
+	channelProperties: {
+		email: { status: 'subscribed', optInType: 'double' },
+		sms: { status: 'noSubscription' },
+	},
+	preferences: [{ id: 26, isOptedIn: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifiers` | `object` | Yes | Identifiers this contact can be referenced by |
+| `dataFields` | `Record<string, any>` | No | Additional data fields for the contact |
+| `channelProperties` | `object` | No | Properties associated with each channel for a contact. For example, message format or subscription status |
+| `lists` | `number[]` | No | List IDs for the lists the contact should be added to |
+| `preferences` | `object[]` | No | Preferences you want to opt the contact into. Note: Only required for preferences and not preference categories* |
+| `consentRecords` | `object[]` | No | The marketing consent records to be associated with the contact |
+
+<AccordionGroup>
+<Accordion title="identifiers full type">
+
+```text
+{
+  email?: string | null,
+  mobileNumber?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="channelProperties full type">
+
+```text
+{
+  email?: {
+    emailType?: plainText | html,
+    optInType?: unknown | single | double | verifiedDouble,
+    status?: subscribed | unsubscribed | suppressed,
+    openTracking?: unknown | subscribed | unsubscribed
+  },
+  sms?: {
+    status?: noSubscription | subscribed | unsubscribed | suppressed
+  },
+  whatsApp?: {
+    status?: noSubscription | subscribed | unsubscribed | suppressed
+  }
+}
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  id: number,
+  isOptedIn: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="consentRecords full type">
+
+```text
+{
+  text: string,
+  dateTimeConsented: string,
+  url: string,
+  ipAddress: string | string,
+  userAgent: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `created` | `string \| number \| boolean \| null` | No | — |
+| `updated` | `string \| number \| boolean \| null` | No | — |
+| `identifiers` | `object \| null` | No | — |
+| `dataFields` | `Record<string, any> \| null` | No | — |
+| `channelProperties` | `object \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+| `preferences` | `object[] \| null` | No | — |
+| `consentRecords` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identifiers full type">
+
+```text
+{
+  email?: string | number | boolean | null,
+  mobileNumber?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channelProperties full type">
+
+```text
+{
+  email?: {
+    emailType?: string | number | boolean | null,
+    optInType?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    openTracking?: string | number | boolean | null
+  } | null,
+  sms?: {
+    countryCode?: string | number | boolean | null,
+    status?: string | number | boolean | null
+  } | null,
+  whatsApp?: {
+    status?: string | number | boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  status?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  id?: string | number | null,
+  isOptedIn?: boolean | number | string | null,
+  publicName?: string | number | boolean | null,
+  privateName?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="consentRecords full type">
+
+```text
+{
+  text?: string | number | boolean | null,
+  dateTimeConsented?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  dateTimeCreated?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.contacts.delete({ identifier: 'email', value: 'alex@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | email, mobileNumber, contactId or a custom identifier |
+| `value` | `string \| number` | Yes | The value of that identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## deleteMany
+
+`contacts.deleteMany`
+
+Delete many contacts in one job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.contacts.deleteMany({
+	contacts: [{ contactId: 35211876 }, { email: 'marcus.oldacre@emailsim.io' }, { mobileNumber: '447700900527' }, { loyaltyId: 'LOY-000433' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+(
+  {
+    contactId: number
+  } | {
+    email: string
+  } | {
+    mobileNumber: string
+  } | Record<string, string>
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleteId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get a contact by email, mobile number, contact ID or a custom identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.get({ identifier: 'email', value: 'alex@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | email, mobileNumber, contactId or a custom identifier |
+| `value` | `string \| number` | Yes | The value of that identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `created` | `string \| number \| boolean \| null` | No | — |
+| `updated` | `string \| number \| boolean \| null` | No | — |
+| `identifiers` | `object \| null` | No | — |
+| `dataFields` | `Record<string, any> \| null` | No | — |
+| `channelProperties` | `object \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+| `preferences` | `object[] \| null` | No | — |
+| `consentRecords` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identifiers full type">
+
+```text
+{
+  email?: string | number | boolean | null,
+  mobileNumber?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channelProperties full type">
+
+```text
+{
+  email?: {
+    emailType?: string | number | boolean | null,
+    optInType?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    openTracking?: string | number | boolean | null
+  } | null,
+  sms?: {
+    countryCode?: string | number | boolean | null,
+    status?: string | number | boolean | null
+  } | null,
+  whatsApp?: {
+    status?: string | number | boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  status?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  id?: string | number | null,
+  isOptedIn?: boolean | number | string | null,
+  publicName?: string | number | boolean | null,
+  privateName?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="consentRecords full type">
+
+```text
+{
+  text?: string | number | boolean | null,
+  dateTimeConsented?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  dateTimeCreated?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeletion
+
+`contacts.getDeletion`
+
+Get the progress of a contacts.deleteMany job.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.getDeletion({ deleteId: 'c4920aee-3add-44e4-b8c0-dcbfacbfee40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleteId` | `string \| number` | Yes | The delete job id you want the status for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleteId` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `deleted` | `object[] \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  requestedContacts?: number | string | null,
+  deletedContacts?: number | string | null,
+  unknownContacts?: number | string | null,
+  invalidEntries?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deleted full type">
+
+```text
+(
+  {
+    contactId?: string | number | null
+  } | {
+    email?: string | number | boolean | null
+  } | {
+    mobileNumber?: string | number | boolean | null
+  } | Record<string, string | number | boolean>
+)[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+{
+  identifier?: {
+    contactId?: string | number | null
+  } | {
+    email?: string | number | boolean | null
+  } | {
+    mobileNumber?: string | number | boolean | null
+  } | Record<string, string | number | boolean> | null,
+  failures?: {
+    failureCode?: string | number | boolean | null,
+    description?: string | number | boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getImport
+
+`contacts.getImport`
+
+Get the progress and faults of a contacts.import job.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.getImport({ importId: 'd7de900d-d337-43f6-b1e1-c8ec73e1a434' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| number` | Yes | The import id you want the status for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `created` | `object[] \| null` | No | — |
+| `updated` | `object[] \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  newContacts?: number | string | null,
+  updatedContacts?: number | string | null,
+  globallySuppressed?: number | string | null,
+  invalidEntries?: number | string | null,
+  duplicateIdentifiers?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created full type">
+
+```text
+{
+  contactId?: string | number | null,
+  identifiers?: {
+    email?: string | number | boolean | null,
+    mobileNumber?: string | number | boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="updated full type">
+
+```text
+{
+  contactId?: string | number | null,
+  identifiers?: {
+    email?: string | number | boolean | null,
+    mobileNumber?: string | number | boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+{
+  contactId?: string | number | null,
+  matchIdentifier?: string | number | boolean | null,
+  identifiers?: {
+    email?: string | number | boolean | null,
+    mobileNumber?: string | number | boolean | null
+  } | null,
+  failures?: {
+    failureCode?: string | number | boolean | null,
+    description?: string | number | boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getImportFaults
+
+`contacts.getImportFaults`
+
+Download the rejected rows of an older contact import as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.getImportFaults({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | ID returned when the contact import was started. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getScore
+
+`contacts.getScore`
+
+Get a contact's lead score.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.getScore({ contactIdentifier: 'bob@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactIdentifier` | `string \| number` | Yes | Either the contact id or email address of the contact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | — |
+| `email` | `string \| number \| boolean \| null` | No | — |
+| `dateModified` | `string \| number \| boolean \| null` | No | — |
+| `scoreLabel` | `string \| number \| boolean \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `engagement` | `number \| string \| null` | No | — |
+| `suitability` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getSubscriptions
+
+`contacts.getSubscriptions`
+
+Get a contact's subscription status and preference opt-ins.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.getSubscriptions({ email: 'alex@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| number` | Yes | The email address of the contact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `marketingPreferenceOptIns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null,
+  optInType?: string | number | boolean | null,
+  emailType?: string | number | boolean | null,
+  dataFields?: any | null,
+  status?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="marketingPreferenceOptIns full type">
+
+```text
+{
+  marketingPreferenceId?: string | number | null,
+  addressBookId?: string | number | null,
+  isOptedIn?: boolean | number | string | null,
+  dateModifed?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`contacts.import`
+
+Create or update many contacts in one job, including their subscriptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.contacts.import({
+	mergeOption: 'overwrite',
+	contacts: [{
+		matchIdentifier: 'email',
+		identifiers: { email: 'amelia.thornbury@emailsim.io', mobileNumber: '447700900184', loyaltyId: 'LOY-000184' },
+		dataFields: {
+			FIRSTNAME: 'Amelia',
+			LASTNAME: 'Thornbury',
+			GENDER: 'female',
+			POSTCODE: 'ZZ1 4AB',
+		},
+	}, {
+		matchIdentifier: 'email',
+		identifiers: { email: 'rohan.castellane@emailsim.io', mobileNumber: '447700900527', loyaltyId: 'LOY-000527' },
+		dataFields: {
+			FIRSTNAME: 'Rohan',
+			LASTNAME: 'Castellane',
+			GENDER: 'male',
+			POSTCODE: 'ZZ9 7QD',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mergeOption` | `overwrite \| overwriteIfNotEmpty \| overwriteIfEmpty` | No | Specify how the merging of new data with existing data is handled |
+| `contacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  matchIdentifier: string,
+  identifiers: {
+    contactId?: number,
+    email?: string | null,
+    mobileNumber?: string | null
+  },
+  dataFields?: Record<string, any>,
+  channelProperties?: {
+    email?: {
+      emailType?: plainText | html,
+      optInType?: unknown | single | double | verifiedDouble,
+      status?: subscribed | unsubscribed | suppressed,
+      openTracking?: unknown | subscribed | unsubscribed,
+      resubscribeOptions?: {
+        resubscribeWithNoChallenge?: boolean,
+        preferredLocale?: cs-CS | da-DA | de-DE | el-EL | en-EN | es-ES | es | fi-FI | fr-FR | hu-HU | it-IT | nl-NL | nb-NO | pl-PL | pt-PT | ru-RU | se-SE | sk-SK | tr-TR | zh-CN,
+        redirectUrlAfterChallenge?: string
+      }
+    },
+    sms?: {
+      status?: noSubscription | subscribed | unsubscribed | suppressed
+    },
+    whatsApp?: {
+      status?: noSubscription | subscribed | unsubscribed | suppressed
+    }
+  },
+  lists?: number[],
+  preferences?: {
+    id: number,
+    isOptedIn: boolean
+  }[],
+  consentRecords?: {
+    text: string,
+    dateTimeConsented: string,
+    url: string,
+    ipAddress: string | string,
+    userAgent: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts, with filters for list, segment and date. Deleted contacts are included with status deleted.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataFields` | `string[]` | No | Data fields to return, such as FIRSTNAME, or [[ALL]] for every one |
+| `include` | `(channelProperties \| lists \| preferences \| consentRecords)[]` | No | Specify additional data sets associated with the contact to include in the returned data. |
+| `createdSince` | `string` | No | Only records created from this time on, in UTC |
+| `modifiedSince` | `string` | No | Only records modified from this time on, in UTC |
+| `listId` | `string \| number` | No | Only contacts in this list |
+| `segmentId` | `string \| number` | No | Only contacts in this segment |
+| `limit` | `number` | No | Maximum number of records to retrieve per page |
+| `marker` | `string` | No | The marker in the next link of the last reply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  first?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  prev?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  next?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  last?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_items full type">
+
+```text
+{
+  contactId?: string | number | null,
+  status?: string | number | boolean | null,
+  created?: string | number | boolean | null,
+  updated?: string | number | boolean | null,
+  identifiers?: {
+    email?: string | number | boolean | null,
+    mobileNumber?: string | number | boolean | null
+  } | null,
+  dataFields?: Record<string, any> | null,
+  channelProperties?: {
+    email?: {
+      emailType?: string | number | boolean | null,
+      optInType?: string | number | boolean | null,
+      status?: string | number | boolean | null,
+      openTracking?: string | number | boolean | null
+    } | null,
+    sms?: {
+      countryCode?: string | number | boolean | null,
+      status?: string | number | boolean | null
+    } | null,
+    whatsApp?: {
+      status?: string | number | boolean | null
+    } | null
+  } | null,
+  lists?: {
+    id?: string | number | null,
+    name?: string | number | boolean | null,
+    status?: string | number | boolean | null
+  }[] | null,
+  preferences?: {
+    id?: string | number | null,
+    isOptedIn?: boolean | number | string | null,
+    publicName?: string | number | boolean | null,
+    privateName?: string | number | boolean | null
+  }[] | null,
+  consentRecords?: {
+    text?: string | number | boolean | null,
+    dateTimeConsented?: string | number | boolean | null,
+    url?: string | number | boolean | null,
+    ipAddress?: string | number | boolean | null,
+    userAgent?: string | number | boolean | null,
+    dateTimeCreated?: string | number | boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByPreference
+
+`contacts.listByPreference`
+
+List contacts opted in to a preference.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.listByPreference({ preferenceId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preferenceId` | `string \| number` | Yes | The ID of the preference to which contacts must be opted in. |
+| `minContactID` | `string \| number` | No | The minimum contact ID to query on, starting from 0 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPreferenceChanges
+
+`contacts.listPreferenceChanges`
+
+List contacts whose choice for a preference changed since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.listPreferenceChanges({ preferenceId: 1024, date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preferenceId` | `string \| number` | Yes | The ID of the preference to which contacts must be opted in. |
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `minContactID` | `string \| number` | No | The minimum contact ID to query on, starting from 0 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contact?: {
+    id?: string | number | null,
+    email?: string | number | boolean | null,
+    optInType?: string | number | boolean | null,
+    emailType?: string | number | boolean | null,
+    dataFields?: any | null,
+    status?: string | number | boolean | null
+  } | null,
+  marketingPreferenceOptIns?: {
+    marketingPreferenceId?: string | number | null,
+    addressBookId?: string | number | null,
+    isOptedIn?: boolean | number | string | null,
+    dateModifed?: string | number | boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPreferences
+
+`contacts.listPreferences`
+
+List preferences with a contact's choices.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.listPreferences({ contactIdentifier: 'alex@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactIdentifier` | `string \| number` | Yes | Either the contact id or email address of the contact |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  publicName?: string | number | boolean | null,
+  privateName?: string | number | boolean | null,
+  isPreference?: boolean | number | string | null,
+  order?: string | number | boolean | null,
+  isPublic?: boolean | number | string | null,
+  categoryId?: string | number | null,
+  preferenceCount?: number | string | null,
+  created?: string | number | boolean | null,
+  lastModified?: string | number | boolean | null,
+  preferences?: {
+    id?: string | number | null,
+    publicName?: string | number | boolean | null,
+    privateName?: string | number | boolean | null,
+    isPreference?: boolean | number | string | null,
+    order?: string | number | boolean | null,
+    isPublic?: boolean | number | string | null,
+    categoryId?: string | number | null,
+    preferenceCount?: number | string | null,
+    created?: string | number | boolean | null,
+    lastModified?: string | number | boolean | null,
+    isOptedIn?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScoreChanges
+
+`contacts.listScoreChanges`
+
+List lead scores that changed since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.listScoreChanges({ date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  scoreLabel?: string | number | boolean | null,
+  score?: number | string | null,
+  engagement?: number | string | null,
+  suitability?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScores
+
+`contacts.listScores`
+
+List the lead scores of contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.listScores({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  scoreLabel?: string | number | boolean | null,
+  score?: number | string | null,
+  engagement?: number | string | null,
+  suitability?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSuppressed
+
+`contacts.listSuppressed`
+
+List contacts suppressed since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.listSuppressed({ date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  suppressedContact?: {
+    id?: string | number | null,
+    email?: string | number | boolean | null,
+    optInType?: string | number | boolean | null,
+    emailType?: string | number | boolean | null,
+    dataFields?: any | null,
+    status?: string | number | boolean | null
+  } | null,
+  dateRemoved?: string | number | boolean | null,
+  reason?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUnsubscribed
+
+`contacts.listUnsubscribed`
+
+List contacts who unsubscribed since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.contacts.listUnsubscribed({ date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  suppressedContact?: {
+    id?: string | number | null,
+    email?: string | number | boolean | null,
+    optInType?: string | number | boolean | null,
+    emailType?: string | number | boolean | null,
+    dataFields?: any | null,
+    status?: string | number | boolean | null
+  } | null,
+  dateRemoved?: string | number | boolean | null,
+  reason?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`contacts.replace`
+
+Replace a contact. Identifiers, data fields, lists and preferences you leave out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.contacts.replace({
+	identifier: 'email',
+	value: 'alex@example.org',
+	identifiers: { email: 'amelia.thornbury@emailsim.io', mobileNumber: '447700900184', loyaltyId: 'LOY-000184' },
+	dataFields: {
+		FIRSTNAME: 'Amelia',
+		LASTNAME: 'Thornbury',
+		GENDER: 'female',
+		LOYALTYTIER: 'Platinum',
+	},
+	lists: [345579, 345612],
+	preferences: [{ id: 1021, isOptedIn: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | email, mobileNumber, contactId or a custom identifier |
+| `value` | `string \| number` | Yes | The value of that identifier |
+| `identifiers` | `object` | Yes | Identifiers this contact can be referenced by |
+| `dataFields` | `Record<string, any>` | No | Additional data fields for the contact |
+| `channelProperties` | `object` | No | Properties associated with each channel for a contact. For example, message format or subscription status |
+| `lists` | `number[]` | No | List IDs for the lists the contact should be added to |
+| `preferences` | `object[]` | No | Preferences you want to opt the contact into. Note: Only required for preferences and not preference categories* |
+
+<AccordionGroup>
+<Accordion title="identifiers full type">
+
+```text
+{
+  email?: string | null,
+  mobileNumber?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="channelProperties full type">
+
+```text
+{
+  email?: {
+    emailType?: plainText | html,
+    optInType?: unknown | single | double | verifiedDouble,
+    status?: subscribed | unsubscribed | suppressed,
+    openTracking?: unknown | subscribed | unsubscribed,
+    resubscribeOptions?: {
+      resubscribeWithNoChallenge?: boolean,
+      preferredLocale?: cs-CS | da-DA | de-DE | el-EL | en-EN | es-ES | es | fi-FI | fr-FR | hu-HU | it-IT | nl-NL | nb-NO | pl-PL | pt-PT | ru-RU | se-SE | sk-SK | tr-TR | zh-CN,
+      redirectUrlAfterChallenge?: string
+    }
+  },
+  sms?: {
+    status?: noSubscription | subscribed | unsubscribed | suppressed
+  },
+  whatsApp?: {
+    status?: noSubscription | subscribed | unsubscribed | suppressed
+  }
+}
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  id: number,
+  isOptedIn: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `created` | `string \| number \| boolean \| null` | No | — |
+| `updated` | `string \| number \| boolean \| null` | No | — |
+| `identifiers` | `object \| null` | No | — |
+| `dataFields` | `Record<string, any> \| null` | No | — |
+| `channelProperties` | `object \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+| `preferences` | `object[] \| null` | No | — |
+| `consentRecords` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identifiers full type">
+
+```text
+{
+  email?: string | number | boolean | null,
+  mobileNumber?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channelProperties full type">
+
+```text
+{
+  email?: {
+    emailType?: string | number | boolean | null,
+    optInType?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    openTracking?: string | number | boolean | null
+  } | null,
+  sms?: {
+    countryCode?: string | number | boolean | null,
+    status?: string | number | boolean | null
+  } | null,
+  whatsApp?: {
+    status?: string | number | boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  status?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  id?: string | number | null,
+  isOptedIn?: boolean | number | string | null,
+  publicName?: string | number | boolean | null,
+  privateName?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="consentRecords full type">
+
+```text
+{
+  text?: string | number | boolean | null,
+  dateTimeConsented?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  dateTimeCreated?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resubscribe
+
+`contacts.resubscribe`
+
+Resubscribe an unsubscribed contact. Dotdigital emails them to confirm.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.contacts.resubscribe({
+	unsubscribedContact: {
+		email: 'john.smith@emailsim.io',
+		dataFields: [{ key: 'FIRSTNAME', value: 'Nelson' }, { key: 'LASTNAME', value: 'Redeker' }],
+	},
+	preferredLocale: 'de-DE',
+	returnUrlToUseIfChallenged: 'https://www.mywebsite.com/news',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unsubscribedContact` | `object` | Yes | Details of the contact to be resubscribed |
+| `preferredLocale` | `cs-CS \| da-DA \| de-DE \| el-EL \| en-EN \| es-ES \| es \| fi-FI \| fr-FR \| hu-HU \| it-IT \| nl-NL \| nb-NO \| pl-PL \| pt-PT \| ru-RU \| se-SE \| sk-SK \| tr-TR \| zh-CN` | No | The language code for the language you would like the resubscribe request email to be sent to the contact in |
+| `returnUrlToUseIfChallenged` | `string` | No | The URL you would like to redirect challenged contacts to after they have completed their resubscription |
+
+<AccordionGroup>
+<Accordion title="unsubscribedContact full type">
+
+```text
+{
+  email: string,
+  dataFields?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null,
+  optInType?: string | number | boolean | null,
+  emailType?: string | number | boolean | null,
+  dataFields?: any | null,
+  status?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resubscribeWithoutConfirmation
+
+`contacts.resubscribeWithoutConfirmation`
+
+Resubscribe an unsubscribed contact without asking them to confirm. Only use it with proof of consent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.contacts.resubscribeWithoutConfirmation({
+	unsubscribedContact: {
+		email: 'john.smith@emailsim.io',
+		dataFields: [{ key: 'FIRSTNAME', value: 'Nelson' }, { key: 'LASTNAME', value: 'Redeker' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unsubscribedContact` | `object` | Yes | Details of the contact to be resubscribed |
+
+<AccordionGroup>
+<Accordion title="unsubscribedContact full type">
+
+```text
+{
+  email: string,
+  dataFields?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null,
+  optInType?: string | number | boolean | null,
+  emailType?: string | number | boolean | null,
+  dataFields?: any | null,
+  status?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPreferences
+
+`contacts.setPreferences`
+
+Opt a contact in to or out of preferences.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.contacts.setPreferences({
+	contactIdentifier: 'alex@example.org',
+	preferences: [{
+		id: 14,
+		isPreference: false,
+		preferences: [{ id: 26, isPreference: true, isOptedIn: true }, { id: 19, isPreference: true, isOptedIn: false }],
+	}, { id: 1027, isPreference: true, isOptedIn: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactIdentifier` | `string \| number` | Yes | Either the contact id or email address of the contact |
+| `preferences` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  id: number,
+  isPreference: boolean,
+  isOptedIn?: boolean,
+  preferences?: {
+    id: number,
+    isPreference: boolean,
+    isOptedIn: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## suppress
+
+`contacts.suppress`
+
+Suppress many contacts, so they get no more email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.contacts.suppress({
+	contacts: [{ id: 123 }, { email: 'bob.smith@emailsim.co' }, { email: 'unknown@emailsim.co' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | The contacts to be unsubscribed, identify them with either id or email address |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: number,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppressed` | `object[] \| null` | No | — |
+| `notFound` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suppressed full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notFound full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsubscribe
+
+`contacts.unsubscribe`
+
+Unsubscribe a contact from the whole account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.contacts.unsubscribe({ email: 'john.smith@emailsim.io' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address of the contact to unsubscribe |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppressedContact` | `object \| null` | No | — |
+| `dateRemoved` | `string \| number \| boolean \| null` | No | — |
+| `reason` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suppressedContact full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null,
+  optInType?: string | number | boolean | null,
+  emailType?: string | number | boolean | null,
+  dataFields?: any | null,
+  status?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change the values you pass for a contact, or create it if it is new.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.contacts.update({
+	identifier: 'email',
+	value: 'alex@example.org',
+	identifiers: { mobileNumber: '447700900184', loyaltyId: 'LOY-000184' },
+	dataFields: {
+		FIRSTNAME: 'Amelia',
+		LASTNAME: 'Thornbury',
+		GENDER: 'female',
+		POSTCODE: 'ZZ1 4AB',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | email, mobileNumber, contactId or a custom identifier |
+| `value` | `string \| number` | Yes | The value of that identifier |
+| `mergeOption` | `overwrite \| overwrite-if-not-empty \| overwrite-if-empty` | No | Set the behavior of how the new data should be merged into existing contacts. |
+| `identifiers` | `object` | No | Identifiers this contact can be referenced by |
+| `dataFields` | `Record<string, any>` | No | Additional data fields for the contact |
+| `lists` | `number[]` | No | List IDs for the lists the contact should be added to |
+| `consentRecords` | `object[]` | No | The marketing consent records to be associated with the contact |
+
+<AccordionGroup>
+<Accordion title="identifiers full type">
+
+```text
+{
+  email?: string | null,
+  mobileNumber?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="consentRecords full type">
+
+```text
+{
+  text: string,
+  dateTimeConsented: string,
+  url: string,
+  ipAddress: string | string,
+  userAgent: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `created` | `string \| number \| boolean \| null` | No | — |
+| `updated` | `string \| number \| boolean \| null` | No | — |
+| `identifiers` | `object \| null` | No | — |
+| `dataFields` | `Record<string, any> \| null` | No | — |
+| `channelProperties` | `object \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+| `preferences` | `object[] \| null` | No | — |
+| `consentRecords` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identifiers full type">
+
+```text
+{
+  email?: string | number | boolean | null,
+  mobileNumber?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channelProperties full type">
+
+```text
+{
+  email?: {
+    emailType?: string | number | boolean | null,
+    optInType?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    openTracking?: string | number | boolean | null
+  } | null,
+  sms?: {
+    countryCode?: string | number | boolean | null,
+    status?: string | number | boolean | null
+  } | null,
+  whatsApp?: {
+    status?: string | number | boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  status?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  id?: string | number | null,
+  isOptedIn?: boolean | number | string | null,
+  publicName?: string | number | boolean | null,
+  privateName?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="consentRecords full type">
+
+```text
+{
+  text?: string | number | boolean | null,
+  dateTimeConsented?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  dateTimeCreated?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSubscriptions
+
+`contacts.updateSubscriptions`
+
+Change a contact with its channel subscriptions and preferences. It can resubscribe someone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.contacts.updateSubscriptions({
+	identifier: 'email',
+	value: 'alex@example.org',
+	channelProperties: {
+		email: {
+			resubscribeOptions: { resubscribeWithNoChallenge: false, preferredLocale: 'en-EN' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | email, mobileNumber, contactId or a custom identifier |
+| `value` | `string \| number` | Yes | The value of that identifier |
+| `mergeOption` | `overwrite \| overwrite-if-not-empty \| overwrite-if-empty` | No | Set the behavior of how the new data should be merged into existing contacts. |
+| `identifiers` | `object` | No | Identifiers this contact can be referenced by |
+| `dataFields` | `Record<string, any>` | No | Additional data fields for the contact |
+| `channelProperties` | `object` | No | Properties associated with each channel for a contact. For example, message format or subscription status |
+| `lists` | `number[]` | No | List IDs for the lists the contact should be added to |
+| `preferences` | `object[]` | No | Preferences you want to opt the contact into. Note: Only required for preferences and not preference categories* |
+| `consentRecords` | `object[]` | No | The marketing consent records to be associated with the contact |
+
+<AccordionGroup>
+<Accordion title="identifiers full type">
+
+```text
+{
+  email?: string | null,
+  mobileNumber?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="channelProperties full type">
+
+```text
+{
+  email?: {
+    emailType?: plainText | html,
+    optInType?: unknown | single | double | verifiedDouble,
+    status?: subscribed | unsubscribed | suppressed,
+    openTracking?: unknown | subscribed | unsubscribed,
+    resubscribeOptions?: {
+      resubscribeWithNoChallenge?: boolean,
+      preferredLocale?: cs-CS | da-DA | de-DE | el-EL | en-EN | es-ES | es | fi-FI | fr-FR | hu-HU | it-IT | nl-NL | nb-NO | pl-PL | pt-PT | ru-RU | se-SE | sk-SK | tr-TR | zh-CN,
+      redirectUrlAfterChallenge?: string
+    }
+  },
+  sms?: {
+    status?: noSubscription | subscribed | unsubscribed | suppressed
+  },
+  whatsApp?: {
+    status?: noSubscription | subscribed | unsubscribed | suppressed
+  }
+}
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  id: number,
+  isOptedIn: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="consentRecords full type">
+
+```text
+{
+  text: string,
+  dateTimeConsented: string,
+  url: string,
+  ipAddress: string | string,
+  userAgent: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `created` | `string \| number \| boolean \| null` | No | — |
+| `updated` | `string \| number \| boolean \| null` | No | — |
+| `identifiers` | `object \| null` | No | — |
+| `dataFields` | `Record<string, any> \| null` | No | — |
+| `channelProperties` | `object \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+| `preferences` | `object[] \| null` | No | — |
+| `consentRecords` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identifiers full type">
+
+```text
+{
+  email?: string | number | boolean | null,
+  mobileNumber?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channelProperties full type">
+
+```text
+{
+  email?: {
+    emailType?: string | number | boolean | null,
+    optInType?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    openTracking?: string | number | boolean | null
+  } | null,
+  sms?: {
+    countryCode?: string | number | boolean | null,
+    status?: string | number | boolean | null
+  } | null,
+  whatsApp?: {
+    status?: string | number | boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  status?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  id?: string | number | null,
+  isOptedIn?: boolean | number | string | null,
+  publicName?: string | number | boolean | null,
+  privateName?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="consentRecords full type">
+
+```text
+{
+  text?: string | number | boolean | null,
+  dateTimeConsented?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  dateTimeCreated?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,602 @@
+---
+title: "Dotdigital webhooks: Presence"
+sidebarTitle: "Presence"
+description: "Dotdigital webhooks for Presence: 3 events with payload and response types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital webhooks reference](/plugins/dotdigital/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Available
+
+`presence.available`
+
+An agent became available.
+
+**Payload:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  eventId?: string | null,
+  name: string,
+  timestamp?: string | null,
+  profileId?: string | null,
+  payload?: {
+    id?: string | number | null,
+    profileId?: string | null,
+    conversationId?: string | null,
+    chatId?: string | null,
+    teamId?: string | null,
+    channelId?: string | null,
+    channel?: string | null,
+    status?: string | null,
+    direction?: string | null,
+    role?: string | null,
+    body?: string | null,
+    from?: {
+      profileId?: string | null
+    } | null,
+    messageParts?: {
+      name?: string | null,
+      type?: string | null,
+      url?: string | null,
+      data?: string | Record<string, any> | null,
+      size?: number | null
+    }[] | null,
+    parts?: {
+      name?: string | null,
+      type?: string | null,
+      url?: string | null,
+      data?: string | Record<string, any> | null,
+      size?: number | null
+    }[] | null,
+    details?: {
+      channel?: string | null,
+      reason?: string | null
+    } | null,
+    request?: {
+      channel?: string | null,
+      to?: {
+        id?: string | number | null,
+        profileId?: string | null
+      } | null
+    } | null,
+    context?: {
+      from?: {
+        id?: string | number | null,
+        profileId?: string | null
+      } | null,
+      conversationId?: string | null,
+      chatId?: string | null,
+      teamId?: string | null,
+      direction?: string | null
+    } | null,
+    correlation?: {
+      channel?: string | null,
+      messageId?: string | null
+    } | null
+  } | null
+} | {
+  eventId?: string | null,
+  name: string,
+  timestamp?: string | null,
+  profileId?: string | null,
+  payload?: {
+    id?: string | number | null,
+    profileId?: string | null,
+    conversationId?: string | null,
+    chatId?: string | null,
+    teamId?: string | null,
+    channelId?: string | null,
+    channel?: string | null,
+    status?: string | null,
+    direction?: string | null,
+    role?: string | null,
+    body?: string | null,
+    from?: {
+      profileId?: string | null
+    } | null,
+    messageParts?: {
+      name?: string | null,
+      type?: string | null,
+      url?: string | null,
+      data?: string | Record<string, any> | null,
+      size?: number | null
+    }[] | null,
+    parts?: {
+      name?: string | null,
+      type?: string | null,
+      url?: string | null,
+      data?: string | Record<string, any> | null,
+      size?: number | null
+    }[] | null,
+    details?: {
+      channel?: string | null,
+      reason?: string | null
+    } | null,
+    request?: {
+      channel?: string | null,
+      to?: {
+        id?: string | number | null,
+        profileId?: string | null
+      } | null
+    } | null,
+    context?: {
+      from?: {
+        id?: string | number | null,
+        profileId?: string | null
+      } | null,
+      conversationId?: string | null,
+      chatId?: string | null,
+      teamId?: string | null,
+      direction?: string | null
+    } | null,
+    correlation?: {
+      channel?: string | null,
+      messageId?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: message.sent | message.sentRequest | message.delivered | message.read | message.expired | message.failed | message.inbound | interaction.click | complaint.received | profile.create | profile.update | profile.delete | profile.undelete | profile.devicesUpdated | facebook.optin | conversation.create | conversation.update | conversation.delete | conversation.undelete | conversation.participantAdded | conversation.participantUpdated | conversation.participantDeleted | conversationMessage.sent | conversationMessage.delivered | conversationMessage.read | chat.create | chat.update | chat.channelUpdated | chat.teamChanged | chat.status | chat.closed | chat.delete | chat.participantAdded | chat.participantRemoved | chatMessage.sent | chatMessage.delivered | chatMessage.read | session.sessionStarted | presence.available | presence.away | presence.offline,
+  items: {
+    event: string,
+    eventId?: string | null,
+    timestamp?: string | null,
+    id?: string | number | null,
+    messageId?: string | null,
+    profileId?: string | null,
+    conversationId?: string | null,
+    chatId?: string | null,
+    teamId?: string | null,
+    channel?: string | null,
+    status?: string | null,
+    direction?: string | null,
+    role?: string | null,
+    reason?: string | null,
+    message?: {
+      from?: {
+      } | null,
+      body?: string | null,
+      parts?: {
+        name?: string | null,
+        type?: string | null,
+        url?: string | null,
+        data?: string | Record<string, any> | null,
+        size?: number | null
+      }[] | null
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+dotdigital({
+    webhookHooks: {
+        presence: {
+            available: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Away
+
+`presence.away`
+
+An agent went away.
+
+**Payload:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  eventId?: string | null,
+  name: string,
+  timestamp?: string | null,
+  profileId?: string | null,
+  payload?: {
+    id?: string | number | null,
+    profileId?: string | null,
+    conversationId?: string | null,
+    chatId?: string | null,
+    teamId?: string | null,
+    channelId?: string | null,
+    channel?: string | null,
+    status?: string | null,
+    direction?: string | null,
+    role?: string | null,
+    body?: string | null,
+    from?: {
+      profileId?: string | null
+    } | null,
+    messageParts?: {
+      name?: string | null,
+      type?: string | null,
+      url?: string | null,
+      data?: string | Record<string, any> | null,
+      size?: number | null
+    }[] | null,
+    parts?: {
+      name?: string | null,
+      type?: string | null,
+      url?: string | null,
+      data?: string | Record<string, any> | null,
+      size?: number | null
+    }[] | null,
+    details?: {
+      channel?: string | null,
+      reason?: string | null
+    } | null,
+    request?: {
+      channel?: string | null,
+      to?: {
+        id?: string | number | null,
+        profileId?: string | null
+      } | null
+    } | null,
+    context?: {
+      from?: {
+        id?: string | number | null,
+        profileId?: string | null
+      } | null,
+      conversationId?: string | null,
+      chatId?: string | null,
+      teamId?: string | null,
+      direction?: string | null
+    } | null,
+    correlation?: {
+      channel?: string | null,
+      messageId?: string | null
+    } | null
+  } | null
+} | {
+  eventId?: string | null,
+  name: string,
+  timestamp?: string | null,
+  profileId?: string | null,
+  payload?: {
+    id?: string | number | null,
+    profileId?: string | null,
+    conversationId?: string | null,
+    chatId?: string | null,
+    teamId?: string | null,
+    channelId?: string | null,
+    channel?: string | null,
+    status?: string | null,
+    direction?: string | null,
+    role?: string | null,
+    body?: string | null,
+    from?: {
+      profileId?: string | null
+    } | null,
+    messageParts?: {
+      name?: string | null,
+      type?: string | null,
+      url?: string | null,
+      data?: string | Record<string, any> | null,
+      size?: number | null
+    }[] | null,
+    parts?: {
+      name?: string | null,
+      type?: string | null,
+      url?: string | null,
+      data?: string | Record<string, any> | null,
+      size?: number | null
+    }[] | null,
+    details?: {
+      channel?: string | null,
+      reason?: string | null
+    } | null,
+    request?: {
+      channel?: string | null,
+      to?: {
+        id?: string | number | null,
+        profileId?: string | null
+      } | null
+    } | null,
+    context?: {
+      from?: {
+        id?: string | number | null,
+        profileId?: string | null
+      } | null,
+      conversationId?: string | null,
+      chatId?: string | null,
+      teamId?: string | null,
+      direction?: string | null
+    } | null,
+    correlation?: {
+      channel?: string | null,
+      messageId?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: message.sent | message.sentRequest | message.delivered | message.read | message.expired | message.failed | message.inbound | interaction.click | complaint.received | profile.create | profile.update | profile.delete | profile.undelete | profile.devicesUpdated | facebook.optin | conversation.create | conversation.update | conversation.delete | conversation.undelete | conversation.participantAdded | conversation.participantUpdated | conversation.participantDeleted | conversationMessage.sent | conversationMessage.delivered | conversationMessage.read | chat.create | chat.update | chat.channelUpdated | chat.teamChanged | chat.status | chat.closed | chat.delete | chat.participantAdded | chat.participantRemoved | chatMessage.sent | chatMessage.delivered | chatMessage.read | session.sessionStarted | presence.available | presence.away | presence.offline,
+  items: {
+    event: string,
+    eventId?: string | null,
+    timestamp?: string | null,
+    id?: string | number | null,
+    messageId?: string | null,
+    profileId?: string | null,
+    conversationId?: string | null,
+    chatId?: string | null,
+    teamId?: string | null,
+    channel?: string | null,
+    status?: string | null,
+    direction?: string | null,
+    role?: string | null,
+    reason?: string | null,
+    message?: {
+      from?: {
+      } | null,
+      body?: string | null,
+      parts?: {
+        name?: string | null,
+        type?: string | null,
+        url?: string | null,
+        data?: string | Record<string, any> | null,
+        size?: number | null
+      }[] | null
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+dotdigital({
+    webhookHooks: {
+        presence: {
+            away: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Offline
+
+`presence.offline`
+
+An agent went offline.
+
+**Payload:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  eventId?: string | null,
+  name: string,
+  timestamp?: string | null,
+  profileId?: string | null,
+  payload?: {
+    id?: string | number | null,
+    profileId?: string | null,
+    conversationId?: string | null,
+    chatId?: string | null,
+    teamId?: string | null,
+    channelId?: string | null,
+    channel?: string | null,
+    status?: string | null,
+    direction?: string | null,
+    role?: string | null,
+    body?: string | null,
+    from?: {
+      profileId?: string | null
+    } | null,
+    messageParts?: {
+      name?: string | null,
+      type?: string | null,
+      url?: string | null,
+      data?: string | Record<string, any> | null,
+      size?: number | null
+    }[] | null,
+    parts?: {
+      name?: string | null,
+      type?: string | null,
+      url?: string | null,
+      data?: string | Record<string, any> | null,
+      size?: number | null
+    }[] | null,
+    details?: {
+      channel?: string | null,
+      reason?: string | null
+    } | null,
+    request?: {
+      channel?: string | null,
+      to?: {
+        id?: string | number | null,
+        profileId?: string | null
+      } | null
+    } | null,
+    context?: {
+      from?: {
+        id?: string | number | null,
+        profileId?: string | null
+      } | null,
+      conversationId?: string | null,
+      chatId?: string | null,
+      teamId?: string | null,
+      direction?: string | null
+    } | null,
+    correlation?: {
+      channel?: string | null,
+      messageId?: string | null
+    } | null
+  } | null
+} | {
+  eventId?: string | null,
+  name: string,
+  timestamp?: string | null,
+  profileId?: string | null,
+  payload?: {
+    id?: string | number | null,
+    profileId?: string | null,
+    conversationId?: string | null,
+    chatId?: string | null,
+    teamId?: string | null,
+    channelId?: string | null,
+    channel?: string | null,
+    status?: string | null,
+    direction?: string | null,
+    role?: string | null,
+    body?: string | null,
+    from?: {
+      profileId?: string | null
+    } | null,
+    messageParts?: {
+      name?: string | null,
+      type?: string | null,
+      url?: string | null,
+      data?: string | Record<string, any> | null,
+      size?: number | null
+    }[] | null,
+    parts?: {
+      name?: string | null,
+      type?: string | null,
+      url?: string | null,
+      data?: string | Record<string, any> | null,
+      size?: number | null
+    }[] | null,
+    details?: {
+      channel?: string | null,
+      reason?: string | null
+    } | null,
+    request?: {
+      channel?: string | null,
+      to?: {
+        id?: string | number | null,
+        profileId?: string | null
+      } | null
+    } | null,
+    context?: {
+      from?: {
+        id?: string | number | null,
+        profileId?: string | null
+      } | null,
+      conversationId?: string | null,
+      chatId?: string | null,
+      teamId?: string | null,
+      direction?: string | null
+    } | null,
+    correlation?: {
+      channel?: string | null,
+      messageId?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: message.sent | message.sentRequest | message.delivered | message.read | message.expired | message.failed | message.inbound | interaction.click | complaint.received | profile.create | profile.update | profile.delete | profile.undelete | profile.devicesUpdated | facebook.optin | conversation.create | conversation.update | conversation.delete | conversation.undelete | conversation.participantAdded | conversation.participantUpdated | conversation.participantDeleted | conversationMessage.sent | conversationMessage.delivered | conversationMessage.read | chat.create | chat.update | chat.channelUpdated | chat.teamChanged | chat.status | chat.closed | chat.delete | chat.participantAdded | chat.participantRemoved | chatMessage.sent | chatMessage.delivered | chatMessage.read | session.sessionStarted | presence.available | presence.away | presence.offline,
+  items: {
+    event: string,
+    eventId?: string | null,
+    timestamp?: string | null,
+    id?: string | number | null,
+    messageId?: string | null,
+    profileId?: string | null,
+    conversationId?: string | null,
+    chatId?: string | null,
+    teamId?: string | null,
+    channel?: string | null,
+    status?: string | null,
+    direction?: string | null,
+    role?: string | null,
+    reason?: string | null,
+    message?: {
+      from?: {
+      } | null,
+      body?: string | null,
+      parts?: {
+        name?: string | null,
+        type?: string | null,
+        url?: string | null,
+        data?: string | Record<string, any> | null,
+        size?: number | null
+      }[] | null
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+dotdigital({
+    webhookHooks: {
+        presence: {
+            offline: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

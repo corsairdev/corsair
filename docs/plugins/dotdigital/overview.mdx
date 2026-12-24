@@ -1,0 +1,165 @@
+---
+title: "Dotdigital plugin"
+sidebarTitle: "Overview"
+description: "Manage contacts, lists, email and SMS campaigns, and send messages by email, SMS, WhatsApp or push. Read campaign results and run customer chats."
+---
+
+Use **Dotdigital** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an API user in Dotdigital, then enter its email address, its password and your region here.
+
+1. In Dotdigital, open **Settings &gt; Access &gt; API users** and select **New user**. Dotdigital fills in an email address that ends in `@apiconnector.com`.
+2. Set a password and save. The rate limiting scheme can stay on **Tiered**.
+3. Your region is the first part of the API endpoint on the same page: `r1` for Europe, `r2` for North America, `r3` for Asia Pacific. You can also paste the whole endpoint.
+
+Campaigns are created as drafts. Sending, enrolling in programs, consent changes and edits to campaigns that may be in use ask for approval. Creating or changing a contact, or adding it to a list, can still start a program or a welcome email that you set up in Dotdigital.
+
+Contact lists are called address books in some fields, and a segment ID works in their place. Calls that return many rows take `select` and `skip`, or `limit` and the `marker` from the last reply. Dates in a path are plain dates, such as `2026-01-31`. Mobile numbers have a country code and no plus sign, such as `447123123123`.
+
+Phone number checks are a paid Dotdigital service, so each one asks for approval. Marketing email is a public preview at Dotdigital and can change.
+
+**Webhooks.** Corsair can create the webhook for you. To do it by hand, use `webhooks.create` with the URL from Corsair and a secret of at least 16 characters, and save the same secret here. Single events work best. In a batch, the first event decides which trigger runs, and `items` holds them all. Automatic setup leaves out agent presence, session starts and send requests, which are frequent.
+
+[API reference](https://marketing.developer.dotdigital.com/reference)
+
+**What you get:**
+
+- 289 typed API operations
+- 41 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/dotdigital better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/dotdigital better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/dotdigital better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/dotdigital better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { dotdigital } from '@corsair-dev/dotdigital';
+
+export const corsair = createCorsair({
+	plugins: [
+		dotdigital({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Dotdigital credentials for the selected tenant and account. Supply `api_key`, `username`, `region`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+dotdigital({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'dotdigital',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get contacts changed since a date**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dotdigital.api.contacts.list({
+	modifiedSince: '2026-11-01T00:00:00Z',
+	include: ['lists'],
+	limit: 50,
+});
+```
+
+
+**Add a contact to a list**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dotdigital.api.contacts.create({
+	identifiers: { email: 'alex@example.org' },
+	dataFields: { FIRSTNAME: 'Alex' },
+	lists: [54321],
+});
+```
+
+
+See the full list on the [API](/plugins/dotdigital/api) page.
+
+## Webhooks
+
+This plugin registers **41** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/dotdigital/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/dotdigital/api">
+    Every `dotdigital.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/dotdigital/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

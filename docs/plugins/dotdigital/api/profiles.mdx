@@ -1,0 +1,786 @@
+---
+title: "Dotdigital API: Profiles"
+sidebarTitle: "Profiles"
+description: "Dotdigital API reference for Profiles: 21 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkPush
+
+`profiles.checkPush`
+
+Check which profiles have devices that can get push messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.profiles.checkPush({
+	apiSpaceId: 'c224cf6e-4352-4b26-a71a-c9032bea7a01',
+	ids: ['alex'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiSpaceId` | `string \| number` | Yes | The API space id |
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  pushDevicesCount?: number | string | null,
+  fcm?: (string | number | boolean)[] | null,
+  apns?: (string | number | boolean)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`profiles.create`
+
+Create a messaging profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.profiles.create({
+	profile: { id: 'alex', name: 'Alex', email: 'alex@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_systemProfile` | `boolean \| number \| string \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+| `_lastActivityOn` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`profiles.delete`
+
+Delete a profile, and with forget all its data in other services.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.profiles.delete({ id: 'alex' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the profile |
+| `forget` | `boolean` | No | Indicates whether this delete shoudl ripple out to all services to delete their data relating to the profile |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMany
+
+`profiles.deleteMany`
+
+Delete many profiles.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.profiles.deleteMany({
+	id: ['alex', 'sam'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `(string \| number)[]` | Yes | The ids of the profiles to delete, e.g. ?id=profile1&id=profile2 |
+
+
+
+**Output:** `null`
+
+
+---
+
+## export
+
+`profiles.export`
+
+Download profiles as a JSON or CSV file.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.profiles.export({ format: 'json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | See https://www.npmjs.com/package/mongo-querystring for export query syntax. |
+| `format` | `json \| csv` | Yes | The format to export profile data in |
+| `fields` | `string[]` | No | The list of fields to export, in order (only used for csv exports) |
+| `fieldSeparator` | `string` | No | The character to delimit each field (only used for csv exports) |
+| `includeHeaders` | `boolean` | No | Whether to include the field names as a header (only used for csv exports) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`profiles.get`
+
+Get a messaging profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.profiles.get({ id: 'alex' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the profile |
+| `includeDeleted` | `boolean` | No | Indicates whether deleted profiles should be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_systemProfile` | `boolean \| number \| string \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+| `_lastActivityOn` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## getDefaultOptIns
+
+`profiles.getDefaultOptIns`
+
+Get the default opt-in of new profiles for each channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.profiles.getDefaultOptIns({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+## link
+
+`profiles.link`
+
+Link another profile to this primary profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.profiles.link({ id: 'alex', linkedId: 'alex-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the profile |
+| `linkedId` | `string \| number` | Yes | The id of the profile to link with |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_systemProfile` | `boolean \| number \| string \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+| `_lastActivityOn` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`profiles.list`
+
+Find messaging profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.profiles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | The profile id to be retrieved |
+| `includeDevices` | `boolean` | No | Retrieves the device details associated with the profile, such as browsers and mobile devices |
+| `includeSessions` | `boolean` | No | Includes details of the App Messaging sessions that the profile has |
+| `fields` | `string` | No | Limits the fields returned by the query to one or more specific field names |
+| `includeDeleted` | `boolean` | No | Includes deleted profiles in the result |
+| `includeSystem` | `boolean` | No | Includes system profiles in the result |
+| `limit` | `number` | No | Limits the number of results returned |
+| `schemaOnly` | `boolean` | No | Returns the schema of a sample of profiles |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  _createdOn?: string | number | boolean | null,
+  _systemProfile?: boolean | number | string | null,
+  _createdBy?: string | number | boolean | null,
+  _updatedOn?: string | number | boolean | null,
+  _updatedBy?: string | number | boolean | null,
+  _lastActivityOn?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMessages
+
+`profiles.listMessages`
+
+List the messages sent to and received from a profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.profiles.listMessages({ profileId: 'alex' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string \| number` | Yes | The id of the profile |
+| `channelId` | `string \| number` | No | The id of the channel the message was sent or received on |
+| `direction` | `inbound \| outbound` | No | The direction of the message |
+| `from` | `string` | No | The date (in UTC, ISO 8601 format) to query backwards from |
+| `limit` | `number` | No | Maximum number of results to return |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  messageId?: string | number | null,
+  submittedOn?: string | number | boolean | null,
+  profileId?: string | number | null,
+  channelId?: string | number | null,
+  direction?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  message?: {
+    title?: string | number | boolean | null,
+    body?: string | number | boolean | null,
+    channelData?: Record<string, any> | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## optIn
+
+`profiles.optIn`
+
+Opt a profile in to channels, so it can be messaged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.profiles.optIn({
+	id: 'alex',
+	channels: ['sms'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the profile |
+| `channels` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_systemProfile` | `boolean \| number \| string \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+| `_lastActivityOn` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## optOut
+
+`profiles.optOut`
+
+Opt a profile out of channels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.profiles.optOut({
+	id: 'alex',
+	channel: ['sms'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the profile |
+| `channel` | `string[]` | Yes | Channel to opt profile out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_systemProfile` | `boolean \| number \| string \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+| `_lastActivityOn` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## removeDevice
+
+`profiles.removeDevice`
+
+Remove a profile's device and end its sessions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.profiles.removeDevice({ apiSpaceId: '1024', id: 'alex', deviceId: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiSpaceId` | `string \| number` | Yes | The API space id |
+| `id` | `string \| number` | Yes | The id of the profile |
+| `deviceId` | `string \| number` | Yes | The id of the device |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removePrimary
+
+`profiles.removePrimary`
+
+Remove a profile's link to its primary profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.profiles.removePrimary({ id: 'alex', linkedId: 'alex-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the profile |
+| `linkedId` | `string \| number` | Yes | The id of the profile to link with |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_systemProfile` | `boolean \| number \| string \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+| `_lastActivityOn` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## replace
+
+`profiles.replace`
+
+Replace a profile. Values you leave out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.profiles.replace({
+	id: 'alex',
+	profile: { name: 'Alex Lee' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the profile |
+| `profile` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_systemProfile` | `boolean \| number \| string \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+| `_lastActivityOn` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## restore
+
+`profiles.restore`
+
+Restore a deleted profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.profiles.restore({ id: 'alex' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the profile |
+| `undelete` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_systemProfile` | `boolean \| number \| string \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+| `_lastActivityOn` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## setPrimary
+
+`profiles.setPrimary`
+
+Link a profile to the primary profile of the same person.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.profiles.setPrimary({ id: 'alex', linkedId: 'alex-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the profile |
+| `linkedId` | `string \| number` | Yes | The id of the profile to link with |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_systemProfile` | `boolean \| number \| string \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+| `_lastActivityOn` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## unlink
+
+`profiles.unlink`
+
+Remove a linked profile from this primary profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.profiles.unlink({ id: 'alex', linkedId: 'alex-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the profile |
+| `linkedId` | `string \| number` | Yes | The id of the profile to link with |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_systemProfile` | `boolean \| number \| string \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+| `_lastActivityOn` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`profiles.update`
+
+Change some values of a profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.profiles.update({
+	id: 'alex',
+	profile: { name: 'Alex Lee' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the profile |
+| `allowcreate` | `boolean` | No | Indicates whether this patch request create a new profile if there is no profile to patch |
+| `profile` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_systemProfile` | `boolean \| number \| string \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+| `_lastActivityOn` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## updateAndRemove
+
+`profiles.updateAndRemove`
+
+Change a profile and delete some of its values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.profiles.updateAndRemove({
+	id: 'alex',
+	deletes: ['nickname'],
+	profile: { name: 'Alex Lee' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id of the profile |
+| `deletes` | `string[]` | Yes | List of properties that should be deleted from profile during patch |
+| `profile` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `_createdOn` | `string \| number \| boolean \| null` | No | — |
+| `_systemProfile` | `boolean \| number \| string \| null` | No | — |
+| `_createdBy` | `string \| number \| boolean \| null` | No | — |
+| `_updatedOn` | `string \| number \| boolean \| null` | No | — |
+| `_updatedBy` | `string \| number \| boolean \| null` | No | — |
+| `_lastActivityOn` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## updateMany
+
+`profiles.updateMany`
+
+Create or change many profiles.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.profiles.updateMany({
+	profiles: [{ id: 'alex', name: 'Alex Lee' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
