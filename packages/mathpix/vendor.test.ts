@@ -251,6 +251,12 @@ it('refuses unsafe combinations before billing and reports only the field path',
 			files: [{ source_uri: url, destination_uri: 's3://bucket/out/' }],
 		}).success,
 	).toBe(false);
+	// Adding paid files to a job needs the approval jobs.submit asks for.
+	for (const extra of [{ job_id: 'open-job' }, { custom_id: 'contract-1' }])
+		expect(
+			schemas['files.submitUri'].input.safeParse({ source_uri: url, ...extra })
+				.success,
+		).toBe(false);
 	expect(
 		schemas['documents.submitUrl'].input.safeParse({ url, callback_url: url })
 			.success,

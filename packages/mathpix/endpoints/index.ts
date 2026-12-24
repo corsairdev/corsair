@@ -519,9 +519,12 @@ const operations = {
 		'read',
 	),
 	'files.submitUri': operation(
-		z.strictObject({ ...uriFields }).refine(checkFile, { path: ['job_id'] }),
+		// Joining a job adds paid work to it, so that goes through jobs.submit.
+		z
+			.strictObject(uriFields)
+			.omit({ job_id: true, custom_id: true }),
 		z.object({ file_id: text }),
-		'Submit a public HTTPS or connected bucket URI. Use idempotencyKey for standalone requests. First Files API tier costs $0.0015 per page. Poll files.get before files.download.',
+		'Submit one public HTTPS or connected bucket URI. To add files to a job, use jobs.submit. Pass idempotencyKey to avoid a repeated charge. First Files API tier costs $0.0015 per page. Poll files.get before files.download.',
 		({ idempotencyKey, ...body }) => ({
 			method: 'POST',
 			path: 'files/v1/uri',
