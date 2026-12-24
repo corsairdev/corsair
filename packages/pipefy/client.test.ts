@@ -257,12 +257,18 @@ it('does not pass off a refusal as done', async () => {
 	mock.mockResolvedValueOnce(
 		Response.json({ data: { updateFieldsValues: answer } }),
 	);
-	expect(
-		await api.cards.updateFields({
+	const refused = await api.cards
+		.updateFields({
 			nodeId: '1',
 			values: [{ fieldId: 'due', value: ['soon'] }],
-		}),
-	).toEqual(answer);
+		})
+		.then(
+			() => new Error('no failure'),
+			(e) => e,
+		);
+	expect(refused.message).toContain('all or a part of this');
+	expect(refused.message).toContain('Check due.');
+	expect(refused.message).not.toContain('is not a date');
 	mock.mockResolvedValueOnce(Response.json({ data: { card: null } }));
 	await expect(api.cards.get({ id: '1' })).rejects.toMatchObject({
 		status: 404,
@@ -349,4 +355,36 @@ it('sends a file only to Pipefy storage and says when it did not arrive', async 
 	await expect(api.files.upload({ organizationId: '2', file })).rejects.toThrow(
 		'did not arrive',
 	);
+});
+
+it('hides what the address and headers of a webhook or automation hold', async () => {
+	const api = app();
+	mock.mockResolvedValueOnce(token());
+	const url = 'https://example.org/hook?token=private';
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: { pipe: { id: '1', webhooks: [{ id: '2', url }] } },
+		}),
+	);
+	expect(await api.webhooks.list({ pipeId: '1' })).toEqual({
+		id: '1',
+		webhooks: [{ id: '2', url: 'https://example.org/hook?token=[set]' }],
+	});
+	const action_params = { url, headers: '{"X-Token":"private"}' };
+	mock.mockResolvedValueOnce(
+		Response.json({ data: { automation: { id: '3', action_params } } }),
+	);
+	expect(await api.automations.get({ id: '3' })).toMatchObject({
+		action_params: {
+			url: 'https://example.org/hook?token=[set]',
+			headers: '[set]',
+		},
+	});
+	await expect(
+		api.webhooks.update({
+			id: '2',
+			url: 'https://example.org/hook?token=[set]',
+		}),
+	).rejects.toThrow('stands for a value');
+	expect(mock).toHaveBeenCalledTimes(3);
 });

@@ -4,7 +4,9 @@ import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { pipefy, pipefyEndpointSchemas } from './index';
+import type { Route } from './transport';
 
 type Id = keyof typeof pipefyEndpointSchemas;
 type Case = {

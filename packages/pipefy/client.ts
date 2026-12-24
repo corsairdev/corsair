@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { FileInput } from 'corsair/http';
 import { ApiError, resolveFileInput } from 'corsair/http';
+import { hidden, refuseHidden } from './address';
 import type { Document } from './documents';
 import { documents } from './documents';
 import { routes } from './endpoints/routes';
@@ -108,9 +109,11 @@ function failed(
 	id: string,
 	status: number,
 	text: string,
+	// Any part of a reply; only plain words are repeated.
 	code?: unknown,
 	fields: readonly string[] = [],
 ) {
+	// Codes and names come from the reply.
 	const plain = (value: unknown) => /^[\w.[\]-]{1,96}$/.test(String(value));
 	const named = fields.filter(plain).slice(0, 12);
 	const write = (routes[id as Id]?.riskLevel ?? 'read') !== 'read';
@@ -214,6 +217,22 @@ function tidy(value: unknown): unknown {
 	);
 }
 
+/** Webhooks and automations call addresses that can carry a token, as can their headers. */
+function masked(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(masked);
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([name, inner]) => [
+			name,
+			name === 'url'
+				? hidden(inner)
+				: name === 'headers' && inner
+					? '[set]'
+					: masked(inner),
+		]),
+	);
+}
+
 /** The path of an error in the tidied reply. */
 function where(path: unknown, list: boolean) {
 	if (!Array.isArray(path)) return;
@@ -247,10 +266,21 @@ function result(id: Id, document: Document, reply: unknown) {
 				`Pipefy ${id}: the answer has an unexpected shape.${routes[id].riskLevel === 'read' ? '' : caution}`,
 			);
 	}
-	const { success, errors: listed, userErrors } = Object(value);
-	if (success === false && ![listed, userErrors].some((v) => v?.length))
-		throw failed(id, 422, 'Pipefy answered that it did not do this');
-	const tidied = tidy(value);
+	const { success, emailSent, errors: listed, userErrors } = Object(value);
+	const told = [listed, userErrors].filter(Array.isArray).flat();
+	if (success === false || (emailSent === false && told.length))
+		throw failed(
+			id,
+			422,
+			told.length
+				? 'Pipefy refused all or a part of this. Look at the record before you try again'
+				: 'Pipefy answered that it did not do this',
+			undefined,
+			told.flatMap((error) => Object(error).field ?? []).map(String),
+		);
+	const tidied = /^(webhooks|automations)\./.test(id)
+		? masked(tidy(value))
+		: tidy(value);
 	const plain = Array.isArray(tidied) ? { items: tidied } : tidied;
 	// Parts this account may not see come back empty, with the reason beside them.
 	const named = new Set<string>();
@@ -270,12 +300,14 @@ function result(id: Id, document: Document, reply: unknown) {
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { key, clientId } = JSON.parse(resolved);
 	const document: Document = documents[id];
+	if (/^(webhooks|automations)\./.test(id)) refuseHidden(args);
 	const { file: input, ...rest } = args;
 	const upload =
 		id === 'files.upload'
 			? // The input schema of this operation is FileInputSchema.
 				await resolveFileInput(input as FileInput, {
 					maxBytes: 100 * 1024 * 1024,
+					httpsOnly: true,
 				})
 			: undefined;
 	const values: Loose = upload
@@ -310,7 +342,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			document,
 			await run(
 				id,
-				{ ...routes[id], body: 'json', whole: true },
+				// Pipefy lists what this account may not see beside what it may.
+				{ ...routes[id], body: 'json', whole: true, mixed: true },
 				{
 					base: 'https://api.pipefy.com',
 					headers: { Authorization: `Bearer ${token}` },
