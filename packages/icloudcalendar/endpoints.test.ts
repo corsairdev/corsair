@@ -962,6 +962,7 @@ describe('what the catalog says', () => {
 		const bad = api.events.create({
 			title: '',
 			start: '2026-01-01',
+			// unknown: a wrong value on purpose, as a JavaScript caller could send it.
 			alerts: ['soon' as unknown as number],
 		});
 		await expect(bad).rejects.toThrow(/title: .*alerts\.0: /);

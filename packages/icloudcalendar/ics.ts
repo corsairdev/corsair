@@ -258,13 +258,16 @@ const keyOf = (when: When, fallback: Zone) =>
 /** The values of EXDATE or RDATE, of which one property can hold several. */
 function listed(part: Part, name: string, file: File): When[] {
 	return part.getAllProperties(name).flatMap((property) =>
-		property.getValues().flatMap((value: unknown) => {
-			if (value instanceof ICAL.Time) return [whenOf(property, file, value)];
-			// RDATE can also give a period. Its start is what counts here.
-			if (value instanceof ICAL.Period)
-				return [whenOf(property, file, value.start)];
-			return [];
-		}),
+		// unknown: ical.js types these as any. Each kind is told apart right below.
+		property
+			.getValues()
+			.flatMap((value: unknown) => {
+				if (value instanceof ICAL.Time) return [whenOf(property, file, value)];
+				// RDATE can also give a period. Its start is what counts here.
+				if (value instanceof ICAL.Period)
+					return [whenOf(property, file, value.start)];
+				return [];
+			}),
 	);
 }
 

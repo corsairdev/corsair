@@ -467,7 +467,7 @@ export const events = {
 				reason: string;
 				eventId: string | null;
 			}[] = [];
-			let refusal: unknown;
+			let refusal: ApiError | ICloudCalendarError | undefined;
 			await inBatches(parts, async (part) => {
 				const title = String(
 					whole(part.file).part.getFirstPropertyValue('summary') ?? '',

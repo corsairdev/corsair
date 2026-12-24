@@ -154,7 +154,10 @@ async function readText(request: DavRequest, response: Response) {
 	return Buffer.concat(chunks).toString('utf8');
 }
 
-/** A write that ended without a clear answer: iCloud may have saved it all the same. */
+/**
+ * A write that ended without a clear answer: iCloud may have saved it all the same.
+ * unknown: callers pass what they caught, which JavaScript lets be anything.
+ */
 export const mayHaveLanded = (error: unknown) =>
 	(error instanceof ICloudCalendarError && error.code === 'network') ||
 	(error instanceof ApiError && (error.status >= 500 || error.status < 400));
