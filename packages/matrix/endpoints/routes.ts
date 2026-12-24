@@ -652,8 +652,9 @@ export const routes = {
 		method: 'GET',
 		path: '/_matrix/client/v3/pushers',
 		description:
-			'List where your push notifications go. The push keys are left out.',
+			'List where your push notifications go. The push keys are left out. Keys in an address show as ***.',
 		riskLevel: 'read',
+		mask: true,
 		hide: ['pushers[].pushkey'],
 	},
 	'devices.list': {

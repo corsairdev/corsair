@@ -194,6 +194,34 @@ it('says a change was accepted when only its reply is unreadable', async () => {
 	}
 });
 
+it('takes a refusal that comes with HTTP 200 as a refusal', async () => {
+	for (const { id, args } of [reading, changing]) {
+		mock.mockResolvedValueOnce(
+			Response.json({
+				...{ errcode: 'M_FORBIDDEN', error: 'private text' },
+				success: false,
+			}),
+		);
+		const refused = call(id, args);
+		await expect(refused).rejects.toThrow(
+			/was not accepted|not allowed|refused/,
+		);
+		await expect(refused).rejects.not.toThrow('private');
+	}
+});
+
+it('hides keys in saved addresses', async () => {
+	const address = 'https://user:pass@example.com/hook?token=private&other#part';
+	mock.mockResolvedValueOnce(
+		Response.json({ pushers: [{ app_id: 'a', data: { url: address } }] }),
+	);
+	const reply = JSON.stringify(
+		await call('pushers.list', wire.find((c) => c.id === 'pushers.list')!.args),
+	);
+	expect(reply).toContain('https://***@example.com/hook?token=***&***#part');
+	expect(reply).not.toMatch(/private|pass|other/);
+});
+
 it('refuses an empty object where the vendor always sends a result', async () => {
 	mock.mockResolvedValueOnce(Response.json({}));
 	await expect(

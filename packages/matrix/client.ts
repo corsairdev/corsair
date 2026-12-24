@@ -16,6 +16,8 @@ export type Route = {
 	type?: string;
 	/** Response format when it isn't JSON. */
 	accept?: string;
+	/** The operation reads or saves addresses that can carry a key. */
+	mask?: true;
 	/** The whole request body is the input field "body". */
 	whole?: true;
 	/** Body values this operation always sends. */
@@ -179,6 +181,41 @@ function hideSecrets(places: readonly string[] | undefined, data: unknown) {
 	return data;
 }
 
+// The query and the sign-in part of an address can hold a key.
+const hidden = '***';
+
+function maskAddress(address: string) {
+	if (!/^https?:\/\//i.test(address)) return address;
+	return address.replace(/^([^/]*\/\/)[^/?#]*@/, '$1' + hidden + '@').replace(
+		/\?[^#]*/,
+		(query) =>
+			'?' +
+			query
+				.slice(1)
+				.split('&')
+				.map((part) =>
+					part.includes('=') ? part.split('=', 1)[0] + '=' + hidden : hidden,
+				)
+				.join('&'),
+	);
+}
+
+function maskAddresses(on: true | undefined, data: unknown): unknown {
+	if (!on) return data;
+	if (typeof data === 'string') return maskAddress(data);
+	if (Array.isArray(data)) return data.map((item) => maskAddresses(on, item));
+	if (!isRecord(data)) return data;
+	return Object.fromEntries(
+		Object.entries(data).map(([name, value]) => [
+			name,
+			maskAddresses(on, value),
+		]),
+	);
+}
+
+// A refusal can come with HTTP 200. Its code is what tells it from room content.
+const failed = (data: unknown) => errorCode(data) !== undefined;
+
 function segment(name: string, value: unknown) {
 	// The server answers a repeated transaction ID without doing the work twice.
 	if (name === 'txnId' && value === undefined) return randomUUID();
@@ -245,6 +282,12 @@ export async function send(
 	args: Args,
 ): Promise<unknown> {
 	const route: Route = routes[id];
+	if (route.mask && /https?:\/\/[^\s"]*\*\*\*/i.test(JSON.stringify(args)))
+		throw new Error(
+			'Matrix ' +
+				id +
+				': an address still has hidden parts (***). Give the whole address.',
+		);
 	const auth = JSON.parse(resolved) as Auth;
 	const rest: Args = { ...args };
 	const take = (name: string) => {
@@ -277,6 +320,7 @@ export async function send(
 		if (route.upload) {
 			const { file } = await resolveFileInput(fields.file as FileInput, {
 				maxBytes: 100 * 1024 * 1024,
+				httpsOnly: true,
 			});
 			headers['Content-Type'] = file.type;
 			url.searchParams.set('filename', file.name);
@@ -286,9 +330,12 @@ export async function send(
 			body = JSON.stringify(route.whole ? args.body : fields);
 		}
 	}
-	return hideSecrets(
-		route.hide,
-		await deliver(id, url, { method: route.method, headers, body }),
+	return maskAddresses(
+		route.mask,
+		hideSecrets(
+			route.hide,
+			await deliver(id, url, { method: route.method, headers, body }),
+		),
 	);
 }
 
@@ -369,6 +416,7 @@ export async function deliver(
 	const data = parse(text);
 	if (!response.ok)
 		throw refuse(response.status, errorCode(data), retryAfter(response, data));
+	if (failed(data)) throw refuse(400, errorCode(data));
 	if (data === undefined)
 		throw new Error(
 			route.riskLevel === 'read'
