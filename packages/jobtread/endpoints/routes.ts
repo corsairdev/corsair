@@ -659,7 +659,8 @@ export const routes = {
 		type: 'account',
 		force: { notify: false },
 		riskLevel: 'write',
-		description: 'Creates a customer or vendor without notifying the team.',
+		description:
+			'Creates a customer or vendor without notifying the team. Automations set up in JobTread can run and may message the customer.',
 	},
 	'accounts.update': {
 		kind: 'update',
@@ -668,7 +669,7 @@ export const routes = {
 		force: { notify: false },
 		riskLevel: 'write',
 		description:
-			'Updates a customer or vendor without notifying the team. Only the fields you send change.',
+			'Updates a customer or vendor without notifying the team. Only the fields you send change. Automations set up in JobTread can run and may message the customer.',
 	},
 	'accounts.delete': {
 		kind: 'run',
@@ -682,21 +683,24 @@ export const routes = {
 		type: 'account',
 		force: { notify: true },
 		riskLevel: 'destructive',
-		description: 'Creates a customer or vendor and notifies the team.',
+		description:
+			'Creates a customer or vendor and notifies the team. Automations set up in JobTread can run and may message the customer.',
 	},
 	'contacts.create': {
 		kind: 'create',
 		field: 'createContact',
 		type: 'contact',
 		riskLevel: 'write',
-		description: 'Creates a contact.',
+		description:
+			'Creates a contact. Automations set up in JobTread can run and may message the customer.',
 	},
 	'contacts.update': {
 		kind: 'update',
 		field: 'updateContact',
 		type: 'contact',
 		riskLevel: 'write',
-		description: 'Updates a contact. Only the fields you send change.',
+		description:
+			'Updates a contact. Only the fields you send change. Automations set up in JobTread can run and may message the customer.',
 	},
 	'contacts.delete': {
 		kind: 'run',
@@ -710,14 +714,15 @@ export const routes = {
 		type: 'location',
 		riskLevel: 'write',
 		description:
-			'Adds a job site address to a customer or vendor. A job needs one.',
+			'Adds a job site address to a customer or vendor. A job needs one. Automations set up in JobTread can run and may message the customer.',
 	},
 	'locations.update': {
 		kind: 'update',
 		field: 'updateLocation',
 		type: 'location',
 		riskLevel: 'write',
-		description: 'Updates a location. Only the fields you send change.',
+		description:
+			'Updates a location. Only the fields you send change. Automations set up in JobTread can run and may message the customer.',
 	},
 	'locations.delete': {
 		kind: 'run',
@@ -731,7 +736,7 @@ export const routes = {
 		type: 'job',
 		riskLevel: 'write',
 		description:
-			'Creates a job at a location. For a new customer, create the customer, then the location, then the job. Leave costs and tasks out, or copy them from another job.',
+			'Creates a job at a location. For a new customer, create the customer, then the location, then the job. Leave costs and tasks out, or copy them from another job. The schedule starts unpublished. jobs.setSchedulePublished shows it to customers and vendors. Automations set up in JobTread can run and may message the customer.',
 	},
 	'jobs.update': {
 		kind: 'update',
@@ -739,7 +744,7 @@ export const routes = {
 		type: 'job',
 		riskLevel: 'write',
 		description:
-			'Updates a job. Only the fields you send change. Use jobs.replaceBudget for the budget and jobs.setSchedulePublished for the schedule.',
+			'Updates a job. Only the fields you send change. Use jobs.replaceBudget for the budget and jobs.setSchedulePublished for the schedule. Automations set up in JobTread can run and may message the customer.',
 	},
 	'jobs.delete': {
 		kind: 'run',
@@ -753,7 +758,7 @@ export const routes = {
 		type: 'job',
 		riskLevel: 'destructive',
 		description:
-			'Replaces the whole budget of a job. Lines you leave out are removed.',
+			'Replaces the whole budget of a job. Lines you leave out are removed. Automations set up in JobTread can run and may message the customer.',
 	},
 	'jobs.setSchedulePublished': {
 		kind: 'update',
@@ -761,7 +766,7 @@ export const routes = {
 		type: 'job',
 		riskLevel: 'destructive',
 		description:
-			'Publishes or hides the job schedule. A published schedule is visible to customers and vendors on the job.',
+			'Publishes or hides the job schedule. A published schedule is visible to customers and vendors on the job. Automations set up in JobTread can run and may message the customer.',
 	},
 	'jobs.renameArea': {
 		kind: 'run',
@@ -796,7 +801,7 @@ export const routes = {
 		force: { notify: false },
 		riskLevel: 'write',
 		description:
-			'Creates a schedule task or to-do without notifying anyone. Give targetType and targetId to put it on a job.',
+			'Creates a schedule task or to-do without notifying anyone. Give targetType and targetId to put it on a job. Automations set up in JobTread can run and may message the customer.',
 	},
 	'tasks.update': {
 		kind: 'update',
@@ -805,7 +810,7 @@ export const routes = {
 		force: { notify: false },
 		riskLevel: 'write',
 		description:
-			'Updates a task without notifying anyone. Tasks that depend on it move too, unless updateDependentTasks is false.',
+			'Updates a task without notifying anyone. Tasks that depend on it move too, unless updateDependentTasks is false. Automations set up in JobTread can run and may message the customer.',
 	},
 	'tasks.delete': {
 		kind: 'run',
@@ -821,7 +826,7 @@ export const routes = {
 		force: { notify: true },
 		riskLevel: 'destructive',
 		description:
-			'Creates a task and notifies the people assigned, who can be customers or vendors.',
+			'Creates a task and notifies the people assigned, who can be customers or vendors. Automations set up in JobTread can run and may message the customer.',
 	},
 	'tasks.updateAndNotify': {
 		kind: 'update',
@@ -830,7 +835,7 @@ export const routes = {
 		force: { notify: true },
 		riskLevel: 'destructive',
 		description:
-			'Updates a task and notifies the people assigned, who can be customers or vendors.',
+			'Updates a task and notifies the people assigned, who can be customers or vendors. Automations set up in JobTread can run and may message the customer.',
 	},
 	'tasks.replaceSubtasks': {
 		kind: 'update',
@@ -838,14 +843,15 @@ export const routes = {
 		type: 'task',
 		riskLevel: 'destructive',
 		description:
-			'Replaces the checklist of a task. Items you leave out are removed.',
+			'Replaces the checklist of a task. Items you leave out are removed. Automations set up in JobTread can run and may message the customer.',
 		force: { notify: false },
 	},
 	'tasks.createFromBudget': {
 		kind: 'run',
 		field: 'createTasksFromBudget',
 		riskLevel: 'write',
-		description: 'Creates schedule tasks from the budget of a job.',
+		description:
+			'Creates schedule tasks from the budget of a job. Automations set up in JobTread can run and may message the customer.',
 	},
 	'tasks.notifyAssignees': {
 		kind: 'run',
@@ -887,7 +893,7 @@ export const routes = {
 		force: { notify: false, grantAccess: false },
 		riskLevel: 'write',
 		description:
-			'Copies the tasks of a template to a job, customer or organization without notifying anyone.',
+			'Copies the tasks of a template to a job, customer or organization without notifying anyone. Automations set up in JobTread can run and may message the customer.',
 	},
 	'taskTemplates.copyToTargetAndNotify': {
 		kind: 'run',
@@ -895,7 +901,7 @@ export const routes = {
 		force: { notify: true },
 		riskLevel: 'destructive',
 		description:
-			'Copies the tasks of a template to a job, customer or organization and notifies the people assigned. grantAccess also lets them see it.',
+			'Copies the tasks of a template to a job, customer or organization and notifies the people assigned. grantAccess also lets them see it. Automations set up in JobTread can run and may message the customer.',
 	},
 	'taskTypes.create': {
 		kind: 'create',
@@ -1116,7 +1122,7 @@ export const routes = {
 		type: 'document',
 		riskLevel: 'write',
 		description:
-			'Creates a draft estimate, invoice, bill, order or bid request. Nothing is sent until documents.send.',
+			'Creates a draft estimate, invoice, bill, order or bid request. Nothing is sent until documents.send. Use documents.update for a scheduled document that sends itself. Automations set up in JobTread can run and may message the customer.',
 	},
 	'documents.update': {
 		kind: 'update',
@@ -1124,7 +1130,7 @@ export const routes = {
 		type: 'document',
 		riskLevel: 'destructive',
 		description:
-			'Updates an estimate, invoice, bill or order. Setting status approves, denies or issues it, lineItems replaces every line, and notify tells the team.',
+			'Updates an estimate, invoice, bill or order. Setting status approves, denies or issues it, lineItems replaces every line, and notify tells the team. Automations set up in JobTread can run and may message the customer.',
 	},
 	'documents.delete': {
 		kind: 'run',
@@ -1156,7 +1162,8 @@ export const routes = {
 		field: 'createDocumentRecipient',
 		type: 'documentRecipient',
 		riskLevel: 'destructive',
-		description: 'Adds a recipient to a document, who can then open it.',
+		description:
+			'Adds a recipient to a document, who can then open it. Automations set up in JobTread can run and may message the customer.',
 	},
 	'documentRecipients.update': {
 		kind: 'update',
@@ -1164,7 +1171,7 @@ export const routes = {
 		type: 'documentRecipient',
 		riskLevel: 'destructive',
 		description:
-			'Updates a document recipient. The signature fields sign the document in their name.',
+			'Updates a document recipient. The signature fields sign the document in their name. Automations set up in JobTread can run and may message the customer.',
 	},
 	'documentRecipients.delete': {
 		kind: 'run',
@@ -1200,14 +1207,15 @@ export const routes = {
 		type: 'payment',
 		riskLevel: 'destructive',
 		description:
-			'Records a payment that was made or received. No money moves. attemptAutoMatch applies it to an open document.',
+			'Records a payment that was made or received. No money moves. attemptAutoMatch applies it to an open document. Automations set up in JobTread can run and may message the customer.',
 	},
 	'payments.update': {
 		kind: 'update',
 		field: 'updatePayment',
 		type: 'payment',
 		riskLevel: 'destructive',
-		description: 'Updates a recorded payment.',
+		description:
+			'Updates a recorded payment. Automations set up in JobTread can run and may message the customer.',
 	},
 	'payments.delete': {
 		kind: 'run',
@@ -1220,14 +1228,16 @@ export const routes = {
 		field: 'createDocumentPayment',
 		type: 'documentPayment',
 		riskLevel: 'destructive',
-		description: 'Applies part of a recorded payment to a document.',
+		description:
+			'Applies part of a recorded payment to a document. Automations set up in JobTread can run and may message the customer.',
 	},
 	'documentPayments.update': {
 		kind: 'update',
 		field: 'updateDocumentPayment',
 		type: 'documentPayment',
 		riskLevel: 'destructive',
-		description: 'Changes how much of a payment is applied to a document.',
+		description:
+			'Changes how much of a payment is applied to a document. Automations set up in JobTread can run and may message the customer.',
 	},
 	'documentPayments.delete': {
 		kind: 'run',
@@ -1248,14 +1258,15 @@ export const routes = {
 		type: 'timeEntry',
 		riskLevel: 'write',
 		description:
-			'Records a time entry. Leave endedAt out to start a running clock.',
+			'Records a time entry. Leave endedAt out to start a running clock. Automations set up in JobTread can run and may message the customer.',
 	},
 	'timeEntries.update': {
 		kind: 'update',
 		field: 'updateTimeEntry',
 		type: 'timeEntry',
 		riskLevel: 'write',
-		description: 'Updates a time entry. endNow stops a running clock.',
+		description:
+			'Updates a time entry. endNow stops a running clock. Automations set up in JobTread can run and may message the customer.',
 	},
 	'timeEntries.delete': {
 		kind: 'run',
@@ -1269,14 +1280,16 @@ export const routes = {
 		type: 'dailyLog',
 		force: { notify: false },
 		riskLevel: 'write',
-		description: 'Creates a daily log for a job without notifying anyone.',
+		description:
+			'Creates a daily log for a job without notifying anyone. Automations set up in JobTread can run and may message the customer.',
 	},
 	'dailyLogs.update': {
 		kind: 'update',
 		field: 'updateDailyLog',
 		type: 'dailyLog',
 		riskLevel: 'write',
-		description: 'Updates a daily log. Only the fields you send change.',
+		description:
+			'Updates a daily log. Only the fields you send change. Automations set up in JobTread can run and may message the customer.',
 	},
 	'dailyLogs.delete': {
 		kind: 'run',
@@ -1290,7 +1303,8 @@ export const routes = {
 		type: 'dailyLog',
 		force: { notify: true },
 		riskLevel: 'destructive',
-		description: 'Creates a daily log and notifies the people named in it.',
+		description:
+			'Creates a daily log and notifies the people named in it. Automations set up in JobTread can run and may message the customer.',
 	},
 	'comments.create': {
 		kind: 'create',
@@ -1298,7 +1312,7 @@ export const routes = {
 		type: 'comment',
 		riskLevel: 'destructive',
 		description:
-			'Posts a comment on a job, task, document or other record. The visibility settings decide whether customers and vendors see it, and the people in assignees are notified.',
+			'Posts a comment on a job, task, document or other record. The visibility settings decide whether customers and vendors see it, and the people in assignees are notified. Automations set up in JobTread can run and may message the customer.',
 	},
 	'comments.createInternal': {
 		kind: 'create',
@@ -1312,14 +1326,15 @@ export const routes = {
 		},
 		riskLevel: 'write',
 		description:
-			'Posts a comment that only the internal team can see. Nobody is assigned.',
+			'Posts a comment that only the internal team can see. Nobody is assigned. Automations set up in JobTread can run and may message the customer.',
 	},
 	'comments.update': {
 		kind: 'update',
 		field: 'updateComment',
 		type: 'comment',
 		riskLevel: 'destructive',
-		description: 'Edits a comment or who can see it.',
+		description:
+			'Edits a comment or who can see it. Automations set up in JobTread can run and may message the customer.',
 	},
 	'comments.delete': {
 		kind: 'run',
@@ -1340,14 +1355,15 @@ export const routes = {
 		type: 'file',
 		riskLevel: 'write',
 		description:
-			'Attaches a finished upload, or a copy of an existing file, to a job, task, customer or other record. files.upload does both steps for a new file.',
+			'Attaches a finished upload, or a copy of an existing file, to a job, task, customer or other record. files.upload does both steps for a new file. Automations set up in JobTread can run and may message the customer.',
 	},
 	'files.update': {
 		kind: 'update',
 		field: 'updateFile',
 		type: 'file',
 		riskLevel: 'write',
-		description: 'Updates a file. Only the fields you send change.',
+		description:
+			'Updates a file. Only the fields you send change. Automations set up in JobTread can run and may message the customer.',
 	},
 	'files.delete': {
 		kind: 'run',
@@ -1428,7 +1444,8 @@ export const routes = {
 		type: 'form',
 		returnFields: true,
 		riskLevel: 'write',
-		description: 'Updates a form. Only the fields you send change.',
+		description:
+			'Updates a form. Only the fields you send change. Use forms.setRoles for who may fill it in or review it.',
 	},
 	'forms.delete': {
 		kind: 'run',
@@ -1436,26 +1453,37 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Deletes a form. This cannot be undone here.',
 	},
+	'forms.setRoles': {
+		kind: 'update',
+		field: 'updateForm',
+		type: 'form',
+		riskLevel: 'destructive',
+		description:
+			'Changes which roles may fill in a form or review what was sent.',
+	},
 	'formSubmissions.create': {
 		kind: 'create',
 		field: 'createFormSubmission',
 		type: 'formSubmission',
 		riskLevel: 'write',
-		description: 'Fills in a form.',
+		description:
+			'Fills in a form. Automations set up in JobTread can run and may message the customer.',
 	},
 	'formSubmissions.request': {
 		kind: 'create',
 		field: 'createFormSubmission',
 		type: 'formSubmission',
 		riskLevel: 'destructive',
-		description: 'Asks a person to fill in a form. They are notified.',
+		description:
+			'Asks a person to fill in a form. They are notified. Automations set up in JobTread can run and may message the customer.',
 	},
 	'formSubmissions.update': {
 		kind: 'update',
 		field: 'updateFormSubmission',
 		type: 'formSubmission',
 		riskLevel: 'write',
-		description: 'Updates a form submission. Only the fields you send change.',
+		description:
+			'Updates a form submission. Only the fields you send change. Automations set up in JobTread can run and may message the customer.',
 	},
 	'formSubmissions.delete': {
 		kind: 'run',
@@ -1535,7 +1563,8 @@ export const routes = {
 		field: 'createDashboard',
 		type: 'dashboard',
 		riskLevel: 'write',
-		description: 'Creates a dashboard.',
+		description:
+			'Creates a dashboard. visibleToRoleIds says which roles can see it.',
 	},
 	'dashboards.update': {
 		kind: 'update',

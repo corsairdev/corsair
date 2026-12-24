@@ -17,24 +17,24 @@ pnpm add @corsair-dev/jobtread
 | `access.list` | `jobtread.api.access.list` | `read` | Lists access entries of a job, a customer or vendor, a document or a location. |
 | `access.sendNotification` | `jobtread.api.access.sendNotification` | `destructive` | Notifies a person about a record they have access to. |
 | `account.current` | `jobtread.api.account.current` | `read` | Returns the connected user, when the grant key expires, and the organizations it can reach. |
-| `accounts.create` | `jobtread.api.accounts.create` | `write` | Creates a customer or vendor without notifying the team. |
-| `accounts.createAndNotify` | `jobtread.api.accounts.createAndNotify` | `destructive` | Creates a customer or vendor and notifies the team. |
+| `accounts.create` | `jobtread.api.accounts.create` | `write` | Creates a customer or vendor without notifying the team. Automations set up in JobTread can run and may message the customer. |
+| `accounts.createAndNotify` | `jobtread.api.accounts.createAndNotify` | `destructive` | Creates a customer or vendor and notifies the team. Automations set up in JobTread can run and may message the customer. |
 | `accounts.delete` | `jobtread.api.accounts.delete` | `destructive` | Deletes a customer or vendor with its record in JobTread. |
 | `accounts.get` | `jobtread.api.accounts.get` | `read` | Returns a customer or vendor by id. |
 | `accounts.list` | `jobtread.api.accounts.list` | `read` | Lists customers and vendors of an organization. |
-| `accounts.update` | `jobtread.api.accounts.update` | `write` | Updates a customer or vendor without notifying the team. Only the fields you send change. |
-| `comments.create` | `jobtread.api.comments.create` | `destructive` | Posts a comment on a job, task, document or other record. The visibility settings decide whether customers and vendors see it, and the people in assignees are notified. |
-| `comments.createInternal` | `jobtread.api.comments.createInternal` | `write` | Posts a comment that only the internal team can see. Nobody is assigned. |
+| `accounts.update` | `jobtread.api.accounts.update` | `write` | Updates a customer or vendor without notifying the team. Only the fields you send change. Automations set up in JobTread can run and may message the customer. |
+| `comments.create` | `jobtread.api.comments.create` | `destructive` | Posts a comment on a job, task, document or other record. The visibility settings decide whether customers and vendors see it, and the people in assignees are notified. Automations set up in JobTread can run and may message the customer. |
+| `comments.createInternal` | `jobtread.api.comments.createInternal` | `write` | Posts a comment that only the internal team can see. Nobody is assigned. Automations set up in JobTread can run and may message the customer. |
 | `comments.delete` | `jobtread.api.comments.delete` | `destructive` | Deletes a comment, with its replies unless preserveChildren is true. |
 | `comments.get` | `jobtread.api.comments.get` | `read` | Returns a comment by id. |
 | `comments.list` | `jobtread.api.comments.list` | `read` | Lists comments of an organization, a job, a customer or vendor, a document or a task. |
 | `comments.markUnread` | `jobtread.api.comments.markUnread` | `write` | Marks a comment as unread for you. |
-| `comments.update` | `jobtread.api.comments.update` | `destructive` | Edits a comment or who can see it. |
-| `contacts.create` | `jobtread.api.contacts.create` | `write` | Creates a contact. |
+| `comments.update` | `jobtread.api.comments.update` | `destructive` | Edits a comment or who can see it. Automations set up in JobTread can run and may message the customer. |
+| `contacts.create` | `jobtread.api.contacts.create` | `write` | Creates a contact. Automations set up in JobTread can run and may message the customer. |
 | `contacts.delete` | `jobtread.api.contacts.delete` | `destructive` | Deletes a contact. This cannot be undone here. |
 | `contacts.get` | `jobtread.api.contacts.get` | `read` | Returns a contact by id. |
 | `contacts.list` | `jobtread.api.contacts.list` | `read` | Lists contacts of an organization or a customer or vendor. |
-| `contacts.update` | `jobtread.api.contacts.update` | `write` | Updates a contact. Only the fields you send change. |
+| `contacts.update` | `jobtread.api.contacts.update` | `write` | Updates a contact. Only the fields you send change. Automations set up in JobTread can run and may message the customer. |
 | `costCodes.addMapping` | `jobtread.api.costCodes.addMapping` | `write` | Maps an outside name to a cost code, so imports match it. |
 | `costCodes.create` | `jobtread.api.costCodes.create` | `write` | Creates a cost code. |
 | `costCodes.delete` | `jobtread.api.costCodes.delete` | `destructive` | Deletes a cost code, or merges it into the one in mergeWithCostCodeId. |
@@ -71,13 +71,13 @@ pnpm add @corsair-dev/jobtread
 | `customFields.listValues` | `jobtread.api.customFields.listValues` | `read` | Lists custom field values of a job, a customer or vendor, a location or a contact. |
 | `customFields.removeMapping` | `jobtread.api.customFields.removeMapping` | `write` | Removes an outside name from a custom field. |
 | `customFields.update` | `jobtread.api.customFields.update` | `write` | Updates a custom field. Only the fields you send change. |
-| `dailyLogs.create` | `jobtread.api.dailyLogs.create` | `write` | Creates a daily log for a job without notifying anyone. |
-| `dailyLogs.createAndNotify` | `jobtread.api.dailyLogs.createAndNotify` | `destructive` | Creates a daily log and notifies the people named in it. |
+| `dailyLogs.create` | `jobtread.api.dailyLogs.create` | `write` | Creates a daily log for a job without notifying anyone. Automations set up in JobTread can run and may message the customer. |
+| `dailyLogs.createAndNotify` | `jobtread.api.dailyLogs.createAndNotify` | `destructive` | Creates a daily log and notifies the people named in it. Automations set up in JobTread can run and may message the customer. |
 | `dailyLogs.delete` | `jobtread.api.dailyLogs.delete` | `destructive` | Deletes a daily log. This cannot be undone here. |
 | `dailyLogs.get` | `jobtread.api.dailyLogs.get` | `read` | Returns a daily log by id. |
 | `dailyLogs.list` | `jobtread.api.dailyLogs.list` | `read` | Lists daily logs of an organization, a job or a user. |
-| `dailyLogs.update` | `jobtread.api.dailyLogs.update` | `write` | Updates a daily log. Only the fields you send change. |
-| `dashboards.create` | `jobtread.api.dashboards.create` | `write` | Creates a dashboard. |
+| `dailyLogs.update` | `jobtread.api.dailyLogs.update` | `write` | Updates a daily log. Only the fields you send change. Automations set up in JobTread can run and may message the customer. |
+| `dashboards.create` | `jobtread.api.dashboards.create` | `write` | Creates a dashboard. visibleToRoleIds says which roles can see it. |
 | `dashboards.delete` | `jobtread.api.dashboards.delete` | `destructive` | Deletes a dashboard. This cannot be undone here. |
 | `dashboards.get` | `jobtread.api.dashboards.get` | `read` | Returns a dashboard by id. |
 | `dashboards.list` | `jobtread.api.dashboards.list` | `read` | Lists dashboards of an organization. |
@@ -87,24 +87,24 @@ pnpm add @corsair-dev/jobtread
 | `dataViews.get` | `jobtread.api.dataViews.get` | `read` | Returns a data view by id. |
 | `dataViews.list` | `jobtread.api.dataViews.list` | `read` | Lists data views of an organization. |
 | `dataViews.update` | `jobtread.api.dataViews.update` | `write` | Updates a data view. Only the fields you send change. |
-| `documentPayments.create` | `jobtread.api.documentPayments.create` | `destructive` | Applies part of a recorded payment to a document. |
+| `documentPayments.create` | `jobtread.api.documentPayments.create` | `destructive` | Applies part of a recorded payment to a document. Automations set up in JobTread can run and may message the customer. |
 | `documentPayments.delete` | `jobtread.api.documentPayments.delete` | `destructive` | Removes a payment from a document. |
 | `documentPayments.get` | `jobtread.api.documentPayments.get` | `read` | Returns a document payment by id. |
 | `documentPayments.list` | `jobtread.api.documentPayments.list` | `read` | Lists document payments of an organization or a document. |
-| `documentPayments.update` | `jobtread.api.documentPayments.update` | `destructive` | Changes how much of a payment is applied to a document. |
-| `documentRecipients.create` | `jobtread.api.documentRecipients.create` | `destructive` | Adds a recipient to a document, who can then open it. |
+| `documentPayments.update` | `jobtread.api.documentPayments.update` | `destructive` | Changes how much of a payment is applied to a document. Automations set up in JobTread can run and may message the customer. |
+| `documentRecipients.create` | `jobtread.api.documentRecipients.create` | `destructive` | Adds a recipient to a document, who can then open it. Automations set up in JobTread can run and may message the customer. |
 | `documentRecipients.delete` | `jobtread.api.documentRecipients.delete` | `destructive` | Removes a recipient from a document. With deleteAce they also lose access to it. |
 | `documentRecipients.get` | `jobtread.api.documentRecipients.get` | `read` | Returns a document recipient by id. |
 | `documentRecipients.list` | `jobtread.api.documentRecipients.list` | `read` | Lists document recipients of a document. |
-| `documentRecipients.update` | `jobtread.api.documentRecipients.update` | `destructive` | Updates a document recipient. The signature fields sign the document in their name. |
+| `documentRecipients.update` | `jobtread.api.documentRecipients.update` | `destructive` | Updates a document recipient. The signature fields sign the document in their name. Automations set up in JobTread can run and may message the customer. |
 | `documents.addReference` | `jobtread.api.documents.addReference` | `write` | Links a time entry or another document to a document. |
-| `documents.create` | `jobtread.api.documents.create` | `write` | Creates a draft estimate, invoice, bill, order or bid request. Nothing is sent until documents.send. |
+| `documents.create` | `jobtread.api.documents.create` | `write` | Creates a draft estimate, invoice, bill, order or bid request. Nothing is sent until documents.send. Use documents.update for a scheduled document that sends itself. Automations set up in JobTread can run and may message the customer. |
 | `documents.delete` | `jobtread.api.documents.delete` | `destructive` | Deletes an estimate, invoice, bill or order. |
 | `documents.get` | `jobtread.api.documents.get` | `read` | Returns an estimate, invoice, bill or order. |
 | `documents.list` | `jobtread.api.documents.list` | `read` | Lists estimates, invoices, bills and orders of an organization, a job, a customer or vendor or a task. |
 | `documents.removeReference` | `jobtread.api.documents.removeReference` | `write` | Removes a link between a document and a time entry or another document. |
 | `documents.send` | `jobtread.api.documents.send` | `destructive` | Emails a document to one of its recipients. |
-| `documents.update` | `jobtread.api.documents.update` | `destructive` | Updates an estimate, invoice, bill or order. Setting status approves, denies or issues it, lineItems replaces every line, and notify tells the team. |
+| `documents.update` | `jobtread.api.documents.update` | `destructive` | Updates an estimate, invoice, bill or order. Setting status approves, denies or issues it, lineItems replaces every line, and notify tells the team. Automations set up in JobTread can run and may message the customer. |
 | `documentTemplates.create` | `jobtread.api.documentTemplates.create` | `write` | Creates a document template. |
 | `documentTemplates.delete` | `jobtread.api.documentTemplates.delete` | `destructive` | Deletes a document template. This cannot be undone here. |
 | `documentTemplates.get` | `jobtread.api.documentTemplates.get` | `read` | Returns a document template by id. |
@@ -112,11 +112,11 @@ pnpm add @corsair-dev/jobtread
 | `documentTemplates.update` | `jobtread.api.documentTemplates.update` | `write` | Updates a document template. Only the fields you send change. |
 | `events.get` | `jobtread.api.events.get` | `read` | Returns one entry of the activity history. |
 | `events.list` | `jobtread.api.events.list` | `read` | Lists the activity history of an organization, a job or a document. |
-| `files.create` | `jobtread.api.files.create` | `write` | Attaches a finished upload, or a copy of an existing file, to a job, task, customer or other record. files.upload does both steps for a new file. |
+| `files.create` | `jobtread.api.files.create` | `write` | Attaches a finished upload, or a copy of an existing file, to a job, task, customer or other record. files.upload does both steps for a new file. Automations set up in JobTread can run and may message the customer. |
 | `files.delete` | `jobtread.api.files.delete` | `destructive` | Deletes a file. This cannot be undone here. |
 | `files.download` | `jobtread.api.files.download` | `read` | Downloads a file of up to 25 MB. |
 | `files.get` | `jobtread.api.files.get` | `read` | Returns a file by id. |
-| `files.update` | `jobtread.api.files.update` | `write` | Updates a file. Only the fields you send change. |
+| `files.update` | `jobtread.api.files.update` | `write` | Updates a file. Only the fields you send change. Automations set up in JobTread can run and may message the customer. |
 | `files.upload` | `jobtread.api.files.upload` | `write` | Uploads a file of up to 25 MB and attaches it to a job, task, customer or other record. |
 | `fileTags.create` | `jobtread.api.fileTags.create` | `write` | Creates a file tag. |
 | `fileTags.delete` | `jobtread.api.fileTags.delete` | `destructive` | Deletes a file tag. This cannot be undone here. |
@@ -129,42 +129,43 @@ pnpm add @corsair-dev/jobtread
 | `forms.delete` | `jobtread.api.forms.delete` | `destructive` | Deletes a form. This cannot be undone here. |
 | `forms.get` | `jobtread.api.forms.get` | `read` | Returns a form by id. |
 | `forms.list` | `jobtread.api.forms.list` | `read` | Lists forms of an organization. |
-| `forms.update` | `jobtread.api.forms.update` | `write` | Updates a form. Only the fields you send change. |
-| `formSubmissions.create` | `jobtread.api.formSubmissions.create` | `write` | Fills in a form. |
+| `forms.setRoles` | `jobtread.api.forms.setRoles` | `destructive` | Changes which roles may fill in a form or review what was sent. |
+| `forms.update` | `jobtread.api.forms.update` | `write` | Updates a form. Only the fields you send change. Use forms.setRoles for who may fill it in or review it. |
+| `formSubmissions.create` | `jobtread.api.formSubmissions.create` | `write` | Fills in a form. Automations set up in JobTread can run and may message the customer. |
 | `formSubmissions.delete` | `jobtread.api.formSubmissions.delete` | `destructive` | Deletes a form submission. This cannot be undone here. |
 | `formSubmissions.get` | `jobtread.api.formSubmissions.get` | `read` | Returns a form submission by id. |
 | `formSubmissions.list` | `jobtread.api.formSubmissions.list` | `read` | Lists form submissions of an organization or a form. |
-| `formSubmissions.request` | `jobtread.api.formSubmissions.request` | `destructive` | Asks a person to fill in a form. They are notified. |
-| `formSubmissions.update` | `jobtread.api.formSubmissions.update` | `write` | Updates a form submission. Only the fields you send change. |
+| `formSubmissions.request` | `jobtread.api.formSubmissions.request` | `destructive` | Asks a person to fill in a form. They are notified. Automations set up in JobTread can run and may message the customer. |
+| `formSubmissions.update` | `jobtread.api.formSubmissions.update` | `write` | Updates a form submission. Only the fields you send change. Automations set up in JobTread can run and may message the customer. |
 | `formSubmitterAssignments.list` | `jobtread.api.formSubmitterAssignments.list` | `read` | Lists form submitter assignments of a form. |
 | `help.get` | `jobtread.api.help.get` | `read` | Returns one JobTread help article as text. |
 | `help.search` | `jobtread.api.help.search` | `read` | Searches the JobTread help articles. |
-| `jobs.create` | `jobtread.api.jobs.create` | `write` | Creates a job at a location. For a new customer, create the customer, then the location, then the job. Leave costs and tasks out, or copy them from another job. |
+| `jobs.create` | `jobtread.api.jobs.create` | `write` | Creates a job at a location. For a new customer, create the customer, then the location, then the job. Leave costs and tasks out, or copy them from another job. The schedule starts unpublished. jobs.setSchedulePublished shows it to customers and vendors. Automations set up in JobTread can run and may message the customer. |
 | `jobs.delete` | `jobtread.api.jobs.delete` | `destructive` | Deletes a job with its budget, schedule and files. |
 | `jobs.deleteArea` | `jobtread.api.jobs.deleteArea` | `destructive` | Deletes an area of a job. Budget lines in it move to the replacement area you give. |
 | `jobs.get` | `jobtread.api.jobs.get` | `read` | Returns a job. Ask for documents, tasks or totals through fields. |
 | `jobs.list` | `jobtread.api.jobs.list` | `read` | Lists jobs of an organization, a customer or vendor or a location. |
 | `jobs.renameArea` | `jobtread.api.jobs.renameArea` | `write` | Renames an area of a job. |
 | `jobs.renameFolder` | `jobtread.api.jobs.renameFolder` | `write` | Renames a file folder of a job. |
-| `jobs.replaceBudget` | `jobtread.api.jobs.replaceBudget` | `destructive` | Replaces the whole budget of a job. Lines you leave out are removed. |
-| `jobs.setSchedulePublished` | `jobtread.api.jobs.setSchedulePublished` | `destructive` | Publishes or hides the job schedule. A published schedule is visible to customers and vendors on the job. |
-| `jobs.update` | `jobtread.api.jobs.update` | `write` | Updates a job. Only the fields you send change. Use jobs.replaceBudget for the budget and jobs.setSchedulePublished for the schedule. |
+| `jobs.replaceBudget` | `jobtread.api.jobs.replaceBudget` | `destructive` | Replaces the whole budget of a job. Lines you leave out are removed. Automations set up in JobTread can run and may message the customer. |
+| `jobs.setSchedulePublished` | `jobtread.api.jobs.setSchedulePublished` | `destructive` | Publishes or hides the job schedule. A published schedule is visible to customers and vendors on the job. Automations set up in JobTread can run and may message the customer. |
+| `jobs.update` | `jobtread.api.jobs.update` | `write` | Updates a job. Only the fields you send change. Use jobs.replaceBudget for the budget and jobs.setSchedulePublished for the schedule. Automations set up in JobTread can run and may message the customer. |
 | `jobs.updateContactVisibility` | `jobtread.api.jobs.updateContactVisibility` | `destructive` | Changes whether customers and vendors can see a contact of the job. |
-| `locations.create` | `jobtread.api.locations.create` | `write` | Adds a job site address to a customer or vendor. A job needs one. |
+| `locations.create` | `jobtread.api.locations.create` | `write` | Adds a job site address to a customer or vendor. A job needs one. Automations set up in JobTread can run and may message the customer. |
 | `locations.delete` | `jobtread.api.locations.delete` | `destructive` | Deletes a location. This cannot be undone here. |
 | `locations.get` | `jobtread.api.locations.get` | `read` | Returns a location by id. |
 | `locations.list` | `jobtread.api.locations.list` | `read` | Lists locations of an organization, a customer or vendor or a contact. |
-| `locations.update` | `jobtread.api.locations.update` | `write` | Updates a location. Only the fields you send change. |
+| `locations.update` | `jobtread.api.locations.update` | `write` | Updates a location. Only the fields you send change. Automations set up in JobTread can run and may message the customer. |
 | `members.get` | `jobtread.api.members.get` | `read` | Returns a team member by id. |
 | `members.list` | `jobtread.api.members.list` | `read` | Lists team members of an organization or a user. |
 | `members.update` | `jobtread.api.members.update` | `destructive` | Changes a team member: their role, hourly rate and default views. |
 | `organizations.get` | `jobtread.api.organizations.get` | `read` | Returns an organization with its settings. |
 | `payments.closeNegativePayable` | `jobtread.api.payments.closeNegativePayable` | `destructive` | Closes a payable with a negative balance as a credit or a refund. |
-| `payments.create` | `jobtread.api.payments.create` | `destructive` | Records a payment that was made or received. No money moves. attemptAutoMatch applies it to an open document. |
+| `payments.create` | `jobtread.api.payments.create` | `destructive` | Records a payment that was made or received. No money moves. attemptAutoMatch applies it to an open document. Automations set up in JobTread can run and may message the customer. |
 | `payments.delete` | `jobtread.api.payments.delete` | `destructive` | Deletes a recorded payment. |
 | `payments.get` | `jobtread.api.payments.get` | `read` | Returns a payment by id. |
 | `payments.list` | `jobtread.api.payments.list` | `read` | Lists payments of an organization. |
-| `payments.update` | `jobtread.api.payments.update` | `destructive` | Updates a recorded payment. |
+| `payments.update` | `jobtread.api.payments.update` | `destructive` | Updates a recorded payment. Automations set up in JobTread can run and may message the customer. |
 | `pdfs.create` | `jobtread.api.pdfs.create` | `write` | Creates a PDF of a document, budget, daily logs, selections, specifications, tasks or form submission, and returns a link to it. |
 | `plans.create` | `jobtread.api.plans.create` | `write` | Creates a plan. |
 | `plans.delete` | `jobtread.api.plans.delete` | `destructive` | Deletes a plan. This cannot be undone here. |
@@ -188,18 +189,18 @@ pnpm add @corsair-dev/jobtread
 | `taskAssignments.get` | `jobtread.api.taskAssignments.get` | `read` | Returns a task assignment by id. |
 | `taskAssignments.list` | `jobtread.api.taskAssignments.list` | `read` | Lists task assignments of a task. |
 | `taskAssignments.update` | `jobtread.api.taskAssignments.update` | `write` | Accepts or declines a task assignment. |
-| `tasks.create` | `jobtread.api.tasks.create` | `write` | Creates a schedule task or to-do without notifying anyone. Give targetType and targetId to put it on a job. |
-| `tasks.createAndNotify` | `jobtread.api.tasks.createAndNotify` | `destructive` | Creates a task and notifies the people assigned, who can be customers or vendors. |
-| `tasks.createFromBudget` | `jobtread.api.tasks.createFromBudget` | `write` | Creates schedule tasks from the budget of a job. |
+| `tasks.create` | `jobtread.api.tasks.create` | `write` | Creates a schedule task or to-do without notifying anyone. Give targetType and targetId to put it on a job. Automations set up in JobTread can run and may message the customer. |
+| `tasks.createAndNotify` | `jobtread.api.tasks.createAndNotify` | `destructive` | Creates a task and notifies the people assigned, who can be customers or vendors. Automations set up in JobTread can run and may message the customer. |
+| `tasks.createFromBudget` | `jobtread.api.tasks.createFromBudget` | `write` | Creates schedule tasks from the budget of a job. Automations set up in JobTread can run and may message the customer. |
 | `tasks.delete` | `jobtread.api.tasks.delete` | `destructive` | Deletes a task. With deleteRecurringTasks, the later tasks of the series go too. |
 | `tasks.get` | `jobtread.api.tasks.get` | `read` | Returns a task by id. |
 | `tasks.list` | `jobtread.api.tasks.list` | `read` | Lists schedule tasks and to-dos of an organization, a job or a customer or vendor. |
 | `tasks.notifyAssignees` | `jobtread.api.tasks.notifyAssignees` | `destructive` | Notifies the chosen team members about their tasks on a job. |
-| `tasks.replaceSubtasks` | `jobtread.api.tasks.replaceSubtasks` | `destructive` | Replaces the checklist of a task. Items you leave out are removed. |
-| `tasks.update` | `jobtread.api.tasks.update` | `write` | Updates a task without notifying anyone. Tasks that depend on it move too, unless updateDependentTasks is false. |
-| `tasks.updateAndNotify` | `jobtread.api.tasks.updateAndNotify` | `destructive` | Updates a task and notifies the people assigned, who can be customers or vendors. |
-| `taskTemplates.copyToTarget` | `jobtread.api.taskTemplates.copyToTarget` | `write` | Copies the tasks of a template to a job, customer or organization without notifying anyone. |
-| `taskTemplates.copyToTargetAndNotify` | `jobtread.api.taskTemplates.copyToTargetAndNotify` | `destructive` | Copies the tasks of a template to a job, customer or organization and notifies the people assigned. grantAccess also lets them see it. |
+| `tasks.replaceSubtasks` | `jobtread.api.tasks.replaceSubtasks` | `destructive` | Replaces the checklist of a task. Items you leave out are removed. Automations set up in JobTread can run and may message the customer. |
+| `tasks.update` | `jobtread.api.tasks.update` | `write` | Updates a task without notifying anyone. Tasks that depend on it move too, unless updateDependentTasks is false. Automations set up in JobTread can run and may message the customer. |
+| `tasks.updateAndNotify` | `jobtread.api.tasks.updateAndNotify` | `destructive` | Updates a task and notifies the people assigned, who can be customers or vendors. Automations set up in JobTread can run and may message the customer. |
+| `taskTemplates.copyToTarget` | `jobtread.api.taskTemplates.copyToTarget` | `write` | Copies the tasks of a template to a job, customer or organization without notifying anyone. Automations set up in JobTread can run and may message the customer. |
+| `taskTemplates.copyToTargetAndNotify` | `jobtread.api.taskTemplates.copyToTargetAndNotify` | `destructive` | Copies the tasks of a template to a job, customer or organization and notifies the people assigned. grantAccess also lets them see it. Automations set up in JobTread can run and may message the customer. |
 | `taskTemplates.create` | `jobtread.api.taskTemplates.create` | `write` | Creates a schedule or to-do template, empty or copied from a job or another template. |
 | `taskTemplates.delete` | `jobtread.api.taskTemplates.delete` | `destructive` | Deletes a task template. This cannot be undone here. |
 | `taskTemplates.get` | `jobtread.api.taskTemplates.get` | `read` | Returns a task template by id. |
@@ -213,11 +214,11 @@ pnpm add @corsair-dev/jobtread
 | `taskTypes.listMappings` | `jobtread.api.taskTypes.listMappings` | `read` | Lists task type mappings of an organization. |
 | `taskTypes.removeMapping` | `jobtread.api.taskTypes.removeMapping` | `write` | Removes an outside name from a task type. |
 | `taskTypes.update` | `jobtread.api.taskTypes.update` | `write` | Updates a task type. Only the fields you send change. |
-| `timeEntries.create` | `jobtread.api.timeEntries.create` | `write` | Records a time entry. Leave endedAt out to start a running clock. |
+| `timeEntries.create` | `jobtread.api.timeEntries.create` | `write` | Records a time entry. Leave endedAt out to start a running clock. Automations set up in JobTread can run and may message the customer. |
 | `timeEntries.delete` | `jobtread.api.timeEntries.delete` | `destructive` | Deletes a time entry. This cannot be undone here. |
 | `timeEntries.get` | `jobtread.api.timeEntries.get` | `read` | Returns a time entry by id. |
 | `timeEntries.list` | `jobtread.api.timeEntries.list` | `read` | Lists time entries of an organization, a job or a user. |
-| `timeEntries.update` | `jobtread.api.timeEntries.update` | `write` | Updates a time entry. endNow stops a running clock. |
+| `timeEntries.update` | `jobtread.api.timeEntries.update` | `write` | Updates a time entry. endNow stops a running clock. Automations set up in JobTread can run and may message the customer. |
 | `units.addMapping` | `jobtread.api.units.addMapping` | `write` | Maps an outside name to a unit, so imports match it. |
 | `units.create` | `jobtread.api.units.create` | `write` | Creates a unit. |
 | `units.delete` | `jobtread.api.units.delete` | `destructive` | Deletes a unit, or merges it into the one in mergeWithUnitId. |

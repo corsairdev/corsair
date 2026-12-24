@@ -806,8 +806,26 @@ export async function send(
 	};
 	const { kind, field = '', type = '', force } = route;
 	try {
-		if (kind === 'current')
-			return at(await call(key, id, { currentGrant: current }), 'currentGrant');
+		if (kind === 'current') {
+			const grant = at(
+				await call(key, id, { currentGrant: current }),
+				'currentGrant',
+			);
+			// A missing or wrong key is answered with status 200 and an empty grant.
+			if (grant === null)
+				throw new ApiError(
+					{ method: 'POST', url: id },
+					{
+						status: 401,
+						ok: false,
+						statusText: 'Request failed',
+						url: id,
+						body: undefined,
+					},
+					'JobTread ' + id + ' (401). ' + reason(401),
+				);
+			return grant;
+		}
 		if (kind === 'query') {
 			checkRead(args.query);
 			return await call(key, id, args.query as Json);
@@ -826,12 +844,17 @@ export async function send(
 			);
 		if (kind === 'get') {
 			checkRead(args.fields);
-			return at(
+			const record = at(
 				await call(key, id, {
 					[field]: { $: { id: args.id }, ...selection(type, args.fields) },
 				}),
 				field,
 			);
+			if (record === null)
+				throw new Error(
+					'No ' + field + ' has that id, or this key may not see it',
+				);
+			return record;
 		}
 		if (kind === 'list') {
 			checkRead([args.fields, args.where, args.sortBy]);

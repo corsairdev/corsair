@@ -22,6 +22,21 @@ const assignee = z
 		}),
 	])
 	.describe('Who: a team member, a role, or an outside person by email');
+const teamAssignee = z
+	.union([z.strictObject({ membershipId: id }), z.strictObject({ roleId: id })])
+	.describe(
+		'Who: a team member or a role. The version of this operation that notifies also takes an outside person by email',
+	);
+const action = z.strictObject({
+	id: z.string().describe('Your own id for the step'),
+	typeId: z.string().describe('What the step does, such as createTask'),
+	name: z.string().nullish(),
+	input: map.nullish().describe('The inputs of that step type'),
+	actions: z
+		.array(value)
+		.describe('Steps inside this one, in the same shape. Use [] for none'),
+	customActionFields: z.array(z.string()).max(25).nullish(),
+});
 const fields = map
 	.refine((v) => !Object.hasOwn(v, '$'), {
 		message: 'The record is chosen by id, so fields may not start with $',
@@ -559,7 +574,6 @@ export const jobtreadEndpointInputSchemas = {
 		qboClassId: z.string().nullable().optional(),
 		qboId: z.string().nullable().optional(),
 		defaultRetainagePercentage: z.number().nullable().optional(),
-		scheduleIsPublished: z.boolean().optional(),
 		specificationsDescription: z.string().max(10000).nullable().optional(),
 		specificationsFooter: z.string().max(10000).nullable().optional(),
 		useSimpleSelections: z.boolean().nullable().optional(),
@@ -748,7 +762,7 @@ export const jobtreadEndpointInputSchemas = {
 	}),
 	'tasks.create': z.strictObject({
 		assignedMembershipIds: z.array(id).max(20).optional(),
-		assignees: z.array(assignee).max(20).optional(),
+		assignees: z.array(teamAssignee).max(20).optional(),
 		dependentTasks: z
 			.array(
 				z.strictObject({
@@ -830,7 +844,7 @@ export const jobtreadEndpointInputSchemas = {
 	}),
 	'tasks.update': z.strictObject({
 		assignedMembershipIds: z.array(id).max(20).optional(),
-		assignees: z.array(assignee).max(20).optional(),
+		assignees: z.array(teamAssignee).max(20).optional(),
 		dependentTasks: z
 			.array(
 				z.strictObject({
@@ -1909,7 +1923,6 @@ export const jobtreadEndpointInputSchemas = {
 					createFromDocumentTemplateId: id.nullable().optional(),
 					name: z.string().max(128),
 					percentage: z.number().max(1).gt(0).nullable().optional(),
-					sendOnCreation: z.boolean().optional(),
 					taskId: id.nullable().optional(),
 				}),
 			)
@@ -2278,7 +2291,6 @@ export const jobtreadEndpointInputSchemas = {
 					createFromDocumentTemplateId: id.nullable().optional(),
 					name: z.string().max(128),
 					percentage: z.number().max(1).gt(0).nullable().optional(),
-					sendOnCreation: z.boolean().optional(),
 				}),
 			)
 			.max(20)
@@ -2362,7 +2374,6 @@ export const jobtreadEndpointInputSchemas = {
 					id: id.optional(),
 					name: z.string().max(128),
 					percentage: z.number().max(1).gt(0).nullable().optional(),
-					sendOnCreation: z.boolean().optional(),
 				}),
 			)
 			.max(20)
@@ -2483,7 +2494,7 @@ export const jobtreadEndpointInputSchemas = {
 	}),
 	'timeEntries.delete': z.strictObject({ id: id }),
 	'dailyLogs.create': z.strictObject({
-		assignees: z.array(assignee).max(100).optional(),
+		assignees: z.array(teamAssignee).max(100).optional(),
 		customFieldValues: map.nullable().optional(),
 		date: z.string(),
 		files: z
@@ -2963,14 +2974,18 @@ export const jobtreadEndpointInputSchemas = {
 		id: id,
 		isActive: z.boolean().optional(),
 		name: z.string().max(128).optional(),
-		reviewerRoleIds: z.array(id).max(20).optional(),
-		submitterRoleIds: z.array(id).max(20).optional(),
 		targetType: z
 			.enum(['organization', 'customer', 'vendor', 'job'])
 			.optional(),
 		returnFields: fields,
 	}),
 	'forms.delete': z.strictObject({ id: id }),
+	'forms.setRoles': z.strictObject({
+		id: id,
+		reviewerRoleIds: z.array(id).max(20),
+		submitterRoleIds: z.array(id).max(20),
+		fields,
+	}),
 	'formSubmissions.create': z.strictObject({
 		formId: id,
 		isSubmitted: z.boolean(),
@@ -3357,7 +3372,9 @@ export const jobtreadEndpointInputSchemas = {
 			)
 			.min(1)
 			.max(100)
-			.optional(),
+			.describe(
+				'At least one. Ask queries.read for webFormFields to see which ids there are',
+			),
 		name: z.string(),
 		options: z.strictObject({ createJob: z.boolean() }).nullable().optional(),
 		organizationId: id,
@@ -3379,7 +3396,9 @@ export const jobtreadEndpointInputSchemas = {
 			)
 			.min(1)
 			.max(100)
-			.optional(),
+			.describe(
+				'At least one. Ask queries.read for webFormFields to see which ids there are',
+			),
 		name: z.string(),
 		options: map.nullable().optional(),
 		organizationId: id,
@@ -3468,7 +3487,7 @@ export const jobtreadEndpointInputSchemas = {
 	'webhooks.delete': z.strictObject({ id: id }),
 	'workflows.create': z.strictObject({
 		organizationId: id,
-		actions: z.array(value),
+		actions: z.array(action),
 		customTriggerFields: z.array(z.string()).nullable().optional(),
 		description: z.string().nullable().optional(),
 		isActive: z.boolean().optional(),
@@ -3479,7 +3498,7 @@ export const jobtreadEndpointInputSchemas = {
 	}),
 	'workflows.update': z.strictObject({
 		id: id,
-		actions: z.array(value).optional(),
+		actions: z.array(action).optional(),
 		customTriggerFields: z.array(z.string()).nullable().optional(),
 		description: z.string().nullable().optional(),
 		isActive: z.boolean().optional(),
@@ -4533,7 +4552,7 @@ export const jobtreadEndpointOutputSchemas = {
 			datetimeValue: z.string().nullish(),
 			numberValue: number.nullish(),
 			timeValue: z.string().nullish(),
-			value: z.string().nullish(),
+			value: value.nullish(),
 		}),
 	),
 	'plans.list': paged(
@@ -5376,6 +5395,15 @@ export const jobtreadEndpointOutputSchemas = {
 		organization: link.nullish(),
 	}),
 	'forms.delete': z.looseObject({ done: z.literal(true) }),
+	'forms.setRoles': z.looseObject({
+		id: z.string(),
+		name: z.string().nullish(),
+		description: z.string().nullish(),
+		createdAt: z.string().nullish(),
+		isActive: z.boolean().nullish(),
+		targetType: z.string().nullish(),
+		organization: link.nullish(),
+	}),
 	'formSubmissions.create': z.looseObject({
 		id: z.string(),
 		createdAt: z.string().nullish(),

@@ -28,7 +28,8 @@ overviewNote: 'In JobTread, open your profile, choose API Grants, and create a g
   }`. To get the next page, send `nextPage` back as `page`. `queries.read` runs any read query for reports and totals.
 
 
-  Calls that add a task, customer or daily log tell nobody. Use the version ending in `AndNotify` to notify the people assigned.
+  Calls that add a task, customer or daily log tell nobody themselves. Creating or changing a record can still start automations the
+  account set up in JobTread, and those may message the customer. Use the version ending in `AndNotify` to notify the people assigned.
 
 
   Webhook events are not offered, because JobTread documents no signature for them.
@@ -810,6 +811,13 @@ apiExamples:
   forms.delete:
     args:
       id: 22NSid9q
+  forms.setRoles:
+    args:
+      id: 22NSid9q
+      reviewerRoleIds:
+      - 22NSrevie9q
+      submitterRoleIds:
+      - 22NSsubmi9q
   formSubmissions.create:
     args:
       formId: 22NSform9q
@@ -913,11 +921,17 @@ apiExamples:
       id: 22NSid9q
   webForms.createForCustomers:
     args:
+      fields:
+      - id: name
+        name: Your name
       name: Smith Residence
       organizationId: 22NSorgan9q
       type: createCustomer
   webForms.createForVendors:
     args:
+      fields:
+      - id: name
+        name: Your name
       name: Smith Residence
       organizationId: 22NSorgan9q
       type: createVendor
@@ -939,9 +953,11 @@ apiExamples:
     args:
       organizationId: 22NSorgan9q
       actions:
-      - type: createTask
+      - id: step1
+        typeId: createTask
         input:
           name: Call the customer
+        actions: []
       name: Smith Residence
       triggerTypeId: jobCreated
   workflows.update:

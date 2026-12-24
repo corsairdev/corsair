@@ -336,3 +336,57 @@ it('says how to finish when a stored file is not attached', async () => {
 		expect(String(e)).not.toContain('private words');
 	}
 });
+it('reads an empty grant as a wrong key, and a missing record as missing', async () => {
+	mock.mockResolvedValueOnce(Response.json({ currentGrant: null }));
+	await expect(call('account.current', {})).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(Response.json({ job: null }));
+	await expect(call('jobs.get', { id: '1' })).rejects.toThrow(
+		/No job has that id/,
+	);
+});
+it('leaves out what a customer would see or get', async () => {
+	const args = (id: string) => wire.find((c) => c.id === id)!.args;
+	const scheduledDocuments = [{ name: 'Deposit', sendOnCreation: true }];
+	for (const id of [
+		'documents.create',
+		'documentTemplates.create',
+		'documentTemplates.update',
+	])
+		await expect(call(id, { ...args(id), scheduledDocuments })).rejects.toThrow(
+			/Invalid/,
+		);
+	await expect(
+		call('jobs.create', { ...args('jobs.create'), scheduleIsPublished: true }),
+	).rejects.toThrow(/Invalid/);
+	await expect(
+		call('forms.update', { id: '1', submitterRoleIds: ['2'] }),
+	).rejects.toThrow(/Invalid/);
+	const outside = [{ emailAddress: 'ana@example.com', name: 'Ana' }];
+	for (const id of ['tasks.create', 'tasks.update', 'dailyLogs.create'])
+		await expect(call(id, { ...args(id), assignees: outside })).rejects.toThrow(
+			/Invalid/,
+		);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('takes any type of custom field value, and asks a web form for its fields', async () => {
+	const c = wire.find((w) => w.id === 'customFields.listValues')!;
+	const reply = JSON.parse(JSON.stringify(c.response), (k, v) =>
+		k === 'value' ? true : v,
+	);
+	mock.mockResolvedValueOnce(Response.json(reply));
+	await call(c.id, c.args);
+	const { fields: _, ...rest } = wire.find(
+		(w) => w.id === 'webForms.createForVendors',
+	)!.args as { fields: unknown };
+	await expect(call('webForms.createForVendors', rest)).rejects.toThrow(
+		/fields/,
+	);
+	await expect(
+		call('workflows.create', {
+			...wire.find((w) => w.id === 'workflows.create')!.args,
+			actions: [{ type: 'createTask', input: {} }],
+		}),
+	).rejects.toThrow(/Invalid/);
+});

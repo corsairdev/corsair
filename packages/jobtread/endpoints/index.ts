@@ -199,6 +199,7 @@ export const endpoints = {
 		create: operation('forms.create'),
 		update: operation('forms.update'),
 		delete: operation('forms.delete'),
+		setRoles: operation('forms.setRoles'),
 	},
 	formSubmissions: {
 		get: operation('formSubmissions.get'),

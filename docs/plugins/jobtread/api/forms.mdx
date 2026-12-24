@@ -1,7 +1,7 @@
 ---
 title: "JobTread API: Forms"
 sidebarTitle: "Forms"
-description: "JobTread API reference for Forms: 5 `jobtread.api.*` operations with input and output types."
+description: "JobTread API reference for Forms: 6 `jobtread.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -239,11 +239,66 @@ await corsair.jobtread.api.forms.list({ organizationId: '22NSpar3', size: 10 });
 
 ---
 
+## setRoles
+
+`forms.setRoles`
+
+Changes which roles may fill in a form or review what was sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.forms.setRoles({
+	id: '22NSid9q',
+	reviewerRoleIds: ['22NSrevie9q'],
+	submitterRoleIds: ['22NSsubmi9q'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `reviewerRoleIds` | `string[]` | Yes | — |
+| `submitterRoleIds` | `string[]` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `targetType` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `forms.update`
 
-Updates a form. Only the fields you send change.
+Updates a form. Only the fields you send change. Use forms.setRoles for who may fill it in or review it.
 
 **Risk:** `write`
 
@@ -260,8 +315,6 @@ await corsair.jobtread.api.forms.update({ id: '22NSid9q', name: 'Smith Residence
 | `id` | `string` | Yes | A JobTread id |
 | `isActive` | `boolean` | No | — |
 | `name` | `string` | No | — |
-| `reviewerRoleIds` | `string[]` | No | — |
-| `submitterRoleIds` | `string[]` | No | — |
 | `targetType` | `organization \| customer \| vendor \| job` | No | — |
 | `returnFields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
 
