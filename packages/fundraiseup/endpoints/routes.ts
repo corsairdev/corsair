@@ -257,7 +257,7 @@ export const routes = {
 		path: '/v1/donations',
 		query: [],
 		description:
-			'Charge a donation, or start a recurring plan when you pass recurring_plan. The payment method is a Stripe PaymentMethod ID from the same Stripe account. Fundraise Up emails a receipt unless skip_thank_you_email is true.',
+			"Charge a donation, or start a recurring plan when you pass recurring_plan. The payment method is a Stripe PaymentMethod ID from the same Stripe account. Fundraise Up emails the supporter a receipt, following the campaign's email settings. skip_thank_you_email stops it only for the first installment of a recurring plan, and a one-time donation that sends it is refused. The account's automations may message the supporter.",
 		riskLevel: 'destructive',
 		empty: false,
 	},

@@ -242,3 +242,21 @@ it('refuses price, format and visibility changes in the details operation', () =
 		}).success,
 	).toBe(false);
 });
+
+it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
+	const check = wire.find((t) => t.id === 'campaigns.list')!;
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				error: { message: 'No valid token is provided.', code: 'unauthorized' },
+			},
+			{ status: 401 },
+		),
+	);
+	await expect(call(check.id, check.args)).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
+	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});

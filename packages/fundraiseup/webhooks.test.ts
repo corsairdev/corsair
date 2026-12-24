@@ -2,7 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { fundraiseup } from './index';
-import { webhookContract as contract } from './webhooks';
+import { webhookContract as contract, webhookSchemas } from './webhooks';
 
 const secret = randomBytes(24).toString('hex');
 it('checks the documented signature before running hooks', async () => {
@@ -203,4 +203,81 @@ it('routes all fourteen events, by the Audit Log name or the dashboard label', (
 			),
 		).toBe(path);
 	expect(new Set(Object.values(names)).size).toBe(14);
+});
+
+it('publishes the record a before hook receives, for every event', async () => {
+	const bodies: unknown[] = [
+		'donation.created',
+		'donation.success',
+		'donation.pending_scheduled',
+		'donation.updated',
+		'donation.refunded',
+		'recurring_plan.activated',
+		'recurring_plan.scheduled',
+		'recurring_plan.canceled',
+		'recurring_plan.terms_updated',
+		'recurring_plan.details_updated',
+		'tribute.created',
+		'tribute.updated',
+		'supporter.created',
+		'supporter.updated',
+		'ping',
+	].map((type) =>
+		type === 'ping'
+			? { id: 'evt_ping_1', type, created_at: '2026-05-06T12:34:56.789Z' }
+			: {
+					id: 'evt_1',
+					type,
+					created_at: '2026-05-06T12:34:56.789Z',
+					data: {
+						object: {
+							id: 'X1',
+							livemode: true,
+							account: { id: 'A1' },
+							supporter: { id: 'S1' },
+							campaign: { id: 'F1' },
+							designation: { id: 'E1' },
+						},
+						previous: type.endsWith('updated') ? { comment: null } : null,
+					},
+				},
+	);
+	const seen = new Set<string>();
+	for (const body of bodies) {
+		const rawBody = JSON.stringify(body);
+		const path = contract.eventName({
+			headers: {},
+			rawBody,
+			query: {},
+			url: 'https://example.org',
+		})!;
+		const [group, action] = path.split('.');
+		const before = jest.fn(async (ctx, args) => ({ ctx, args }));
+		const app = createCorsair({
+			plugins: [
+				fundraiseup({
+					webhookSecret: secret,
+					webhookHooks: { [group!]: { [action!]: { before } } },
+				}),
+			],
+		});
+		const { response } = await processWebhook(
+			app,
+			((t: number) => ({
+				'fundraise-signature':
+					't=' +
+					t +
+					',v1=' +
+					createHmac('sha256', secret)
+						.update(t + '.' + rawBody)
+						.digest('hex'),
+			}))(Math.floor(Date.now() / 1000)),
+			rawBody,
+		);
+		expect(response).toMatchObject({ success: true });
+		const { payload } = before.mock.calls[0]![1];
+		expect(webhookSchemas[path]!.payload.parse(payload)).toEqual(payload);
+		seen.add(path);
+	}
+	expect([...seen].sort()).toEqual(Object.keys(webhookSchemas).sort());
 });

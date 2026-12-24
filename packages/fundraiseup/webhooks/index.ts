@@ -91,18 +91,19 @@ const incoming = z.object({
 		})
 		.nullish(),
 });
+const optionalId = ref.nullish();
 const normalized = z.object({
 	kind: z.enum(Object.keys(events) as Event[]),
 	eventId: z.string(),
 	occurredAt: z.string().nullish(),
 	livemode: z.boolean().nullish(),
-	accountId: maybeId,
-	donationId: maybeId,
-	recurringPlanId: maybeId,
-	supporterId: maybeId,
-	tributeId: maybeId,
-	campaignId: maybeId,
-	designationId: maybeId,
+	accountId: optionalId,
+	donationId: optionalId,
+	recurringPlanId: optionalId,
+	supporterId: optionalId,
+	tributeId: optionalId,
+	campaignId: optionalId,
+	designationId: optionalId,
 	changedFields: z.array(z.string()).optional(),
 });
 
@@ -241,12 +242,12 @@ export const webhooks = {
 		updated: receive('supporter.updated'),
 	},
 	connection: { pinged: receive('ping') },
-};
+}; // A before hook gets this flat record, never the delivery itself.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: incoming.extend({ type: z.literal(event) }),
+			payload: normalized.extend({ kind: z.literal(event as Event) }),
 			response: normalized,
 			description: about[event as Event],
 		},
