@@ -206,7 +206,12 @@ export class MarkdownWriter {
 						...this.list(
 							nested,
 							Math.min(level + 1, 8),
-							nested.ordered === token.ordered ? id : undefined,
+							// A same-kind list continues the parent's numbering, unless it
+							// asks for its own start number.
+							nested.ordered === token.ordered &&
+								(!nested.ordered || (Number(nested.start) || 1) === 1)
+								? id
+								: undefined,
 						),
 					);
 					continue;

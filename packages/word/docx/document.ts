@@ -220,15 +220,18 @@ export class WordDocument {
 
 	/** Header and footer parts, which hold text (letterheads, placeholders) too. */
 	headerFooterParts(): string[] {
-		return this.pkg
-			.relationshipsOf(this.pkg.mainPart)
-			.filter(
-				(r) =>
-					!r.external &&
-					(r.type === REL_TYPE.header || r.type === REL_TYPE.footer),
-			)
-			.map((r) => resolve(this.pkg.mainPart, r.target))
-			.filter((part) => this.pkg.has(part));
+		return (
+			this.pkg
+				.relationshipsOf(this.pkg.mainPart)
+				.filter(
+					(r) =>
+						!r.external &&
+						(r.type === REL_TYPE.header || r.type === REL_TYPE.footer),
+				)
+				.map((r) => resolve(this.pkg.mainPart, r.target))
+				// Two relationships can point at one part; edit it once.
+				.filter((part, i, all) => this.pkg.has(part) && all.indexOf(part) === i)
+		);
 	}
 
 	/**
@@ -430,19 +433,32 @@ export class WordDocument {
 	/** Refuses deleting rows `from` to `to` when that would keep only one end of a field. */
 	checkRowFields(tbl: Element, from: number, to: number): void {
 		const rows = this.rowsOf(tbl);
+		// Every field mark in the document, in order, placed by row: -1 before
+		// the table, rows.length after it, so a field that starts before the
+		// table and ends in a row is caught too.
 		const open: number[] = [];
 		const spans: [number, number][] = [];
-		rows.forEach((tr, i) => {
-			for (const fld of descendantsW(tr, 'fldChar')) {
-				const type = wAttr(fld, 'fldCharType');
-				if (type === 'begin') open.push(i);
-				else if (type === 'end') {
-					const start = open.pop();
-					if (start !== undefined) spans.push([start, i]);
-				}
+		let passed = false;
+		const mark = (fld: Element, at: number) => {
+			const type = wAttr(fld, 'fldCharType');
+			if (type === 'begin') open.push(at);
+			else if (type === 'end') {
+				const start = open.pop();
+				if (start !== undefined) spans.push([start, at]);
 			}
-		});
-		// A field opened in the table and closed after it runs past the last row.
+		};
+		const walk = (node: Node) => {
+			for (const el of childElements(node)) {
+				if (el === tbl) {
+					rows.forEach((tr, i) => {
+						for (const fld of descendantsW(tr, 'fldChar')) mark(fld, i);
+					});
+					passed = true;
+				} else if (isW(el, 'fldChar')) mark(el, passed ? rows.length : -1);
+				else walk(el);
+			}
+		};
+		walk(this.body());
 		for (const start of open) spans.push([start, rows.length]);
 		const cut = spans.some(
 			([s, e]) => s !== e && (s >= from && s <= to) !== (e >= from && e <= to),

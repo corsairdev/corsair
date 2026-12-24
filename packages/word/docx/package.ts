@@ -349,6 +349,7 @@ export class DocxPackage {
 		const names = this.partNames().sort((a, b) =>
 			a === '[Content_Types].xml' ? -1 : b === '[Content_Types].xml' ? 1 : 0,
 		);
+		let unpacked = 0;
 		for (const name of names) {
 			const bytes =
 				this.dirty.has(name) || !this.raw.has(name)
@@ -360,7 +361,19 @@ export class DocxPackage {
 					`The edit would make a part of the document ${bytes.byteLength} bytes, more than the ${MAX_XML_PART_BYTES} this plugin edits, so nothing was saved.`,
 				);
 			}
+			unpacked += bytes.byteLength;
 			out[name] = [bytes, { level: STORED.test(name) ? 0 : 6 }];
+		}
+		// The same limits open() applies, so the next read of this file works.
+		if (names.length > MAX_PARTS) {
+			throw new DocxFormatError(
+				`The edit would give the document ${names.length} parts, more than the ${MAX_PARTS} this plugin opens, so nothing was saved.`,
+			);
+		}
+		if (unpacked > MAX_UNPACKED_BYTES) {
+			throw new DocxFormatError(
+				`The edit would make the document unpack to ${unpacked} bytes, more than the ${MAX_UNPACKED_BYTES} this plugin opens, so nothing was saved.`,
+			);
 		}
 		const zipped = zipSync(out);
 		if (zipped.byteLength > MAX_DOCX_BYTES) {

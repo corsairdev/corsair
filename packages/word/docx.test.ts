@@ -866,3 +866,57 @@ describe('fourth review fixes', () => {
 		);
 	});
 });
+
+describe('fifth review fixes', () => {
+	it('edits a header once when two relationships point at it', () => {
+		const doc = WordDocument.open(
+			docx('<w:p/>', {
+				'word/_rels/document.xml.rels':
+					'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId8" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/></Relationships>',
+				'word/header1.xml': `<?xml version="1.0"?><w:hdr xmlns:w="${W}"><w:p><w:r><w:t>X</w:t></w:r></w:p></w:hdr>`,
+			}),
+		);
+		expect(doc.replaceText('X', 'XX')).toBe(1);
+		expect(partOf(doc.save(), 'word/header1.xml')).toContain('<w:t>XX</w:t>');
+	});
+
+	it('refuses deleting a row that holds the end of a field begun before the table', () => {
+		const fld = (type: string) =>
+			`<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`;
+		const row = (inner: string) =>
+			`<w:tr><w:tc><w:p>${inner}</w:p></w:tc></w:tr>`;
+		const doc = WordDocument.open(
+			docx(
+				`<w:p>${fld('begin')}</w:p><w:tbl>${row(fld('end'))}${row('')}</w:tbl>`,
+			),
+		);
+		const tbl = doc.table(1);
+		expect(() => doc.checkRowFields(tbl, 0, 0)).toThrow(/cut through a field/);
+		expect(() => doc.checkRowFields(tbl, 1, 1)).not.toThrow();
+	});
+
+	it('starts a numbered list nested in a numbered list at its own number', () => {
+		const numbering = partOf(
+			createDocument('1. parent\n\n   5. child\n   6. next'),
+			'word/numbering.xml',
+		);
+		expect(numbering).toMatch(/<w:lvl w:ilvl="1"><w:start w:val="5"\/>/);
+		// A plain nested list still continues the parent's numbering.
+		const plain = partOf(
+			createDocument('1. parent\n\n   1. child'),
+			'word/numbering.xml',
+		);
+		expect(plain.match(/<w:num /g)).toHaveLength(1);
+	});
+
+	it('refuses a save that would unpack past the open limit', () => {
+		const bytes = unzipSync(docx('<w:p><w:r><w:t>X</w:t></w:r></w:p>'));
+		// 59 MB of untouched, highly compressible data.
+		bytes['customXml/big.xml'] = strToU8(
+			`<x>${'a'.repeat(59 * 1024 * 1024)}</x>`,
+		);
+		const doc = WordDocument.open(zipSync(bytes));
+		doc.replaceText('X', 'y'.repeat(1_500_000));
+		expect(() => doc.save()).toThrow(/unpack to .* more than/);
+	});
+});

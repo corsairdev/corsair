@@ -153,10 +153,11 @@ export async function downloadCapped(
 		// A GET changes nothing, so a refused one is safe to send again.
 		const wait =
 			retryAfterMs(response.headers.get('retry-after')) ?? 1000 * 2 ** attempt;
+		// A longer wait than we hold a call open for: hand the 429 and its
+		// Retry-After back instead of retrying before the server is ready.
+		if (wait > MAX_RETRY_WAIT_MS) break;
 		await response.body?.cancel();
-		await new Promise((resolve) =>
-			setTimeout(resolve, Math.min(wait, MAX_RETRY_WAIT_MS)),
-		);
+		await new Promise((resolve) => setTimeout(resolve, wait));
 	}
 	if (!response.ok) {
 		const raw = await readUpTo(response, ERROR_BODY_MAX_BYTES).catch(

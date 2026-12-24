@@ -528,7 +528,7 @@ describe('refusals from the review', () => {
 				values: { other: 'x' },
 				saveAs: { path: 'Copy.docx' },
 			}),
-		).rejects.toThrow(/no copy was made. The document has: name/);
+		).rejects.toThrow(/no copy was made. The document has 1 placeholder/);
 		expect(byPath('Copy.docx')).toBeUndefined();
 	});
 
@@ -787,6 +787,37 @@ describe('third review fixes', () => {
 				message: expect.not.stringContaining('person@example.com'),
 			}),
 		);
+	});
+});
+
+describe('fifth review fixes', () => {
+	it('hands back a 429 whose Retry-After is longer than it waits', async () => {
+		const item = add('L.docx', createDocument('x'));
+		const realFetch = globalThis.fetch as jest.Mock;
+		const inner = realFetch.getMockImplementation() as (
+			i: unknown,
+			init?: RequestInit,
+		) => Promise<Response>;
+		let refused = 0;
+		realFetch.mockImplementation(async (input: unknown, init?: RequestInit) => {
+			if (String(input).endsWith('/content')) {
+				refused += 1;
+				return new Response('{}', {
+					status: 429,
+					headers: { 'retry-after': '60' },
+				});
+			}
+			return inner(input, init);
+		});
+		const started = Date.now();
+		await expect(
+			client().documents.read({ itemId: item.id }),
+		).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 60_000,
+		});
+		expect(refused).toBe(1);
+		expect(Date.now() - started).toBeLessThan(5_000);
 	});
 });
 

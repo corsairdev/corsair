@@ -269,7 +269,7 @@ export const fillTemplate: WordEndpoints['documentsFillTemplate'] = async (
 			const result = fill(doc);
 			if (Object.keys(result.filled).length === 0) {
 				throw new WordAPIError(
-					`None of the values matched a placeholder, so no copy was made. The document has: ${doc.placeholders().join(', ') || 'no placeholders'}.`,
+					`None of the values matched a placeholder, so no copy was made. The document has ${doc.placeholders().length} placeholder(s); documents.read lists them.`,
 					'invalid',
 				);
 			}
