@@ -36,7 +36,7 @@ pnpm add @corsair-dev/digistore24
 | `buyUrls.create` | `digistore24.api.buyUrls.create` | `destructive` | Create an order link with prefilled buyer details, special prices or a voucher. Anyone with the link can buy at those terms. |
 | `buyUrls.delete` | `digistore24.api.buyUrls.delete` | `destructive` | Delete a personal order link, so it stops working. |
 | `buyUrls.list` | `digistore24.api.buyUrls.list` | `read` | List the personal order links you have created. |
-| `conversionTools.createSocialProof` | `digistore24.api.conversionTools.createSocialProof` | `write` | Create a widget that shows recent purchases. Nothing shows until you place its code on a page. |
+| `conversionTools.createSocialProof` | `digistore24.api.conversionTools.createSocialProof` | `write` | Create a widget that shows recent purchases, whose code you place on a page. |
 | `conversionTools.list` | `digistore24.api.conversionTools.list` | `read` | List conversion tools of the given types: smartupgrade, socialproof_box, socialproof_bubble, countdown. |
 | `conversionTools.updateSocialProof` | `digistore24.api.conversionTools.updateSocialProof` | `destructive` | Change a social proof widget that may already be on your pages. |
 | `deliveries.get` | `digistore24.api.deliveries.get` | `read` | Get one delivery with address, items and tracking. |
@@ -49,7 +49,7 @@ pnpm add @corsair-dev/digistore24
 | `etickets.list` | `digistore24.api.etickets.list` | `read` | List e-tickets, filtered by order, buyer, event place or date. |
 | `etickets.listLocations` | `digistore24.api.etickets.listLocations` | `read` | List event places. |
 | `etickets.listTemplates` | `digistore24.api.etickets.listTemplates` | `read` | List e-ticket templates. |
-| `etickets.validate` | `digistore24.api.etickets.validate` | `read` | Check whether an e-ticket is valid for a place and date. It doesn't mark the ticket as used. |
+| `etickets.redeem` | `digistore24.api.etickets.redeem` | `destructive` | Check a ticket at the door and mark it as used. A valid ticket is spent afterwards. To look at a ticket, use etickets.get. |
 | `images.create` | `digistore24.api.images.create` | `write` | Copy an image from a public link into Digistore24. |
 | `images.delete` | `digistore24.api.images.delete` | `destructive` | Delete an image. |
 | `images.get` | `digistore24.api.images.get` | `read` | Get one image with its link. |
@@ -81,11 +81,10 @@ pnpm add @corsair-dev/digistore24
 | `productGroups.delete` | `digistore24.api.productGroups.delete` | `destructive` | Delete a product folder. |
 | `productGroups.get` | `digistore24.api.productGroups.get` | `read` | Get one product folder. |
 | `productGroups.list` | `digistore24.api.productGroups.list` | `read` | List your product folders. |
-| `productGroups.update` | `digistore24.api.productGroups.update` | `write` | Rename or reorder a product folder. |
+| `productGroups.update` | `digistore24.api.productGroups.update` | `write` | Rename or reorder a product folder. Send both name and position to be sure to keep them. |
 | `products.copy` | `digistore24.api.products.copy` | `destructive` | Copy a product, with changes in data. The copy can go on sale like the original; set is_active to N to prepare it first. |
 | `products.create` | `digistore24.api.products.create` | `destructive` | Create a product. It can go on sale once approved and active. Set is_active to N to prepare it first. |
 | `products.delete` | `digistore24.api.products.delete` | `destructive` | Delete a product. It can no longer be sold. |
-| `products.editTexts` | `digistore24.api.products.editTexts` | `write` | Change a product's names, descriptions, access instructions or notes. Price, links and whether it is on sale stay as they are. |
 | `products.get` | `digistore24.api.products.get` | `read` | Get one product with its texts, links, settings and images. |
 | `products.list` | `digistore24.api.products.list` | `read` | List your products. Digistore24 may return them as a list or under products. |
 | `products.listAddons` | `digistore24.api.products.listAddons` | `read` | List the add-ons sold with a product. |
@@ -93,7 +92,7 @@ pnpm add @corsair-dev/digistore24
 | `products.listSplitTests` | `digistore24.api.products.listSplitTests` | `read` | List the split tests of a product. |
 | `products.listTypes` | `digistore24.api.products.listTypes` | `read` | List the product types you can use for a new product. |
 | `products.setLegalDetails` | `digistore24.api.products.setLegalDetails` | `destructive` | Replace a product's legal details, such as manufacturer address and safety information, which buyers see. Printed books need the manufacturer's address; other goods need safety information too. |
-| `products.update` | `digistore24.api.products.update` | `destructive` | Change a product's texts, links, prices, affiliate terms, approval or whether it is on sale. |
+| `products.update` | `digistore24.api.products.update` | `destructive` | Change a product's texts, links, prices, affiliate terms, approval or whether it is on sale. Digistore24 doesn't say what happens to values you leave out, so check the product afterwards. |
 | `purchases.addBalance` | `digistore24.api.purchases.addBalance` | `destructive` | Add credit to a subscription or instalment order. The next payments are reduced by it. |
 | `purchases.bill` | `digistore24.api.purchases.bill` | `destructive` | Charge a buyer for a further product, using the payment details of an earlier order. Needs the Billing on demand right. |
 | `purchases.changeAddons` | `digistore24.api.purchases.changeAddons` | `destructive` | Add or remove products on a running order and charge the difference. Needs the Billing on demand right. |
@@ -128,7 +127,7 @@ pnpm add @corsair-dev/digistore24
 | `stats.getSales` | `digistore24.api.stats.getSales` | `read` | Get sales figures by day, week, month, quarter or year. |
 | `stats.getSummary` | `digistore24.api.stats.getSummary` | `read` | Get today's, this month's and this year's sales in one reply. |
 | `transactions.list` | `digistore24.api.transactions.list` | `read` | List payments, refunds and chargebacks. Without from, only the last 24 hours. |
-| `transactions.refund` | `digistore24.api.transactions.refund` | `destructive` | Refund one payment of an order. force true tries even when the refund policy says no. |
+| `transactions.refund` | `digistore24.api.transactions.refund` | `destructive` | Refund one payment of an order. force true tries even when the refund policy says no. Check status: only completed means the money went back. |
 | `transactions.reportFraud` | `digistore24.api.transactions.reportFraud` | `destructive` | Report the buyer or the affiliate of a payment to Digistore24 as fraud. |
 | `upgrades.create` | `digistore24.api.upgrades.create` | `destructive` | Create an upgrade path buyers can take from one product to another. |
 | `upgrades.delete` | `digistore24.api.upgrades.delete` | `destructive` | Delete an upgrade path. |
@@ -136,7 +135,7 @@ pnpm add @corsair-dev/digistore24
 | `upgrades.getSmart` | `digistore24.api.upgrades.getSmart` | `read` | Get one smart upgrade widget, and with purchase_id what it offers that buyer. |
 | `upgrades.list` | `digistore24.api.upgrades.list` | `read` | List the upgrade paths between your products. |
 | `upgrades.listSmart` | `digistore24.api.upgrades.listSmart` | `read` | List your smart upgrade widgets. |
-| `upsells.createButton` | `digistore24.api.upsells.createButton` | `write` | Create a buy button for a thank-you page. Nothing shows until you place its code on a page. |
+| `upsells.createButton` | `digistore24.api.upsells.createButton` | `write` | Create a buy button, whose code you place on a thank-you page. |
 | `upsells.deleteAll` | `digistore24.api.upsells.deleteAll` | `destructive` | Remove every upsell shown after a product. |
 | `upsells.get` | `digistore24.api.upsells.get` | `read` | Get the upsells shown after a product, by position. |
 | `upsells.replace` | `digistore24.api.upsells.replace` | `destructive` | Replace the upsells shown after a product. Positions you leave out are removed. |

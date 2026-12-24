@@ -273,16 +273,26 @@ export const webhookContract: PluginWebhookContract = {
 					? secret
 					: createHash('sha256').update(secret).digest('hex').slice(0, 60);
 			// The same domain ID replaces our own connection and touches no other.
-			await send(key, 'webhooks.create', {
+			const connection = {
 				ipn_url: target,
 				name: 'Corsair',
 				product_ids: 'all',
 				domain_id: vendorId,
 				categories: 'orders,affiliations,e-tickets,custom forms',
 				transactions:
-					'payment,refund,chargeback,payment_missed,payment_denial,rebill_cancelled,rebill_resumed,last_paid_day',
+					'payment,refund,chargeback,payment_missed,rebill_cancelled,rebill_resumed,last_paid_day',
 				sha_passphrase: signing,
-			});
+			};
+			try {
+				await send(key, 'webhooks.create', {
+					...connection,
+					transactions: `${connection.transactions},payment_denial`,
+				});
+			} catch (error) {
+				// The reference names this event, but not among the values allowed here.
+				if (!(error instanceof ApiError && error.status === 400)) throw error;
+				await send(key, 'webhooks.create', connection);
+			}
 			if (current?.vendorId && current.vendorId !== vendorId)
 				await remove(key, current.vendorId);
 			return signing === secret ? { vendorId } : { vendorId, secret: signing };

@@ -2427,6 +2427,7 @@ export const digistore24EndpointInputSchemas = {
 		purchase_id: identifier.describe('The purchase ID'),
 		amount: z
 			.number()
+			.positive()
 			.describe(
 				'The amount to refund. Must not be higher than a payment amount.',
 			),
@@ -3374,79 +3375,6 @@ export const digistore24EndpointInputSchemas = {
 			.describe('Y=product is active, N=product is inactive')
 			.optional(),
 	}),
-	'products.editTexts': z.strictObject({
-		product_id: identifier.describe('ID of the product to update'),
-		name_intern: z
-			.string()
-			.max(63)
-			.describe('Internal product name')
-			.optional(),
-		name_de: z.string().max(63).describe('German product name').optional(),
-		name_en: z.string().max(63).describe('English product name').optional(),
-		name_es: z.string().max(63).describe('Spanish product name').optional(),
-		description_de: z
-			.string()
-			.describe('German product description (filtered HTML)')
-			.optional(),
-		description_en: z
-			.string()
-			.describe('English product description (filtered HTML)')
-			.optional(),
-		description_es: z
-			.string()
-			.describe('Spanish product description (filtered HTML)')
-			.optional(),
-		description_thankyou_page_de: z
-			.string()
-			.describe('German thank you page description (filtered HTML)')
-			.optional(),
-		description_thankyou_page_en: z
-			.string()
-			.describe('English thank you page description (filtered HTML)')
-			.optional(),
-		description_thankyou_page_es: z
-			.string()
-			.describe('Spanish thank you page description (filtered HTML)')
-			.optional(),
-		access_instructions_de: z
-			.string()
-			.describe(
-				'German access (usage) instructions shown to the buyer after purchase (filtered HTML)',
-			)
-			.optional(),
-		access_instructions_en: z
-			.string()
-			.describe(
-				'English access (usage) instructions shown to the buyer after purchase (filtered HTML)',
-			)
-			.optional(),
-		access_instructions_es: z
-			.string()
-			.describe(
-				'Spanish access (usage) instructions shown to the buyer after purchase (filtered HTML)',
-			)
-			.optional(),
-		optin_text_de: z
-			.string()
-			.describe('German opt-in checkbox text')
-			.optional(),
-		optin_text_en: z
-			.string()
-			.describe('English opt-in checkbox text')
-			.optional(),
-		optin_text_es: z
-			.string()
-			.describe('Spanish opt-in checkbox text')
-			.optional(),
-		note: z.string().describe('Internal note').optional(),
-		tag: z
-			.string()
-			.max(127)
-			.describe(
-				'Comma-separated tags for internal filtering. Each entry is trimmed; the characters & # " \' ; \\ plus tabs and line breaks are stripped, empty entries and duplicates removed.',
-			)
-			.optional(),
-	}),
 	'productGroups.update': z.strictObject({
 		product_group_id: identifier.describe(
 			'The ID of the product group to update',
@@ -3868,7 +3796,7 @@ export const digistore24EndpointInputSchemas = {
 	'vouchers.validate': z.strictObject({
 		code: z.string().describe('The voucher code or voucher ID to validate'),
 	}),
-	'etickets.validate': z.strictObject({
+	'etickets.redeem': z.strictObject({
 		eticket_id: identifier.describe(
 			'The e-ticket serial number or ID to validate',
 		),
@@ -5931,9 +5859,6 @@ export const digistore24EndpointOutputSchemas = {
 	'products.update': z
 		.union([z.looseObject({ modified: text.nullish() }), z.array(z.unknown())])
 		.nullable(),
-	'products.editTexts': z
-		.union([z.looseObject({ modified: text.nullish() }), z.array(z.unknown())])
-		.nullable(),
 	'productGroups.update': z
 		.union([
 			z.looseObject({ is_modified: text.nullish() }),
@@ -6027,16 +5952,21 @@ export const digistore24EndpointOutputSchemas = {
 		amount_total: numeric.nullish(),
 		is_test_payment: text.nullish(),
 	}),
-	'etickets.validate': z.looseObject({
-		status: text.nullish(),
-		msg: text.nullish(),
-		eticket_location_id: value.nullish(),
-		eticket_template_id: value.nullish(),
-		eticket_date: text.nullish(),
-		is_eticket_valid_for_different_event: text.nullish(),
-		valid_ticket_count: numeric.nullish(),
-		used_ticket_count: numeric.nullish(),
-	}),
+	'etickets.redeem': z
+		.union([
+			z.looseObject({
+				status: text.nullish(),
+				msg: text.nullish(),
+				eticket_location_id: value.nullish(),
+				eticket_template_id: value.nullish(),
+				eticket_date: text.nullish(),
+				is_eticket_valid_for_different_event: text.nullish(),
+				valid_ticket_count: numeric.nullish(),
+				used_ticket_count: numeric.nullish(),
+			}),
+			z.array(z.unknown()),
+		])
+		.nullable(),
 	'licenses.validate': z.looseObject({
 		is_license_valid: text.nullish(),
 		is_license_key_found: text.nullish(),

@@ -153,7 +153,7 @@ export const routes = {
 		path: '/createSocialProofBubble',
 		riskLevel: 'write',
 		description:
-			'Create a widget that shows recent purchases. Nothing shows until you place its code on a page.',
+			'Create a widget that shows recent purchases, whose code you place on a page.',
 		query: [],
 		contentType: 'application/x-www-form-urlencoded',
 	},
@@ -171,7 +171,7 @@ export const routes = {
 		path: '/createUpsellBuyButton',
 		riskLevel: 'write',
 		description:
-			'Create a buy button for a thank-you page. Nothing shows until you place its code on a page.',
+			'Create a buy button, whose code you place on a thank-you page.',
 		query: [],
 		contentType: 'application/x-www-form-urlencoded',
 	},
@@ -809,7 +809,7 @@ export const routes = {
 		path: '/refundTransaction',
 		riskLevel: 'destructive',
 		description:
-			'Refund one payment of an order. force true tries even when the refund policy says no.',
+			'Refund one payment of an order. force true tries even when the refund policy says no. Check status: only completed means the money went back.',
 		query: [],
 		contentType: 'application/x-www-form-urlencoded',
 	},
@@ -1021,16 +1021,7 @@ export const routes = {
 		path: '/updateProduct',
 		riskLevel: 'destructive',
 		description:
-			"Change a product's texts, links, prices, affiliate terms, approval or whether it is on sale.",
-		query: ['product_id'],
-		contentType: 'application/json',
-	},
-	'products.editTexts': {
-		method: 'PUT',
-		path: '/updateProduct',
-		riskLevel: 'write',
-		description:
-			"Change a product's names, descriptions, access instructions or notes. Price, links and whether it is on sale stay as they are.",
+			"Change a product's texts, links, prices, affiliate terms, approval or whether it is on sale. Digistore24 doesn't say what happens to values you leave out, so check the product afterwards.",
 		query: ['product_id'],
 		contentType: 'application/json',
 	},
@@ -1038,7 +1029,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/updateProductGroup',
 		riskLevel: 'write',
-		description: 'Rename or reorder a product folder.',
+		description:
+			'Rename or reorder a product folder. Send both name and position to be sure to keep them.',
 		query: ['product_group_id'],
 		contentType: 'application/json',
 	},
@@ -1137,12 +1129,12 @@ export const routes = {
 			'Check whether a prepaid coupon code is valid and how much is left on it.',
 		query: ['code'],
 	},
-	'etickets.validate': {
+	'etickets.redeem': {
 		method: 'GET',
 		path: '/validateEticket',
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			"Check whether an e-ticket is valid for a place and date. It doesn't mark the ticket as used.",
+			'Check a ticket at the door and mark it as used. A valid ticket is spent afterwards. To look at a ticket, use etickets.get.',
 		query: ['eticket_id', 'template_id', 'location_id', 'date', 'seperator'],
 	},
 	'licenses.validate': {

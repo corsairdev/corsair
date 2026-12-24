@@ -153,6 +153,21 @@ describe('setting itself up', () => {
 		expect(sent(3).url.searchParams.get('domain_id')).toBe(first.vendorId);
 	});
 
+	it('sets up without the denied payments when the API refuses that value', async () => {
+		mock.mockResolvedValueOnce(
+			Response.json({ result: 'error', code: 3, message: 'transactions' }),
+		);
+		await webhookContract.subscribe!(ctx, {
+			target,
+			secret: 'short-secret',
+			resource: '',
+		});
+		expect(mock).toHaveBeenCalledTimes(2);
+		const retried = JSON.parse(String(sent(1).body)).transactions;
+		expect(retried).toContain('payment_missed');
+		expect(retried).not.toContain('payment_denial');
+	});
+
 	it('removes only its own connection and names a missing right', async () => {
 		await webhookContract.unsubscribe!(ctx, {
 			vendorId: 'my-platform',
