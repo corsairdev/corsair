@@ -709,7 +709,7 @@ export const hotmartEndpointInputSchemas = {
 	}),
 	'installments.negotiate': z.strictObject({
 		subscription_id: identifier.describe(
-			'Displays the ID number of the subscription product at Hotmart.',
+			'Numeric subscription_id from subscriptions.list, not the subscriber_code',
 		),
 		recurrences: z
 			.array(z.number().int())
