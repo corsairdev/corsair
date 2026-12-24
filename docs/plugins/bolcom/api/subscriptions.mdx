@@ -1,0 +1,324 @@
+---
+title: "bol Retailer API API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "bol Retailer API API reference for Subscriptions: 8 `bolcom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [bol Retailer API API reference](/plugins/bolcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cleanup
+
+`subscriptions.cleanup`
+
+Remove subscriptions using their one-time removal tokens without sending account credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.subscriptions.cleanup({
+	body: {
+		removalTokens: ['550e8400-e29b-41d4-a716-446655440000'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  removalTokens: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+Send future notifications to this destination. Save the one-time removal token securely.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.subscriptions.create({
+	body: {
+		resources: ['ORDER'],
+		eventDestination: 'https://www.bol.com/webhook',
+		subscriptionType: 'WEBHOOK',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  resources: (TEST | PROCESS_STATUS | SHIPMENT | PRICE_STAR_BOUNDARY | COMPETING_OFFER | OFFER_FOR_SALE | OFFER_NOT_FOR_SALE | ORDER)[],
+  eventDestination: string,
+  subscriptionType: WEBHOOK | GCP_PUBSUB | AWS_SQS,
+  enabled?: boolean,
+  identity?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `resources` | `string[] \| null` | No | — |
+| `eventDestination` | `string \| null` | No | — |
+| `subscriptionType` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `removalToken` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Remove a Specific Event Notification Subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.subscriptions.delete({ subscriptionId: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Fetch Details of a Specific Event Notification Subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.subscriptions.get({ subscriptionId: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `resources` | `string[] \| null` | Yes | — |
+| `eventDestination` | `string \| null` | No | — |
+| `subscriptionType` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `identity` | `string \| null` | No | — |
+| `autoDisabledReason` | `string \| null` | No | — |
+
+
+
+---
+
+## getKeys
+
+`subscriptions.getKeys`
+
+Get the current RSA public keys for validating notifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.subscriptions.getKeys({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signatureKeys` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="signatureKeys full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  publicKey?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+Retrieve All Retailer Event Notification Subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.subscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: string | number | null,
+  resources: string[] | null,
+  eventDestination?: string | null,
+  subscriptionType?: string | null,
+  enabled?: boolean | null,
+  identity?: string | null,
+  autoDisabledReason?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTest
+
+`subscriptions.sendTest`
+
+Send a test event to the subscription destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.subscriptions.sendTest({ subscriptionId: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceId` | `string \| number \| null` | No | — |
+| `resource` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Update an Existing Event Notification Subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.subscriptions.update({
+	subscriptionId: '1234',
+	body: { enabled: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  resources?: (TEST | PROCESS_STATUS | SHIPMENT | PRICE_STAR_BOUNDARY | COMPETING_OFFER | OFFER_FOR_SALE | OFFER_NOT_FOR_SALE | ORDER)[],
+  eventDestination?: string,
+  subscriptionType?: WEBHOOK | GCP_PUBSUB | AWS_SQS,
+  enabled?: boolean,
+  identity?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,846 @@
+---
+title: "Ride with GPS API: Trips"
+sidebarTitle: "Trips"
+description: "Ride with GPS API reference for Trips: 9 `ridewithgps.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ride with GPS API reference](/plugins/ridewithgps/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`trips.delete`
+
+Deletes the specified trip.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ridewithgps.api.trips.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`trips.download`
+
+Downloads the specified trip as a GPS file.
+
+**Risk:** `read`
+
+```ts
+await corsair.ridewithgps.api.trips.download({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `format` | `gpx \| tcx \| fit \| kml` | Yes | — |
+| `privacy_code` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## editDetails
+
+`trips.editDetails`
+
+Edit only name, description on this trip.
+
+**Risk:** `write`
+
+```ts
+await corsair.ridewithgps.api.trips.editDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  trip: {
+    name: string,
+    description?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="trip full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  url?: string | null,
+  html_url?: string | null,
+  visibility?: string | null,
+  name?: string | null,
+  description?: string | null,
+  departed_at?: string | null,
+  time_zone?: string | null,
+  locality?: string | null,
+  administrative_area?: string | null,
+  country_code?: string | null,
+  activity_type?: string | null,
+  fit_sport?: number | string | null,
+  fit_sub_sport?: number | string | null,
+  stationary?: boolean | null,
+  distance?: number | string | null,
+  duration?: number | string | null,
+  moving_time?: number | string | null,
+  elevation_gain?: number | string | null,
+  elevation_loss?: number | string | null,
+  first_lat?: number | string | null,
+  first_lng?: number | string | null,
+  last_lat?: number | string | null,
+  last_lng?: number | string | null,
+  sw_lat?: number | string | null,
+  sw_lng?: number | string | null,
+  ne_lat?: number | string | null,
+  ne_lng?: number | string | null,
+  track_type?: string | null,
+  terrain?: string | null,
+  difficulty?: string | null,
+  avg_speed?: number | string | null,
+  max_speed?: number | string | null,
+  avg_cad?: number | string | null,
+  min_cad?: number | string | null,
+  max_cad?: number | string | null,
+  avg_hr?: number | string | null,
+  min_hr?: number | string | null,
+  max_hr?: number | string | null,
+  avg_watts?: number | string | null,
+  min_watts?: number | string | null,
+  max_watts?: number | string | null,
+  calories?: number | string | null,
+  device?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  track_points?: {
+    x?: number | string | null,
+    y?: number | string | null,
+    d?: number | string | null,
+    e?: number | string | null,
+    t?: number | string | null,
+    s?: number | string | null,
+    T?: number | string | null,
+    h?: number | string | null,
+    c?: number | string | null,
+    p?: number | string | null,
+    pb?: number | string | null,
+    lap?: boolean | null,
+    k?: boolean | null,
+    m?: boolean | null
+  }[] | null,
+  gear?: {
+    id?: string | number | null,
+    make?: string | null,
+    model?: string | null,
+    description?: string | null,
+    exclude_from_totals?: boolean | null,
+    created_at?: string | null
+  } | null,
+  photos?: {
+    id?: string | number | null,
+    url?: string | null,
+    highlighted?: boolean | null,
+    caption?: string | null,
+    lat?: number | string | null,
+    lng?: number | string | null,
+    elevation?: number | string | null,
+    location?: string | null,
+    locality?: string | null,
+    administrative_area?: string | null,
+    country_code?: string | null,
+    created_at?: string | null
+  }[] | null,
+  collections?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    url?: string | null,
+    html_url?: string | null,
+    visibility?: string | null,
+    name?: string | null,
+    description?: string | null,
+    cover?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`trips.get`
+
+Returns the specified trip.
+
+**Risk:** `read`
+
+```ts
+await corsair.ridewithgps.api.trips.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `privacy_code` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="trip full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  url?: string | null,
+  html_url?: string | null,
+  visibility?: string | null,
+  name?: string | null,
+  description?: string | null,
+  departed_at?: string | null,
+  time_zone?: string | null,
+  locality?: string | null,
+  administrative_area?: string | null,
+  country_code?: string | null,
+  activity_type?: string | null,
+  fit_sport?: number | string | null,
+  fit_sub_sport?: number | string | null,
+  stationary?: boolean | null,
+  distance?: number | string | null,
+  duration?: number | string | null,
+  moving_time?: number | string | null,
+  elevation_gain?: number | string | null,
+  elevation_loss?: number | string | null,
+  first_lat?: number | string | null,
+  first_lng?: number | string | null,
+  last_lat?: number | string | null,
+  last_lng?: number | string | null,
+  sw_lat?: number | string | null,
+  sw_lng?: number | string | null,
+  ne_lat?: number | string | null,
+  ne_lng?: number | string | null,
+  track_type?: string | null,
+  terrain?: string | null,
+  difficulty?: string | null,
+  avg_speed?: number | string | null,
+  max_speed?: number | string | null,
+  avg_cad?: number | string | null,
+  min_cad?: number | string | null,
+  max_cad?: number | string | null,
+  avg_hr?: number | string | null,
+  min_hr?: number | string | null,
+  max_hr?: number | string | null,
+  avg_watts?: number | string | null,
+  min_watts?: number | string | null,
+  max_watts?: number | string | null,
+  calories?: number | string | null,
+  device?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  track_points?: {
+    x?: number | string | null,
+    y?: number | string | null,
+    d?: number | string | null,
+    e?: number | string | null,
+    t?: number | string | null,
+    s?: number | string | null,
+    T?: number | string | null,
+    h?: number | string | null,
+    c?: number | string | null,
+    p?: number | string | null,
+    pb?: number | string | null,
+    lap?: boolean | null,
+    k?: boolean | null,
+    m?: boolean | null
+  }[] | null,
+  gear?: {
+    id?: string | number | null,
+    make?: string | null,
+    model?: string | null,
+    description?: string | null,
+    exclude_from_totals?: boolean | null,
+    created_at?: string | null
+  } | null,
+  photos?: {
+    id?: string | number | null,
+    url?: string | null,
+    highlighted?: boolean | null,
+    caption?: string | null,
+    lat?: number | string | null,
+    lng?: number | string | null,
+    elevation?: number | string | null,
+    location?: string | null,
+    locality?: string | null,
+    administrative_area?: string | null,
+    country_code?: string | null,
+    created_at?: string | null
+  }[] | null,
+  collections?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    url?: string | null,
+    html_url?: string | null,
+    visibility?: string | null,
+    name?: string | null,
+    description?: string | null,
+    cover?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPolyline
+
+`trips.getPolyline`
+
+Returns the polyline for the specified trip.
+
+**Risk:** `read`
+
+```ts
+await corsair.ridewithgps.api.trips.getPolyline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `privacy_code` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `polyline` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="polyline full type">
+
+```text
+{
+  parent_type?: string | null,
+  parent_id?: string | number | null,
+  data?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`trips.list`
+
+Returns a list of trips.
+
+**Risk:** `read`
+
+```ts
+await corsair.ridewithgps.api.trips.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `name` | `string` | No | — |
+| `visibility` | `public \| followers_only \| mutual_followers_only \| private` | No | — |
+| `distance_min` | `number` | No | — |
+| `distance_max` | `number` | No | — |
+| `elevation_gain_min` | `number` | No | — |
+| `elevation_gain_max` | `number` | No | — |
+| `stationary` | `true \| false` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trips` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trips full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  url?: string | null,
+  html_url?: string | null,
+  visibility?: string | null,
+  name?: string | null,
+  description?: string | null,
+  departed_at?: string | null,
+  time_zone?: string | null,
+  locality?: string | null,
+  administrative_area?: string | null,
+  country_code?: string | null,
+  activity_type?: string | null,
+  fit_sport?: number | string | null,
+  fit_sub_sport?: number | string | null,
+  stationary?: boolean | null,
+  distance?: number | string | null,
+  duration?: number | string | null,
+  moving_time?: number | string | null,
+  elevation_gain?: number | string | null,
+  elevation_loss?: number | string | null,
+  first_lat?: number | string | null,
+  first_lng?: number | string | null,
+  last_lat?: number | string | null,
+  last_lng?: number | string | null,
+  sw_lat?: number | string | null,
+  sw_lng?: number | string | null,
+  ne_lat?: number | string | null,
+  ne_lng?: number | string | null,
+  track_type?: string | null,
+  terrain?: string | null,
+  difficulty?: string | null,
+  avg_speed?: number | string | null,
+  max_speed?: number | string | null,
+  avg_cad?: number | string | null,
+  min_cad?: number | string | null,
+  max_cad?: number | string | null,
+  avg_hr?: number | string | null,
+  min_hr?: number | string | null,
+  max_hr?: number | string | null,
+  avg_watts?: number | string | null,
+  min_watts?: number | string | null,
+  max_watts?: number | string | null,
+  calories?: number | string | null,
+  device?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    record_count?: number | string | null,
+    page_count?: number | string | null,
+    page_size?: number | string | null,
+    next_page_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceTrack
+
+`trips.replaceTrack`
+
+Replace the existing GPS track. Previous track data will be lost. Accepted for processing. Poll tasks.get with the returned task ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ridewithgps.api.trips.replaceTrack({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  trip[
+    name
+  ]?: string | null,
+  trip[
+    description
+  ]?: string | null,
+  trip[
+    visibility
+  ]?: string,
+  trip[
+    activity_type
+  ]?: other:generic | cycling:generic | cycling:road | cycling:gravel | cycling:cyclocross | cycling:mountain | cycling:recumbent | cycling:hand_cycling | cycling:commute | cycling:indoor | cycling:virtual | e_biking:generic | e_biking:road | e_biking:mountain | running:generic | running:road | running:trail | running:indoor | walking:generic | walking:hiking | walking:indoor | walking:speed | swimming:generic | swimming:lap | swimming:open_water | snow:generic | snow:alpine_skiing | snow:cross_country_skiing | snow:snowboarding | snow:snowshoeing | driving:generic | motorcycling:generic | motorcycling:atv | motorcycling:motocross | training:generic | training:strength | training:cardio | training:breathing | training:yoga | training:hiit
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  url?: string | null,
+  type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  items?: {
+    item_type?: string | null,
+    item_id?: string | number | null,
+    item_url?: string | null
+  }[] | null,
+  errors?: {
+    code?: string | null,
+    message?: string | null,
+    item_type?: string | null,
+    item_id?: string | number | null,
+    item_url?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`trips.update`
+
+Updates the specified trip.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ridewithgps.api.trips.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  trip: {
+    name?: string | null,
+    description?: string | null,
+    visibility?: string,
+    activity_type?: other:generic | cycling:generic | cycling:road | cycling:gravel | cycling:cyclocross | cycling:mountain | cycling:recumbent | cycling:hand_cycling | cycling:commute | cycling:indoor | cycling:virtual | e_biking:generic | e_biking:road | e_biking:mountain | running:generic | running:road | running:trail | running:indoor | walking:generic | walking:hiking | walking:indoor | walking:speed | swimming:generic | swimming:lap | swimming:open_water | snow:generic | snow:alpine_skiing | snow:cross_country_skiing | snow:snowboarding | snow:snowshoeing | driving:generic | motorcycling:generic | motorcycling:atv | motorcycling:motocross | training:generic | training:strength | training:cardio | training:breathing | training:yoga | training:hiit
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="trip full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  url?: string | null,
+  html_url?: string | null,
+  visibility?: string | null,
+  name?: string | null,
+  description?: string | null,
+  departed_at?: string | null,
+  time_zone?: string | null,
+  locality?: string | null,
+  administrative_area?: string | null,
+  country_code?: string | null,
+  activity_type?: string | null,
+  fit_sport?: number | string | null,
+  fit_sub_sport?: number | string | null,
+  stationary?: boolean | null,
+  distance?: number | string | null,
+  duration?: number | string | null,
+  moving_time?: number | string | null,
+  elevation_gain?: number | string | null,
+  elevation_loss?: number | string | null,
+  first_lat?: number | string | null,
+  first_lng?: number | string | null,
+  last_lat?: number | string | null,
+  last_lng?: number | string | null,
+  sw_lat?: number | string | null,
+  sw_lng?: number | string | null,
+  ne_lat?: number | string | null,
+  ne_lng?: number | string | null,
+  track_type?: string | null,
+  terrain?: string | null,
+  difficulty?: string | null,
+  avg_speed?: number | string | null,
+  max_speed?: number | string | null,
+  avg_cad?: number | string | null,
+  min_cad?: number | string | null,
+  max_cad?: number | string | null,
+  avg_hr?: number | string | null,
+  min_hr?: number | string | null,
+  max_hr?: number | string | null,
+  avg_watts?: number | string | null,
+  min_watts?: number | string | null,
+  max_watts?: number | string | null,
+  calories?: number | string | null,
+  device?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  track_points?: {
+    x?: number | string | null,
+    y?: number | string | null,
+    d?: number | string | null,
+    e?: number | string | null,
+    t?: number | string | null,
+    s?: number | string | null,
+    T?: number | string | null,
+    h?: number | string | null,
+    c?: number | string | null,
+    p?: number | string | null,
+    pb?: number | string | null,
+    lap?: boolean | null,
+    k?: boolean | null,
+    m?: boolean | null
+  }[] | null,
+  gear?: {
+    id?: string | number | null,
+    make?: string | null,
+    model?: string | null,
+    description?: string | null,
+    exclude_from_totals?: boolean | null,
+    created_at?: string | null
+  } | null,
+  photos?: {
+    id?: string | number | null,
+    url?: string | null,
+    highlighted?: boolean | null,
+    caption?: string | null,
+    lat?: number | string | null,
+    lng?: number | string | null,
+    elevation?: number | string | null,
+    location?: string | null,
+    locality?: string | null,
+    administrative_area?: string | null,
+    country_code?: string | null,
+    created_at?: string | null
+  }[] | null,
+  collections?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    url?: string | null,
+    html_url?: string | null,
+    visibility?: string | null,
+    name?: string | null,
+    description?: string | null,
+    cover?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`trips.upload`
+
+Upload a GPS file using account visibility defaults. Accepted for processing. Poll tasks.get with the returned task ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ridewithgps.api.trips.upload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  name?: string,
+  description?: string,
+  gear_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  url?: string | null,
+  type?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  items?: {
+    item_type?: string | null,
+    item_id?: string | number | null,
+    item_url?: string | null
+  }[] | null,
+  errors?: {
+    code?: string | null,
+    message?: string | null,
+    item_type?: string | null,
+    item_id?: string | number | null,
+    item_url?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -20,7 +20,8 @@ export const LinearIssue = z
 		stateId: z.string(),
 		teamId: z.string(),
 		assigneeId: z.string().nullable().optional(),
-		creatorId: z.string(),
+		// An issue made by an integration has no creator.
+		creatorId: z.string().nullable().optional(),
 		assignee: z
 			.object({
 				id: z.string(),

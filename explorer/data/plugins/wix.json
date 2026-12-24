@@ -5,8 +5,9 @@
   "npmPackageName": "@corsair-dev/wix",
   "authTypes": ["api_key", "oauth_2"],
   "defaultAuthType": "oauth_2",
+  "recommendedAuth": "managed",
   "counts": {
-    "api": 143,
+    "api": 141,
     "webhooks": 0,
     "db": 19
   },
@@ -15,7 +16,12 @@
     {
       "authType": "api_key",
       "integrationFields": [],
-      "accountFields": ["api_key", "webhook_signature", "tenant_external_id"]
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "tenant_external_id",
+        "site_id"
+      ]
     },
     {
       "authType": "oauth_2",
@@ -31,6 +37,20 @@
     }
   ],
   "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API key",
+        "placeholder": "IST.…"
+      },
+      "site_id": {
+        "required": true,
+        "label": "Site ID, or your Wix dashboard address",
+        "example": "11111111-2222-3333-4444-555555555555"
+      },
+      "tenant_external_id": {
+        "optional": true
+      }
+    },
     "check": {
       "op": "orders.query"
     }
@@ -55,19 +75,22 @@
             "type": "string"
           },
           {
-            "key": "itemIds",
-            "optional": false,
-            "type": "string[]"
-          },
-          {
             "key": "assignTags",
             "optional": true,
-            "type": "string[]"
+            "type": "{ privateTags?: { tagIds?: string[] }, publicTags?: JsonValue }",
+            "description": "Common object for tags"
+          },
+          {
+            "key": "storageItemIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "IDs of storage items to update"
           },
           {
             "key": "unassignTags",
             "optional": true,
-            "type": "string[]"
+            "type": "{ privateTags?: JsonValue, publicTags?: JsonValue }",
+            "description": "Common object for tags"
           }
         ]
       },
@@ -77,7 +100,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null }[] | null"
+          },
+          {
+            "key": "bulkActionMetadata",
+            "optional": true,
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -101,19 +129,21 @@
             "type": "string"
           },
           {
+            "key": "assignTags",
+            "optional": true,
+            "type": "{ privateTags?: { tagIds?: string[] }, publicTags?: JsonValue }",
+            "description": "Common object for tags"
+          },
+          {
             "key": "filter",
             "optional": false,
             "type": "Record<string, JsonValue>"
           },
           {
-            "key": "assignTags",
-            "optional": true,
-            "type": "string[]"
-          },
-          {
             "key": "unassignTags",
             "optional": true,
-            "type": "string[]"
+            "type": "{ privateTags?: JsonValue, publicTags?: JsonValue }",
+            "description": "Common object for tags"
           }
         ]
       },
@@ -123,7 +153,7 @@
           {
             "key": "jobId",
             "optional": true,
-            "type": "string"
+            "type": "string | number | null"
           }
         ]
       }
@@ -147,14 +177,16 @@
             "type": "string"
           },
           {
-            "key": "triggerId",
-            "optional": true,
-            "type": "string"
+            "key": "externalEntityId",
+            "optional": false,
+            "type": "string",
+            "description": "GUID of the related resource in GUGUID format"
           },
           {
-            "key": "externalEntityId",
-            "optional": true,
-            "type": "string"
+            "key": "triggerKey",
+            "optional": false,
+            "type": "string",
+            "description": "Trigger key whose event you want to cancel. For example, 'form_submitted' or 'invoice_due'"
           }
         ]
       },
@@ -183,9 +215,10 @@
             "type": "string"
           },
           {
-            "key": "ids",
+            "key": "itemIds",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "IDs of the benefit items to delete"
           }
         ]
       },
@@ -195,12 +228,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null, item?: { id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, externalId?: string | number | null, category?: string | number | null, itemSetId?: string | number | null, displayName?: string | number | null, providerAppId?: string | number | null, extendedFields?: JsonValue | null, namespace?: string | number | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -225,14 +258,15 @@
             "type": "string"
           },
           {
-            "key": "namespace",
-            "optional": true,
-            "type": "string"
-          },
-          {
             "key": "filter",
             "optional": false,
             "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "string",
+            "description": "Namespace of the benefit items to delete. Only benefit items in this namespace are deleted"
           }
         ]
       },
@@ -240,14 +274,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "results",
+            "key": "jobId",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "bulkActionMetadata",
-            "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "string | number | null"
           }
         ]
       }
@@ -272,9 +301,16 @@
             "type": "string"
           },
           {
-            "key": "ids",
+            "key": "cascade",
             "optional": false,
-            "type": "string[]"
+            "type": "string",
+            "description": "One of: UNKNOWN_CASCADE, NEXT_RENEWAL, IMMEDIATELY, FUTURE_PROVISIONS"
+          },
+          {
+            "key": "poolDefinitionIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of GUIDs of the pool definitions to delete"
           }
         ]
       },
@@ -284,12 +320,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null, item?: { id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, displayName?: string | number | null, programDefinitionIds?: (string | number)[] | null, details?: JsonValue | null, namespace?: string | number | null, extendedFields?: JsonValue | null, programDefinitions?: JsonValue[] | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -314,9 +350,15 @@
             "type": "string"
           },
           {
-            "key": "definitionId",
+            "key": "programDefinitionId",
             "optional": false,
             "type": "string"
+          },
+          {
+            "key": "cascadeType",
+            "optional": true,
+            "type": "string",
+            "description": "One of: UNKNOWN_CASCADE, NEXT_RENEWAL, IMMEDIATELY, FUTURE_PROVISIONS"
           }
         ]
       },
@@ -345,9 +387,10 @@
             "type": "string"
           },
           {
-            "key": "ids",
+            "key": "billableItemIds",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "Billable item GUIDs to delete"
           }
         ]
       },
@@ -357,12 +400,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -386,9 +429,16 @@
             "type": "string"
           },
           {
-            "key": "updates",
+            "key": "billableItems",
             "optional": false,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ billableItem: { name?: string, description?: string, price?: string, taxGroupId?: string, image?: { id?: string, url?: string, altText?: string }, extendedFields?: { namespaces?: {} }, tags?: { privateTags?: {}, tags?: JsonValue } } }[]",
+            "description": "Billable items to update"
+          },
+          {
+            "key": "returnEntity",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return updated billable items in the response"
           }
         ]
       },
@@ -398,12 +448,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null, item?: { id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, name?: string | number | null, description?: string | number | null, price?: string | number | null, taxGroupId?: string | number | null, image?: JsonValue | null, extendedFields?: JsonValue | null, tags?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -427,19 +477,10 @@
             "type": "string"
           },
           {
-            "key": "country",
+            "key": "taxRegion",
             "optional": false,
-            "type": "string"
-          },
-          {
-            "key": "subdivision",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "taxCalculator",
-            "optional": true,
-            "type": "{}"
+            "type": "{ country: string, subdivision?: string, appId: string, taxIncludedInPrice?: boolean }",
+            "description": "A tax region uses a location to define a specific tax treatment"
           }
         ]
       },
@@ -447,9 +488,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "id",
+            "key": "taxRegion",
             "optional": true,
-            "type": "string"
+            "type": "{ id?: string | number | null, country?: string | number | null, subdivision?: string | number | null, appId?: string | number | null, taxIncludedInPrice?: boolean | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null } | null"
           }
         ]
       }
@@ -474,7 +515,7 @@
             "type": "string"
           },
           {
-            "key": "presetId",
+            "key": "receiptPresetId",
             "optional": false,
             "type": "string"
           }
@@ -511,7 +552,7 @@
           {
             "key": "taxGroups",
             "optional": true,
-            "type": "{ id?: string, name?: string, revision?: string }[]"
+            "type": "{ id?: string | number | null, name?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null }[] | null"
           }
         ]
       }
@@ -537,7 +578,8 @@
           {
             "key": "appIds",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "App GUIDs to retrieve default tax groups for"
           }
         ]
       },
@@ -545,9 +587,14 @@
         "kind": "object",
         "fields": [
           {
-            "key": "taxGroups",
+            "key": "results",
             "optional": true,
-            "type": "{ id?: string, name?: string, revision?: string }[]"
+            "type": "{ taxGroupMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null, taxGroup?: { id?: string | number | null, name?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null } | null }[] | null"
+          },
+          {
+            "key": "bulkActionMetadata",
+            "optional": true,
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -569,16 +616,6 @@
             "key": "accountId",
             "optional": true,
             "type": "string"
-          },
-          {
-            "key": "limit",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "offset",
-            "optional": true,
-            "type": "number"
           }
         ]
       },
@@ -588,17 +625,12 @@
           {
             "key": "manualTaxMappings",
             "optional": true,
-            "type": "{ id?: string, taxGroupId?: string, taxRate?: string }[]"
-          },
-          {
-            "key": "mappings",
-            "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, taxGroupId?: string | number | null, taxRegionId?: string | number | null, taxRate?: string | number | null, description?: string | number | null, taxType?: string | number | null, taxName?: string | number | null, jurisdiction?: string | number | null, jurisdictionType?: string | number | null, exemptRates?: { taxExemptGroupId?: string | number | null, taxRate?: string | number | null }[] | null, extendedFields?: { namespaces?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "pagingMetadata",
             "optional": true,
-            "type": "{ count?: number, offset?: number, total?: number, tooManyToCount?: boolean }"
+            "type": "{ count?: number | string | null, cursors?: { next?: string | number | null, prev?: string | number | null } | null, hasNext?: boolean | null } | null"
           }
         ]
       }
@@ -637,6 +669,12 @@
             "type": "{ limit?: number, offset?: number }"
           },
           {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
+          },
+          {
             "key": "limit",
             "optional": true,
             "type": "number"
@@ -669,17 +707,12 @@
           {
             "key": "manualTaxMappings",
             "optional": true,
-            "type": "{ id?: string, taxGroupId?: string, taxRate?: string }[]"
-          },
-          {
-            "key": "mappings",
-            "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, taxGroupId?: string | number | null, taxRegionId?: string | number | null, taxRate?: string | number | null, description?: string | number | null, taxType?: string | number | null, taxName?: string | number | null, jurisdiction?: string | number | null, jurisdictionType?: string | number | null, exemptRates?: { taxExemptGroupId?: string | number | null, taxRate?: string | number | null }[] | null, extendedFields?: { namespaces?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "pagingMetadata",
             "optional": true,
-            "type": "{ count?: number, offset?: number, total?: number, tooManyToCount?: boolean }"
+            "type": "{ count?: number | string | null, cursors?: { next?: string | number | null, prev?: string | number | null } | null, hasNext?: boolean | null } | null"
           }
         ]
       }
@@ -718,6 +751,12 @@
             "type": "{ limit?: number, offset?: number }"
           },
           {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
+          },
+          {
             "key": "limit",
             "optional": true,
             "type": "number"
@@ -750,12 +789,12 @@
           {
             "key": "taxGroups",
             "optional": true,
-            "type": "{ id?: string, name?: string, revision?: string }[]"
+            "type": "{ id?: string | number | null, name?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null }[] | null"
           },
           {
             "key": "pagingMetadata",
             "optional": true,
-            "type": "{ count?: number, offset?: number, total?: number, tooManyToCount?: boolean }"
+            "type": "{ count?: number | string | null, cursors?: { next?: string | number | null, prev?: string | number | null } | null, hasNext?: boolean | null } | null"
           }
         ]
       }
@@ -779,7 +818,7 @@
             "type": "string"
           },
           {
-            "key": "presetId",
+            "key": "receiptPresetId",
             "optional": false,
             "type": "string"
           }
@@ -789,9 +828,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "id",
+            "key": "receiptPreset",
             "optional": true,
-            "type": "string"
+            "type": "{ id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, name?: string | number | null, displaySettings?: { businessDisplayOptions?: JsonValue | null, customerDisplayOptions?: JsonValue | null, itemsDisplayOptions?: JsonValue | null, totalsDisplayOptions?: JsonValue | null } | null, customFields?: { headerCustomFields?: JsonValue[] | null, businessCustomFields?: JsonValue[] | null, customerCustomFields?: JsonValue[] | null, footerCustomFields?: JsonValue[] | null } | null, default?: boolean | null, displayValues?: { titleOverride?: string | number | null } | null, extendedFields?: { namespaces?: JsonValue | null } | null } | null"
           }
         ]
       }
@@ -815,19 +854,10 @@
             "type": "string"
           },
           {
-            "key": "presetId",
+            "key": "receiptPreset",
             "optional": false,
-            "type": "string"
-          },
-          {
-            "key": "revision",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "preset",
-            "optional": true,
-            "type": "{}"
+            "type": "{ id: string, revision: string, name?: string, displaySettings?: { businessDisplayOptions?: { showBusinessEmail?: boolean, showBusinessPhoneNumber?: boolean, showBusinessAddress?: boolean }, customerDisplayOptions?: { showCustomerEmail?: boolean, showCustomerPhoneNumber?: boolean, showCustomerShippingAddress?: boolean, showCustomerBillingAddress?: boolean, showCustomerVatId?: boolean, showCustomerCompanyName?: boolean }, itemsDisplayOptions?: { showItemsDescription?: boolean, showTax?: boolean }, totalsDisplayOptions?: { showTaxBreakdown?: boolean, showItemSubtotalPerTaxBreakdown?: boolean } }, customFields?: { headerCustomFields?: { title?: string, value?: string }[], businessCustomFields?: JsonValue[], customerCustomFields?: JsonValue[], footerCustomFields?: { title?: string, value?: string }[] }, displayValues?: { titleOverride?: string }, extendedFields?: { namespaces?: {} } }",
+            "description": "A Receipt preset is a set of customizable receipt configurations that control the information, design, and branding of receipts to align with a site's"
           }
         ]
       },
@@ -835,14 +865,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "id",
+            "key": "receiptPreset",
             "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "revision",
-            "optional": true,
-            "type": "string"
+            "type": "{ id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, name?: string | number | null, displaySettings?: { businessDisplayOptions?: JsonValue | null, customerDisplayOptions?: JsonValue | null, itemsDisplayOptions?: JsonValue | null, totalsDisplayOptions?: JsonValue | null } | null, customFields?: { headerCustomFields?: JsonValue[] | null, businessCustomFields?: JsonValue[] | null, customerCustomFields?: JsonValue[] | null, footerCustomFields?: JsonValue[] | null } | null, default?: boolean | null, displayValues?: { titleOverride?: string | number | null } | null, extendedFields?: { namespaces?: JsonValue | null } | null } | null"
           }
         ]
       }
@@ -869,7 +894,19 @@
           {
             "key": "ids",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "IDs of the services to delete"
+          },
+          {
+            "key": "participantNotification",
+            "optional": true,
+            "type": "{ notifyParticipants?: boolean, message?: string }"
+          },
+          {
+            "key": "preserveFutureSessionsWithParticipants",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to preserve future sessions with participants. Default: 'false'"
           }
         ]
       },
@@ -879,12 +916,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null, item?: { id?: string | number | null, appId?: string | number | null, createdByAppId?: string | number | null, type?: string | number | null, sortOrder?: number | string | null, name?: string | number | null, description?: string | number | null, tagLine?: string | number | null, defaultCapacity?: number | string | null, media?: JsonValue | null, hidden?: boolean | null, category?: JsonValue | null, form?: JsonValue | null, payment?: JsonValue | null, onlineBooking?: JsonValue | null, conferencing?: JsonValue | null, locations?: JsonValue[] | null, bookingPolicy?: JsonValue | null, schedule?: JsonValue | null, staffMemberIds?: (string | number)[] | null, staffMemberDetails?: JsonValue | null, serviceResources?: JsonValue[] | null, supportedSlugs?: JsonValue[] | null, mainSlug?: JsonValue | null, urls?: JsonValue | null, extendedFields?: JsonValue | null, seoData?: JsonValue | null, createdDate?: string | number | null, updatedDate?: string | number | null, revision?: string | number | null, addOnGroups?: JsonValue[] | null, addOnDetails?: JsonValue[] | null, taxableAddress?: JsonValue | null, primaryResourceType?: string | number | null, multipleParticipants?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -912,6 +949,17 @@
             "key": "filter",
             "optional": false,
             "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "participantNotification",
+            "optional": true,
+            "type": "{ notifyParticipants?: boolean, message?: string }"
+          },
+          {
+            "key": "preserveFutureSessionsWithParticipants",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to preserve future sessions with participants. Default: 'false'"
           }
         ]
       },
@@ -919,14 +967,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "results",
+            "key": "jobId",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "bulkActionMetadata",
-            "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "string | number | null"
           }
         ]
       }
@@ -987,14 +1030,16 @@
             "type": "string"
           },
           {
-            "key": "serviceId",
-            "optional": false,
-            "type": "string"
-          },
-          {
             "key": "addOnGroupId",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "GUID of the add-on group to delete"
+          },
+          {
+            "key": "serviceId",
+            "optional": false,
+            "type": "string",
+            "description": "GUID of the service from which to delete the add-on group"
           }
         ]
       },
@@ -1026,58 +1071,23 @@
             "key": "serviceId",
             "optional": false,
             "type": "string"
+          },
+          {
+            "key": "participantNotification",
+            "optional": true,
+            "type": "{ notifyParticipants?: boolean, message?: string }"
+          },
+          {
+            "key": "preserveFutureSessionsWithParticipants",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to preserve future sessions with participants. Default: 'false'"
           }
         ]
       },
       "output": {
         "kind": "object",
         "fields": []
-      }
-    },
-    {
-      "path": "wix.api.bookings.listSessions",
-      "shortPath": "bookings.listSessions",
-      "description": "Tool to retrieve calendar sessions from Wix Bookings with filtering, sorting, and pagination. Use when you need to list booking sessions, event instances, or availability slots. Note: This endpoint is deprecated and may be replaced with newer Calendar V3 APIs.",
-      "riskLevel": "read",
-      "input": {
-        "kind": "object",
-        "fields": [
-          {
-            "key": "siteId",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "accountId",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "limit",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "offset",
-            "optional": true,
-            "type": "number"
-          }
-        ]
-      },
-      "output": {
-        "kind": "object",
-        "fields": [
-          {
-            "key": "sessions",
-            "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "pagingMetadata",
-            "optional": true,
-            "type": "{ count?: number, offset?: number, total?: number, tooManyToCount?: boolean }"
-          }
-        ]
       }
     },
     {
@@ -1114,6 +1124,12 @@
             "type": "{ limit?: number, offset?: number }"
           },
           {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
+          },
+          {
             "key": "limit",
             "optional": true,
             "type": "number"
@@ -1146,12 +1162,12 @@
           {
             "key": "categories",
             "optional": true,
-            "type": "{ id?: string, revision?: string, name?: string, createdDate?: string, updatedDate?: string }[]"
+            "type": "{ id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, name?: string | number | null, sortOrder?: number | string | null, extendedFields?: { namespaces?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "pagingMetadata",
             "optional": true,
-            "type": "{ count?: number, offset?: number, total?: number, tooManyToCount?: boolean }"
+            "type": "{ count?: number | string | null, cursors?: { next?: string | number | null, prev?: string | number | null } | null, hasNext?: boolean | null } | null"
           }
         ]
       }
@@ -1188,6 +1204,12 @@
             "key": "paging",
             "optional": true,
             "type": "{ limit?: number, offset?: number }"
+          },
+          {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
           },
           {
             "key": "limit",
@@ -1251,19 +1273,21 @@
             "type": "string"
           },
           {
+            "key": "assignTags",
+            "optional": true,
+            "type": "{ privateTags?: { tagIds?: string[] }, tags?: JsonValue }",
+            "description": "Common object for tags"
+          },
+          {
             "key": "filter",
             "optional": false,
             "type": "Record<string, JsonValue>"
           },
           {
-            "key": "assignTags",
-            "optional": true,
-            "type": "string[]"
-          },
-          {
             "key": "unassignTags",
             "optional": true,
-            "type": "string[]"
+            "type": "{ privateTags?: JsonValue, tags?: JsonValue }",
+            "description": "Common object for tags"
           }
         ]
       },
@@ -1271,14 +1295,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "results",
+            "key": "jobId",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "bulkActionMetadata",
-            "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "string | number | null"
           }
         ]
       }
@@ -1302,20 +1321,27 @@
             "type": "string"
           },
           {
-            "key": "collectionId",
+            "key": "dataCollectionId",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "GUID of the collection for which to grant special permissions"
           },
           {
-            "key": "permissions",
-            "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "key": "specialPermissions",
+            "optional": false,
+            "type": "{ userId?: string, policyId?: string, itemRead?: string, itemInsert?: JsonValue, itemUpdate?: JsonValue, itemRemove?: JsonValue }"
           }
         ]
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "specialPermissions",
+            "optional": true,
+            "type": "{ userId?: string | number | null, policyId?: string | number | null, id?: string | number | null, itemRead?: string | number | null, itemInsert?: JsonValue | null, itemUpdate?: JsonValue | null, itemRemove?: JsonValue | null } | null"
+          }
+        ]
       }
     },
     {
@@ -1345,7 +1371,13 @@
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "task",
+            "optional": true,
+            "type": "{ deleteByQueryOptions?: { dataCollectionId?: string | number | null, environment?: string | number | null, filter?: JsonValue | null, appOptions?: JsonValue | null, publishPluginOptions?: JsonValue | null } | null, copyFieldDataOptions?: { dataCollectionId?: string | number | null, environment?: JsonValue | null, sourceFieldKey?: string | number | null, targetFieldKey?: string | number | null } | null, editFieldDataOptions?: { dataCollectionId?: string | number | null, environment?: JsonValue | null, filter?: JsonValue | null, fieldKey?: string | number | null, operations?: JsonValue | null } | null, updatePublishStatusOptions?: { scheduleDraftStatusOptions?: JsonValue | null, schedulePublishedStatusOptions?: JsonValue | null, dataCollectionId?: string | number | null, environment?: JsonValue | null, filter?: JsonValue | null, operation?: string | number | null } | null, id?: string | number | null, type?: string | number | null, status?: string | number | null, startedAt?: string | number | null, finishedAt?: string | number | null, itemsFailed?: number | string | null, failures?: { code?: string | number | null, description?: string | number | null, data?: JsonValue | null }[] | null, estimatedItemCount?: number | string | null, itemsSucceeded?: number | string | null } | null"
+          }
+        ]
       }
     },
     {
@@ -1368,20 +1400,28 @@
             "type": "string"
           },
           {
-            "key": "collectionId",
+            "key": "dataCollectionId",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "GUID of the data collection to update"
           },
           {
-            "key": "fieldId",
+            "key": "fieldKey",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "GUID of the field to delete"
           }
         ]
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "dataCollection",
+            "optional": true,
+            "type": "{ id?: string | number | null, collectionType?: string | number | null, ownerAppId?: string | number | null, maxPageSize?: number | string | null, displayName?: string | number | null, defaultDisplayOrder?: { fieldKey?: string | number | null, direction?: string | number | null } | null, displayNamespace?: string | number | null, displayField?: string | number | null, capabilities?: { dataOperations?: (string | number)[] | null, collectionOperations?: (string | number)[] | null, indexLimits?: JsonValue | null } | null, fields?: { numberRange?: JsonValue | null, stringLengthRange?: JsonValue | null, arraySizeRange?: JsonValue | null, key?: string | number | null, displayName?: string | number | null, type?: string | number | null, typeMetadata?: JsonValue | null, systemField?: boolean | null, capabilities?: JsonValue | null, encrypted?: boolean | null, description?: string | number | null, readOnly?: boolean | null, immutable?: boolean | null, required?: boolean | null, plugins?: JsonValue[] | null, condition?: JsonValue | null, formula?: string | number | null }[] | null, permissions?: { insert?: string | number | null, update?: JsonValue | null, remove?: JsonValue | null, read?: JsonValue | null } | null, revision?: string | number | null, plugins?: { publishOptions?: JsonValue | null, singleItemOptions?: JsonValue | null, urlizedOptions?: JsonValue | null, multilingualOptions?: JsonValue | null, editablePageLinkOptions?: JsonValue | null, cmsOptions?: JsonValue | null, catalogOptions?: JsonValue | null, draftItemsOptions?: JsonValue | null, type?: string | number | null }[] | null, pagingModes?: (string | number)[] | null, createdDate?: string | number | null, updatedDate?: string | number | null, allowedDataPermissions?: { itemRead?: boolean | null, itemInsert?: boolean | null, itemUpdate?: boolean | null, itemRemove?: boolean | null } | null, deprecation?: { deprecated?: boolean | null, deprecationMessage?: string | number | null } | null } | null"
+          }
+        ]
       }
     },
     {
@@ -1404,20 +1444,28 @@
             "type": "string"
           },
           {
-            "key": "schemaId",
+            "key": "dataExtensionSchemaId",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Schema GUID"
           },
           {
-            "key": "fieldKeys",
+            "key": "fieldsToDelete",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "List of fields paths to delete. For example, [\"size\", \"personalization.specialInstructions\"]"
           }
         ]
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "dataExtensionSchema",
+            "optional": true,
+            "type": "{ id?: string | number | null, fqdn?: string | number | null, namespace?: string | number | null, jsonSchema?: JsonValue | null, updatedDate?: string | number | null, createdDate?: string | number | null, revision?: string | number | null, maxLimitBytes?: number | string | null, currentSizeBytes?: number | string | null } | null"
+          }
+        ]
       }
     },
     {
@@ -1440,13 +1488,14 @@
           },
           {
             "key": "filter",
-            "optional": true,
+            "optional": false,
             "type": "Record<string, JsonValue>"
           },
           {
-            "key": "moderationStatus",
-            "optional": false,
-            "type": "string"
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "One of: UNKNOWN, APPROVED, REJECTED"
           }
         ]
       },
@@ -1454,14 +1503,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "results",
+            "key": "jobId",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "bulkActionMetadata",
-            "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "string | number | null"
           }
         ]
       }
@@ -1485,9 +1529,16 @@
             "type": "string"
           },
           {
-            "key": "text",
-            "optional": false,
-            "type": "string"
+            "key": "content",
+            "optional": true,
+            "type": "{ richContent?: { nodes?: {}[] }, plainText?: string, attributes?: { name?: string, value?: string }[] }",
+            "description": "Content that can be moderated"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Namespace value"
           }
         ]
       },
@@ -1495,9 +1546,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "verdict",
+            "key": "violations",
             "optional": true,
-            "type": "string"
+            "type": "{ ruleId?: string | number | null, action?: { type?: string | number | null } | null }[] | null"
           }
         ]
       }
@@ -1553,7 +1604,7 @@
             "type": "string"
           },
           {
-            "key": "questionId",
+            "key": "questionEntryId",
             "optional": false,
             "type": "string"
           }
@@ -1585,12 +1636,14 @@
           {
             "key": "limit",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "Number of items to load. Maximum '100'"
           },
           {
             "key": "offset",
             "optional": true,
-            "type": "number"
+            "type": "number",
+            "description": "Number of items to skip in the current sort order"
           }
         ]
       },
@@ -1600,17 +1653,12 @@
           {
             "key": "groupRequests",
             "optional": true,
-            "type": "{ id?: string, status?: string }[]"
+            "type": "{ id?: string | number | null, group?: { id?: string | number | null, slug?: string | number | null, privacyStatus?: string | number | null, name?: string | number | null, description?: string | number | null, teaser?: string | number | null, memberTitle?: string | number | null, coverImage?: JsonValue | null, settings?: JsonValue | null, membersCount?: number | string | null, ownerId?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, lastActivityDate?: string | number | null } | null, status?: string | number | null, requestDetails?: { rejectionReason?: string | number | null } | null }[] | null"
           },
           {
-            "key": "requests",
+            "key": "metadata",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "pagingMetadata",
-            "optional": true,
-            "type": "{ count?: number, offset?: number, total?: number, tooManyToCount?: boolean }"
+            "type": "{ count?: number | string | null, offset?: number | string | null, total?: number | string | null, tooManyToCount?: boolean | null } | null"
           }
         ]
       }
@@ -1649,6 +1697,12 @@
             "type": "{ limit?: number, offset?: number }"
           },
           {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
+          },
+          {
             "key": "limit",
             "optional": true,
             "type": "number"
@@ -1681,17 +1735,12 @@
           {
             "key": "groupRequests",
             "optional": true,
-            "type": "{ id?: string, status?: string }[]"
+            "type": "{ id?: string | number | null, group?: { id?: string | number | null, slug?: string | number | null, privacyStatus?: string | number | null, name?: string | number | null, description?: string | number | null, teaser?: string | number | null, memberTitle?: string | number | null, coverImage?: JsonValue | null, settings?: JsonValue | null, membersCount?: number | string | null, ownerId?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, lastActivityDate?: string | number | null } | null, status?: string | number | null, requestDetails?: { rejectionReason?: string | number | null } | null }[] | null"
           },
           {
-            "key": "requests",
+            "key": "metadata",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "pagingMetadata",
-            "optional": true,
-            "type": "{ count?: number, offset?: number, total?: number, tooManyToCount?: boolean }"
+            "type": "{ count?: number | string | null, offset?: number | string | null, total?: number | string | null, tooManyToCount?: boolean | null } | null"
           }
         ]
       }
@@ -1728,6 +1777,12 @@
             "key": "paging",
             "optional": true,
             "type": "{ limit?: number, offset?: number }"
+          },
+          {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
           },
           {
             "key": "limit",
@@ -1791,19 +1846,9 @@
             "type": "string"
           },
           {
-            "key": "ruleId",
-            "optional": false,
-            "type": "string"
-          },
-          {
-            "key": "revision",
-            "optional": true,
-            "type": "string"
-          },
-          {
             "key": "rule",
-            "optional": true,
-            "type": "{}"
+            "optional": false,
+            "type": "{ id: string, revision: string, namespace?: string, name?: string, audience?: { newMembersOptions?: { durationInHours?: number }, type?: string }, trigger?: { patternsOptions?: { words?: string[], expressions?: string[] }, contentFeaturesOptions?: { videos?: boolean, images?: boolean, links?: boolean, attachments?: boolean }, attributeOptions?: { name?: string, values?: string[] }, type?: string }, exemptions?: { memberGroups?: string[], memberIds?: string[] }, action?: { type?: string }, enabled?: boolean, extendedFields?: { namespaces?: {} } }"
           }
         ]
       },
@@ -1811,14 +1856,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "id",
+            "key": "rule",
             "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "revision",
-            "optional": true,
-            "type": "string"
+            "type": "{ id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, namespace?: string | number | null, name?: string | number | null, audience?: { newMembersOptions?: JsonValue | null, type?: string | number | null } | null, trigger?: { patternsOptions?: JsonValue | null, contentFeaturesOptions?: JsonValue | null, attributeOptions?: JsonValue | null, type?: string | number | null } | null, exemptions?: { memberGroups?: (string | number)[] | null, memberIds?: (string | number)[] | null } | null, action?: { type?: string | number | null } | null, enabled?: boolean | null, extendedFields?: { namespaces?: JsonValue | null } | null } | null"
           }
         ]
       }
@@ -1842,14 +1882,15 @@
             "type": "string"
           },
           {
-            "key": "questionId",
+            "key": "questionEntryId",
             "optional": false,
             "type": "string"
           },
           {
             "key": "labels",
-            "optional": false,
-            "type": "string[]"
+            "optional": true,
+            "type": "{ title?: string, sortOrder?: number }[]",
+            "description": "Labels to assign to the question entry"
           }
         ]
       },
@@ -1857,9 +1898,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "id",
+            "key": "questionEntry",
             "optional": true,
-            "type": "string"
+            "type": "{ draftjs?: string | number | null, richContent?: JsonValue | null, plainText?: string | number | null, id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, question?: string | number | null, labels?: { title?: string | number | null, sortOrder?: number | string | null }[] | null, sortOrder?: number | string | null, categoryId?: string | number | null, slug?: string | number | null, shareLink?: string | number | null, extendedFields?: { namespaces?: JsonValue | null } | null } | null"
           }
         ]
       }
@@ -1888,9 +1929,10 @@
             "type": "string"
           },
           {
-            "key": "moderationStatus",
-            "optional": false,
-            "type": "string"
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "One of: UNKNOWN_MODERATION_STATUS, APPROVED, REJECTED"
           }
         ]
       },
@@ -1898,9 +1940,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "id",
+            "key": "review",
             "optional": true,
-            "type": "string"
+            "type": "{ namespace?: string | number | null, entityId?: string | number | null, id?: string | number | null, content?: { title?: string | number | null, body?: string | number | null, media?: JsonValue[] | null, rating?: number | string | null } | null, createdDate?: string | number | null, updatedDate?: string | number | null, author?: { contactId?: string | number | null, authorName?: string | number | null } | null, reply?: { message?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null } | null, foundHelpful?: number | string | null, foundUnhelpful?: number | string | null, helpfulness?: number | string | null, moderation?: { moderationStatus?: string | number | null, manuallyChanged?: boolean | null } | null, revision?: string | number | null, verified?: boolean | null, origin?: { type?: string | number | null, appId?: string | number | null } | null, reviewDate?: string | number | null, relevanceScore?: number | string | null, publishCount?: number | string | null } | null"
           }
         ]
       }
@@ -1986,7 +2028,7 @@
           },
           {
             "key": "fieldMask",
-            "optional": false,
+            "optional": true,
             "type": "{ paths: string[] }"
           }
         ]
@@ -2024,6 +2066,16 @@
             "key": "accountId",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ limit?: number, offset?: number }"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "{ fieldName: string, order?: ASC | DESC }"
           },
           {
             "key": "limit",
@@ -2080,6 +2132,26 @@
             "key": "accountId",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ limit?: number, offset?: number }"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
           }
         ]
       },
@@ -2126,6 +2198,12 @@
             "key": "paging",
             "optional": true,
             "type": "{ limit?: number, offset?: number }"
+          },
+          {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
           },
           {
             "key": "limit",
@@ -2194,37 +2272,12 @@
             "type": "Record<string, JsonValue>"
           },
           {
-            "key": "sort",
-            "optional": true,
-            "type": "{ fieldName: string, order?: ASC | DESC }[]"
-          },
-          {
             "key": "paging",
             "optional": true,
             "type": "{ limit?: number, offset?: number }"
           },
           {
-            "key": "limit",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "offset",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "fields",
-            "optional": true,
-            "type": "string[]"
-          },
-          {
-            "key": "fieldsets",
-            "optional": true,
-            "type": "string[]"
-          },
-          {
-            "key": "search",
+            "key": "language",
             "optional": true,
             "type": "string"
           }
@@ -2310,6 +2363,11 @@
             "key": "filter",
             "optional": false,
             "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "{ mode?: string, expression?: string, fields?: string[], fuzzy?: boolean }"
           }
         ]
       },
@@ -2317,14 +2375,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "results",
+            "key": "jobId",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "bulkActionMetadata",
-            "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "string | number | null"
           }
         ]
       }
@@ -2357,18 +2410,7 @@
       },
       "output": {
         "kind": "object",
-        "fields": [
-          {
-            "key": "results",
-            "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "bulkActionMetadata",
-            "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
-          }
-        ]
+        "fields": []
       }
     },
     {
@@ -2390,20 +2432,33 @@
             "type": "string"
           },
           {
-            "key": "eventId",
+            "key": "categoryId",
             "optional": false,
-            "type": "string"
+            "type": "string[]",
+            "description": "A list of category GUIDs"
           },
           {
-            "key": "categoryIds",
-            "optional": false,
-            "type": "string[]"
+            "key": "eventId",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of events GUIDs"
           }
         ]
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null, item?: { id?: string | number | null, name?: string | number | null, createdDate?: string | number | null, counts?: JsonValue | null, states?: (string | number)[] | null } | null }[] | null"
+          },
+          {
+            "key": "bulkActionMetadata",
+            "optional": true,
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
+          }
+        ]
       }
     },
     {
@@ -2426,14 +2481,15 @@
             "type": "string"
           },
           {
-            "key": "scheduleId",
+            "key": "itemId",
             "optional": false,
             "type": "string"
           },
           {
-            "key": "bookmarkId",
+            "key": "eventId",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Event GUID to which the schedule item belongs"
           }
         ]
       },
@@ -2464,12 +2520,14 @@
           {
             "key": "eventId",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Event GUID to which the schedule item belongs"
           },
           {
-            "key": "scheduleItemIds",
-            "optional": true,
-            "type": "string[]"
+            "key": "itemIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "Schedule items to delete"
           }
         ]
       },
@@ -2498,19 +2556,27 @@
           },
           {
             "key": "eventId",
-            "optional": true,
-            "type": "string"
+            "optional": false,
+            "type": "string",
+            "description": "Event GUID to which the ticket belongs"
           },
           {
-            "key": "ticketIds",
+            "key": "ticketNumber",
             "optional": true,
-            "type": "string[]"
+            "type": "string",
+            "description": "Ticket numbers to delete check-ins for"
           }
         ]
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "tickets",
+            "optional": true,
+            "type": "{ ticketNumber?: string | number | null, orderNumber?: string | number | null, ticketDefinitionId?: string | number | null, name?: string | number | null, price?: { currency?: string | number | null, value?: string | number | null } | null, free?: boolean | null, policy?: string | number | null, checkIn?: { created?: string | number | null } | null, orderStatus?: string | number | null, orderArchived?: boolean | null, orderFullName?: string | number | null, guestFullName?: string | number | null, guestDetails?: { guestAssigned?: boolean | null, firstName?: string | number | null, lastName?: string | number | null, email?: string | number | null, form?: JsonValue | null, contactId?: string | number | null, phone?: string | number | null } | null, archived?: boolean | null, memberId?: string | number | null, anonymized?: boolean | null, checkInUrl?: string | number | null, ticketPdfUrl?: string | number | null, channel?: string | number | null, walletPassUrl?: string | number | null, canceled?: boolean | null }[] | null"
+          }
+        ]
       }
     },
     {
@@ -2533,7 +2599,7 @@
             "type": "string"
           },
           {
-            "key": "reservationId",
+            "key": "ticketReservationId",
             "optional": false,
             "type": "string"
           }
@@ -2541,7 +2607,13 @@
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "ticketReservation",
+            "optional": true,
+            "type": "{ id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, expirationDate?: string | number | null, status?: string | number | null, memberId?: string | number | null, visitorId?: string | number | null, tickets?: { ticketLineItemId?: string | number | null, eventId?: string | number | null, ticketDefinitionId?: string | number | null, quantity?: number | string | null, ticketInfo?: JsonValue | null, eventSettingsSnapshot?: JsonValue | null, removedQuantity?: number | string | null, policy?: string | number | null, ticketName?: string | number | null, price?: JsonValue | null, subTotal?: JsonValue | null }[] | null, additionalReservationSettings?: { disableTicketLimitValidation?: boolean | null, enableHiddenTicketReservation?: boolean | null } | null, extendedFields?: { namespaces?: JsonValue | null } | null, tags?: { privateTags?: JsonValue | null, tags?: JsonValue | null } | null } | null"
+          }
+        ]
       }
     },
     {
@@ -2565,7 +2637,8 @@
           {
             "key": "eventId",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Event GUID to which the draft schedule item belongs"
           }
         ]
       },
@@ -2596,6 +2669,12 @@
             "key": "eventId",
             "optional": false,
             "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Predefined sets of fields to return. One of: DETAILS, TEXTS, REGISTRATION, URLS, FORM, DASHBOARD, FEED, ONLINE_CONFERENCING_SESSION, SEO_SETTINGS, AGENDA, CATEGORIES"
           }
         ]
       },
@@ -2603,19 +2682,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "id",
+            "key": "event",
             "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "slug",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "title",
-            "optional": true,
-            "type": "string"
+            "type": "{ id?: string | number | null, location?: { name?: string | number | null, type?: string | number | null, address?: JsonValue | null, locationTbd?: boolean | null } | null, dateAndTimeSettings?: { dateAndTimeTbd?: boolean | null, dateAndTimeTbdMessage?: string | number | null, startDate?: string | number | null, endDate?: string | number | null, timeZoneId?: string | number | null, hideEndDate?: boolean | null, showTimeZone?: boolean | null, recurrenceStatus?: string | number | null, recurringEvents?: JsonValue | null, formatted?: JsonValue | null } | null, title?: string | number | null, shortDescription?: string | number | null, mainImage?: { id?: string | number | null, url?: string | number | null, height?: number | string | null, width?: number | string | null, altText?: string | number | null } | null, slug?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, status?: string | number | null, registration?: { type?: string | number | null, status?: string | number | null, rsvp?: JsonValue | null, tickets?: JsonValue | null, external?: JsonValue | null, allowedGuestTypes?: string | number | null, initialType?: string | number | null, registrationPaused?: boolean | null, registrationDisabled?: boolean | null } | null, calendarUrls?: { google?: string | number | null, ics?: string | number | null } | null, eventPageUrl?: { base?: string | number | null, path?: string | number | null } | null, form?: { controls?: JsonValue[] | null, messages?: JsonValue | null } | null, summaries?: { rsvps?: JsonValue | null, tickets?: JsonValue | null, cancellation?: JsonValue | null } | null, instanceId?: string | number | null, guestListSettings?: { displayedPublicly?: boolean | null } | null, userId?: string | number | null, onlineConferencing?: { enabled?: boolean | null, providerId?: string | number | null, type?: string | number | null, session?: JsonValue | null } | null, seoSettings?: { slug?: string | number | null, advancedSeoData?: JsonValue | null, hidden?: boolean | null } | null, contactLabel?: string | number | null, agendaSettings?: { enabled?: boolean | null, pageUrl?: JsonValue | null } | null, eventDisplaySettings?: { hideEventDetailsButton?: boolean | null, hideEventDetailsPage?: boolean | null } | null, description?: JsonValue | null, publishedDate?: string | number | null } | null"
           }
         ]
       }
@@ -2641,64 +2710,14 @@
           {
             "key": "eventId",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Event GUID to which the draft schedule item belongs"
           }
         ]
       },
       "output": {
         "kind": "object",
         "fields": []
-      }
-    },
-    {
-      "path": "wix.api.events.queryEventsGraphql",
-      "shortPath": "events.queryEventsGraphql",
-      "description": "Tool to query events using the deprecated eventsEvents GraphQL endpoint. Returns event items and pagination info. Note: This endpoint is deprecated and will be replaced with Events V3 Query Events endpoint.",
-      "riskLevel": "read",
-      "input": {
-        "kind": "object",
-        "fields": [
-          {
-            "key": "siteId",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "accountId",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "query",
-            "optional": false,
-            "type": "string"
-          },
-          {
-            "key": "variables",
-            "optional": true,
-            "type": "Record<string, JsonValue>"
-          },
-          {
-            "key": "filter",
-            "optional": true,
-            "type": "Record<string, JsonValue>"
-          }
-        ]
-      },
-      "output": {
-        "kind": "object",
-        "fields": [
-          {
-            "key": "data",
-            "optional": true,
-            "type": "Record<string, JsonValue>"
-          },
-          {
-            "key": "errors",
-            "optional": true,
-            "type": "Record<string, JsonValue>[]"
-          }
-        ]
       }
     },
     {
@@ -2722,12 +2741,20 @@
           {
             "key": "eventId",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Event GUID to which the draft schedule item belongs"
           },
           {
-            "key": "timeZone",
+            "key": "timeSlotOffset",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "Offset added or subtracted from schedule item start & end times"
+          },
+          {
+            "key": "timeZoneId",
+            "optional": false,
+            "type": "string",
+            "description": "Time zone GUID in TZ database format, e.g., '\"EST\"', '\"America/Los_Angeles\"'"
           }
         ]
       },
@@ -2758,7 +2785,14 @@
           {
             "key": "formIds",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "IDs of the form schemas to delete"
+          },
+          {
+            "key": "permanent",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to permanently delete the form schemas, bypassing the trash bin. Default: 'false'"
           }
         ]
       },
@@ -2768,12 +2802,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null, item?: { id?: string | number | null, formFields?: JsonValue[] | null, steps?: JsonValue[] | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, deletedFormFields?: JsonValue[] | null, extendedFields?: JsonValue | null, namespace?: string | number | null, mediaFolderId?: string | number | null, limitationRule?: JsonValue | null, spamFilterProtectionLevel?: string | number | null, requiredIndicatorProperties?: JsonValue | null, submitSettings?: JsonValue | null, disabledFormMessage?: JsonValue | null, enabled?: boolean | null, name?: string | number | null, formRules?: JsonValue[] | null, tags?: JsonValue | null, quizSettings?: JsonValue | null, autoFillContact?: string | number | null, submissionAccess?: string | number | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -2798,8 +2832,9 @@
           },
           {
             "key": "filter",
-            "optional": false,
-            "type": "Record<string, JsonValue>"
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Needs a `namespace`. Leave it out only with a `cursor`"
           },
           {
             "key": "sort",
@@ -2810,6 +2845,12 @@
             "key": "paging",
             "optional": true,
             "type": "{ limit?: number, offset?: number }"
+          },
+          {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
           },
           {
             "key": "limit",
@@ -2874,8 +2915,9 @@
           },
           {
             "key": "filter",
-            "optional": false,
-            "type": "Record<string, JsonValue>"
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Needs a `namespace`. Leave it out only with a `cursor`"
           },
           {
             "key": "sort",
@@ -2886,6 +2928,12 @@
             "key": "paging",
             "optional": true,
             "type": "{ limit?: number, offset?: number }"
+          },
+          {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
           },
           {
             "key": "limit",
@@ -2950,8 +2998,9 @@
           },
           {
             "key": "filter",
-            "optional": false,
-            "type": "Record<string, JsonValue>"
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Needs a `namespace`. Leave it out only with a `cursor`"
           },
           {
             "key": "sort",
@@ -2962,6 +3011,12 @@
             "key": "paging",
             "optional": true,
             "type": "{ limit?: number, offset?: number }"
+          },
+          {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
           },
           {
             "key": "limit",
@@ -3109,7 +3164,7 @@
             "type": "string"
           },
           {
-            "key": "senderId",
+            "key": "senderDetailsId",
             "optional": false,
             "type": "string"
           }
@@ -3140,7 +3195,7 @@
             "type": "string"
           },
           {
-            "key": "emailId",
+            "key": "senderEmailId",
             "optional": false,
             "type": "string"
           }
@@ -3168,11 +3223,6 @@
             "key": "accountId",
             "optional": true,
             "type": "string"
-          },
-          {
-            "key": "programId",
-            "optional": true,
-            "type": "string"
           }
         ]
       },
@@ -3180,9 +3230,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "pointsExpiration",
+            "key": "loyaltyProgram",
             "optional": true,
-            "type": "string"
+            "type": "{ name?: string | number | null, pointDefinition?: { customName?: string | number | null, icon?: JsonValue | null } | null, status?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, pointsExpiration?: { status?: string | number | null, monthsOfInactivity?: number | string | null, expiringPointsPercentage?: number | string | null } | null, premiumFeatures?: { loyaltyProgram?: boolean | null, tiers?: boolean | null, pointsExpiration?: boolean | null } | null, socialMediaSettings?: { channels?: JsonValue[] | null } | null, assignPointsForOldOrders?: boolean | null } | null"
           }
         ]
       }
@@ -3211,9 +3261,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "coupons",
+            "key": "loyaltyCoupons",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ id?: string | number | null, accountId?: string | number | null, memberId?: string | number | null, transactionId?: string | number | null, couponReference?: { couponId?: string | number | null, code?: string | number | null, name?: string | number | null, specification?: JsonValue | null, deleted?: boolean | null } | null, status?: string | number | null, rewardName?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, refundable?: boolean | null }[] | null"
           }
         ]
       }
@@ -3235,6 +3285,11 @@
             "key": "accountId",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "senderDetailsId",
+            "optional": false,
+            "type": "string"
           }
         ]
       },
@@ -3242,14 +3297,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "name",
+            "key": "senderDetails",
             "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "email",
-            "optional": true,
-            "type": "string"
+            "type": "{ id?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, fromName?: string | number | null, fromEmailAddress?: string | number | null, default?: boolean | null, extendedFields?: { namespaces?: JsonValue | null } | null } | null"
           }
         ]
       }
@@ -3273,9 +3323,33 @@
             "type": "string"
           },
           {
-            "key": "status",
+            "key": "campaignIds",
             "optional": true,
-            "type": "string"
+            "type": "string[]",
+            "description": "IDs of campaigns to retrieve"
+          },
+          {
+            "key": "optionIncludeStatistics",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include 'publishingData.statistics' in the returned campaign object. Default: 'false'"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ limit?: number, offset?: number }"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "string[]",
+            "description": "Campaign statuses to filter by. When not specified, returns campaigns with 'ACTIVE' and 'ARCHIVED' statuses. One of: ACTIVE, ARCHIVED, DELETED"
+          },
+          {
+            "key": "visibilityStatuses",
+            "optional": true,
+            "type": "string[]",
+            "description": "Visibility statuses to filter by. One of: DRAFT, PUBLISHED, TEMPLATE"
           },
           {
             "key": "limit",
@@ -3293,14 +3367,14 @@
         "kind": "object",
         "fields": [
           {
-            "key": "campaigns",
+            "key": "paging",
             "optional": true,
-            "type": "{ campaignId?: string, title?: string, status?: string, visibilityStatus?: string, dateCreated?: string, dateUpdated?: string }[]"
+            "type": "{ limit?: number | string | null, offset?: number | string | null } | null"
           },
           {
-            "key": "pagingMetadata",
+            "key": "campaigns",
             "optional": true,
-            "type": "{ count?: number, offset?: number, total?: number, tooManyToCount?: boolean }"
+            "type": "{ campaignId?: string | number | null, title?: string | number | null, firstImageUrl?: string | number | null, editorType?: string | number | null, status?: string | number | null, visibilityStatus?: string | number | null, distributionStatus?: string | number | null, publishingData?: { landingPageUrl?: string | number | null, statistics?: JsonValue | null, datePublished?: string | number | null, wasResentToNonOpeners?: boolean | null } | null, dateCreated?: string | number | null, dateUpdated?: string | number | null, dateScheduled?: string | number | null, rejectionData?: { rejectionReasons?: (string | number)[] | null } | null, samplingData?: { totalContactCount?: number | string | null, newContactCount?: number | string | null, sampleContactCount?: number | string | null, evaluation?: JsonValue | null, userActions?: JsonValue | null } | null }[] | null"
           }
         ]
       }
@@ -3337,6 +3411,12 @@
             "key": "paging",
             "optional": true,
             "type": "{ limit?: number, offset?: number }"
+          },
+          {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
           },
           {
             "key": "limit",
@@ -3400,14 +3480,9 @@
             "type": "string"
           },
           {
-            "key": "revision",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "program",
-            "optional": true,
-            "type": "{}"
+            "key": "referralProgram",
+            "optional": false,
+            "type": "{ name?: string, revision: string, referredFriendReward?: { couponOptions?: { fixedAmountOptions?: {}, percentageOptions?: {}, minimumSubtotal?: number, scope?: {}, name?: string, discountType?: string, limitedToOneItem?: boolean, appliesToSubscriptions?: boolean, discountedCycleCount?: number }, loyaltyPointsOptions?: { amount?: number }, type?: string }, referringCustomerReward?: JsonValue, successfulReferralActions?: string[], emails?: { encourageToReferFriends?: string[], notifyCustomersAboutReward?: boolean } }"
           }
         ]
       },
@@ -3415,9 +3490,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "program",
+            "key": "referralProgram",
             "optional": true,
-            "type": "{}"
+            "type": "{ name?: string | number | null, status?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, referredFriendReward?: { couponOptions?: JsonValue | null, loyaltyPointsOptions?: JsonValue | null, type?: string | number | null } | null, referringCustomerReward?: JsonValue | null, successfulReferralActions?: (string | number)[] | null, emails?: { encourageToReferFriends?: (string | number)[] | null, notifyCustomersAboutReward?: boolean | null } | null, premiumFeatures?: { referralProgram?: boolean | null } | null } | null"
           }
         ]
       }
@@ -3518,14 +3593,69 @@
             "type": "string"
           },
           {
-            "key": "url",
-            "optional": false,
-            "type": "string"
+            "key": "displayName",
+            "optional": true,
+            "type": "string",
+            "description": "File name that appears in the Media Manager. The file name is truncated to 255 characters if longer"
           },
           {
-            "key": "fileName",
+            "key": "externalInfo",
             "optional": true,
-            "type": "string"
+            "type": "{ origin?: string, externalIds?: string[] }"
+          },
+          {
+            "key": "filePath",
+            "optional": true,
+            "type": "string",
+            "description": "Path to the folder where the file will be stored"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Labels assigned to media files that describe and categorize them"
+          },
+          {
+            "key": "mediaType",
+            "optional": true,
+            "type": "string",
+            "description": "One of: UNKNOWN, IMAGE, VIDEO, AUDIO, DOCUMENT, VECTOR, ARCHIVE, MODEL3D, OTHER"
+          },
+          {
+            "key": "mimeType",
+            "optional": true,
+            "type": "string",
+            "description": "File mime type"
+          },
+          {
+            "key": "parentFolderId",
+            "optional": true,
+            "type": "string",
+            "description": "GUID of the file's parent folder"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the file will be public or private. Learn more about private files"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Publicly accessible external file URL"
+          },
+          {
+            "key": "urlHeaders",
+            "optional": true,
+            "type": "{}",
+            "description": "Optional headers that should be sent with the external URL"
+          },
+          {
+            "key": "urlParams",
+            "optional": true,
+            "type": "{}",
+            "description": "Optional parameters that should be sent with the external URL"
           }
         ]
       },
@@ -3533,14 +3663,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "id",
+            "key": "file",
             "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "state",
-            "optional": true,
-            "type": "string"
+            "type": "{ id?: string | number | null, displayName?: string | number | null, url?: string | number | null, parentFolderId?: string | number | null, hash?: string | number | null, sizeInBytes?: string | number | null, private?: boolean | null, mediaType?: string | number | null, media?: { image?: JsonValue | null, video?: JsonValue | null, audio?: JsonValue | null, document?: JsonValue | null, vector?: JsonValue | null, archive?: JsonValue | null, model3d?: JsonValue | null } | null, operationStatus?: string | number | null, sourceUrl?: string | number | null, thumbnailUrl?: string | number | null, labels?: (string | number)[] | null, createdDate?: string | number | null, updatedDate?: string | number | null, siteId?: string | number | null, state?: string | number | null } | null"
           }
         ]
       }
@@ -3562,6 +3687,12 @@
             "key": "accountId",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "fieldsets",
+            "optional": true,
+            "type": "string[]",
+            "description": "How much of the member to return. One of: PUBLIC, EXTENDED, FULL"
           },
           {
             "key": "memberId",
@@ -3612,7 +3743,8 @@
           {
             "key": "memberIds",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "IDs of members with custom field applications to retrieve"
           }
         ]
       },
@@ -3620,9 +3752,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "applications",
+            "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ memberId?: string | number | null, applications?: { customFieldKey?: string | number | null, applies?: boolean | null, customField?: JsonValue | null }[] | null }[] | null"
           }
         ]
       }
@@ -3651,9 +3783,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "publicProfile",
+            "key": "memberPrivacySettings",
             "optional": true,
-            "type": "boolean"
+            "type": "{ id?: string | number | null, publicMemberVisibility?: string | number | null, publicMemberCandidates?: string | number | null, revision?: string | number | null, updatedDate?: string | number | null } | null"
           }
         ]
       }
@@ -3679,7 +3811,8 @@
           {
             "key": "roleIds",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "IDs of roles with custom field applications to retrieve"
           }
         ]
       },
@@ -3687,9 +3820,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "applications",
+            "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ roleId?: string | number | null, applications?: { customFieldKey?: string | number | null, applies?: boolean | null, customField?: JsonValue | null }[] | null }[] | null"
           }
         ]
       }
@@ -3711,6 +3844,17 @@
             "key": "accountId",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ roleLevel?: string, editorTypes?: string[] }"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language of predefined roles names and descriptions to return, in ISO 639 format. Default: 'en'"
           }
         ]
       },
@@ -3718,9 +3862,14 @@
         "kind": "object",
         "fields": [
           {
-            "key": "roles",
+            "key": "predefinedRoles",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ id?: string | number | null, title?: string | number | null, description?: string | number | null, restrictFromLevel?: string | number | null }[] | null"
+          },
+          {
+            "key": "customRoles",
+            "optional": true,
+            "type": "JsonValue[] | null"
           }
         ]
       }
@@ -3742,6 +3891,11 @@
             "key": "accountId",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ limit?: number, offset?: number }"
           },
           {
             "key": "limit",
@@ -3800,14 +3954,9 @@
             "type": "string"
           },
           {
-            "key": "limit",
+            "key": "paging",
             "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "offset",
-            "optional": true,
-            "type": "number"
+            "type": "{ limit?: number, cursor?: string }"
           }
         ]
       },
@@ -3817,17 +3966,12 @@
           {
             "key": "memberIds",
             "optional": true,
-            "type": "string[]"
-          },
-          {
-            "key": "members",
-            "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "(string | number)[] | null"
           },
           {
             "key": "pagingMetadata",
             "optional": true,
-            "type": "{ count?: number, offset?: number, total?: number, tooManyToCount?: boolean }"
+            "type": "{ count?: number | string | null, cursors?: { next?: string | number | null, prev?: string | number | null } | null } | null"
           }
         ]
       }
@@ -3851,14 +3995,9 @@
             "type": "string"
           },
           {
-            "key": "limit",
+            "key": "paging",
             "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "offset",
-            "optional": true,
-            "type": "number"
+            "type": "{ limit?: number, cursor?: string }"
           }
         ]
       },
@@ -3868,17 +4007,12 @@
           {
             "key": "memberIds",
             "optional": true,
-            "type": "string[]"
-          },
-          {
-            "key": "members",
-            "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "(string | number)[] | null"
           },
           {
             "key": "pagingMetadata",
             "optional": true,
-            "type": "{ count?: number, offset?: number, total?: number, tooManyToCount?: boolean }"
+            "type": "{ count?: number | string | null, cursors?: { next?: string | number | null, prev?: string | number | null } | null } | null"
           }
         ]
       }
@@ -3902,15 +4036,38 @@
             "type": "string"
           },
           {
+            "key": "clientId",
+            "optional": true,
+            "type": "string",
+            "description": "Client identifier for the logout request. Identifies the application or client initiating the logout"
+          },
+          {
             "key": "postLogoutRedirectUri",
             "optional": true,
-            "type": "string"
+            "type": "string",
+            "description": "URL to redirect to after logout. Optional redirect destination after the logout process completes"
           }
         ]
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "statusCode",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "{ key?: string | number | null, value?: string | number | null }[] | null"
+          }
+        ]
       }
     },
     {
@@ -3985,7 +4142,19 @@
           {
             "key": "email",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Email address associated with the account to recover"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "2-letter language code in ISO 639-1 alpha-2 format of the email to be sent"
+          },
+          {
+            "key": "redirect",
+            "optional": true,
+            "type": "{ url?: string, clientId?: string }"
           }
         ]
       },
@@ -4014,9 +4183,10 @@
             "type": "string"
           },
           {
-            "key": "ids",
+            "key": "contentIds",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "IDs of the translation content items to delete"
           }
         ]
       },
@@ -4026,12 +4196,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -4055,9 +4225,22 @@
             "type": "string"
           },
           {
-            "key": "items",
+            "key": "contents",
             "optional": false,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ content: { schemaId: string, entityId: string, locale: string, fields?: Record<string, { textValue?: string, richContent?: { nodes?: {}[] }, image?: {}, video?: {}, document?: {}, published?: boolean, updatedBy?: string }>, parentEntityId?: string } }[]",
+            "description": "Translation content items to update"
+          },
+          {
+            "key": "forceFieldsTimestampUpdate",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true each field updated in fields map will also update the timestamp fields even if the field value is not changed, otherwise the timestamp fields"
+          },
+          {
+            "key": "returnEntity",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include the created translation content items in the response"
           }
         ]
       },
@@ -4067,12 +4250,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null, item?: { id?: string | number | null, schemaId?: string | number | null, entityId?: string | number | null, locale?: string | number | null, fields?: Record<string, JsonValue> | null, parentEntityId?: string | number | null, publishStatus?: string | number | null, previewField?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -4097,9 +4280,10 @@
             "type": "string"
           },
           {
-            "key": "ids",
+            "key": "abandonedCheckoutIds",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "Abandoned checkout GUIDs to be deleted"
           }
         ]
       },
@@ -4109,12 +4293,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -4179,19 +4363,22 @@
             "type": "string"
           },
           {
-            "key": "orderIds",
-            "optional": false,
-            "type": "string[]"
-          },
-          {
             "key": "assignTags",
             "optional": true,
-            "type": "string[]"
+            "type": "{ privateTags?: { tagIds?: string[] }, tags?: JsonValue }",
+            "description": "Common object for tags"
+          },
+          {
+            "key": "orderIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "IDs of orders to update tags for"
           },
           {
             "key": "unassignTags",
             "optional": true,
-            "type": "string[]"
+            "type": "{ privateTags?: JsonValue, tags?: JsonValue }",
+            "description": "Common object for tags"
           }
         ]
       },
@@ -4201,7 +4388,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null }[] | null"
+          },
+          {
+            "key": "bulkActionMetadata",
+            "optional": true,
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -4276,6 +4468,12 @@
             "type": "{ limit?: number, offset?: number }"
           },
           {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
+          },
+          {
             "key": "limit",
             "optional": true,
             "type": "number"
@@ -4338,8 +4536,9 @@
           },
           {
             "key": "orderId",
-            "optional": false,
-            "type": "string"
+            "optional": true,
+            "type": "string",
+            "description": "GUID of the order from which to remove the tip"
           }
         ]
       },
@@ -4347,14 +4546,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "id",
+            "key": "orderInfo",
             "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "revision",
-            "optional": true,
-            "type": "string"
+            "type": "{ orderId?: string | number | null, additionalFeeId?: string | number | null, additionalFeePrice?: { amount?: string | number | null, formattedAmount?: string | number | null } | null } | null"
           }
         ]
       }
@@ -4418,7 +4612,13 @@
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
       }
     },
     {
@@ -4443,7 +4643,8 @@
           {
             "key": "ids",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "Item Modifier GUIDs"
           }
         ]
       },
@@ -4453,12 +4654,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -4483,9 +4684,10 @@
             "type": "string"
           },
           {
-            "key": "ids",
+            "key": "recipientIds",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "IDs of recipients to delete"
           }
         ]
       },
@@ -4495,12 +4697,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -4527,7 +4729,8 @@
           {
             "key": "ids",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "Item variant GUIDs"
           }
         ]
       },
@@ -4537,12 +4740,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -4566,9 +4769,26 @@
             "type": "string"
           },
           {
-            "key": "menuIds",
+            "key": "operationId",
             "optional": false,
-            "type": "string[]"
+            "type": "string"
+          },
+          {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }"
+          },
+          {
+            "key": "deliveryAddress",
+            "optional": true,
+            "type": "{ streetAddress?: { number?: string, name?: string, apt?: string, formattedAddressLine?: string }, addressLine?: string, country?: string, subdivision?: string, city?: string, postalCode?: string, addressLine2?: string, formattedAddress?: string, hint?: string, geocode?: { latitude?: number, longitude?: number }, countryFullname?: string, subdivisionFullname?: string, subdivisions?: { code?: string, name?: string }[] }",
+            "description": "Physical address"
+          },
+          {
+            "key": "onlyOnlineOrderingEnabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to retrieve time slots only for menus that have online ordering enabled. Default: 'false'"
           }
         ]
       },
@@ -4576,9 +4796,14 @@
         "kind": "object",
         "fields": [
           {
-            "key": "slots",
+            "key": "timeSlotsPerMenu",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ menuId?: string | number | null, timeslotsPerFulfillmentType?: { timeSlot?: JsonValue | null, fulfillmentInfo?: JsonValue[] | null, fulfilmentType?: string | number | null }[] | null }[] | null"
+          },
+          {
+            "key": "cursorPagingMetadata",
+            "optional": true,
+            "type": "{ count?: number | string | null, cursors?: { next?: string | number | null, prev?: string | number | null } | null, hasNext?: boolean | null } | null"
           }
         ]
       }
@@ -4664,14 +4889,21 @@
             "type": "string"
           },
           {
-            "key": "limit",
+            "key": "menuIds",
             "optional": true,
-            "type": "number"
+            "type": "string[]",
+            "description": "Menu GUIDs"
           },
           {
-            "key": "offset",
+            "key": "onlyVisible",
             "optional": true,
-            "type": "number"
+            "type": "boolean",
+            "description": "Filters by visibility: 'true' returns visible menus, 'false' returns hidden menus"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }"
           }
         ]
       },
@@ -4679,14 +4911,14 @@
         "kind": "object",
         "fields": [
           {
-            "key": "catalogs",
+            "key": "menus",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, name?: string | number | null, description?: string | number | null, visible?: boolean | null, sectionIds?: (string | number)[] | null, extendedFields?: { namespaces?: JsonValue | null } | null, urlQueryParam?: string | number | null, seoData?: { tags?: JsonValue[] | null, settings?: JsonValue | null } | null, businessLocationId?: string | number | null }[] | null"
           },
           {
             "key": "pagingMetadata",
             "optional": true,
-            "type": "{ count?: number, offset?: number, total?: number, tooManyToCount?: boolean }"
+            "type": "{ count?: number | string | null, cursors?: { next?: string | number | null, prev?: string | number | null } | null, hasNext?: boolean | null } | null"
           }
         ]
       }
@@ -4710,9 +4942,10 @@
             "type": "string"
           },
           {
-            "key": "domainName",
+            "key": "domain",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "Domain name"
           }
         ]
       },
@@ -4720,14 +4953,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "available",
+            "key": "availability",
             "optional": true,
-            "type": "boolean"
-          },
-          {
-            "key": "domainName",
-            "optional": true,
-            "type": "string"
+            "type": "{ domain?: string | number | null, available?: boolean | null, premium?: boolean | null, premiumType?: string | number | null } | null"
           }
         ]
       }
@@ -4838,9 +5066,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "placements",
+            "key": "placementStatuses",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ pluginId?: string | number | null, placedInSlot?: boolean | null }[] | null"
           }
         ]
       }
@@ -4877,6 +5105,12 @@
             "key": "paging",
             "optional": true,
             "type": "{ limit?: number, offset?: number }"
+          },
+          {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
           },
           {
             "key": "limit",
@@ -4940,6 +5174,12 @@
             "type": "string"
           },
           {
+            "key": "filterAuthorizedLocationEntities",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to filter only authorized locations"
+          },
+          {
             "key": "filter",
             "optional": true,
             "type": "Record<string, JsonValue>"
@@ -4953,6 +5193,12 @@
             "key": "paging",
             "optional": true,
             "type": "{ limit?: number, offset?: number }"
+          },
+          {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
           },
           {
             "key": "limit",
@@ -4987,12 +5233,17 @@
           {
             "key": "locations",
             "optional": true,
-            "type": "{ id?: string, name?: string, status?: string, timeZone?: string }[]"
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, default?: boolean | null, status?: string | number | null, fax?: string | number | null, timeZone?: string | number | null, email?: string | number | null, phone?: string | number | null, address?: { country?: string | number | null, subdivision?: string | number | null, city?: string | number | null, postalCode?: string | number | null, streetAddress?: JsonValue | null, formattedAddress?: string | number | null, hint?: string | number | null, geocode?: JsonValue | null } | null, businessSchedule?: { periods?: JsonValue[] | null, specialHourPeriod?: JsonValue[] | null } | null, revision?: string | number | null, archived?: boolean | null, locationTypes?: (string | number)[] | null, extendedFields?: { namespaces?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "pagingMetadata",
             "optional": true,
-            "type": "{ count?: number, offset?: number, total?: number, tooManyToCount?: boolean }"
+            "type": "{ count?: number | string | null, offset?: number | string | null, hasNext?: boolean | null } | null"
+          },
+          {
+            "key": "authorizedLocationEntities",
+            "optional": true,
+            "type": "(string | number)[] | null"
           }
         ]
       }
@@ -5130,8 +5381,8 @@
           },
           {
             "key": "localeSettings",
-            "optional": true,
-            "type": "{}"
+            "optional": false,
+            "type": "{ revision: string, autoSwitch?: boolean, urlStructure?: string }"
           }
         ]
       },
@@ -5141,7 +5392,7 @@
           {
             "key": "localeSettings",
             "optional": true,
-            "type": "{}"
+            "type": "{ revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, multilingualModeEnabled?: boolean | null, autoSwitch?: boolean | null, urlStructure?: string | number | null, primaryLocale?: { id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, languageCode?: string | number | null, regionCode?: string | number | null, visibility?: string | number | null, primaryLocale?: boolean | null, visitorPrimaryLocale?: boolean | null, flag?: string | number | null, regionalFormat?: string | number | null, effectiveUrlStructure?: JsonValue | null, urlStructureOverride?: JsonValue | null, machineTranslationCode?: string | number | null, effectiveDisplayName?: string | number | null, displayName?: string | number | null, overrideDisplayName?: string | number | null } | null } | null"
           }
         ]
       }
@@ -5165,9 +5416,22 @@
             "type": "string"
           },
           {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields to include in the response. One of: URL, CURRENCY, INFO_SECTION, MERCHANT_DATA, PLAIN_DESCRIPTION, INFO_SECTION_PLAIN_DESCRIPTION, SUBSCRIPTION_PRICES_INFO, BREADCRUMBS_INFO, WEIGHT_MEASUREMENT_UNIT_INFO, VARIANT_OPTION_CHOICE_NAMES and others"
+          },
+          {
             "key": "products",
             "optional": false,
-            "type": "{ id?: string, revision?: string, name?: string, slug?: string, visible?: boolean, createdDate?: string, updatedDate?: string }[]"
+            "type": "{ physicalProperties?: { pricePerUnit?: { quantity?: number, measurementUnit: string }, fulfillerId?: string, deliveryProfileId?: string }, name: string, slug?: string, plainDescription?: string, visible?: boolean, visibleInPos?: boolean, media?: { itemsInfo?: { items?: {}[] } }, seoData?: { tags?: { type?: string, props?: {}, meta?: {}, children?: string, custom?: boolean, disabled?: boolean }[], settings?: { preventAutoRedirect?: boolean, keywords?: {}[] } }, taxGroupId?: string, options?: { choicesSettings?: { choices?: {}[] }, id?: string, name?: string, optionRenderType?: string }[], modifiers?: { freeTextSettings?: { minCharCount?: number, maxCharCount?: number, defaultAddedPrice?: string, title?: string }, choicesSettings?: { choices?: {}[] }, id?: string, name?: string, modifierRenderType?: string, mandatory?: boolean }[], brand?: { id?: string, name?: string }, infoSections?: { id?: string, uniqueName?: string, plainDescription?: string }[], ribbon?: { id?: string, name?: string }, additionalRibbons?: JsonValue[], mainCategoryId?: string, productType: string, variantsInfo: { variants?: { physicalProperties?: {}, digitalProperties?: {}, id?: string, visible?: boolean, sku?: string, barcode?: string, price?: {}, revenueDetails?: {}, inventoryItem?: {}, choices?: {}[] }[] }, subscriptionDetails?: { subscriptions: { autoRenewal?: boolean, billingCycles?: number, id?: string, title?: string, description?: string, visible?: boolean, frequency?: string, interval?: number, discount?: {} }[], allowOneTimePurchases?: boolean }, purchaseEligibility?: { userCriteria?: string }, extendedFields?: { namespaces?: {} }, tags?: { privateTags?: { tagIds?: string[] }, publicTags?: JsonValue } }[]",
+            "description": "List of products to create with inventory"
+          },
+          {
+            "key": "returnEntity",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return the full product entities in the response. Default: 'false'"
           }
         ]
       },
@@ -5175,14 +5439,14 @@
         "kind": "object",
         "fields": [
           {
-            "key": "results",
+            "key": "productResults",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ results?: { itemMetadata?: JsonValue | null, item?: JsonValue | null }[] | null, bulkActionMetadata?: { totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null } | null"
           },
           {
-            "key": "bulkActionMetadata",
+            "key": "inventoryResults",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ results?: { itemMetadata?: JsonValue | null, item?: JsonValue | null }[] | null, bulkActionMetadata?: JsonValue | null, error?: JsonValue | null } | null"
           }
         ]
       }
@@ -5207,9 +5471,10 @@
             "type": "string"
           },
           {
-            "key": "ids",
+            "key": "brandIds",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "IDs of brands to delete"
           }
         ]
       },
@@ -5219,12 +5484,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -5249,9 +5514,10 @@
             "type": "string"
           },
           {
-            "key": "ids",
+            "key": "inventoryItemIds",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "IDs of inventory items to delete"
           }
         ]
       },
@@ -5261,12 +5527,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -5291,9 +5557,10 @@
             "type": "string"
           },
           {
-            "key": "ids",
+            "key": "productIds",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "IDs of products to delete"
           }
         ]
       },
@@ -5303,12 +5570,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -5332,9 +5599,16 @@
             "type": "string"
           },
           {
-            "key": "names",
+            "key": "brandNames",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "Brand names to retrieve or create"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields to include in the response. Supported values: 'ASSIGNED_PRODUCTS_COUNT'. One of: ASSIGNED_PRODUCTS_COUNT"
           }
         ]
       },
@@ -5342,9 +5616,14 @@
         "kind": "object",
         "fields": [
           {
-            "key": "brands",
+            "key": "results",
             "optional": true,
-            "type": "{ id?: string, name?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null, item?: { id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, name?: string | number | null, assignedProductsCount?: number | string | null } | null }[] | null"
+          },
+          {
+            "key": "bulkActionMetadata",
+            "optional": true,
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -5376,7 +5655,13 @@
           {
             "key": "infoSectionIds",
             "optional": false,
-            "type": "string[]"
+            "type": "string[]",
+            "description": "IDs of info sections to remove"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "{ mode?: string, expression?: string, fields?: string[], fuzzy?: boolean }"
           }
         ]
       },
@@ -5384,14 +5669,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "results",
+            "key": "jobId",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "bulkActionMetadata",
-            "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "string | number | null"
           }
         ]
       }
@@ -5415,9 +5695,22 @@
             "type": "string"
           },
           {
-            "key": "updates",
+            "key": "customizations",
             "optional": false,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ customization?: { modifierSettings?: { defaultMandatory?: boolean }, freeTextInput?: { minCharCount?: number, maxCharCount?: number, title?: string }, choicesSettings?: { choices?: {}[] }, name: string, customizationType?: string, customizationRenderType?: string } }[]",
+            "description": "List of customizations to update"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields to include in the response. Supported values: 'ASSIGNED_PRODUCTS_COUNT'. One of: ASSIGNED_PRODUCTS_COUNT, CHOICE_DISPLAY_IMAGE"
+          },
+          {
+            "key": "returnEntity",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return the full customization entities in the response. Default: 'false'"
           }
         ]
       },
@@ -5427,12 +5720,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null, customization?: { modifierSettings?: JsonValue | null, freeTextInput?: JsonValue | null, choicesSettings?: JsonValue | null, id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, key?: string | number | null, name?: string | number | null, customizationType?: string | number | null, customizationRenderType?: string | number | null, assignedProductsCount?: number | string | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -5461,9 +5754,15 @@
             "type": "Record<string, JsonValue>"
           },
           {
-            "key": "update",
+            "key": "inventoryItem",
+            "optional": false,
+            "type": "{ inStock?: boolean, quantity?: number, variantId?: string, locationId?: string, productId?: string, preorderInfo?: { enabled?: boolean, message?: string, limit?: number }, extendedFields?: { namespaces?: {} } }",
+            "description": "Inventory Item"
+          },
+          {
+            "key": "search",
             "optional": true,
-            "type": "Record<string, JsonValue>"
+            "type": "{ mode?: string, expression?: string, fields?: string[], fuzzy?: boolean }"
           }
         ]
       },
@@ -5471,14 +5770,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "results",
+            "key": "jobId",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "bulkActionMetadata",
-            "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "string | number | null"
           }
         ]
       }
@@ -5507,14 +5801,15 @@
             "type": "Record<string, JsonValue>"
           },
           {
-            "key": "update",
-            "optional": true,
-            "type": "Record<string, JsonValue>"
+            "key": "product",
+            "optional": false,
+            "type": "{ physicalProperties?: { pricePerUnit?: { quantity?: number, measurementUnit?: string }, fulfillerId?: string, deliveryProfileId?: string }, name?: string, slug?: string, description?: { nodes?: {}[] }, plainDescription?: string, visible?: boolean, visibleInPos?: boolean, media?: { itemsInfo?: { items?: {}[] } }, seoData?: { tags?: { type?: string, props?: {}, meta?: {}, children?: string, custom?: boolean, disabled?: boolean }[], settings?: { preventAutoRedirect?: boolean, keywords?: {}[] } }, taxGroupId?: string, options?: { choicesSettings?: { choices?: {}[] }, id?: string, name?: string, optionRenderType?: string }[], modifiers?: { freeTextSettings?: { minCharCount?: number, maxCharCount?: number, defaultAddedPrice?: string, title?: string }, choicesSettings?: { choices?: {}[] }, id?: string, name?: string, modifierRenderType?: string, mandatory?: boolean }[], brand?: { id?: string, name?: string }, infoSections?: { id?: string, uniqueName?: string, plainDescription?: string }[], ribbon?: { id?: string, name?: string }, mainCategoryId?: string, productType?: string, variantsInfo?: { variants?: { physicalProperties?: {}, digitalProperties?: {}, id?: string, visible?: boolean, sku?: string, barcode?: string, choices?: {}[], price?: {}, revenueDetails?: {} }[] }, purchaseEligibility?: { userCriteria?: string }, additionalRibbons?: JsonValue[], extendedFields?: { namespaces?: {} }, tags?: { privateTags?: { tagIds?: string[] }, publicTags?: JsonValue }, subscriptionDetails?: { subscriptions?: { autoRenewal?: boolean, billingCycles?: number, id?: string, title?: string, description?: string, visible?: boolean, frequency?: string, interval?: number, discount?: {} }[], allowOneTimePurchases?: boolean } }",
+            "description": "A product in a Wix Stores catalog"
           },
           {
-            "key": "fields",
+            "key": "search",
             "optional": true,
-            "type": "string[]"
+            "type": "{ mode?: string, expression?: string, fields?: string[], fuzzy?: boolean }"
           }
         ]
       },
@@ -5522,14 +5817,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "results",
+            "key": "jobId",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "bulkActionMetadata",
-            "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "string | number | null"
           }
         ]
       }
@@ -5554,7 +5844,7 @@
             "type": "string"
           },
           {
-            "key": "notificationId",
+            "key": "id",
             "optional": false,
             "type": "string"
           }
@@ -5647,7 +5937,7 @@
             "type": "string"
           },
           {
-            "key": "productId",
+            "key": "id",
             "optional": false,
             "type": "string"
           }
@@ -5655,18 +5945,7 @@
       },
       "output": {
         "kind": "object",
-        "fields": [
-          {
-            "key": "id",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "revision",
-            "optional": true,
-            "type": "string"
-          }
-        ]
+        "fields": []
       }
     },
     {
@@ -5698,19 +5977,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "id",
+            "key": "collection",
             "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "slug",
-            "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "name",
-            "optional": true,
-            "type": "string"
+            "type": "{ id?: string | number | null, name?: string | number | null, media?: { mainMedia?: JsonValue | null, items?: JsonValue[] | null } | null, numberOfProducts?: number | string | null, description?: string | number | null, slug?: string | number | null, visible?: boolean | null } | null"
           }
         ]
       }
@@ -5741,7 +6010,7 @@
           {
             "key": "currencies",
             "optional": true,
-            "type": "{ code?: string, symbol?: string }[]"
+            "type": "{ code?: string | number | null, symbol?: string | number | null }[] | null"
           }
         ]
       }
@@ -5780,6 +6049,12 @@
             "type": "{ limit?: number, offset?: number }"
           },
           {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
+          },
+          {
             "key": "limit",
             "optional": true,
             "type": "number"
@@ -5812,12 +6087,12 @@
           {
             "key": "coupons",
             "optional": true,
-            "type": "{ id?: string, expired?: boolean, specification?: { code?: string, name?: string, active?: boolean } }[]"
+            "type": "{ id?: string | number | null, specification?: { scope?: JsonValue | null, minimumSubtotal?: number | string | null, moneyOffAmount?: number | string | null, percentOffRate?: number | string | null, freeShipping?: boolean | null, fixedPriceAmount?: number | string | null, buyXGetY?: JsonValue | null, name?: string | number | null, code?: string | number | null, startTime?: string | number | null, expirationTime?: string | number | null, usageLimit?: number | string | null, limitPerCustomer?: number | string | null, limitedToOneItem?: boolean | null, appliesToSubscriptions?: boolean | null, discountedCycleCount?: number | string | null, active?: boolean | null, type?: string | number | null, tags?: (string | number)[] | null } | null, dateCreated?: string | number | null, expired?: boolean | null, numberOfUsages?: number | string | null, displayData?: { name?: string | number | null, mediaItem?: JsonValue | null, formattedPrice?: string | number | null } | null, appId?: string | number | null }[] | null"
           },
           {
-            "key": "pagingMetadata",
+            "key": "totalResults",
             "optional": true,
-            "type": "{ count?: number, offset?: number, total?: number, tooManyToCount?: boolean }"
+            "type": "number | string | null"
           }
         ]
       }
@@ -5854,6 +6129,12 @@
             "key": "paging",
             "optional": true,
             "type": "{ limit?: number, offset?: number }"
+          },
+          {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
           },
           {
             "key": "limit",
@@ -5932,6 +6213,12 @@
             "type": "{ limit?: number, offset?: number }"
           },
           {
+            "key": "cursorPaging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }",
+            "description": "Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`."
+          },
+          {
             "key": "limit",
             "optional": true,
             "type": "number"
@@ -5995,7 +6282,14 @@
           {
             "key": "choices",
             "optional": false,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ colorCode?: string, choiceType?: string, name?: string, displayImage?: { id?: string, url?: string, altText?: string }, primaryChoiceIds?: string[] }[]",
+            "description": "Choices to set"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Fields to include in the response. Supported values: 'ASSIGNED_PRODUCTS_COUNT'. One of: ASSIGNED_PRODUCTS_COUNT, CHOICE_DISPLAY_IMAGE"
           }
         ]
       },
@@ -6003,14 +6297,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "id",
+            "key": "customization",
             "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "revision",
-            "optional": true,
-            "type": "string"
+            "type": "{ modifierSettings?: { defaultMandatory?: boolean | null } | null, freeTextInput?: { minCharCount?: number | string | null, maxCharCount?: number | string | null, title?: string | number | null, key?: string | number | null } | null, choicesSettings?: { choices?: JsonValue[] | null } | null, id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, key?: string | number | null, name?: string | number | null, customizationType?: string | number | null, customizationRenderType?: string | number | null, assignedProductsCount?: number | string | null } | null"
           }
         ]
       }
@@ -6034,9 +6323,22 @@
             "type": "string"
           },
           {
-            "key": "updates",
+            "key": "inventoryItems",
             "optional": false,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ inventoryItem?: { inStock?: boolean, quantity?: number, variantId?: string, locationId?: string, productId?: string, preorderInfo?: { enabled?: boolean, message?: string, limit?: number }, extendedFields?: { namespaces?: {} } } }[]",
+            "description": "Inventory items to update"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "The reason for the inventory change. One of: ORDER, MANUAL, REVERT_INVENTORY_CHANGE"
+          },
+          {
+            "key": "returnEntity",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return the full inventory item entities in the response. Default: 'false'"
           }
         ]
       },
@@ -6046,12 +6348,12 @@
           {
             "key": "results",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ itemMetadata?: { id?: string | number | null, originalIndex?: number | string | null, success?: boolean | null, error?: JsonValue | null } | null, item?: { inStock?: boolean | null, quantity?: number | string | null, id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, variantId?: string | number | null, locationId?: string | number | null, productId?: string | number | null, trackQuantity?: boolean | null, availabilityStatus?: string | number | null, preorderInfo?: JsonValue | null, product?: JsonValue | null, extendedFields?: JsonValue | null } | null }[] | null"
           },
           {
             "key": "bulkActionMetadata",
             "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "{ totalSuccesses?: number | string | null, totalFailures?: number | string | null, undetailedFailures?: number | string | null } | null"
           }
         ]
       }
@@ -6086,14 +6388,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "results",
+            "key": "jobId",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "bulkActionMetadata",
-            "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "string | number | null"
           }
         ]
       }
@@ -6118,7 +6415,7 @@
             "type": "string"
           },
           {
-            "key": "secretId",
+            "key": "id",
             "optional": false,
             "type": "string"
           }
@@ -6149,7 +6446,7 @@
             "type": "string"
           },
           {
-            "key": "pageId",
+            "key": "favoriteId",
             "optional": false,
             "type": "string"
           }
@@ -6157,7 +6454,13 @@
       },
       "output": {
         "kind": "object",
-        "fields": []
+        "fields": [
+          {
+            "key": "favoriteList",
+            "optional": true,
+            "type": "{ id?: string | number | null, revision?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, favorites?: { id?: string | number | null, pageId?: string | number | null, relativeUrl?: string | number | null, title?: string | number | null }[] | null } | null"
+          }
+        ]
       }
     },
     {
@@ -6227,7 +6530,7 @@
           {
             "key": "purchases",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ productId?: string | number | null, price?: string | number | null, currency?: string | number | null, billingCycle?: string | number | null, dateCreated?: string | number | null }[] | null"
           }
         ]
       }
@@ -6252,8 +6555,20 @@
           },
           {
             "key": "appId",
+            "optional": false,
+            "type": "string",
+            "description": "App GUID. You can find the app GUID on the Home page in the app's dashboard"
+          },
+          {
+            "key": "consistent",
             "optional": true,
-            "type": "string"
+            "type": "boolean",
+            "description": "Whether to retrieve the most recent permissions information"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ limit?: number, cursor?: string }"
           }
         ]
       },
@@ -6261,9 +6576,14 @@
         "kind": "object",
         "fields": [
           {
-            "key": "permissions",
+            "key": "appPermissions",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ appId?: string | number | null, permission?: { permissionId?: string | number | null } | null, createdDate?: string | number | null, updatedDate?: string | number | null }[] | null"
+          },
+          {
+            "key": "pagingMetadata",
+            "optional": true,
+            "type": "{ count?: number | string | null, cursors?: { next?: string | number | null, prev?: string | number | null } | null, hasNext?: boolean | null } | null"
           }
         ]
       }
@@ -6287,9 +6607,10 @@
             "type": "string"
           },
           {
-            "key": "appId",
+            "key": "appIds",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "One app ID. Wix refuses several in this call"
           }
         ]
       },
@@ -6297,9 +6618,24 @@
         "kind": "object",
         "fields": [
           {
-            "key": "plans",
+            "key": "taxSettings",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
+            "type": "{ showPriceWithTax?: boolean | null, percentage?: string | number | null, taxType?: string | number | null } | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "currencySymbol",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "appPlans",
+            "optional": true,
+            "type": "{ id?: string | number | null, plans?: { id?: string | number | null, vendorId?: string | number | null, name?: string | number | null, benefits?: (string | number)[] | null, prices?: JsonValue[] | null }[] | null }[] | null"
           }
         ]
       }
@@ -6323,19 +6659,21 @@
             "type": "string"
           },
           {
+            "key": "assignTags",
+            "optional": true,
+            "type": "{ privateTags?: { tagIds?: string[] }, tags?: JsonValue }",
+            "description": "Common object for tags"
+          },
+          {
             "key": "filter",
             "optional": false,
             "type": "Record<string, JsonValue>"
           },
           {
-            "key": "assignTags",
-            "optional": true,
-            "type": "string[]"
-          },
-          {
             "key": "unassignTags",
             "optional": true,
-            "type": "string[]"
+            "type": "{ privateTags?: JsonValue, tags?: JsonValue }",
+            "description": "Common object for tags"
           }
         ]
       },
@@ -6343,14 +6681,9 @@
         "kind": "object",
         "fields": [
           {
-            "key": "results",
+            "key": "jobId",
             "optional": true,
-            "type": "{ id?: string, revision?: string }[]"
-          },
-          {
-            "key": "bulkActionMetadata",
-            "optional": true,
-            "type": "{ totalSuccesses?: number, totalFailures?: number, undetailedFailures?: number }"
+            "type": "string | number | null"
           }
         ]
       }

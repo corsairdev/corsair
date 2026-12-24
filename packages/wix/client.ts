@@ -63,7 +63,7 @@ const WIX_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	},
 };
 
-export type WixAuthType = 'api_key' | 'oauth_2';
+export type WixAuthType = 'api_key' | 'oauth_2' | 'managed';
 
 export type WixRequestOptions = {
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
@@ -117,8 +117,8 @@ export async function makeWixRequest<T>(
 		);
 	}
 
-	// Auth: OAuth access tokens use `Authorization: Bearer <token>` while API
-	// keys use the raw `Authorization: <token>` value (no Bearer prefix).
+	// Auth: access tokens, OAuth or one-click, use `Authorization: Bearer
+	// <token>` while API keys use the raw `Authorization: <token>` value.
 	// Do NOT set TOKEN here: corsair's request() overwrites Authorization
 	// with `Bearer ${TOKEN}`, which breaks API-key auth. Custom headers are
 	// merged first and any case-insensitive Authorization entry is stripped
@@ -148,7 +148,7 @@ export async function makeWixRequest<T>(
 		HEADERS: {
 			'Content-Type': 'application/json',
 			...customHeaders,
-			Authorization: authType === 'oauth_2' ? `Bearer ${token}` : token,
+			Authorization: authType === 'api_key' ? token : `Bearer ${token}`,
 			...(siteId ? { 'wix-site-id': siteId } : {}),
 			...(accountId ? { 'wix-account-id': accountId } : {}),
 		},
@@ -168,12 +168,10 @@ export async function makeWixRequest<T>(
 	};
 
 	try {
-		// Automatic 429 retries are limited to safe (GET/HEAD/OPTIONS) and
-		// idempotent (DELETE) methods. POST/PUT/PATCH bodies such as
-		// bulkCreateProductsWithInventory and bulkDeleteProducts are not
-		// idempotent and Wix offers no stable idempotency key here, so a
-		// throttled write must surface instead of silently re-executing.
-		const retryable = ['GET', 'HEAD', 'OPTIONS', 'DELETE'].includes(method);
+		// Only a read is repeated by itself after a 429. A second delete can undo
+		// something newer, like a draft or a check-in made since the first, and
+		// Wix offers no idempotency key for the other writes.
+		const retryable = ['GET', 'HEAD', 'OPTIONS'].includes(method);
 		return await request<T>(config, requestOptions, {
 			rateLimitConfig: retryable
 				? WIX_RATE_LIMIT_CONFIG

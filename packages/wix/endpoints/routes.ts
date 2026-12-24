@@ -20,12 +20,6 @@ export type WixRoute = {
 	 */
 	queryBody?: boolean;
 	searchBody?: boolean;
-	/**
-	 * True when the endpoint speaks GraphQL: the POST body must be
-	 * `{ query: <GraphQL document string>, variables: {...} }`, not the
-	 * Wix `{ query: {...} }` options envelope.
-	 */
-	graphql?: boolean;
 	riskLevel: EndpointRiskLevel;
 	irreversible?: boolean;
 };
@@ -53,7 +47,7 @@ export const wixRoutes: WixRoute[] = [
 		specCode: 'WIX_LIST_V4_CONTACTS',
 		description:
 			'Tool to retrieve a list of up to 1,000 contacts per request from Wix. Use when you need to fetch contact information with support for pagination and field filtering.',
-		queryParams: ['limit', 'offset', 'fieldsets', 'fields'],
+		queryParams: ['paging', 'sort', 'fieldsets', 'fields'],
 		riskLevel: 'read',
 	},
 	{
@@ -101,6 +95,7 @@ export const wixRoutes: WixRoute[] = [
 		specCode: 'WIX_LIST_CONTACTS_FACETS',
 		description:
 			"Tool to list facets from the site's Contact List. Facets include labels, subscription statuses (email and SMS), and membership statuses. Use when you need to retrieve available contact categorization options with their counts.",
+		queryParams: ['paging', 'language'],
 		riskLevel: 'read',
 	},
 	{
@@ -112,7 +107,6 @@ export const wixRoutes: WixRoute[] = [
 		specCode: 'WIX_QUERY_FACETS_QUERY',
 		description:
 			"Tool to retrieve facets from the site's contact list by filter. Facets include labels and subscription statuses with aggregated contact counts. Use when you need to get contact segmentation data.",
-		queryBody: true,
 		riskLevel: 'read',
 	},
 	// ── stores ────────────────────────────────────────────────────────────
@@ -145,7 +139,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'bulkDeleteProducts',
 		method: 'POST',
-		path: '/stores/v3/products/bulk/delete',
+		path: '/stores/v3/bulk/products/delete',
 		specCode: 'WIX_DELETE_PRODUCTS',
 		description:
 			'Tool to bulk delete products from the Wix Stores catalog. Use when you need to permanently remove multiple products by their IDs.',
@@ -157,7 +151,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'bulkDeleteInventoryItems',
 		method: 'POST',
-		path: '/stores/v3/inventory-items/bulk/delete',
+		path: '/stores/v3/bulk/inventory-items/delete',
 		specCode: 'WIX_DELETE_INVENTORY_ITEMS_BULK',
 		description:
 			'Tool to bulk delete inventory items from the Wix Stores catalog. Accepts non-existent IDs without error. Use when you need to remove multiple inventory items at once.',
@@ -169,7 +163,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'bulkDeleteBrands',
 		method: 'POST',
-		path: '/stores/v3/brands/bulk/delete',
+		path: '/stores/v3/bulk/brands/delete',
 		specCode: 'WIX_DELETE_BRANDS_BULK',
 		description:
 			"Tool to delete multiple brands from the Wix Stores catalog. When a brand is deleted, it's automatically removed from all products that reference it. Use when you need to remove multiple brands at once.",
@@ -181,7 +175,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'bulkGetOrCreateBrands',
 		method: 'POST',
-		path: '/stores/v3/brands/bulk/get-or-create',
+		path: '/stores/v3/bulk/brands/get-or-create',
 		specCode: 'WIX_GET_OR_CREATE_BRANDS_BULK',
 		description:
 			"Tool to bulk retrieve or create brands in Wix Stores catalog. Retrieves multiple brands by name, or creates them if they don't exist. Use when you need to ensure specific brands exist in the catalog.",
@@ -192,7 +186,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'bulkUpdateProductsByFilter',
 		method: 'POST',
-		path: '/stores/v3/products/bulk/update-by-filter',
+		path: '/stores/v3/bulk/products/update-by-filter',
 		specCode: 'WIX_UPDATE_PRODUCTS_BY_FILTER',
 		description:
 			'Tool to bulk update multiple products matching filter criteria in Wix Stores. Use when you need to update the same field(s) across multiple products matching specific conditions. Cannot update slug, options, modifiers, or variantsInfo fields.',
@@ -203,7 +197,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'bulkUpdateInventoryItemsByFilter',
 		method: 'POST',
-		path: '/stores/v3/inventory-items/bulk/update-by-filter',
+		path: '/stores/v3/bulk/inventory-items/update-by-filter',
 		specCode: 'WIX_UPDATE_INVENTORY_ITEMS_BY_FILTER',
 		description:
 			'Tool to bulk update inventory items by filter criteria. Updates multiple inventory items matching the specified filter (e.g., by productId). Use when you need to change inventory tracking settings, stock status, or quantities for multiple items at once.',
@@ -214,7 +208,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'bulkUpdateCustomizations',
 		method: 'POST',
-		path: '/stores/v3/customizations/bulk/update',
+		path: '/stores/v3/bulk/customizations/update',
 		specCode: 'WIX_UPDATE_BULK_CUSTOMIZATIONS',
 		description:
 			'Tool to bulk update multiple customizations in Wix Stores Catalog V3. Use when you need to update properties of existing customizations such as name, type, choices, or settings. Each update requires the current revision number to prevent conflicts.',
@@ -225,7 +219,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'bulkCreateProductsWithInventory',
 		method: 'POST',
-		path: '/stores/v3/products/bulk/create-with-inventory',
+		path: '/stores/v3/bulk/products-with-inventory/create',
 		specCode: 'WIX_CREATE_PRODUCTS_WITH_INVENTORY_BULK_CREATE',
 		description:
 			'Tool to bulk create products with inventory in Wix. Use when you need to create multiple products with pricing and stock information in a single request. Supports up to 100 products per request. Physical products require physical_properties.',
@@ -236,7 +230,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'bulkRemoveInfoSectionsByFilter',
 		method: 'POST',
-		path: '/stores/v3/products/bulk/remove-info-sections-by-filter',
+		path: '/stores/v3/bulk/products/remove-info-sections-by-filter',
 		specCode: 'WIX_REMOVE_INFO_SECTIONS_FROM_PRODUCTS_BY_FILTER',
 		description:
 			'Tool to bulk remove info sections from products matching a filter expression. Use when you need to detach information sections from multiple products based on specific criteria like visibility status, creation date, or other product attributes.',
@@ -274,11 +268,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'deleteProductOptions',
 		method: 'DELETE',
-		path: '/stores/v3/products/{productId}/options',
+		path: '/stores/v1/products/{id}/options',
 		specCode: 'WIX_DELETE_PRODUCT_OPTIONS',
 		description:
 			'Tool to delete all options from a Wix product. Use when you need to remove all product options (like Color, Size) and reset the product to a single default variant. Only works when variant management is disabled.',
-		pathParams: ['productId'],
+		pathParams: ['id'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -287,7 +281,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'setCustomizationChoices',
 		method: 'POST',
-		path: '/stores/v3/customizations/{customizationId}/choices/set',
+		path: '/stores/v3/customizations/{customizationId}/set-choices',
 		specCode: 'WIX_SET_CUSTOMIZATION_CHOICES',
 		description:
 			'Tool to set choices for a customization in Wix stores catalog. Use when you need to replace all existing choices with a new set of choices for a customization. This operation requires a valid GUID customization ID and at least one choice with a name.',
@@ -299,7 +293,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'updateInventoryVariants',
 		method: 'POST',
-		path: '/stores/v3/inventory-items/bulk/update-variants',
+		path: '/stores/v3/bulk/inventory-items/update',
 		specCode: 'WIX_UPDATE_INVENTORY_VARIANTS',
 		description:
 			'Tool to update product inventory including quantity, stock status, and tracking settings per variant. Use when you need to modify inventory levels or stock configuration. The revision field must match the current value to prevent conflicts.',
@@ -310,7 +304,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'getCollectionBySlug',
 		method: 'GET',
-		path: '/stores/v1/collections/slug/{slug}',
+		path: '/stores-reader/v1/collections/slug/{slug}',
 		specCode: 'WIX_GET_COLLECTION_BY_SLUG',
 		description:
 			"Tool to retrieve a Wix Stores collection by its slug. Use when you need to fetch collection details using the collection's URL-friendly identifier instead of its ID.",
@@ -322,7 +316,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'listCurrencies',
 		method: 'GET',
-		path: '/currency-converter/v1/currencies',
+		path: '/currency_converter/v1/currencies',
 		specCode: 'WIX_LIST_CURRENCIES',
 		description:
 			'Tool to retrieve the list of available currencies from Wix Currency Converter. Use when you need to get all supported currencies with their ISO codes and symbols.',
@@ -333,7 +327,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'queryCoupons',
 		method: 'POST',
-		path: '/coupons/v1/coupons/query',
+		path: '/stores/v2/coupons/query',
 		specCode: 'WIX_QUERY_COUPONS',
 		description:
 			'Tool to retrieve a list of up to 100 coupons with optional paging, filtering, and sorting. Use when you need to fetch coupons from a Wix store.',
@@ -345,11 +339,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'stores',
 		name: 'deleteBackInStockNotification',
 		method: 'DELETE',
-		path: '/ecom/v1/back-in-stock-notifications/{notificationId}',
+		path: '/back-in-stock-service/v1/back-in-stock-notification-requests/{id}',
 		specCode: 'WIX_DELETE_BACK_IN_STOCK_NOTIFICATION',
 		description:
 			'Tool to delete a back in stock notification request from Wix e-commerce. Use when you need to remove a customer request to be notified when a product comes back in stock.',
-		pathParams: ['notificationId'],
+		pathParams: ['id'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -382,7 +376,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'orders',
 		name: 'bulkUpdateTags',
 		method: 'POST',
-		path: '/ecom/v1/orders/bulk/update-tags',
+		path: '/ecom/v1/bulk/orders/update-tags',
 		specCode: 'WIX_UPDATE_ORDERS_UPDATE_TAGS',
 		description:
 			'Tool to synchronously update tags on multiple orders by list of order IDs. Use when you need to add or remove tags from multiple orders at once. If a tag appears in both assignTags and unassignTags, it will be assigned.',
@@ -393,11 +387,10 @@ export const wixRoutes: WixRoute[] = [
 		group: 'orders',
 		name: 'removeTip',
 		method: 'POST',
-		path: '/ecom/v1/orders/{orderId}/remove-tip',
+		path: '/tips/v1/tips/remove',
 		specCode: 'WIX_REMOVE_TIP_FROM_ORDER',
 		description:
 			'Tool to remove a tip from an existing eCommerce order. Use when you need to remove tip charges that were previously added to an order.',
-		pathParams: ['orderId'],
 		riskLevel: 'write',
 	},
 	{
@@ -405,7 +398,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'orders',
 		name: 'bulkDeleteAbandonedCheckouts',
 		method: 'POST',
-		path: '/ecom/v1/abandoned-checkouts/bulk/delete',
+		path: '/ecom/v1/bulk/abandoned-checkout/delete',
 		specCode: 'WIX_DELETE_ABANDONED_CHECKOUTS_BULK',
 		description:
 			'Tool to bulk delete abandoned checkouts from Wix e-commerce. Use when you need to remove multiple abandoned checkouts by their IDs.',
@@ -429,7 +422,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'bookings',
 		name: 'queryCategories',
 		method: 'POST',
-		path: '/bookings/v1/categories/query',
+		path: '/bookings/v2/categories/query',
 		specCode: 'WIX_QUERY_CATEGORIES',
 		description:
 			'Tool to retrieve bookings service categories with optional filtering, sorting, and pagination. Use when you need to fetch categories that organize booking services in Wix Bookings.',
@@ -441,11 +434,15 @@ export const wixRoutes: WixRoute[] = [
 		group: 'bookings',
 		name: 'deleteService',
 		method: 'DELETE',
-		path: '/bookings/v1/services/{serviceId}',
+		path: '/_api/bookings/v2/services/{serviceId}',
 		specCode: 'WIX_DELETE_SERVICE',
 		description:
 			'Tool to delete a service from Wix Bookings. Use when you need to remove a single service by its ID. Triggers a Service Deleted event upon success.',
 		pathParams: ['serviceId'],
+		queryParams: [
+			'participantNotification',
+			'preserveFutureSessionsWithParticipants',
+		],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -454,7 +451,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'bookings',
 		name: 'bulkDeleteServices',
 		method: 'POST',
-		path: '/bookings/v1/services/bulk/delete',
+		path: '/bookings/v2/bulk/services/delete',
 		specCode: 'WIX_DELETE_SERVICES_IN_BULK',
 		description:
 			'Tool to bulk delete services from Wix Bookings. Use when you need to remove multiple services at once by providing their IDs.',
@@ -466,7 +463,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'bookings',
 		name: 'bulkDeleteServicesByFilter',
 		method: 'POST',
-		path: '/bookings/v1/services/bulk/delete-by-filter',
+		path: '/bookings/v2/bulk/services/delete-by-filter',
 		specCode: 'WIX_DELETE_SERVICES_BY_FILTER',
 		description:
 			'Tool to bulk delete booking services by filter criteria. The operation succeeds even if individual services can be deleted, with failure information returned in bulkActionMetadata. Triggers Service Deleted webhook for each successfully deleted service.',
@@ -477,12 +474,11 @@ export const wixRoutes: WixRoute[] = [
 		key: 'deleteBookingsAddOnGroup',
 		group: 'bookings',
 		name: 'deleteAddOnGroup',
-		method: 'DELETE',
-		path: '/bookings/v1/services/{serviceId}/add-on-groups/{addOnGroupId}',
+		method: 'POST',
+		path: '/_api/bookings/v2/services/add-on-groups/delete',
 		specCode: 'WIX_DELETE_ADD_ON_GROUP',
 		description:
 			'Tool to delete an add-on group from a Wix Bookings service. Use when you need to remove an add-on group from a specific service by providing the service ID and add-on group ID.',
-		pathParams: ['serviceId', 'addOnGroupId'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -510,23 +506,11 @@ export const wixRoutes: WixRoute[] = [
 		riskLevel: 'read',
 	},
 	{
-		key: 'listBookingsSessions',
-		group: 'bookings',
-		name: 'listSessions',
-		method: 'GET',
-		path: '/bookings/v1/sessions',
-		specCode: 'WIX_LIST_SESSIONS',
-		description:
-			'Tool to retrieve calendar sessions from Wix Bookings with filtering, sorting, and pagination. Use when you need to list booking sessions, event instances, or availability slots. Note: This endpoint is deprecated and may be replaced with newer Calendar V3 APIs.',
-		queryParams: ['limit', 'offset'],
-		riskLevel: 'read',
-	},
-	{
 		key: 'updateStaffMemberTagsByFilter',
 		group: 'bookings',
 		name: 'updateStaffMemberTagsByFilter',
 		method: 'POST',
-		path: '/bookings/v1/staff-members/bulk/update-tags-by-filter',
+		path: '/bookings/v1/bulk/staff-members/update-tags-by-filter',
 		specCode: 'WIX_UPDATE_STAFF_MEMBER_TAGS_BY_FILTER',
 		description:
 			'Tool to bulk update tags on Wix Bookings staff members by filter criteria. Use when you need to add or remove tags from multiple staff members matching specific conditions. If a tag appears in both assign and unassign, it will be assigned.',
@@ -543,6 +527,7 @@ export const wixRoutes: WixRoute[] = [
 		description:
 			'Tool to retrieve a member by ID from Wix Members. Use when you need to fetch detailed information about a specific member. Note: Private members (default privacy status) are not returned for site visitor or member calls.',
 		pathParams: ['memberId'],
+		queryParams: ['fieldsets'],
 		riskLevel: 'read',
 	},
 	{
@@ -550,7 +535,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'members',
 		name: 'getPrivacySettings',
 		method: 'GET',
-		path: '/members/v1/site/privacy-settings',
+		path: '/members/v1/privacy-settings',
 		specCode: 'WIX_GET_MEMBER_PRIVACY_SETTINGS',
 		description:
 			'Tool to retrieve member privacy settings for a Wix site. Use when you need to check what privacy settings are currently configured, including whether members can make their profiles public.',
@@ -561,7 +546,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'members',
 		name: 'getMembersCustomFieldApplications',
 		method: 'POST',
-		path: '/members/v1/members/custom-fields/applications',
+		path: '/members/v1/custom-fields-applications/members',
 		specCode: 'WIX_GET_MEMBERS_CUSTOM_FIELD_APPLICATIONS',
 		description:
 			'Tool to retrieve custom field applications for specified members. Use when you need to check which custom field applications apply to specific members.',
@@ -572,7 +557,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'members',
 		name: 'getRolesCustomFieldApplications',
 		method: 'POST',
-		path: '/members/v1/roles/custom-fields/applications',
+		path: '/members/v1/custom-fields-applications/roles',
 		specCode: 'WIX_GET_ROLES_CUSTOM_FIELD_APPLICATIONS',
 		description:
 			'Tool to retrieve custom field applications for specified roles. Use when you need to check which custom field applications apply to specific member roles.',
@@ -583,10 +568,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'members',
 		name: 'getRolesInfo',
 		method: 'GET',
-		path: '/members/v1/roles',
+		path: '/roles-management/roles',
 		specCode: 'WIX_GET_ROLES_INFO',
 		description:
 			'Tool to retrieve all available roles in the requesting Wix account, including predefined and custom roles. Use when you need to list all roles configured for the account.',
+		queryParams: ['filter', 'locale'],
 		riskLevel: 'read',
 	},
 	{
@@ -598,7 +584,7 @@ export const wixRoutes: WixRoute[] = [
 		specCode: 'WIX_LIST_CUSTOM_FIELDS',
 		description:
 			'Tool to retrieve a list of custom fields and fields provided by the Members Area. Use when you need to fetch available custom field definitions for member profiles. Fields are ordered by section and creation date.',
-		queryParams: ['limit', 'offset'],
+		queryParams: ['paging'],
 		riskLevel: 'read',
 	},
 	{
@@ -606,12 +592,12 @@ export const wixRoutes: WixRoute[] = [
 		group: 'members',
 		name: 'listFollowing',
 		method: 'GET',
-		path: '/members/v1/members/{memberId}/following',
+		path: '/members/v3/followers/{memberId}/following',
 		specCode: 'WIX_LIST_MEMBER_FOLLOWING',
 		description:
 			'Tool to retrieve the list of members followed by a given member in Wix Members. Use when you need to see which members a specific member is following. Note: This API is in Developer Preview and may be subject to change.',
 		pathParams: ['memberId'],
-		queryParams: ['limit', 'offset'],
+		queryParams: ['paging'],
 		riskLevel: 'read',
 	},
 	{
@@ -619,11 +605,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'members',
 		name: 'listMyFollowers',
 		method: 'GET',
-		path: '/members/v1/members/current/followers',
+		path: '/members/v3/followers/my',
 		specCode: 'WIX_LIST_MY_MEMBER_FOLLOWERS',
 		description:
 			'Tool to retrieve the list of members who are following the current authenticated member in Wix Members. Use when you need to see which members follow the current user.',
-		queryParams: ['limit', 'offset'],
+		queryParams: ['paging'],
 		riskLevel: 'read',
 	},
 	{
@@ -641,11 +627,12 @@ export const wixRoutes: WixRoute[] = [
 		key: 'logoutMember',
 		group: 'members',
 		name: 'logout',
-		method: 'POST',
-		path: '/members/v1/members/logout',
+		method: 'GET',
+		path: '/_api/iam/authentication/v1/logout',
 		specCode: 'WIX_LOGOUT',
 		description:
 			"Tool to terminate a member's session and clear authentication cookies. Use when you need to log out a user from their Wix session. When postLogoutRedirectUri is provided, returns a 302 redirect response.",
+		queryParams: ['clientId', 'postLogoutRedirectUri'],
 		riskLevel: 'write',
 	},
 	{
@@ -653,7 +640,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'members',
 		name: 'sendRecoveryEmail',
 		method: 'POST',
-		path: '/members/v1/members/send-recovery-email',
+		path: '/_api/iam/recovery/v1/send-email',
 		specCode: 'WIX_SEND_RECOVERY_EMAIL',
 		description:
 			'Tool to send a password recovery email to a Wix member with a link to reset their password. Use when a member needs to reset their password. The site must be published for this to work. Site owners will reset their Wix account password instead of site-specific password.',
@@ -708,8 +695,8 @@ export const wixRoutes: WixRoute[] = [
 		key: 'updateLocaleSettings',
 		group: 'sites',
 		name: 'updateLocaleSettings',
-		method: 'POST',
-		path: '/multilingual/v1/locale-settings',
+		method: 'PATCH',
+		path: '/locale-settings/v2/settings',
 		specCode: 'WIX_UPDATE_LOCALE_SETTINGS',
 		description:
 			"Tool to update a Wix site's locale configuration settings including auto-redirect behavior. Use when you need to modify locale settings such as enabling or disabling automatic visitor redirection based on language preferences. Note: This action cannot update a site's multilingual mode; use the Set Multilingual Mode action for that.",
@@ -719,11 +706,12 @@ export const wixRoutes: WixRoute[] = [
 		key: 'checkDomainAvailability',
 		group: 'sites',
 		name: 'checkDomainAvailability',
-		method: 'POST',
-		path: '/domains/v1/availability/check',
+		method: 'GET',
+		path: '/domain-search/v2/check-domain-availability',
 		specCode: 'WIX_CHECK_DOMAIN_AVAILABILITY',
 		description:
 			'Tool to check if a domain name is available for purchase. Use when you need to verify domain availability before registration. Returns an availability object with a boolean indicating if the domain can be purchased.',
+		queryParams: ['domain'],
 		riskLevel: 'read',
 	},
 	{
@@ -755,7 +743,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'sites',
 		name: 'queryLocations',
 		method: 'POST',
-		path: '/business-locations/v2/locations/query',
+		path: '/locations/v1/locations/query',
 		specCode: 'WIX_QUERY_LOCATIONS',
 		description:
 			'Tool to retrieve business locations with filtering, sorting, and pagination. Use when you need to search for specific locations or list all locations for a site.',
@@ -767,7 +755,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'sites',
 		name: 'getSitePluginsPlacementStatus',
 		method: 'GET',
-		path: '/apps/v1/site-plugins/placement-status',
+		path: '/app-plugins/v1/site-plugins/placement-status',
 		specCode: 'WIX_GET_SITE_PLUGINS_PLACEMENT_STATUS',
 		description:
 			"Tool to get the placement status of your app's site plugins on the user's site. Use when you need to check whether your plugins are currently placed in slots on the user's site.",
@@ -783,7 +771,13 @@ export const wixRoutes: WixRoute[] = [
 		specCode: 'WIX_LIST_CAMPAIGNS',
 		description:
 			'Tool to retrieve a list of email marketing campaigns, ordered by date_updated in descending order. Use when you need to get campaigns from Wix Email Marketing with optional filtering by status, visibility, or distribution status.',
-		queryParams: ['status', 'limit', 'offset'],
+		queryParams: [
+			'campaignIds',
+			'optionIncludeStatistics',
+			'paging',
+			'statuses',
+			'visibilityStatuses',
+		],
 		riskLevel: 'read',
 	},
 	{
@@ -791,10 +785,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'marketing',
 		name: 'getSenderDetails',
 		method: 'GET',
-		path: '/email-marketing/v1/senders/default',
+		path: '/sender-details/v1/sender-details/{senderDetailsId}',
 		specCode: 'WIX_GET_SENDER_DETAILS',
 		description:
 			'Tool to retrieve sender details for email marketing campaigns. Use when you need to fetch the sender name and email address. Note: This endpoint is deprecated and has been superseded by the Get Default Sender Details endpoint.',
+		pathParams: ['senderDetailsId'],
 		riskLevel: 'read',
 	},
 	{
@@ -802,11 +797,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'marketing',
 		name: 'deleteSenderDetails',
 		method: 'DELETE',
-		path: '/email-marketing/v1/senders/{senderId}',
+		path: '/sender-details/v1/sender-details/{senderDetailsId}',
 		specCode: 'WIX_DELETE_SENDER_DETAILS',
 		description:
 			'Tool to delete sender details from Wix email marketing. Use when you need to remove a sender from the available senders list. Note: You cannot delete a default sender - you must first create a new sender and mark it as default before deleting the original.',
-		pathParams: ['senderId'],
+		pathParams: ['senderDetailsId'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -815,11 +810,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'marketing',
 		name: 'deleteSenderEmail',
 		method: 'DELETE',
-		path: '/email-marketing/v1/senders/emails/{emailId}',
+		path: '/sender-emails/v1/sender-emails/{senderEmailId}',
 		specCode: 'WIX_DELETE_SENDER_EMAIL',
 		description:
 			'Tool to delete a sender email from Wix Marketing. Use when you need to remove a specific sender email by its ID.',
-		pathParams: ['emailId'],
+		pathParams: ['senderEmailId'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -828,7 +823,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'marketing',
 		name: 'updateReferralProgram',
 		method: 'PATCH',
-		path: '/referral/v1/program',
+		path: '/_api/referral-programs/v1/program',
 		specCode: 'WIX_UPDATE_REFERRAL_PROGRAM',
 		description:
 			"Tool to update a site's referral program configuration including name, rewards, and email settings. Use when you need to modify an existing referral program. The revision field is required to prevent conflicting updates.",
@@ -839,7 +834,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'marketing',
 		name: 'getCurrentMemberCoupons',
 		method: 'GET',
-		path: '/loyalty/v1/current-member/coupons',
+		path: '/loyalty-coupons/v1/coupons/my-coupons',
 		specCode: 'WIX_GET_CURRENT_MEMBER_COUPONS',
 		description:
 			'Tool to retrieve loyalty coupons for the currently authenticated member. Use when you need to fetch loyalty program coupons for the logged-in member. Requires visitor or member authentication.',
@@ -864,7 +859,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'marketing',
 		name: 'enablePointsExpiration',
 		method: 'POST',
-		path: '/loyalty/v1/points-expiration/enable',
+		path: '/loyalty-programs/v1/program/points-expiration/enable',
 		specCode: 'WIX_CREATE_POINTS_EXPIRATION_ENABLE',
 		description:
 			'Tool to enable points expiration for a Wix loyalty program. Use when you need to activate the points expiration feature, which changes the pointsExpiration status to ENABLED.',
@@ -888,7 +883,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'forms',
 		name: 'bulkDeleteSchemas',
 		method: 'POST',
-		path: '/forms/v4/bulk/forms/delete',
+		path: '/form-schema-service/v4/bulk/forms/delete',
 		specCode: 'WIX_DELETE_FORMS',
 		description:
 			'Tool to bulk delete form schemas from Wix Forms. Use when you need to remove multiple forms by their IDs in a single operation.',
@@ -912,7 +907,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'forms',
 		name: 'querySubmissionsByNamespace',
 		method: 'POST',
-		path: '/forms/v4/submissions/namespace/query',
+		path: '/form-submission-service/v4/submissions/namespace/query',
 		specCode: 'WIX_QUERY_SUBMISSIONS_BY_NAMESPACE',
 		description:
 			'Tool to retrieve form submissions from a specified namespace with advanced filtering, sorting, and pagination. Use when you need to query submissions with specific criteria like status, date ranges, or visibility. Namespace filter is required using $eq operator.',
@@ -924,7 +919,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'forms',
 		name: 'queryFormsSubmissions',
 		method: 'POST',
-		path: '/forms/v4/submissions/namespace/query',
+		path: '/form-submission-service/v4/submissions/namespace/query',
 		specCode: 'WIX_QUERY_FORMS_FORM_SUBMISSIONS',
 		description:
 			'Tool to retrieve form submissions from a specified namespace with optional pagination. Use when you need to query form submissions from Wix Forms or other form apps. The namespace filter is required.',
@@ -949,23 +944,12 @@ export const wixRoutes: WixRoute[] = [
 		group: 'events',
 		name: 'find',
 		method: 'GET',
-		path: '/events/v1/events/{eventId}',
+		path: '/events/v3/events/{eventId}',
 		specCode: 'WIX_FIND_EVENT',
 		description:
 			'Tool to find a Wix event by ID or slug. Use when you need to retrieve event details. Note: This endpoint is deprecated and will be replaced by Events V3 Get Event.',
 		pathParams: ['eventId'],
-		riskLevel: 'read',
-	},
-	{
-		key: 'queryEventsGraphql',
-		group: 'events',
-		name: 'queryEventsGraphql',
-		method: 'POST',
-		path: '/graphql',
-		specCode: 'WIX_QUERY_EVENTS_EVENTS',
-		description:
-			'Tool to query events using the deprecated eventsEvents GraphQL endpoint. Returns event items and pagination info. Note: This endpoint is deprecated and will be replaced with Events V3 Query Events endpoint.',
-		graphql: true,
+		queryParams: ['fields'],
 		riskLevel: 'read',
 	},
 	{
@@ -973,7 +957,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'events',
 		name: 'bulkDeleteRsvpsByFilter',
 		method: 'POST',
-		path: '/events/v1/rsvps/bulk/delete-by-filter',
+		path: '/events/v2/bulk/rsvps/delete-by-filter',
 		specCode: 'WIX_DELETE_RSVPS_BY_FILTER',
 		description:
 			'Tool to bulk delete event RSVPs by filter criteria. Use when you need to remove multiple RSVPs matching specific conditions. If no filter is provided, this may delete all RSVPs.',
@@ -985,7 +969,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'events',
 		name: 'bulkDeleteTicketDefinitions',
 		method: 'POST',
-		path: '/events/v1/tickets/definitions/bulk/delete-by-filter',
+		path: '/events-ticket-definitions/v3/bulk/ticket-definitions/delete',
 		specCode: 'WIX_DELETE_TICKET_DEFINITIONS_BULK',
 		description:
 			"Tool to bulk delete ticket definitions by filter criteria for Wix Events. Use when you need to delete multiple ticket definitions matching specific conditions. Requires 'Manage Ticket Definitions' permission.",
@@ -996,11 +980,12 @@ export const wixRoutes: WixRoute[] = [
 		key: 'deleteTicketCheckIn',
 		group: 'events',
 		name: 'deleteTicketCheckIn',
-		method: 'POST',
-		path: '/events/v1/tickets/check-in/delete',
+		method: 'DELETE',
+		path: '/events/v1/tickets/check-in',
 		specCode: 'WIX_DELETE_TICKET_CHECK_IN',
 		description:
 			'Tool to delete ticket check-in records for Wix Events. Use when you need to remove check-in status for one or more tickets at an event.',
+		queryParams: ['eventId', 'ticketNumber'],
 		riskLevel: 'write',
 	},
 	{
@@ -1008,11 +993,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'events',
 		name: 'deleteTicketReservation',
 		method: 'DELETE',
-		path: '/events/v1/tickets/reservations/{reservationId}',
+		path: '/events/v1/ticket-reservations/{ticketReservationId}',
 		specCode: 'WIX_DELETE_TICKET_RESERVATION',
 		description:
 			'Tool to delete a ticket reservation from Wix Events. Use when you need to remove a ticket reservation that is no longer needed or valid.',
-		pathParams: ['reservationId'],
+		pathParams: ['ticketReservationId'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -1020,12 +1005,12 @@ export const wixRoutes: WixRoute[] = [
 		key: 'deleteScheduleItem',
 		group: 'events',
 		name: 'deleteScheduleItem',
-		method: 'POST',
-		path: '/events/v1/events/{eventId}/schedule-items/delete',
+		method: 'DELETE',
+		path: '/events/v1/schedule/draft/items',
 		specCode: 'WIX_DELETE_SCHEDULE_ITEM',
 		description:
 			"Tool to delete schedule items from a Wix event. Use when you need to remove one or more schedule items from an event's draft schedule.",
-		pathParams: ['eventId'],
+		queryParams: ['eventId', 'itemIds'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -1034,11 +1019,12 @@ export const wixRoutes: WixRoute[] = [
 		group: 'events',
 		name: 'deleteScheduleBookmark',
 		method: 'DELETE',
-		path: '/events/v1/schedules/{scheduleId}/bookmarks/{bookmarkId}',
+		path: '/events/v1/schedule/{itemId}/bookmark',
 		specCode: 'WIX_DELETE_BOOKMARK',
 		description:
 			"Tool to remove a bookmark from a schedule item in Wix Events. Use when you need to delete a user's saved bookmark for a specific event schedule item.",
-		pathParams: ['scheduleId', 'bookmarkId'],
+		pathParams: ['itemId'],
+		queryParams: ['eventId'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -1046,12 +1032,12 @@ export const wixRoutes: WixRoute[] = [
 		key: 'discardDraftSchedule',
 		group: 'events',
 		name: 'discardDraft',
-		method: 'POST',
-		path: '/events/v1/events/{eventId}/schedule/discard-draft',
+		method: 'DELETE',
+		path: '/events/v1/schedule/draft',
 		specCode: 'WIX_DISCARD_DRAFT',
 		description:
 			"Tool to discard all changes to a draft schedule for a Wix event. Use when you need to revert all unsaved changes and restore the schedule to its published state. Requires 'Manage Events - all permissions' scope.",
-		pathParams: ['eventId'],
+		queryParams: ['eventId'],
 		riskLevel: 'write',
 	},
 	{
@@ -1059,11 +1045,10 @@ export const wixRoutes: WixRoute[] = [
 		group: 'events',
 		name: 'publishDraft',
 		method: 'POST',
-		path: '/events/v1/events/{eventId}/schedule/publish-draft',
+		path: '/events/v1/schedule/publish',
 		specCode: 'WIX_PUBLISH_DRAFT',
 		description:
 			'Tool to publish a draft schedule for a Wix event. Use when you need to make all draft changes live and visible to site visitors. Requires Manage Events - all permissions scope.',
-		pathParams: ['eventId'],
 		riskLevel: 'write',
 	},
 	{
@@ -1071,22 +1056,22 @@ export const wixRoutes: WixRoute[] = [
 		group: 'events',
 		name: 'rescheduleDraft',
 		method: 'POST',
-		path: '/events/v1/events/{eventId}/schedule/reschedule-draft',
+		path: '/events/v1/schedule/draft/reschedule',
 		specCode: 'WIX_RESCHEDULE_DRAFT',
 		description:
 			'Tool to reschedule all draft schedule items for an event at once. Use when you need to adjust the time of multiple draft schedule items simultaneously by specifying a new time zone.',
-		pathParams: ['eventId'],
 		riskLevel: 'write',
 	},
 	{
 		key: 'bulkUnassignEventsFromCategories',
 		group: 'events',
 		name: 'bulkUnassignFromCategories',
-		method: 'POST',
-		path: '/events/v1/categories/bulk/unassign-events',
+		method: 'DELETE',
+		path: '/events/v1/bulk/categories/events',
 		specCode: 'WIX_UNASSIGN_EVENTS_BULK',
 		description:
 			'Tool to unassign an event from multiple categories in Wix Events. Use when you need to remove an event from one or more categories by providing the event ID and category IDs.',
+		queryParams: ['categoryId', 'eventId'],
 		riskLevel: 'write',
 	},
 	// ── restaurants ───────────────────────────────────────────────────────
@@ -1095,7 +1080,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'restaurants',
 		name: 'deleteMenu',
 		method: 'DELETE',
-		path: '/restaurants/v1/menus/{menuId}',
+		path: '/restaurants/menus-menu/v1/menus/{menuId}',
 		specCode: 'WIX_DELETE_MENU',
 		description:
 			'Tool to delete a menu from Wix Restaurants. Use when you need to permanently remove a menu by its ID. The endpoint implements idempotent DELETE behavior.',
@@ -1107,11 +1092,12 @@ export const wixRoutes: WixRoute[] = [
 		key: 'bulkDeleteMenuModifiers',
 		group: 'restaurants',
 		name: 'bulkDeleteModifiers',
-		method: 'POST',
-		path: '/restaurants/v1/menus/modifiers/bulk/delete',
+		method: 'DELETE',
+		path: '/restaurants/item-modifiers/v1/bulk/modifiers/delete',
 		specCode: 'WIX_DELETE_MODIFIERS_BULK',
 		description:
 			'Tool to bulk delete item modifiers from Wix Restaurants Menus. Use when you need to remove multiple item modifiers at once by providing their IDs.',
+		queryParams: ['ids'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -1119,11 +1105,12 @@ export const wixRoutes: WixRoute[] = [
 		key: 'bulkDeleteMenuVariants',
 		group: 'restaurants',
 		name: 'bulkDeleteVariants',
-		method: 'POST',
-		path: '/restaurants/v1/menus/variants/bulk/delete',
+		method: 'DELETE',
+		path: '/restaurants/item-variants/v1/bulk/variants/delete',
 		specCode: 'WIX_DELETE_BULK_VARIANTS',
 		description:
 			'Tool to bulk delete item variants from Wix Restaurants menus. Use when you need to remove multiple menu item variants at once.',
+		queryParams: ['ids'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -1132,11 +1119,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'restaurants',
 		name: 'listCatalogs',
 		method: 'GET',
-		path: '/restaurants/v1/catalogs',
+		path: '/restaurants/menus-menu/v1/menus',
 		specCode: 'WIX_LIST_CATALOGS',
 		description:
 			'Tool to retrieve a list of restaurant catalogs from Wix Restaurants. Use when you need to get all catalogs for a restaurant location. Note: This API is deprecated and has been replaced with the Menus API.',
-		queryParams: ['limit', 'offset'],
+		queryParams: ['menuIds', 'onlyVisible', 'paging'],
 		riskLevel: 'read',
 	},
 	{
@@ -1144,7 +1131,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'restaurants',
 		name: 'bulkDeleteNotificationRecipients',
 		method: 'POST',
-		path: '/restaurants/v1/orders/recipients/bulk/delete',
+		path: '/rest-notification-recipients/v1/bulk/recipients/delete',
 		specCode: 'WIX_DELETE_RECIPIENTS_BULK',
 		description:
 			'Tool to bulk delete notification recipients for Wix Restaurants online orders. Use when you need to remove multiple recipients at once by providing their IDs.',
@@ -1156,7 +1143,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'restaurants',
 		name: 'deleteServiceFeeRule',
 		method: 'DELETE',
-		path: '/restaurants/v1/orders/fee-rules/{ruleId}',
+		path: '/service-fees/v1/rules/{ruleId}',
 		specCode: 'WIX_DELETE_RULE',
 		description:
 			'Tool to delete a service fee rule from Wix Restaurants Online Orders. Use when you need to remove a specific rule by its ID.',
@@ -1168,11 +1155,17 @@ export const wixRoutes: WixRoute[] = [
 		key: 'calculateFirstAvailableSlots',
 		group: 'restaurants',
 		name: 'calculateFirstAvailableSlots',
-		method: 'POST',
-		path: '/restaurants/v1/menus/calculate-first-available-slots',
+		method: 'GET',
+		path: '/restaurants-operations/v1/operations/{operationId}/first-available-time-slots-per-menus',
 		specCode: 'WIX_CALCULATE_FIRST_AVAILABLE_TIME_SLOTS_PER_MENU',
 		description:
 			'Tool to calculate and retrieve the first available time slot of each fulfillment type for each specified menu. Use when you need to check availability for restaurant operations. Note: Developer Preview status - API is subject to change.',
+		pathParams: ['operationId'],
+		queryParams: [
+			'cursorPaging',
+			'deliveryAddress',
+			'onlyOnlineOrderingEnabled',
+		],
 		riskLevel: 'read',
 	},
 	// ── billing (get-paid, tax, receipts) ─────────────────────────────────
@@ -1181,7 +1174,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'billing',
 		name: 'bulkDeleteBillableItems',
 		method: 'POST',
-		path: '/billing/v1/billable-items/bulk/delete',
+		path: '/billable-items/v1/bulk/billable-items/delete',
 		specCode: 'WIX_DELETE_BILLABLE_ITEMS_BULK',
 		description:
 			'Tool to bulk delete billable items in Wix. Use when you need to remove multiple billable items at once by providing their IDs. This triggers a Billable Item Deleted event in the Wix system.',
@@ -1193,7 +1186,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'billing',
 		name: 'bulkUpdateBillableItems',
 		method: 'POST',
-		path: '/billing/v1/billable-items/bulk/update',
+		path: '/billable-items/v1/bulk/billable-items/update',
 		specCode: 'WIX_UPDATE_BILLABLE_ITEMS_BULK',
 		description:
 			'Tool to bulk update billable items in Wix. Use when you need to modify multiple billable items at once. Each item requires its ID, current revision number, and the fields to update.',
@@ -1204,7 +1197,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'billing',
 		name: 'createTaxRegion',
 		method: 'POST',
-		path: '/tax/v1/regions',
+		path: '/billing/v1/tax-regions',
 		specCode: 'WIX_CREATE_TAX_REGION',
 		description:
 			'Tool to create a tax region in Wix using the Tax Regions API. Use when you need to define a location-specific tax treatment by country and subdivision with an associated tax calculator.',
@@ -1215,7 +1208,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'billing',
 		name: 'listDefaultTaxGroups',
 		method: 'GET',
-		path: '/tax/v1/default-groups',
+		path: '/billing/v1/tax-groups/default-tax-groups',
 		specCode: 'WIX_LIST_DEFAULT_TAX_GROUPS',
 		description:
 			'Tool to retrieve the list of default tax groups for a Wix site. Use when you need to fetch the default tax groups that are inherited by apps installed on the site.',
@@ -1226,7 +1219,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'billing',
 		name: 'listDefaultTaxGroupsByAppIds',
 		method: 'POST',
-		path: '/tax/v1/default-groups/list-by-app-ids',
+		path: '/billing/v1/tax-groups/list-default-tax-groups-by-app-ids',
 		specCode: 'WIX_LIST_DEFAULT_TAX_GROUPS_BY_APP_IDS',
 		description:
 			'Tool to retrieve default tax groups for specific Wix apps by their app IDs. Use when you need to fetch predefined tax groups that are automatically assigned to products from specific apps.',
@@ -1237,11 +1230,10 @@ export const wixRoutes: WixRoute[] = [
 		group: 'billing',
 		name: 'listManualTaxMappings',
 		method: 'GET',
-		path: '/tax/v1/manual-mappings',
+		path: '/billing/v1/manual-tax-mappings',
 		specCode: 'WIX_LIST_MANUAL_TAX_MAPPINGS',
 		description:
 			'Tool to retrieve up to 1,000 manual tax mappings from Wix. Use when you need to list custom tax rate configurations for specific tax group and region combinations. Results are sorted by createdDate in ascending order.',
-		queryParams: ['limit', 'offset'],
 		riskLevel: 'read',
 	},
 	{
@@ -1249,7 +1241,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'billing',
 		name: 'queryManualTaxMappings',
 		method: 'POST',
-		path: '/tax/v1/manual-mappings/query',
+		path: '/billing/v1/manual-tax-mappings/query',
 		specCode: 'WIX_QUERY_MANUAL_TAX_MAPPINGS',
 		description:
 			'Tool to retrieve a list of up to 100 manual tax mappings with optional paging, filtering, and sorting. Use when you need to query custom tax rate configurations for specific tax group and region combinations from a Wix store.',
@@ -1261,7 +1253,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'billing',
 		name: 'queryTaxGroups',
 		method: 'POST',
-		path: '/tax/v1/groups/query',
+		path: '/billing/v1/tax-groups/query',
 		specCode: 'WIX_QUERY_TAX_GROUPS',
 		description:
 			'Tool to retrieve a list of up to 100 tax groups with optional paging, filtering, and sorting. Only returns tax groups created by the site, not default tax groups. Use when you need to fetch custom tax group configurations from a Wix site.',
@@ -1273,11 +1265,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'billing',
 		name: 'deleteReceiptPreset',
 		method: 'DELETE',
-		path: '/receipts/v1/presets/{presetId}',
+		path: '/receipts/v1/receipt-presets/{receiptPresetId}',
 		specCode: 'WIX_DELETE_RECEIPT_PRESET',
 		description:
 			'Tool to permanently delete a receipt preset from Wix. Use when you need to remove a receipt preset by its ID. This triggers a Receipt Preset Deleted event in the Wix system.',
-		pathParams: ['presetId'],
+		pathParams: ['receiptPresetId'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -1286,11 +1278,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'billing',
 		name: 'setDefaultReceiptPreset',
 		method: 'POST',
-		path: '/receipts/v1/presets/{presetId}/set-default',
+		path: '/receipts/v1/receipt-presets/default/{receiptPresetId}',
 		specCode: 'WIX_SET_DEFAULT_RECEIPT_PRESET',
 		description:
 			'Tool to set a receipt preset as the default in Wix. Use when you need to designate a specific receipt preset as the default for receipt generation.',
-		pathParams: ['presetId'],
+		pathParams: ['receiptPresetId'],
 		riskLevel: 'write',
 	},
 	{
@@ -1298,11 +1290,10 @@ export const wixRoutes: WixRoute[] = [
 		group: 'billing',
 		name: 'updateReceiptPreset',
 		method: 'PATCH',
-		path: '/receipts/v1/presets/{presetId}',
+		path: '/receipts/v1/receipt-presets/{receiptPreset.id}',
 		specCode: 'WIX_UPDATE_RECEIPT_PRESET',
 		description:
 			'Tool to update a receipt preset in Wix. Use when you need to modify receipt preset settings including name, custom fields, display settings, or extended fields. Requires the current revision number to prevent conflicting changes. Triggers a Receipt Preset Updated event.',
-		pathParams: ['presetId'],
 		riskLevel: 'write',
 	},
 	// ── cms / data ────────────────────────────────────────────────────────
@@ -1311,19 +1302,18 @@ export const wixRoutes: WixRoute[] = [
 		group: 'cms',
 		name: 'addSpecialPermissions',
 		method: 'POST',
-		path: '/cms/v1/collections/{collectionId}/permissions/special',
+		path: '/wix-data/v1/permissions/special',
 		specCode: 'WIX_ADD_SPECIAL_PERMISSIONS',
 		description:
 			'Tool to add special permissions to a Wix data collection for a specific user or role. Use when you need to grant CRUD permissions (insert, update, remove, read) to a user or role for a specific collection.',
-		pathParams: ['collectionId'],
 		riskLevel: 'write',
 	},
 	{
 		key: 'cancelBackgroundTask',
 		group: 'cms',
 		name: 'cancelTask',
-		method: 'POST',
-		path: '/cms/v1/background-tasks/{taskId}/cancel',
+		method: 'DELETE',
+		path: '/cms/v1/tasks/{taskId}',
 		specCode: 'WIX_CANCEL_TASK',
 		description:
 			'Tool to cancel a background task in Wix CMS. Use when you need to stop a running background task that is no longer needed.',
@@ -1334,12 +1324,11 @@ export const wixRoutes: WixRoute[] = [
 		key: 'deleteDataCollectionField',
 		group: 'cms',
 		name: 'deleteDataCollectionField',
-		method: 'DELETE',
-		path: '/cms/v1/collections/{collectionId}/fields/{fieldId}',
+		method: 'POST',
+		path: '/data/v2/collections/delete-field',
 		specCode: 'WIX_DELETE_DATA_COLLECTION_FIELD',
 		description:
 			"Tool to delete a field from a Wix data collection. Use when you need to remove a field from a collection's structure, which also removes all associated values. The operation is idempotent and succeeds even if the collection or field doesn't exist.",
-		pathParams: ['collectionId', 'fieldId'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -1348,11 +1337,10 @@ export const wixRoutes: WixRoute[] = [
 		group: 'cms',
 		name: 'deleteUserDefinedFields',
 		method: 'POST',
-		path: '/data-extensions/v1/schemas/{schemaId}/delete-fields',
+		path: '/schema-service/v1/schemas/delete-user-defined-fields',
 		specCode: 'WIX_DELETE_USER_DEFINED_FIELDS',
 		description:
 			'Tool to delete user defined fields from a data extension schema in Wix. Use when you need to remove custom fields from a schema by providing the schema ID and field keys.',
-		pathParams: ['schemaId'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -1407,7 +1395,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'automations',
 		name: 'bulkUpdateStorageItemTags',
 		method: 'POST',
-		path: '/automations/v1/storage-items/bulk/update-tags',
+		path: '/storage-service/v1/bulk/storage-items/update-tags',
 		specCode: 'WIX_UPDATE_STORAGE_ITEM_TAGS',
 		description:
 			"Tool to bulk update tags on multiple storage items in Wix automations. Use when you need to set public and/or private tags on multiple storage items at once. Requires 'Set Up Automations' permission.",
@@ -1418,7 +1406,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'automations',
 		name: 'bulkUpdateStorageItemTagsByFilter',
 		method: 'POST',
-		path: '/automations/v1/storage-items/bulk/update-tags-by-filter',
+		path: '/storage-service/v1/bulk/storage-items/update-tags-by-filter',
 		specCode: 'WIX_UPDATE_BULK_STORAGE_ITEM_TAGS_BY_FILTER',
 		description:
 			'Tool to bulk update tags on storage items matching filter criteria. Use when you need to add or remove tags from multiple storage items at once based on filter conditions. If a tag appears in both assign and unassign, it will be assigned. This operation is asynchronous and triggers the Storage Item Tags Modified event.',
@@ -1430,7 +1418,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'community',
 		name: 'checkContent',
 		method: 'POST',
-		path: '/moderation/v1/content/check',
+		path: '/moderation/v1/rules/check',
 		specCode: 'WIX_CHECK_CONTENT',
 		description:
 			'Tool to check content text against Wix moderation rules. Use when you need to validate user-submitted content for policy violations before publishing or to determine if content requires moderation.',
@@ -1453,11 +1441,10 @@ export const wixRoutes: WixRoute[] = [
 		group: 'community',
 		name: 'updateModerationRule',
 		method: 'PATCH',
-		path: '/moderation/v1/rules/{ruleId}',
+		path: '/moderation/v1/rules/{rule.id}',
 		specCode: 'WIX_UPDATE_RULE',
 		description:
 			"Tool to update a moderation rule in Wix Community Feedback Moderation. Use when you need to modify an existing rule's settings such as name, enabled status, or configuration. Requires the current revision number to prevent conflicts.",
-		pathParams: ['ruleId'],
 		riskLevel: 'write',
 	},
 	{
@@ -1465,7 +1452,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'community',
 		name: 'listGroupRequests',
 		method: 'GET',
-		path: '/groups/v1/requests',
+		path: '/_api/social-groups-proxy/group-requests/v2/group-requests',
 		specCode: 'WIX_LIST_GROUP_REQUESTS',
 		description:
 			'Tool to list group requests across a Wix site. Use when you need to retrieve pending or processed requests for group creation. Only admins can see create group requests; members can access their own requests.',
@@ -1477,7 +1464,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'community',
 		name: 'queryGroupRequests',
 		method: 'POST',
-		path: '/groups/v1/requests/query',
+		path: '/_api/social-groups-proxy/group-requests/v2/group-requests/query',
 		specCode: 'WIX_QUERY_GROUP_REQUESTS',
 		description:
 			'Tool to query group creation requests with filtering, sorting, and pagination. Use when you need to retrieve pending, approved, or rejected group requests from site members.',
@@ -1502,11 +1489,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'community',
 		name: 'deleteQuestionEntry',
 		method: 'DELETE',
-		path: '/faq/v1/questions/{questionId}',
+		path: '/faq/v2/question-entries/{questionEntryId}',
 		specCode: 'WIX_DELETE_QUESTION_ENTRY',
 		description:
 			'Tool to delete a question entry from Wix FAQ app. Use when you need to permanently remove a FAQ question entry by its ID.',
-		pathParams: ['questionId'],
+		pathParams: ['questionEntryId'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -1514,19 +1501,19 @@ export const wixRoutes: WixRoute[] = [
 		key: 'updateQuestionEntryLabels',
 		group: 'community',
 		name: 'updateQuestionEntryLabels',
-		method: 'POST',
-		path: '/faq/v1/questions/{questionId}/labels',
+		method: 'PATCH',
+		path: '/faq/v2/question-entries/{questionEntryId}/labels',
 		specCode: 'WIX_UPDATE_LABELS',
 		description:
 			'Tool to set labels for a Wix FAQ question entry. Use when a question entry is updated and you need to modify its labels. This operation replaces all existing labels with the provided list.',
-		pathParams: ['questionId'],
+		pathParams: ['questionEntryId'],
 		riskLevel: 'write',
 	},
 	{
 		key: 'updateReviewModerationStatus',
 		group: 'community',
 		name: 'updateReviewModerationStatus',
-		method: 'POST',
+		method: 'PATCH',
 		path: '/reviews/v1/reviews/{reviewId}/moderate',
 		specCode: 'WIX_UPDATE_REVIEWS_MODERATE',
 		description:
@@ -1539,7 +1526,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'community',
 		name: 'bulkUpdateReviewModerationStatus',
 		method: 'POST',
-		path: '/reviews/v1/reviews/bulk/moderate',
+		path: '/reviews/v1/bulk/reviews/moderate',
 		specCode: 'WIX_UPDATE_REVIEWS_MODERATE2',
 		description:
 			'Tool to bulk update the moderation status of multiple reviews at once. All filtered reviews are updated to the same moderation status. Use when you need to moderate multiple reviews efficiently instead of updating them one by one.',
@@ -1564,7 +1551,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'portfolio',
 		name: 'deleteProjectItem',
 		method: 'DELETE',
-		path: '/portfolio/v1/projects/items/{itemId}',
+		path: '/portfolio/v1/items/{itemId}',
 		specCode: 'WIX_DELETE_PROJECT_ITEM',
 		description:
 			'Tool to delete a project item from the Wix Portfolio. Use when you need to permanently remove a portfolio project item by its ID.',
@@ -1578,7 +1565,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'benefits',
 		name: 'bulkDeleteBenefitItems',
 		method: 'POST',
-		path: '/benefit-programs/v1/items/bulk/delete',
+		path: '/benefit-programs/v1/bulk/items/delete',
 		specCode: 'WIX_DELETE_BENEFIT_ITEMS',
 		description:
 			'Tool to bulk delete benefit items from Wix Benefit Programs. Use when you need to remove multiple benefit items at once by providing their IDs.',
@@ -1590,7 +1577,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'benefits',
 		name: 'bulkDeleteBenefitItemsByFilter',
 		method: 'POST',
-		path: '/benefit-programs/v1/items/bulk/delete-by-filter',
+		path: '/benefit-programs/v1/bulk/items/delete-by-filter',
 		specCode: 'WIX_DELETE_ITEMS_BY_FILTER',
 		description:
 			'Tool to bulk delete benefit program items by filter criteria. Use when you need to delete multiple items matching specific conditions within a namespace. If no filter is provided, this may delete all items in the namespace.',
@@ -1602,7 +1589,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'benefits',
 		name: 'bulkDeletePoolDefinitions',
 		method: 'POST',
-		path: '/benefit-programs/v1/pools/definitions/bulk/delete',
+		path: '/benefit-programs/v1/bulk/pool-definitions/delete',
 		specCode: 'WIX_DELETE_POOL_DEFINITIONS_BULK',
 		description:
 			'Tool to bulk delete pool definitions from Wix Benefit Programs. Use when you need to remove multiple pool definitions by their IDs in a single operation.',
@@ -1614,11 +1601,12 @@ export const wixRoutes: WixRoute[] = [
 		group: 'benefits',
 		name: 'deleteProgramDefinition',
 		method: 'DELETE',
-		path: '/benefit-programs/v1/programs/definitions/{definitionId}',
+		path: '/_api/benefit-programs/v1/program-definitions/{programDefinitionId}',
 		specCode: 'WIX_DELETE_PROGRAM_DEFINITION',
 		description:
 			'Tool to delete a program definition from Wix Benefit Programs. Use when you need to permanently remove a benefit program definition by its ID.',
-		pathParams: ['definitionId'],
+		pathParams: ['programDefinitionId'],
+		queryParams: ['cascadeType'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -1628,7 +1616,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'multilingual',
 		name: 'bulkDeleteTranslationContent',
 		method: 'POST',
-		path: '/multilingual/v1/content/bulk/delete',
+		path: '/translation-content/v1/bulk/contents/delete',
 		specCode: 'WIX_DELETE_BULK_CONTENT',
 		description:
 			'Tool to bulk delete translation content by IDs. Use when you need to delete multiple translation content items in a single operation.',
@@ -1640,7 +1628,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'multilingual',
 		name: 'bulkUpdateTranslationContentByKey',
 		method: 'POST',
-		path: '/multilingual/v1/content/bulk/update-by-key',
+		path: '/translation-content/v1/bulk/contents/update-by-key',
 		specCode: 'WIX_UPDATE_CONTENT_BY_KEY_BULK',
 		description:
 			'Tool to bulk update translation content by composite key (schemaId, entityId, locale). Use when updating translatable fields for multiple content items identified by their schema, entity, and locale combination. Triggers Content Updated event on success.',
@@ -1663,11 +1651,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'system',
 		name: 'listAppPermissions',
 		method: 'GET',
-		path: '/apps/v1/permissions',
+		path: '/apps/v1/app-permissions/v1/app-permissions',
 		specCode: 'WIX_LIST_APP_PERMISSIONS',
 		description:
 			'Tool to retrieve all permissions for a specified Wix app. Use when you need to list the permissions your app requests when users install it on a site.',
-		queryParams: ['appId'],
+		queryParams: ['appId', 'consistent', 'paging'],
 		riskLevel: 'read',
 	},
 	{
@@ -1675,11 +1663,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'system',
 		name: 'listAppPlansByAppId',
 		method: 'GET',
-		path: '/apps/v1/apps/{appId}/plans',
+		path: '/apps-plans/v1/apps-plans/{appIds}',
 		specCode: 'WIX_LIST_APP_PLANS_BY_APP_ID',
 		description:
 			'Tool to retrieve app plans by application ID, including pricing, tax settings, and currency details. Use when you need to fetch pricing plans for a specific Wix app. Note: Only returns activated plans; externally managed plans are excluded. For yearly plans, returns monthly payment amount (multiply by 12 for total).',
-		pathParams: ['appId'],
+		pathParams: ['appIds'],
 		riskLevel: 'read',
 	},
 	{
@@ -1687,7 +1675,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'system',
 		name: 'getPurchaseHistory',
 		method: 'GET',
-		path: '/apps/v1/purchase-history',
+		path: '/apps/v1/checkout/history',
 		specCode: 'WIX_GET_PURCHASE_HISTORY',
 		description:
 			'Tool to retrieve purchase history for your app on a site. Use when you need to view past purchases and verify upgrades. Note: The response does not include cancellation details. Site context is automatically derived from authentication.',
@@ -1698,11 +1686,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'system',
 		name: 'deleteSecret',
 		method: 'DELETE',
-		path: '/secrets/v1/secrets/{secretId}',
+		path: '/_api/cloud-secrets-vault-server/api/v1/secrets/{id}',
 		specCode: 'WIX_DELETE_SECRET',
 		description:
 			'Tool to delete a secret from Wix Secrets Vault. Use when you need to permanently remove a secret by its GUID identifier.',
-		pathParams: ['secretId'],
+		pathParams: ['id'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -1711,11 +1699,11 @@ export const wixRoutes: WixRoute[] = [
 		group: 'system',
 		name: 'deleteUserFavorite',
 		method: 'DELETE',
-		path: '/dashboard/v1/favorites/{pageId}',
+		path: '/dashboard/v1/user-favorite-list/delete-favorite/{favoriteId}',
 		specCode: 'WIX_DELETE_USER_FAVORITE',
 		description:
 			"Tool to remove a dashboard page from the current user's list of favorite pages. Use when you need to delete a specific favorite from the user's dashboard. The API exhibits idempotent behavior - returns success even if the favorite doesn't exist.",
-		pathParams: ['pageId'],
+		pathParams: ['favoriteId'],
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -1724,7 +1712,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'system',
 		name: 'bulkDeleteReportsByFilter',
 		method: 'POST',
-		path: '/dashboard/v1/reports/bulk/delete-by-filter',
+		path: '/reports/v2/reports/bulk/delete-by-filter',
 		specCode: 'WIX_DELETE_REPORTS_BY_FILTER',
 		description:
 			'Tool to bulk delete reports from the dashboard by filter criteria. Use when you need to remove multiple reports matching specific conditions. Triggers a Report Deleted event for each removed report.',
@@ -1736,7 +1724,7 @@ export const wixRoutes: WixRoute[] = [
 		group: 'system',
 		name: 'updateOperationGroupTagsByFilter',
 		method: 'POST',
-		path: '/branches/v1/operation-groups/bulk/update-tags-by-filter',
+		path: '/restaurants/v1/bulk/operation-groups/update-tags-by-filter',
 		specCode: 'WIX_UPDATE_OPERATION_GROUP_TAGS_BY_FILTER',
 		description:
 			'Tool to bulk update tags on operation groups using filter criteria. Use when you need to add or remove tags from multiple operation groups matching specific conditions. If a tag appears in both assign and unassign, it will be assigned.',

@@ -6,3 +6,23 @@ connect:
   check:
     op: incidents.list
     args: { limit: 1 }
+overviewNote: |
+  `onCalls.list({})` answers who is on call right now; give `since` and `until` for another time. To create an incident, find the service with `services.list({ query })`. PagerDuty assigns it through the service's escalation policy, and refuses it when nobody is on call there: name someone in `assignments` instead, with an ID from `users.list`.
+
+  With an account API key, PagerDuty needs to know who is acting: give that user's email as `from` on `incidents.create`, `incidents.update` and `incidentNotes.create`. `users.getCurrent` works with a person's own key or sign-in only.
+examples:
+  read:
+    path: onCalls.list
+    title: See who is on call now
+    args:
+      include: [users]
+  write:
+    path: incidents.create
+    title: Create an incident
+    args:
+      title: Checkout is returning errors
+      from: you@example.com
+      service:
+        id: PIJ90N7
+        type: service_reference
+      urgency: high

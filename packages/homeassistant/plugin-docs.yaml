@@ -1,0 +1,62 @@
+displayName: Home Assistant
+domain: home-assistant.io
+category: home
+description: "Read device states and history, run actions and fire events on your Home Assistant instance."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: {label: Long-lived access token from Profile → Security, required: true}
+    base_url: {label: Home Assistant instance URL, example: 'https://home.example.org:8123', required: true}
+  check: {op: system.status, args: {}}
+authInstructions:
+  oauth_2: "Custom SDK flow only. The normal connect link requires a client secret. For that link use a long-lived token with api_key instead. For custom OAuth, supply baseUrl when constructing the plugin, handle the S256 PKCE callback yourself and call exchangeHomeAssistantCode(baseUrl, clientId, code, verifier)."
+overviewNote: |
+  Use Home Assistant Core 2026.10 or later with the [REST API](https://contributors.home-assistant.io/core/internals/rest-api/) enabled. The default configuration includes history and logbook. Set `baseUrl` to the address reachable from Corsair, such as `https://home.example.org:8123`. Use HTTPS except on loopback. Only connect an instance you trust. Dashboard and profile links work too. If a proxy path resembles a dashboard path, enter the full API URL, for example `https://gateway.example/home/ha/api/`.
+
+  **Connect with a long-lived access token.** In Home Assistant, open Profile → Security and create a long-lived access token. Choose API Key in Corsair and enter the token as `api_key` together with the instance address as `base_url`. In a local SDK app, use `homeassistant({baseUrl: process.env.HA_URL, key: process.env.HA_TOKEN})`. The token has the permissions of the user who made it.
+
+  **Custom SDK [OAuth](https://contributors.home-assistant.io/core/internals/auth-api/) only.** Corsair’s standard OAuth connect link and callback require a client secret. Home Assistant uses a public client. The connect-link example below applies only to API Key. To implement your own sign-in, use `homeassistant({authType: 'oauth_2', baseUrl})` with a fixed instance. Redirect to that instance’s `/auth/authorize` with the app’s website URL as client ID, a same-origin callback, state and an S256 PKCE challenge. Verify state in your callback and call `exchangeHomeAssistantCode(baseUrl, clientId, code, verifier)` from `@corsair-dev/homeassistant`. Store `client_id` on the integration. Save `base_url`, `access_token`, `refresh_token` and `expires_at` (current Unix seconds plus `expires_in`) on the account. Keep that account bound to the issuing instance. Use a new account to switch servers.
+
+  Start with `states.list` to find entity IDs and `services.list` to check action names and parameters. State edits replace attributes and can trigger automations. To change a physical device, call its service. Camera, image and media player access tokens and picture URLs are omitted from state records. No signed REST webhooks are documented.
+examples:
+  read:
+    path: states.get
+    title: "Read the position of the sun"
+    args: {"entity_id": "sun.sun"}
+  write:
+    path: services.call
+    title: "Turn on the kitchen light"
+    args: {"domain": "light", "service": "turn_on", "data": {"entity_id": "light.kitchen"}}
+apiExamples:
+  system.status:
+    args: {}
+  system.config:
+    args: {}
+  system.state:
+    args: {}
+  system.components:
+    args: {}
+  system.checkConfig:
+    args: {}
+  system.errorLog:
+    args: {}
+  states.list:
+    args: {}
+  states.get:
+    args: {"entity_id": "sun.sun"}
+  states.set:
+    args: {"entity_id": "sensor.temperature", "state": "25", "attributes": {"unit_of_measurement": "°C"}}
+  states.delete:
+    args: {"entity_id": "sensor.temperature"}
+  services.list:
+    args: {}
+  services.call:
+    args: {"domain": "light", "service": "turn_on", "data": {"entity_id": "light.kitchen"}}
+  events.list:
+    args: {}
+  events.fire:
+    args: {"event_type": "front_door_pressed", "data": {"button_id": "front_door"}}
+  history.list:
+    args: {"timestamp": "2026-10-01T00:00:00+02:00", "filter_entity_id": ["sun.sun", "sensor.temperature"], "minimal_response": true, "significant_changes_only": false}
+  history.logbook:
+    args: {"entity": ["sun.sun"], "period": 1}

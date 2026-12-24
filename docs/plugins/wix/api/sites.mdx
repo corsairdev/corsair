@@ -27,7 +27,7 @@ await corsair.wix.api.sites.checkDomainAvailability({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `domainName` | `string` | Yes | — |
+| `domain` | `string` | Yes | Domain name |
 
 
 
@@ -35,8 +35,21 @@ await corsair.wix.api.sites.checkDomainAvailability({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `available` | `boolean` | No | — |
-| `domainName` | `string` | No | — |
+| `availability` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="availability full type">
+
+```text
+{
+  domain?: string | number | null,
+  available?: boolean | null,
+  premium?: boolean | null,
+  premiumType?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -169,16 +182,16 @@ await corsair.wix.api.sites.getSitePluginsPlacementStatus({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `placements` | `object[]` | No | — |
+| `placementStatuses` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="placements full type">
+<Accordion title="placementStatuses full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  pluginId?: string | number | null,
+  placedInSlot?: boolean | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -208,6 +221,7 @@ await corsair.wix.api.sites.queryFolders({});
 | `filter` | `Record<string, JsonValue>` | No | — |
 | `sort` | `object[]` | No | — |
 | `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `fields` | `string[]` | No | — |
@@ -231,6 +245,16 @@ await corsair.wix.api.sites.queryFolders({});
 {
   limit?: number,
   offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
 }
 ```
 </Accordion>
@@ -295,9 +319,11 @@ await corsair.wix.api.sites.queryLocations({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
+| `filterAuthorizedLocationEntities` | `boolean` | No | Whether to filter only authorized locations |
 | `filter` | `Record<string, JsonValue>` | No | — |
 | `sort` | `object[]` | No | — |
 | `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `fields` | `string[]` | No | — |
@@ -324,6 +350,16 @@ await corsair.wix.api.sites.queryLocations({});
 }
 ```
 </Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
 </AccordionGroup>
 
 
@@ -332,19 +368,45 @@ await corsair.wix.api.sites.queryLocations({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `locations` | `object[]` | No | — |
-| `pagingMetadata` | `object` | No | — |
+| `locations` | `object[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
+| `authorizedLocationEntities` | `(string \| number)[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="locations full type">
 
 ```text
 {
-  id?: string,
-  name?: string,
-  status?: string,
-  timeZone?: string
-}[]
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  default?: boolean | null,
+  status?: string | number | null,
+  fax?: string | number | null,
+  timeZone?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  address?: {
+    country?: string | number | null,
+    subdivision?: string | number | null,
+    city?: string | number | null,
+    postalCode?: string | number | null,
+    streetAddress?: JsonValue | null,
+    formattedAddress?: string | number | null,
+    hint?: string | number | null,
+    geocode?: JsonValue | null
+  } | null,
+  businessSchedule?: {
+    periods?: JsonValue[] | null,
+    specialHourPeriod?: JsonValue[] | null
+  } | null,
+  revision?: string | number | null,
+  archived?: boolean | null,
+  locationTypes?: (string | number)[] | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -352,11 +414,10 @@ await corsair.wix.api.sites.queryLocations({});
 
 ```text
 {
-  count?: number,
-  offset?: number,
-  total?: number,
-  tooManyToCount?: boolean
-}
+  count?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -548,13 +609,16 @@ await corsair.wix.api.sites.updateLocaleSettings({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `localeSettings` | `object` | No | — |
+| `localeSettings` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="localeSettings full type">
 
 ```text
 {
+  revision: string,
+  autoSwitch?: boolean,
+  urlStructure?: string
 }
 ```
 </Accordion>
@@ -566,14 +630,39 @@ await corsair.wix.api.sites.updateLocaleSettings({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `localeSettings` | `object` | No | — |
+| `localeSettings` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="localeSettings full type">
 
 ```text
 {
-}
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  multilingualModeEnabled?: boolean | null,
+  autoSwitch?: boolean | null,
+  urlStructure?: string | number | null,
+  primaryLocale?: {
+    id?: string | number | null,
+    revision?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null,
+    languageCode?: string | number | null,
+    regionCode?: string | number | null,
+    visibility?: string | number | null,
+    primaryLocale?: boolean | null,
+    visitorPrimaryLocale?: boolean | null,
+    flag?: string | number | null,
+    regionalFormat?: string | number | null,
+    effectiveUrlStructure?: JsonValue | null,
+    urlStructureOverride?: JsonValue | null,
+    machineTranslationCode?: string | number | null,
+    effectiveDisplayName?: string | number | null,
+    displayName?: string | number | null,
+    overrideDisplayName?: string | number | null
+  } | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

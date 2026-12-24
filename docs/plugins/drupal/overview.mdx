@@ -1,0 +1,164 @@
+---
+title: "Drupal plugin"
+sidebarTitle: "Overview"
+description: "Read and publish Drupal content, manage relationships and upload files with Drupal core JSON:API."
+---
+
+Use **Drupal** through Corsair: one client, typed API calls.
+
+For a moderated bundle pass moderationState as draft for creation or published for publication. To take a page offline, nodes.unpublish looks for an unpublished default revision state in the bundle workflow. If settings are private or there are multiple choices, supply the machine name in moderationState. Use archived in Editorial. Draft leaves the public revision online. Unmoderated sites use status and require administer nodes or the Drupal 11 administer node published status permission. Check livePublished on the result. True means the page is still published. Null means the default revision could not be verified. Check the site before retrying. The PATCH response is in receipt. Drupal may reject updates to an entity with a pending draft.
+
+Configure Simple OAuth directly in the SDK with drupal(&#123; authType: 'oauth_2', serverUrl: 'https://cms.example.org' &#125;). Site-specific sign-in through Hub is unconfirmed. Use Basic for Hub setup.
+
+Enable [JSON:API](https://www.drupal.org/docs/core-modules-and-themes/core-modules/jsonapi-module) and HTTP Basic Authentication. Use a dedicated user with access content and only the permissions needed for your bundles. Enable write operations in JSON:API settings before editing. Connect checks the authenticated me link. Use your site's trusted base URL or paste a user, node, admin or JSON:API page. Bare hosts use HTTPS. HTTP is limited to loopback. Redirects are refused.
+
+For [Simple OAuth](https://www.drupal.org/project/simple_oauth), register a confidential consumer on that site with the exact callback, authorization code, PKCE S256 and refresh grants. Configure serverUrl and scopes on the plugin. Save the same site in server_url with the account, plus its OAuth tokens. Scopes are site-defined. Map a read scope to access content and add bundle create, edit or delete permissions only when needed. Grant upload and field access separately. No global Drupal sign-in exists.
+
+Discover resource types first. Use node--article for articles, taxonomy_term--tags for tags, media--image for images or the site's own entity--bundle. Supply the resource UUID from data.id, never the numeric node id. Pass JSON:API relationship identifiers with type and id. Pass filter conditions as nested objects. Follow links.next offsets even after short pages. Use resourceVersion for node and media revisions. Only sites running JSON:API Multilingual support langCode and includeFallback. On core sites follow site language negotiation.
+
+Drafts use status false unless moderationState is set. General mutations can publish or replace live content. Deleting a resource removes all its translations. Upload up to 100 MiB per file or the lower site limit. The API returns file metadata and a UUID. Drupal core has no signed webhook contract.
+
+**What you get:**
+
+- 28 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/drupal better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/drupal better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/drupal better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/drupal better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { drupal } from '@corsair-dev/drupal';
+
+export const corsair = createCorsair({
+	plugins: [
+		drupal({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Drupal credentials for the selected tenant and account. Supply `api_key`, `server_url`, `username`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+drupal({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Drupal OAuth app.
+
+```ts
+drupal({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'drupal',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find published articles**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.drupal.api.resources.list({
+	type: 'node--article',
+	filter: { status: true },
+	limit: 10,
+});
+```
+
+
+**`files.upload`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.drupal.api.files.upload({
+	type: 'node--article',
+	field: 'field_image',
+	file: { url: 'https://example.org/photo.jpg', filename: 'photo.jpg' },
+});
+```
+
+
+See the full list on the [API](/plugins/drupal/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/drupal/api">
+    Every `drupal.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

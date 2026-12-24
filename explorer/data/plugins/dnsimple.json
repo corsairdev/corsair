@@ -1,0 +1,3827 @@
+{
+  "id": "dnsimple",
+  "displayName": "DNSimple",
+  "description": "Manage DNS zones and records, register and transfer domains, issue certificates and maintain account contacts.",
+  "npmPackageName": "@corsair-dev/dnsimple",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 109,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://developer.dnsimple.com/v2/",
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Access token"
+      }
+    },
+    "check": {
+      "op": "identity.current",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "dnsimple.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "List accounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, email?: string | null, plan_identifier?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.analytics.query",
+      "shortPath": "analytics.query",
+      "description": "Query dns analytics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "groupings",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ rows?: (string | number | string)[][] | null, headers?: string[] | null }"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ account_id?: string | number | null, start_date?: string | null | null, end_date?: string | null | null, sort?: string | null, groupings?: string | null | null, page?: string | number | null, per_page?: string | number | null } | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.autoRenewal.disable",
+      "shortPath": "autoRenewal.disable",
+      "description": "Disable domain auto renewal.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.autoRenewal.enable",
+      "shortPath": "autoRenewal.enable",
+      "description": "Enable domain auto renewal.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.billing.listCharges",
+      "shortPath": "billing.listCharges",
+      "description": "List charges.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ invoiced_at?: string | null, total_amount?: string | null, balance_amount?: string | null, reference?: string | null, state?: string | null, items?: { description?: string | null, amount?: string | null, product_id?: string | number | null | null, product_type?: string | null, product_reference?: string | null | null }[] | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.certificates.download",
+      "shortPath": "certificates.download",
+      "description": "Fetch the issued certificate and public certificate chain in PEM format.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "certificate",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ server?: string | null, root?: string | null | null, chain?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.certificates.get",
+      "shortPath": "certificates.get",
+      "description": "Get certificate.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "certificate",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, name?: string | null, common_name?: string | null, years?: string | number | null, csr?: string | null, state?: string | null, auto_renew?: boolean | null, alternate_names?: string[] | null, authority_identifier?: string | null, created_at?: string | null, updated_at?: string | null, expires_at?: string | null, expires_on?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.certificates.issue",
+      "shortPath": "certificates.issue",
+      "description": "Issue Let’s Encrypt certificate.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "purchaseId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, name?: string | null, common_name?: string | null, years?: string | number | null, csr?: string | null, state?: string | null, auto_renew?: boolean | null, alternate_names?: string[] | null, authority_identifier?: string | null, created_at?: string | null, updated_at?: string | null, expires_at?: string | null, expires_on?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.certificates.issueRenewal",
+      "shortPath": "certificates.issueRenewal",
+      "description": "Issue renewal Let’s Encrypt certificate.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "certificate",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "renewalId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, name?: string | null, common_name?: string | null, years?: string | number | null, csr?: string | null, state?: string | null, auto_renew?: boolean | null, alternate_names?: string[] | null, authority_identifier?: string | null, created_at?: string | null, updated_at?: string | null, expires_at?: string | null, expires_on?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.certificates.list",
+      "shortPath": "certificates.list",
+      "description": "List certificates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, name?: string | null, common_name?: string | null, years?: string | number | null, csr?: string | null, state?: string | null, auto_renew?: boolean | null, alternate_names?: string[] | null, authority_identifier?: string | null, created_at?: string | null, updated_at?: string | null, expires_at?: string | null, expires_on?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.certificates.purchase",
+      "shortPath": "certificates.purchase",
+      "description": "Purchase Let’s Encrypt certificate. This can charge the account. Verify pricing and availability before submitting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ auto_renew?: boolean, name?: string, alternate_names?: string[], signature_algorithm?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, certificate_id?: string | number | null, state?: string | null, auto_renew?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.certificates.purchaseRenewal",
+      "shortPath": "certificates.purchaseRenewal",
+      "description": "Purchase renewal Let’s Encrypt certificate. This can charge the account. Verify pricing and availability before submitting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "certificate",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ auto_renew?: boolean, signature_algorithm?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, old_certificate_id?: string | number | null, new_certificate_id?: string | number | null, state?: string | null, auto_renew?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Create contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ label?: string, first_name: string, last_name: string, address1: string, address2?: string | null, city: string, state_province: string, postal_code: string, country: string, email: string, phone: string, fax?: string | null, organization_name?: string, job_title?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, label?: string | null, first_name?: string | null, last_name?: string | null, organization_name?: string | null, job_title?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state_province?: string | null, postal_code?: string | null, country?: string | null, phone?: string | null, fax?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Delete contact.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contact",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Get contact.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contact",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, label?: string | null, first_name?: string | null, last_name?: string | null, organization_name?: string | null, job_title?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state_province?: string | null, postal_code?: string | null, country?: string | null, phone?: string | null, fax?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List contacts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, label?: string | null, first_name?: string | null, last_name?: string | null, organization_name?: string | null, job_title?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state_province?: string | null, postal_code?: string | null, country?: string | null, phone?: string | null, fax?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Update contact.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contact",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ label?: string, first_name?: string, last_name?: string, address1?: string, address2?: string | null, city?: string, state_province?: string, postal_code?: string, country?: string, email?: string, phone?: string, fax?: string | null, organization_name?: string, job_title?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, label?: string | null, first_name?: string | null, last_name?: string | null, organization_name?: string | null, job_title?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state_province?: string | null, postal_code?: string | null, country?: string | null, phone?: string | null, fax?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.delegation.change",
+      "shortPath": "delegation.change",
+      "description": "Change domain delegation. This can change live DNS resolution.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.delegation.changeFromVanity",
+      "shortPath": "delegation.changeFromVanity",
+      "description": "Change domain delegation from vanity.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.delegation.changeToVanity",
+      "shortPath": "delegation.changeToVanity",
+      "description": "Change domain delegation to vanity.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, ipv4?: string | null, ipv6?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.delegation.get",
+      "shortPath": "delegation.get",
+      "description": "Get domain delegation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.delegationSigners.create",
+      "shortPath": "delegationSigners.create",
+      "description": "Create domain delegation signer record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ algorithm: string, digest?: string, digest_type?: string, keytag?: string, public_key?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, algorithm?: string | number | null, digest?: string | null, digest_type?: string | number | null, keytag?: string | number | null, public_key?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.delegationSigners.delete",
+      "shortPath": "delegationSigners.delete",
+      "description": "Delete domain delegation signer record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "ds",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.delegationSigners.get",
+      "shortPath": "delegationSigners.get",
+      "description": "Get domain delegation signer record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "ds",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, algorithm?: string | number | null, digest?: string | null, digest_type?: string | number | null, keytag?: string | number | null, public_key?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.delegationSigners.list",
+      "shortPath": "delegationSigners.list",
+      "description": "List domain delegation signer records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, algorithm?: string | number | null, digest?: string | null, digest_type?: string | number | null, keytag?: string | number | null, public_key?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.dnssec.disable",
+      "shortPath": "dnssec.disable",
+      "description": "Disable domain dnssec.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.dnssec.enable",
+      "shortPath": "dnssec.enable",
+      "description": "Enable domain dnssec.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ enabled?: boolean | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.dnssec.get",
+      "shortPath": "dnssec.get",
+      "description": "Get domain dnssec.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ enabled?: boolean | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.domains.create",
+      "shortPath": "domains.create",
+      "description": "Add an existing domain without registering it. On Solo, Solo Pro and Teams this enables DNS and starts a recurring charge for the zone on each renewal invoice.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, registrant_id?: string | number | null | null, name?: string | null, unicode_name?: string | null, state?: string | null, auto_renew?: boolean | null, private_whois?: boolean | null, expires_at?: string | null | null, trustee?: boolean | null, expires_on?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.domains.delete",
+      "shortPath": "domains.delete",
+      "description": "Permanently delete this domain from the account. This cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.domains.get",
+      "shortPath": "domains.get",
+      "description": "Get domain.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, registrant_id?: string | number | null | null, name?: string | null, unicode_name?: string | null, state?: string | null, auto_renew?: boolean | null, private_whois?: boolean | null, expires_at?: string | null | null, trustee?: boolean | null, expires_on?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.domains.list",
+      "shortPath": "domains.list",
+      "description": "List domains.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name_like",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "registrant_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, registrant_id?: string | number | null | null, name?: string | null, unicode_name?: string | null, state?: string | null, auto_renew?: boolean | null, private_whois?: boolean | null, expires_at?: string | null | null, trustee?: boolean | null, expires_on?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.domains.researchStatus",
+      "shortPath": "domains.researchStatus",
+      "description": "Check domain research status. Requires a research subscription and domain_research_read access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ request_id?: string | number | null, domain?: string | null, availability?: string | null, errors?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.emailForwards.create",
+      "shortPath": "emailForwards.create",
+      "description": "Create email forward.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alias_name: string, destination_email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, alias_email?: string | null, destination_email?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.emailForwards.delete",
+      "shortPath": "emailForwards.delete",
+      "description": "Delete email forward.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "emailforward",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.emailForwards.get",
+      "shortPath": "emailForwards.get",
+      "description": "Get email forward.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "emailforward",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, alias_email?: string | null, destination_email?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.emailForwards.list",
+      "shortPath": "emailForwards.list",
+      "description": "List email forwards.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, alias_email?: string | null, destination_email?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.identity.current",
+      "shortPath": "identity.current",
+      "description": "Identify the account or user associated with this token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ account?: { id?: string | number | null, email?: string | null, plan_identifier?: string | null, created_at?: string | null, updated_at?: string | null } | null, user?: Record<string, JsonValue> | null | null } | { user?: { id?: string | number | null, email?: string | null, created_at?: string | null, updated_at?: string | null } | null, account?: Record<string, JsonValue> | null | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.primaryServers.create",
+      "shortPath": "primaryServers.create",
+      "description": "Create primary server.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, ip: string, port?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, ip?: string | null, port?: string | number | null, linked_secondary_zones?: string[] | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.primaryServers.get",
+      "shortPath": "primaryServers.get",
+      "description": "Get primary server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "primaryserver",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, ip?: string | null, port?: string | number | null, linked_secondary_zones?: string[] | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.primaryServers.link",
+      "shortPath": "primaryServers.link",
+      "description": "Link primary server.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "primaryserver",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ zone: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, ip?: string | null, port?: string | number | null, linked_secondary_zones?: string[] | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.primaryServers.list",
+      "shortPath": "primaryServers.list",
+      "description": "List primary servers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, ip?: string | null, port?: string | number | null, linked_secondary_zones?: string[] | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.primaryServers.remove",
+      "shortPath": "primaryServers.remove",
+      "description": "Remove primary server.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "primaryserver",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.primaryServers.unlink",
+      "shortPath": "primaryServers.unlink",
+      "description": "Unlink primary server.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "primaryserver",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ zone: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, ip?: string | null, port?: string | number | null, linked_secondary_zones?: string[] | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.pushes.accept",
+      "shortPath": "pushes.accept",
+      "description": "Accept push.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "push",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ contact_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.pushes.initiate",
+      "shortPath": "pushes.initiate",
+      "description": "Initiate a push that hands control of this domain to another account upon acceptance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ new_account_identifier: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, contact_id?: string | number | null, account_id?: string | number | null, created_at?: string | null, updated_at?: string | null, accepted_at?: string | null | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.pushes.list",
+      "shortPath": "pushes.list",
+      "description": "List pushes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, contact_id?: string | number | null, account_id?: string | number | null, created_at?: string | null, updated_at?: string | null, accepted_at?: string | null | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.pushes.reject",
+      "shortPath": "pushes.reject",
+      "description": "Reject push.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "push",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.records.batchChange",
+      "shortPath": "records.batchChange",
+      "description": "Apply changes to live DNS records. Types can include HTTPS, SVCB and TLSA. Zones linked to Integrated DNS Providers do not support batch changes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ creates?: { name: string, type: string, content: string, ttl?: number, priority?: number, regions?: (global | SV1 | ORD | IAD | AMS | TKO | SYD | CDG | FRA)[] }[], updates?: { id: number, name?: string, content?: string, ttl?: number, priority?: number, regions?: (global | SV1 | ORD | IAD | AMS | TKO | SYD | CDG | FRA)[] }[], deletes?: { id: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ creates?: { id?: string | number | null, zone_id?: string | number | null, parent_id?: string | number | null | null, name?: string | null, content?: string | null, ttl?: string | number | null, priority?: string | number | null | null, type?: string | null, regions?: string[] | null, system_record?: boolean | null, created_at?: string | null, updated_at?: string | null }[] | null, updates?: { id?: string | number | null, zone_id?: string | number | null, parent_id?: string | number | null | null, name?: string | null, content?: string | null, ttl?: string | number | null, priority?: string | number | null | null, type?: string | null, regions?: string[] | null, system_record?: boolean | null, created_at?: string | null, updated_at?: string | null }[] | null, deletes?: { id?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.records.checkDistribution",
+      "shortPath": "records.checkDistribution",
+      "description": "Check zone record distribution.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zonerecord",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ distributed?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.records.create",
+      "shortPath": "records.create",
+      "description": "Create a live DNS record such as A, HTTPS, SVCB or TLSA. Omitting integrated_zones also writes to every connected provider, including Route 53 and Azure.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, type: string, content: string, ttl?: number, priority?: number, regions?: (global | SV1 | ORD | IAD | AMS | TKO | SYD | CDG | FRA)[], integrated_zones?: (number | string)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, zone_id?: string | number | null, parent_id?: string | number | null | null, name?: string | null, content?: string | null, ttl?: string | number | null, priority?: string | number | null | null, type?: string | null, regions?: string[] | null, system_record?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.records.delete",
+      "shortPath": "records.delete",
+      "description": "Delete zone record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zonerecord",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.records.get",
+      "shortPath": "records.get",
+      "description": "Get zone record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zonerecord",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, zone_id?: string | number | null, parent_id?: string | number | null | null, name?: string | null, content?: string | null, ttl?: string | number | null, priority?: string | number | null | null, type?: string | null, regions?: string[] | null, system_record?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.records.list",
+      "shortPath": "records.list",
+      "description": "List zone records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name_like",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, zone_id?: string | number | null, parent_id?: string | number | null | null, name?: string | null, content?: string | null, ttl?: string | number | null, priority?: string | number | null | null, type?: string | null, regions?: string[] | null, system_record?: boolean | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.records.update",
+      "shortPath": "records.update",
+      "description": "Update zone record. This can change live DNS resolution.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zonerecord",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, content?: string, ttl?: number, priority?: number, regions?: (global | SV1 | ORD | IAD | AMS | TKO | SYD | CDG | FRA)[], integrated_zones?: (number | string)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, zone_id?: string | number | null, parent_id?: string | number | null | null, name?: string | null, content?: string | null, ttl?: string | number | null, priority?: string | number | null | null, type?: string | null, regions?: string[] | null, system_record?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.registrantChanges.check",
+      "shortPath": "registrantChanges.check",
+      "description": "Check registrant change.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain_id: string | number, contact_id: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ contact_id?: string | number | null, domain_id?: string | number | null, extended_attributes?: { name?: string | null, description?: string | null, required?: boolean | null, options?: { title?: string | null, value?: string | null, description?: string | null }[] | null, title?: string | null }[] | null, registry_owner_change?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.registrantChanges.create",
+      "shortPath": "registrantChanges.create",
+      "description": "Create registrant change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain_id: string | number, contact_id: string | number, extended_attributes?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, contact_id?: string | number | null, domain_id?: string | number | null, state?: string | null, extended_attributes?: Record<string, JsonValue> | null, registry_owner_change?: boolean | null, irt_lock_lifted_by?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.registrantChanges.delete",
+      "shortPath": "registrantChanges.delete",
+      "description": "Delete registrant change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantchange",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, contact_id?: string | number | null, domain_id?: string | number | null, state?: string | null, extended_attributes?: Record<string, JsonValue> | null, registry_owner_change?: boolean | null, irt_lock_lifted_by?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.registrantChanges.get",
+      "shortPath": "registrantChanges.get",
+      "description": "Get registrant change.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "registrantchange",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, contact_id?: string | number | null, domain_id?: string | number | null, state?: string | null, extended_attributes?: Record<string, JsonValue> | null, registry_owner_change?: boolean | null, irt_lock_lifted_by?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.registrantChanges.list",
+      "shortPath": "registrantChanges.list",
+      "description": "List registrant changes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "new | pending | completed | cancelling | cancelled"
+          },
+          {
+            "key": "domain_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contact_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, contact_id?: string | number | null, domain_id?: string | number | null, state?: string | null, extended_attributes?: Record<string, JsonValue> | null, registry_owner_change?: boolean | null, irt_lock_lifted_by?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.registrar.authorizeTransferOut",
+      "shortPath": "registrar.authorizeTransferOut",
+      "description": "Unlock the domain and send its transfer authorization code to the administrative contact.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.registrar.cancelTransfer",
+      "shortPath": "registrar.cancelTransfer",
+      "description": "Cancel domain transfer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domaintransfer",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, registrant_id?: string | number | null, state?: string | null, auto_renew?: boolean | null, whois_privacy?: boolean | null, trustee?: boolean | null, status_description?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.registrar.checkAvailability",
+      "shortPath": "registrar.checkAvailability",
+      "description": "Check domain.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ domain?: string | null, available?: boolean | null, premium?: boolean | null, trustee?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.registrar.getRegistration",
+      "shortPath": "registrar.getRegistration",
+      "description": "Get domain registration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domainregistration",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, registrant_id?: string | number | null, period?: string | number | null, state?: string | null, auto_renew?: boolean | null, whois_privacy?: boolean | null, trustee?: boolean | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.registrar.getRenewal",
+      "shortPath": "registrar.getRenewal",
+      "description": "Get domain renewal.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domainrenewal",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, period?: string | number | null, state?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.registrar.getRestore",
+      "shortPath": "registrar.getRestore",
+      "description": "Get domain restore.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domainrestore",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, state?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.registrar.getTransfer",
+      "shortPath": "registrar.getTransfer",
+      "description": "Get domain transfer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domaintransfer",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, registrant_id?: string | number | null, state?: string | null, auto_renew?: boolean | null, whois_privacy?: boolean | null, trustee?: boolean | null, status_description?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.registrar.prices",
+      "shortPath": "registrar.prices",
+      "description": "Get domain prices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ domain?: string | null, premium?: boolean | null, registration_price?: string | number | null, renewal_price?: string | number | null, transfer_price?: string | number | null, restore_price?: string | number | null, trustee_price?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.registrar.register",
+      "shortPath": "registrar.register",
+      "description": "Register the domain and pay registration and recurring zone charges. Privacy and trustee services can cost extra.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ registrant_id: number, whois_privacy?: boolean, auto_renew?: boolean, trustee?: boolean, extended_attributes?: Record<string, JsonValue>, premium_price?: string, linked_provider?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: string | number | null, domain_id?: string | number | null, registrant_id?: string | number | null, period?: string | number | null, state?: string | null, auto_renew?: boolean | null, whois_privacy?: boolean | null, trustee?: boolean | null, created_at?: string | null, updated_at?: string | null } } | { status: pending } | null"
+      }
+    },
+    {
+      "path": "dnsimple.api.registrar.renew",
+      "shortPath": "registrar.renew",
+      "description": "Renew domain. This can charge the account. Verify pricing and availability before submitting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ period: number, premium_price?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: string | number | null, domain_id?: string | number | null, period?: string | number | null, state?: string | null, created_at?: string | null, updated_at?: string | null } } | { status: pending } | null"
+      }
+    },
+    {
+      "path": "dnsimple.api.registrar.restore",
+      "shortPath": "registrar.restore",
+      "description": "Restore domain. This can charge the account. Verify pricing and availability before submitting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ premium_price?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: string | number | null, domain_id?: string | number | null, state?: string | null, created_at?: string | null, updated_at?: string | null } } | { status: pending } | null"
+      }
+    },
+    {
+      "path": "dnsimple.api.registrar.transfer",
+      "shortPath": "registrar.transfer",
+      "description": "Transfer the domain to DNSimple. Allow up to seven days. Transfer and recurring zone charges apply. Privacy and trustee services can cost extra.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ registrant_id: number, auth_code: string, whois_privacy?: boolean, auto_renew?: boolean, trustee?: boolean, extended_attributes?: Record<string, JsonValue>, premium_price?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: string | number | null, domain_id?: string | number | null, registrant_id?: string | number | null, state?: string | null, auto_renew?: boolean | null, whois_privacy?: boolean | null, trustee?: boolean | null, status_description?: string | null, created_at?: string | null, updated_at?: string | null } } | { status: pending } | null"
+      }
+    },
+    {
+      "path": "dnsimple.api.services.apply",
+      "shortPath": "services.apply",
+      "description": "Apply service to domain. This can change live DNS resolution.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ settings?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.services.get",
+      "shortPath": "services.get",
+      "description": "Get service.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, sid?: string | null, description?: string | null, setup_description?: string | null | null, requires_setup?: boolean | null, default_subdomain?: string | null | null, created_at?: string | null, updated_at?: string | null, settings?: { name?: string | null, label?: string | null, append?: string | null | null, description?: string | null, example?: string | null, password?: boolean | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.services.list",
+      "shortPath": "services.list",
+      "description": "List services.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, sid?: string | null, description?: string | null, setup_description?: string | null | null, requires_setup?: boolean | null, default_subdomain?: string | null | null, created_at?: string | null, updated_at?: string | null, settings?: { name?: string | null, label?: string | null, append?: string | null | null, description?: string | null, example?: string | null, password?: boolean | null }[] | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.services.listApplied",
+      "shortPath": "services.listApplied",
+      "description": "List domain applied services.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, sid?: string | null, description?: string | null, setup_description?: string | null | null, requires_setup?: boolean | null, default_subdomain?: string | null | null, created_at?: string | null, updated_at?: string | null, settings?: { name?: string | null, label?: string | null, append?: string | null | null, description?: string | null, example?: string | null, password?: boolean | null }[] | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.services.unapply",
+      "shortPath": "services.unapply",
+      "description": "Unapply service from domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.templateRecords.create",
+      "shortPath": "templateRecords.create",
+      "description": "Create template record.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "template",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, type: string, content: string, ttl?: number, priority?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, template_id?: string | number | null, name?: string | null, content?: string | null, ttl?: string | number | null, priority?: string | number | null | null, type?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.templateRecords.delete",
+      "shortPath": "templateRecords.delete",
+      "description": "Delete template record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "template",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "templaterecord",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.templateRecords.get",
+      "shortPath": "templateRecords.get",
+      "description": "Get template record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "template",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "templaterecord",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, template_id?: string | number | null, name?: string | null, content?: string | null, ttl?: string | number | null, priority?: string | number | null | null, type?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.templateRecords.list",
+      "shortPath": "templateRecords.list",
+      "description": "List template records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "template",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, template_id?: string | number | null, name?: string | null, content?: string | null, ttl?: string | number | null, priority?: string | number | null | null, type?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.templates.apply",
+      "shortPath": "templates.apply",
+      "description": "Apply template to domain. This can change live DNS resolution.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "template",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Create template.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sid: string, name: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, sid?: string | null, description?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "Delete template.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "template",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Get template.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "template",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, sid?: string | null, description?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, sid?: string | null, description?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Update template.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "template",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sid?: string, name?: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, sid?: string | null, description?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.tlds.get",
+      "shortPath": "tlds.get",
+      "description": "Get tld.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tld",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ tld?: string | null, tld_type?: string | number | null, whois_privacy?: boolean | null, auto_renew_only?: boolean | null, idn?: boolean | null, minimum_registration?: string | number | null, registration_enabled?: boolean | null, renewal_enabled?: boolean | null, transfer_enabled?: boolean | null, dnssec_interface_type?: string | null, name_server_min?: string | number | null, name_server_max?: string | number | null, trustee_service_enabled?: boolean | null, trustee_service_required?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.tlds.getExtendedAttributes",
+      "shortPath": "tlds.getExtendedAttributes",
+      "description": "Get tld extended attributes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tld",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, description?: string | null, required?: boolean | null, options?: { title?: string | null, value?: string | null, description?: string | null }[] | null, title?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.tlds.list",
+      "shortPath": "tlds.list",
+      "description": "List tlds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ tld?: string | null, tld_type?: string | number | null, whois_privacy?: boolean | null, auto_renew_only?: boolean | null, idn?: boolean | null, minimum_registration?: string | number | null, registration_enabled?: boolean | null, renewal_enabled?: boolean | null, transfer_enabled?: boolean | null, dnssec_interface_type?: string | null, name_server_min?: string | number | null, name_server_max?: string | number | null, trustee_service_enabled?: boolean | null, trustee_service_required?: boolean | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.transferLock.disable",
+      "shortPath": "transferLock.disable",
+      "description": "Disable domain transfer lock.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ enabled?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.transferLock.enable",
+      "shortPath": "transferLock.enable",
+      "description": "Enable domain transfer lock.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ enabled?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.transferLock.get",
+      "shortPath": "transferLock.get",
+      "description": "Get domain transfer lock.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ enabled?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.vanity.disable",
+      "shortPath": "vanity.disable",
+      "description": "Disable vanity name servers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.vanity.enable",
+      "shortPath": "vanity.enable",
+      "description": "Enable vanity name servers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, ipv4?: string | null, ipv6?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Create webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, suppressed_at?: string | null | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dnsimple.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Get webhook.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, suppressed_at?: string | null | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List webhooks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, suppressed_at?: string | null | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.whoisPrivacy.disable",
+      "shortPath": "whoisPrivacy.disable",
+      "description": "Disable whois privacy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, enabled?: boolean | null, expires_on?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.whoisPrivacy.enable",
+      "shortPath": "whoisPrivacy.enable",
+      "description": "Enable whois privacy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, domain_id?: string | number | null, enabled?: boolean | null, expires_on?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.zones.activate",
+      "shortPath": "zones.activate",
+      "description": "Activate live DNS hosting. Billing applies per zone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, reverse?: boolean | null, secondary?: boolean | null, last_transferred_at?: string | null | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null, records_count?: string | number | null, records_limit?: string | number | null, records_overage?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.zones.checkDistribution",
+      "shortPath": "zones.checkDistribution",
+      "description": "Check zone distribution.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ distributed?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.zones.createSecondary",
+      "shortPath": "zones.createSecondary",
+      "description": "Create a secondary zone. On Solo, Solo Pro and Teams this starts a recurring charge for the zone on each renewal invoice.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, reverse?: boolean | null, secondary?: boolean | null, last_transferred_at?: string | null | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null, records_count?: string | number | null, records_limit?: string | number | null, records_overage?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.zones.deactivate",
+      "shortPath": "zones.deactivate",
+      "description": "Deactivate zone service.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, reverse?: boolean | null, secondary?: boolean | null, last_transferred_at?: string | null | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null, records_count?: string | number | null, records_limit?: string | number | null, records_overage?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.zones.get",
+      "shortPath": "zones.get",
+      "description": "Get zone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, reverse?: boolean | null, secondary?: boolean | null, last_transferred_at?: string | null | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null, records_count?: string | number | null, records_limit?: string | number | null, records_overage?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.zones.getFile",
+      "shortPath": "zones.getFile",
+      "description": "Get zone file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.zones.list",
+      "shortPath": "zones.list",
+      "description": "List zones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name_like",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, name?: string | null, reverse?: boolean | null, secondary?: boolean | null, last_transferred_at?: string | null | null, active?: boolean | null, created_at?: string | null, updated_at?: string | null, records_count?: string | number | null, records_limit?: string | number | null, records_overage?: string | number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: string | number | null, per_page?: string | number | null, total_entries?: string | number | null, total_pages?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dnsimple.api.zones.updateNameServers",
+      "shortPath": "zones.updateNameServers",
+      "description": "Update zone ns records. This can change live DNS resolution.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ ns_names?: string[], ns_set_ids?: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, zone_id?: string | number | null, parent_id?: string | number | null | null, name?: string | null, content?: string | null, ttl?: string | number | null, priority?: string | number | null | null, type?: string | null, regions?: string[] | null, system_record?: boolean | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

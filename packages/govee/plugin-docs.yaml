@@ -1,0 +1,36 @@
+displayName: Govee
+domain: govee.com
+category: home
+description: "List Govee lights and appliances, inspect state and scenes, and control supported capabilities."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: {required: true, label: Govee API key from Govee Home → Settings}
+  check:
+    op: devices.list
+overviewNote: |
+  In Govee Home, open Settings and [apply for an API key](https://developer.govee.com/reference/apply-you-govee-api-key). Reuse your current key if possible. Issuing a new one invalidates earlier keys for that account. Store it with set_api_key. The key option is only for a default client without an explicit account.
+
+  Start with devices.list to find the sku, device and capabilities. For static scenes use the listed options. For dynamic and DIY scenes call scenes.listDynamic or scenes.listDiy. Copy the matching type, instance and value into devices.control. Supported values depend on the model. For example, powerSwitch takes 1 or 0 and colorRgb takes a packed RGB integer. Omit requestId to generate a unique identifier.
+
+  Every control can affect physical equipment, including an entire group. Check the target and confirm the result with devices.getState. Respect the [per-account and per-device limits](https://developer.govee.com/reference/control-you-devices). Govee documents 30 device lists per minute per account and 30 state queries per minute per device. This plugin uses the HTTP API. It does not subscribe to MQTT.
+examples:
+  read:
+    path: devices.list
+    title: "Find devices and capabilities"
+    args: {}
+  write:
+    path: devices.control
+    title: "Turn off a confirmed target"
+    args: {"sku": "H605C", "device": "64:09:C5:32:37:36:2D:13", "capability": {"type": "devices.capabilities.on_off", "instance": "powerSwitch", "value": 0}, "requestId": "uuid"}
+apiExamples:
+  devices.list:
+    args: {}
+  devices.getState:
+    args: {"sku": "H7143", "device": "52:8B:D4:AD:FC:45:5D:FE", "requestId": "uuid"}
+  scenes.listDynamic:
+    args: {"sku": "H6057", "device": "2F:56:C1:9A:7C:E8:5B:19", "requestId": "uuid"}
+  scenes.listDiy:
+    args: {"sku": "H618E", "device": "8C:2E:9C:04:A0:03:82:D1", "requestId": "uuid"}
+  devices.control:
+    args: {"sku": "H605C", "device": "64:09:C5:32:37:36:2D:13", "capability": {"type": "devices.capabilities.on_off", "instance": "powerSwitch", "value": 0}, "requestId": "uuid"}

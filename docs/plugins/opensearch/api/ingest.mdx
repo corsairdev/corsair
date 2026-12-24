@@ -1,0 +1,178 @@
+---
+title: "OpenSearch API: Ingest"
+sidebarTitle: "Ingest"
+description: "OpenSearch API reference for Ingest: 5 `opensearch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenSearch API reference](/plugins/opensearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deletePipeline
+
+`ingest.deletePipeline`
+
+Deletes an ingest pipeline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.ingest.deletePipeline({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `timeout` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## getPipeline
+
+`ingest.getPipeline`
+
+Returns an ingest pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.ingest.getPipeline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | — |
+| `cluster_manager_timeout` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## processorGrok
+
+`ingest.processorGrok`
+
+Returns a list of built-in grok patterns.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.ingest.processorGrok({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `s` | `boolean` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## putPipeline
+
+`ingest.putPipeline`
+
+Creates or updates an ingest pipeline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.ingest.putPipeline({
+	id: '1',
+	body: { description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `timeout` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  _meta?: Record<string, JsonValue>,
+  description?: string,
+  on_failure?: JsonValue[],
+  processors?: JsonValue[],
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## simulate
+
+`ingest.simulate`
+
+Preview a pipeline on the supplied documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.ingest.simulate({
+	body: {
+		docs: [{ _source: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | — |
+| `verbose` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  docs?: JsonValue[],
+  pipeline?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

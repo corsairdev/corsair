@@ -1,0 +1,43 @@
+displayName: GoTo Meeting
+domain: goto.com
+description: Schedule GoTo meetings, webinars and training sessions, register attendees, and review attendance, recordings and surveys.
+category: calendar
+docsUrl: https://developer.goto.com/GoToMeetingV1/
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: "Create a confidential OAuth client in the GoTo developer portal. Register the exact redirect URI, select Meeting, Webinar and Training as needed and save the client secret when shown."
+  managed: "Requires a registered Corsair OAuth client and Hub provider. Use your own OAuth client until these are enabled."
+readmeAuthLine: |
+  [Create a GoTo OAuth client](https://developer.goto.com/guides/Get%20Started/02_HOW_createClient/). Set the exact callback URI and select the products you use. Save the client ID and secret. Use oauth_2 until a Corsair Hub provider is configured. Call identity.me for the organizer ID and account list. Keep long identifiers as strings.
+
+  Signed Webinar events work in a self-hosted SDK with your own GoTo app. They don't reach Corsair Cloud yet, because GoTo checks each callback with a GET request that Cloud's webhook address doesn't answer. Save the application signing key as webhook_signature and use one HTTPS callback per organizer.
+overviewNote: |
+  [Register an OAuth client](https://developer.goto.com/guides/Get%20Started/02_HOW_createClient/) and save the client ID and one-time client secret. Register your exact redirect URI. Select Meeting for meetings and meeting reports, Webinar for webinars, recordings and events, and Training for courses and training reports. GoTo Webinar requires the collab: scope. GoTo applies the product selections in your client and the signed-in user's licenses. Webinar registration requires an eligible plan.
+
+  Call identity.me for your organizerKey (the id field) and accounts. Use a string for long numeric keys. Meeting history needs UTC startDate and endDate. Webinars use fromTime and toTime. Pages begin at zero. When replacing a webinar, include the entire series. Cancellation removes all sessions by default. Treat host, join and recording download URLs as private. Opening a host URL can launch a session without signing in.
+
+  Recordings and transcripts come back as links to download, not as files or text.
+
+  [GoTo Webinar webhooks](https://developer.goto.com/guides/GoToWebinar/08_HOW_webhooks/) work in a self-hosted SDK with your own GoTo app. They don't reach Corsair Cloud yet. Configure a unique HTTPS URL per connection that answers the empty GET probe with 200. Next to the POST handler on the Webhooks page, add `export const GET = () => new Response(null);`. Preserve the query string and the exact POST bytes. GoTo signs each event using a single application key. If your app already has a signing key, save that one as webhook_signature. Only for an app without a key, call webinarHooks.createSigningKey once and save the returned value. A new key can break the signatures of existing subscriptions.
+
+  Register the callbacks and subscribe each organizer yourself with GoTo's webhook guide. Corsair's automatic setup runs through Hub, whose address GoTo doesn't accept yet. All organizers of one GoTo app share its signing key, so the signature doesn't say whose event it is. Give each connected account its own callback URL, with tenantId in the query, and pass that account's `accountId` with `accountRequired: true` in the processWebhook options. Save the signing key as webhook_signature on each of those accounts. The events are registrant.added, registrant.joined, webinar.created, webinar.changed and survey.submitted. Deduplicate by eventKey. Meeting and Training have no signed events here.
+examples:
+  read:
+    path: identity.me
+    title: Find my organizer key and accounts
+    args: {}
+  write:
+    path: meetings.create
+    title: Schedule a meeting
+    args: { body: { subject: "Design review", starttime: "2027-02-01T15:00:00Z", endtime: "2027-02-01T16:00:00Z", passwordrequired: true, conferencecallinfo: "VoIP", meetingtype: scheduled } }
+apiExamples:
+  meetings.upcoming:
+    args: {}
+  webinars.list:
+    args: { organizerKey: "710161738256079372", fromTime: "2027-02-01T00:00:00Z", toTime: "2027-03-01T00:00:00Z", page: 0, size: 20 }
+  trainings.list:
+    args: { organizerKey: "710161738256079372" }
+  registrants.list:
+    args: { organizerKey: "710161738256079372", webinarKey: "5620084814059709442", page: 0, limit: 20 }
+  trainings.schedule:
+    args: { organizerKey: "710161738256079372", body: { name: "Product training", timeZone: "America/New_York", times: [{ startDate: "2027-02-01T15:00:00Z", endDate: "2027-02-01T16:00:00Z" }] } }

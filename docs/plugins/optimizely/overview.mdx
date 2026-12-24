@@ -1,0 +1,175 @@
+---
+title: "Optimizely plugin"
+sidebarTitle: "Overview"
+description: "Manage Optimizely Web Experimentation projects, test variations, audiences, custom events and results with REST API v2."
+---
+
+Use **Optimizely** through Corsair: one client, typed API calls, and incoming webhooks.
+
+For third-party connections, [register a confidential OAuth application](https://docs.optimizely.com/web-experimentation/docs/oauth-20) with an exact HTTPS redirect URI. The single all scope grants the signed-in user's permissions for every operation. Access expires after two hours. Keep the refresh token to renew it. Personal access tokens must stay on your own self-hosted installation. Never share them.
+
+Start with projects.list and pass a returned id to experiments.list as project_id. Lists take page and per_page, up to 100 records per page. Use the description-only updates to leave live delivery untouched. The general update operations can change traffic and targeting. Sharing results creates a link usable by anyone who has it.
+
+A pending results computation or a test with no data returns null. Check whether the test has started before retrying. Classic Web redirects return classicResultsUrl without forwarding authorization. CSV downloads use Corsair file outputs up to 128 MiB. Environment and webhook management are beta. Feature operations apply to legacy Full Stack projects.
+
+For [Feature Experimentation webhooks](https://docs.optimizely.com/feature-experimentation/docs/configure-webhooks), choose Default format and save the one-time signing secret as webhook_secret. Use the dashboard and paste the signing secret for Hub. Programmatic setup requires a numeric project ID as resource, which Hub does not currently supply. It requests only datafile updates. The beta API does not document a signing secret in its response. If creation omits it, Corsair removes the attempted registration and reports that dashboard setup is required. Change history deliveries can also be configured in the dashboard.
+
+**What you get:**
+
+- 97 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/optimizely better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/optimizely better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/optimizely better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/optimizely better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { optimizely } from '@corsair-dev/optimizely';
+
+export const corsair = createCorsair({
+	plugins: [
+		optimizely({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Register an application in Account Settings under Registered Apps. Configure the exact HTTPS callback, client ID and secret and request all. Never share a personal token.
+
+```ts
+optimizely({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for optimizely. Until both are enabled, use your own OAuth app.
+
+```ts
+optimizely({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
+
+Before the first authenticated call, store the Optimizely credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+optimizely({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'optimizely',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List accessible projects**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.optimizely.api.projects.list({ page: 1, per_page: 25 });
+```
+
+
+**Edit only the description of an experiment**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.optimizely.api.experiments.updateDescription({ experiment_id: 3000, description: 'Compare two checkout layouts' });
+```
+
+
+See the full list on the [API](/plugins/optimizely/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/optimizely/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/optimizely/api">
+    Every `optimizely.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/optimizely/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

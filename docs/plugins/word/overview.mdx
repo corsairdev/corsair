@@ -1,0 +1,150 @@
+---
+title: "Word plugin"
+sidebarTitle: "Overview"
+description: "Create, read and edit Word documents in OneDrive through Microsoft Graph, with formatting kept."
+---
+
+Use **Word** through Corsair: one client, typed API calls.
+
+Microsoft Graph has no API for what is inside a Word document, so this plugin downloads the .docx from OneDrive, edits it, and saves it back. Text you replace keeps its formatting, a match may span formatting changes, and everything the edit does not touch stays as it was.
+
+Read a document first: documents.read returns its paragraphs and tables numbered in reading order, and every edit addresses them by that number. It also returns an eTag; pass it to the edit, and the edit is refused if someone changed the document in between. Saving is conditional too, so an edit never overwrites a change made while it ran. OneDrive keeps every earlier version. documents.read marks a paragraph that holds an image, a field, a footnote, a content control or a section break. documents.updateParagraph and tables.updateCell refuse to remove those (replaceText still changes the words around them). documents.deleteBlocks removes the blocks you name, images included, but won't remove a section break or cut a field such as a table of contents in half.
+
+New content is Markdown: headings use the document's own heading styles, lists get Word numbering, and tables become Word tables. Documents up to 10 MB are edited; documents.download and documents.exportPdf take documents up to 50 MB. The plugin asks for Files.ReadWrite, the signed-in user's own files, which work and personal accounts can both approve. Documents in SharePoint libraries or shared with you are not reached yet.
+
+**What you get:**
+
+- 16 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/word better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/word better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/word better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/word better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { word } from '@corsair-dev/word';
+
+export const corsair = createCorsair({
+	plugins: [
+		word(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Word OAuth app.
+
+```ts
+word()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Word** — your tenants connect through Hub when they sign in.
+
+```ts
+word({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'word',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read a document**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.word.api.documents.read({ path: 'Reports/Q3.docx' });
+```
+
+
+**Fill a template as a new document**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.word.api.documents.fillTemplate({
+	path: 'Templates/Offer letter.docx',
+	values: { name: 'Ana Silva', role: 'Product Designer' },
+	saveAs: { path: 'Offers/Ana Silva.docx' },
+});
+```
+
+
+See the full list on the [API](/plugins/word/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/word/api">
+    Every `word.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
