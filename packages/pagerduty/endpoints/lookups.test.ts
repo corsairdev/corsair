@@ -244,6 +244,7 @@ const sent = () => {
 		url: decodeURIComponent(String(url)),
 		method: init?.method,
 		from: new Headers(init?.headers).get('From'),
+		authorization: new Headers(init?.headers).get('Authorization'),
 		body: init?.body ? JSON.parse(String(init.body)) : undefined,
 	};
 };
@@ -264,10 +265,20 @@ describe('PagerDuty lookups', () => {
 		expect(sent()).toMatchObject({
 			url: `https://api.pagerduty.com/${url}`,
 			method: 'GET',
+			authorization: 'Token token=test-key',
 		});
 		expect(result).toEqual(answer);
 		// The documented answer passes the schema with nothing dropped.
 		expect(PagerdutyEndpointOutputSchemas[op].parse(answer)).toEqual(answer);
+	});
+
+	it('sends an OAuth token as a bearer token', async () => {
+		answerWith({ oncalls: [] });
+		const signedIn = createCorsair({
+			plugins: [pagerduty({ key: 'test-token', authType: 'oauth_2' })],
+		}).pagerduty;
+		await signedIn.api.onCalls.list({});
+		expect(sent().authorization).toBe('Bearer test-token');
 	});
 
 	it('refuses wrong input before asking PagerDuty', async () => {
@@ -300,12 +311,35 @@ describe('PagerDuty lookups', () => {
 		expect(await api.services.list({})).toEqual(bare);
 	});
 
-	it('keeps an id inside its own path segment', async () => {
-		answerWith({ service });
-		await api.services.get({ id: '../users/me' });
-		expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
-			'https://api.pagerduty.com/services/..%2Fusers%2Fme',
-		);
+	it.each([
+		['schedules.listUsers', (id: string) => api.schedules.listUsers({ id })],
+		['schedules.get', (id: string) => api.schedules.get({ id })],
+		['services.get', (id: string) => api.services.get({ id })],
+		['users.get', (id: string) => api.users.get({ id })],
+		['incidents.get', (id: string) => api.incidents.get({ id })],
+		['logEntries.get', (id: string) => api.logEntries.get({ id })],
+		[
+			'escalationPolicies.get',
+			(id: string) => api.escalationPolicies.get({ id }),
+		],
+		[
+			'incidents.update',
+			(id: string) => api.incidents.update({ id, status: 'resolved' }),
+		],
+		[
+			'incidentNotes.list',
+			(id: string) => api.incidentNotes.list({ incident_id: id }),
+		],
+		[
+			'incidentNotes.create',
+			(id: string) =>
+				api.incidentNotes.create({ incident_id: id, content: 'x' }),
+		],
+	])('%s refuses an id that leads to another route', async (_name, call) => {
+		for (const id of ['..', '.', '../users', 'P1/../..', 'P1?x=1', '']) {
+			await expect(call(id)).rejects.toThrow('not a PagerDuty ID');
+		}
+		expect(fetchMock).not.toHaveBeenCalled();
 	});
 });
 

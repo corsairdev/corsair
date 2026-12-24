@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { makePagerdutyRequest } from '../client';
+import { makePagerdutyRequest, recordId } from '../client';
 import type { PagerdutyEndpoints } from '../index';
 import {
 	PagerdutyEndpointInputSchemas,
@@ -44,7 +44,7 @@ export const get: PagerdutyEndpoints['escalationPoliciesGet'] = async (
 	const input = PagerdutyEndpointInputSchemas.escalationPoliciesGet.parse(args);
 	const result = PagerdutyEndpointOutputSchemas.escalationPoliciesGet.parse(
 		await makePagerdutyRequest(
-			`escalation_policies/${encodeURIComponent(input.id)}`,
+			`escalation_policies/${recordId(input.id)}`,
 			ctx.key,
 			{
 				authType: ctx.options.authType,
