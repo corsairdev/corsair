@@ -152,6 +152,26 @@ it('names the refused fields and keeps their messages out', async () => {
 	expect(message).toContain('Fields: items.4.name.');
 	expect(message).not.toContain('private');
 });
+it('does not take an empty answer or a refused token for a working sign-in', async () => {
+	const check = cases.find((c) => c.id === 'user.listCompanies')!;
+	mock()
+		.mockResolvedValueOnce(new Response(''))
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					error: 'invalid_token',
+					error_description: 'There was an error decoding the token.',
+				},
+				{ status: 401 },
+			),
+		);
+	for (let i = 0; i < 2; i++)
+		await expect(call(check.id, check.args)).rejects.toThrow(
+			'Invalid or empty',
+		);
+	expect(await refusal(check)).toMatchObject({ status: 401 });
+});
 it.each([
 	[
 		{
