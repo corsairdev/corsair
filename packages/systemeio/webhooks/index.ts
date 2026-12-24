@@ -189,20 +189,11 @@ const subscriptions = Object.keys(events).map((event) => ({
 	event,
 	schemaVersion: 1,
 }));
+// Other webhooks of the account pass through here too, so only what is used is checked.
 const hook = z.object({
 	id,
-	url: z.string(),
-	name: z.string(),
-	active: z.boolean().optional(),
-	subscriptions: z
-		.array(
-			z.object({
-				event: z.string(),
-				schemaVersion: z.number(),
-				disabledAt: z.string().nullish(),
-			}),
-		)
-		.optional(),
+	url: z.string().nullish(),
+	name: z.string().nullish(),
 });
 function marker(url: string) {
 	return (
