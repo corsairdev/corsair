@@ -16,7 +16,8 @@ export const accountOperations = {
 	get: operation({
 		...schemas.accountGet,
 		riskLevel: 'read',
-		description: "Get the account owner's name, email addresses and phone numbers",
+		description:
+			"Get the account owner's name, email addresses and phone numbers",
 		run: async (key) => {
 			const { name, addresses } = await account(key);
 			const starting = (scheme: string) =>

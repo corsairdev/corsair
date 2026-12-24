@@ -48,7 +48,10 @@ const fields = {
 		),
 	description: z.string().nullish().describe('Notes. null clears them.'),
 	location: z.string().nullish().describe('Address or room. null clears it.'),
-	url: z.string().nullish().describe('A link, such as the call. null clears it.'),
+	url: z
+		.string()
+		.nullish()
+		.describe('A link, such as the call. null clears it.'),
 	recurrenceRule: z
 		.string()
 		.min(1)
@@ -94,9 +97,7 @@ const Event = z.object({
 	start: z
 		.string()
 		.describe('With an offset, or a bare date for a whole-day event.'),
-	end: z
-		.string()
-		.describe('For whole-day events, the day after the last one.'),
+	end: z.string().describe('For whole-day events, the day after the last one.'),
 	allDay: z.boolean(),
 	timeZone: z.string().nullable().describe('The zone the event is kept in.'),
 	description: z.string().nullable(),
@@ -122,7 +123,7 @@ const Event = z.object({
 		}),
 	),
 	myResponse: Response.nullable().describe(
-		'The account owner\'s own answer to an invitation.',
+		"The account owner's own answer to an invitation.",
 	),
 	createdAt: z.string().nullable(),
 	updatedAt: z.string().nullable(),
@@ -200,7 +201,8 @@ export const schemas = {
 				description: z.string().optional(),
 			})
 			.refine(
-				(input) => Boolean(input.name || input.color) || input.description !== undefined,
+				(input) =>
+					Boolean(input.name || input.color) || input.description !== undefined,
 				'send a name, color or description to change',
 			),
 		output: z.object({ calendar: Calendar }),
@@ -228,9 +230,7 @@ export const schemas = {
 				.describe('How many events, soonest first.'),
 		}),
 		output: z.object({
-			events: z.array(
-				Event.extend({ calendarName: z.string().nullable() }),
-			),
+			events: z.array(Event.extend({ calendarName: z.string().nullable() })),
 			truncated: z
 				.boolean()
 				.describe(
@@ -260,7 +260,10 @@ export const schemas = {
 			...fields,
 			uid: z
 				.string()
-				.regex(/^[\w.@-]{8,200}$/, 'must be 8 to 200 letters, digits or . _ @ -')
+				.regex(
+					/^[\w.@-]{8,200}$/,
+					'must be 8 to 200 letters, digits or . _ @ -',
+				)
 				.optional()
 				.describe(
 					'Your own unique id for the event. Sending the same one twice never makes two events.',
@@ -328,9 +331,7 @@ export const schemas = {
 			),
 		}),
 		output: z.object({
-			imported: z.array(
-				z.object({ eventId: z.string(), title: z.string() }),
-			),
+			imported: z.array(z.object({ eventId: z.string(), title: z.string() })),
 			failed: z.array(z.object({ title: z.string(), reason: z.string() })),
 		}),
 	},
@@ -344,3 +345,12 @@ export const schemas = {
 		}),
 	},
 } as const;
+
+type Schemas = typeof schemas;
+// Object.fromEntries forgets which schema has which name; each entry keeps its own.
+const pick = <F extends 'input' | 'output'>(field: F) =>
+	Object.fromEntries(
+		Object.entries(schemas).map(([name, pair]) => [name, pair[field]]),
+	) as { [K in keyof Schemas]: Schemas[K][F] };
+export const iCloudCalendarEndpointInputSchemas = pick('input');
+export const iCloudCalendarEndpointOutputSchemas = pick('output');

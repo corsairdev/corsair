@@ -91,8 +91,8 @@ export type ICloudCalendarPlugin<T extends ICloudCalendarPluginOptions> =
 
 export function icloudcalendar<const T extends ICloudCalendarPluginOptions>(
 	// T is chosen by the caller, so the empty default needs this assertion.
-	incoming: ICloudCalendarPluginOptions & T = {} as ICloudCalendarPluginOptions &
-		T,
+	incoming: ICloudCalendarPluginOptions &
+		T = {} as ICloudCalendarPluginOptions & T,
 ): ICloudCalendarPlugin<T> {
 	const options = {
 		...incoming,
@@ -106,7 +106,8 @@ export function icloudcalendar<const T extends ICloudCalendarPluginOptions>(
 		hooks: options.hooks,
 		endpoints: iCloudCalendarEndpoints,
 		webhooks: {},
-		endpointMeta: iCloudCalendarEndpointMeta,
+		endpointMeta:
+			iCloudCalendarEndpointMeta satisfies RequiredPluginEndpointMeta<Endpoints>,
 		endpointSchemas: iCloudCalendarEndpointSchemas,
 		pluginWebhookMatcher: () => false,
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
@@ -119,8 +120,7 @@ export function icloudcalendar<const T extends ICloudCalendarPluginOptions>(
 		) => {
 			if (source !== 'endpoint') return '';
 			// The options' login is the owner's own: never for another tenant or a named account.
-			const own =
-				ctx.tenantId === 'default' && ctx.hasExplicitAccount !== true;
+			const own = ctx.tenantId === 'default' && ctx.hasExplicitAccount !== true;
 			const appleId = signInName(
 				(await ctx.keys?.get_apple_id()) || (own ? options.appleId : undefined),
 			);
@@ -137,5 +137,8 @@ export function icloudcalendar<const T extends ICloudCalendarPluginOptions>(
 }
 
 export { ICloudCalendarError } from './dav';
-export { schemas as iCloudCalendarSchemas } from './endpoints/types';
+export {
+	iCloudCalendarEndpointInputSchemas,
+	iCloudCalendarEndpointOutputSchemas,
+} from './endpoints/types';
 export type { Attendee, CalendarEvent, EventFields } from './ics';

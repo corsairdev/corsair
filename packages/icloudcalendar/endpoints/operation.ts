@@ -22,7 +22,9 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(spec: {
 			throw new ICloudCalendarError(
 				`Invalid input. ${input.error.issues
 					// The path and the rule, never the value: it may be private.
-					.map((issue) => `${issue.path.join('.') || 'input'}: ${issue.message}`)
+					.map(
+						(issue) => `${issue.path.join('.') || 'input'}: ${issue.message}`,
+					)
 					.join('; ')}`,
 				'invalid',
 			);

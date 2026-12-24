@@ -108,7 +108,9 @@ const timeZone = 'America/New_York';
 			etag: event.etag,
 			calendarName: expect.stringContaining(`Corsair live test ${run}`),
 		});
-		await expect(api.events.create(input)).rejects.toThrow(/already in the calendar/);
+		await expect(api.events.create(input)).rejects.toThrow(
+			/already in the calendar/,
+		);
 	});
 
 	it('changes only what it is told to, and not over a newer version', async () => {
@@ -135,8 +137,13 @@ const timeZone = 'America/New_York';
 				etag: before.etag ?? undefined,
 			}),
 		).rejects.toThrow(/changed since you read it/);
-		const after = (await api.events.get({ calendarId, eventId, timeZone: 'Asia/Kolkata' })).event;
-		expect(after).toMatchObject({ title: before.title, start: '2027-03-12T00:30:00+05:30' });
+		const after = (
+			await api.events.get({ calendarId, eventId, timeZone: 'Asia/Kolkata' })
+		).event;
+		expect(after).toMatchObject({
+			title: before.title,
+			start: '2027-03-12T00:30:00+05:30',
+		});
 	});
 
 	it('changes and skips single dates of a series across a clock change', async () => {
@@ -220,7 +227,8 @@ const timeZone = 'America/New_York';
 	it('hands an event over as a file and takes one in', async () => {
 		const file = await api.events.export({ calendarId, eventId });
 		expect(file).toMatchObject({ contentType: 'text/calendar' });
-		const ics = file.text ?? Buffer.from(file.contentBase64 ?? '', 'base64').toString();
+		const ics =
+			file.text ?? Buffer.from(file.contentBase64 ?? '', 'base64').toString();
 		expect(ics).toContain('BEGIN:VTIMEZONE');
 		const { imported, failed } = await api.events.import({
 			calendarId: second,
@@ -239,8 +247,14 @@ const timeZone = 'America/New_York';
 		await api.events.move({ calendarId, eventId, toCalendarId: second });
 		const { event } = await api.events.get({ calendarId: second, eventId });
 		expect(event.start).toBe('2027-03-11T14:00:00-05:00');
-		await expect(api.events.get({ calendarId, eventId })).rejects.toThrow(/404/);
-		await api.events.move({ calendarId: second, eventId, toCalendarId: calendarId });
+		await expect(api.events.get({ calendarId, eventId })).rejects.toThrow(
+			/404/,
+		);
+		await api.events.move({
+			calendarId: second,
+			eventId,
+			toCalendarId: calendarId,
+		});
 	});
 
 	(guest ? it : it.skip)('invites, tells and uninvites a guest', async () => {
@@ -273,7 +287,9 @@ const timeZone = 'America/New_York';
 			emails: [guest as string],
 		});
 		expect(removed).toBe(1);
-		expect((await api.events.get({ calendarId, eventId })).event.attendees).toEqual([]);
+		expect(
+			(await api.events.get({ calendarId, eventId })).event.attendees,
+		).toEqual([]);
 	});
 
 	it('refuses a wrong password in words that help', async () => {

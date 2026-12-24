@@ -1,11 +1,9 @@
 // Reading and saving calendars and events on the account's own server.
+import type { Account, DavItem, DavRequest } from './dav';
 import {
-	type Account,
 	account,
 	child,
 	childText,
-	type DavItem,
-	type DavRequest,
 	dav,
 	escapeXml,
 	ICloudCalendarError,
@@ -13,7 +11,8 @@ import {
 	multistatus,
 	segment,
 } from './dav';
-import { type File, parseFile } from './ics';
+import type { File } from './ics';
+import { parseFile } from './ics';
 
 const CALDAV = 'xmlns:c="urn:ietf:params:xml:ns:caldav"';
 const APPLE = 'xmlns:a="http://apple.com/ns/ical/"';

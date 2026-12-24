@@ -199,12 +199,7 @@ export function readWhen(text: string, field: string, zone: Zone | null): When {
 	if (DATE.test(text)) return { allDay: true, wall: wallFromDate(text, field) };
 	const match = DATE_TIME.exec(text);
 	const [, date, hour, minute, second = '0', offset] = match ?? [];
-	if (
-		!date ||
-		Number(hour) > 23 ||
-		Number(minute) > 59 ||
-		Number(second) > 59
-	)
+	if (!date || Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59)
 		throw new ICloudCalendarError(
 			`${field} is not a time. Use 2026-01-15T09:30:00 with timeZone, 2026-01-15T09:30:00-05:00, or 2026-01-15 for a whole day.`,
 			'invalid',

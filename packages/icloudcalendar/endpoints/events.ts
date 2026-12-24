@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import type { z } from 'zod';
 import { account, ICloudCalendarError } from '../dav';
-import type { CalendarEvent, EventFields, File, Occurrence } from '../ics';
+import type { CalendarEvent, File, Occurrence } from '../ics';
 import {
 	addGuests,
 	answer,
@@ -20,8 +20,8 @@ import {
 	updateSeries,
 	whole,
 } from '../ics';
+import type { Calendar } from '../store';
 import {
-	type Calendar,
 	defaultCalendarId,
 	deleteEvent,
 	editEvent,
@@ -31,7 +31,8 @@ import {
 	readEvent,
 	saveEvent,
 } from '../store';
-import { DAY, instant, readWhen, UTC, type Zone, zoneOrThrow } from '../time';
+import type { Zone } from '../time';
+import { DAY, instant, readWhen, UTC, zoneOrThrow } from '../time';
 import { operation } from './operation';
 import { schemas } from './types';
 
@@ -44,7 +45,8 @@ const LONGEST = 10 * 366 * DAY;
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 const MAX_IMPORT_EVENTS = 200;
 
-const invalid = (message: string) => new ICloudCalendarError(message, 'invalid');
+const invalid = (message: string) =>
+	new ICloudCalendarError(message, 'invalid');
 
 async function inBatches<T, R>(items: T[], run: (item: T) => Promise<R>) {
 	const results: R[] = [];
@@ -225,13 +227,7 @@ export const events = {
 			const listed = [];
 			let truncated = false;
 			for (const { occurrence, place, file, calendar } of found) {
-				const event = describeEvent(
-					occurrence,
-					place,
-					file,
-					addresses,
-					show,
-				);
+				const event = describeEvent(occurrence, place, file, addresses, show);
 				if (words.length && !matches(event, words)) continue;
 				if (listed.length === limit) {
 					truncated = true;
@@ -433,7 +429,11 @@ export const events = {
 				fallbackName: 'events.ics',
 			});
 			const parts = splitForImport(
-				parseFile(Buffer.from(bytes).toString('utf8').replace(/^\uFEFF/, '')),
+				parseFile(
+					Buffer.from(bytes)
+						.toString('utf8')
+						.replace(/^\uFEFF/, ''),
+				),
 			);
 			if (!parts.length) throw invalid('The file has no events in it.');
 			if (parts.length > MAX_IMPORT_EVENTS)

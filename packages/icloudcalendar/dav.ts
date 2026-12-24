@@ -200,11 +200,7 @@ export async function dav(key: string, request: DavRequest): Promise<DavReply> {
 				url: url.href,
 			};
 		const location = response.headers.get('location');
-		if (
-			[301, 302, 307, 308].includes(status) &&
-			location &&
-			redirects++ < 3
-		) {
+		if ([301, 302, 307, 308].includes(status) && location && redirects++ < 3) {
 			url = appleUrl(location, url.href);
 			attempt--;
 			continue;
@@ -444,9 +440,7 @@ async function discover(key: string): Promise<Account> {
 		name: childText(second.props, 'displayname') ?? null,
 		addresses: [...new Set(written.map(sameAddress))],
 		organizer:
-			written.find((address) =>
-				/^\/[\w-]{20,}\/principal\/?$/.test(address),
-			) ??
+			written.find((address) => /^\/[\w-]{20,}\/principal\/?$/.test(address)) ??
 			written.find((address) => /^mailto:/i.test(address)) ??
 			written[0] ??
 			null,

@@ -4,6 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import ICAL from 'ical.js';
 import { ICloudCalendarError, sameAddress } from './dav';
+import type { When, Zone } from './time';
 import {
 	DAY,
 	format,
@@ -12,9 +13,7 @@ import {
 	readWhen,
 	UTC,
 	vtimezone,
-	type When,
 	wallOf,
-	type Zone,
 	zoneFor,
 	zoneOrThrow,
 } from './time';
@@ -97,7 +96,10 @@ export const mainEvent = (file: File) =>
 function whenOf(property: ICAL.Property, file: File, value?: ICAL.Time): When {
 	const time = value ?? property.getFirstValue();
 	if (!(time instanceof ICAL.Time))
-		throw new ICloudCalendarError('The event has an unreadable time.', 'bad_file');
+		throw new ICloudCalendarError(
+			'The event has an unreadable time.',
+			'bad_file',
+		);
 	if (time.isDate) return { allDay: true, wall: wallOf(time) };
 	if (time.zone === ICAL.Timezone.utcTimezone)
 		return { allDay: false, wall: wallOf(time), zone: UTC };
@@ -232,7 +234,10 @@ function listed(part: Part, name: string, file: File): When[] {
 function ruleFor(property: ICAL.Property, start: When): ICAL.Recur {
 	const rule = property.getFirstValue();
 	if (!(rule instanceof ICAL.Recur))
-		throw new ICloudCalendarError('The event has an unreadable repeat rule.', 'bad_file');
+		throw new ICloudCalendarError(
+			'The event has an unreadable repeat rule.',
+			'bad_file',
+		);
 	const copy = rule.clone();
 	if (copy.until) {
 		// Count in the event's own clock: an UNTIL in UTC is moved onto it first.
@@ -407,9 +412,8 @@ export function describeEvent(
 		(guest): Attendee => ({
 			...person(guest),
 			response:
-				RESPONSES[
-					guest.getFirstParameter('partstat')?.toUpperCase() ?? ''
-				] ?? 'needsAction',
+				RESPONSES[guest.getFirstParameter('partstat')?.toUpperCase() ?? ''] ??
+				'needsAction',
 			optional: /^opt-participant$/i.test(
 				guest.getFirstParameter('role') ?? '',
 			),
@@ -483,7 +487,9 @@ export function findOccurrence(file: File, wanted: string): Occurrence {
 				: // A day is enough to name one of a timed series.
 					when.allDay &&
 					!planned.allDay &&
-					Math.floor((planned.zone ?? own).toWall(instant(planned, UTC)) / DAY) *
+					Math.floor(
+						(planned.zone ?? own).toWall(instant(planned, UTC)) / DAY,
+					) *
 						DAY ===
 						when.wall),
 	);
@@ -539,8 +545,7 @@ function readRule(input: string, start: When): ICAL.Recur {
 		throw invalid('recurrenceRule can have COUNT or UNTIL, not both.');
 	if (rule.until) {
 		const wall = wallOf(rule.until);
-		if (start.allDay)
-			rule.until = icalTime(Math.floor(wall / DAY) * DAY, true);
+		if (start.allDay) rule.until = icalTime(Math.floor(wall / DAY) * DAY, true);
 		else if (rule.until.zone !== ICAL.Timezone.utcTimezone) {
 			// The RFC wants UTC here. A bare date means the whole of that day.
 			const last = rule.until.isDate ? wall + DAY - 1000 : wall;
@@ -585,12 +590,12 @@ function readTimes(
 	if (!start) throw invalid('start is needed.');
 	let end: When;
 	if (fields.end !== undefined) {
-		const endZone =
-			zone ?? (old && !old.end.allDay ? old.end.zone : null);
+		const endZone = zone ?? (old && !old.end.allDay ? old.end.zone : null);
 		end = readWhen(fields.end, 'end', endZone);
 	} else if (old && old.start.allDay === start.allDay)
 		end = moveEnd(old.start, old.end, start);
-	else end = { ...start, wall: start.wall + (start.allDay ? DAY : 60 * 60_000) };
+	else
+		end = { ...start, wall: start.wall + (start.allDay ? DAY : 60 * 60_000) };
 	// Moving an event keeps it in one zone. Only a flight has two, and it says so with offsets in both.
 	if (!end.allDay && !start.allDay && fields.timeZone && start.zone)
 		end = {
@@ -683,7 +688,10 @@ export function createFile(
 	applyFields(
 		part,
 		// Apple's own apps show a whole-day event as free unless told otherwise.
-		{ ...fields, showAs: fields.showAs ?? (times.start.allDay ? 'free' : 'busy') },
+		{
+			...fields,
+			showAs: fields.showAs ?? (times.start.allDay ? 'free' : 'busy'),
+		},
 		file,
 	);
 	return file;
@@ -712,7 +720,9 @@ function movedUntil(until: ICAL.Time, from: When, to: When): ICAL.Time {
 	const next = to.wall - dayOf(to.wall);
 	const kept = until.isDate || time >= from.wall - dayOf(from.wall);
 	const moved = icalTime(
-		zone.toUtc(day + (kept ? Math.max(time, next) : Math.min(time, next - 1000))),
+		zone.toUtc(
+			day + (kept ? Math.max(time, next) : Math.min(time, next - 1000)),
+		),
 		until.isDate,
 	);
 	moved.zone = until.zone;
@@ -743,8 +753,7 @@ export function updateSeries(file: File, fields: EventFields) {
 			`This series has ${exceptions} changed or skipped date(s) that would no longer match. Change single dates with occurrence, or create a new series and delete this one.`,
 		);
 	if (times && moved && oldRule && fields.recurrenceRule === undefined) {
-		const otherDay =
-			dayOf(times.start.wall) !== dayOf(oldStart.wall);
+		const otherDay = dayOf(times.start.wall) !== dayOf(oldStart.wall);
 		if (otherDay && pinsDays(oldRule))
 			throw invalid(
 				`The series repeats by ${String(oldRule)}. To move it to another day, send recurrenceRule for the new days too.`,
@@ -755,7 +764,8 @@ export function updateSeries(file: File, fields: EventFields) {
 		part.removeAllProperties('duration');
 		setTime(part, 'dtend', times.end);
 	}
-	if (times && moved && exceptions) shiftExceptions(file, part, oldStart, start);
+	if (times && moved && exceptions)
+		shiftExceptions(file, part, oldStart, start);
 	if (fields.recurrenceRule !== undefined) {
 		part.removeAllProperties('rrule');
 		if (newRule) part.addPropertyWithValue('rrule', newRule);

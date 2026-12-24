@@ -1,0 +1,152 @@
+---
+title: "iCloud Calendar plugin"
+sidebarTitle: "Overview"
+description: "Read, search, create and edit events in Apple's iCloud Calendar, repeat them, invite guests and find free time."
+---
+
+Use **iCloud Calendar** through Corsair: one client, typed API calls.
+
+Apple has no sign-in button for iCloud Calendar, so you connect with an app-specific password. It takes a minute:
+
+1. Open [account.apple.com](https://account.apple.com) and sign in. Two-factor authentication has to be on.
+2. Go to **Sign-In and Security**, then **App-Specific Passwords**, and add one. Call it Corsair.
+3. Paste it here, with the email or phone number you sign in to your Apple Account with. That can differ from your @icloud.com address. A phone number needs its country code.
+
+Your normal Apple password does not work here, so don't paste it. An app-specific password is not limited to calendars: Apple lets it open the account's iCloud mail and contacts too. You can revoke it on the same page at any time. Changing your Apple password cancels it, and you then connect again with a new one.
+
+Times: send 2026-01-15T09:30:00 with a `timeZone`, a time with an offset, or a bare date for a whole day. A repeating event needs `timeZone`, so it stays at the same hour when the clocks change. events.list shows a repeating event once for each date. Pass that date's `occurrence` to change or delete it alone, or leave it out for the whole series.
+
+Guests: iCloud emails people when they are invited, when an event they are on changes, and when it is cancelled. The operations that do this are marked destructive, so an agent asks first. events.update refuses an event with guests and points to events.updateAndNotify.
+
+Reminders are not included, because Apple stopped offering them this way with iOS 13. Calendars you subscribe to by link, such as public holidays, are not included either. iCloud sends no webhooks.
+
+**What you get:**
+
+- 18 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/icloudcalendar better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/icloudcalendar better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/icloudcalendar better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/icloudcalendar better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { icloudcalendar } from '@corsair-dev/icloudcalendar';
+
+export const corsair = createCorsair({
+	plugins: [
+		icloudcalendar({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the iCloud Calendar credentials for the selected tenant and account. Supply `api_key`, `apple_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+icloudcalendar({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'icloudcalendar',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**See what is on this week**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.icloudcalendar.api.events.list({ from: '2026-01-12', to: '2026-01-19', timeZone: 'America/New_York' });
+```
+
+
+**Add an event**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.icloudcalendar.api.events.create({
+	title: 'Dentist',
+	start: '2026-01-15T09:30:00',
+	end: '2026-01-15T10:15:00',
+	timeZone: 'America/New_York',
+	location: '5 Main St',
+	alerts: [60],
+});
+```
+
+
+See the full list on the [API](/plugins/icloudcalendar/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/icloudcalendar/api">
+    Every `icloudcalendar.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

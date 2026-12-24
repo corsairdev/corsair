@@ -133,7 +133,10 @@ export class FakeICloud {
 			.map(decodeURIComponent);
 		if (!folderId)
 			return xml(
-				row('/1234567/calendars/', '<resourcetype><collection/></resourcetype>') +
+				row(
+					'/1234567/calendars/',
+					'<resourcetype><collection/></resourcetype>',
+				) +
 					row(
 						'/1234567/calendars/inbox/',
 						'<resourcetype><collection/><schedule-inbox xmlns="urn:ietf:params:xml:ns:caldav"/></resourcetype>',
@@ -153,7 +156,9 @@ export class FakeICloud {
 		if (method === 'MKCALENDAR') {
 			if (folder) return new Response(null, { status: 405 });
 			this.calendars.set(folderId, {
-				name: /<d:displayname>(.*?)</.exec(body)?.[1]?.replaceAll('&amp;', '&') ?? '',
+				name:
+					/<d:displayname>(.*?)</.exec(body)?.[1]?.replaceAll('&amp;', '&') ??
+					'',
 				color: /<a:calendar-color>(.*?)</.exec(body)?.[1],
 				description: /<c:calendar-description>(.*?)</.exec(body)?.[1],
 				events: new Map(),
@@ -165,10 +170,9 @@ export class FakeICloud {
 		const stored = folder.events.get(eventId);
 		if (method === 'PUT') {
 			if (folder.readOnly)
-				return new Response(
-					'<error xmlns="DAV:"><need-privileges/></error>',
-					{ status: 403 },
-				);
+				return new Response('<error xmlns="DAV:"><need-privileges/></error>', {
+					status: 403,
+				});
 			if (headers['if-none-match'] === '*' && stored)
 				return new Response(null, { status: 412 });
 			if (headers['if-match'] && headers['if-match'] !== stored?.etag)

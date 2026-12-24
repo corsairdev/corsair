@@ -9,11 +9,24 @@ import {
 	updateSeries,
 	whole,
 } from './ics';
-import { format, namedZone, readWhen, UTC, vtimezone, zoneOrThrow } from './time';
+import {
+	format,
+	namedZone,
+	readWhen,
+	UTC,
+	vtimezone,
+	zoneOrThrow,
+} from './time';
 
 const lines = (...text: string[]) => text.join('\r\n');
 const calendar = (...body: string[]) =>
-	lines('BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Apple Inc.//iPhone OS 27.1//EN', ...body, 'END:VCALENDAR');
+	lines(
+		'BEGIN:VCALENDAR',
+		'VERSION:2.0',
+		'PRODID:-//Apple Inc.//iPhone OS 27.1//EN',
+		...body,
+		'END:VCALENDAR',
+	);
 
 const list = (
 	file: ReturnType<typeof parseFile>,
@@ -25,7 +38,12 @@ const list = (
 		.sort((a, b) => a.start.wall - b.start.wall)
 		.map(({ start }) => format(start));
 const describeFirst = (file: ReturnType<typeof parseFile>, me: string[] = []) =>
-	describeEvent(whole(file), { id: 'a.ics', calendarId: 'home', etag: '"1"' }, file, me);
+	describeEvent(
+		whole(file),
+		{ id: 'a.ics', calendarId: 'home', etag: '"1"' },
+		file,
+		me,
+	);
 
 describe('time zones', () => {
 	it('reads wall-clock times around both clock changes', () => {
@@ -46,16 +64,34 @@ describe('time zones', () => {
 		expect(namedZone('Mars/Olympus')).toBeNull();
 		expect(namedZone('+05:30')).toBeNull();
 		expect(() => zoneOrThrow('EST5EDTX')).toThrow(/time zone name/);
-		expect(() => readWhen('2026-02-30', 'start', UTC)).toThrow(/not a real date/);
-		expect(() => readWhen('2026-02-03T25:00:00', 'start', UTC)).toThrow(/not a time/);
+		expect(() => readWhen('2026-02-30', 'start', UTC)).toThrow(
+			/not a real date/,
+		);
+		expect(() => readWhen('2026-02-03T25:00:00', 'start', UTC)).toThrow(
+			/not a time/,
+		);
 		expect(() => readWhen('tomorrow', 'start', UTC)).toThrow(/not a time/);
-		expect(() => readWhen('2026-02-03T10:00:00', 'start', null)).toThrow(/no time zone/);
+		expect(() => readWhen('2026-02-03T10:00:00', 'start', null)).toThrow(
+			/no time zone/,
+		);
 	});
 
 	it.each([
-		['America/New_York', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU', 'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU'],
-		['Europe/Berlin', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU'],
-		['Australia/Sydney', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=1SU', 'RRULE:FREQ=YEARLY;BYMONTH=4;BYDAY=1SU'],
+		[
+			'America/New_York',
+			'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU',
+			'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU',
+		],
+		[
+			'Europe/Berlin',
+			'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU',
+			'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU',
+		],
+		[
+			'Australia/Sydney',
+			'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=1SU',
+			'RRULE:FREQ=YEARLY;BYMONTH=4;BYDAY=1SU',
+		],
 	])('writes the yearly rules of %s', (id, forward, back) => {
 		const text = vtimezone(zoneOrThrow(id), Date.UTC(2026, 5, 1)).toString();
 		expect(text).toContain(forward);
@@ -63,10 +99,16 @@ describe('time zones', () => {
 	});
 
 	it('writes one rule for a zone without summer time, and a list for one without a pattern', () => {
-		const india = vtimezone(zoneOrThrow('Asia/Kolkata'), Date.UTC(2026, 5, 1)).toString();
+		const india = vtimezone(
+			zoneOrThrow('Asia/Kolkata'),
+			Date.UTC(2026, 5, 1),
+		).toString();
 		expect(india).toContain('TZOFFSETTO:+0530');
 		expect(india).not.toContain('DAYLIGHT');
-		const morocco = vtimezone(zoneOrThrow('Africa/Casablanca'), Date.UTC(2026, 5, 1)).toString();
+		const morocco = vtimezone(
+			zoneOrThrow('Africa/Casablanca'),
+			Date.UTC(2026, 5, 1),
+		).toString();
 		expect(morocco).not.toContain('RRULE');
 		expect(morocco.match(/BEGIN:DAYLIGHT/g)?.length).toBeGreaterThan(5);
 	});
@@ -99,18 +141,28 @@ describe('repeating events', () => {
 
 	it('finds a daily event that began years ago, in step with its interval', () => {
 		const file = createFile(
-			{ title: 'Water', start: '2001-01-01', recurrenceRule: 'FREQ=DAILY;INTERVAL=3' },
+			{
+				title: 'Water',
+				start: '2001-01-01',
+				recurrenceRule: 'FREQ=DAILY;INTERVAL=3',
+			},
 			'daily-00001',
 		);
 		const found = list(file, '2026-12-01T00:00:00Z', '2026-12-08T00:00:00Z');
 		expect(found.length).toBeGreaterThanOrEqual(2);
 		for (const day of found)
-			expect((Date.parse(day) - Date.parse('2001-01-01')) / 86_400_000 % 3).toBe(0);
+			expect(
+				((Date.parse(day) - Date.parse('2001-01-01')) / 86_400_000) % 3,
+			).toBe(0);
 	});
 
 	it('counts COUNT from the first one, however late the range is', () => {
 		const file = createFile(
-			{ title: 'Course', start: '2026-01-05', recurrenceRule: 'FREQ=WEEKLY;COUNT=3' },
+			{
+				title: 'Course',
+				start: '2026-01-05',
+				recurrenceRule: 'FREQ=WEEKLY;COUNT=3',
+			},
 			'count-00001',
 		);
 		expect(list(file, '2026-01-12T00:00:00Z', '2027-01-01T00:00:00Z')).toEqual([
@@ -201,30 +253,43 @@ describe('repeating events', () => {
 			'2026-11-03T11:00:00-05:00',
 			'2026-11-09T09:30:00-05:00',
 		];
-		expect(list(file, '2026-10-25T00:00:00Z', '2026-11-10T00:00:00Z')).toEqual(before);
+		expect(list(file, '2026-10-25T00:00:00Z', '2026-11-10T00:00:00Z')).toEqual(
+			before,
+		);
 		updateSeries(file, { start: '2026-10-26T22:00:00' });
 		const again = parseFile(file.toString());
-		expect(list(again, '2026-10-25T00:00:00Z', '2026-11-11T00:00:00Z')).toEqual([
-			'2026-10-26T22:00:00-04:00',
-			'2026-10-28T22:00:00-04:00',
-			'2026-11-03T11:00:00-05:00',
-			'2026-11-09T22:00:00-05:00',
-		]);
+		expect(list(again, '2026-10-25T00:00:00Z', '2026-11-11T00:00:00Z')).toEqual(
+			[
+				'2026-10-26T22:00:00-04:00',
+				'2026-10-28T22:00:00-04:00',
+				'2026-11-03T11:00:00-05:00',
+				'2026-11-09T22:00:00-05:00',
+			],
+		);
 		// Still ends on 30 December: no more, no less.
-		expect(list(again, '2026-12-30T00:00:00Z', '2027-02-01T00:00:00Z')).toEqual([
-			'2026-12-30T22:00:00-05:00',
-		]);
+		expect(list(again, '2026-12-30T00:00:00Z', '2027-02-01T00:00:00Z')).toEqual(
+			['2026-12-30T22:00:00-05:00'],
+		);
 	});
 
 	it('refuses series edits that would leave its dates in the wrong place', () => {
 		const file = weekly();
-		expect(() => updateSeries(file, { start: '2026-10-27T09:30:00' })).toThrow(/send recurrenceRule/);
+		expect(() => updateSeries(file, { start: '2026-10-27T09:30:00' })).toThrow(
+			/send recurrenceRule/,
+		);
 		removeOccurrence(file, '2026-10-28T13:30:00Z');
-		expect(() => updateSeries(file, { recurrenceRule: 'FREQ=DAILY' })).toThrow(/skipped date/);
+		expect(() => updateSeries(file, { recurrenceRule: 'FREQ=DAILY' })).toThrow(
+			/skipped date/,
+		);
 		expect(() =>
-			updateSeries(file, { start: '2026-10-26T09:30:00', timeZone: 'Asia/Kolkata' }),
+			updateSeries(file, {
+				start: '2026-10-26T09:30:00',
+				timeZone: 'Asia/Kolkata',
+			}),
 		).toThrow(/skipped date/);
-		expect(() => updateOccurrence(file, '2026-10-27T13:30:00Z', { title: 'x' })).toThrow(/no such occurrence/);
+		expect(() =>
+			updateOccurrence(file, '2026-10-27T13:30:00Z', { title: 'x' }),
+		).toThrow(/no such occurrence/);
 		expect(() =>
 			updateOccurrence(file, '2026-11-02T14:30:00Z', { recurrenceRule: null }),
 		).toThrow(/no recurrenceRule/);
@@ -236,7 +301,10 @@ describe('repeating events', () => {
 		['FREQ=DAILY;COUNT=2;UNTIL=20270101', /COUNT or UNTIL|not a repeat rule/],
 	])('refuses the rule %s', (recurrenceRule, message) => {
 		expect(() =>
-			createFile({ title: 'x', start: '2026-01-01', recurrenceRule }, 'rule-000001'),
+			createFile(
+				{ title: 'x', start: '2026-01-01', recurrenceRule },
+				'rule-000001',
+			),
 		).toThrow(message);
 	});
 });
@@ -304,7 +372,10 @@ describe('editing', () => {
 		const file = apple();
 		updateSeries(file, { location: 'Office', alerts: [] });
 		expect(file.toString()).not.toContain('X-APPLE-STRUCTURED-LOCATION');
-		expect(describeFirst(file)).toMatchObject({ location: 'Office', alerts: [] });
+		expect(describeFirst(file)).toMatchObject({
+			location: 'Office',
+			alerts: [],
+		});
 		updateSeries(file, { location: null });
 		expect(describeFirst(file).location).toBeNull();
 	});
@@ -324,19 +395,36 @@ describe('editing', () => {
 
 	it('refuses times that make no sense', () => {
 		const make = (fields: object) => () =>
-			createFile({ title: 'x', start: '2026-01-01T10:00:00Z', ...fields }, 'times-00001');
+			createFile(
+				{ title: 'x', start: '2026-01-01T10:00:00Z', ...fields },
+				'times-00001',
+			);
 		expect(make({ end: '2026-01-01T09:00:00Z' })).toThrow(/before start/);
 		expect(make({ end: '2026-01-02' })).toThrow(/both be dates/);
 		expect(make({ recurrenceRule: 'FREQ=DAILY' })).toThrow(/needs timeZone/);
-		expect(() => updateSeries(apple(), { timeZone: 'Asia/Tokyo' })).toThrow(/send start/);
+		expect(() => updateSeries(apple(), { timeZone: 'Asia/Tokyo' })).toThrow(
+			/send start/,
+		);
 	});
 
 	it('writes whole days as dates, free by default, ending the day after', () => {
-		const file = createFile({ title: 'Holiday', start: '2026-12-24', end: '2026-12-27' }, 'days-000001');
+		const file = createFile(
+			{ title: 'Holiday', start: '2026-12-24', end: '2026-12-27' },
+			'days-000001',
+		);
 		expect(file.toString()).toContain('DTSTART;VALUE=DATE:20261224');
 		expect(file.toString()).toContain('DTEND;VALUE=DATE:20261227');
-		expect(describeFirst(file)).toMatchObject({ allDay: true, showAs: 'free', start: '2026-12-24', end: '2026-12-27', timeZone: null });
-		const one = createFile({ title: 'Day', start: '2026-12-24', end: '2026-12-24' }, 'days-000002');
+		expect(describeFirst(file)).toMatchObject({
+			allDay: true,
+			showAs: 'free',
+			start: '2026-12-24',
+			end: '2026-12-27',
+			timeZone: null,
+		});
+		const one = createFile(
+			{ title: 'Day', start: '2026-12-24', end: '2026-12-24' },
+			'days-000002',
+		);
 		expect(describeFirst(one).end).toBe('2026-12-25');
 	});
 
@@ -375,5 +463,7 @@ it('splits a file by event for import and takes the guests off', () => {
 	expect(one).toContain('DTSTAMP');
 	expect(two).toContain('BEGIN:VTIMEZONE\r\nTZID:Asia/Tokyo');
 	expect(() => parseFile('hello')).toThrow(/can read/);
-	expect(() => parseFile('BEGIN:VCARD\r\nVERSION:3.0\r\nFN:x\r\nEND:VCARD')).toThrow(/calendar file/);
+	expect(() =>
+		parseFile('BEGIN:VCARD\r\nVERSION:3.0\r\nFN:x\r\nEND:VCARD'),
+	).toThrow(/calendar file/);
 });
