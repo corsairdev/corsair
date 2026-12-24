@@ -1,4 +1,8 @@
 // Generated from Google Discovery documents.
+import type { FileInput } from 'corsair/http';
+
+/** A link (a string or {url}) or {base64}. The input schema takes no Blob. */
+export type UploadFile = Exclude<FileInput, Blob>;
 export type In_androidpublisher_AcquisitionTargetingRule = {
 	scope: In_androidpublisher_TargetingRuleScope;
 };
@@ -988,7 +992,7 @@ export type GooglePlayEndpointInputs = {
 	'edits.apks.upload': {
 		editId: string;
 		packageName: string;
-		file: { base64: string; contentType?: string };
+		file: UploadFile;
 	};
 	'edits.bundles.list': { packageName: string; editId: string };
 	'edits.bundles.upload': {
@@ -996,7 +1000,7 @@ export type GooglePlayEndpointInputs = {
 		packageName: string;
 		editId: string;
 		deviceTierConfigId?: string;
-		file: { base64: string; contentType?: string };
+		file: UploadFile;
 	};
 	'edits.commit': {
 		packageName: string;
@@ -1022,7 +1026,7 @@ export type GooglePlayEndpointInputs = {
 			| 'deobfuscationFileTypeUnspecified'
 			| 'proguard'
 			| 'nativeCode';
-		file: { base64: string; contentType?: string };
+		file: UploadFile;
 	};
 	'edits.details.get': { packageName: string; editId: string };
 	'edits.details.patch': {
@@ -1070,7 +1074,7 @@ export type GooglePlayEndpointInputs = {
 		apkVersionCode: number;
 		packageName: string;
 		expansionFileType: 'expansionFileTypeUnspecified' | 'main' | 'patch';
-		file: { base64: string; contentType?: string };
+		file: UploadFile;
 	};
 	'edits.get': { packageName: string; editId: string };
 	'edits.images.delete': {
@@ -1137,7 +1141,7 @@ export type GooglePlayEndpointInputs = {
 			| 'featureGraphic'
 			| 'tvBanner';
 		language: string;
-		file: { base64: string; contentType?: string };
+		file: UploadFile;
 	};
 	'edits.listings.delete': {
 		editId: string;
@@ -1392,11 +1396,11 @@ export type GooglePlayEndpointInputs = {
 	};
 	'internalAppSharingArtifacts.uploadApk': {
 		packageName: string;
-		file: { base64: string; contentType?: string };
+		file: UploadFile;
 	};
 	'internalAppSharingArtifacts.uploadBundle': {
 		packageName: string;
-		file: { base64: string; contentType?: string };
+		file: UploadFile;
 	};
 	'monetization.convertRegionPrices': {
 		packageName: string;
