@@ -1238,18 +1238,8 @@
             "minLength": 1
           },
           "file": {
-            "type": "object",
-            "required": ["base64"],
-            "properties": {
-              "base64": {
-                "type": "string",
-                "format": "byte"
-              },
-              "contentType": {
-                "type": "string"
-              }
-            },
-            "description": "The file bytes encoded as base64 and an optional MIME type."
+            "type": "file",
+            "description": "The APK, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too."
           }
         },
         "required": ["editId", "packageName", "file"]
@@ -1258,11 +1248,15 @@
         "ref": "androidpublisher.Apk"
       },
       "risk": "write",
-      "description": "Uploads an APK and adds to the current edit.",
+      "description": "Uploads an APK and adds to the current edit. If the call times out, read edits.apks.list before sending the file again: the upload may have finished.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "upload": {
         "base": "https://androidpublisher.googleapis.com/",
-        "path": "/upload/androidpublisher/v3/applications/{packageName}/edits/{editId}/apks"
+        "path": "/upload/androidpublisher/v3/applications/{packageName}/edits/{editId}/apks",
+        "accept": [
+          "application/octet-stream",
+          "application/vnd.android.package-archive"
+        ]
       }
     },
     "edits.bundles.list": {
@@ -1330,18 +1324,8 @@
             "description": "Device tier config (DTC) to be used for generating deliverables (APKs). Contains id of the DTC or \"LATEST\" for last uploaded DTC."
           },
           "file": {
-            "type": "object",
-            "required": ["base64"],
-            "properties": {
-              "base64": {
-                "type": "string",
-                "format": "byte"
-              },
-              "contentType": {
-                "type": "string"
-              }
-            },
-            "description": "The file bytes encoded as base64 and an optional MIME type."
+            "type": "file",
+            "description": "The app bundle (.aab), up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too."
           }
         },
         "required": ["packageName", "editId", "file"]
@@ -1350,11 +1334,12 @@
         "ref": "androidpublisher.Bundle"
       },
       "risk": "write",
-      "description": "Uploads a new Android App Bundle to this edit. If you are using the Google API client libraries, please increase the timeout of the http request before calling this endpoint (a timeout of 2 minutes is recommended). See [Timeouts and Errors](https://developers.google.com/api-client-library/java/google-api-java-client/errors) for an example in java.",
+      "description": "Uploads a new Android App Bundle to this edit. Google asks callers to allow 2 minutes for a large bundle. If the call times out, read edits.bundles.list before sending the file again: the upload may have finished.",
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "upload": {
         "base": "https://androidpublisher.googleapis.com/",
-        "path": "/upload/androidpublisher/v3/applications/{packageName}/edits/{editId}/bundles"
+        "path": "/upload/androidpublisher/v3/applications/{packageName}/edits/{editId}/bundles",
+        "accept": ["application/octet-stream"]
       }
     },
     "edits.commit": {
@@ -1548,18 +1533,8 @@
             "minLength": 1
           },
           "file": {
-            "type": "object",
-            "required": ["base64"],
-            "properties": {
-              "base64": {
-                "type": "string",
-                "format": "byte"
-              },
-              "contentType": {
-                "type": "string"
-              }
-            },
-            "description": "The file bytes encoded as base64 and an optional MIME type."
+            "type": "file",
+            "description": "The deobfuscation file (a ProGuard mapping.txt, or a zip of native debug symbols), up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too."
           }
         },
         "required": [
@@ -1578,7 +1553,8 @@
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "upload": {
         "base": "https://androidpublisher.googleapis.com/",
-        "path": "/upload/androidpublisher/v3/applications/{packageName}/edits/{editId}/apks/{apkVersionCode}/deobfuscationFiles/{deobfuscationFileType}"
+        "path": "/upload/androidpublisher/v3/applications/{packageName}/edits/{editId}/apks/{apkVersionCode}/deobfuscationFiles/{deobfuscationFileType}",
+        "accept": ["application/octet-stream"]
       }
     },
     "edits.details.get": {
@@ -1949,18 +1925,8 @@
             "minLength": 1
           },
           "file": {
-            "type": "object",
-            "required": ["base64"],
-            "properties": {
-              "base64": {
-                "type": "string",
-                "format": "byte"
-              },
-              "contentType": {
-                "type": "string"
-              }
-            },
-            "description": "The file bytes encoded as base64 and an optional MIME type."
+            "type": "file",
+            "description": "The expansion file (.obb), up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too."
           }
         },
         "required": [
@@ -1979,7 +1945,8 @@
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "upload": {
         "base": "https://androidpublisher.googleapis.com/",
-        "path": "/upload/androidpublisher/v3/applications/{packageName}/edits/{editId}/apks/{apkVersionCode}/expansionFiles/{expansionFileType}"
+        "path": "/upload/androidpublisher/v3/applications/{packageName}/edits/{editId}/apks/{apkVersionCode}/expansionFiles/{expansionFileType}",
+        "accept": ["application/octet-stream"]
       }
     },
     "edits.get": {
@@ -2248,18 +2215,8 @@
             "minLength": 1
           },
           "file": {
-            "type": "object",
-            "required": ["base64"],
-            "properties": {
-              "base64": {
-                "type": "string",
-                "format": "byte"
-              },
-              "contentType": {
-                "type": "string"
-              }
-            },
-            "description": "The file bytes encoded as base64 and an optional MIME type."
+            "type": "file",
+            "description": "The image, a PNG or JPEG, up to 15 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too."
           }
         },
         "required": ["packageName", "editId", "imageType", "language", "file"]
@@ -2272,7 +2229,8 @@
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "upload": {
         "base": "https://androidpublisher.googleapis.com/",
-        "path": "/upload/androidpublisher/v3/applications/{packageName}/edits/{editId}/listings/{language}/{imageType}"
+        "path": "/upload/androidpublisher/v3/applications/{packageName}/edits/{editId}/listings/{language}/{imageType}",
+        "accept": ["image/*"]
       }
     },
     "edits.listings.delete": {
@@ -3944,18 +3902,8 @@
             "minLength": 1
           },
           "file": {
-            "type": "object",
-            "required": ["base64"],
-            "properties": {
-              "base64": {
-                "type": "string",
-                "format": "byte"
-              },
-              "contentType": {
-                "type": "string"
-              }
-            },
-            "description": "The file bytes encoded as base64 and an optional MIME type."
+            "type": "file",
+            "description": "The APK, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too."
           }
         },
         "required": ["packageName", "file"]
@@ -3968,7 +3916,11 @@
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "upload": {
         "base": "https://androidpublisher.googleapis.com/",
-        "path": "/upload/androidpublisher/v3/applications/internalappsharing/{packageName}/artifacts/apk"
+        "path": "/upload/androidpublisher/v3/applications/internalappsharing/{packageName}/artifacts/apk",
+        "accept": [
+          "application/octet-stream",
+          "application/vnd.android.package-archive"
+        ]
       }
     },
     "internalAppSharingArtifacts.uploadBundle": {
@@ -3988,18 +3940,8 @@
             "minLength": 1
           },
           "file": {
-            "type": "object",
-            "required": ["base64"],
-            "properties": {
-              "base64": {
-                "type": "string",
-                "format": "byte"
-              },
-              "contentType": {
-                "type": "string"
-              }
-            },
-            "description": "The file bytes encoded as base64 and an optional MIME type."
+            "type": "file",
+            "description": "The app bundle (.aab), up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too."
           }
         },
         "required": ["packageName", "file"]
@@ -4012,7 +3954,8 @@
       "scopes": ["https://www.googleapis.com/auth/androidpublisher"],
       "upload": {
         "base": "https://androidpublisher.googleapis.com/",
-        "path": "/upload/androidpublisher/v3/applications/internalappsharing/{packageName}/artifacts/bundle"
+        "path": "/upload/androidpublisher/v3/applications/internalappsharing/{packageName}/artifacts/bundle",
+        "accept": ["application/octet-stream"]
       }
     },
     "monetization.convertRegionPrices": {

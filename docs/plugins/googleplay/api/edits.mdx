@@ -62,7 +62,7 @@ await corsair.googleplay.api.edits.apks.list({});
 
 `edits.apks.upload`
 
-Uploads an APK and adds to the current edit.
+Uploads an APK and adds to the current edit. If the call times out, read edits.apks.list before sending the file again: the upload may have finished.
 
 **Risk:** `write`
 
@@ -76,14 +76,19 @@ await corsair.googleplay.api.edits.apks.upload({});
 |------|------|----------|-------------|
 | `editId` | `string` | Yes | — |
 | `packageName` | `string` | Yes | — |
-| `file` | `object` | Yes | — |
+| `file` | `string \| object` | Yes | The APK, up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. |
 
 <AccordionGroup>
 <Accordion title="file full type">
 
 ```text
-{
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
   base64: string,
+  filename?: string,
   contentType?: string
 }
 ```
@@ -166,16 +171,12 @@ await corsair.googleplay.api.edits.bundles.list({});
 
 `edits.bundles.upload`
 
-Uploads a new Android App Bundle to this edit. If you are using the Google API client libraries, please increase the timeout of the http request before calling this endpoint (a timeout of 2 minutes is recommended). See [Timeouts and Errors](https://developers.google.com/api-client-library/java/google-api-java-client/errors) for an example in java.
+Uploads a new Android App Bundle to this edit. Google asks callers to allow 2 minutes for a large bundle. If the call times out, read edits.bundles.list before sending the file again: the upload may have finished.
 
 **Risk:** `write`
 
 ```ts
-await corsair.googleplay.api.edits.bundles.upload({
-	packageName: 'com.android.vending',
-	editId: '01234567890123456789',
-	file: { base64: 'dGVzdA==', contentType: 'application/octet-stream' },
-});
+await corsair.googleplay.api.edits.bundles.upload({ packageName: 'com.android.vending', editId: '01234567890123456789', file: 'https://example.com/app-release.aab' });
 ```
 
 **Input**
@@ -186,14 +187,19 @@ await corsair.googleplay.api.edits.bundles.upload({
 | `packageName` | `string` | Yes | — |
 | `editId` | `string` | Yes | — |
 | `deviceTierConfigId` | `string` | No | — |
-| `file` | `object` | Yes | — |
+| `file` | `string \| object` | Yes | The app bundle (.aab), up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. |
 
 <AccordionGroup>
 <Accordion title="file full type">
 
 ```text
-{
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
   base64: string,
+  filename?: string,
   contentType?: string
 }
 ```
@@ -383,14 +389,19 @@ await corsair.googleplay.api.edits.deobfuscationFiles.upload({});
 | `apkVersionCode` | `number` | Yes | — |
 | `editId` | `string` | Yes | — |
 | `deobfuscationFileType` | `deobfuscationFileTypeUnspecified \| proguard \| nativeCode` | Yes | — |
-| `file` | `object` | Yes | — |
+| `file` | `string \| object` | Yes | The deobfuscation file (a ProGuard mapping.txt, or a zip of native debug symbols), up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. |
 
 <AccordionGroup>
 <Accordion title="file full type">
 
 ```text
-{
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
   base64: string,
+  filename?: string,
   contentType?: string
 }
 ```
@@ -700,14 +711,19 @@ await corsair.googleplay.api.edits.expansionFiles.upload({});
 | `apkVersionCode` | `number` | Yes | — |
 | `packageName` | `string` | Yes | — |
 | `expansionFileType` | `expansionFileTypeUnspecified \| main \| patch` | Yes | — |
-| `file` | `object` | Yes | — |
+| `file` | `string \| object` | Yes | The expansion file (.obb), up to 100 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. |
 
 <AccordionGroup>
 <Accordion title="file full type">
 
 ```text
-{
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
   base64: string,
+  filename?: string,
   contentType?: string
 }
 ```
@@ -920,14 +936,19 @@ await corsair.googleplay.api.edits.images.upload({});
 | `editId` | `string` | Yes | — |
 | `imageType` | `appImageTypeUnspecified \| phoneScreenshots \| sevenInchScreenshots \| tenInchScreenshots \| tvScreenshots \| wearScreenshots \| icon \| featureGraphic \| tvBanner` | Yes | — |
 | `language` | `string` | Yes | — |
-| `file` | `object` | Yes | — |
+| `file` | `string \| object` | Yes | The image, a PNG or JPEG, up to 15 MB: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. On Corsair, a fileId (fil_…) works too. |
 
 <AccordionGroup>
 <Accordion title="file full type">
 
 ```text
-{
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
   base64: string,
+  filename?: string,
   contentType?: string
 }
 ```

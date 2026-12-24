@@ -36,7 +36,8 @@ export type Operation = {
 	risk: 'read' | 'write' | 'destructive';
 	description: string;
 	scopes: string[];
-	upload?: { base: string; path: string };
+	/** `accept` is the media types Google's Discovery document lists for the upload. */
+	upload?: { base: string; path: string; accept: string[] };
 	download?: boolean;
 	downloadAlt?: boolean;
 	accept?: string;
