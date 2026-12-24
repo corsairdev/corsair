@@ -108,9 +108,11 @@ describe('time zones', () => {
 		).toString();
 		expect(india).toContain('TZOFFSETTO:+0530');
 		expect(india).not.toContain('DAYLIGHT');
+		// Morocco paused summer time for Ramadan until it gave it up in 2026. The
+		// past stays the same whatever zone data this Node has.
 		const morocco = vtimezone(
 			zoneOrThrow('Africa/Casablanca'),
-			Date.UTC(2026, 5, 1),
+			Date.UTC(2016, 5, 1),
 		).toString();
 		expect(morocco).not.toContain('RRULE');
 		expect(morocco.match(/BEGIN:DAYLIGHT/g)?.length).toBeGreaterThan(5);

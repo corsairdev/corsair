@@ -396,7 +396,8 @@ function observance(
 /**
  * The VTIMEZONE a file must carry for each zone it names, so a guest's Outlook
  * reads the same times. A zone with regular summer time gets yearly rules; one
- * without a pattern (Morocco) gets its changes listed for the next ten years.
+ * without a pattern, as Morocco had for years, gets its changes listed for the
+ * next ten.
  */
 export function vtimezone(zone: Zone, around: number): ICAL.Component {
 	const component = new ICAL.Component('vtimezone');
