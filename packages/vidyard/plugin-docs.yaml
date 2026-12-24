@@ -1,0 +1,475 @@
+displayName: Vidyard
+domain: vidyard.com
+category: entertainment
+description: Manage Vidyard players, videos, chapters, captions, tags, events and folders with a Dashboard API token.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Folder API token from the Vidyard dashboard
+  check:
+    op: roles.current
+    args: &id001 {}
+overviewNote: 'Use a folder token for the role you want to act as. Start with roles.current and organizations.list.
+  Use page with per_page to receive a summary alongside the records. Copy the token under Admin → Integrations →
+  API Tokens. Keep it private. Use players.create with chapters_attributes to import a video. Only give Vidyard
+  URLs it can fetch. Check videos.status after the import. Publishing, changing a player’s visibility, updating
+  tag lists and adding a webhook require approval. Reads omit access codes, webhook keys and API tokens. Use PATCH to
+  change individual fields.
+
+
+  Dashboard media operations take source URLs and return rendition links. No direct byte upload route. Webhook registrations
+  use a shared value without a documented body signature, so there is no event receiver. Omits duplicate UUID variants,
+  deprecated thumbnails, script generation without a request schema and the public oEmbed API.
+
+
+  To run the optional live read, set VIDYARD_API_KEY and VIDYARD_LIVE=1.'
+examples:
+  read:
+    path: videos.list
+    title: Find videos
+    args: &id003
+      per_page: 10
+      page: 1
+  write:
+    path: videos.create
+    title: Import a video from a URL
+    args: &id002
+      upload_url: https://example.org/clip.mp4
+apiExamples:
+  accessManagers.list:
+    args: {}
+  allotments.list:
+    args:
+      organization_id: 123
+  attributes.createDefault:
+    args:
+      name: Demo
+      value: Blue
+  attributes.createForPlayer:
+    args:
+      player_id: 123
+      name: Demo
+      value: Blue
+  attributes.delete:
+    args:
+      name: Color
+  attributes.deleteDefault:
+    args:
+      name: Color
+  attributes.deleteForPlayer:
+    args:
+      player_id: 123
+      name: Color
+  attributes.listDefaults:
+    args: {}
+  attributes.listForPlayer:
+    args:
+      player_id: 123
+  attributes.list:
+    args:
+      per_page: 10
+      page: 1
+  attributes.updateDefault:
+    args:
+      attributes:
+      - name: awesome
+        value: Testing
+  attributes.updateForPlayer:
+    args:
+      player_id: 123
+      attributes:
+      - name: awesome
+        value: Testing
+  audioTracks.create:
+    args:
+      video_id: 123
+      language: en
+      original_file_url: https://example.org/audio.mp3
+  audioTracks.get:
+    args:
+      id: 123
+  blockedIps.create:
+    args:
+      ip_range: 192.0.2.0/24
+      name: Office
+  blockedIps.delete:
+    args:
+      id: 123
+  blockedIps.list:
+    args:
+      per_page: 10
+      page: 1
+  blockedIps.get:
+    args:
+      id: 123
+  chapters.create:
+    args:
+      position: 0
+      player_id: 1111
+      video_id: 2222
+  chapters.delete:
+    args:
+      id: 123
+  chapters.get:
+    args:
+      id: 123
+  chapters.update:
+    args:
+      id: 123
+      position: 1
+  embeds.delete:
+    args:
+      uuid: eQSsPVXinqGoesujP2Vteg
+  organizationEvents.create:
+    args:
+      id: 123
+      event_id: 8192
+      second: 4
+      duration: 2
+  organizationEvents.delete:
+    args:
+      id: 123
+      event_id: 123
+  organizationEvents.list:
+    args:
+      id: 123
+  organizationEvents.update:
+    args:
+      id: 123
+      event_id: 123
+      second: 4
+  events.addToPlayer:
+    args:
+      uuid: eQSsPVXinqGoesujP2Vteg
+      event_id: 8192
+      second: 4
+      duration: 2
+  events.create:
+    args:
+      html: <p>Watch next</p>
+  events.delete:
+    args:
+      id: 123
+  events.duplicate:
+    args:
+      id: 123
+  events.list:
+    args:
+      per_page: 10
+      page: 1
+  events.ownerMeta:
+    args:
+      id: 123
+  events.playerEventMeta:
+    args:
+      uuid: eQSsPVXinqGoesujP2Vteg
+  events.search:
+    args:
+      per_page: 10
+      page: 1
+  events.get:
+    args:
+      id: 123
+  events.update:
+    args:
+      id: 123
+      name: Demo
+  gdprRequests.create:
+    args:
+      request_action: access
+      email: user@example.org
+      webhook: https://example.org/hook
+  hubCategories.list:
+    args:
+      id: 123
+      per_page: 10
+      page: 1
+  hubs.list:
+    args:
+      per_page: 10
+      page: 1
+  hubs.sitemap:
+    args:
+      id: 123
+  organizations.accounts:
+    args: {}
+  organizations.list:
+    args:
+      per_page: 10
+      page: 1
+  organizations.get:
+    args:
+      id: 123
+  organizations.update:
+    args:
+      id: 123
+      name: Demo
+  players.advancedSearch:
+    args:
+      per_page: 10
+      page: 1
+  players.addToCategory:
+    args:
+      id: 123
+      players:
+      - 145643
+      - 125222
+      - 234100
+  players.listCategory:
+    args:
+      id: 123
+      per_page: 10
+      page: 1
+  players.create:
+    args:
+      name: My Player
+      chapters_attributes:
+      - position: 0
+        video_attributes:
+          name: My Video
+          upload_url: http://myvideos.com/video.mp4
+  players.createAccessCode:
+    args:
+      id: 123
+      max_uses: 1
+  players.createEmbedCodes:
+    args:
+      id: 123
+  players.delete:
+    args:
+      id: 123
+  players.downloadLinks:
+    args:
+      id: 123
+  players.duplicate:
+    args:
+      uuid: eQSsPVXinqGoesujP2Vteg
+  players.embedCodes:
+    args:
+      id: 123
+  players.list:
+    args:
+      per_page: 10
+      page: 1
+  players.getDefaults:
+    args:
+      id: 123
+  players.processRecordingTranscript:
+    args:
+      uuid: eQSsPVXinqGoesujP2Vteg
+      recording_video_id: 2222
+  players.search:
+    args:
+      page: 1
+      per_page: 10
+  players.get:
+    args:
+      id: 123
+  players.getByUuid:
+    args:
+      uuid: eQSsPVXinqGoesujP2Vteg
+  players.update:
+    args:
+      id: 123
+      name: Demo
+  players.youtubePush:
+    args:
+      id: 123
+      channel_id: 123
+  roles.current:
+    args: *id001
+  roles.list:
+    args:
+      per_page: 10
+      page: 1
+  roles.get:
+    args:
+      id: 123
+  tags.create:
+    args:
+      name: Demo
+      taggable_type: Video
+      taggable_id: 2222
+  tags.delete:
+    args:
+      id: 10
+  tags.getPlayerTags:
+    args:
+      player_id: 123
+  tags.getTagNames:
+    args:
+      per_page: 10
+      page: 1
+  tags.getVideoTags:
+    args:
+      video_id: 123
+  tags.list:
+    args:
+      per_page: 10
+      page: 1
+  tags.get:
+    args:
+      id: 123
+  tags.updatePlayerTags:
+    args:
+      player_id: 123
+      tags:
+      - name: TagExample
+  tags.updateVideoTags:
+    args:
+      video_id: 123
+      tags:
+      - name: TagExample
+  teamUsers.list:
+    args: {}
+  teams.list:
+    args: {}
+  thumbnails.playerSelectedThumbnails:
+    args:
+      uuid: eQSsPVXinqGoesujP2Vteg
+  thumbnails.get:
+    args:
+      id: 123
+  thumbnails.showVideoSelectedThumbnail:
+    args:
+      video_id: 123
+  thumbnails.select:
+    args:
+      player_uuid: eQSsPVXinqGoesujP2Vteg
+      thumbnails: [{"url": "http://www.pictureplace.com/thumbnail.jpg"}, {"uuid": "uuid"}]
+  thumbnails.videoThumbnails:
+    args:
+      video_id: 123
+  users.updateProfiles:
+    args:
+      users:
+      - email: user@example.org
+        first_name: Alex
+  users.getProfile:
+    args:
+      id: 123
+  users.list:
+    args:
+      role_id: 123
+      per_page: 10
+      page: 1
+  users.get:
+    args:
+      role_id: 123
+      id: 123
+  captions.content:
+    args:
+      id: 123
+  captions.getContentStatus:
+    args:
+      id: 123
+  captions.create:
+    args:
+      video_id: 123
+      vtt_url: https://example.org/clip.vtt
+      language: en
+  captions.delete:
+    args:
+      id: 123
+  captions.saveDraft:
+    args:
+      id: 123
+  captions.list:
+    args:
+      video_id: 123
+  captions.publish:
+    args:
+      id: 123
+  captions.get:
+    args:
+      id: 123
+  captions.update:
+    args:
+      id: 123
+      language: en
+  videos.getFiles:
+    args:
+      id: 123
+  videos.chapters:
+    args:
+      id: 123
+  videos.create:
+    args: *id002
+  videos.delete:
+    args:
+      id: 123
+  videos.encodingStatus:
+    args:
+      id: 123
+  videos.facebookPush:
+    args:
+      id: 123
+      facebook_user_id: 123
+      node_type: page
+      page_id: 123
+  videos.list:
+    args: *id003
+  videos.getStatuses:
+    args:
+      video_ids:
+      - 2222
+  videos.get:
+    args:
+      id: 123
+  videos.status:
+    args:
+      id: 123
+  videos.update:
+    args:
+      id: 123
+      name: Demo
+  videos.youtubePush:
+    args:
+      id: 123
+      channel_id: 123
+  videos.youtubePushStatus:
+    args:
+      id: 123
+      channel_id: 123
+  videos.youtubeRepush:
+    args:
+      id: 123
+      youtube_push_id: 123
+  webhooks.createAnalytics:
+    args:
+      organization_id: 123
+      url: https://example.org/hook
+      security_key: example
+      event_subscriptions:
+      - view
+  webhooks.createPlayer:
+    args:
+      organization_id: 123
+      url: https://example.org/hook
+      security_key: example
+      event_subscriptions:
+      - videofacade_create
+  webhooks.deleteAnalytics:
+    args:
+      organization_id: 123
+      id: 123
+  webhooks.deletePlayer:
+    args:
+      organization_id: 123
+      id: 123
+  videos.editDetails:
+    args:
+      id: 123
+      name: Demo
+  players.editDetails:
+    args:
+      id: 123
+      name: Demo
+
+  attributes.setVisibilityDefault:
+    args: {"attributes": [{"name": "awesome", "value": "Testing", "is_public": true}]}
+
+  attributes.setVisibilityForPlayer:
+    args: {"player_id": 123, "attributes": [{"name": "awesome", "value": "Testing", "is_public": true}]}
