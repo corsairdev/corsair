@@ -317,8 +317,13 @@ export const webhookContract: PluginWebhookContract = {
 			const all = await allWebhooks(key);
 			const same = all.filter((row) => row.name === mark);
 			// The webhook Hub knows moves to a new address in place, so nothing queued is lost.
+			// IDs are small numbers, so after a change of server the same one can be another webhook.
 			const have =
-				all.find((row) => String(row.id) === current?.vendorId) ?? same[0];
+				all.find(
+					(row) =>
+						String(row.id) === current?.vendorId &&
+						row.name?.startsWith('Corsair '),
+				) ?? same[0];
 			const settings = {
 				name: mark,
 				webhookUrl: target,

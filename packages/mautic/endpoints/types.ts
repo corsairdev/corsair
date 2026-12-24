@@ -1721,13 +1721,13 @@ export const mauticEndpointInputSchemas = {
 		isGlobal: z
 			.boolean()
 			.describe(
-				'Global visibility status - set to true to share the Segment with all Users. When not set, it defaults to restricted access',
+				'Global visibility status - set to true to share the Segment with all Users',
 			)
 			.optional(),
 		isPreferenceCenter: z
 			.boolean()
 			.describe(
-				'Preference center status - set to true to include the Segment in preference centers. When not set, it defaults to hidden',
+				'Preference center status - set to true to include the Segment in preference centers',
 			)
 			.optional(),
 	}),
@@ -2950,9 +2950,7 @@ export const mauticEndpointInputSchemas = {
 		description: z.string().describe('Description of the Stage').optional(),
 		isPublished: z
 			.boolean()
-			.describe(
-				'Stage publication status - set to false to turn it off. When not set, it defaults to active.',
-			)
+			.describe('Stage publication status - set to false to turn it off')
 			.optional(),
 		category: identifier.describe('Category ID').optional(),
 		publishUp: z
@@ -3579,7 +3577,7 @@ export const mauticEndpointInputSchemas = {
 		isPublished: z
 			.boolean()
 			.describe(
-				'User publication status. Set to false to turn off the User account - true by default',
+				'User publication status. Set to false to turn off the User account',
 			)
 			.optional(),
 		position: z.string().describe('Job position or title').optional(),
