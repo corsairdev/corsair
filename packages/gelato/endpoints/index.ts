@@ -250,6 +250,8 @@ const savedAddress = z.object({
 	isBusiness: z.boolean().nullish(),
 	federalTaxId: z.string().nullish(),
 	stateTaxId: z.string().nullish(),
+	// The docs name the first, the live API answers with the second.
+	registrationStateCode: z.string().nullish(),
 	registrationState: z.string().nullish(),
 });
 
