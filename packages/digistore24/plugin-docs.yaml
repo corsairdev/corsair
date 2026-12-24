@@ -1,0 +1,462 @@
+displayName: Digistore24
+domain: digistore24.com
+category: commerce
+description: Look up Digistore24 orders, buyers, commissions and payouts. Refund orders, stop subscriptions, and manage products, vouchers and affiliates.
+readmeAuthLine: In the vendor view, create a full access or read only key under **Settings > Account access > API keys**.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Digistore24 API key
+      placeholder: 123-iKWIrTsUTbCy...
+  check:
+    op: account.me
+overviewNote: |-
+  1. In Digistore24, switch to the vendor view and open **Settings > Account access > API keys**.
+  2. Choose **New API key**, give it a name, and pick **Full access**, or **Read only** if the agent should change nothing.
+  3. Save and copy the key here. It looks like `123-iKWIrTsUTbCy...`. A developer key doesn't work.
+
+  `purchases.list` and `transactions.list` cover the last 24 hours unless you set `from`. Times can be dates, like `2026-11-01`, or relative, like `-30d`, `now` or `start`. Lists with `page_no` and `page_size` also return `page_count`.
+
+  Many settings use `Y` and `N`. `product_ids` takes comma-separated IDs, or `all`.
+
+  Refunds, charges, prices, vouchers, emails and anything buyers see ask for approval first. Five calls need Digistore24's **Billing on demand** right on your account: `purchases.bill`, `purchases.changeAddons`, `purchases.upgrade`, `purchases.chargeRebilling` and price changes in them.
+
+  **Webhooks.** Digistore24 calls them IPN. Corsair can create the connection for you with a full-access key. To do it by hand, open **Settings > Integrations (IPN) > Add new connection > Generic**, enter the URL from Corsair, choose an IPN password, and save that same password as the webhook secret. Digistore24 repeats an event until the receiver answers with the text OK, which Corsair does only for the connection test, so expect up to 20 repeats over 10 days. Use `event` with `transactionId`, or `orderId` when there is none, to spot them.
+
+  [API basics](https://dev.digistore24.com/hc/en-us/articles/32479630493585-API-basics) · [API reference](https://digistore24.com/api/docs/index.html)
+examples:
+  read:
+    path: purchases.list
+    title: Find a buyer's recent orders
+    args:
+      from: -30d
+      search:
+        email: alex@example.org
+  write:
+    path: purchases.refund
+    title: Refund an order
+    args:
+      purchase_id: X26QE8GN
+apiExamples:
+  purchases.addBalance:
+    args:
+      purchase_id: '1024'
+      amount: 1
+  products.copy:
+    args:
+      product_id: '122343'
+      data:
+        name_intern: Autumn planner 2027
+        is_active: N
+  purchases.logAccess:
+    args:
+      purchase_id: '1024'
+      platform_name: example
+      login_name: example
+      login_url: https://example.org/page
+      number_of_unlocked_lectures: 1
+      total_number_of_lectures: 1
+  purchases.bill:
+    args:
+      purchase_id: X26QE8GN
+      product_id: '122343'
+      payment_plan:
+        first_amount: 49
+        currency: EUR
+      addons:
+      - product_id: '122344'
+        quantity: 2
+  addons.create:
+    args:
+      data:
+        parent_product_id: 1
+        product_id: 1
+  purchases.changeAddons:
+    args:
+      purchase_id: X26QE8GN
+      addons:
+      - product_id: 122344
+        quantity: 3
+  buyUrls.create:
+    args:
+      product_id: '122343'
+      buyer:
+        email: uw@ds24mail.com
+        first_name: Udo
+        readonly_keys: email
+      valid_until: 48h
+      settings:
+        voucher_code: AUTUMN20
+  images.create:
+    args:
+      data:
+        name: Cover
+        image-url: https://example.org/cover.png
+        usage_type: product
+  jointVentures.create:
+    args:
+      data:
+        product_id: 1
+        partner_id: 1
+        commission: 1
+  etickets.create:
+    args:
+      buyer:
+        email: alex@example.org
+        first_name: Alex
+      product_id: '122343'
+      location_id: '5'
+      template_id: '9'
+      date: '2027-03-05'
+  account.requestFeature:
+    args:
+      title: Export e-tickets
+      description: Export all e-tickets of an event as one file.
+  paymentPlans.create:
+    args:
+      product_id: 122343
+      data:
+        first_amount: 29
+        other_amounts: 29
+        currency: EUR
+        first_billing_interval: 1_month
+        other_billing_intervals: 1_month
+        number_of_installments: 0
+        is_active: N
+  products.create:
+    args:
+      data:
+        name_intern: Autumn planner
+        name_en: Autumn planner
+        currency: EUR
+        is_active: N
+  productGroups.create:
+    args:
+      data:
+        name: Autumn sale
+  conversionTools.createSocialProof:
+    args:
+      data:
+        name: Autumn sale
+        type: iframe
+  upgrades.create:
+    args:
+      name: Autumn sale
+      to_product_id: 1
+  upsells.createButton:
+    args:
+      data:
+        name: Autumn sale
+  purchases.upgrade:
+    args:
+      purchase_ids: X26QE8GN
+      upgrade_id: '812'
+      quantities:
+        '1': 1
+  vouchers.create:
+    args:
+      code: AUTUMN20
+      product_ids: '122343'
+      first_rate: 20
+      is_count_limited: true
+      count_left: 100
+  marketplace.create:
+    args:
+      main_product_id: 1
+      headline: example
+  buyUrls.delete:
+    args:
+      id: 1
+  images.delete:
+    args:
+      image_id: 1
+  orderForms.delete:
+    args:
+      orderform_id: 1
+  paymentPlans.delete:
+    args:
+      paymentplan_id: 1
+  products.delete:
+    args:
+      product_id: 1
+  productGroups.delete:
+    args:
+      product_group_id: 1
+  shipping.delete:
+    args:
+      policy_id: 1
+  upgrades.delete:
+    args:
+      upgrade_id: 1
+  upsells.deleteAll:
+    args:
+      product_id: 1
+  vouchers.delete:
+    args:
+      code: example
+  marketplace.delete:
+    args:
+      entry_id: 1
+  affiliates.getCommission:
+    args:
+      affiliate_id: '1024'
+  buyers.get:
+    args:
+      buyer_id: 1
+  deliveries.get:
+    args:
+      delivery_id: 1
+  deliveries.setInProgress:
+    args:
+      delivery_id: 1
+  etickets.get:
+    args:
+      eticket_id: '1024'
+  images.get:
+    args:
+      image_id: '1024'
+  marketplace.get:
+    args:
+      entry_id: 1
+  serviceProofs.get:
+    args:
+      service_proof_id: 1
+  orderForms.get:
+    args:
+      orderform_id: 1
+  products.get:
+    args:
+      product_id: 1
+  products.listAddons:
+    args:
+      product_id: 1
+  products.listSplitTests:
+    args:
+      product_id: 1
+  productGroups.get:
+    args:
+      product_group_id: 1
+  shipping.get:
+    args:
+      policy_id: 1
+  purchases.get:
+    args:
+      purchase_id: X26QE8GN
+  purchases.getAffiliateInvite:
+    args:
+      purchase_id: '1024'
+  purchases.getTracking:
+    args:
+      purchase_id: '1024'
+  purchases.listDownloads:
+    args:
+      purchase_id: '1024'
+  affiliates.getReferrer:
+    args:
+      affiliate_id: '1024'
+  upgrades.getSmart:
+    args:
+      smartupgrade_id: '1024'
+  upgrades.get:
+    args:
+      upgrade_id: 1
+  upsells.get:
+    args:
+      product_id: 1
+  vouchers.get:
+    args:
+      code: example
+  webhooks.delete:
+    args:
+      domain_id: '1024'
+  webhooks.create:
+    args:
+      ipn_url: https://example.org/ipn
+      name: My platform
+      product_ids: all
+      domain_id: my-platform
+      sha_passphrase: a-long-password
+  conversionTools.list:
+    args:
+      type: smartupgrade
+  images.list:
+    args:
+      usage_type: product
+  invoices.list:
+    args:
+      purchase_id: TJLBP8ZC
+  purchases.listByEmail:
+    args:
+      email: alex@example.org
+  paymentPlans.list:
+    args:
+      product_id: 1
+  purchases.list:
+    args:
+      from: -30d
+      search:
+        email: alex@example.org
+      page_size: 50
+  transactions.list:
+    args:
+      from: -7d
+  affiliates.getForEmail:
+    args:
+      email: alex@example.org
+  purchases.chargeRebilling:
+    args:
+      purchase_id: '1024'
+  purchases.refundPart:
+    args:
+      purchase_id: X26QE8GN
+      amount: 12.5
+  purchases.refund:
+    args:
+      purchase_id: '1024'
+  transactions.refund:
+    args:
+      transaction_id: '1024'
+  transactions.reportFraud:
+    args:
+      transaction_id: 3999938
+      who: buyer
+      comment: Three chargebacks in a week
+  marketplace.requestApproval:
+    args:
+      entry_id: 1
+  invoices.resend:
+    args:
+      purchase_id: '1024'
+  purchases.resendConfirmation:
+    args:
+      purchase_id: '1024'
+  affiliates.setForEmail:
+    args:
+      email: alex@example.org
+      affiliate: example
+  affiliates.setReferrer:
+    args:
+      referrer_id: '1024'
+      affiliate_id: '1024'
+  purchases.startRebilling:
+    args:
+      purchase_id: '1024'
+  affiliates.getTopList:
+    args:
+      from: '2026-11-01'
+      to: '2026-11-30'
+  stats.getClicksAndEarnings:
+    args:
+      from: '2026-11-01'
+      to: '2026-11-30'
+  stats.getSales:
+    args:
+      period: month
+      from: '2026-01-01'
+  purchases.stopRebilling:
+    args:
+      purchase_id: X26QE8GN
+  addons.update:
+    args:
+      addon_id: 1
+      billing_type: example
+  affiliates.setCommission:
+    args:
+      affiliate_id: '339993'
+      product_ids: '122343'
+      data:
+        commission_rate: 30
+  buyers.update:
+    args:
+      buyer_id: 333222
+      city: Berlin
+  deliveries.update:
+    args:
+      delivery_id: 555
+      notify_via_email: false
+      data:
+        type: delivery
+        is_shipped: true
+      tracking:
+      - parcel_service: dhl
+        tracking_id: 00340434161094022115
+  jointVentures.update:
+    args:
+      joint_venture_id: 1
+      commission: 1
+  orderForms.update:
+    args:
+      orderform_id: 654321
+      name: Autumn form
+      is_active: true
+  paymentPlans.update:
+    args:
+      paymentplan_id: 1
+      first_amount: 1
+  products.update:
+    args:
+      product_id: 122343
+      is_active: N
+  products.editTexts:
+    args:
+      product_id: 122343
+      name_en: Autumn planner
+  productGroups.update:
+    args:
+      product_group_id: 1
+      name: Autumn sale
+  purchases.update:
+    args:
+      purchase_id: X26QE8GN
+      custom: user_300342
+  serviceProofs.answer:
+    args:
+      service_proof_id: 77
+      data:
+        request_status: proof_provided
+        message: Session held on 4 November
+      files:
+      - url: https://example.org/proof.pdf
+  shipping.update:
+    args:
+      policy_id: 1
+      name: Autumn sale
+  conversionTools.updateSocialProof:
+    args:
+      social_proof_id: 1
+      name: Autumn sale
+  upsells.replace:
+    args:
+      product_id: 122343
+      positions:
+        '1': 122344
+  upsells.updateButton:
+    args:
+      upsell_buy_button_id: 1
+      name: Autumn sale
+  vouchers.update:
+    args:
+      code: AUTUMN20
+      count_left: 50
+  products.setLegalDetails:
+    args:
+      productId: 12345
+      deliverable_type: 65
+  affiliates.validate:
+    args:
+      affiliate_name: example
+      product_ids: '1024'
+  vouchers.validate:
+    args:
+      code: example
+  etickets.validate:
+    args:
+      eticket_id: '1024'
+      template_id: '1024'
+      location_id: '1024'
+  licenses.validate:
+    args:
+      purchase_id: '1024'
+      license_key: example

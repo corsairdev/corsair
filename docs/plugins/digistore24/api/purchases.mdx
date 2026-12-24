@@ -1,0 +1,1042 @@
+---
+title: "Digistore24 API: Purchases"
+sidebarTitle: "Purchases"
+description: "Digistore24 API reference for Purchases: 18 `digistore24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Digistore24 API reference](/plugins/digistore24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addBalance
+
+`purchases.addBalance`
+
+Add credit to a subscription or instalment order. The next payments are reduced by it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.purchases.addBalance({ purchase_id: '1024', amount: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | The Digistore24 order ID |
+| `amount` | `number` | Yes | The balance to be added in the currency of the order. If amount is &lt;0, the balance will be reduced. The balance cannot be less than 0. |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  old_balance?: number | string | null,
+  new_balance?: number | string | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bill
+
+`purchases.bill`
+
+Charge a buyer for a further product, using the payment details of an earlier order. Needs the Billing on demand right.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.purchases.bill({
+	purchase_id: 'X26QE8GN',
+	product_id: '122343',
+	payment_plan: { first_amount: 49, currency: 'EUR' },
+	addons: [{ product_id: '122344', quantity: 2 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | The reference order. Must have been made with a payment method that supports rebilling. |
+| `product_id` | `string \| number` | Yes | The product ID in Digistore24 |
+| `payment_plan` | `object` | No | Data for the purchase price/payment plan |
+| `tracking` | `object` | No | Data for tracking |
+| `placeholders` | `Record<string, string>` | No | Placeholders for product title and description |
+| `settings` | `object` | No | Additional settings for the order form |
+| `addons` | `object[]` | No | List of add-on products |
+
+<AccordionGroup>
+<Accordion title="payment_plan full type">
+
+```text
+{
+  first_amount?: number,
+  other_amounts?: number,
+  currency?: string,
+  number_of_installments?: number,
+  first_billing_interval?: string,
+  other_billing_intervals?: string,
+  test_interval?: string,
+  template?: string,
+  upgrade_type?: upgrade | downgrade
+}
+```
+</Accordion>
+
+<Accordion title="tracking full type">
+
+```text
+{
+  custom?: string,
+  affiliate?: string,
+  campaignkey?: string,
+  trackingkey?: string
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  voucher_code?: string,
+  quantity?: number,
+  product_country?: string
+}
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  product_id?: string | number,
+  first_amount?: number,
+  other_amounts?: number,
+  single_amount?: number,
+  quantity?: number,
+  currency?: string,
+  is_quantity_editable_after_purchase?: Y | N,
+  product_country?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_purchase_id?: string | number | null,
+  payment_status?: string | number | boolean | null,
+  payment_status_msg?: string | number | boolean | null,
+  billing_status?: string | number | boolean | null,
+  billing_status_msg?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## changeAddons
+
+`purchases.changeAddons`
+
+Add or remove products on a running order and charge the difference. Needs the Billing on demand right.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.purchases.changeAddons({
+	purchase_id: 'X26QE8GN',
+	addons: [{ product_id: 122344, quantity: 3 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | The reference order. Must have been made with a payment method that supports rebilling. |
+| `addons` | `object[]` | Yes | List of add-on products |
+| `tracking` | `object` | No | Data for tracking. Fields not provided are taken from the initial purchase. |
+| `placeholders` | `Record<string, string>` | No | Placeholders for product title and description |
+
+<AccordionGroup>
+<Accordion title="addons full type">
+
+```text
+{
+  product_id: string | number,
+  amount?: number,
+  quantity?: number,
+  is_quantity_editable_after_purchase?: Y | N
+}[]
+```
+</Accordion>
+
+<Accordion title="tracking full type">
+
+```text
+{
+  custom?: string,
+  affiliate?: string,
+  campaignkey?: string,
+  trackingkey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_purchase_id?: string | number | null,
+  payment_status?: string | number | boolean | null,
+  payment_status_msg?: string | number | boolean | null,
+  billing_status?: string | number | boolean | null,
+  billing_status_msg?: string | number | boolean | null,
+  pay_url?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## chargeRebilling
+
+`purchases.chargeRebilling`
+
+Charge the next payment of an order now. Needs the Billing on demand right and a payment plan billed by trigger.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.purchases.chargeRebilling({ purchase_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | The ID of the purchase to trigger rebilling payment for |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  purchase_id?: string | number | null,
+  payment_status?: string | number | boolean | null,
+  payment_message?: string | number | boolean | null,
+  billing_status?: string | number | boolean | null,
+  payment_data_update_url?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`purchases.get`
+
+Get one or more orders with payments, items, buyer and billing status. Several comma-separated IDs return an object keyed by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.purchases.get({ purchase_id: 'X26QE8GN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | Single Digistore24 order ID or comma-separated list of order IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `other_amounts` | `number \| string \| null` | No | — |
+| `other_vat_amounts` | `number \| string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| boolean \| null` | No | — |
+| `number_of_installments` | `number \| string \| null` | No | — |
+| `vat_country` | `string \| number \| boolean \| null` | No | — |
+| `vat_amount` | `number \| string \| null` | No | — |
+| `vat_rate` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| boolean \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_by_name` | `string \| number \| boolean \| null` | No | — |
+| `payplan_id` | `string \| number \| null` | No | — |
+| `billing_type` | `string \| number \| boolean \| null` | No | — |
+| `billing_type_msg` | `string \| number \| boolean \| null` | No | — |
+| `billing_status` | `string \| number \| boolean \| null` | No | — |
+| `billing_status_msg` | `string \| number \| boolean \| null` | No | — |
+| `renew_url` | `string \| number \| boolean \| null` | No | — |
+| `receipt_url` | `string \| number \| boolean \| null` | No | — |
+| `invoice_url` | `string \| number \| boolean \| null` | No | — |
+| `has_custom_forms` | `string \| number \| boolean \| null` | No | — |
+| `has_etickets` | `string \| number \| boolean \| null` | No | — |
+| `transaction_list` | `object[] \| null` | No | — |
+| `buyer` | `object \| any[] \| null` | No | — |
+| `billing_address` | `object \| any[] \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `placeholders` | `Record<string, any> \| any[] \| null` | No | — |
+| `license_key` | `string \| number \| boolean \| null` | No | — |
+| `refund_policy` | `object \| any[] \| null` | No | — |
+| `cancel_policy` | `string \| number \| boolean \| null` | No | — |
+| `can_cancel_before` | `string \| number \| boolean \| null` | No | — |
+| `upsell_no` | `number \| string \| null` | No | — |
+| `upsell_position` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transaction_list full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: number | string | null,
+  currency?: string | number | boolean | null,
+  purchase_id?: string | number | null,
+  pay_method?: string | number | boolean | null,
+  pay_method_msg?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  type_msg?: string | number | boolean | null,
+  invoice_url?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buyer full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | boolean | null,
+  email?: string | number | boolean | null,
+  first_name?: string | number | boolean | null,
+  last_name?: string | number | boolean | null,
+  salutation?: string | number | boolean | null,
+  title?: string | number | boolean | null,
+  company?: string | number | boolean | null,
+  street?: string | number | boolean | null,
+  street2?: string | number | boolean | null,
+  zipcode?: string | number | boolean | null,
+  city?: string | number | boolean | null,
+  state?: string | number | boolean | null,
+  country?: string | number | boolean | null,
+  phone_no?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | boolean | null,
+  email?: string | number | boolean | null,
+  first_name?: string | number | boolean | null,
+  last_name?: string | number | boolean | null,
+  salutation?: string | number | boolean | null,
+  title?: string | number | boolean | null,
+  company?: string | number | boolean | null,
+  street?: string | number | boolean | null,
+  street2?: string | number | boolean | null,
+  zipcode?: string | number | boolean | null,
+  city?: string | number | boolean | null,
+  state?: string | number | boolean | null,
+  country?: string | number | boolean | null,
+  phone_no?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  product_name?: string | number | boolean | null,
+  product_id?: string | number | null,
+  quantity?: number | string | null,
+  variant_key?: string | number | boolean | null,
+  variant_name?: string | number | boolean | null,
+  false?: number | string | null,
+  count?: number | string | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refund_policy full type">
+
+```text
+{
+  purchase_id?: string | number | null,
+  reason_code?: string | number | boolean | null,
+  refund_days?: number | string | null,
+  is_reminder_allowed?: string | number | boolean | null,
+  policy_id?: string | number | null,
+  product_type_id?: string | number | null,
+  delivery_type?: string | number | boolean | null,
+  checkbox_text?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAffiliateInvite
+
+`purchases.getAffiliateInvite`
+
+Get the buyer's invitation to the customer-to-affiliate program for an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.purchases.getAffiliateInvite({ purchase_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | Single Digistore24 order ID or comma-separated list of order IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_affiliate_name` | `string \| number \| boolean \| null` | No | — |
+| `customer_to_affiliate_url` | `string \| number \| boolean \| null` | No | — |
+| `customer_affiliate_promo_url` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## getTracking
+
+`purchases.getTracking`
+
+Get the affiliate and campaign tracking data of one or more orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.purchases.getTracking({ purchase_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | Single Digistore24 order ID or comma-separated list of order IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `utm_params` | `object \| any[] \| null` | No | — |
+| `click_id` | `string \| number \| null` | No | — |
+| `sub_ids` | `(string \| number)[] \| null` | No | — |
+| `vendor_key` | `string \| number \| boolean \| null` | No | — |
+| `campaign_key` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="utm_params full type">
+
+```text
+{
+  utm_source?: string | number | boolean | null,
+  utm_medium?: string | number | boolean | null,
+  utm_campaign?: string | number | boolean | null,
+  utm_term?: string | number | boolean | null,
+  utm_content?: string | number | boolean | null,
+  utm_position?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`purchases.list`
+
+List your orders, including those you earn a commission on. Without from, only the last 24 hours. Filter by buyer, product, status or affiliate in search.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.purchases.list({
+	from: '-30d',
+	search: { email: 'alex@example.org' },
+	page_size: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start time for purchase list (e.g. "2014-02-28 23:11:24", "now", "-3d", "start") |
+| `to` | `string` | No | End time for purchase list |
+| `search` | `object` | No | Search criteria |
+| `sort_by` | `date \| earning \| amount` | No | Sort criteria |
+| `sort_order` | `asc \| desc` | No | Sort order |
+| `load_transactions` | `boolean` | No | Include transaction list for each purchase |
+| `page_no` | `number` | No | Page number (starts at 1) |
+| `page_size` | `number` | No | Number of items per page |
+| `merchant_id` | `string \| number` | No | List the purchases of another account. Only permitted for API keys with cross-account read access (class `network`). Defaults to the account owning the API key. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  role?: string,
+  product_id?: string | number,
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  has_affiliate?: boolean,
+  affiliate_name?: string,
+  order_type?: live | test,
+  pay_method?: string,
+  billing_type?: string,
+  transaction_type?: string,
+  currency?: string,
+  purchase_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="purchase_list full type">
+
+```text
+{
+  created_by_id?: string | number | null,
+  created_by_name?: string | number | boolean | null,
+  payplan_id?: string | number | null,
+  click_id?: string | number | null,
+  sub_ids?: {
+    sid1?: string | number | boolean | null,
+    sid2?: string | number | boolean | null,
+    sid3?: string | number | boolean | null,
+    sid4?: string | number | boolean | null,
+    sid5?: string | number | boolean | null
+  } | any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByEmail
+
+`purchases.listByEmail`
+
+List the orders of one buyer's email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.purchases.listByEmail({ email: 'alex@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The buyer's email address |
+| `limit` | `number` | No | Maximum number of purchases to show |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | boolean | null,
+  amount?: number | string | null,
+  currency?: string | number | boolean | null,
+  payplan_id?: string | number | null,
+  status?: string | number | boolean | null
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDownloads
+
+`purchases.listDownloads`
+
+List the download links of one or more orders and how often they were used.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.purchases.listDownloads({ purchase_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | Single Digistore24 order ID or comma-separated list of order IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloads` | `object \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="downloads full type">
+
+```text
+Record<string, Record<string, {
+  url?: string | number | boolean | null,
+  downloads_total?: number | string | null,
+  downloads_tries?: number | string | null,
+  is_access_granted?: string | number | boolean | null,
+  is_purchase_paid?: string | number | boolean | null,
+  headline?: string | number | boolean | null,
+  instructions?: string | number | boolean | null,
+  file_name?: string | number | boolean | null,
+  file_ext?: string | number | boolean | null,
+  file_size?: number | string | null,
+  download_until?: string | number | boolean | null
+}[]> | any[]> | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logAccess
+
+`purchases.logAccess`
+
+Record that a buyer logged in and opened paid content. German refund rules rely on it, so send only real visits.
+
+**Risk:** `write`
+
+```ts
+await corsair.digistore24.api.purchases.logAccess({
+	purchase_id: '1024',
+	platform_name: 'example',
+	login_name: 'example',
+	login_url: 'https://example.org/page',
+	number_of_unlocked_lectures: 1,
+	total_number_of_lectures: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | The ID of the purchase |
+| `platform_name` | `string` | Yes | The readable name of the membership area (e.g. vip club) |
+| `login_name` | `string` | Yes | The buyer's username for the membership area |
+| `login_url` | `string` | Yes | The URL the buyer used to login |
+| `number_of_unlocked_lectures` | `number` | Yes | Number of lectures the member has access to for this purchase |
+| `total_number_of_lectures` | `number` | Yes | Total number of lectures in the course (unlocked + locked) |
+| `login_at` | `string` | No | Date time of login. Defaults to 'now'. Use for batch logging. |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  note?: string | number | boolean | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refund
+
+`purchases.refund`
+
+Refund every payment of an order that may be refunded. force true tries even when the refund policy says no.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.purchases.refund({ purchase_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | The purchase ID |
+| `force` | `boolean` | No | If false (default), the refund will only be processed if the refund policy allows it. If true, the refund will be attempted anyway. |
+| `request_date` | `string` | No | If given, apply refund policies based on the given date. Use this if there is a delay between refund request by the buyer and processing time. |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  note?: string | number | boolean | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refundPart
+
+`purchases.refundPart`
+
+Refund part of a payment. It counts as a discount, and the order status stays the same.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.purchases.refundPart({ purchase_id: 'X26QE8GN', amount: 12.5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | The purchase ID |
+| `amount` | `number` | Yes | The amount to refund. Must not be higher than a payment amount. |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  note?: string | number | boolean | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resendConfirmation
+
+`purchases.resendConfirmation`
+
+Email the order confirmation to the buyer again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.purchases.resendConfirmation({ purchase_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | The Digistore24 order ID |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  note?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startRebilling
+
+`purchases.startRebilling`
+
+Resume stopped payments, so the buyer is charged again. Check modified and note in the reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.purchases.startRebilling({ purchase_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | The Digistore24 order ID |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  note?: string | number | boolean | null,
+  billing_status?: string | number | boolean | null,
+  billing_status_msg?: string | number | boolean | null,
+  next_payment_at?: string | number | boolean | null,
+  rebilling_active?: string | number | boolean | null,
+  rebilling_start_url?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stopRebilling
+
+`purchases.stopRebilling`
+
+Stop the recurring payments of a subscription or instalment order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.purchases.stopRebilling({ purchase_id: 'X26QE8GN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | The Digistore24 order ID |
+| `force` | `boolean` | No | If possible, a rebilling is canceled immediately. If a minimum duration is specified, this will be adhered to by default (for force=false), meaning that it will be canceled at the end of the minimum duration. |
+| `ignore_refund_possibility` | `boolean` | No | If false (default), the purchase is cancelled effective immediately if a refund is possible. If true, the cancellation becomes effective at the end of the regular cancellation period. |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  note?: string | number | boolean | null,
+  code?: string | number | boolean | null,
+  billing_status?: string | number | boolean | null,
+  billing_status_msg?: string | number | boolean | null,
+  next_payment_at?: string | number | boolean | null,
+  rebilling_active?: string | number | boolean | null,
+  is_cancelled_now?: string | number | boolean | null,
+  is_cancelled_later?: string | number | boolean | null,
+  can_cancel_before?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`purchases.update`
+
+Change an order's tracking or custom value, unlock its invoices, or move its next payment date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.purchases.update({ purchase_id: 'X26QE8GN', custom: 'user_300342' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_id` | `string \| number` | Yes | The ID of the purchase to update |
+| `tracking_param` | `string` | No | The vendor's tracking key |
+| `custom` | `string` | No | The custom field |
+| `unlock_invoices` | `boolean` | No | If true, access to order details and invoices will be granted to the buyer. Invoice and order details links will then work again. By default, access expires after 3 years. |
+| `next_payment_at` | `string` | No | Extend the rebilling payment interval. Use this to grant the buyer a payment pause. It's not possible to shorten the payment intervals. |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  is_modified?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upgrade
+
+`purchases.upgrade`
+
+Upgrade an order and charge the buyer without asking them. Needs the Billing on demand right. Make sure the buyer agreed first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.purchases.upgrade({
+	purchase_ids: 'X26QE8GN',
+	upgrade_id: '812',
+	quantities: { 1: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchase_ids` | `string \| number` | Yes | Comma-separated list of purchase IDs. One matching purchase will be selected for upgrade. |
+| `upgrade_id` | `string \| number` | Yes | ID of the upgrade to apply. Can be numeric ID (NNN) or ID with authkey (NNN-XXXXXXX). |
+| `payment_plan_id` | `string \| number` | No | ID or index (starting with 1) of the payment plan to apply to the new purchase |
+| `quantities` | `Record<string, any>` | No | Quantities for main product and addons. Keys can be either: - Item positions (starting with 1) - Product IDs |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  new_purchase?: {
+    id?: string | number | null,
+    billing_status?: string | number | boolean | null,
+    paid_amount?: number | string | null,
+    next_payment_at?: string | number | boolean | null,
+    next_amount?: number | string | null,
+    currency?: string | number | boolean | null
+  } | any[] | null,
+  upgrade_info?: {
+    upgrade_type?: string | number | boolean | null,
+    upgrade_amount_left?: number | string | null,
+    upgrade_amount_total?: number | string | null,
+    upgraded_purchase_id?: string | number | null
+  } | any[] | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

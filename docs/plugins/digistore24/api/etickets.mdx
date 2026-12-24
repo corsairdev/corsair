@@ -1,0 +1,356 @@
+---
+title: "Digistore24 API: Etickets"
+sidebarTitle: "Etickets"
+description: "Digistore24 API reference for Etickets: 7 `digistore24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Digistore24 API reference](/plugins/digistore24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`etickets.create`
+
+Issue free e-tickets to a person. Digistore24 doesn't say whether it emails them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.etickets.create({
+	buyer: { email: 'alex@example.org', first_name: 'Alex' },
+	product_id: '122343',
+	location_id: '5',
+	template_id: '9',
+	date: '2027-03-05',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buyer` | `object` | Yes | Buyer information |
+| `product_id` | `string \| number` | Yes | The product ID |
+| `location_id` | `string \| number` | Yes | The location ID (see listEticketLocations()) |
+| `template_id` | `string \| number` | Yes | The template ID (see listEticketTemplates()) |
+| `date` | `string` | Yes | Event date |
+| `days` | `number` | No | Number of days of the event |
+| `note` | `string` | No | Optional note (e.g. time) |
+| `count` | `number` | No | Number of etickets to create |
+
+<AccordionGroup>
+<Accordion title="buyer full type">
+
+```text
+{
+  email?: string,
+  title?: string,
+  salutation?: m | f,
+  last_name?: string,
+  first_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  etickets?: {
+    id?: string | number | null,
+    url?: string | number | boolean | null,
+    email?: string | number | boolean | null
+  }[] | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`etickets.get`
+
+Get one e-ticket with its download link.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.etickets.get({ eticket_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eticket_id` | `string \| number` | Yes | 20-digit numeric e-ticket ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eticket` | `object \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="eticket full type">
+
+```text
+{
+  download_url?: string | number | boolean | null,
+  duration?: string | number | boolean | null,
+  date_id?: string | number | null,
+  date?: string | number | boolean | null,
+  hint?: string | number | boolean | null,
+  location_id?: string | number | null,
+  template_id?: string | number | null,
+  id?: string | number | null,
+  purchase_item_id?: string | number | null,
+  false?: number | string | null,
+  count?: number | string | null,
+  email?: string | number | boolean | null,
+  first_name?: string | number | boolean | null,
+  last_name?: string | number | boolean | null,
+  salutation?: string | number | boolean | null,
+  title?: string | number | boolean | null,
+  language?: string | number | boolean | null,
+  used_at?: string | number | boolean | null,
+  is_blocked?: string | number | boolean | null,
+  note?: string | number | boolean | null,
+  product_id?: string | number | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`etickets.getSettings`
+
+List the owners, templates and places you can use for e-tickets.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.etickets.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eticket_owners` | `Record<string, string \| number \| boolean> \| any[] \| null` | No | — |
+| `eticket_templates` | `Record<string, Record<string, string \| number \| boolean> \| any[]> \| any[] \| null` | No | — |
+| `eticket_locations` | `Record<string, Record<string, string \| number \| boolean> \| any[]> \| any[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`etickets.list`
+
+List e-tickets, filtered by order, buyer, event place or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.etickets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Search criteria for filtering e-tickets |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  owner_id?: string | number,
+  purchase_id?: string | number,
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  template_id?: string | number,
+  location_id?: string | number,
+  date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etickets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="etickets full type">
+
+```text
+{
+  download_url?: string | number | boolean | null,
+  duration?: string | number | boolean | null,
+  date_id?: string | number | null,
+  date?: string | number | boolean | null,
+  hint?: string | number | boolean | null,
+  location_id?: string | number | null,
+  template_id?: string | number | null,
+  id?: string | number | null,
+  purchase_item_id?: string | number | null,
+  false?: number | string | null,
+  count?: number | string | null,
+  email?: string | number | boolean | null,
+  first_name?: string | number | boolean | null,
+  last_name?: string | number | boolean | null,
+  salutation?: string | number | boolean | null,
+  title?: string | number | boolean | null,
+  language?: string | number | boolean | null,
+  used_at?: string | number | boolean | null,
+  is_blocked?: string | number | boolean | null,
+  note?: string | number | boolean | null,
+  product_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLocations
+
+`etickets.listLocations`
+
+List event places.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.etickets.listLocations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  address?: string | number | boolean | null
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTemplates
+
+`etickets.listTemplates`
+
+List e-ticket templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.etickets.listTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  modified_at?: string | number | boolean | null
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## validate
+
+`etickets.validate`
+
+Check whether an e-ticket is valid for a place and date. It doesn't mark the ticket as used.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.etickets.validate({ eticket_id: '1024', template_id: '1024', location_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eticket_id` | `string \| number` | Yes | The e-ticket serial number or ID to validate |
+| `template_id` | `string \| number` | Yes | The template ID or comma-separated list of template IDs |
+| `location_id` | `string \| number` | Yes | The location ID or comma-separated list of location IDs |
+| `date` | `string` | No | The date or comma-separated list of dates to validate against (default is current date) |
+| `seperator` | `string` | No | The separator character used in the response message |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `msg` | `string \| number \| boolean \| null` | No | — |
+| `eticket_location_id` | `string \| number \| null` | No | — |
+| `eticket_template_id` | `string \| number \| null` | No | — |
+| `eticket_date` | `string \| number \| boolean \| null` | No | — |
+| `is_eticket_valid_for_different_event` | `string \| number \| boolean \| null` | No | — |
+| `valid_ticket_count` | `number \| string \| null` | No | — |
+| `used_ticket_count` | `number \| string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,205 @@
+---
+title: "Digistore24 API: Transactions"
+sidebarTitle: "Transactions"
+description: "Digistore24 API reference for Transactions: 3 `digistore24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Digistore24 API reference](/plugins/digistore24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`transactions.list`
+
+List payments, refunds and chargebacks. Without from, only the last 24 hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.transactions.list({ from: '-7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Point of time to filter transaction creation date from. Examples: - "2014-02-28 23:11:24" - "2021-10-08T07:20:11-05:00" (ISO 8601) - "now" for current time - "-3d" for 3 days ago - "start" for first available date |
+| `to` | `string` | No | Point of time to filter transaction creation date to |
+| `search` | `object` | No | Search criteria |
+| `sort_by` | `date \| earning \| amount` | No | Field to sort results by |
+| `sort_order` | `asc \| desc` | No | Sort direction |
+| `page_no` | `number` | No | Page number (starts at 1) |
+| `page_size` | `number` | No | Number of entries per page |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  role?: string,
+  product_id?: string | number,
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  has_affiliate?: boolean,
+  affiliate_name?: string,
+  pay_method?: string,
+  billing_type?: string,
+  transaction_type?: string,
+  currency?: string,
+  purchase_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| number \| boolean \| null` | No | — |
+| `to` | `string \| number \| boolean \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+| `page_no` | `number \| string \| null` | No | — |
+| `page_count` | `number \| string \| null` | No | — |
+| `summary` | `object \| any[] \| null` | No | — |
+| `transaction_list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  amounts?: Record<string, {
+    count?: number | string | null,
+    total_amount?: number | string | null,
+    vat_amount?: number | string | null,
+    earned_amount?: number | string | null
+  }> | any[] | null,
+  count?: number | string | null
+} | any[] | null
+```
+</Accordion>
+
+<Accordion title="transaction_list full type">
+
+```text
+{
+  id?: string | number | null,
+  purchase_id?: string | number | null,
+  amount?: number | string | null,
+  currency?: string | number | boolean | null,
+  transaction_type?: string | number | boolean | null,
+  transaction_type_msg?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  created_by_id?: string | number | null,
+  created_by_name?: string | number | boolean | null,
+  payplan_id?: string | number | null,
+  buyer?: {
+    id?: string | number | null,
+    email?: string | number | boolean | null,
+    first_name?: string | number | boolean | null,
+    last_name?: string | number | boolean | null
+  } | any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`transactions.refund`
+
+Refund one payment of an order. force true tries even when the refund policy says no.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.transactions.refund({ transaction_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string \| number` | Yes | The transaction ID |
+| `force` | `boolean` | No | If false (default), the refund will only be processed if the refund policy allows it. If true, the refund will be attempted anyway. |
+| `request_date` | `string` | No | If given, apply refund policies based on the given date. Use this if there is a delay between refund request by the buyer and processing time. |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | number | boolean | null,
+  modified?: string | number | boolean | null,
+  note?: string | number | boolean | null,
+  pending_reason?: string | number | boolean | null,
+  pending_reason_msg?: string | number | boolean | null,
+  pending_until?: string | number | boolean | null,
+  action_url?: string | number | boolean | null,
+  error_reason?: string | number | boolean | null,
+  processed_at?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reportFraud
+
+`transactions.reportFraud`
+
+Report the buyer or the affiliate of a payment to Digistore24 as fraud.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.transactions.reportFraud({ transaction_id: 3999938, who: 'buyer', comment: 'Three chargebacks in a week' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string \| number` | Yes | The numeric ID of the fraud transaction |
+| `who` | `buyer \| affiliate \| buyer,affiliate` | Yes | Specifies who is being reported as fraud |
+| `comment` | `string` | Yes | Explanation of why this is considered a fraud order |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  buyer_status?: string | number | boolean | null,
+  buyer_message?: string | number | boolean | null,
+  buyer_code?: string | number | boolean | null,
+  affiliate_status?: string | number | boolean | null,
+  affiliate_message?: string | number | boolean | null,
+  affiliate_code?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

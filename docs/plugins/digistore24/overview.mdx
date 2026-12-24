@@ -1,0 +1,158 @@
+---
+title: "Digistore24 plugin"
+sidebarTitle: "Overview"
+description: "Look up Digistore24 orders, buyers, commissions and payouts. Refund orders, stop subscriptions, and manage products, vouchers and affiliates."
+---
+
+Use **Digistore24** through Corsair: one client, typed API calls, and incoming webhooks.
+
+1. In Digistore24, switch to the vendor view and open **Settings &gt; Account access &gt; API keys**.
+2. Choose **New API key**, give it a name, and pick **Full access**, or **Read only** if the agent should change nothing.
+3. Save and copy the key here. It looks like `123-iKWIrTsUTbCy...`. A developer key doesn't work.
+
+`purchases.list` and `transactions.list` cover the last 24 hours unless you set `from`. Times can be dates, like `2026-11-01`, or relative, like `-30d`, `now` or `start`. Lists with `page_no` and `page_size` also return `page_count`.
+
+Many settings use `Y` and `N`. `product_ids` takes comma-separated IDs, or `all`.
+
+Refunds, charges, prices, vouchers, emails and anything buyers see ask for approval first. Five calls need Digistore24's **Billing on demand** right on your account: `purchases.bill`, `purchases.changeAddons`, `purchases.upgrade`, `purchases.chargeRebilling` and price changes in them.
+
+**Webhooks.** Digistore24 calls them IPN. Corsair can create the connection for you with a full-access key. To do it by hand, open **Settings &gt; Integrations (IPN) &gt; Add new connection &gt; Generic**, enter the URL from Corsair, choose an IPN password, and save that same password as the webhook secret. Digistore24 repeats an event until the receiver answers with the text OK, which Corsair does only for the connection test, so expect up to 20 repeats over 10 days. Use `event` with `transactionId`, or `orderId` when there is none, to spot them.
+
+[API basics](https://dev.digistore24.com/hc/en-us/articles/32479630493585-API-basics) · [API reference](https://digistore24.com/api/docs/index.html)
+
+**What you get:**
+
+- 138 typed API operations
+- 11 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/digistore24 better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/digistore24 better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/digistore24 better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/digistore24 better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { digistore24 } from '@corsair-dev/digistore24';
+
+export const corsair = createCorsair({
+	plugins: [
+		digistore24({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Digistore24 credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+digistore24({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'digistore24',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find a buyer's recent orders**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.digistore24.api.purchases.list({
+	from: '-30d',
+	search: { email: 'alex@example.org' },
+});
+```
+
+
+**Refund an order**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.digistore24.api.purchases.refund({ purchase_id: 'X26QE8GN' });
+```
+
+
+See the full list on the [API](/plugins/digistore24/api) page.
+
+## Webhooks
+
+This plugin registers **11** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/digistore24/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/digistore24/api">
+    Every `digistore24.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/digistore24/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
