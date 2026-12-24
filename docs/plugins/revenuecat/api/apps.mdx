@@ -1,0 +1,1134 @@
+---
+title: "RevenueCat API: Apps"
+sidebarTitle: "Apps"
+description: "RevenueCat API reference for Apps: 9 `revenuecat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RevenueCat API reference](/plugins/revenuecat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## configureStoreNotifications
+
+`apps.configureStoreNotifications`
+
+Configure App Store notifications. Overwrite can replace the existing destination. Requires project_configuration:apps:read_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revenuecat.api.apps.configureStoreNotifications({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  environment?: sandbox | production,
+  overwrite?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `environment` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`apps.create`
+
+Create an app. Requires project_configuration:apps:read_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revenuecat.api.apps.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: amazon,
+  amazon: {
+    package_name: string,
+    shared_secret?: string
+  }
+} | {
+  name: string,
+  type: app_store,
+  app_store: {
+    bundle_id: string | number,
+    shared_secret?: string,
+    subscription_private_key?: string,
+    subscription_key_id?: string | number,
+    subscription_key_issuer?: string,
+    app_store_connect_api_key?: string,
+    app_store_connect_api_key_id?: string | number,
+    app_store_connect_api_key_issuer?: string,
+    app_store_connect_vendor_number?: string,
+    copy_app_store_connect_api_key_from_app_id?: string | number,
+    copy_subscription_key_from_app_id?: string | number
+  }
+} | {
+  name: string,
+  type: mac_app_store,
+  mac_app_store: {
+    bundle_id: string | number,
+    shared_secret?: string
+  }
+} | {
+  name: string,
+  type: play_store,
+  play_store: {
+    package_name: string,
+    play_service_account_credentials_json?: string
+  }
+} | {
+  name: string,
+  type: stripe,
+  stripe?: {
+    stripe_account_id?: string | number | null
+  }
+} | {
+  name: string,
+  type: rc_billing,
+  rc_billing?: {
+    stripe_account_id?: string | number | null,
+    app_name: string,
+    support_email?: string | null,
+    default_currency?: USD | EUR | JPY | GBP | AUD | CAD | BRL | KRW | CNY | MXN | SEK | PLN | MYR | PHP | CHF | SAR | TWD | NOK | DKK | THB | NZD | SGD | HKD | CZK | AED | CLP | COP | CRC | GEL | HUF | IDR | ILS | IQD | JOD | KES | KZT | MAD | PEN | QAR | RON | RSD | TZS | VND | ZAR | TRY | UAH
+  } | null
+} | {
+  name: string,
+  type: roku,
+  roku?: {
+    roku_api_key?: string | null,
+    roku_channel_id?: string | number | null,
+    roku_channel_name?: string | null
+  } | null
+} | {
+  name: string,
+  type: paddle,
+  paddle?: {
+    paddle_api_key?: string | null,
+    paddle_is_sandbox?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: amazon,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  amazon?: {
+    package_name?: string | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: app_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  app_store?: {
+    bundle_id?: string | null,
+    app_store_connect_api_key_configured?: boolean | null,
+    subscription_key_configured?: boolean | null,
+    app_store_connect_vendor_number?: string | null | null,
+    custom_url_scheme?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: mac_app_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  mac_app_store?: {
+    bundle_id?: string | null,
+    custom_url_scheme?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: play_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  play_store?: {
+    package_name?: string | null | null,
+    play_service_account_credentials_configured?: boolean | null,
+    custom_url_scheme?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: stripe,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  stripe?: {
+    stripe_account_id?: string | number | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: rc_billing,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  rc_billing?: {
+    stripe_account_id?: string | number | null | null,
+    seller_company_name?: string | null,
+    app_name?: string | null,
+    seller_company_support_email?: string | null | null,
+    support_email?: string | null | null,
+    default_currency?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: roku,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  roku?: {
+    roku_channel_id?: string | number | null | null,
+    roku_channel_name?: string | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: paddle,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  paddle?: {
+    paddle_is_sandbox?: boolean | null,
+    paddle_api_key?: string | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: test_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: external,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: galaxy,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`apps.delete`
+
+Delete an app. This removes the record. Requires project_configuration:apps:read_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revenuecat.api.apps.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `deleted_at` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`apps.get`
+
+Get an app. Requires project_configuration:apps:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.revenuecat.api.apps.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: amazon,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  amazon?: {
+    package_name?: string | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: app_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  app_store?: {
+    bundle_id?: string | null,
+    app_store_connect_api_key_configured?: boolean | null,
+    subscription_key_configured?: boolean | null,
+    app_store_connect_vendor_number?: string | null | null,
+    custom_url_scheme?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: mac_app_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  mac_app_store?: {
+    bundle_id?: string | null,
+    custom_url_scheme?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: play_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  play_store?: {
+    package_name?: string | null | null,
+    play_service_account_credentials_configured?: boolean | null,
+    custom_url_scheme?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: stripe,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  stripe?: {
+    stripe_account_id?: string | number | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: rc_billing,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  rc_billing?: {
+    stripe_account_id?: string | number | null | null,
+    seller_company_name?: string | null,
+    app_name?: string | null,
+    seller_company_support_email?: string | null | null,
+    support_email?: string | null | null,
+    default_currency?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: roku,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  roku?: {
+    roku_channel_id?: string | number | null | null,
+    roku_channel_name?: string | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: paddle,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  paddle?: {
+    paddle_is_sandbox?: boolean | null,
+    paddle_api_key?: string | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: test_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: external,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: galaxy,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStoreKitConfig
+
+`apps.getStoreKitConfig`
+
+Get the StoreKit configuration for an app. Requires project_configuration:apps:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.revenuecat.api.apps.getStoreKitConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `contents` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`apps.list`
+
+Get a list of apps. Requires project_configuration:apps:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.revenuecat.api.apps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `starting_after` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `next_page` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    object?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    created_at?: number | string | null,
+    type: amazon,
+    project_id?: string | number | null,
+    custom_url_scheme?: string | null,
+    amazon?: {
+      package_name?: string | null | null
+    } | null
+  } | {
+    object?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    created_at?: number | string | null,
+    type: app_store,
+    project_id?: string | number | null,
+    custom_url_scheme?: string | null,
+    app_store?: {
+      bundle_id?: string | null,
+      app_store_connect_api_key_configured?: boolean | null,
+      subscription_key_configured?: boolean | null,
+      app_store_connect_vendor_number?: string | null | null,
+      custom_url_scheme?: string | null
+    } | null
+  } | {
+    object?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    created_at?: number | string | null,
+    type: mac_app_store,
+    project_id?: string | number | null,
+    custom_url_scheme?: string | null,
+    mac_app_store?: {
+      bundle_id?: string | null,
+      custom_url_scheme?: string | null
+    } | null
+  } | {
+    object?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    created_at?: number | string | null,
+    type: play_store,
+    project_id?: string | number | null,
+    custom_url_scheme?: string | null,
+    play_store?: {
+      package_name?: string | null | null,
+      play_service_account_credentials_configured?: boolean | null,
+      custom_url_scheme?: string | null
+    } | null
+  } | {
+    object?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    created_at?: number | string | null,
+    type: stripe,
+    project_id?: string | number | null,
+    custom_url_scheme?: string | null,
+    stripe?: {
+      stripe_account_id?: string | number | null | null
+    } | null
+  } | {
+    object?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    created_at?: number | string | null,
+    type: rc_billing,
+    project_id?: string | number | null,
+    custom_url_scheme?: string | null,
+    rc_billing?: {
+      stripe_account_id?: string | number | null | null,
+      seller_company_name?: string | null,
+      app_name?: string | null,
+      seller_company_support_email?: string | null | null,
+      support_email?: string | null | null,
+      default_currency?: string | null
+    } | null
+  } | {
+    object?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    created_at?: number | string | null,
+    type: roku,
+    project_id?: string | number | null,
+    custom_url_scheme?: string | null,
+    roku?: {
+      roku_channel_id?: string | number | null | null,
+      roku_channel_name?: string | null | null
+    } | null
+  } | {
+    object?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    created_at?: number | string | null,
+    type: paddle,
+    project_id?: string | number | null,
+    custom_url_scheme?: string | null,
+    paddle?: {
+      paddle_is_sandbox?: boolean | null,
+      paddle_api_key?: string | null | null
+    } | null
+  } | {
+    object?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    created_at?: number | string | null,
+    type: test_store,
+    project_id?: string | number | null,
+    custom_url_scheme?: string | null
+  } | {
+    object?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    created_at?: number | string | null,
+    type: external,
+    project_id?: string | number | null,
+    custom_url_scheme?: string | null
+  } | {
+    object?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    created_at?: number | string | null,
+    type: galaxy,
+    project_id?: string | number | null,
+    custom_url_scheme?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPublicKeys
+
+`apps.listPublicKeys`
+
+List public SDK key values with their IDs and environments. Requires project_configuration:apps:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.revenuecat.api.apps.listPublicKeys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `project_id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `next_page` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  key?: string | null,
+  object?: string | null,
+  id?: string | number | null,
+  environment?: string | null,
+  app_id?: string | number | null,
+  created_at?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`apps.rename`
+
+Edit only name on this app. Requires project_configuration:apps:read_write.
+
+**Risk:** `write`
+
+```ts
+await corsair.revenuecat.api.apps.rename({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: amazon,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  amazon?: {
+    package_name?: string | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: app_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  app_store?: {
+    bundle_id?: string | null,
+    app_store_connect_api_key_configured?: boolean | null,
+    subscription_key_configured?: boolean | null,
+    app_store_connect_vendor_number?: string | null | null,
+    custom_url_scheme?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: mac_app_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  mac_app_store?: {
+    bundle_id?: string | null,
+    custom_url_scheme?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: play_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  play_store?: {
+    package_name?: string | null | null,
+    play_service_account_credentials_configured?: boolean | null,
+    custom_url_scheme?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: stripe,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  stripe?: {
+    stripe_account_id?: string | number | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: rc_billing,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  rc_billing?: {
+    stripe_account_id?: string | number | null | null,
+    seller_company_name?: string | null,
+    app_name?: string | null,
+    seller_company_support_email?: string | null | null,
+    support_email?: string | null | null,
+    default_currency?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: roku,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  roku?: {
+    roku_channel_id?: string | number | null | null,
+    roku_channel_name?: string | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: paddle,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  paddle?: {
+    paddle_is_sandbox?: boolean | null,
+    paddle_api_key?: string | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: test_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: external,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: galaxy,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`apps.update`
+
+Change store settings or credentials. Read operations omit secrets. Use rename to change just the name. Requires project_configuration:apps:read_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revenuecat.api.apps.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  amazon?: {
+    package_name?: string,
+    shared_secret?: string | null
+  },
+  app_store?: {
+    bundle_id?: string | number,
+    shared_secret?: string | null,
+    subscription_private_key?: string,
+    subscription_key_id?: string | number,
+    subscription_key_issuer?: string,
+    app_store_connect_api_key?: string,
+    app_store_connect_api_key_id?: string | number,
+    app_store_connect_api_key_issuer?: string,
+    app_store_connect_vendor_number?: string,
+    copy_app_store_connect_api_key_from_app_id?: string | number,
+    copy_subscription_key_from_app_id?: string | number
+  },
+  mac_app_store?: {
+    bundle_id?: string | number,
+    shared_secret?: string | null
+  },
+  play_store?: {
+    package_name?: string,
+    play_service_account_credentials_json?: string
+  },
+  stripe?: {
+    stripe_account_id?: string | number
+  },
+  rc_billing?: {
+    stripe_account_id?: string | number | null,
+    app_name?: string | null,
+    support_email?: string | null,
+    default_currency?: USD | EUR | JPY | GBP | AUD | CAD | BRL | KRW | CNY | MXN | SEK | PLN | MYR | PHP | CHF | SAR | TWD | NOK | DKK | THB | NZD | SGD | HKD | CZK | AED | CLP | COP | CRC | GEL | HUF | IDR | ILS | IQD | JOD | KES | KZT | MAD | PEN | QAR | RON | RSD | TZS | VND | ZAR | TRY | UAH
+  },
+  roku?: {
+    roku_api_key?: string | null,
+    roku_channel_id?: string | number | null,
+    roku_channel_name?: string | null
+  },
+  paddle?: {
+    paddle_api_key?: string | null,
+    paddle_is_sandbox?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: amazon,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  amazon?: {
+    package_name?: string | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: app_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  app_store?: {
+    bundle_id?: string | null,
+    app_store_connect_api_key_configured?: boolean | null,
+    subscription_key_configured?: boolean | null,
+    app_store_connect_vendor_number?: string | null | null,
+    custom_url_scheme?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: mac_app_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  mac_app_store?: {
+    bundle_id?: string | null,
+    custom_url_scheme?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: play_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  play_store?: {
+    package_name?: string | null | null,
+    play_service_account_credentials_configured?: boolean | null,
+    custom_url_scheme?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: stripe,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  stripe?: {
+    stripe_account_id?: string | number | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: rc_billing,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  rc_billing?: {
+    stripe_account_id?: string | number | null | null,
+    seller_company_name?: string | null,
+    app_name?: string | null,
+    seller_company_support_email?: string | null | null,
+    support_email?: string | null | null,
+    default_currency?: string | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: roku,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  roku?: {
+    roku_channel_id?: string | number | null | null,
+    roku_channel_name?: string | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: paddle,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null,
+  paddle?: {
+    paddle_is_sandbox?: boolean | null,
+    paddle_api_key?: string | null | null
+  } | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: test_store,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: external,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null
+} | {
+  object?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  type: galaxy,
+  project_id?: string | number | null,
+  custom_url_scheme?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

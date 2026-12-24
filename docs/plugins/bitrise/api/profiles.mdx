@@ -1,0 +1,187 @@
+---
+title: "Bitrise API: Profiles"
+sidebarTitle: "Profiles"
+description: "Bitrise API reference for Profiles: 3 `bitrise.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrise API reference](/plugins/bitrise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`profiles.delete`
+
+Delete a provisioning profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.profiles.delete({ 'app-slug': 'sample', 'provisioning-profile-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `provisioning-profile-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  expiry_date?: string | null,
+  file_sha256?: string | null,
+  is_expose?: boolean | null,
+  is_protected?: boolean | null,
+  processed?: boolean | null,
+  slug?: string | null,
+  upload_file_name?: string | null,
+  upload_file_size?: number | string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`profiles.list`
+
+Get a list of the provisioning profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.profiles.list({ 'app-slug': 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `next` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slug: string,
+  upload_file_name?: string | null,
+  user_env_key?: string | null,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  page_item_limit?: number | string | null,
+  total_item_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`profiles.update`
+
+Update a provisioning profile. Enabling protection cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.profiles.update({
+	'app-slug': 'sample',
+	'provisioning-profile-slug': 'sample',
+	body: { is_expose: false, is_protected: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `provisioning-profile-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  is_expose?: boolean,
+  is_protected?: boolean,
+  processed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  expiry_date?: string | null,
+  file_sha256?: string | null,
+  is_expose?: boolean | null,
+  is_protected?: boolean | null,
+  processed?: boolean | null,
+  slug?: string | null,
+  upload_file_name?: string | null,
+  upload_file_size?: number | string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

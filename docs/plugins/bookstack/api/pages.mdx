@@ -1,0 +1,551 @@
+---
+title: "BookStack API: Pages"
+sidebarTitle: "Pages"
+description: "BookStack API reference for Pages: 11 `bookstack.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BookStack API reference](/plugins/bookstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pages.create`
+
+Create a new page in the system.
+
+**Risk:** `write`
+
+```ts
+await corsair.bookstack.api.pages.create({
+	book_id: 1,
+	name: 'My API Page',
+	html: '<p>my new API page</p>',
+	priority: 15,
+	tags: [{ name: 'Category', value: 'Not Bad Content' }, { name: 'Rating', value: 'Average' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `book_id` | `string \| number` | No | — |
+| `chapter_id` | `string \| number` | No | — |
+| `name` | `string` | Yes | — |
+| `html` | `string` | No | — |
+| `markdown` | `string` | No | — |
+| `tags` | `object[]` | No | — |
+| `priority` | `number` | No | — |
+| `changelog` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value?: string | null,
+  order?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `html` | `string \| null` | No | — |
+| `raw_html` | `string \| null` | No | — |
+| `markdown` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `book_id` | `string \| number \| null` | No | — |
+| `chapter_id` | `string \| number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value?: string | null,
+  order?: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pages.delete`
+
+Delete a page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bookstack.api.pages.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## editText
+
+`pages.editText`
+
+Use raw_html from pages.get for HTML edits to preserve includes. Saving HTML clears Markdown, so use markdown only for non-empty Markdown content. For empty markdown, edit raw_html.
+
+**Risk:** `write`
+
+```ts
+await corsair.bookstack.api.pages.editText({ id: 1, name: 'Guide' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `html` | `string` | No | — |
+| `markdown` | `string` | No | — |
+| `priority` | `number` | No | — |
+| `changelog` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `html` | `string \| null` | No | — |
+| `raw_html` | `string \| null` | No | — |
+| `markdown` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `book_id` | `string \| number \| null` | No | — |
+| `chapter_id` | `string \| number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value?: string | null,
+  order?: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportHtml
+
+`pages.exportHtml`
+
+Export a page as a contained HTML file.
+
+**Risk:** `read`
+
+```ts
+await corsair.bookstack.api.pages.exportHtml({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## exportMarkdown
+
+`pages.exportMarkdown`
+
+Export a page as a markdown file.
+
+**Risk:** `read`
+
+```ts
+await corsair.bookstack.api.pages.exportMarkdown({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## exportPdf
+
+`pages.exportPdf`
+
+Export a page as a PDF file.
+
+**Risk:** `read`
+
+```ts
+await corsair.bookstack.api.pages.exportPdf({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## exportPlainText
+
+`pages.exportPlainText`
+
+Export a page as a plain text file.
+
+**Risk:** `read`
+
+```ts
+await corsair.bookstack.api.pages.exportPlainText({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## exportZip
+
+`pages.exportZip`
+
+Export a page as a contained ZIP file.
+
+**Risk:** `read`
+
+```ts
+await corsair.bookstack.api.pages.exportZip({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`pages.get`
+
+View the details of a single page.
+
+**Risk:** `read`
+
+```ts
+await corsair.bookstack.api.pages.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `html` | `string \| null` | No | — |
+| `raw_html` | `string \| null` | No | — |
+| `markdown` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `book_id` | `string \| number \| null` | No | — |
+| `chapter_id` | `string \| number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value?: string | null,
+  order?: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pages.list`
+
+Get a listing of pages visible to the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.bookstack.api.pages.list({ count: 5, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `filter` | `Record<string, string \| number \| boolean>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pages.update`
+
+Use raw_html from pages.get for HTML edits to preserve includes. Saving HTML clears Markdown, so use markdown only for non-empty Markdown content. For empty markdown, edit raw_html. Supplied tags replace the full list. Changing the parent moves the page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bookstack.api.pages.update({
+	id: 1,
+	chapter_id: 1,
+	name: 'My updated API Page',
+	html: '<p>my new API page - Updated</p>',
+	priority: 16,
+	tags: [{ name: 'Category', value: 'API Examples' }, { name: 'Rating', value: 'Alright' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `book_id` | `string \| number` | No | — |
+| `chapter_id` | `string \| number` | No | — |
+| `name` | `string` | No | — |
+| `html` | `string` | No | — |
+| `markdown` | `string` | No | — |
+| `tags` | `object[]` | No | — |
+| `priority` | `number` | No | — |
+| `changelog` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value?: string | null,
+  order?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `html` | `string \| null` | No | — |
+| `raw_html` | `string \| null` | No | — |
+| `markdown` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `book_id` | `string \| number \| null` | No | — |
+| `chapter_id` | `string \| number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value?: string | null,
+  order?: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

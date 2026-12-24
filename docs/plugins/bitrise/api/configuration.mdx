@@ -1,0 +1,223 @@
+---
+title: "Bitrise API: Configuration"
+sidebarTitle: "Configuration"
+description: "Bitrise API reference for Configuration: 6 `bitrise.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrise API reference](/plugins/bitrise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`configuration.get`
+
+Read the bitrise.yml text for this application.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.configuration.get({ 'app-slug': 'app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getStepInputs
+
+`configuration.getStepInputs`
+
+List step inputs.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.configuration.getStepInputs({ step_ref: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `step_ref` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  default_value?: string | null,
+  description?: string | null,
+  is_required?: boolean | null,
+  is_sensitive?: boolean | null,
+  name?: string | null,
+  summary?: string | null,
+  title?: string | null,
+  value_options?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAvailableStacks
+
+`configuration.listAvailableStacks`
+
+List available stacks.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.configuration.listAvailableStacks({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## listOrganizationAvailableStacks
+
+`configuration.listOrganizationAvailableStacks`
+
+List available stacks for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.configuration.listOrganizationAvailableStacks({ 'org-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org-slug` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## searchSteps
+
+`configuration.searchSteps`
+
+Find steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.configuration.searchSteps({
+	query: 'sample',
+	categories: ['build'],
+	maintainers: ['bitrise'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `categories` | `(build \| code-sign \| test \| deploy \| notification \| access-control \| artifact-info \| installer \| dependency \| utility)[]` | No | — |
+| `maintainers` | `(bitrise \| verified \| community)[]` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string | null,
+  id?: string | number | null,
+  inputs?: JsonValue[] | null,
+  is_deprecated?: boolean | null,
+  is_latest?: boolean | null,
+  latest_version_number?: string | null,
+  maintainer?: string | null,
+  outputs?: JsonValue[] | null,
+  step_ref?: string | null,
+  summary?: string | null,
+  title?: string | null,
+  version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## validate
+
+`configuration.validate`
+
+Validate a Bitrise YAML file.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.configuration.validate({
+	body: { bitrise_yml: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_slug` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bitrise_yml: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `string[] \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `message` | `string` | No | — |
+
+
+
+---
+

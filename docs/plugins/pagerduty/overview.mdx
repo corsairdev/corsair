@@ -6,9 +6,13 @@ description: "Incident response platform for on-call schedules, alerts, and oper
 
 Use **PagerDuty** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
 
+`onCalls.list({})` answers who is on call right now; give `since` and `until` for another time. To create an incident, find the service with `services.list({ query })`. PagerDuty assigns it through the service's escalation policy, and refuses it when nobody is on call there: name someone in `assignments` instead, with an ID from `users.list`.
+
+With an account API key, PagerDuty needs to know who is acting: give that user's email as `from` on `incidents.create`, `incidents.update` and `incidentNotes.create`. `users.getCurrent` works with a person's own key or sign-in only.
+
 **What you get:**
 
-- 9 typed API operations
+- 19 typed API operations
 - 1 synced entity (`incidents`) for fast `.search()` / `.list()`
 - 4 incoming webhook event types
 
@@ -46,7 +50,9 @@ import { pagerduty } from '@corsair-dev/pagerduty';
 
 export const corsair = createCorsair({
 	plugins: [
-		pagerduty(),
+		pagerduty({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -64,9 +70,24 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
 
-Store the PagerDuty API key before the first call: `pnpm corsair setup --plugin=pagerduty --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+No setup required. Corsair hosts the OAuth app for **PagerDuty** — your tenants connect through Hub when they sign in.
+
+Provider walkthrough: [Get Credentials](/plugins/pagerduty/get-credentials).
+
+```ts
+pagerduty({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
+
+Before the first authenticated call, store the PagerDuty credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 Provider walkthrough: [Get Credentials](/plugins/pagerduty/get-credentials).
 
@@ -75,6 +96,21 @@ pagerduty()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your PagerDuty OAuth app.
+
+Provider walkthrough: [Get Credentials](/plugins/pagerduty/get-credentials).
+
+```ts
+pagerduty({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>
@@ -98,19 +134,26 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**`incidentNotes.list`**
+**See who is on call now**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.pagerduty.api.incidentNotes.list({});
+await tenant.pagerduty.api.onCalls.list({
+	include: ['users'],
+});
 ```
 
 
-**`incidentNotes.create`**
+**Create an incident**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.pagerduty.api.incidentNotes.create({});
+await tenant.pagerduty.api.incidents.create({
+	title: 'Checkout is returning errors',
+	from: 'you@example.com',
+	service: { id: 'PIJ90N7', type: 'service_reference' },
+	urgency: 'high',
+});
 ```
 
 

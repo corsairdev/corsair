@@ -1,0 +1,1018 @@
+---
+title: "SigNoz API: Infrastructure"
+sidebarTitle: "Infrastructure"
+description: "SigNoz API reference for Infrastructure: 12 `signoz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SigNoz API reference](/plugins/signoz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getChecks
+
+`infrastructure.getChecks`
+
+Run Infra Monitoring Setup Checks.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.infrastructure.getChecks({ type: 'hosts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `hosts \| processes \| pods \| nodes \| deployments \| daemonsets \| statefulsets \| jobs \| namespaces \| clusters \| volumes \| kube_containers` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  missingDefaultEnabledMetrics?: JsonValue[] | null,
+  missingOptionalMetrics?: JsonValue[] | null,
+  missingRequiredAttributes?: JsonValue[] | null,
+  presentDefaultEnabledMetrics?: JsonValue[] | null,
+  presentOptionalMetrics?: JsonValue[] | null,
+  presentRequiredAttributes?: JsonValue[] | null,
+  ready?: boolean | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClusters
+
+`infrastructure.listClusters`
+
+List Clusters for Infra Monitoring.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.infrastructure.listClusters({
+	body: { end: 1, limit: 1, start: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end: number,
+  filter?: {
+    expression?: string,
+    filterByNodeReadiness?: (ready | not_ready | no_data)[] | null,
+    filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null
+  },
+  groupBy?: {
+    description?: string,
+    fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+    fieldDataType?: string | bool | float64 | int64 | number | "",
+    name: string,
+    signal?: traces | logs | metrics | "",
+    unit?: string
+  }[] | null,
+  limit: number,
+  offset?: number,
+  orderBy?: {
+    direction?: asc | desc,
+    key?: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }
+  },
+  start: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTimeBeforeRetention?: boolean | null,
+  records: JsonValue[],
+  total?: number | string | null,
+  type?: string | null,
+  warning?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContainers
+
+`infrastructure.listContainers`
+
+List Kubernetes Containers for Infra Monitoring.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.infrastructure.listContainers({
+	body: { end: 1, limit: 1, start: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end: number,
+  filter?: {
+    expression?: string,
+    filterByContainerStatus?: (running | waiting | terminated | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | unknown | no_data)[] | null
+  },
+  groupBy?: {
+    description?: string,
+    fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+    fieldDataType?: string | bool | float64 | int64 | number | "",
+    name: string,
+    signal?: traces | logs | metrics | "",
+    unit?: string
+  }[] | null,
+  limit: number,
+  offset?: number,
+  orderBy?: {
+    direction?: asc | desc,
+    key?: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }
+  },
+  start: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTimeBeforeRetention?: boolean | null,
+  records: JsonValue[],
+  total?: number | string | null,
+  type?: string | null,
+  warning?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDaemonSets
+
+`infrastructure.listDaemonSets`
+
+List DaemonSets for Infra Monitoring.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.infrastructure.listDaemonSets({
+	body: { end: 1, limit: 1, start: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end: number,
+  filter?: {
+    expression?: string,
+    filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null
+  },
+  groupBy?: {
+    description?: string,
+    fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+    fieldDataType?: string | bool | float64 | int64 | number | "",
+    name: string,
+    signal?: traces | logs | metrics | "",
+    unit?: string
+  }[] | null,
+  limit: number,
+  offset?: number,
+  orderBy?: {
+    direction?: asc | desc,
+    key?: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }
+  },
+  start: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTimeBeforeRetention?: boolean | null,
+  records: JsonValue[],
+  total?: number | string | null,
+  type?: string | null,
+  warning?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeployments
+
+`infrastructure.listDeployments`
+
+List Deployments for Infra Monitoring.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.infrastructure.listDeployments({
+	body: { end: 1, limit: 1, start: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end: number,
+  filter?: {
+    expression?: string,
+    filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null
+  },
+  groupBy?: {
+    description?: string,
+    fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+    fieldDataType?: string | bool | float64 | int64 | number | "",
+    name: string,
+    signal?: traces | logs | metrics | "",
+    unit?: string
+  }[] | null,
+  limit: number,
+  offset?: number,
+  orderBy?: {
+    direction?: asc | desc,
+    key?: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }
+  },
+  start: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTimeBeforeRetention?: boolean | null,
+  records: JsonValue[],
+  total?: number | string | null,
+  type?: string | null,
+  warning?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHosts
+
+`infrastructure.listHosts`
+
+List Hosts for Infra Monitoring.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.infrastructure.listHosts({
+	body: { end: 1, limit: 1, start: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end: number,
+  filter?: {
+    expression?: string,
+    filterByStatus?: active | inactive | ""
+  },
+  groupBy?: {
+    description?: string,
+    fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+    fieldDataType?: string | bool | float64 | int64 | number | "",
+    name: string,
+    signal?: traces | logs | metrics | "",
+    unit?: string
+  }[] | null,
+  limit: number,
+  offset?: number,
+  orderBy?: {
+    direction?: asc | desc,
+    key?: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }
+  },
+  start: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTimeBeforeRetention?: boolean | null,
+  records: JsonValue[],
+  total?: number | string | null,
+  type?: string | null,
+  warning?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobs
+
+`infrastructure.listJobs`
+
+List Jobs for Infra Monitoring.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.infrastructure.listJobs({
+	body: { end: 1, limit: 1, start: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end: number,
+  filter?: {
+    expression?: string,
+    filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null
+  },
+  groupBy?: {
+    description?: string,
+    fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+    fieldDataType?: string | bool | float64 | int64 | number | "",
+    name: string,
+    signal?: traces | logs | metrics | "",
+    unit?: string
+  }[] | null,
+  limit: number,
+  offset?: number,
+  orderBy?: {
+    direction?: asc | desc,
+    key?: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }
+  },
+  start: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTimeBeforeRetention?: boolean | null,
+  records: JsonValue[],
+  total?: number | string | null,
+  type?: string | null,
+  warning?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNamespaces
+
+`infrastructure.listNamespaces`
+
+List Namespaces for Infra Monitoring.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.infrastructure.listNamespaces({
+	body: { end: 1, limit: 1, start: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end: number,
+  filter?: {
+    expression?: string,
+    filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null
+  },
+  groupBy?: {
+    description?: string,
+    fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+    fieldDataType?: string | bool | float64 | int64 | number | "",
+    name: string,
+    signal?: traces | logs | metrics | "",
+    unit?: string
+  }[] | null,
+  limit: number,
+  offset?: number,
+  orderBy?: {
+    direction?: asc | desc,
+    key?: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }
+  },
+  start: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTimeBeforeRetention?: boolean | null,
+  records: JsonValue[],
+  total?: number | string | null,
+  type?: string | null,
+  warning?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNodes
+
+`infrastructure.listNodes`
+
+List Nodes for Infra Monitoring.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.infrastructure.listNodes({
+	body: { end: 1, limit: 1, start: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end: number,
+  filter?: {
+    expression?: string,
+    filterByNodeReadiness?: (ready | not_ready | no_data)[] | null,
+    filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null
+  },
+  groupBy?: {
+    description?: string,
+    fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+    fieldDataType?: string | bool | float64 | int64 | number | "",
+    name: string,
+    signal?: traces | logs | metrics | "",
+    unit?: string
+  }[] | null,
+  limit: number,
+  offset?: number,
+  orderBy?: {
+    direction?: asc | desc,
+    key?: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }
+  },
+  start: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTimeBeforeRetention?: boolean | null,
+  records: JsonValue[],
+  total?: number | string | null,
+  type?: string | null,
+  warning?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPods
+
+`infrastructure.listPods`
+
+List Pods for Infra Monitoring.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.infrastructure.listPods({
+	body: { end: 1, limit: 1, start: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end: number,
+  filter?: {
+    expression?: string,
+    filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null
+  },
+  groupBy?: {
+    description?: string,
+    fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+    fieldDataType?: string | bool | float64 | int64 | number | "",
+    name: string,
+    signal?: traces | logs | metrics | "",
+    unit?: string
+  }[] | null,
+  limit: number,
+  offset?: number,
+  orderBy?: {
+    direction?: asc | desc,
+    key?: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }
+  },
+  start: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTimeBeforeRetention?: boolean | null,
+  records: JsonValue[],
+  total?: number | string | null,
+  type?: string | null,
+  warning?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatefulSets
+
+`infrastructure.listStatefulSets`
+
+List StatefulSets for Infra Monitoring.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.infrastructure.listStatefulSets({
+	body: { end: 1, limit: 1, start: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end: number,
+  filter?: {
+    expression?: string,
+    filterByPodStatus?: (pending | running | failed | unknown | crashloopbackoff | imagepullbackoff | errimagepull | createcontainerconfigerror | containercreating | oomkilled | completed | error | containercannotrun | evicted | nodeaffinity | nodelost | shutdown | unexpectedadmissionerror | no_data)[] | null
+  },
+  groupBy?: {
+    description?: string,
+    fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+    fieldDataType?: string | bool | float64 | int64 | number | "",
+    name: string,
+    signal?: traces | logs | metrics | "",
+    unit?: string
+  }[] | null,
+  limit: number,
+  offset?: number,
+  orderBy?: {
+    direction?: asc | desc,
+    key?: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }
+  },
+  start: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTimeBeforeRetention?: boolean | null,
+  records: JsonValue[],
+  total?: number | string | null,
+  type?: string | null,
+  warning?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVolumes
+
+`infrastructure.listVolumes`
+
+List Volumes for Infra Monitoring.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.infrastructure.listVolumes({
+	body: { end: 1, limit: 1, start: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end: number,
+  filter?: {
+    expression?: string
+  },
+  groupBy?: {
+    description?: string,
+    fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+    fieldDataType?: string | bool | float64 | int64 | number | "",
+    name: string,
+    signal?: traces | logs | metrics | "",
+    unit?: string
+  }[] | null,
+  limit: number,
+  offset?: number,
+  orderBy?: {
+    direction?: asc | desc,
+    key?: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }
+  },
+  start: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTimeBeforeRetention?: boolean | null,
+  records: JsonValue[],
+  total?: number | string | null,
+  type?: string | null,
+  warning?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

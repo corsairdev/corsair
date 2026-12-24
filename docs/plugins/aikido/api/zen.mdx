@@ -1,0 +1,735 @@
+---
+title: "Aikido Security API: Zen"
+sidebarTitle: "Zen"
+description: "Aikido Security API reference for Zen: 17 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createApp
+
+`zen.createApp`
+
+Create a new Zen app Store the issued token now. Requires firewall:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.zen.createApp({
+	body: { name: 'Webshop', environment: 'production', repo_id: 42 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  environment: string,
+  repo_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteApp
+
+`zen.deleteApp`
+
+Delete a Zen app Requires firewall:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.zen.deleteApp({ app_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getApp
+
+`zen.getApp`
+
+Get a Zen app Requires firewall:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.zen.getApp({ app_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## getBotLists
+
+`zen.getBotLists`
+
+Get the bot lists configuration for an app Requires firewall:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.zen.getBotLists({ app_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## getCountries
+
+`zen.getCountries`
+
+Get the country-based IP blocking configuration for an app Requires firewall:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.zen.getCountries({ app_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## getEvent
+
+`zen.getEvent`
+
+Read a Zen event ID, kind and timestamp. Request data is excluded. Requires firewall:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.zen.getEvent({ app_id: 1, event_id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `event_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `number \| string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `received_at` | `number` | Yes | — |
+
+
+
+---
+
+## getIpLists
+
+`zen.getIpLists`
+
+Get the IP lists configuration for an app including known threat actors and Tor settings Requires firewall:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.zen.getIpLists({ app_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## listApps
+
+`zen.listApps`
+
+List Zen apps Requires firewall:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.zen.listApps({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listZenUsers
+
+`zen.listZenUsers`
+
+List the users for a Zen app Requires firewall:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.zen.listZenUsers({ app_id: 1, page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## rotateAppToken
+
+`zen.rotateAppToken`
+
+creates a new token and revokes the current token if it exists for a Zen app Store the issued token now. Requires firewall:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.zen.rotateAppToken({ app_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateApp
+
+`zen.updateApp`
+
+update an existing Zen app Requires firewall:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.zen.updateApp({
+	app_id: 1,
+	body: { name: 'Webshop staging', environment: 'staging' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  environment: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateBlocking
+
+`zen.updateBlocking`
+
+Enable or disable blocking mode for a Zen app Requires firewall:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.zen.updateBlocking({
+	service_id: 1,
+	body: { block: true, disable_minimum_wait_check: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  block: boolean,
+  disable_minimum_wait_check?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateBotLists
+
+`zen.updateBotLists`
+
+Update the bot lists configuration for an app Replaces all bot subscriptions. Requires firewall:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.zen.updateBotLists({
+	app_id: 1,
+	body: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code?: string,
+  mode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCountries
+
+`zen.updateCountries`
+
+Update the country-based IP blocking configuration for an app Requires firewall:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.zen.updateCountries({
+	app_id: 1,
+	body: {
+		mode: 'block',
+		list: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mode: string,
+  list: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateIpBlocklist
+
+`zen.updateIpBlocklist`
+
+Set the custom IP blocklist for an app. This will replace the existing blocklist with the new one. Requires firewall:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.zen.updateIpBlocklist({
+	app_id: 1,
+	body: {
+		ip_addresses: ['198.51.100.1', '192.0.2.0/24'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ip_addresses: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateIpLists
+
+`zen.updateIpLists`
+
+Update the IP lists configuration for an app including known threat actors and Tor settings. This endpoint supports partial updates - only include the properties you want to modify. Omitted properties will remain unchanged. Requires firewall:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.zen.updateIpLists({
+	app_id: 1,
+	body: {
+		known_threat_actors: [{ code: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  known_threat_actors?: {
+    code?: string,
+    mode?: string
+  }[],
+  tor?: {
+    mode?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateUser
+
+`zen.updateUser`
+
+update blocking status of a user Requires firewall:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.zen.updateUser({
+	app_id: 1,
+	user_id: 'sample',
+	body: { block: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number \| string` | Yes | — |
+| `user_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  block: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

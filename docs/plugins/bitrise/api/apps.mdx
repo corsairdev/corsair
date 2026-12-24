@@ -1,0 +1,740 @@
+---
+title: "Bitrise API: Apps"
+sidebarTitle: "Apps"
+description: "Bitrise API reference for Apps: 16 `bitrise.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrise API reference](/plugins/bitrise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`apps.delete`
+
+Deletes an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.apps.delete({ 'app-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+
+
+
+---
+
+## editDetails
+
+`apps.editDetails`
+
+Change an app title or default branch without changing repository access.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrise.api.apps.editDetails({
+	'app-slug': 'sample',
+	body: { title: 'iOS client' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  default_branch?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`apps.get`
+
+Get a specific app.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.apps.get({ 'app-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar_url?: string | null,
+  is_disabled?: boolean | null,
+  is_github_checks_enabled?: boolean | null,
+  is_public?: boolean | null,
+  owner?: {
+    name?: string | null
+  } | null,
+  project_id?: string | number | null,
+  project_type?: string | null,
+  provider?: string | null,
+  repo_owner?: string | null,
+  repo_slug?: string | null,
+  repo_url?: string | null,
+  slug?: string | null,
+  status?: number | string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apps.list`
+
+Get list of the apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.apps.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_by` | `last_build_at \| created_at` | No | — |
+| `next` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `title` | `string` | No | — |
+| `project_type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slug: string,
+  title?: string | null,
+  project_id?: string | number | null,
+  project_type?: string | null,
+  status?: number | string | null,
+  is_public?: boolean | null,
+  repo_url?: string | null,
+  repo_slug?: string | null,
+  repo_owner?: string | null,
+  provider?: string | null,
+  owner?: {
+    name?: string | null,
+    slug?: string | null,
+    account_type?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  page_item_limit?: number | string | null,
+  total_item_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBranch
+
+`apps.listBranch`
+
+List the branches with existing builds of an app's repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.apps.listBranch({ 'app-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | — |
+
+
+
+---
+
+## listByOrganization
+
+`apps.listByOrganization`
+
+Get list of the apps for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.apps.listByOrganization({ 'org-slug': 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org-slug` | `string \| number` | Yes | — |
+| `sort_by` | `last_build_at \| created_at` | No | — |
+| `next` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `title` | `string` | No | — |
+| `project_type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slug: string,
+  title?: string | null,
+  project_id?: string | number | null,
+  project_type?: string | null,
+  status?: number | string | null,
+  is_public?: boolean | null,
+  repo_url?: string | null,
+  repo_slug?: string | null,
+  repo_owner?: string | null,
+  provider?: string | null,
+  owner?: {
+    name?: string | null,
+    slug?: string | null,
+    account_type?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  page_item_limit?: number | string | null,
+  total_item_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByUser
+
+`apps.listByUser`
+
+Get list of the apps for a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.apps.listByUser({ 'user-slug': 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user-slug` | `string \| number` | Yes | — |
+| `sort_by` | `last_build_at \| created_at` | No | — |
+| `next` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `title` | `string` | No | — |
+| `project_type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slug: string,
+  title?: string | null,
+  project_id?: string | number | null,
+  project_type?: string | null,
+  status?: number | string | null,
+  is_public?: boolean | null,
+  repo_url?: string | null,
+  repo_slug?: string | null,
+  repo_owner?: string | null,
+  provider?: string | null,
+  owner?: {
+    name?: string | null,
+    slug?: string | null,
+    account_type?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  page_item_limit?: number | string | null,
+  total_item_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryRoles
+
+`apps.queryRoles`
+
+Lists group roles for an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.apps.queryRoles({ 'app-slug': 'sample', 'role-name': 'admin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `role-name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `string[] \| null` | No | — |
+
+
+
+---
+
+## removeRepositoryAuthorization
+
+`apps.removeRepositoryAuthorization`
+
+Remove repository authorization of an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.apps.removeRepositoryAuthorization({ 'app-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeServiceCredentialUser
+
+`apps.removeServiceCredentialUser`
+
+Remove service credential user of an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.apps.removeServiceCredentialUser({ 'app-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setChangeConnectionType
+
+`apps.setChangeConnectionType`
+
+Change the connection type of an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.apps.setChangeConnectionType({
+	'app-slug': 'sample',
+	body: { connection_type: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  connection_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`apps.update`
+
+Updates an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.apps.update({
+	'app-slug': 'sample',
+	body: { apple_api_credential_slug: 'sample', apple_credential_user_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  apple_api_credential_slug?: string,
+  apple_credential_user_id?: number | string,
+  apple_credential_user_slug?: string,
+  default_branch?: string,
+  is_public?: boolean,
+  repository_url?: string,
+  services_credential_user_id?: number | string,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## updateGitHubConnection
+
+`apps.updateGitHubConnection`
+
+Change Github app connection configuration of an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.apps.updateGitHubConnection({
+	'app-slug': 'sample',
+	body: { use_full_permission_set: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  use_full_permission_set: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateLinkedRepositories
+
+`apps.updateLinkedRepositories`
+
+Change the linked repositories of a Github app connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.apps.updateLinkedRepositories({
+	'app-slug': 'sample',
+	body: {
+		repositories: ['sample'],
+		unlimited_repo_access: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  repositories?: string[],
+  unlimited_repo_access?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateNotifications
+
+`apps.updateNotifications`
+
+Updates the app's notification settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrise.api.apps.updateNotifications({
+	'app-slug': 'sample',
+	body: { on_failure: 'sample', on_success: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  on_failure?: string,
+  on_success?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+
+
+
+---
+
+## updateRoles
+
+`apps.updateRoles`
+
+Replaces group roles for an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.apps.updateRoles({
+	'app-slug': 'sample',
+	'role-name': 'admin',
+	body: {
+		groups: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `role-name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  groups?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `string[] \| null` | No | — |
+
+
+
+---
+
