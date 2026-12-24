@@ -1,0 +1,590 @@
+---
+title: "Kraken API: Markets"
+sidebarTitle: "Markets"
+description: "Kraken API reference for Markets: 12 `kraken.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kraken API reference](/plugins/kraken/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAssetInfo
+
+`markets.getAssetInfo`
+
+Get information about the assets that are available for deposit, withdrawal, trading and earn.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.markets.getAssetInfo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `string` | No | — |
+| `aclass` | `currency \| tokenized_asset` | No | — |
+| `assetVersion` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `error` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+Record<string, {
+  aclass?: string | null,
+  altname?: string | null,
+  decimals?: string | number | null,
+  display_decimals?: string | number | null,
+  collateral_value?: string | number | null,
+  status?: string | null,
+  margin_rate?: string | number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroupedOrderBook
+
+`markets.getGroupedOrderBook`
+
+The GroupedBook endpoint aggregates the volume in the order book over a specified tick range.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.markets.getGroupedOrderBook({ pair: 'BTC/USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pair` | `string` | Yes | — |
+| `depth` | `number` | No | — |
+| `grouping` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `error` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  pair?: string | null,
+  grouping?: string | number | null,
+  bids?: {
+    price?: JsonValue | null,
+    qty?: JsonValue | null
+  }[] | null,
+  asks?: {
+    price?: JsonValue | null,
+    qty?: JsonValue | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLevel3OrderBook
+
+`markets.getLevel3OrderBook`
+
+Retrieve Level3 order book data, which provides individual order information at each price level.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.markets.getLevel3OrderBook({ pair: 'YFI/EUR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pair` | `string` | Yes | — |
+| `depth` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    pair?: string | null,
+    bids?: {
+      price?: JsonValue | null,
+      qty?: JsonValue | null,
+      order_id?: JsonValue | null,
+      timestamp?: JsonValue | null
+    }[] | null,
+    asks?: {
+      price?: JsonValue | null,
+      qty?: JsonValue | null,
+      order_id?: JsonValue | null,
+      timestamp?: JsonValue | null
+    }[] | null
+  },
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMaintenanceSchedule
+
+`markets.getMaintenanceSchedule`
+
+Get all scheduled maintenance events in the next 7-day window, ordered by `expected_start_utc` ascending.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.markets.getMaintenanceSchedule({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `error` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  events?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOHLCData
+
+`markets.getOHLCData`
+
+Get OHLC Data.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.markets.getOHLCData({ pair: 'XBTUSD', interval: 60 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pair` | `string` | Yes | — |
+| `assetVersion` | `number` | No | — |
+| `interval` | `number` | No | — |
+| `since` | `number` | No | — |
+| `asset_class` | `tokenized_asset \| synthetic_pair` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `error` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  last?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrderBook
+
+`markets.getOrderBook`
+
+Returns level 2 (L2) order book, which describes the individual price levels in the book with aggregated order quantities at each level.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.markets.getOrderBook({ pair: 'XBTUSD', count: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pair` | `string` | Yes | — |
+| `assetVersion` | `number` | No | — |
+| `count` | `number` | No | — |
+| `asset_class` | `tokenized_asset` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `error` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+Record<string, {
+  asks?: JsonValue[] | null,
+  bids?: JsonValue[] | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecentSpreads
+
+`markets.getRecentSpreads`
+
+Returns the last ~200 top-of-book spreads for a given pair.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.markets.getRecentSpreads({ pair: 'XBTUSD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pair` | `string` | Yes | — |
+| `assetVersion` | `number` | No | — |
+| `since` | `number` | No | — |
+| `asset_class` | `tokenized_asset` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `error` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  last?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecentTrades
+
+`markets.getRecentTrades`
+
+Returns the last 1000 trades by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.markets.getRecentTrades({ pair: 'XBTUSD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pair` | `string` | Yes | — |
+| `assetVersion` | `number` | No | — |
+| `since` | `string` | No | — |
+| `count` | `number` | No | — |
+| `asset_class` | `tokenized_asset` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `error` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  last?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServerTime
+
+`markets.getServerTime`
+
+Get Server Time.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.markets.getServerTime({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `error` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  unixtime?: string | number | null,
+  rfc1123?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSystemStatus
+
+`markets.getSystemStatus`
+
+Get the current system status or trading mode, along with any scheduled maintenance or ongoing emergency advisories.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.markets.getSystemStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `error` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status?: string | null,
+  timestamp?: string | number | null,
+  upcoming_maintenance?: JsonValue[] | null,
+  emergency?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTickerInformation
+
+`markets.getTickerInformation`
+
+Get ticker information for all or requested markets.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.markets.getTickerInformation({ pair: 'XBTUSD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pair` | `string` | No | — |
+| `assetVersion` | `number` | No | — |
+| `asset_class` | `tokenized_asset \| forex` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `error` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+Record<string, {
+  a?: JsonValue[] | null,
+  b?: JsonValue[] | null,
+  c?: JsonValue[] | null,
+  v?: JsonValue[] | null,
+  p?: JsonValue[] | null,
+  t?: JsonValue[] | null,
+  l?: JsonValue[] | null,
+  h?: JsonValue[] | null,
+  o?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTradableAssetPairs
+
+`markets.getTradableAssetPairs`
+
+Get Tradable Asset Pairs.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.markets.getTradableAssetPairs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetVersion` | `number` | No | — |
+| `pair` | `string` | No | — |
+| `aclass_base` | `currency \| tokenized_asset` | No | — |
+| `info` | `info \| leverage \| fees \| margin` | No | — |
+| `country_code` | `string` | No | — |
+| `execution_venue` | `international \| bitnomial_exchange` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `error` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+Record<string, {
+  altname?: string | null,
+  wsname?: string | null,
+  aclass_base?: string | null,
+  base?: string | null,
+  aclass_quote?: string | null,
+  quote?: string | null,
+  execution_venue?: string | null,
+  lot?: string | null,
+  pair_decimals?: string | number | null,
+  cost_decimals?: string | number | null,
+  lot_decimals?: string | number | null,
+  lot_multiplier?: string | number | null,
+  leverage_buy?: JsonValue[] | null,
+  leverage_sell?: JsonValue[] | null,
+  fees?: JsonValue[] | null,
+  fees_maker?: JsonValue[] | null,
+  fee_volume_currency?: string | number | null,
+  margin_call?: string | number | null,
+  margin_stop?: string | number | null,
+  ordermin?: string | null,
+  costmin?: string | null,
+  tick_size?: string | number | null,
+  status?: string | null,
+  long_position_limit?: string | number | null,
+  short_position_limit?: string | number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

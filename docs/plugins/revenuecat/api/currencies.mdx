@@ -1,0 +1,652 @@
+---
+title: "RevenueCat API: Currencies"
+sidebarTitle: "Currencies"
+description: "RevenueCat API reference for Currencies: 11 `revenuecat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RevenueCat API reference](/plugins/revenuecat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`currencies.archive`
+
+Archive an in-app currency (virtual currency). Requires project_configuration:virtual_currencies:read_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revenuecat.api.currencies.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `virtual_currency_code` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `product_grants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_grants full type">
+
+```text
+{
+  object?: string | null,
+  product_ids?: string[] | null,
+  amount?: number | string | null,
+  trial_amount?: number | string | null,
+  expire_at_cycle_end?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`currencies.create`
+
+Create an in-app currency (virtual currency). Requires project_configuration:virtual_currencies:read_write.
+
+**Risk:** `write`
+
+```ts
+await corsair.revenuecat.api.currencies.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code: string,
+  name: string,
+  description?: string | null,
+  product_grants?: {
+    product_ids: string[],
+    amount: number,
+    trial_amount?: number | null,
+    expire_at_cycle_end?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `product_grants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_grants full type">
+
+```text
+{
+  object?: string | null,
+  product_ids?: string[] | null,
+  amount?: number | string | null,
+  trial_amount?: number | string | null,
+  expire_at_cycle_end?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransaction
+
+`currencies.createTransaction`
+
+Create an in-app currency (virtual currency) transaction. Requires customer_information:purchases:read_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revenuecat.api.currencies.createTransaction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `customer_id` | `string \| number` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `include_empty_balances` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  adjustments: Record<string, number>,
+  reference?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `next_page` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  object?: string | null,
+  currency_code?: string | null,
+  balance?: number | string | null,
+  description?: string | null | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`currencies.delete`
+
+Delete an in-app currency (virtual currency). This removes the record. Requires project_configuration:virtual_currencies:read_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revenuecat.api.currencies.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `virtual_currency_code` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `deleted_at` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## editDetails
+
+`currencies.editDetails`
+
+Edit only name, description on this virtual currency. Requires project_configuration:virtual_currencies:read_write.
+
+**Risk:** `write`
+
+```ts
+await corsair.revenuecat.api.currencies.editDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `virtual_currency_code` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `product_grants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_grants full type">
+
+```text
+{
+  object?: string | null,
+  product_ids?: string[] | null,
+  amount?: number | string | null,
+  trial_amount?: number | string | null,
+  expire_at_cycle_end?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`currencies.get`
+
+Get an in-app currency (virtual currency). Requires project_configuration:virtual_currencies:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.revenuecat.api.currencies.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `virtual_currency_code` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `product_grants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_grants full type">
+
+```text
+{
+  object?: string | null,
+  product_ids?: string[] | null,
+  amount?: number | string | null,
+  trial_amount?: number | string | null,
+  expire_at_cycle_end?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`currencies.list`
+
+Get a list of in-app currencies (virtual currencies). Requires project_configuration:virtual_currencies:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.revenuecat.api.currencies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `starting_after` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `next_page` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  state?: string | null,
+  object?: string | null,
+  project_id?: string | number | null,
+  code?: string | null,
+  name?: string | null,
+  created_at?: number | string | null,
+  description?: string | null | null,
+  product_grants?: {
+    object?: string | null,
+    product_ids?: string[] | null,
+    amount?: number | string | null,
+    trial_amount?: number | string | null,
+    expire_at_cycle_end?: boolean | null
+  }[] | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBalances
+
+`currencies.listBalances`
+
+Get a list of customer's in-app currency (virtual currency) balances. Requires customer_information:purchases:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.revenuecat.api.currencies.listBalances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `customer_id` | `string \| number` | Yes | — |
+| `include_empty_balances` | `boolean` | No | — |
+| `starting_after` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `next_page` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  object?: string | null,
+  currency_code?: string | null,
+  balance?: number | string | null,
+  description?: string | null | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`currencies.unarchive`
+
+Unarchive an in-app currency (virtual currency). Requires project_configuration:virtual_currencies:read_write.
+
+**Risk:** `write`
+
+```ts
+await corsair.revenuecat.api.currencies.unarchive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `virtual_currency_code` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `product_grants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_grants full type">
+
+```text
+{
+  object?: string | null,
+  product_ids?: string[] | null,
+  amount?: number | string | null,
+  trial_amount?: number | string | null,
+  expire_at_cycle_end?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`currencies.update`
+
+Change the currency and its product grants. Include all grants to keep. Requires project_configuration:virtual_currencies:read_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revenuecat.api.currencies.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `virtual_currency_code` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  product_grants?: {
+    product_ids: string[],
+    amount: number,
+    trial_amount?: number | null,
+    expire_at_cycle_end?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `product_grants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_grants full type">
+
+```text
+{
+  object?: string | null,
+  product_ids?: string[] | null,
+  amount?: number | string | null,
+  trial_amount?: number | string | null,
+  expire_at_cycle_end?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBalance
+
+`currencies.updateBalance`
+
+Update an in-app currency (virtual currency) balance without creating a transaction. Requires customer_information:purchases:read_write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revenuecat.api.currencies.updateBalance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `customer_id` | `string \| number` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `include_empty_balances` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  adjustments: Record<string, number>,
+  reference?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `next_page` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  object?: string | null,
+  currency_code?: string | null,
+  balance?: number | string | null,
+  description?: string | null | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
