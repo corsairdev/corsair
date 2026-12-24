@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { setFileSink } from 'corsair/http';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { createDocument, WordDocument } from './docx';
 import { word } from './index';
@@ -255,6 +256,62 @@ describe('files.edit', () => {
 				],
 			}),
 		).rejects.toThrow('Put this delete before it');
+	});
+
+	it('refuses that delete also when another edit evened out the count', async () => {
+		await expect(
+			api().edit({
+				file: given(createDocument('A\n\nB\n\nC\n\nD')),
+				edits: [
+					{
+						action: 'insertContent',
+						position: 'after',
+						block: 0,
+						markdown: 'X',
+					},
+					{ action: 'deleteBlocks', fromBlock: 1 },
+					{ action: 'deleteBlocks', fromBlock: 0, toBlock: 2 },
+				],
+			}),
+		).rejects.toThrow('Edit 3 (deleteBlocks) failed');
+	});
+
+	it('refuses an insert after a deleted block, also after an earlier insert there', async () => {
+		await expect(
+			api().edit({
+				file: given(createDocument('A\n\nB')),
+				edits: [
+					{
+						action: 'insertContent',
+						position: 'after',
+						block: 0,
+						markdown: 'X',
+					},
+					{ action: 'deleteBlocks', fromBlock: 0 },
+					{
+						action: 'insertContent',
+						position: 'after',
+						block: 0,
+						markdown: 'Y',
+					},
+				],
+			}),
+		).rejects.toThrow('deleted block 0');
+	});
+
+	it('fails when the host can not store the new file', async () => {
+		const file = offer();
+		setFileSink(() => () => null, { inlineMaxBytes: 10 });
+		try {
+			await expect(
+				api().edit({
+					file,
+					edits: [{ action: 'replaceText', find: '500', replace: '600' }],
+				}),
+			).rejects.toThrow('could not be stored or returned');
+		} finally {
+			setFileSink(() => undefined);
+		}
 	});
 
 	it('says which edit failed, with the numbers the caller knows', async () => {

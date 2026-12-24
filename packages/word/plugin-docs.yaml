@@ -10,7 +10,7 @@ overviewNote: |
 
   New content is Markdown: headings use the document's own heading styles, lists get Word numbering, and tables become Word tables. Documents up to 10 MB are edited; documents.download and documents.exportPdf take documents up to 50 MB. The plugin asks for Files.ReadWrite, the signed-in user's own files, which work and personal accounts can both approve. Documents in SharePoint libraries or shared with you are not reached yet.
 
-  A file that is not in OneDrive needs no Microsoft sign-in. files.read, files.create and files.edit take a .docx as a fileId or a link and return a new file. files.edit takes a list of edits and applies all of them or none. Its block numbers are the ones files.read gave, even after an edit in the list adds or deletes blocks. They can't make a PDF: that is Microsoft's converter, so upload the file with documents.upload and use documents.exportPdf.
+  A file that is not in OneDrive needs no Microsoft sign-in. files.read takes a .docx and returns its numbered paragraphs and tables, its comments and its placeholders. files.create takes Markdown and returns a new .docx. files.edit takes a .docx and a list of edits, applies all of them or none, and returns a new .docx. The file is a link or, on Corsair's hosted connection, a fileId. Its block numbers are the ones files.read gave, even after an edit in the list adds or deletes blocks. They can't make a PDF: that is Microsoft's converter, so upload the file with documents.upload and use documents.exportPdf.
 examples:
   read:
     path: documents.read
@@ -61,8 +61,8 @@ apiExamples:
   comments.add:
     call: "{ itemId: 'item-id', block: 2, anchorText: '14%', comment: 'Source for this figure?' }"
   files.read:
-    call: "{ file: 'file_abc123' }"
+    call: "{ file: 'https://example.com/offer.docx' }"
   files.create:
     call: "{ filename: 'Q3 summary', markdown: '# Q3 summary\\n\\nRevenue grew **12%**.' }"
   files.edit:
-    call: "{ file: 'file_abc123', edits: [{ action: 'fillTemplate', values: { name: 'Ana Silva' } }, { action: 'updateCell', table: 4, row: 1, column: 2, text: '$2.9M' }, { action: 'addComment', block: 2, comment: 'Source for this figure?' }] }"
+    call: "{ file: 'https://example.com/offer.docx', edits: [{ action: 'fillTemplate', values: { name: 'Ana Silva' } }, { action: 'updateCell', table: 4, row: 1, column: 2, text: '$2.9M' }, { action: 'addComment', block: 2, comment: 'Source for this figure?' }] }"

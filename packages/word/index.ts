@@ -324,8 +324,7 @@ export function word<const T extends WordPluginOptions>(
 		},
 		keyBuilder: async (ctx: WordKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			// files.* works on the file it is given and never calls Microsoft, so it
-			// runs with no account, and with any number of them.
+			// files.* works on the file it is given and never calls Microsoft, so it needs no account.
 			if (ctx.meteredOperationId?.startsWith('files.')) return '';
 			// Before `key`: a one-click account never runs as the owner of a static token.
 			// Core leaves ctx.authType out when it has no account storage.

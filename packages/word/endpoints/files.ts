@@ -32,12 +32,21 @@ async function openFile(input: FilesReadInput['file']) {
 const docxName = (name: string) =>
 	/\.docx$/i.test(name) ? name : `${name}.docx`;
 
-const fileOutput = (bytes: Uint8Array, filename: string) =>
-	toFileOutput(bytes, DOCX_MIME, {
+function fileOutput(bytes: Uint8Array, filename: string) {
+	const file = toFileOutput(bytes, DOCX_MIME, {
 		filename,
 		// Without a host's file store the document comes back inline.
 		maxBytes: MAX_DOCX_BYTES,
 	});
+	// The new document exists nowhere else, so one that can't be handed over is a failure.
+	if (file.contentOmitted) {
+		throw new WordAPIError(
+			`The document was made (${bytes.byteLength} bytes) but could not be stored or returned. Try again.`,
+			'not_delivered',
+		);
+	}
+	return file;
+}
 
 export const read: WordEndpoints['filesRead'] = async (_ctx, input) => {
 	try {
@@ -114,14 +123,15 @@ function applyEdits(doc: WordDocument, list: FileEdit[]): FileEditResult[] {
 				: 'at' in place && place.at === 'start'
 					? 'start'
 					: undefined;
-		const last = key === undefined ? undefined : inserted.get(key);
-		const at = last
-			? { after: indexOf(last) }
-			: 'after' in place
+		// Looked up first, so a block that is gone is refused after another insert there too.
+		const asked =
+			'after' in place
 				? { after: now(place.after) }
 				: 'before' in place
 					? { before: now(place.before) }
 					: place;
+		const last = key === undefined ? undefined : inserted.get(key);
+		const at = last ? { after: indexOf(last) } : asked;
 		const nodes = edits.insertMarkdown(doc, edit.markdown, at);
 		if (key !== undefined) {
 			const added = new Set(nodes);
@@ -136,7 +146,13 @@ function applyEdits(doc: WordDocument, list: FileEdit[]): FileEditResult[] {
 	): Edited<{ deleted: number }> => {
 		const to = edit.toBlock ?? edit.fromBlock;
 		const range = { fromBlock: now(edit.fromBlock), toBlock: now(to) };
-		if (range.toBlock - range.fromBlock !== to - edit.fromBlock) {
+		const held = given.slice(edit.fromBlock, to + 1);
+		const found = doc.blocks().slice(range.fromBlock, range.toBlock + 1);
+		// Block by block: one added and one deleted would leave the length the same.
+		if (
+			found.length !== held.length ||
+			found.some((b, i) => b.el !== held[i]?.el)
+		) {
 			throw new WordAPIError(
 				'An earlier edit in this list added or deleted blocks inside that range. Put this delete before it.',
 				'invalid',
