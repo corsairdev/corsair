@@ -170,7 +170,11 @@ export async function send(
 		throw new Error(
 			'TeamUp ' + id + ' returned an unreadable reply.' + warning,
 		);
-	if (id === 'kisi.getConfig' && value && typeof value === 'object') {
+	if (
+		(id === 'kisi.getConfig' || id === 'kisi.setKey') &&
+		value &&
+		typeof value === 'object'
+	) {
 		// The reply repeats the door system's API key.
 		const { api_key: _, ...rest } = value as Record<string, unknown>;
 		return rest;
