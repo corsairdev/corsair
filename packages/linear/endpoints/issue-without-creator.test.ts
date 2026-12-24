@@ -24,7 +24,9 @@ const issue = (id: string, creator: { id: string; name: string } | null) => ({
 
 describe('an issue without a creator', () => {
 	const saved: string[] = [];
-	// Refuses what the plugin's table refuses, as core does before it saves.
+	// The cast is safe: list and get read only these three fields, and a full
+	// context would need a database and every other table's client. The upsert
+	// refuses what the plugin's table refuses, as core does before it saves.
 	const ctx = {
 		key: 'test-key',
 		options: {},
@@ -36,7 +38,7 @@ describe('an issue without a creator', () => {
 				},
 			},
 		},
-	} as unknown as Parameters<typeof list>[0]; // only what these two read
+	} as unknown as Parameters<typeof list>[0];
 	const originalFetch = global.fetch;
 	const answer = (data: object) => {
 		global.fetch = jest.fn(
