@@ -1,0 +1,448 @@
+---
+title: "Invoice Ninja API: Schedules"
+sidebarTitle: "Schedules"
+description: "Invoice Ninja API reference for Schedules: 7 `invoiceninja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`schedules.archive`
+
+Archives scheduled emails. They leave the lists and keep their data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.schedules.archive({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`schedules.create`
+
+Schedules an email: statements for clients, a report for your team, or one document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.schedules.create({ template: 'email_statement', next_run: '2026-12-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `template` | `email_statement \| email_report \| email_record` | Yes | email_statement sends clients their statement, email_report sends a report to your team, email_record sends one document |
+| `next_run` | `string` | Yes | First day it runs. Today or later. As 2026-12-31 |
+| `frequency_id` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| 10 \| 11 \| 12` | No | 1 daily, 2 weekly, 3 two weeks, 4 four weeks, 5 monthly, 6 two months, 7 three months, 8 four months, 9 six months, 10 yearly, 11 two years, 12 three years |
+| `remaining_cycles` | `number` | No | How many more times. -1 has no end |
+| `is_paused` | `boolean` | No | — |
+| `parameters` | `object` | No | What to send |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  clients?: string[],
+  date_range?: last7_days | last30_days | last365_days | this_month | last_month | this_quarter | last_quarter | this_year | last_year | all_time | custom,
+  start_date?: string,
+  end_date?: string,
+  entity?: invoice | quote | credit | purchase_order,
+  entity_id?: string | number,
+  report_name?: ar_detailed | ar_summary | client_balance | tax_summary | profitloss | client_sales | user_sales | product_sales | clients | client_contacts | credits | documents | expenses | invoices | invoice_items | quotes | quote_items | recurring_invoices | payments | products | tasks,
+  status?: string,
+  show_payments_table?: boolean,
+  show_credits_table?: boolean,
+  show_aging_table?: boolean,
+  report_keys?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  frequency_id?: string | number | null,
+  next_run?: string | number | null,
+  template?: string | number | null,
+  is_paused?: boolean | number | string | null,
+  parameters?: JsonValue | null,
+  remaining_cycles?: number | string | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`schedules.delete`
+
+Deletes scheduled emails. schedules.restore brings them back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.schedules.delete({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`schedules.get`
+
+Gets one scheduled email.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.schedules.get({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  frequency_id?: string | number | null,
+  next_run?: string | number | null,
+  template?: string | number | null,
+  is_paused?: boolean | number | string | null,
+  parameters?: JsonValue | null,
+  remaining_cycles?: number | string | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`schedules.list`
+
+Lists scheduled emails, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.schedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 20 without it |
+| `status` | `(active \| archived \| deleted)[]` | No | Only active ones without it |
+| `sort` | `string` | No | Column and direction, such as next_run\|asc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  frequency_id?: string | number | null,
+  next_run?: string | number | null,
+  template?: string | number | null,
+  is_paused?: boolean | number | string | null,
+  parameters?: JsonValue | null,
+  remaining_cycles?: number | string | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`schedules.restore`
+
+Brings back archived or deleted scheduled emails. They send again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.schedules.restore({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`schedules.update`
+
+Changes a scheduled email. Fields you leave out keep their value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.schedules.update({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `name` | `string` | No | — |
+| `template` | `email_statement \| email_report \| email_record` | No | email_statement sends clients their statement, email_report sends a report to your team, email_record sends one document |
+| `next_run` | `string` | No | First day it runs. Today or later. As 2026-12-31 |
+| `frequency_id` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| 10 \| 11 \| 12` | No | 1 daily, 2 weekly, 3 two weeks, 4 four weeks, 5 monthly, 6 two months, 7 three months, 8 four months, 9 six months, 10 yearly, 11 two years, 12 three years |
+| `remaining_cycles` | `number` | No | How many more times. -1 has no end |
+| `is_paused` | `boolean` | No | — |
+| `parameters` | `object` | No | What to send. Replaces all parameters |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  clients?: string[],
+  date_range?: last7_days | last30_days | last365_days | this_month | last_month | this_quarter | last_quarter | this_year | last_year | all_time | custom,
+  start_date?: string,
+  end_date?: string,
+  entity?: invoice | quote | credit | purchase_order,
+  entity_id?: string | number,
+  report_name?: ar_detailed | ar_summary | client_balance | tax_summary | profitloss | client_sales | user_sales | product_sales | clients | client_contacts | credits | documents | expenses | invoices | invoice_items | quotes | quote_items | recurring_invoices | payments | products | tasks,
+  status?: string,
+  show_payments_table?: boolean,
+  show_credits_table?: boolean,
+  show_aging_table?: boolean,
+  report_keys?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  frequency_id?: string | number | null,
+  next_run?: string | number | null,
+  template?: string | number | null,
+  is_paused?: boolean | number | string | null,
+  parameters?: JsonValue | null,
+  remaining_cycles?: number | string | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

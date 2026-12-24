@@ -1,0 +1,665 @@
+---
+title: "Invoice Ninja API: Projects"
+sidebarTitle: "Projects"
+description: "Invoice Ninja API reference for Projects: 8 `invoiceninja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`projects.archive`
+
+Archives projects. They leave the lists and keep their data.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.projects.archive({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`projects.create`
+
+Adds a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.projects.create({ name: 'Example', client_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `client_id` | `string \| number` | Yes | It cannot be changed later |
+| `task_rate` | `number` | No | Per hour |
+| `due_date` | `string` | No | Deadline. As 2026-12-31 |
+| `budgeted_hours` | `number` | No | — |
+| `budgeted_amount` | `number` | No | — |
+| `public_notes` | `string` | No | — |
+| `private_notes` | `string` | No | — |
+| `color` | `string` | No | Such as #2f80ed |
+| `number` | `string` | No | — |
+| `assigned_user_id` | `string \| number` | No | — |
+| `tags` | `string[]` | No | Tag ids from tags.list. Replaces the tags it has |
+| `custom_value1` | `string` | No | — |
+| `custom_value2` | `string` | No | — |
+| `custom_value3` | `string` | No | — |
+| `custom_value4` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  name?: string | number | null,
+  number?: string | number | null,
+  task_rate?: number | string | null,
+  due_date?: string | number | null,
+  private_notes?: string | number | null,
+  public_notes?: string | number | null,
+  budgeted_hours?: number | string | null,
+  budgeted_amount?: number | string | null,
+  current_hours?: number | string | null,
+  color?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  client?: JsonValue | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Deletes projects. projects.restore brings them back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.projects.delete({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## draftInvoice
+
+`projects.draftInvoice`
+
+Works out an invoice for the tasks and expenses of projects of one client that were not billed yet. Nothing is saved: pass client_id and line_items to invoices.create.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.projects.draftInvoice({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  project_id?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  design_id?: string | number | null,
+  location_id?: string | number | null,
+  amount?: number | string | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  po_number?: string | number | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  last_sent_date?: string | number | null,
+  terms?: string | number | null,
+  public_notes?: string | number | null,
+  private_notes?: string | number | null,
+  footer?: string | number | null,
+  discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  partial?: number | string | null,
+  partial_due_date?: string | number | null,
+  uses_inclusive_taxes?: boolean | number | string | null,
+  tax_name1?: string | number | null,
+  tax_rate1?: number | string | null,
+  tax_name2?: string | number | null,
+  tax_rate2?: number | string | null,
+  tax_name3?: string | number | null,
+  tax_rate3?: number | string | null,
+  total_taxes?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  custom_surcharge1?: number | string | null,
+  custom_surcharge2?: number | string | null,
+  custom_surcharge3?: number | string | null,
+  custom_surcharge4?: number | string | null,
+  exchange_rate?: number | string | null,
+  line_items?: {
+    quantity?: number | string | null,
+    cost?: number | string | null,
+    product_key?: string | number | null,
+    notes?: string | number | null,
+    discount?: number | string | null,
+    is_amount_discount?: boolean | number | string | null,
+    tax_name1?: string | number | null,
+    tax_rate1?: number | string | null,
+    tax_name2?: string | number | null,
+    tax_rate2?: number | string | null,
+    tax_name3?: string | number | null,
+    tax_rate3?: number | string | null,
+    line_total?: number | string | null,
+    gross_line_total?: number | string | null,
+    tax_amount?: number | string | null,
+    date?: string | number | null,
+    type_id?: string | number | null,
+    tax_id?: string | number | null,
+    task_id?: string | number | null,
+    expense_id?: string | number | null
+  }[] | null,
+  invitations?: {
+    id?: string | number | null,
+    client_contact_id?: string | number | null,
+    vendor_contact_id?: string | number | null,
+    link?: string | number | null,
+    sent_date?: string | number | null,
+    viewed_date?: string | number | null,
+    opened_date?: string | number | null,
+    email_status?: string | number | null,
+    email_error?: string | number | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null,
+  reminder1_sent?: string | number | null,
+  reminder2_sent?: string | number | null,
+  reminder3_sent?: string | number | null,
+  reminder_last_sent?: string | number | null,
+  next_send_date?: string | number | null,
+  recurring_id?: string | number | null,
+  subscription_id?: string | number | null,
+  auto_bill_enabled?: boolean | number | string | null,
+  has_tasks?: boolean | number | string | null,
+  has_expenses?: boolean | number | string | null,
+  client?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Gets one project.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.projects.get({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `include` | `(client \| tasks \| invoices \| expenses \| quotes)[]` | No | Records to send along |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  name?: string | number | null,
+  number?: string | number | null,
+  task_rate?: number | string | null,
+  due_date?: string | number | null,
+  private_notes?: string | number | null,
+  public_notes?: string | number | null,
+  budgeted_hours?: number | string | null,
+  budgeted_amount?: number | string | null,
+  current_hours?: number | string | null,
+  color?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  client?: JsonValue | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+Lists projects, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 20 without it |
+| `filter` | `string` | No | Text to look for in its main fields |
+| `status` | `(active \| archived \| deleted)[]` | No | Only active ones without it |
+| `sort` | `string` | No | Column and direction, such as name\|asc |
+| `client_id` | `string \| number` | No | Only of this client |
+| `number` | `string` | No | Exact number |
+| `tag_ids` | `(string \| number)[]` | No | With one of these tags |
+| `updated_at` | `number` | No | Changed since this Unix time in seconds |
+| `created_between` | `string` | No | Two days, such as 2026-01-01,2026-01-31 |
+| `include` | `(client \| tasks \| invoices \| expenses \| quotes)[]` | No | Records to send along |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  name?: string | number | null,
+  number?: string | number | null,
+  task_rate?: number | string | null,
+  due_date?: string | number | null,
+  private_notes?: string | number | null,
+  public_notes?: string | number | null,
+  budgeted_hours?: number | string | null,
+  budgeted_amount?: number | string | null,
+  current_hours?: number | string | null,
+  color?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  client?: JsonValue | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`projects.restore`
+
+Brings back archived or deleted projects.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.projects.restore({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Changes a project. Fields you leave out keep their value.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.projects.update({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `name` | `string` | No | — |
+| `task_rate` | `number` | No | Per hour |
+| `due_date` | `string` | No | Deadline. As 2026-12-31 |
+| `budgeted_hours` | `number` | No | — |
+| `budgeted_amount` | `number` | No | — |
+| `public_notes` | `string` | No | — |
+| `private_notes` | `string` | No | — |
+| `color` | `string` | No | Such as #2f80ed |
+| `number` | `string` | No | — |
+| `assigned_user_id` | `string \| number` | No | — |
+| `tags` | `string[]` | No | Tag ids from tags.list. Replaces the tags it has |
+| `custom_value1` | `string` | No | — |
+| `custom_value2` | `string` | No | — |
+| `custom_value3` | `string` | No | — |
+| `custom_value4` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  name?: string | number | null,
+  number?: string | number | null,
+  task_rate?: number | string | null,
+  due_date?: string | number | null,
+  private_notes?: string | number | null,
+  public_notes?: string | number | null,
+  budgeted_hours?: number | string | null,
+  budgeted_amount?: number | string | null,
+  current_hours?: number | string | null,
+  color?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  client?: JsonValue | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

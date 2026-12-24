@@ -1,0 +1,1962 @@
+---
+title: "Invoice Ninja API: Invoices"
+sidebarTitle: "Invoices"
+description: "Invoice Ninja API reference for Invoices: 19 `invoiceninja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`invoices.archive`
+
+Archives invoices. They leave the lists and keep their data. Reminders and automatic charges for them stop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.invoices.archive({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## autoBill
+
+`invoices.autoBill`
+
+Charges invoices to the payment method the client has on file. The charge runs in the background: read the invoices again to see the result.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.invoiceninja.api.invoices.autoBill({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`invoices.cancel`
+
+Cancels sent invoices. The client no longer owes the open amount.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.invoices.cancel({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+| `reason` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Creates an invoice as a draft. invoices.markSent or invoices.email makes it count.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.invoices.create({ client_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string \| number` | Yes | Who it is for. It cannot be changed later |
+| `date` | `string` | No | Today without it. As 2026-12-31 |
+| `due_date` | `string` | No | When it must be paid. As 2026-12-31 |
+| `line_items` | `object[]` | No | Lines. |
+| `number` | `string` | No | Must be new. Invoice Ninja numbers it by itself without one |
+| `po_number` | `string` | No | — |
+| `public_notes` | `string` | No | Shown to the client |
+| `private_notes` | `string` | No | Only for your team |
+| `terms` | `string` | No | — |
+| `footer` | `string` | No | — |
+| `discount` | `number` | No | — |
+| `is_amount_discount` | `boolean` | No | The discount is an amount, not a percentage |
+| `tax_name1` | `string` | No | Name of tax 1 |
+| `tax_rate1` | `number` | No | Percent |
+| `tax_name2` | `string` | No | — |
+| `tax_rate2` | `number` | No | — |
+| `tax_name3` | `string` | No | — |
+| `tax_rate3` | `number` | No | — |
+| `uses_inclusive_taxes` | `boolean` | No | Prices already hold the tax |
+| `partial` | `number` | No | Deposit to pay first |
+| `partial_due_date` | `string` | No | When the deposit is due. Must be before due_date. As 2026-12-31 |
+| `custom_surcharge1` | `number` | No | — |
+| `custom_surcharge2` | `number` | No | — |
+| `custom_surcharge3` | `number` | No | — |
+| `custom_surcharge4` | `number` | No | — |
+| `exchange_rate` | `number` | No | — |
+| `design_id` | `string \| number` | No | Design id from designs.list |
+| `project_id` | `string \| number` | No | — |
+| `location_id` | `string \| number` | No | Location of the client |
+| `assigned_user_id` | `string \| number` | No | User id from users.list |
+| `invitations` | `object[]` | No | Contacts who get it when it is emailed. All contacts that get email without it |
+| `tags` | `string[]` | No | Tag ids from tags.list. Replaces the tags it has |
+| `custom_value1` | `string` | No | — |
+| `custom_value2` | `string` | No | — |
+| `custom_value3` | `string` | No | — |
+| `custom_value4` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  product_key?: string,
+  notes?: string,
+  quantity?: number,
+  cost?: number,
+  discount?: number,
+  is_amount_discount?: boolean,
+  tax_name1?: string,
+  tax_rate1?: number,
+  tax_name2?: string,
+  tax_rate2?: number,
+  tax_name3?: string,
+  tax_rate3?: number,
+  type_id?: 1 | 2 | 6,
+  task_id?: string | number,
+  expense_id?: string | number,
+  date?: string,
+  tax_id?: string | number,
+  custom_value1?: string,
+  custom_value2?: string,
+  custom_value3?: string,
+  custom_value4?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="invitations full type">
+
+```text
+{
+  client_contact_id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  project_id?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  design_id?: string | number | null,
+  location_id?: string | number | null,
+  amount?: number | string | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  po_number?: string | number | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  last_sent_date?: string | number | null,
+  terms?: string | number | null,
+  public_notes?: string | number | null,
+  private_notes?: string | number | null,
+  footer?: string | number | null,
+  discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  partial?: number | string | null,
+  partial_due_date?: string | number | null,
+  uses_inclusive_taxes?: boolean | number | string | null,
+  tax_name1?: string | number | null,
+  tax_rate1?: number | string | null,
+  tax_name2?: string | number | null,
+  tax_rate2?: number | string | null,
+  tax_name3?: string | number | null,
+  tax_rate3?: number | string | null,
+  total_taxes?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  custom_surcharge1?: number | string | null,
+  custom_surcharge2?: number | string | null,
+  custom_surcharge3?: number | string | null,
+  custom_surcharge4?: number | string | null,
+  exchange_rate?: number | string | null,
+  line_items?: {
+    quantity?: number | string | null,
+    cost?: number | string | null,
+    product_key?: string | number | null,
+    notes?: string | number | null,
+    discount?: number | string | null,
+    is_amount_discount?: boolean | number | string | null,
+    tax_name1?: string | number | null,
+    tax_rate1?: number | string | null,
+    tax_name2?: string | number | null,
+    tax_rate2?: number | string | null,
+    tax_name3?: string | number | null,
+    tax_rate3?: number | string | null,
+    line_total?: number | string | null,
+    gross_line_total?: number | string | null,
+    tax_amount?: number | string | null,
+    date?: string | number | null,
+    type_id?: string | number | null,
+    tax_id?: string | number | null,
+    task_id?: string | number | null,
+    expense_id?: string | number | null
+  }[] | null,
+  invitations?: {
+    id?: string | number | null,
+    client_contact_id?: string | number | null,
+    vendor_contact_id?: string | number | null,
+    link?: string | number | null,
+    sent_date?: string | number | null,
+    viewed_date?: string | number | null,
+    opened_date?: string | number | null,
+    email_status?: string | number | null,
+    email_error?: string | number | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null,
+  reminder1_sent?: string | number | null,
+  reminder2_sent?: string | number | null,
+  reminder3_sent?: string | number | null,
+  reminder_last_sent?: string | number | null,
+  next_send_date?: string | number | null,
+  recurring_id?: string | number | null,
+  subscription_id?: string | number | null,
+  auto_bill_enabled?: boolean | number | string | null,
+  has_tasks?: boolean | number | string | null,
+  has_expenses?: boolean | number | string | null,
+  client?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPaymentSchedule
+
+`invoices.createPaymentSchedule`
+
+Splits an invoice into installments. The client is asked for each one on its date, or charged for it with auto_bill.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.invoices.createPaymentSchedule({ invoice: 'VolejRejNm', next_run: '2026-12-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `string \| number` | Yes | Id |
+| `next_run` | `string` | Yes | First day. Today or later. As 2026-12-31 |
+| `schedule` | `object[]` | No | The installments. An alternative to frequency_id with remaining_cycles |
+| `frequency_id` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| 10 \| 11 \| 12` | No | 1 daily, 2 weekly, 3 two weeks, 4 four weeks, 5 monthly, 6 two months, 7 three months, 8 four months, 9 six months, 10 yearly, 11 two years, 12 three years |
+| `remaining_cycles` | `number` | No | Number of equal installments |
+| `auto_bill` | `boolean` | No | Charge the payment method on file on each date |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  date: string,
+  amount: number,
+  is_amount?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  project_id?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  design_id?: string | number | null,
+  location_id?: string | number | null,
+  amount?: number | string | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  po_number?: string | number | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  last_sent_date?: string | number | null,
+  terms?: string | number | null,
+  public_notes?: string | number | null,
+  private_notes?: string | number | null,
+  footer?: string | number | null,
+  discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  partial?: number | string | null,
+  partial_due_date?: string | number | null,
+  uses_inclusive_taxes?: boolean | number | string | null,
+  tax_name1?: string | number | null,
+  tax_rate1?: number | string | null,
+  tax_name2?: string | number | null,
+  tax_rate2?: number | string | null,
+  tax_name3?: string | number | null,
+  tax_rate3?: number | string | null,
+  total_taxes?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  custom_surcharge1?: number | string | null,
+  custom_surcharge2?: number | string | null,
+  custom_surcharge3?: number | string | null,
+  custom_surcharge4?: number | string | null,
+  exchange_rate?: number | string | null,
+  line_items?: {
+    quantity?: number | string | null,
+    cost?: number | string | null,
+    product_key?: string | number | null,
+    notes?: string | number | null,
+    discount?: number | string | null,
+    is_amount_discount?: boolean | number | string | null,
+    tax_name1?: string | number | null,
+    tax_rate1?: number | string | null,
+    tax_name2?: string | number | null,
+    tax_rate2?: number | string | null,
+    tax_name3?: string | number | null,
+    tax_rate3?: number | string | null,
+    line_total?: number | string | null,
+    gross_line_total?: number | string | null,
+    tax_amount?: number | string | null,
+    date?: string | number | null,
+    type_id?: string | number | null,
+    tax_id?: string | number | null,
+    task_id?: string | number | null,
+    expense_id?: string | number | null
+  }[] | null,
+  invitations?: {
+    id?: string | number | null,
+    client_contact_id?: string | number | null,
+    vendor_contact_id?: string | number | null,
+    link?: string | number | null,
+    sent_date?: string | number | null,
+    viewed_date?: string | number | null,
+    opened_date?: string | number | null,
+    email_status?: string | number | null,
+    email_error?: string | number | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null,
+  reminder1_sent?: string | number | null,
+  reminder2_sent?: string | number | null,
+  reminder3_sent?: string | number | null,
+  reminder_last_sent?: string | number | null,
+  next_send_date?: string | number | null,
+  recurring_id?: string | number | null,
+  subscription_id?: string | number | null,
+  auto_bill_enabled?: boolean | number | string | null,
+  has_tasks?: boolean | number | string | null,
+  has_expenses?: boolean | number | string | null,
+  client?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Deletes invoices. The amounts leave the balance of the client, and payments on them are taken off. invoices.restore brings them back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.invoices.delete({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePaymentSchedule
+
+`invoices.deletePaymentSchedule`
+
+Removes the installments of an invoice. Its deposit is cleared too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.invoiceninja.api.invoices.deletePaymentSchedule({ invoice: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `string \| number` | Yes | Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  project_id?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  design_id?: string | number | null,
+  location_id?: string | number | null,
+  amount?: number | string | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  po_number?: string | number | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  last_sent_date?: string | number | null,
+  terms?: string | number | null,
+  public_notes?: string | number | null,
+  private_notes?: string | number | null,
+  footer?: string | number | null,
+  discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  partial?: number | string | null,
+  partial_due_date?: string | number | null,
+  uses_inclusive_taxes?: boolean | number | string | null,
+  tax_name1?: string | number | null,
+  tax_rate1?: number | string | null,
+  tax_name2?: string | number | null,
+  tax_rate2?: number | string | null,
+  tax_name3?: string | number | null,
+  tax_rate3?: number | string | null,
+  total_taxes?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  custom_surcharge1?: number | string | null,
+  custom_surcharge2?: number | string | null,
+  custom_surcharge3?: number | string | null,
+  custom_surcharge4?: number | string | null,
+  exchange_rate?: number | string | null,
+  line_items?: {
+    quantity?: number | string | null,
+    cost?: number | string | null,
+    product_key?: string | number | null,
+    notes?: string | number | null,
+    discount?: number | string | null,
+    is_amount_discount?: boolean | number | string | null,
+    tax_name1?: string | number | null,
+    tax_rate1?: number | string | null,
+    tax_name2?: string | number | null,
+    tax_rate2?: number | string | null,
+    tax_name3?: string | number | null,
+    tax_rate3?: number | string | null,
+    line_total?: number | string | null,
+    gross_line_total?: number | string | null,
+    tax_amount?: number | string | null,
+    date?: string | number | null,
+    type_id?: string | number | null,
+    tax_id?: string | number | null,
+    task_id?: string | number | null,
+    expense_id?: string | number | null
+  }[] | null,
+  invitations?: {
+    id?: string | number | null,
+    client_contact_id?: string | number | null,
+    vendor_contact_id?: string | number | null,
+    link?: string | number | null,
+    sent_date?: string | number | null,
+    viewed_date?: string | number | null,
+    opened_date?: string | number | null,
+    email_status?: string | number | null,
+    email_error?: string | number | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null,
+  reminder1_sent?: string | number | null,
+  reminder2_sent?: string | number | null,
+  reminder3_sent?: string | number | null,
+  reminder_last_sent?: string | number | null,
+  next_send_date?: string | number | null,
+  recurring_id?: string | number | null,
+  subscription_id?: string | number | null,
+  auto_bill_enabled?: boolean | number | string | null,
+  has_tasks?: boolean | number | string | null,
+  has_expenses?: boolean | number | string | null,
+  client?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## email
+
+`invoices.email`
+
+Emails invoices to the client. They go to every contact in its invitations that has an email address, and drafts become sent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.invoiceninja.api.invoices.email({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+| `email_type` | `invoice \| reminder1 \| reminder2 \| reminder3 \| reminder_endless \| custom1 \| custom2 \| custom3` | No | Which email text. Invoice Ninja picks one without it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Gets one invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.invoices.get({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `include` | `(client \| payments \| activities \| project \| credits)[]` | No | Records to send along |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  project_id?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  design_id?: string | number | null,
+  location_id?: string | number | null,
+  amount?: number | string | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  po_number?: string | number | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  last_sent_date?: string | number | null,
+  terms?: string | number | null,
+  public_notes?: string | number | null,
+  private_notes?: string | number | null,
+  footer?: string | number | null,
+  discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  partial?: number | string | null,
+  partial_due_date?: string | number | null,
+  uses_inclusive_taxes?: boolean | number | string | null,
+  tax_name1?: string | number | null,
+  tax_rate1?: number | string | null,
+  tax_name2?: string | number | null,
+  tax_rate2?: number | string | null,
+  tax_name3?: string | number | null,
+  tax_rate3?: number | string | null,
+  total_taxes?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  custom_surcharge1?: number | string | null,
+  custom_surcharge2?: number | string | null,
+  custom_surcharge3?: number | string | null,
+  custom_surcharge4?: number | string | null,
+  exchange_rate?: number | string | null,
+  line_items?: {
+    quantity?: number | string | null,
+    cost?: number | string | null,
+    product_key?: string | number | null,
+    notes?: string | number | null,
+    discount?: number | string | null,
+    is_amount_discount?: boolean | number | string | null,
+    tax_name1?: string | number | null,
+    tax_rate1?: number | string | null,
+    tax_name2?: string | number | null,
+    tax_rate2?: number | string | null,
+    tax_name3?: string | number | null,
+    tax_rate3?: number | string | null,
+    line_total?: number | string | null,
+    gross_line_total?: number | string | null,
+    tax_amount?: number | string | null,
+    date?: string | number | null,
+    type_id?: string | number | null,
+    tax_id?: string | number | null,
+    task_id?: string | number | null,
+    expense_id?: string | number | null
+  }[] | null,
+  invitations?: {
+    id?: string | number | null,
+    client_contact_id?: string | number | null,
+    vendor_contact_id?: string | number | null,
+    link?: string | number | null,
+    sent_date?: string | number | null,
+    viewed_date?: string | number | null,
+    opened_date?: string | number | null,
+    email_status?: string | number | null,
+    email_error?: string | number | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null,
+  reminder1_sent?: string | number | null,
+  reminder2_sent?: string | number | null,
+  reminder3_sent?: string | number | null,
+  reminder_last_sent?: string | number | null,
+  next_send_date?: string | number | null,
+  recurring_id?: string | number | null,
+  subscription_id?: string | number | null,
+  auto_bill_enabled?: boolean | number | string | null,
+  has_tasks?: boolean | number | string | null,
+  has_expenses?: boolean | number | string | null,
+  client?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeliveryNote
+
+`invoices.getDeliveryNote`
+
+Gets the delivery note of an invoice as a PDF file.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.invoices.getDeliveryNote({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getPdf
+
+`invoices.getPdf`
+
+Gets invoices as one PDF file.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.invoices.getPdf({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+Lists invoices, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 20 without it |
+| `filter` | `string` | No | Text to look for in numbers, amounts, lines and the client |
+| `status` | `(active \| archived \| deleted)[]` | No | Only active ones without it |
+| `sort` | `string` | No | Column and direction, such as due_date\|asc |
+| `client_status` | `(draft \| unpaid \| paid \| overdue \| cancelled)[]` | No | By state |
+| `client_id` | `string \| number` | No | Only of this client |
+| `project_id` | `string \| number` | No | Only of this project |
+| `number` | `string` | No | Exact number |
+| `date_range` | `string` | No | By its date, or by another date column: due_date,2026-01-01,2026-01-31 |
+| `tag_ids` | `(string \| number)[]` | No | With one of these tags |
+| `updated_at` | `number` | No | Changed since this Unix time in seconds |
+| `created_between` | `string` | No | Two days, such as 2026-01-01,2026-01-31 |
+| `include` | `(client \| payments \| activities \| project \| credits)[]` | No | Records to send along |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  project_id?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  design_id?: string | number | null,
+  location_id?: string | number | null,
+  amount?: number | string | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  po_number?: string | number | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  last_sent_date?: string | number | null,
+  terms?: string | number | null,
+  public_notes?: string | number | null,
+  private_notes?: string | number | null,
+  footer?: string | number | null,
+  discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  partial?: number | string | null,
+  partial_due_date?: string | number | null,
+  uses_inclusive_taxes?: boolean | number | string | null,
+  tax_name1?: string | number | null,
+  tax_rate1?: number | string | null,
+  tax_name2?: string | number | null,
+  tax_rate2?: number | string | null,
+  tax_name3?: string | number | null,
+  tax_rate3?: number | string | null,
+  total_taxes?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  custom_surcharge1?: number | string | null,
+  custom_surcharge2?: number | string | null,
+  custom_surcharge3?: number | string | null,
+  custom_surcharge4?: number | string | null,
+  exchange_rate?: number | string | null,
+  line_items?: {
+    quantity?: number | string | null,
+    cost?: number | string | null,
+    product_key?: string | number | null,
+    notes?: string | number | null,
+    discount?: number | string | null,
+    is_amount_discount?: boolean | number | string | null,
+    tax_name1?: string | number | null,
+    tax_rate1?: number | string | null,
+    tax_name2?: string | number | null,
+    tax_rate2?: number | string | null,
+    tax_name3?: string | number | null,
+    tax_rate3?: number | string | null,
+    line_total?: number | string | null,
+    gross_line_total?: number | string | null,
+    tax_amount?: number | string | null,
+    date?: string | number | null,
+    type_id?: string | number | null,
+    tax_id?: string | number | null,
+    task_id?: string | number | null,
+    expense_id?: string | number | null
+  }[] | null,
+  invitations?: {
+    id?: string | number | null,
+    client_contact_id?: string | number | null,
+    vendor_contact_id?: string | number | null,
+    link?: string | number | null,
+    sent_date?: string | number | null,
+    viewed_date?: string | number | null,
+    opened_date?: string | number | null,
+    email_status?: string | number | null,
+    email_error?: string | number | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null,
+  reminder1_sent?: string | number | null,
+  reminder2_sent?: string | number | null,
+  reminder3_sent?: string | number | null,
+  reminder_last_sent?: string | number | null,
+  next_send_date?: string | number | null,
+  recurring_id?: string | number | null,
+  subscription_id?: string | number | null,
+  auto_bill_enabled?: boolean | number | string | null,
+  has_tasks?: boolean | number | string | null,
+  has_expenses?: boolean | number | string | null,
+  client?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markPaid
+
+`invoices.markPaid`
+
+Marks invoices as paid by recording a payment of the open amount. The account's automations may email the client a receipt.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.invoices.markPaid({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markSent
+
+`invoices.markSent`
+
+Marks draft invoices as sent without emailing them. The client then owes the amount. The account's automations may message the customer, such as with payment reminders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.invoices.markSent({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`invoices.restore`
+
+Brings back archived or deleted invoices. Their amounts count again for the client, and reminders and automatic charges go on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.invoices.restore({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAutoBill
+
+`invoices.setAutoBill`
+
+Turns automatic charging of one invoice on or off. When on, the payment method on file is charged on the due date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.invoices.setAutoBill({ id: 'VolejRejNm', auto_bill_enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `auto_bill_enabled` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  project_id?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  design_id?: string | number | null,
+  location_id?: string | number | null,
+  amount?: number | string | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  po_number?: string | number | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  last_sent_date?: string | number | null,
+  terms?: string | number | null,
+  public_notes?: string | number | null,
+  private_notes?: string | number | null,
+  footer?: string | number | null,
+  discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  partial?: number | string | null,
+  partial_due_date?: string | number | null,
+  uses_inclusive_taxes?: boolean | number | string | null,
+  tax_name1?: string | number | null,
+  tax_rate1?: number | string | null,
+  tax_name2?: string | number | null,
+  tax_rate2?: number | string | null,
+  tax_name3?: string | number | null,
+  tax_rate3?: number | string | null,
+  total_taxes?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  custom_surcharge1?: number | string | null,
+  custom_surcharge2?: number | string | null,
+  custom_surcharge3?: number | string | null,
+  custom_surcharge4?: number | string | null,
+  exchange_rate?: number | string | null,
+  line_items?: {
+    quantity?: number | string | null,
+    cost?: number | string | null,
+    product_key?: string | number | null,
+    notes?: string | number | null,
+    discount?: number | string | null,
+    is_amount_discount?: boolean | number | string | null,
+    tax_name1?: string | number | null,
+    tax_rate1?: number | string | null,
+    tax_name2?: string | number | null,
+    tax_rate2?: number | string | null,
+    tax_name3?: string | number | null,
+    tax_rate3?: number | string | null,
+    line_total?: number | string | null,
+    gross_line_total?: number | string | null,
+    tax_amount?: number | string | null,
+    date?: string | number | null,
+    type_id?: string | number | null,
+    tax_id?: string | number | null,
+    task_id?: string | number | null,
+    expense_id?: string | number | null
+  }[] | null,
+  invitations?: {
+    id?: string | number | null,
+    client_contact_id?: string | number | null,
+    vendor_contact_id?: string | number | null,
+    link?: string | number | null,
+    sent_date?: string | number | null,
+    viewed_date?: string | number | null,
+    opened_date?: string | number | null,
+    email_status?: string | number | null,
+    email_error?: string | number | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null,
+  reminder1_sent?: string | number | null,
+  reminder2_sent?: string | number | null,
+  reminder3_sent?: string | number | null,
+  reminder_last_sent?: string | number | null,
+  next_send_date?: string | number | null,
+  recurring_id?: string | number | null,
+  subscription_id?: string | number | null,
+  auto_bill_enabled?: boolean | number | string | null,
+  has_tasks?: boolean | number | string | null,
+  has_expenses?: boolean | number | string | null,
+  client?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPaymentLink
+
+`invoices.setPaymentLink`
+
+Ties invoices to a payment link, so that paying them starts what the link sells.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.invoices.setPaymentLink({
+	ids: ['VolejRejNm'],
+	subscription_id: 'abc123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+| `subscription_id` | `string \| number` | Yes | Id from subscriptions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Changes an invoice that is still a draft. Fields you leave out keep their value. invoices.updateSent changes one that was sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.invoices.update({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `date` | `string` | No | Today without it. As 2026-12-31 |
+| `due_date` | `string` | No | When it must be paid. As 2026-12-31 |
+| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
+| `number` | `string` | No | Must be new. Invoice Ninja numbers it by itself without one |
+| `po_number` | `string` | No | — |
+| `public_notes` | `string` | No | Shown to the client |
+| `private_notes` | `string` | No | Only for your team |
+| `terms` | `string` | No | — |
+| `footer` | `string` | No | — |
+| `discount` | `number` | No | — |
+| `is_amount_discount` | `boolean` | No | The discount is an amount, not a percentage |
+| `tax_name1` | `string` | No | Name of tax 1 |
+| `tax_rate1` | `number` | No | Percent |
+| `tax_name2` | `string` | No | — |
+| `tax_rate2` | `number` | No | — |
+| `tax_name3` | `string` | No | — |
+| `tax_rate3` | `number` | No | — |
+| `uses_inclusive_taxes` | `boolean` | No | Prices already hold the tax |
+| `partial` | `number` | No | Deposit to pay first |
+| `partial_due_date` | `string` | No | When the deposit is due. Must be before due_date. As 2026-12-31 |
+| `custom_surcharge1` | `number` | No | — |
+| `custom_surcharge2` | `number` | No | — |
+| `custom_surcharge3` | `number` | No | — |
+| `custom_surcharge4` | `number` | No | — |
+| `exchange_rate` | `number` | No | — |
+| `design_id` | `string \| number` | No | Design id from designs.list |
+| `project_id` | `string \| number` | No | — |
+| `location_id` | `string \| number` | No | Location of the client |
+| `assigned_user_id` | `string \| number` | No | User id from users.list |
+| `invitations` | `object[]` | No | Contacts who get it when it is emailed. Replaces the list, and a contact you leave out loses the link they had |
+| `tags` | `string[]` | No | Tag ids from tags.list. Replaces the tags it has |
+| `custom_value1` | `string` | No | — |
+| `custom_value2` | `string` | No | — |
+| `custom_value3` | `string` | No | — |
+| `custom_value4` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  product_key?: string,
+  notes?: string,
+  quantity?: number,
+  cost?: number,
+  discount?: number,
+  is_amount_discount?: boolean,
+  tax_name1?: string,
+  tax_rate1?: number,
+  tax_name2?: string,
+  tax_rate2?: number,
+  tax_name3?: string,
+  tax_rate3?: number,
+  type_id?: 1 | 2 | 6,
+  task_id?: string | number,
+  expense_id?: string | number,
+  date?: string,
+  tax_id?: string | number,
+  custom_value1?: string,
+  custom_value2?: string,
+  custom_value3?: string,
+  custom_value4?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="invitations full type">
+
+```text
+{
+  client_contact_id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  project_id?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  design_id?: string | number | null,
+  location_id?: string | number | null,
+  amount?: number | string | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  po_number?: string | number | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  last_sent_date?: string | number | null,
+  terms?: string | number | null,
+  public_notes?: string | number | null,
+  private_notes?: string | number | null,
+  footer?: string | number | null,
+  discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  partial?: number | string | null,
+  partial_due_date?: string | number | null,
+  uses_inclusive_taxes?: boolean | number | string | null,
+  tax_name1?: string | number | null,
+  tax_rate1?: number | string | null,
+  tax_name2?: string | number | null,
+  tax_rate2?: number | string | null,
+  tax_name3?: string | number | null,
+  tax_rate3?: number | string | null,
+  total_taxes?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  custom_surcharge1?: number | string | null,
+  custom_surcharge2?: number | string | null,
+  custom_surcharge3?: number | string | null,
+  custom_surcharge4?: number | string | null,
+  exchange_rate?: number | string | null,
+  line_items?: {
+    quantity?: number | string | null,
+    cost?: number | string | null,
+    product_key?: string | number | null,
+    notes?: string | number | null,
+    discount?: number | string | null,
+    is_amount_discount?: boolean | number | string | null,
+    tax_name1?: string | number | null,
+    tax_rate1?: number | string | null,
+    tax_name2?: string | number | null,
+    tax_rate2?: number | string | null,
+    tax_name3?: string | number | null,
+    tax_rate3?: number | string | null,
+    line_total?: number | string | null,
+    gross_line_total?: number | string | null,
+    tax_amount?: number | string | null,
+    date?: string | number | null,
+    type_id?: string | number | null,
+    tax_id?: string | number | null,
+    task_id?: string | number | null,
+    expense_id?: string | number | null
+  }[] | null,
+  invitations?: {
+    id?: string | number | null,
+    client_contact_id?: string | number | null,
+    vendor_contact_id?: string | number | null,
+    link?: string | number | null,
+    sent_date?: string | number | null,
+    viewed_date?: string | number | null,
+    opened_date?: string | number | null,
+    email_status?: string | number | null,
+    email_error?: string | number | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null,
+  reminder1_sent?: string | number | null,
+  reminder2_sent?: string | number | null,
+  reminder3_sent?: string | number | null,
+  reminder_last_sent?: string | number | null,
+  next_send_date?: string | number | null,
+  recurring_id?: string | number | null,
+  subscription_id?: string | number | null,
+  auto_bill_enabled?: boolean | number | string | null,
+  has_tasks?: boolean | number | string | null,
+  has_expenses?: boolean | number | string | null,
+  client?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSent
+
+`invoices.updateSent`
+
+Changes an invoice that was already sent. Fields you leave out keep their value. The client sees the change, and what they owe changes with it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.invoices.updateSent({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `date` | `string` | No | Today without it. As 2026-12-31 |
+| `due_date` | `string` | No | When it must be paid. As 2026-12-31 |
+| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
+| `number` | `string` | No | Must be new. Invoice Ninja numbers it by itself without one |
+| `po_number` | `string` | No | — |
+| `public_notes` | `string` | No | Shown to the client |
+| `private_notes` | `string` | No | Only for your team |
+| `terms` | `string` | No | — |
+| `footer` | `string` | No | — |
+| `discount` | `number` | No | — |
+| `is_amount_discount` | `boolean` | No | The discount is an amount, not a percentage |
+| `tax_name1` | `string` | No | Name of tax 1 |
+| `tax_rate1` | `number` | No | Percent |
+| `tax_name2` | `string` | No | — |
+| `tax_rate2` | `number` | No | — |
+| `tax_name3` | `string` | No | — |
+| `tax_rate3` | `number` | No | — |
+| `uses_inclusive_taxes` | `boolean` | No | Prices already hold the tax |
+| `partial` | `number` | No | Deposit to pay first |
+| `partial_due_date` | `string` | No | When the deposit is due. Must be before due_date. As 2026-12-31 |
+| `custom_surcharge1` | `number` | No | — |
+| `custom_surcharge2` | `number` | No | — |
+| `custom_surcharge3` | `number` | No | — |
+| `custom_surcharge4` | `number` | No | — |
+| `exchange_rate` | `number` | No | — |
+| `design_id` | `string \| number` | No | Design id from designs.list |
+| `project_id` | `string \| number` | No | — |
+| `location_id` | `string \| number` | No | Location of the client |
+| `assigned_user_id` | `string \| number` | No | User id from users.list |
+| `invitations` | `object[]` | No | Contacts who get it when it is emailed. Replaces the list, and a contact you leave out loses the link they had |
+| `tags` | `string[]` | No | Tag ids from tags.list. Replaces the tags it has |
+| `custom_value1` | `string` | No | — |
+| `custom_value2` | `string` | No | — |
+| `custom_value3` | `string` | No | — |
+| `custom_value4` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  product_key?: string,
+  notes?: string,
+  quantity?: number,
+  cost?: number,
+  discount?: number,
+  is_amount_discount?: boolean,
+  tax_name1?: string,
+  tax_rate1?: number,
+  tax_name2?: string,
+  tax_rate2?: number,
+  tax_name3?: string,
+  tax_rate3?: number,
+  type_id?: 1 | 2 | 6,
+  task_id?: string | number,
+  expense_id?: string | number,
+  date?: string,
+  tax_id?: string | number,
+  custom_value1?: string,
+  custom_value2?: string,
+  custom_value3?: string,
+  custom_value4?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="invitations full type">
+
+```text
+{
+  client_contact_id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  project_id?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  design_id?: string | number | null,
+  location_id?: string | number | null,
+  amount?: number | string | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  po_number?: string | number | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  last_sent_date?: string | number | null,
+  terms?: string | number | null,
+  public_notes?: string | number | null,
+  private_notes?: string | number | null,
+  footer?: string | number | null,
+  discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  partial?: number | string | null,
+  partial_due_date?: string | number | null,
+  uses_inclusive_taxes?: boolean | number | string | null,
+  tax_name1?: string | number | null,
+  tax_rate1?: number | string | null,
+  tax_name2?: string | number | null,
+  tax_rate2?: number | string | null,
+  tax_name3?: string | number | null,
+  tax_rate3?: number | string | null,
+  total_taxes?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  custom_surcharge1?: number | string | null,
+  custom_surcharge2?: number | string | null,
+  custom_surcharge3?: number | string | null,
+  custom_surcharge4?: number | string | null,
+  exchange_rate?: number | string | null,
+  line_items?: {
+    quantity?: number | string | null,
+    cost?: number | string | null,
+    product_key?: string | number | null,
+    notes?: string | number | null,
+    discount?: number | string | null,
+    is_amount_discount?: boolean | number | string | null,
+    tax_name1?: string | number | null,
+    tax_rate1?: number | string | null,
+    tax_name2?: string | number | null,
+    tax_rate2?: number | string | null,
+    tax_name3?: string | number | null,
+    tax_rate3?: number | string | null,
+    line_total?: number | string | null,
+    gross_line_total?: number | string | null,
+    tax_amount?: number | string | null,
+    date?: string | number | null,
+    type_id?: string | number | null,
+    tax_id?: string | number | null,
+    task_id?: string | number | null,
+    expense_id?: string | number | null
+  }[] | null,
+  invitations?: {
+    id?: string | number | null,
+    client_contact_id?: string | number | null,
+    vendor_contact_id?: string | number | null,
+    link?: string | number | null,
+    sent_date?: string | number | null,
+    viewed_date?: string | number | null,
+    opened_date?: string | number | null,
+    email_status?: string | number | null,
+    email_error?: string | number | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null,
+  reminder1_sent?: string | number | null,
+  reminder2_sent?: string | number | null,
+  reminder3_sent?: string | number | null,
+  reminder_last_sent?: string | number | null,
+  next_send_date?: string | number | null,
+  recurring_id?: string | number | null,
+  subscription_id?: string | number | null,
+  auto_bill_enabled?: boolean | number | string | null,
+  has_tasks?: boolean | number | string | null,
+  has_expenses?: boolean | number | string | null,
+  client?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,874 @@
+---
+title: "Invoice Ninja API: Tasks"
+sidebarTitle: "Tasks"
+description: "Invoice Ninja API reference for Tasks: 12 `invoiceninja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTime
+
+`tasks.addTime`
+
+Adds one time entry to a task and keeps the others.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.tasks.addTime({ id: 'VolejRejNm', start: 1798106400, end: 1798110000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `start` | `number` | Yes | Unix time in seconds |
+| `end` | `number` | Yes | Unix time in seconds. 0 for a running timer |
+| `description` | `string` | No | — |
+| `billable` | `boolean` | No | true without it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  project_id?: string | number | null,
+  invoice_id?: string | number | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  description?: string | number | null,
+  rate?: number | string | null,
+  duration?: number | string | null,
+  time_log?: {
+    start?: number | string | null,
+    end?: number | string | null,
+    description?: string | number | null,
+    billable?: boolean | number | string | null
+  }[] | null,
+  is_running?: boolean | number | string | null,
+  is_date_based?: boolean | number | string | null,
+  status_order?: number | string | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  estimated_duration?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  project?: JsonValue | null,
+  client?: JsonValue | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archive
+
+`tasks.archive`
+
+Archives tasks. They leave the lists and keep their data.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.tasks.archive({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tasks.create`
+
+Adds a task, with its times when given.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.tasks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+| `client_id` | `string \| number` | No | — |
+| `project_id` | `string \| number` | No | The task takes the client of the project |
+| `status_id` | `string \| number` | No | Status id from taskStatuses.list |
+| `rate` | `number` | No | Per hour |
+| `time_log` | `object[]` | No | Times worked. They may not overlap. |
+| `due_date` | `string` | No | Deadline. As 2026-12-31 |
+| `estimated_duration` | `number` | No | Seconds |
+| `is_date_based` | `boolean` | No | Track days, not hours |
+| `number` | `string` | No | — |
+| `assigned_user_id` | `string \| number` | No | User id from users.list. A new assignee may get an email |
+| `tags` | `string[]` | No | Tag ids from tags.list. Replaces the tags it has |
+| `custom_value1` | `string` | No | — |
+| `custom_value2` | `string` | No | — |
+| `custom_value3` | `string` | No | — |
+| `custom_value4` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="time_log full type">
+
+```text
+{
+  start: number,
+  end?: number,
+  description?: string,
+  billable?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  project_id?: string | number | null,
+  invoice_id?: string | number | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  description?: string | number | null,
+  rate?: number | string | null,
+  duration?: number | string | null,
+  time_log?: {
+    start?: number | string | null,
+    end?: number | string | null,
+    description?: string | number | null,
+    billable?: boolean | number | string | null
+  }[] | null,
+  is_running?: boolean | number | string | null,
+  is_date_based?: boolean | number | string | null,
+  status_order?: number | string | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  estimated_duration?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  project?: JsonValue | null,
+  client?: JsonValue | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Deletes tasks. tasks.restore brings them back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.tasks.delete({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Gets one task.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.tasks.get({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `include` | `(client \| status \| invoice \| assigned_user)[]` | No | Records to send along |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  project_id?: string | number | null,
+  invoice_id?: string | number | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  description?: string | number | null,
+  rate?: number | string | null,
+  duration?: number | string | null,
+  time_log?: {
+    start?: number | string | null,
+    end?: number | string | null,
+    description?: string | number | null,
+    billable?: boolean | number | string | null
+  }[] | null,
+  is_running?: boolean | number | string | null,
+  is_date_based?: boolean | number | string | null,
+  status_order?: number | string | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  estimated_duration?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  project?: JsonValue | null,
+  client?: JsonValue | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Lists tasks, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 20 without it |
+| `filter` | `string` | No | Text to look for in its main fields |
+| `status` | `(active \| archived \| deleted)[]` | No | Only active ones without it |
+| `sort` | `string` | No | Column and direction, such as number\|desc |
+| `client_status` | `(invoiced \| uninvoiced \| is_running \| overdue)[]` | No | By state |
+| `client_id` | `string \| number` | No | Only of this client |
+| `project_tasks` | `string` | No | Only of this project |
+| `task_status` | `string[]` | No | Task status ids. Invoiced tasks are left out |
+| `assigned_user` | `string` | No | User id |
+| `number` | `string` | No | Exact number |
+| `tag_ids` | `(string \| number)[]` | No | With one of these tags |
+| `updated_at` | `number` | No | Changed since this Unix time in seconds |
+| `created_between` | `string` | No | Two days, such as 2026-01-01,2026-01-31 |
+| `include` | `(client \| status \| invoice \| assigned_user)[]` | No | Records to send along |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  project_id?: string | number | null,
+  invoice_id?: string | number | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  description?: string | number | null,
+  rate?: number | string | null,
+  duration?: number | string | null,
+  time_log?: {
+    start?: number | string | null,
+    end?: number | string | null,
+    description?: string | number | null,
+    billable?: boolean | number | string | null
+  }[] | null,
+  is_running?: boolean | number | string | null,
+  is_date_based?: boolean | number | string | null,
+  status_order?: number | string | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  estimated_duration?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  project?: JsonValue | null,
+  client?: JsonValue | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorder
+
+`tasks.reorder`
+
+Puts task statuses and the tasks under each in the order of the lists. A task moves to the status it is listed under.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.tasks.reorder({
+	status_ids: ['VolejRejNm'],
+	task_ids: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_ids` | `(string \| number)[]` | Yes | All statuses in their order |
+| `task_ids` | `Record<string, string[]>` | Yes | Task ids in their order, by status id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## restore
+
+`tasks.restore`
+
+Brings back archived or deleted tasks.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.tasks.restore({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setField
+
+`tasks.setField`
+
+Sets the status, client, project or assignee of several tasks. Invoiced tasks stay as they are, a new project sets its client too, and a new client takes the task off its project.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.tasks.setField({
+	ids: ['VolejRejNm'],
+	column: 'status_id',
+	new_value: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+| `column` | `status_id \| client_id \| project_id \| assigned_user_id` | Yes | — |
+| `new_value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`tasks.start`
+
+Starts the timer of tasks. A task that was invoiced does not start.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.tasks.start({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`tasks.stop`
+
+Stops the timer of tasks.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.tasks.stop({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Changes a task. Fields you leave out keep their value.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.tasks.update({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `description` | `string` | No | — |
+| `client_id` | `string \| number` | No | — |
+| `project_id` | `string \| number` | No | The task takes the client of the project |
+| `status_id` | `string \| number` | No | Status id from taskStatuses.list |
+| `rate` | `number` | No | Per hour |
+| `time_log` | `object[]` | No | Times worked. They may not overlap. Replaces all of them. tasks.addTime adds one |
+| `due_date` | `string` | No | Deadline. As 2026-12-31 |
+| `estimated_duration` | `number` | No | Seconds |
+| `is_date_based` | `boolean` | No | Track days, not hours |
+| `number` | `string` | No | — |
+| `assigned_user_id` | `string \| number` | No | User id from users.list. A new assignee may get an email |
+| `tags` | `string[]` | No | Tag ids from tags.list. Replaces the tags it has |
+| `custom_value1` | `string` | No | — |
+| `custom_value2` | `string` | No | — |
+| `custom_value3` | `string` | No | — |
+| `custom_value4` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="time_log full type">
+
+```text
+{
+  start: number,
+  end?: number,
+  description?: string,
+  billable?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  client_id?: string | number | null,
+  project_id?: string | number | null,
+  invoice_id?: string | number | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  description?: string | number | null,
+  rate?: number | string | null,
+  duration?: number | string | null,
+  time_log?: {
+    start?: number | string | null,
+    end?: number | string | null,
+    description?: string | number | null,
+    billable?: boolean | number | string | null
+  }[] | null,
+  is_running?: boolean | number | string | null,
+  is_date_based?: boolean | number | string | null,
+  status_order?: number | string | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  estimated_duration?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  project?: JsonValue | null,
+  client?: JsonValue | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

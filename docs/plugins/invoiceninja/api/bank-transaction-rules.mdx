@@ -1,0 +1,442 @@
+---
+title: "Invoice Ninja API: Bank Transaction Rules"
+sidebarTitle: "Bank Transaction Rules"
+description: "Invoice Ninja API reference for Bank Transaction Rules: 7 `invoiceninja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`bankTransactionRules.archive`
+
+Archives bank rules. They leave the lists and keep their data.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.bankTransactionRules.archive({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`bankTransactionRules.create`
+
+Adds a rule that recognises bank transactions. It runs on waiting transactions at once, and with auto_convert it books them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.bankTransactionRules.create({
+	name: 'Example',
+	rules: [{ search_key: 'description', operator: 'contains', value: 'hosting' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `rules` | `object \| < \| <=, value?: string })[]` | Yes | Conditions |
+| `matches_on_all` | `boolean` | No | All conditions must fit, not one |
+| `applies_to` | `DEBIT \| CREDIT` | No | DEBIT money out, CREDIT money in |
+| `auto_convert` | `boolean` | No | Make the expense or payment without asking |
+| `client_id` | `string \| number` | No | — |
+| `vendor_id` | `string \| number` | No | — |
+| `category_id` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+(
+  {
+    search_key: description | amount | participant | participant_name,
+    operator: is | contains | starts_with | is_empty | = |
+  > |
+>= | < | <=, value?: string})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  rules?: JsonValue[] | null,
+  auto_convert?: boolean | number | string | null,
+  matches_on_all?: boolean | number | string | null,
+  applies_to?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  category_id?: string | number | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`bankTransactionRules.delete`
+
+Deletes bank rules. bankTransactionRules.restore brings them back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.bankTransactionRules.delete({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`bankTransactionRules.get`
+
+Gets one bank rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.bankTransactionRules.get({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  rules?: JsonValue[] | null,
+  auto_convert?: boolean | number | string | null,
+  matches_on_all?: boolean | number | string | null,
+  applies_to?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  category_id?: string | number | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bankTransactionRules.list`
+
+Lists bank rules, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.bankTransactionRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 20 without it |
+| `filter` | `string` | No | Text to look for in its main fields |
+| `status` | `(active \| archived \| deleted)[]` | No | Only active ones without it |
+| `sort` | `string` | No | Column and direction, such as name\|asc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  rules?: JsonValue[] | null,
+  auto_convert?: boolean | number | string | null,
+  matches_on_all?: boolean | number | string | null,
+  applies_to?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  category_id?: string | number | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`bankTransactionRules.restore`
+
+Brings back archived or deleted bank rules. They work on new transactions again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.bankTransactionRules.restore({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bankTransactionRules.update`
+
+Changes a bank rule. Fields you leave out keep their value. The rules then run on waiting transactions at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.bankTransactionRules.update({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `name` | `string` | No | — |
+| `rules` | `object \| < \| <=, value?: string })[]` | No | Conditions. Replaces all of them |
+| `matches_on_all` | `boolean` | No | All conditions must fit, not one |
+| `applies_to` | `DEBIT \| CREDIT` | No | DEBIT money out, CREDIT money in |
+| `auto_convert` | `boolean` | No | Make the expense or payment without asking |
+| `client_id` | `string \| number` | No | — |
+| `vendor_id` | `string \| number` | No | — |
+| `category_id` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+(
+  {
+    search_key: description | amount | participant | participant_name,
+    operator: is | contains | starts_with | is_empty | = |
+  > |
+>= | < | <=, value?: string})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  rules?: JsonValue[] | null,
+  auto_convert?: boolean | number | string | null,
+  matches_on_all?: boolean | number | string | null,
+  applies_to?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  category_id?: string | number | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,562 @@
+---
+title: "Invoice Ninja API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Invoice Ninja API reference for Subscriptions: 8 `invoiceninja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`subscriptions.archive`
+
+Archives payment links. They leave the lists and keep their data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.subscriptions.archive({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+Creates a payment link: a public page where people buy products or subscribe. purchase_page is its address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.subscriptions.create({ name: 'Example', steps: 'cart,auth.login-or-register' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `product_ids` | `string \| number` | No | Product ids, comma separated |
+| `recurring_product_ids` | `string \| number` | No | Products billed again and again, comma separated. Needs frequency_id |
+| `optional_product_ids` | `string \| number` | No | — |
+| `optional_recurring_product_ids` | `string \| number` | No | — |
+| `frequency_id` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| 10 \| 11 \| 12` | No | 1 daily, 2 weekly, 3 two weeks, 4 four weeks, 5 monthly, 6 two months, 7 three months, 8 four months, 9 six months, 10 yearly, 11 two years, 12 three years |
+| `remaining_cycles` | `number` | No | How many more times. -1 has no end |
+| `steps` | `string` | Yes | Steps of the page, comma separated, from subscriptions.listSteps |
+| `auto_bill` | `off \| always \| optin \| optout` | No | — |
+| `promo_code` | `string` | No | — |
+| `promo_discount` | `number` | No | — |
+| `is_amount_discount` | `boolean` | No | — |
+| `allow_cancellation` | `boolean` | No | — |
+| `per_seat_enabled` | `boolean` | No | — |
+| `max_seats_limit` | `number` | No | — |
+| `trial_enabled` | `boolean` | No | — |
+| `trial_duration` | `number` | No | Seconds |
+| `allow_query_overrides` | `boolean` | No | — |
+| `allow_plan_changes` | `boolean` | No | — |
+| `refund_period` | `number` | No | Seconds |
+| `registration_required` | `boolean` | No | — |
+| `use_inventory_management` | `boolean` | No | — |
+| `currency_id` | `string \| number` | No | — |
+| `group_id` | `string \| number` | No | — |
+| `assigned_user_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  group_id?: string | number | null,
+  name?: string | number | null,
+  product_ids?: string | number | null,
+  recurring_product_ids?: string | number | null,
+  optional_product_ids?: string | number | null,
+  optional_recurring_product_ids?: string | number | null,
+  price?: number | string | null,
+  promo_price?: number | string | null,
+  frequency_id?: string | number | null,
+  auto_bill?: string | number | null,
+  promo_code?: string | number | null,
+  promo_discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  allow_cancellation?: boolean | number | string | null,
+  per_seat_enabled?: boolean | number | string | null,
+  max_seats_limit?: number | string | null,
+  trial_enabled?: boolean | number | string | null,
+  trial_duration?: number | string | null,
+  allow_query_overrides?: boolean | number | string | null,
+  allow_plan_changes?: boolean | number | string | null,
+  refund_period?: number | string | null,
+  purchase_page?: string | number | null,
+  currency_id?: string | number | null,
+  use_inventory_management?: boolean | number | string | null,
+  registration_required?: boolean | number | string | null,
+  steps?: string | number | null,
+  remaining_cycles?: number | string | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Deletes payment links. subscriptions.restore brings them back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.subscriptions.delete({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Gets one payment link.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.subscriptions.get({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  group_id?: string | number | null,
+  name?: string | number | null,
+  product_ids?: string | number | null,
+  recurring_product_ids?: string | number | null,
+  optional_product_ids?: string | number | null,
+  optional_recurring_product_ids?: string | number | null,
+  price?: number | string | null,
+  promo_price?: number | string | null,
+  frequency_id?: string | number | null,
+  auto_bill?: string | number | null,
+  promo_code?: string | number | null,
+  promo_discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  allow_cancellation?: boolean | number | string | null,
+  per_seat_enabled?: boolean | number | string | null,
+  max_seats_limit?: number | string | null,
+  trial_enabled?: boolean | number | string | null,
+  trial_duration?: number | string | null,
+  allow_query_overrides?: boolean | number | string | null,
+  allow_plan_changes?: boolean | number | string | null,
+  refund_period?: number | string | null,
+  purchase_page?: string | number | null,
+  currency_id?: string | number | null,
+  use_inventory_management?: boolean | number | string | null,
+  registration_required?: boolean | number | string | null,
+  steps?: string | number | null,
+  remaining_cycles?: number | string | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+Lists payment links, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 20 without it |
+| `filter` | `string` | No | Text to look for in its main fields |
+| `status` | `(active \| archived \| deleted)[]` | No | Only active ones without it |
+| `sort` | `string` | No | Column and direction, such as name\|asc |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  group_id?: string | number | null,
+  name?: string | number | null,
+  product_ids?: string | number | null,
+  recurring_product_ids?: string | number | null,
+  optional_product_ids?: string | number | null,
+  optional_recurring_product_ids?: string | number | null,
+  price?: number | string | null,
+  promo_price?: number | string | null,
+  frequency_id?: string | number | null,
+  auto_bill?: string | number | null,
+  promo_code?: string | number | null,
+  promo_discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  allow_cancellation?: boolean | number | string | null,
+  per_seat_enabled?: boolean | number | string | null,
+  max_seats_limit?: number | string | null,
+  trial_enabled?: boolean | number | string | null,
+  trial_duration?: number | string | null,
+  allow_query_overrides?: boolean | number | string | null,
+  allow_plan_changes?: boolean | number | string | null,
+  refund_period?: number | string | null,
+  purchase_page?: string | number | null,
+  currency_id?: string | number | null,
+  use_inventory_management?: boolean | number | string | null,
+  registration_required?: boolean | number | string | null,
+  steps?: string | number | null,
+  remaining_cycles?: number | string | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSteps
+
+`subscriptions.listSteps`
+
+Lists the steps a payment link can have, and which other steps each one needs.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.subscriptions.listSteps({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null,
+  dependencies?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`subscriptions.restore`
+
+Brings back archived or deleted payment links.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.subscriptions.restore({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Changes a payment link. Fields you leave out keep their value. The public page changes at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.subscriptions.update({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `name` | `string` | No | — |
+| `product_ids` | `string \| number` | No | Product ids, comma separated |
+| `recurring_product_ids` | `string \| number` | No | Products billed again and again, comma separated. Needs frequency_id |
+| `optional_product_ids` | `string \| number` | No | — |
+| `optional_recurring_product_ids` | `string \| number` | No | — |
+| `frequency_id` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| 10 \| 11 \| 12` | No | 1 daily, 2 weekly, 3 two weeks, 4 four weeks, 5 monthly, 6 two months, 7 three months, 8 four months, 9 six months, 10 yearly, 11 two years, 12 three years |
+| `remaining_cycles` | `number` | No | How many more times. -1 has no end |
+| `steps` | `string` | No | Steps of the page, comma separated, from subscriptions.listSteps |
+| `auto_bill` | `off \| always \| optin \| optout` | No | — |
+| `promo_code` | `string` | No | — |
+| `promo_discount` | `number` | No | — |
+| `is_amount_discount` | `boolean` | No | — |
+| `allow_cancellation` | `boolean` | No | — |
+| `per_seat_enabled` | `boolean` | No | — |
+| `max_seats_limit` | `number` | No | — |
+| `trial_enabled` | `boolean` | No | — |
+| `trial_duration` | `number` | No | Seconds |
+| `allow_query_overrides` | `boolean` | No | — |
+| `allow_plan_changes` | `boolean` | No | — |
+| `refund_period` | `number` | No | Seconds |
+| `registration_required` | `boolean` | No | — |
+| `use_inventory_management` | `boolean` | No | — |
+| `currency_id` | `string \| number` | No | — |
+| `group_id` | `string \| number` | No | — |
+| `assigned_user_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  group_id?: string | number | null,
+  name?: string | number | null,
+  product_ids?: string | number | null,
+  recurring_product_ids?: string | number | null,
+  optional_product_ids?: string | number | null,
+  optional_recurring_product_ids?: string | number | null,
+  price?: number | string | null,
+  promo_price?: number | string | null,
+  frequency_id?: string | number | null,
+  auto_bill?: string | number | null,
+  promo_code?: string | number | null,
+  promo_discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  allow_cancellation?: boolean | number | string | null,
+  per_seat_enabled?: boolean | number | string | null,
+  max_seats_limit?: number | string | null,
+  trial_enabled?: boolean | number | string | null,
+  trial_duration?: number | string | null,
+  allow_query_overrides?: boolean | number | string | null,
+  allow_plan_changes?: boolean | number | string | null,
+  refund_period?: number | string | null,
+  purchase_page?: string | number | null,
+  currency_id?: string | number | null,
+  use_inventory_management?: boolean | number | string | null,
+  registration_required?: boolean | number | string | null,
+  steps?: string | number | null,
+  remaining_cycles?: number | string | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
