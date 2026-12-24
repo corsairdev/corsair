@@ -570,7 +570,7 @@ export class WordDocument {
 		const holds = paragraphHolds(p).filter((h) => h !== 'sectionBreak');
 		if (holds.length > 0) {
 			throw new DocxFormatError(
-				`That paragraph also holds ${holds.join(', ')}, which rewriting it would remove. Change its words with documents.replaceText instead.`,
+				`That paragraph also holds ${holds.join(', ')}, which rewriting it would remove. Change its words with replaceText instead.`,
 			);
 		}
 		const startMarkers: Node[] = [];
@@ -646,7 +646,7 @@ export class WordDocument {
 			const holds = paragraphHolds(p).filter((h) => h !== 'sectionBreak');
 			if (holds.length > 0) {
 				throw new DocxFormatError(
-					`That cell also holds ${holds.join(', ')}, which setting its text would remove. Change its words with documents.replaceText instead.`,
+					`That cell also holds ${holds.join(', ')}, which setting its text would remove. Change its words with replaceText instead.`,
 				);
 			}
 		}

@@ -30,7 +30,7 @@ await corsair.word.api.comments.add({ itemId: 'item-id', block: 2, anchorText: '
 | `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
 | `url` | `string` | No | A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files. |
 | `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
-| `block` | `number` | Yes | The paragraph to comment on, from documents.read. |
+| `block` | `number` | Yes | The paragraph to comment on: its block index, from reading the document. |
 | `comment` | `string` | Yes | — |
 | `anchorText` | `string` | No | Attach the comment to this text in the paragraph instead of the whole paragraph. |
 | `author` | `string` | No | Name shown on the comment (default: the signed-in user's name). |
@@ -465,7 +465,7 @@ await corsair.word.api.documents.insertContent({ itemId: 'item-id', position: 'a
 | `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
 | `markdown` | `string` | Yes | The content as Markdown: headings, paragraphs, lists, tables, links, quotes. Headings use the document's own heading styles. |
 | `position` | `start \| end \| after \| before` | No | Where to put it (default end). after and before need block. |
-| `block` | `number` | No | The block index for after or before, from documents.read. |
+| `block` | `number` | No | The block index for after or before, from reading the document. |
 | `eTag` | `string` | No | The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work. |
 
 
@@ -725,7 +725,7 @@ await corsair.word.api.documents.updateParagraph({ itemId: 'item-id', block: 2, 
 | `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
 | `url` | `string` | No | A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files. |
 | `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
-| `block` | `number` | Yes | The paragraph's block index, from documents.read. |
+| `block` | `number` | Yes | The paragraph's block index, from reading the document. |
 | `text` | `string` | Yes | The new text. **bold**, *italic*, `code` and [links](`https://`...) are applied; the paragraph keeps its style. |
 | `eTag` | `string` | No | The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work. |
 
@@ -817,6 +817,296 @@ string | {
 
 ---
 
+## Files
+
+### create
+
+`files.create`
+
+Make a new .docx file from Markdown and return it, with no Microsoft sign-in
+
+**Risk:** `write`
+
+```ts
+await corsair.word.api.files.create({ filename: 'Q3 summary', markdown: '# Q3 summary\n\nRevenue grew **12%**.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markdown` | `string` | Yes | The content as Markdown: # headings, paragraphs, **bold**, *italic*, `code`, [links](`https://`...), - and 1. lists (nested too), tables, &gt; quotes and code blocks. |
+| `title` | `string` | No | The document title in its properties. |
+| `filename` | `string` | No | Name of the new file. ".docx" is added when missing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### edit
+
+`files.edit`
+
+Edit a .docx file given as a fileId or link and return a new file, with no Microsoft sign-in: replace text, fill a template, insert, rewrite or delete blocks, change tables, add comments
+
+**Risk:** `write`
+
+```ts
+await corsair.word.api.files.edit({ file: 'file_abc123', edits: [{ action: 'fillTemplate', values: { name: 'Ana Silva' } }, { action: 'updateCell', table: 4, row: 1, column: 2, text: '$2.9M' }, { action: 'addComment', block: 2, comment: 'Source for this figure?' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The .docx file: a fileId, or a link to it. Up to 10 MB. |
+| `edits` | `object[]` | Yes | The edits, applied in order, all or none. Block and table numbers are the ones files.read gave for this file, even after an edit in the list adds or deletes blocks. Row numbers inside a table do move when an earlier edit adds or deletes rows. |
+| `filename` | `string` | No | Name of the new file. ".docx" is added when missing. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+
+<Accordion title="edits full type">
+
+```text
+(
+  {
+    action: replaceText,
+    find: string,
+    replace: string,
+    matchCase?: boolean,
+    wholeWord?: boolean,
+    headersAndFooters?: boolean
+  } | {
+    action: fillTemplate,
+    values: Record<string, string>
+  } | {
+    action: insertContent,
+    markdown: string,
+    position?: start | end | after | before,
+    block?: number
+  } | {
+    action: updateParagraph,
+    block: number,
+    text: string
+  } | {
+    action: deleteBlocks,
+    fromBlock: number,
+    toBlock?: number
+  } | {
+    action: updateCell,
+    table: number,
+    row: number,
+    column: number,
+    text: string
+  } | {
+    action: addRows,
+    table: number,
+    rows: string[][],
+    afterRow?: number
+  } | {
+    action: deleteRows,
+    table: number,
+    fromRow: number,
+    toRow?: number
+  } | {
+    action: addComment,
+    block: number,
+    comment: string,
+    anchorText?: string,
+    author?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | The edited document as a new file. The one you gave is not changed. |
+| `changed` | `boolean` | Yes | False when no edit found anything to change. |
+| `results` | `object[]` | Yes | One per edit, in order. |
+| `unfilled` | `string[]` | Yes | Placeholders still in the document. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  action: string,
+  changed: boolean,
+  replaced?: number,
+  filled?: Record<string, number>,
+  notFound?: string[],
+  inserted?: number,
+  deleted?: number,
+  added?: number,
+  commentId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### read
+
+`files.read`
+
+Read a .docx file given as a fileId or link, with no Microsoft sign-in: numbered paragraphs and tables, comments and &#123;&#123;placeholders&#125;&#125;
+
+**Risk:** `read`
+
+```ts
+await corsair.word.api.files.read({ file: 'file_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The .docx file: a fileId, or a link to it. Up to 10 MB. |
+| `fromBlock` | `number` | No | First block to return (default 0). |
+| `maxBlocks` | `number` | No | Most blocks to return (default 200). A long document comes in pages: pass nextBlock as fromBlock. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `totalBlocks` | `number` | Yes | — |
+| `blocks` | `object[]` | Yes | Paragraphs and tables in reading order. files.edit addresses them by index. |
+| `nextBlock` | `number` | No | Where the next page starts, when there is more. |
+| `comments` | `object[]` | Yes | — |
+| `placeholders` | `string[]` | Yes | &#123;&#123;placeholder&#125;&#125; names found, for a fillTemplate edit. |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```text
+(
+  {
+    index: number,
+    type: paragraph,
+    text: string,
+    style?: string,
+    list?: {
+      level: number,
+      ordered: boolean
+    },
+    holds?: (image | sectionBreak | pageBreak | field | footnote | contentControl)[]
+  } | {
+    index: number,
+    type: table,
+    rows: string[][]
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id: string,
+  author: string,
+  initials?: string,
+  date?: string,
+  text: string,
+  anchorText?: string,
+  parentId?: string,
+  resolved?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Tables
 
 ### addRows
@@ -839,7 +1129,7 @@ await corsair.word.api.tables.addRows({ itemId: 'item-id', table: 4, rows: [['AP
 | `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
 | `url` | `string` | No | A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files. |
 | `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
-| `table` | `number` | Yes | The table's block index, from documents.read. |
+| `table` | `number` | Yes | The table's block index, from reading the document. |
 | `rows` | `string[][]` | Yes | Cell text for each new row. |
 | `afterRow` | `number` | No | Add below this row (default: after the last). New rows copy its formatting. |
 | `eTag` | `string` | No | The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work. |
@@ -896,7 +1186,7 @@ await corsair.word.api.tables.deleteRows({ itemId: 'item-id', table: 4, fromRow:
 | `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
 | `url` | `string` | No | A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files. |
 | `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
-| `table` | `number` | Yes | The table's block index, from documents.read. |
+| `table` | `number` | Yes | The table's block index, from reading the document. |
 | `fromRow` | `number` | Yes | — |
 | `toRow` | `number` | No | Last row to delete (default fromRow). |
 | `eTag` | `string` | No | The eTag from your last read. The edit is refused if the document changed since, so it never overwrites someone else's work. |
@@ -953,7 +1243,7 @@ await corsair.word.api.tables.updateCell({ itemId: 'item-id', table: 4, row: 1, 
 | `path` | `string` | No | Path from the root of the drive, e.g. "Reports/Q3.docx". |
 | `url` | `string` | No | A OneDrive link to the document: a sharing link, or the address of the document open in the browser. The plugin reaches the signed-in user's own files. |
 | `driveId` | `string` | No | The drive holding itemId or path. Defaults to the signed-in user's own OneDrive. |
-| `table` | `number` | Yes | The table's block index, from documents.read. |
+| `table` | `number` | Yes | The table's block index, from reading the document. |
 | `row` | `number` | Yes | — |
 | `column` | `number` | Yes | — |
 | `text` | `string` | Yes | The cell's new text. \\n starts a new paragraph in the cell. |
