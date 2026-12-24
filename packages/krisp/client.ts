@@ -60,6 +60,8 @@ export async function send(
 	const { file: input, ...rest } = args;
 	const { file, bytes } = await resolveFileInput(input as FileInput, {
 		maxBytes: 100 * 1024 * 1024,
+		// A recording is private, and its address can carry a signature.
+		httpsOnly: true,
 	});
 	const started = await run(
 		id,
@@ -70,19 +72,25 @@ export async function send(
 	);
 	const { import_id, url } = Object(started);
 	const address = URL.canParse(url) ? new URL(url) : undefined;
-	const lost = `Krisp recordings.import: the recording was not uploaded. Import ${/^[\w-]{1,96}$/.test(import_id) ? import_id : 'started'} is still waiting for its file, so start a new one.`;
+	const name = /^[\w-]{1,96}$/.test(import_id) ? import_id : 'started';
+	const refused = `Krisp recordings.import: the recording was not uploaded. Import ${name} is still waiting for its file, so start a new one.`;
 	// Only Krisp's own storage may receive the recording, and never with the API key.
 	if (
 		address?.protocol !== 'https:' ||
 		!address.hostname.endsWith('.amazonaws.com')
 	)
-		throw new Error(lost);
+		throw new Error(refused);
 	const uploaded = await fetch(address, {
 		method: 'PUT',
 		body: file,
 		redirect: 'error',
 		signal: AbortSignal.timeout(300_000),
 	}).catch(() => undefined);
-	if (!uploaded?.ok) throw new Error(lost);
+	// Without a clear answer the storage may hold the recording after all.
+	if (!uploaded || uploaded.status >= 500)
+		throw new Error(
+			`Krisp recordings.import: no clear answer to the upload, so the recording may have arrived. Check import ${name} with recordings.getImportStatus before you start another one.`,
+		);
+	if (!uploaded.ok) throw new Error(refused);
 	return { import_id };
 }

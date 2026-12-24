@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import type { z } from 'zod';
 import { endpointMeta } from './endpoints';
 import { krisp, krispEndpointSchemas } from './index';
 
@@ -128,7 +129,7 @@ it.each(wire)('$id sends $method $path', async (c) => {
 			? Object.entries(c.body as object).flatMap(([k, v]) => form(k, v))
 			: c.body,
 	);
-	if (plain && typeof reply === 'object')
+	if (plain && !c.expected && typeof reply === 'object')
 		expect(reply).toMatchObject({ byteLength: 5, contentType: c.accept });
 	else expect(reply).toEqual(c.expected ?? c.response);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
@@ -145,7 +146,9 @@ it('covers every operation', () => {
 it('accepts every example in the API reference', () => {
 	for (const example of examples) {
 		const io = 'input' in example ? 'input' : 'output';
-		const parsed = krispEndpointSchemas[example.id][io].safeParse(example[io]);
+		// Read as plain schemas: the union of every operation is too large to infer.
+		const schema: z.ZodType = krispEndpointSchemas[example.id][io];
+		const parsed = schema.safeParse(example[io]);
 		if (!parsed.success)
 			throw new Error(
 				`${example.id} ${io}: ${JSON.stringify(parsed.error.issues[0])}`,

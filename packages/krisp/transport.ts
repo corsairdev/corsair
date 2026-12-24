@@ -11,6 +11,8 @@ export type Route = {
 	/** The `body` argument is the whole request body. */
 	whole?: boolean;
 	files?: readonly string[];
+	/** Path fields the body carries as well. */
+	repeat?: readonly string[];
 	contentType?: string;
 	accept?: string;
 	reply?: 'json' | 'text' | 'file';
@@ -201,6 +203,7 @@ export async function run(
 			for (const item of Array.isArray(value) ? value : [value])
 				url.searchParams.append(name, String(item));
 	}
+	for (const name of route.repeat ?? []) used.delete(name);
 	const headers: Record<string, string> = {
 		Accept: route.accept ?? 'application/json',
 		...target.headers,

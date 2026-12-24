@@ -60,6 +60,28 @@ it('sends the recording only to Krisp storage and says when it did not arrive', 
 	);
 });
 
+it('says to check the import when the upload got no clear answer', async () => {
+	for (const answer of [undefined, new Response(null, { status: 503 })]) {
+		mock.mockResolvedValueOnce(started('https://s3.amazonaws.com/a'));
+		if (answer) mock.mockResolvedValueOnce(answer);
+		const failure: Error = await app.krisp.api.recordings.import({ file }).then(
+			() => new Error('no failure'),
+			(e) => e,
+		);
+		expect(failure.message).toContain(
+			'Check import imp_1 with recordings.getImportStatus',
+		);
+		expect(failure.message).not.toContain('was not uploaded');
+	}
+});
+
+it('downloads a recording over HTTPS only', async () => {
+	await expect(
+		app.krisp.api.recordings.import({ file: 'http://example.org/call.mp3' }),
+	).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
+
 it.each([
 	[
 		403,
