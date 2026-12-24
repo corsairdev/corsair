@@ -1,26 +1,60 @@
 import { logEventFromContext } from 'corsair/core';
 import type { GeminiEndpoints } from '..';
-import { makeGeminiRequest } from '../client';
+import { makeGeminiRequest, modelPath } from '../client';
 import { extractCandidateText } from './text-utils';
 import type {
+	BatchEmbedContentsResponse,
 	CountTokensResponse,
 	EmbedContentResponse,
 	GenerateContentResponse,
 } from './types';
+import {
+	GeminiEndpointInputSchemas,
+	GeminiEndpointOutputSchemas,
+} from './types';
 
 export { stripMarkdownFences } from './text-utils';
 
+// Core passes the caller's arguments through unparsed, so each endpoint parses
+// its own: that is what applies the default model.
+
+/**
+ * Sent beside `content`, though Google's reference calls that deprecated for
+ * `embedContentConfig`: gemini-embedding-001 ignores the new place without an
+ * error and returns the plain 3072-number vector. gemini-embedding-2 reads both.
+ */
+function embedSettings(input: {
+	taskType?: string;
+	title?: string;
+	outputDimensionality?: number;
+}) {
+	const { taskType, title, outputDimensionality } = input;
+	return { taskType, title, outputDimensionality };
+}
+
 export const countTokens: GeminiEndpoints['countTokens'] = async (
 	ctx,
-	input,
+	args,
 ) => {
+	const input = GeminiEndpointInputSchemas.countTokens.parse(args);
+	const { contents, systemInstruction, tools } = input;
 	const response = await makeGeminiRequest<CountTokensResponse>(
-		// Generative Language API requires the /models/ segment for model-scoped methods
-		`/models/${input.model}:countTokens`,
+		`${modelPath(input.model)}:countTokens`,
 		ctx.key,
 		{
 			method: 'POST',
-			body: { contents: input.contents },
+			// Google takes the contents alone, or the whole request they belong to.
+			body:
+				systemInstruction || tools
+					? {
+							generateContentRequest: {
+								model: modelPath(input.model).slice(1),
+								contents,
+								systemInstruction,
+								tools,
+							},
+						}
+					: { contents },
 		},
 	);
 
@@ -30,24 +64,20 @@ export const countTokens: GeminiEndpoints['countTokens'] = async (
 		{ ...input },
 		'completed',
 	);
-	return response;
+	return GeminiEndpointOutputSchemas.countTokens.parse(response);
 };
 
 export const embedContent: GeminiEndpoints['embedContent'] = async (
 	ctx,
-	input,
+	args,
 ) => {
+	const input = GeminiEndpointInputSchemas.embedContent.parse(args);
 	const response = await makeGeminiRequest<EmbedContentResponse>(
-		// Generative Language API requires the /models/ segment for model-scoped methods
-		`/models/${input.model}:embedContent`,
+		`${modelPath(input.model)}:embedContent`,
 		ctx.key,
 		{
 			method: 'POST',
-			body: {
-				content: input.content,
-				taskType: input.taskType,
-				title: input.title,
-			},
+			body: { content: input.content, ...embedSettings(input) },
 		},
 	);
 
@@ -57,29 +87,51 @@ export const embedContent: GeminiEndpoints['embedContent'] = async (
 		{ ...input },
 		'completed',
 	);
-	return response;
+	return GeminiEndpointOutputSchemas.embedContent.parse(response);
+};
+
+export const batchEmbedContents: GeminiEndpoints['batchEmbedContents'] = async (
+	ctx,
+	args,
+) => {
+	const input = GeminiEndpointInputSchemas.batchEmbedContents.parse(args);
+	const response = await makeGeminiRequest<BatchEmbedContentsResponse>(
+		`${modelPath(input.model)}:batchEmbedContents`,
+		ctx.key,
+		{
+			method: 'POST',
+			body: {
+				requests: input.contents.map((content) => ({
+					model: modelPath(input.model).slice(1),
+					content,
+					...embedSettings(input),
+				})),
+			},
+		},
+	);
+
+	await logEventFromContext(
+		ctx,
+		'gemini.content.batchEmbedContents',
+		{ model: input.model, count: input.contents.length },
+		'completed',
+	);
+	return GeminiEndpointOutputSchemas.batchEmbedContents.parse(response);
 };
 
 export const generateContent: GeminiEndpoints['generateContent'] = async (
 	ctx,
-	input,
+	args,
 ) => {
-	const response = await makeGeminiRequest<
-		Omit<GenerateContentResponse, 'text'>
-		// Generative Language API requires the /models/ segment for model-scoped methods
-	>(`/models/${input.model}:generateContent`, ctx.key, {
-		method: 'POST',
-		body: {
-			contents: input.contents,
-			generationConfig: input.generationConfig,
-			safetySettings: input.safetySettings,
-			systemInstruction: input.systemInstruction,
-		},
-	});
+	const input = GeminiEndpointInputSchemas.generateContent.parse(args);
+	const { model, stripFences, ...body } = input;
+	const response = await makeGeminiRequest<GenerateContentResponse>(
+		`${modelPath(model)}:generateContent`,
+		ctx.key,
+		{ method: 'POST', body },
+	);
 
-	const text = extractCandidateText(response.candidates?.[0], {
-		stripFences: input.stripFences,
-	});
+	const text = extractCandidateText(response.candidates?.[0], { stripFences });
 
 	await logEventFromContext(
 		ctx,
@@ -87,8 +139,8 @@ export const generateContent: GeminiEndpoints['generateContent'] = async (
 		{ ...input },
 		'completed',
 	);
-	return {
+	return GeminiEndpointOutputSchemas.generateContent.parse({
 		...response,
 		text,
-	};
+	});
 };
