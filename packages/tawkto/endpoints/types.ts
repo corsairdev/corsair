@@ -3300,36 +3300,42 @@ export const tawktoEndpointOutputSchemas = {
 			name: z.string().nullish(),
 			enabled: z.boolean().nullish(),
 			domain: z.string().nullish(),
-			agents: z.array(
-				z.looseObject({
-					id: z.string().nullish(),
-					role: z.string().nullish(),
-					enabled: z.boolean().nullish(),
-				}),
-			),
-			widgets: z.array(
-				z.looseObject({
-					id: z.string().nullish(),
-					type: z.string().nullish(),
-					name: z.string().nullish(),
-					enabled: z.boolean().nullish(),
-				}),
-			),
-			assets: z.array(
-				z.looseObject({
-					id: z.string().nullish(),
-					type: z.string().nullish(),
-					name: z.string().nullish(),
-					enabled: z.boolean().nullish(),
-					config: z
-						.looseObject({
-							tawkId: z.string().nullish(),
-							widgetId: z.string().nullish(),
-							type: z.string().nullish(),
-						})
-						.nullish(),
-				}),
-			),
+			agents: z
+				.array(
+					z.looseObject({
+						id: z.string().nullish(),
+						role: z.string().nullish(),
+						enabled: z.boolean().nullish(),
+					}),
+				)
+				.nullish(),
+			widgets: z
+				.array(
+					z.looseObject({
+						id: z.string().nullish(),
+						type: z.string().nullish(),
+						name: z.string().nullish(),
+						enabled: z.boolean().nullish(),
+					}),
+				)
+				.nullish(),
+			assets: z
+				.array(
+					z.looseObject({
+						id: z.string().nullish(),
+						type: z.string().nullish(),
+						name: z.string().nullish(),
+						enabled: z.boolean().nullish(),
+						config: z
+							.looseObject({
+								tawkId: z.string().nullish(),
+								widgetId: z.string().nullish(),
+								type: z.string().nullish(),
+							})
+							.nullish(),
+					}),
+				)
+				.nullish(),
 			created: z.string().nullish(),
 		}),
 	}),

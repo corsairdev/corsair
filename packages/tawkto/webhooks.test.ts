@@ -217,7 +217,7 @@ describe('webhook setup', () => {
 			...mine,
 			hookId: 'h0',
 			url: 'https://example.org/old',
-			name: name('https://example.org/old'),
+			name: 'Renamed in tawk.to',
 		};
 		reply({ hooks: [old, mine, other] });
 		mock.mockResolvedValueOnce(Response.json({ ok: true }));

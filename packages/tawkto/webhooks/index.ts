@@ -340,14 +340,16 @@ export const webhookContract: PluginWebhookContract = {
 					throw error;
 				}
 			}
-			for (const old of mine)
-				if (
-					old.hookId !== kept.hookId &&
-					(old.url === target ||
-						propertyId + ':' + old.hookId === current?.vendorId)
-				)
-					// The new webhook works, so a failed cleanup must not lose its secret.
-					await drop(ctx.key, propertyId, old.hookId).catch(() => {});
+			const old = new Set(
+				mine.filter((h) => h.url === target).map((h) => h.hookId),
+			);
+			// By ID, so a replaced webhook someone renamed in tawk.to stops too.
+			const [before, replaced] = current?.vendorId.split(':') ?? [];
+			if (before === propertyId && replaced) old.add(replaced);
+			old.delete(kept.hookId);
+			// The new webhook works, so a failed cleanup must not lose its secret.
+			for (const hookId of old)
+				await drop(ctx.key, propertyId, hookId).catch(() => {});
 			return {
 				vendorId: propertyId + ':' + kept.hookId,
 				secret: kept.secretKey ?? undefined,
