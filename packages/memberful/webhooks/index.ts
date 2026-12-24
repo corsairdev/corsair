@@ -49,7 +49,7 @@ const about: Record<Event, string> = {
 	'custom_fields.updated':
 		'A member answered or changed their custom fields. The event does not pass on the answers, and the API leaves out fields made since July 2021, so read those in Memberful.',
 	'subscription.created':
-		'A member got a subscription, bought, gifted or added by staff.',
+		"A member got a subscription, bought, gifted or added by staff. managerId differs from memberId when they joined someone else's group.",
 	'subscription.updated':
 		'A subscription changed. plan_id in changedFields means they moved to another price.',
 	'subscription.renewed': 'A subscription renewed.',
@@ -80,6 +80,7 @@ const subscription = z
 		id: maybeId,
 		active: z.boolean().nullish().catch(undefined),
 		member: linked,
+		member_id: maybeId,
 		pass: linked,
 		subscription_plan: linked,
 		subscription: linked,
@@ -102,16 +103,18 @@ const incoming = z.object({
 	product: linked,
 	changed: z.record(z.string(), z.json()).nullish().catch(undefined),
 });
+const optionalId = ref.nullish();
 const normalized = z.object({
 	kind: z.enum(Object.keys(events) as Event[]),
-	memberId: maybeId,
-	subscriptionId: maybeId,
+	memberId: optionalId,
+	managerId: optionalId,
+	subscriptionId: optionalId,
 	active: z.boolean().nullish(),
-	passId: maybeId,
-	planId: maybeId,
+	passId: optionalId,
+	planId: optionalId,
 	orderUuid: z.string().nullish(),
 	status: z.string().nullish(),
-	downloadId: maybeId,
+	downloadId: optionalId,
 	changedFields: z.array(z.string()).optional(),
 });
 
@@ -132,9 +135,10 @@ function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
 		return normalized.parse({
 			kind,
 			memberId: v.member?.id ?? sub?.member?.id ?? v.order?.member?.id,
+			managerId: sub?.member_id,
 			subscriptionId: sub?.id,
 			active: sub?.active,
-			passId: sub?.pass?.id,
+			passId: sub?.pass?.id ?? v.subscription?.pass?.id,
 			planId: kind.startsWith('subscription_plan.')
 				? v.subscription?.id
 				: (sub?.subscription_plan?.id ?? sub?.subscription?.id),
@@ -237,12 +241,12 @@ export const webhooks = {
 		updated: receive('download.updated'),
 		deleted: receive('download.deleted'),
 	},
-};
+}; // A before hook gets this flat record, never the delivery itself.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: incoming.extend({ event: z.literal(event) }),
+			payload: normalized.extend({ kind: z.literal(event as Event) }),
 			response: normalized,
 			description: about[event as Event],
 		},

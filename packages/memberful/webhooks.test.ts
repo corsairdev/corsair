@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { memberful } from './index';
-import { webhookContract as contract } from './webhooks';
+import { webhookContract as contract, webhookSchemas } from './webhooks';
 
 const secret = randomBytes(24).toString('hex');
 it('checks the documented signature before running hooks', async () => {
@@ -43,7 +43,7 @@ it('checks the documented signature before running hooks', async () => {
 	);
 });
 
-// Payloads from Memberful's webhook event reference.
+// The sample payloads on Memberful's webhook event reference.
 const examples: Record<string, Record<string, unknown>> = JSON.parse(
 	readFileSync(join(__dirname, 'webhook-examples.json'), 'utf8'),
 );
@@ -52,8 +52,8 @@ const sign = (body: string) => ({
 		.update(body)
 		.digest('hex'),
 });
-it('accepts the 19 published payloads and refuses altered ones', async () => {
-	expect(Object.keys(examples)).toHaveLength(19);
+it('accepts the 22 published payloads and refuses altered ones', async () => {
+	expect(Object.keys(examples)).toHaveLength(22);
 	for (const [event, payload] of Object.entries(examples)) {
 		const rawBody = JSON.stringify(payload);
 		const req = {
@@ -106,11 +106,19 @@ it('names all 22 events and passes on the right IDs', async () => {
 			memberful({
 				webhookSecret: secret,
 				webhookHooks: {
-					subscriptions: { updated: grab('updated'), renewed: grab('renewed') },
+					subscriptions: {
+						updated: grab('updated'),
+						renewed: grab('renewed'),
+						reactivated: grab('back'),
+						created: grab('joined'),
+					},
 					orders: { purchased: grab('order') },
 					plans: { created: grab('plan') },
 					downloads: { deleted: grab('download') },
-					members: { customFieldsUpdated: grab('fields') },
+					members: {
+						customFieldsUpdated: grab('fields'),
+						taxIdUpdated: grab('tax'),
+					},
 				},
 			}),
 		],
@@ -118,21 +126,28 @@ it('names all 22 events and passes on the right IDs', async () => {
 	for (const body of [
 		examples['subscription.updated'],
 		examples['subscription.renewed'],
+		examples['subscription.reactivated'],
+		{
+			event: 'subscription.created',
+			subscription: {
+				...(examples['subscription.created']!.subscription as object),
+				member_id: 77,
+			},
+		},
 		examples['order.purchased'],
 		examples['subscription_plan.created'],
 		examples['download.deleted'],
-		{
-			event: 'custom_fields.updated',
-			member: { id: 9 },
-			custom_fields: [{ label: 'Shirt', value: ['M'] }],
-		},
+		examples['custom_fields.updated'],
+		examples['tax_id.updated'],
 	]) {
 		const rawBody = JSON.stringify(body);
 		await processWebhook(app, sign(rawBody), rawBody);
 	}
 	expect(seen.updated).toMatchObject({
 		subscriptionId: 1,
-		memberId: 0,
+		memberId: 6945121,
+		managerId: 6945121,
+		passId: 0,
 		planId: 0,
 		active: true,
 		changedFields: ['plan_id', 'expires_at', 'autorenew'],
@@ -141,13 +156,56 @@ it('names all 22 events and passes on the right IDs', async () => {
 		subscriptionId: 1,
 		orderUuid: '4DACB7B0-B728-0130-F9E8-102B343DC979',
 	});
+	expect(seen.back).toMatchObject({
+		subscriptionId: 1,
+		memberId: 6945121,
+		passId: 0,
+		active: true,
+	});
+	// Someone joined a group: the manager's ID is at the top of the subscription.
+	expect(seen.joined).toMatchObject({ memberId: 6945121, managerId: 77 });
 	expect(seen.order).toMatchObject({
 		orderUuid: '4DACB7B0-B728-0130-F9E8-102B343DC979',
-		memberId: 0,
+		passId: 0,
+		memberId: 6945121,
 		status: 'completed',
 	});
-	expect(seen.plan).toMatchObject({ planId: 0 });
+	expect(seen.plan).toMatchObject({ planId: 0, passId: 0 });
 	expect(seen.download).toMatchObject({ downloadId: 0 });
-	expect(seen.fields).toEqual({ kind: 'custom_fields.updated', memberId: 9 });
+	expect(seen.fields).toEqual({
+		kind: 'custom_fields.updated',
+		memberId: 6945121,
+	});
+	expect(seen.tax).toEqual({ kind: 'tax_id.updated', memberId: 6945121 });
 	expect(JSON.stringify(seen)).not.toContain('@');
+});
+
+it('publishes the record a before hook receives, for every event', async () => {
+	const bodies: unknown[] = Object.values(examples);
+	const seen = new Set<string>();
+	for (const body of bodies) {
+		const rawBody = JSON.stringify(body);
+		const path = contract.eventName({
+			headers: {},
+			rawBody,
+			query: {},
+			url: 'https://example.org',
+		})!;
+		const [group, action] = path.split('.');
+		const before = jest.fn(async (ctx, args) => ({ ctx, args }));
+		const app = createCorsair({
+			plugins: [
+				memberful({
+					webhookSecret: secret,
+					webhookHooks: { [group!]: { [action!]: { before } } },
+				}),
+			],
+		});
+		const { response } = await processWebhook(app, sign(rawBody), rawBody);
+		expect(response).toMatchObject({ success: true });
+		const { payload } = before.mock.calls[0]![1];
+		expect(webhookSchemas[path]!.payload.parse(payload)).toEqual(payload);
+		seen.add(path);
+	}
+	expect([...seen].sort()).toEqual(Object.keys(webhookSchemas).sort());
 });

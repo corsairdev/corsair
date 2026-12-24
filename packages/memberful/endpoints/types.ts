@@ -399,7 +399,7 @@ export const memberfulEndpointInputSchemas = {
 	}),
 	'coupons.createMany': z.strictObject({
 		discountId: identifier.describe(
-			'ID of the coupon to copy the discount from.',
+			'The number under Coupon ID for generating bulk coupon codes, on the Edit coupon page in the dashboard. The id from coupons.list, coupons.create or coupons.remove is a different ID.',
 		),
 		coupons: z
 			.array(z.strictObject({ code: z.string().min(1).max(255) }))

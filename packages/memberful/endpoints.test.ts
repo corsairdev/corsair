@@ -267,3 +267,19 @@ it('keeps the API key away from other hosts', async () => {
 			}).memberful.api.plans.list({}),
 		).rejects.toThrow();
 });
+
+it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
+	const check = wire.find((t) => t.id === 'plans.list')!;
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ errors: [{ message: 'Invalid authentication token.' }] },
+			{ status: 200 },
+		),
+	);
+	await expect(call(check.id, check.args)).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
+	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});

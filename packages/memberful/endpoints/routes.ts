@@ -31,7 +31,7 @@ export const routes = {
 		path: '/api/graphql',
 		query: [],
 		description:
-			'Add a member. Memberful sends them nothing and gives no free access. Use members.invite for that, or subscriptions.create to give them a plan.',
+			"Add a member with Memberful's welcome and password emails off and no free access. Use members.invite for those, or subscriptions.create to give them a plan. The account's automations may message the member.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -40,7 +40,7 @@ export const routes = {
 		path: '/api/graphql',
 		query: [],
 		description:
-			'Add a member and email them a welcome or password link, set their password, or open everything to them for free.',
+			"Add a member and email them a welcome or password link, set their password, or open everything to them for free. The account's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -102,7 +102,7 @@ export const routes = {
 		path: '/api/graphql',
 		query: [],
 		description:
-			'Give a member a plan. It opens access at once, and chargeMember charges them the plan price.',
+			"Give a member a plan. It opens access at once, and chargeMember charges them the plan price. The account's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -111,7 +111,7 @@ export const routes = {
 		path: '/api/graphql',
 		query: [],
 		description:
-			"Move a subscription's expiry or next renewal. It can end access early or delay a payment.",
+			"Move a subscription's expiry or next renewal. It can end access early or delay a payment. The account's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -120,7 +120,7 @@ export const routes = {
 		path: '/api/graphql',
 		query: [],
 		description:
-			'Turn automatic renewal on or off. On means Memberful charges the member at the next renewal. Off lets the plan run out.',
+			"Turn automatic renewal on or off. On means Memberful charges the member at the next renewal. Off lets the plan run out. The account's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -138,7 +138,7 @@ export const routes = {
 		path: '/api/graphql',
 		query: [],
 		description:
-			"Delete a subscription for good and end its access. It doesn't refund anything.",
+			"Delete a subscription for good and end its access. It doesn't refund anything. The account's automations may message the member.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -190,7 +190,7 @@ export const routes = {
 		path: '/api/graphql',
 		query: [],
 		description:
-			"Create many codes that share an existing coupon's discount and limits. Codes that failed come back in errors, and the rest work right away.",
+			"Create many codes that share an existing coupon's discount and limits. Copy discountId from the Edit coupon page in the dashboard: the API doesn't return it, and the id of a coupon is not it. Codes that failed come back in errors, and the rest work right away.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
