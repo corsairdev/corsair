@@ -9,6 +9,7 @@ import { krisp, krispEndpointSchemas } from './index';
 type Id = keyof typeof krispEndpointSchemas;
 type Case = {
 	id: Id;
+	// Arguments differ per operation.
 	args: Record<string, unknown>;
 	method: string;
 	path: string;
