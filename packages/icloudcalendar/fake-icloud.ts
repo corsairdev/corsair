@@ -39,6 +39,18 @@ const row = (href: string, prop: string, missing = '') =>
 			: ''
 	}</response>`;
 
+/** iCloud notes on each guest whether its email went out, when it knows the organizer. */
+const tellGuests = (ics: string) =>
+	ics.replace(/\r\n[ \t]/g, '').includes(`:${ORGANIZER}`)
+		? ics
+				.replace(/\r\n[ \t]/g, '')
+				.replace(
+					/^(ATTENDEE[^\r\n]*?)(:mailto:[^\r\n]*)$/gm,
+					(_, head: string, address: string) =>
+						`${head};SCHEDULE-STATUS=${address.endsWith('.invalid') ? '5.2' : '1.1'}${address}`,
+				)
+		: ics;
+
 export class FakeICloud {
 	sent: Sent[] = [];
 	calendars = new Map<string, Folder>();
@@ -177,7 +189,7 @@ export class FakeICloud {
 				return new Response(null, { status: 412 });
 			if (headers['if-match'] && headers['if-match'] !== stored?.etag)
 				return new Response(null, { status: 412 });
-			const etag = this.put(folderId, eventId, body);
+			const etag = this.put(folderId, eventId, tellGuests(body));
 			return new Response(null, {
 				status: stored ? 204 : 201,
 				headers: { etag },

@@ -122,6 +122,12 @@ const Event = z.object({
 			response: Response,
 			optional: z.boolean(),
 			self: z.boolean().describe('This is the account owner.'),
+			notified: z
+				.boolean()
+				.nullable()
+				.describe(
+					"Whether iCloud could send this guest its last message about the event. null: it hasn't said.",
+				),
 		}),
 	),
 	myResponse: Response.nullable().describe(
@@ -240,7 +246,7 @@ export const schemas = {
 			truncated: z
 				.boolean()
 				.describe(
-					'More events matched than limit. Ask again from the last start, or for a shorter range.',
+					'More events matched than limit, and there is no next page. Raise limit, or ask for a shorter range or fewer calendars.',
 				),
 			problems: z
 				.array(Problem)
@@ -312,7 +318,13 @@ export const schemas = {
 				.max(100),
 			etag,
 		}),
-		output: saved.extend({ invited: z.number() }),
+		output: saved.extend({
+			invited: z
+				.number()
+				.describe(
+					'How many guests are new on the event. Whether each could be told is in attendees, under notified.',
+				),
+		}),
 	},
 	eventsUninvite: {
 		input: oneEvent.extend({ emails: z.array(email).min(1).max(100), etag }),
@@ -353,7 +365,15 @@ export const schemas = {
 		}),
 	},
 	availabilityGet: {
-		input: z.strictObject({ ...range, calendarIds }),
+		input: z.strictObject({
+			...range,
+			timeZone: timeZone
+				.optional()
+				.describe(
+					'IANA time zone for from and to without an offset, and for the busy times returned. Default: UTC.',
+				),
+			calendarIds,
+		}),
 		output: z.object({
 			busy: z
 				.array(z.object({ start: z.string(), end: z.string() }))

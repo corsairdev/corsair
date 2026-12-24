@@ -13,7 +13,7 @@ import {
 	segment,
 } from './dav';
 import type { File } from './ics';
-import { parseFile, writeFile } from './ics';
+import { forgetNotified, parseFile, sameEvents, writeFile } from './ics';
 
 const CALDAV = 'xmlns:c="urn:ietf:params:xml:ns:caldav"';
 const APPLE = 'xmlns:a="http://apple.com/ns/ical/"';
@@ -212,9 +212,6 @@ export async function readEvent(
 	return { calendarId, id, etag: reply.etag, ics: reply.text };
 }
 
-const writtenAt = (ics: string) =>
-	/^DTSTAMP[^:\r\n]*:(.*)$/m.exec(ics)?.[1]?.trim();
-
 /** Saves the file and returns its new etag. `etag` null means it must not exist yet. */
 export async function saveEvent(
 	key: string,
@@ -240,11 +237,16 @@ export async function saveEvent(
 		return reply.etag;
 	} catch (error) {
 		// Without an answer to a new event, look whether it is there before anyone tries
-		// again and makes a second one. The time it was written tells it from an older
-		// event under the same uid.
+		// again and makes a second one. Another event can be under the same uid, so it
+		// counts only when it says all that this one does.
 		if (etag === null && mayHaveLanded(error)) {
 			const there = await readEvent(key, op, calendarId, id).catch(() => null);
-			if (there && writtenAt(there.ics) === writtenAt(body)) return there.etag;
+			try {
+				if (there && sameEvents(parseFile(there.ics), parseFile(body)))
+					return there.etag;
+			} catch {
+				// What is there can't be read, so it stays unknown whose it is.
+			}
 		}
 		throw error;
 	}
@@ -274,6 +276,7 @@ export async function editEvent(
 		);
 	const file = parseFile(current.ics);
 	change(file, me);
+	forgetNotified(file);
 	const etag = await saveEvent(
 		key,
 		op,
@@ -291,13 +294,23 @@ export async function deleteItem(
 	url: string,
 	etag?: string,
 ) {
-	await dav(key, {
+	const request: DavRequest = {
 		op,
 		method: 'DELETE',
 		url,
 		write: true,
 		headers: etag ? { 'If-Match': etag } : {},
-	});
+	};
+	const reply = await dav(key, request);
+	// A calendar that could not be emptied: 207, naming what is left (RFC 4918 section 9.6.1).
+	if (
+		reply.status === 207 &&
+		multistatus(request, reply).some(({ status = 200 }) => status >= 400)
+	)
+		throw new ICloudCalendarError(
+			'iCloud deleted only a part of it. Look at what is left before you try again.',
+			'refused',
+		);
 }
 
 export async function deleteEvent(

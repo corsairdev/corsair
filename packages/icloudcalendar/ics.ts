@@ -1,7 +1,7 @@
 // What is inside a calendar file: reading events, working out which days a
 // repeating one falls on, and editing one without touching the rest of it.
 // Every property the plugin doesn't know stays exactly as Apple wrote it.
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import ICAL from 'ical.js';
 import { cleanText, ICloudCalendarError, sameAddress } from './dav';
 import type { RawRule } from './recur';
@@ -13,6 +13,7 @@ import {
 	icalTime,
 	instant,
 	namedZone,
+	onClock,
 	readWhen,
 	UTC,
 	vtimezone,
@@ -34,6 +35,8 @@ export type Attendee = Person & {
 	response: 'accepted' | 'declined' | 'tentative' | 'needsAction';
 	optional: boolean;
 	self: boolean;
+	/** Whether iCloud's last message reached them. null when it hasn't said. */
+	notified: boolean | null;
 };
 
 export type CalendarEvent = {
@@ -128,6 +131,34 @@ export function writeFile(file: File): string {
 }
 
 const events = (file: File) => file.getAllSubcomponents('vevent');
+
+/** All a part says, whatever the order. iCloud puts lines, and the pieces of a rule, in its own. */
+function said(part: Part): string {
+	const lines = part.getAllProperties().map((property) => {
+		const line = property.toICALString();
+		if (property.name !== 'rrule') return line;
+		return line
+			.replace(/^RRULE:/, '')
+			.split(';')
+			.sort()
+			.join(';');
+	});
+	return [
+		part.name,
+		...lines.sort(),
+		...part.getAllSubcomponents().map(said).sort(),
+	].join('\n');
+}
+
+/**
+ * Both hold the same events, word for word. iCloud changes nothing in an event
+ * but the order, and writes its own zone definitions beside it.
+ */
+export function sameEvents(a: File, b: File): boolean {
+	const written = (file: File) => events(file).map(said).sort().join('\n');
+	return written(a) === written(b);
+}
+
 export const mainEvent = (file: File) =>
 	events(file).find((event) => !event.hasProperty('recurrence-id'));
 
@@ -184,29 +215,28 @@ function addDuration(start: When, duration: ICAL.Duration): When {
 	// Days are counted on the calendar, hours on the clock: they differ when summer time starts.
 	if (start.allDay || !start.zone || !rest)
 		return { ...start, wall: start.wall + days + rest };
-	return {
-		...start,
-		wall: start.zone.toWall(start.zone.toUtc(start.wall + days) + rest),
-	};
+	return onClock(start.zone.toUtc(start.wall + days) + rest, start.zone);
 }
 
 /** The end of another date of a series that first runs from `start` to `end`. */
 function endFor(part: Part, file: File, start: When, end: When, to: When) {
-	// A length in hours is worked out from each date: 24 hours from noon end at 13:00 when the clocks change.
+	// With DTEND every date lasts exactly as long as the first, and DURATION counts
+	// its days on the calendar (RFC 5545 section 3.8.5.3). iCloud does the same.
 	return part.hasProperty('dtend')
 		? moveEnd(start, end, to)
 		: endOf(part, file, to);
 }
 
-/** An end moved along with its start. */
+/** An end moved along with its start, exactly as far from it as before. */
 function moveEnd(start: When, end: When, to: When): When {
-	if (start.allDay || sameZone(start, end) || !start.zone)
-		return { ...end, wall: end.wall + (to.wall - start.wall) };
-	const length = instant(end, UTC) - instant(start, UTC);
-	const utc = instant(to, UTC) + length;
-	return end.allDay
-		? { ...end, wall: end.wall + (to.wall - start.wall) }
-		: { ...end, wall: (end.zone ?? UTC).toWall(utc) };
+	// The end of a flight stays in its own zone. Any other goes where the start goes.
+	const like = start.allDay || sameZone(start, end) ? to : end;
+	if (like.allDay || start.allDay || end.allDay || !start.zone || !end.zone)
+		return { ...like, wall: end.wall + (to.wall - start.wall) };
+	return onClock(
+		instant(to, UTC) + instant(end, UTC) - instant(start, UTC),
+		like.zone ?? UTC,
+	);
 }
 
 function setTime(part: Part, name: string, when: When) {
@@ -461,18 +491,48 @@ export function isOrganizer(file: File, me: string[]): boolean {
 	});
 }
 
-function alertsOf(part: Part, start: When): number[] {
-	const minutes = part.getAllSubcomponents('valarm').flatMap((alarm) => {
+/** Minutes before the start, for each date an event falls on. */
+type Alerts = (start: When, end: When) => number[];
+
+function alertsOf(part: Part): Alerts {
+	/** By what they count from: the start, the end, or nothing but the clock. */
+	const before = { start: new Set<number>(), end: new Set<number>() };
+	const at = new Set<number>();
+	for (const alarm of part.getAllSubcomponents('valarm')) {
 		// ACTION:NONE is how Apple writes "no default alert here".
-		if (/^none$/i.test(text(alarm, 'action') ?? '')) return [];
+		if (/^none$/i.test(text(alarm, 'action') ?? '')) continue;
 		const trigger = optional(() => alarm.getFirstPropertyValue('trigger'));
-		if (trigger instanceof ICAL.Duration)
-			return [Math.round(-trigger.toSeconds() / 60)];
-		if (trigger instanceof ICAL.Time)
-			return [Math.round((instant(start, UTC) - wallOf(trigger)) / 60_000)];
-		return [];
-	});
-	return [...new Set(minutes)].sort((a, b) => a - b);
+		if (trigger instanceof ICAL.Time) at.add(wallOf(trigger));
+		if (!(trigger instanceof ICAL.Duration)) continue;
+		const related = alarm
+			.getFirstProperty('trigger')
+			?.getFirstParameter('related');
+		before[/^end$/i.test(related ?? '') ? 'end' : 'start'].add(
+			-trigger.toSeconds() * 1000,
+		);
+	}
+	return (start, end) => {
+		const begins = instant(start, UTC);
+		const lasts = instant(end, UTC) - begins;
+		const all = [
+			...before.start,
+			...[...before.end].map((ms) => ms - lasts),
+			...[...at].map((utc) => begins - utc),
+		].map((ms) => Math.round(ms / 60_000));
+		return [...new Set(all)].sort((a, b) => a - b);
+	};
+}
+
+/** SCHEDULE-STATUS (RFC 6638): 1.1 to 2.x is sent or delivered, 3.x to 5.x is not. */
+function notified(guest: ICAL.Property): boolean | null {
+	const status = guest.getFirstParameter('schedule-status') ?? '';
+	if (/^(1\.[1-9]|2)/.test(status)) return true;
+	return /^[3-5]/.test(status) ? false : null;
+}
+/** Before a save, so what iCloud says about it afterwards is not an older answer. */
+export function forgetNotified(file: File) {
+	for (const part of events(file))
+		for (const guest of guests(part)) guest.removeParameter('schedule-status');
 }
 
 export function describeEvent(
@@ -482,16 +542,20 @@ export function describeEvent(
 	me: string[],
 	show?: Zone,
 	/** Pass the same map for every date of a file: a daily event is then read once, not a thousand times. */
-	read: Map<Part, CalendarEvent> = new Map(),
+	read: Map<Part, { event: CalendarEvent; alerts: Alerts }> = new Map(),
 ): CalendarEvent {
-	const times = {
+	/** An end only UTC has a name for still reads best on the clock of the start. */
+	const endsIn =
+		!start.allDay && !end.allDay && end.zone?.id === 'UTC' ? start.zone : null;
+	const times = (alerts: Alerts) => ({
 		start: format(start, show),
-		end: format(end, show),
+		end: format(end, show ?? endsIn ?? undefined),
 		// In UTC, so the value from any list finds the same one again.
 		occurrence: planned ? format(planned, UTC) : null,
-	};
+		alerts: alerts(start, end),
+	});
 	const known = read.get(part);
-	if (known) return { ...known, ...times };
+	if (known) return { ...known.event, ...times(known.alerts) };
 	const attendees = guests(part).map(
 		(guest): Attendee => ({
 			...person(guest),
@@ -502,8 +566,10 @@ export function describeEvent(
 				guest.getFirstParameter('role') ?? '',
 			),
 			self: isMe(guest, me),
+			notified: notified(guest),
 		}),
 	);
+	const alerts = alertsOf(part);
 	const organizer = part.getFirstProperty('organizer');
 	const status = text(part, 'status')?.toLowerCase();
 	const stamp = (name: string) => optional(() => timeOf(part, name, file));
@@ -516,7 +582,7 @@ export function describeEvent(
 		uid: text(part, 'uid'),
 		etag: place.etag,
 		title: text(part, 'summary') ?? '',
-		...times,
+		...times(alerts),
 		allDay: start.allDay,
 		timeZone: start.allDay ? null : (start.zone?.id ?? null),
 		description: text(part, 'description'),
@@ -527,14 +593,13 @@ export function describeEvent(
 		showAs:
 			text(part, 'transp')?.toUpperCase() === 'TRANSPARENT' ? 'free' : 'busy',
 		recurrenceRule: series ? String(series) : null,
-		alerts: alertsOf(part, start),
 		organizer: organizer ? person(organizer) : null,
 		attendees,
 		myResponse: attendees.find((guest) => guest.self)?.response ?? null,
 		createdAt: created ? format(created, UTC) : null,
 		updatedAt: updated ? format(updated, UTC) : null,
 	};
-	read.set(part, event);
+	read.set(part, { event, alerts });
 	return event;
 }
 
@@ -641,6 +706,19 @@ const realDate = (text: string) => {
 	return at.getUTCDate() === Number(day);
 };
 
+/** Refuses a start in the second 01:30 of the night the clocks go back, which only UTC can name. */
+function checkRepeats(start: When, timeZone: string | undefined) {
+	if (
+		!start.allDay &&
+		start.zone === UTC &&
+		timeZone &&
+		namedZone(timeZone) !== UTC
+	)
+		throw invalid(
+			'start is in the hour that comes twice when the clocks go back, and a repeating event can only have the first. Start it on another date or at another time.',
+		);
+}
+
 /** An RRULE a person or an agent wrote, checked and put in the form the RFC asks for. */
 function readRule(input: string, start: When, fields: EventFields): ICAL.Recur {
 	const value = input
@@ -678,6 +756,7 @@ function readRule(input: string, start: When, fields: EventFields): ICAL.Recur {
 		throw invalid(
 			'A repeating event needs timeZone, such as America/New_York, so it stays at the same hour when the clocks change. Send start with it.',
 		);
+	checkRepeats(start, fields.timeZone);
 	if (rule.until) {
 		const { until } = rule;
 		if (start.allDay || until.isDate)
@@ -737,13 +816,9 @@ function readTimes(
 		const own = old && !old.end.allDay ? old.end.zone : null;
 		end = readWhen(fields.end, 'end', fields.timeZone ? zone : (own ?? zone));
 	} else if (old && old.start.allDay === start.allDay)
-		end =
-			old.start.allDay || sameZone(old.start, old.end)
-				? // As long on the clock as before, in the zone the start is now in.
-					{ ...start, wall: start.wall + (old.end.wall - old.start.wall) }
-				: moveEnd(old.start, old.end, start);
-	else
-		end = { ...start, wall: start.wall + (start.allDay ? DAY : 60 * 60_000) };
+		end = moveEnd(old.start, old.end, start);
+	else if (start.allDay) end = { ...start, wall: start.wall + DAY };
+	else end = onClock(instant(start, UTC) + 60 * 60_000, start.zone ?? UTC);
 	if (start.allDay !== end.allDay)
 		throw invalid('start and end must both be dates or both be times.');
 	if (start.allDay && end.wall === start.wall)
@@ -884,6 +959,10 @@ export function updateSeries(file: File, fields: EventFields) {
 			'This series has added dates with a length of their own, which the plugin cannot move. Change single dates with occurrence.',
 		);
 	if (oldRule && fields.recurrenceRule === undefined) {
+		checkRepeats(
+			start,
+			fields.timeZone ?? (oldStart.allDay ? undefined : oldStart.zone?.id),
+		);
 		const day = dayOf(start.wall);
 		const property = part.getFirstProperty('rrule');
 		if (
@@ -930,7 +1009,17 @@ export function updateSeries(file: File, fields: EventFields) {
 /** When a series moves by two hours, its skipped and changed dates are named by the new hour. */
 function shiftExceptions(file: File, main: Part, from: When, to: When) {
 	const by = to.wall - from.wall;
-	const move = (when: When): When => ({ ...when, wall: when.wall + by });
+	const move = (when: When): When => {
+		// A bare date moves by whole days: from 09:30 to 08:30 is still the same one.
+		if (when.allDay)
+			return { ...when, wall: when.wall + dayOf(to.wall) - dayOf(from.wall) };
+		if (from.allDay || !from.zone || !when.zone || sameZone(from, when))
+			return { ...when, wall: when.wall + by };
+		// Written in another zone, often UTC, where the same hour of the series is not
+		// always the same time. So it moves on the series' own clock.
+		const wall = from.zone.toWall(instant(when, UTC)) + by;
+		return onClock(from.zone.toUtc(wall), when.zone);
+	};
 	for (const name of ['exdate', 'rdate']) {
 		const dates = listed(main, name, file);
 		main.removeAllProperties(name);
@@ -1011,7 +1100,7 @@ export function addGuests(
 	const own = me.organizer;
 	if (!own)
 		throw new ICloudCalendarError(
-			'iCloud gave no address for this account, so it cannot send invitations.',
+			'iCloud does not say from which address this account sends invitations, so nothing was saved and nobody was invited.',
 			'no_address',
 		);
 	const added = new Set<string>();
@@ -1103,53 +1192,86 @@ export function answer(
 }
 
 /**
- * One file per event, as CalDAV stores them. What would make iCloud mail
- * someone is taken off: guests, the organizer and email alerts.
+ * A uid for an event that came without one: made of what the event says, so the
+ * same file gives the same one every time. DTSTAMP only says when it was exported.
  */
-export function splitForImport(
-	files: File[],
-	most: number,
-): { uid: string; file: File }[] {
-	const all = files.flatMap((file) =>
-		events(file).map((event) => ({ event, source: file })),
-	);
-	const byUid = new Map<string, typeof all>();
-	for (const one of all) {
-		const uid = text(one.event, 'uid') ?? randomUUID().toUpperCase();
-		byUid.set(uid, [...(byUid.get(uid) ?? []), one]);
-	}
+function uidFor(event: Part, seen: Map<string, number>): string {
+	const copy = new ICAL.Component(structuredClone(event.toJSON()));
+	copy.removeAllProperties('dtstamp');
+	const content = copy.toString();
+	// The same event twice in one file is two events.
+	const nth = (seen.get(content) ?? 0) + 1;
+	seen.set(content, nth);
+	return createHash('sha256')
+		.update(`${nth} ${content}`)
+		.digest('hex')
+		.slice(0, 32)
+		.toUpperCase();
+}
+
+type Source = { event: Part; file: File };
+type ToImport = {
+	uid: string;
+	title: string;
+	/** Throws for an event that can't be read, which is no reason to lose the others. */
+	make: () => File;
+};
+
+/** The events of a file from elsewhere, each as CalDAV stores it: one uid, one file. */
+export function splitForImport(files: File[], most: number): ToImport[] {
+	const byUid = new Map<string, Source[]>();
+	const seen = new Map<string, number>();
+	for (const file of files)
+		for (const event of events(file)) {
+			const uid = text(event, 'uid') ?? uidFor(event, seen);
+			const sources = byUid.get(uid);
+			if (sources) sources.push({ event, file });
+			else byUid.set(uid, [{ event, file }]);
+		}
 	if (byUid.size > most)
 		throw invalid(
 			`The file has ${byUid.size} events. Import ${most} at most in one call.`,
 		);
-	return [...byUid].map(([uid, parts]) => {
-		const one = newFile();
-		const zones = new Set<string>();
-		for (const { event, source } of parts) {
-			const copy = new ICAL.Component(structuredClone(event.toJSON()));
-			copy.removeAllProperties('attendee');
-			copy.removeAllProperties('organizer');
-			for (const alarm of copy.getAllSubcomponents('valarm'))
-				if (/^email$/i.test(text(alarm, 'action') ?? ''))
-					copy.removeSubcomponent(alarm);
-			copy.updatePropertyWithValue('uid', uid);
-			for (const property of copy.getAllProperties()) {
-				const tzid = property.getFirstParameter('tzid');
-				if (!tzid || zones.has(tzid) || namedZone(tzid)) continue;
-				zones.add(tzid);
-				// Only the zones this event uses, and only those defineZones can't write itself.
-				const own = source
-					.getAllSubcomponents('vtimezone')
-					.find((zone) => text(zone, 'tzid') === tzid);
-				if (own)
-					one.addSubcomponent(
-						new ICAL.Component(structuredClone(own.toJSON())),
-					);
-			}
-			one.addSubcomponent(copy);
-			if (!copy.hasProperty('dtstamp')) setTime(copy, 'dtstamp', now());
-		}
-		defineZones(one);
-		return { uid, file: one };
+	return [...byUid].map(([uid, sources]) => {
+		const main =
+			sources.find(({ event }) => !event.hasProperty('recurrence-id')) ??
+			sources[0];
+		return {
+			uid,
+			title: (main && text(main.event, 'summary')) ?? '',
+			make: () => fileFor(uid, sources),
+		};
 	});
+}
+
+/** What would make iCloud mail someone is taken off: guests, the organizer and email alerts. */
+function fileFor(uid: string, sources: Source[]): File {
+	const one = newFile();
+	const zones = new Set<string>();
+	for (const { event, file } of sources) {
+		const copy = new ICAL.Component(structuredClone(event.toJSON()));
+		copy.removeAllProperties('attendee');
+		copy.removeAllProperties('organizer');
+		for (const alarm of copy.getAllSubcomponents('valarm'))
+			if (/^email$/i.test(text(alarm, 'action') ?? ''))
+				copy.removeSubcomponent(alarm);
+		copy.updatePropertyWithValue('uid', uid);
+		for (const property of copy.getAllProperties()) {
+			const tzid = property.getFirstParameter('tzid');
+			if (!tzid || zones.has(tzid) || namedZone(tzid)) continue;
+			zones.add(tzid);
+			// Only the zones this event uses, and only those defineZones can't write itself.
+			const own = file
+				.getAllSubcomponents('vtimezone')
+				.find((zone) => text(zone, 'tzid') === tzid);
+			if (own)
+				one.addSubcomponent(new ICAL.Component(structuredClone(own.toJSON())));
+		}
+		one.addSubcomponent(copy);
+		if (!copy.hasProperty('dtstamp')) setTime(copy, 'dtstamp', now());
+		// Said here in words, instead of refused by iCloud without any.
+		startOf(copy, one);
+	}
+	defineZones(one);
+	return one;
 }

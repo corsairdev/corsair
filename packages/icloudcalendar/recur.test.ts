@@ -135,6 +135,31 @@ it('finds the days of a week that crosses New Year', () => {
 	).toEqual(['2027-01-01']);
 });
 
+it('answers at once whatever a rule lists', () => {
+	const count = (length: number, make = (i: number) => String(i + 1)) =>
+		Array.from({ length }, (_, i) => make(i)).join(',');
+	const every = count(
+		7 * 53,
+		(i) =>
+			`${(i % 53) + 1}${'SUMOTUWETHFRSA'.slice(2 * (i % 7), 2 * (i % 7) + 2)}`,
+	);
+	for (const rule of [
+		`FREQ=YEARLY;COUNT=999999999;BYMONTHDAY=${count(31)};BYDAY=${every}`,
+		`FREQ=YEARLY;COUNT=999999999;BYYEARDAY=${count(366)};BYDAY=${every}`,
+		`FREQ=MONTHLY;COUNT=999999999;BYMONTHDAY=${count(31)};BYDAY=${every}`,
+		`FREQ=YEARLY;COUNT=999999999;BYYEARDAY=${count(366)};BYHOUR=${count(20)};BYMINUTE=1,2,3,4,5`,
+		`FREQ=WEEKLY;COUNT=999999999;BYDAY=${count(20_000, () => 'MO')}`,
+	]) {
+		const begin = Date.now();
+		try {
+			dates(rule, '1601-01-01T09:00', '2026-06-01T00:00', '2026-06-02T00:00');
+		} catch (error) {
+			expect(String(error)).toMatch(/too many repeats/);
+		}
+		expect(Date.now() - begin).toBeLessThan(1500);
+	}
+});
+
 it('29 February comes only in leap years', () => {
 	expect(
 		dates(

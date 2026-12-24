@@ -23,13 +23,13 @@ pnpm add @corsair-dev/icloudcalendar
 | `events.export` | `icloudcalendar.api.events.export` | `read` | Get an event as an .ics file, to hand to another app |
 | `events.get` | `icloudcalendar.api.events.get` | `read` | Get one event, or one date of a repeating event |
 | `events.import` | `icloudcalendar.api.events.import` | `write` | Add the events of an .ics file to a calendar. Guest lists and email alerts are left out, so nobody is emailed |
-| `events.invite` | `icloudcalendar.api.events.invite` | `destructive` | Add guests to an event. iCloud emails each one an invitation |
+| `events.invite` | `icloudcalendar.api.events.invite` | `destructive` | Add guests to an event. iCloud emails each one an invitation, and notified on each guest says whether it could |
 | `events.list` | `icloudcalendar.api.events.list` | `read` | List or search the events in a date range, in all calendars or some. A repeating event appears once for each date |
 | `events.move` | `icloudcalendar.api.events.move` | `write` | Move an event to another calendar in the same account |
 | `events.respond` | `icloudcalendar.api.events.respond` | `destructive` | Accept, decline or tentatively accept an invitation. iCloud tells the organizer |
 | `events.uninvite` | `icloudcalendar.api.events.uninvite` | `destructive` | Take guests off an event. iCloud emails each one a cancellation |
 | `events.update` | `icloudcalendar.api.events.update` | `write` | Change an event, its whole series, or one date of it. Only the fields you send change. Dates of a series that were changed on their own keep their own values. Refuses an event with guests: use events.updateAndNotify for those |
-| `events.updateAndNotify` | `icloudcalendar.api.events.updateAndNotify` | `destructive` | Change an event that has guests. iCloud emails them about the change |
+| `events.updateAndNotify` | `icloudcalendar.api.events.updateAndNotify` | `destructive` | Change an event that has guests. iCloud emails them about the change, and notified on each guest says whether it could |
 
 ## Auth
 

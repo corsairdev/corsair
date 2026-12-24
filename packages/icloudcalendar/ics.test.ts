@@ -7,6 +7,7 @@ import {
 	parseFile,
 	parseFiles,
 	removeOccurrence,
+	sameEvents,
 	splitForImport,
 	updateOccurrence,
 	updateSeries,
@@ -62,6 +63,50 @@ describe('time zones', () => {
 		expect(utc('2026-03-08T03:00:00')).toBe('2026-03-08T07:00:00Z');
 		// 01:30 happened twice. The first one counts.
 		expect(utc('2026-11-01T01:30:00')).toBe('2026-11-01T05:30:00Z');
+	});
+
+	it('keeps the second of an hour that comes twice', () => {
+		const zone = zoneOrThrow('America/New_York');
+		const read = (text: string) => format(readWhen(text, 'start', zone), UTC);
+		expect(read('2026-11-01T01:30:00-04:00')).toBe('2026-11-01T05:30:00Z');
+		expect(read('2026-11-01T01:30:00-05:00')).toBe('2026-11-01T06:30:00Z');
+		const call = (start: string, end?: string, recurrenceRule?: string) =>
+			createFile(
+				{
+					title: 'x',
+					start,
+					end,
+					timeZone: 'America/New_York',
+					recurrenceRule,
+				},
+				'twice-00001',
+			);
+		const late = call('2026-11-01T01:30:00-05:00');
+		expect(late.toString()).toContain('DTSTART:20261101T063000Z');
+		// One hour from the first 01:30 is the second one.
+		expect(describeFirst(call('2026-11-01T01:30:00'))).toMatchObject({
+			start: '2026-11-01T01:30:00-04:00',
+			end: '2026-11-01T01:30:00-05:00',
+			timeZone: 'America/New_York',
+		});
+		expect(() =>
+			call('2026-11-01T01:30:00-05:00', undefined, 'FREQ=DAILY'),
+		).toThrow(/hour that comes twice/);
+		const series = call('2026-10-31T01:30:00', undefined, 'FREQ=DAILY');
+		expect(() =>
+			updateSeries(series, { start: '2026-11-01T01:30:00-05:00' }),
+		).toThrow(/hour that comes twice/);
+	});
+
+	it('refuses an offset no clock has', () => {
+		for (const offset of ['+99:99', '+05:60', '-14:01'])
+			expect(() =>
+				readWhen(`2026-06-01T09:00:00${offset}`, 'start', UTC),
+			).toThrow(/not a time/);
+		for (const offset of ['+05:30', '+1400', '-12:00', 'Z'])
+			expect(() =>
+				readWhen(`2026-06-01T09:00:00${offset}`, 'start', UTC),
+			).not.toThrow();
 	});
 
 	it('refuses what is not a zone or a time', () => {
@@ -244,6 +289,16 @@ describe('repeating events', () => {
 			end: '2026-07-15T14:30:00-04:00',
 			timeZone: 'Eastern Standard Time',
 		});
+		// It reads the nights the clocks change the way New York does.
+		const own = whole(file).start;
+		const zone = own.allDay ? null : own.zone;
+		const known = zoneOrThrow('America/New_York');
+		for (const night of [Date.UTC(2026, 2, 8), Date.UTC(2026, 10, 1)])
+			for (let at = night - 12 * 3600e3; at < night + 36 * 3600e3; at += 600e3)
+				expect([zone?.toUtc(at), zone?.toWall(at)]).toEqual([
+					known.toUtc(at),
+					known.toWall(at),
+				]);
 	});
 
 	it('moves the whole series with its skipped and changed dates', () => {
@@ -276,6 +331,77 @@ describe('repeating events', () => {
 		expect(list(again, '2026-12-30T00:00:00Z', '2027-02-01T00:00:00Z')).toEqual(
 			['2026-12-30T22:00:00-05:00'],
 		);
+	});
+
+	it('moves dates another app wrote its own way on the clock of the series', () => {
+		const series = (start: string, ...extra: string[]) =>
+			parseFile(
+				calendar(
+					'BEGIN:VEVENT',
+					'UID:x',
+					`DTSTART;TZID=America/New_York:${start}`,
+					'DURATION:PT10M',
+					'RRULE:FREQ=DAILY;COUNT=10',
+					...extra,
+					'END:VEVENT',
+				),
+			);
+		const days = (file: ReturnType<typeof parseFile>) =>
+			list(file, '2026-10-20T00:00:00Z', '2026-11-10T00:00:00Z').map((at) =>
+				at.slice(5, 16),
+			);
+		// Skipped in UTC, on the day the clocks go back: 00:30 is 04:30Z, and 02:30 is 07:30Z.
+		const utc = series('20261025T003000', 'EXDATE:20261101T043000Z');
+		expect(days(utc)).toHaveLength(9);
+		updateSeries(utc, { start: '2026-10-25T02:30:00' });
+		expect(days(utc)).toHaveLength(9);
+		expect(days(utc)).not.toContain('11-01T02:30');
+		// Skipped by its date alone, then moved to an earlier hour of the same day.
+		const bare = series('20261025T093000', 'EXDATE;VALUE=DATE:20261028');
+		updateSeries(bare, { start: '2026-10-25T08:30:00' });
+		expect(days(bare)).toHaveLength(9);
+		expect(days(bare)).not.toContain('10-28T08:30');
+		expect(days(bare)).toContain('10-27T08:30');
+		// Changed on its own, and named in UTC.
+		const changed = parseFile(
+			series('20261025T003000')
+				.toString()
+				.replace(
+					'END:VCALENDAR',
+					lines(
+						'BEGIN:VEVENT',
+						'UID:x',
+						'RECURRENCE-ID:20261101T043000Z',
+						'DTSTART:20261101T200000Z',
+						'DURATION:PT10M',
+						'END:VEVENT',
+						'END:VCALENDAR',
+					),
+				),
+		);
+		updateSeries(changed, { start: '2026-10-25T02:30:00' });
+		expect(days(changed)).toHaveLength(10);
+		expect(days(changed)).not.toContain('11-01T02:30');
+		expect(days(changed)).toContain('11-01T20:00');
+	});
+
+	it('counts the night a time does not exist, as iCloud does', () => {
+		// RFC 5545 section 3.3.10 says both "ignore it" and "read it as an explicit time
+		// would be". iCloud counts that night, so the last date is the 9th there too.
+		const file = createFile(
+			{
+				title: 'x',
+				start: '2026-03-07T02:30:00',
+				timeZone: 'America/New_York',
+				recurrenceRule: 'FREQ=DAILY;COUNT=3',
+			},
+			'gap-00001',
+		);
+		expect(list(file, '2026-03-01T00:00:00Z', '2026-03-20T00:00:00Z')).toEqual([
+			'2026-03-07T02:30:00-05:00',
+			'2026-03-08T03:30:00-04:00',
+			'2026-03-09T02:30:00-04:00',
+		]);
 	});
 
 	it('refuses series edits that would leave its dates in the wrong place', () => {
@@ -492,6 +618,14 @@ describe('lengths and lookups', () => {
 				'2026-03-10T00:00:00Z',
 			).at(-1),
 		).toEqual(['2026-03-07T12:00:00-05:00', '2026-03-08T12:00:00-04:00']);
+		// With an end, every date lasts as long as the first. iCloud agrees (measured).
+		expect(
+			ends(
+				daily('DTEND;TZID=America/New_York:20260307T120000'),
+				'2026-03-07T06:00:00Z',
+				'2026-03-10T00:00:00Z',
+			).at(-1),
+		).toEqual(['2026-03-07T12:00:00-05:00', '2026-03-08T13:00:00-04:00']);
 	});
 
 	const periods = () =>
@@ -519,6 +653,40 @@ describe('lengths and lookups', () => {
 		expect(() => updateSeries(file, { start: '2026-01-05T10:00:00Z' })).toThrow(
 			/length of their own/,
 		);
+	});
+
+	it('counts alerts from what they hang on, for each date', () => {
+		const file = parseFile(
+			calendar(
+				'BEGIN:VEVENT',
+				'UID:x',
+				'DTSTART:20260101T100000Z',
+				'DTEND:20260101T110000Z',
+				'RRULE:FREQ=DAILY;COUNT=2',
+				...[
+					'TRIGGER:-PT10M',
+					'TRIGGER;RELATED=END:-PT15M',
+					'TRIGGER;VALUE=DATE-TIME:20260101T094500Z',
+				].flatMap((trigger) => [
+					'BEGIN:VALARM',
+					'ACTION:DISPLAY',
+					trigger,
+					'END:VALARM',
+				]),
+				'END:VEVENT',
+			),
+		);
+		const read = new Map();
+		const place = { id: 'a.ics', calendarId: 'home', etag: null };
+		expect(
+			occurrences(file, Date.UTC(2026, 0, 1), Date.UTC(2026, 0, 3), UTC).map(
+				(one) => describeEvent(one, place, file, [], UTC, read).alerts,
+			),
+		).toEqual([
+			// A quarter before the end is 45 minutes after the start.
+			[-45, 10, 15],
+			[-45, 10, 1455],
+		]);
 	});
 
 	it('finds any date a list gave, in a crowded series or moved far away', () => {
@@ -592,13 +760,36 @@ describe('importing', () => {
 		);
 		const parts = splitForImport(parseFiles(`${one}\r\n${two}`), 10);
 		expect(parts.map(({ uid }) => uid)).toEqual(['one', 'two', 'three']);
-		const [a, b, c] = parts.map(({ file }) => file.toString());
+		const [a, b, c] = parts.map(({ make }) => make().toString());
 		expect(a).not.toMatch(/METHOD|ORGANIZER|ATTENDEE|VALARM/);
 		expect(a).toContain('DTSTAMP');
 		expect(b).toContain('TZID:Used Zone');
 		expect(b).not.toContain('Unused Zone');
 		expect(c).toContain('BEGIN:VTIMEZONE\r\nTZID:Asia/Tokyo');
 		expect(() => splitForImport(parseFiles(two), 1)).toThrow(/has 2 events/);
+	});
+
+	it('gives an event without a uid the same one every time', () => {
+		const uids = (stamp: string, title = 'Gym') =>
+			splitForImport(
+				parseFiles(
+					calendar(
+						...[title, title, 'Swim'].flatMap((summary) => [
+							'BEGIN:VEVENT',
+							`DTSTAMP:${stamp}`,
+							'DTSTART:20260101T100000Z',
+							`SUMMARY:${summary}`,
+							'END:VEVENT',
+						]),
+					),
+				),
+				10,
+			).map(({ uid }) => uid);
+		const first = uids('20260101T000000Z');
+		// Exported again a day later, it is still the same event.
+		expect(uids('20260102T000000Z')).toEqual(first);
+		expect(new Set(first).size).toBe(3);
+		expect(uids('20260101T000000Z', 'Run')[0]).not.toBe(first[0]);
 	});
 
 	it('refuses what is not a calendar', () => {
@@ -873,6 +1064,30 @@ describe('changing times and zones', () => {
 			list(weekly, '2026-01-01T00:00:00Z', '2026-01-20T00:00:00Z'),
 		).toEqual(['2026-01-06', '2026-01-13']);
 	});
+});
+
+it('knows an event again in the order iCloud gives it back', () => {
+	const one = (...body: string[]) =>
+		parseFile(calendar('BEGIN:VEVENT', 'UID:x', ...body, 'END:VEVENT'));
+	const alarm = (...body: string[]) => ['BEGIN:VALARM', ...body, 'END:VALARM'];
+	const sent = one(
+		'DTSTART:20260101T100000Z',
+		'SUMMARY:Pay; "rent"',
+		'RRULE:FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=1,-1;WKST=SU',
+		...alarm('ACTION:DISPLAY', 'TRIGGER:-PT10M'),
+		...alarm('ACTION:DISPLAY', 'TRIGGER:-PT1H'),
+	);
+	const back = (title: string, first = '-PT1H') =>
+		one(
+			`SUMMARY:${title}`,
+			'RRULE:FREQ=MONTHLY;WKST=SU;INTERVAL=2;BYMONTHDAY=1,-1',
+			'DTSTART:20260101T100000Z',
+			...alarm(`TRIGGER:${first}`, 'ACTION:DISPLAY'),
+			...alarm('TRIGGER:-PT10M', 'ACTION:DISPLAY'),
+		);
+	expect(sameEvents(sent, back('Pay; "rent"'))).toBe(true);
+	expect(sameEvents(sent, back('Pay "rent"'))).toBe(false);
+	expect(sameEvents(sent, back('Pay; "rent"', '-PT2H'))).toBe(false);
 });
 
 it("keeps the line break in Apple's map address", () => {

@@ -23,30 +23,23 @@ export type When =
 	/** No zone: a "floating" time, the same reading wherever you are. */
 	| { allDay: false; wall: number; zone: Zone | null };
 
-const clocks = new Map<string, Intl.DateTimeFormat>();
-function clock(id: string): Intl.DateTimeFormat {
-	let format = clocks.get(id);
-	if (!format) {
-		format = new Intl.DateTimeFormat('en-US', {
-			timeZone: id,
-			calendar: 'gregory',
-			numberingSystem: 'latn',
-			hourCycle: 'h23',
-			year: 'numeric',
-			month: 'numeric',
-			day: 'numeric',
-			hour: 'numeric',
-			minute: 'numeric',
-			second: 'numeric',
-		});
-		clocks.set(id, format);
-	}
-	return format;
-}
+const clockIn = (id: string) =>
+	new Intl.DateTimeFormat('en-US', {
+		timeZone: id,
+		calendar: 'gregory',
+		numberingSystem: 'latn',
+		hourCycle: 'h23',
+		year: 'numeric',
+		month: 'numeric',
+		day: 'numeric',
+		hour: 'numeric',
+		minute: 'numeric',
+		second: 'numeric',
+	});
 
-function wallIn(id: string, utc: number): number {
+function wallOn(clock: Intl.DateTimeFormat, utc: number): number {
 	const at: Record<string, number> = {};
-	for (const { type, value } of clock(id).formatToParts(utc))
+	for (const { type, value } of clock.formatToParts(utc))
 		if (type !== 'literal') at[type] = Number(value);
 	return Date.UTC(
 		at.year ?? 0,
@@ -64,30 +57,70 @@ export const UTC: Zone = {
 	toWall: (utc) => utc,
 };
 
-/** A time zone by its IANA name, or null when there is none by that name. */
-export function namedZone(id: string): Zone | null {
-	if (/^(utc|gmt|z|etc\/utc|etc\/gmt)$/i.test(id)) return UTC;
-	// Intl also takes bare offsets such as "+05:30", which have no summer time and no name.
-	if (!/^[A-Za-z]/.test(id)) return null;
-	try {
-		clock(id);
-	} catch {
-		return null;
-	}
-	const offset = (utc: number) =>
-		wallIn(id, utc) - Math.floor(utc / SECOND) * SECOND;
+/** A zone from how far its clock is ahead of UTC at any instant. */
+function zoneBy(id: string, offset: (utc: number) => number): Zone {
 	return {
 		id,
 		toWall: (utc) => utc + offset(utc),
 		toUtc: (wall) => {
+			// The first of the two when the clocks go back over this time (RFC 5545 section 3.3.5).
 			const before = offset(wall - DAY);
 			if (offset(wall - before) === before) return wall - before;
 			const after = offset(wall + DAY);
 			if (offset(wall - after) === after) return wall - after;
-			// The clocks skipped this time. RFC 5545 reads it with the offset from before the change.
+			// The clocks skipped this time. The RFC reads it with the offset from before the change.
 			return wall - before;
 		},
 	};
+}
+
+/**
+ * An instant as an event keeps it: on the clock of its zone. The second 01:30 of
+ * the night the clocks go back has no name there, so that one stays in UTC.
+ */
+export function onClock(utc: number, zone: Zone): When & { allDay: false } {
+	const wall = zone.toWall(utc);
+	return zone.toUtc(wall) === utc
+		? { allDay: false, wall, zone }
+		: { allDay: false, wall: utc, zone: UTC };
+}
+
+/** Zones asked for by name, and days remembered for each. A ten-year range has 3,653. */
+const MAX_ZONES = 100;
+const MAX_DAYS = 5_000;
+const zones = new Map<string, Zone>();
+
+/** A time zone by its IANA name, or null when there is none by that name. */
+export function namedZone(id: string): Zone | null {
+	if (/^(utc|gmt|z|etc\/utc|etc\/gmt)$/i.test(id)) return UTC;
+	const known = zones.get(id);
+	if (known) return known;
+	// Intl also takes bare offsets such as "+05:30", which have no summer time and no name.
+	if (!/^[A-Za-z]/.test(id)) return null;
+	let clock: Intl.DateTimeFormat;
+	try {
+		clock = clockIn(id);
+	} catch {
+		return null;
+	}
+	const exact = (utc: number) =>
+		wallOn(clock, utc) - Math.floor(utc / SECOND) * SECOND;
+	/** The offset of each day that has only one, which is nearly all of them. Intl is slow. */
+	const days = new Map<number, number | null>();
+	const zone = zoneBy(id, (utc) => {
+		const day = Math.floor(utc / DAY);
+		let offset = days.get(day);
+		if (offset === undefined) {
+			const begins = exact(day * DAY);
+			offset = begins === exact((day + 1) * DAY) ? begins : null;
+			if (days.size >= MAX_DAYS) days.clear();
+			days.set(day, offset);
+		}
+		return offset ?? exact(utc);
+	});
+	if (zones.size >= MAX_ZONES) zones.clear();
+	zones.set(id, zone);
+	return zone;
 }
 
 export function zoneOrThrow(id: string): Zone {
@@ -183,38 +216,47 @@ function definedZone(component: ICAL.Component, id: string): Zone {
 				),
 		};
 	});
-	const years = new Map<number, { at: number; to: number }[]>();
-	/** Changes in the year of `wall` and the one before, in order. */
-	const near = (wall: number) => {
-		const year = new Date(wall).getUTCFullYear();
+	const years = new Map<number, { utc: number; to: number }[]>();
+	/** Changes in the year of `utc` and the one before, in order. */
+	const near = (utc: number) => {
+		const year = new Date(utc).getUTCFullYear();
 		let found = years.get(year);
 		if (!found) {
 			const begin = Date.UTC(year - 1, 0, 1);
-			const end = Date.UTC(year + 1, 0, 1);
+			// Two days more: at midnight on 1 January, some clocks are in the UTC year before.
+			const end = Date.UTC(year + 1, 0, 3);
 			found = rules
-				.flatMap(({ rule, start, until, to, dates }) =>
+				.flatMap(({ rule, start, until, from, to, dates }) =>
 					[
 						start,
 						...dates,
-						...(rule ? ruleDates(rule, start, begin, end, until) : []),
-					].map((at) => ({ at, to })),
+						...(rule
+							? // A rule that has ended still sets the time with its last change.
+								ruleDates(
+									rule,
+									start,
+									Math.min(begin, (until ?? begin) - 366 * DAY),
+									end,
+									until,
+								)
+							: []),
+					]
+						// A definition gives the clock's reading just before each change.
+						.map((wall) => ({ utc: wall - from, to })),
 				)
-				.sort((x, y) => x.at - y.at);
+				.sort((x, y) => x.utc - y.utc);
 			years.set(year, found);
 		}
 		return found;
 	};
 	const [earliest] = [...rules].sort((x, y) => x.start - y.start);
-	const offset = (wall: number) =>
-		near(wall).findLast(({ at }) => at <= wall)?.to ?? earliest?.from ?? 0;
-	return {
+	return zoneBy(
 		id,
-		toUtc: (wall) => wall - offset(wall),
-		toWall: (utc) => {
-			const guess = utc + offset(utc);
-			return utc + offset(guess);
-		},
-	};
+		(utc) =>
+			near(utc).findLast((change) => change.utc <= utc)?.to ??
+			earliest?.from ??
+			0,
+	);
 }
 
 /** The zone a TZID stands for: a real name first, then the file's own definition. */
@@ -287,7 +329,19 @@ export function readWhen(text: string, field: string, zone: Zone | null): When {
 	if (DATE.test(text)) return { allDay: true, wall: wallFromDate(text, field) };
 	const match = DATE_TIME.exec(text);
 	const [, date, hour, minute, second = '0', offset] = match ?? [];
-	if (!date || Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59)
+	const [hours, minutes] =
+		offset && !/^z$/i.test(offset)
+			? [Number(offset.slice(1, 3)), Number(offset.slice(-2))]
+			: [0, 0];
+	if (
+		!date ||
+		Number(hour) > 23 ||
+		Number(minute) > 59 ||
+		Number(second) > 59 ||
+		// No clock on earth is further than 14 hours from UTC.
+		minutes > 59 ||
+		hours * 60 + minutes > 14 * 60
+	)
 		throw new ICloudCalendarError(
 			`${field} is not a time. Use 2026-01-15T09:30:00 with timeZone, 2026-01-15T09:30:00-05:00, or 2026-01-15 for a whole day.`,
 			'invalid',
@@ -305,13 +359,8 @@ export function readWhen(text: string, field: string, zone: Zone | null): When {
 			);
 		return { allDay: false, wall, zone };
 	}
-	const [hours = 0, minutes = 0] = /^z$/i.test(offset)
-		? []
-		: [Number(offset.slice(1, 3)), Number(offset.slice(-2))];
 	const ahead = (hours * 60 + minutes) * MINUTE;
-	const utc = wall - (offset.startsWith('-') ? -ahead : ahead);
-	const kept = zone ?? UTC;
-	return { allDay: false, wall: kept.toWall(utc), zone: kept };
+	return onClock(wall - (offset.startsWith('-') ? -ahead : ahead), zone ?? UTC);
 }
 
 // ── VTIMEZONE ───────────────────────────────────────────────────────────────

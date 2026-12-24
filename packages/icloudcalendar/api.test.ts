@@ -243,6 +243,71 @@ const timeZone = 'America/New_York';
 		expect(imported).toHaveLength(1);
 	});
 
+	it('knows its own event when the answer got lost', async () => {
+		const real = globalThis.fetch;
+		// iCloud saves it, and the plugin is told that it failed.
+		const spy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (input, init) => {
+				const reply = await real(input, init);
+				return init?.method === 'PUT'
+					? new Response(null, { status: 502 })
+					: reply;
+			});
+		const title = `Lost, "found"; \\ é ${run}`;
+		try {
+			const { event } = await api.events.create({
+				calendarId,
+				title,
+				start: '2027-03-01T23:00:00',
+				end: '2027-03-02T07:00:00',
+				timeZone,
+				recurrenceRule: 'FREQ=DAILY;COUNT=20',
+				description: 'Line 1\nLine 2; 100% 日本 🎉',
+				location: '5 Main St, Apt 2',
+				url: 'https://example.com/a?b=c,d;e',
+				alerts: [10, 1440],
+			});
+			expect(event.etag).toBeTruthy();
+			const ics = [
+				'BEGIN:VCALENDAR',
+				'VERSION:2.0',
+				'PRODID:-//Test//EN',
+				'BEGIN:VEVENT',
+				'DTSTART;TZID=Asia/Tokyo:20270310T100000',
+				'DURATION:PT45M',
+				'SUMMARY;LANGUAGE=en:No uid',
+				'X-ODD;X-P="a b":kept',
+				'CATEGORIES:A,B',
+				'BEGIN:VALARM',
+				'ACTION:AUDIO',
+				'TRIGGER;RELATED=END:-PT15M',
+				'END:VALARM',
+				'END:VEVENT',
+				'END:VCALENDAR',
+				'',
+			].join('\r\n');
+			const file = { base64: Buffer.from(ics).toString('base64') };
+			const first = await api.events.import({ calendarId, file });
+			expect(first).toMatchObject({ imported: [{ title: 'No uid' }] });
+			spy.mockRestore();
+			// The same file again finds it there.
+			await expect(api.events.import({ calendarId, file })).rejects.toThrow(
+				/already in the calendar/,
+			);
+			expect((await list('no uid'))[0]).toMatchObject({ alerts: [-30] });
+			// Eight hours each night, also when one of them is skipped by the clocks.
+			const nights = await list('lost');
+			expect(nights).toHaveLength(20);
+			expect(nights.map(({ end }) => end).slice(12, 14)).toEqual([
+				'2027-03-14T08:00:00-04:00',
+				'2027-03-15T07:00:00-04:00',
+			]);
+		} finally {
+			spy.mockRestore();
+		}
+	});
+
 	it('moves an event to another calendar', async () => {
 		await api.events.move({ calendarId, eventId, toCalendarId: second });
 		const { event } = await api.events.get({ calendarId: second, eventId });
@@ -266,9 +331,11 @@ const timeZone = 'America/New_York';
 		expect(invited).toBe(1);
 		expect(event.organizer).not.toBeNull();
 		const read = (await api.events.get({ calendarId, eventId })).event;
+		expect(read.etag).toBe(event.etag);
+		expect(event.attendees).toEqual(read.attendees);
 		expect(read.attendees).toEqual(
 			expect.arrayContaining([
-				expect.objectContaining({ email: guest, self: false }),
+				expect.objectContaining({ email: guest, self: false, notified: true }),
 				expect.objectContaining({ self: true, response: 'accepted' }),
 			]),
 		);
@@ -281,6 +348,11 @@ const timeZone = 'America/New_York';
 			start: '2027-03-11T15:00:00',
 		});
 		expect(told.event.start).toBe('2027-03-11T15:00:00-05:00');
+		expect(told.event.attendees).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({ email: guest, notified: true }),
+			]),
+		);
 		const { removed } = await api.events.uninvite({
 			calendarId,
 			eventId,

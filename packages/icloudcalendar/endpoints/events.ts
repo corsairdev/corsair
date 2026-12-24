@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import type { z } from 'zod';
 import { account, ICloudCalendarError, mayHaveLanded } from '../dav';
-import type { CalendarEvent, File, Occurrence } from '../ics';
+import type { CalendarEvent, File } from '../ics';
 import {
 	addGuests,
 	answer,
@@ -36,6 +36,7 @@ import { DAY, instant, readWhen, UTC, zoneOrThrow } from '../time';
 import { operation } from './operation';
 import { schemas } from './types';
 
+type Where = { calendarId: string; eventId: string; etag?: string };
 type Problem = { calendarId: string; eventId: string | null; reason: string };
 export type Range = { from: string; to: string; timeZone?: string };
 
@@ -124,7 +125,7 @@ export async function search(
 					const file = parseFile(stored.ics);
 					const place = { id: stored.id, calendarId, etag: stored.etag };
 					// All of an event's dates or none: one that can't be described is a problem to report.
-					const read = new Map<Occurrence['part'], CalendarEvent>();
+					const read = new Map();
 					const events = occurrences(file, start, end, zone).map(
 						(occurrence) => ({
 							event: describeEvent(
@@ -196,8 +197,6 @@ function matches(event: CalendarEvent, words: string[]): boolean {
 	return words.every((word) => text.includes(word));
 }
 
-type Where = { calendarId: string; eventId: string; etag?: string };
-
 /** The saved event as the caller will read it next. */
 async function described(
 	key: string,
@@ -216,6 +215,32 @@ async function described(
 			show,
 		),
 	};
+}
+
+/**
+ * The same, as iCloud has it once it has written to the guests. Only that copy
+ * says who could be reached. The save itself is done, so when the second look
+ * fails the caller gets the event without that.
+ */
+async function describedAfterNotifying(
+	key: string,
+	op: string,
+	where: Where,
+	saved: { file: File; etag: string | null },
+	occurrence?: string,
+) {
+	try {
+		const { ics, etag } = await readEvent(
+			key,
+			op,
+			where.calendarId,
+			where.eventId,
+		);
+		const now = { file: parseFile(ics), etag: etag ?? saved.etag };
+		return await described(key, where, now, occurrence);
+	} catch {
+		return described(key, where, saved, occurrence);
+	}
 }
 
 type ChangeInput = z.output<typeof schemas.eventsUpdate.input>;
@@ -245,7 +270,10 @@ async function change(key: string, op: string, input: ChangeInput) {
 			else updateSeries(file, fields);
 		},
 	);
-	return described(key, { calendarId, eventId }, saved, occurrence);
+	const where = { calendarId, eventId };
+	return op === 'events.updateAndNotify'
+		? describedAfterNotifying(key, op, where, saved, occurrence)
+		: described(key, where, saved, occurrence);
 }
 
 export const events = {
@@ -319,7 +347,7 @@ export const events = {
 		...schemas.eventsUpdateAndNotify,
 		riskLevel: 'destructive',
 		description:
-			'Change an event that has guests. iCloud emails them about the change',
+			'Change an event that has guests. iCloud emails them about the change, and notified on each guest says whether it could',
 		run: (key, input) => change(key, 'events.updateAndNotify', input),
 	}),
 	move: operation({
@@ -357,7 +385,8 @@ export const events = {
 	invite: operation({
 		...schemas.eventsInvite,
 		riskLevel: 'destructive',
-		description: 'Add guests to an event. iCloud emails each one an invitation',
+		description:
+			'Add guests to an event. iCloud emails each one an invitation, and notified on each guest says whether it could',
 		run: async (key, { calendarId, eventId, guests, etag }) => {
 			let invited = 0;
 			const saved = await editEvent(
@@ -376,7 +405,12 @@ export const events = {
 				},
 			);
 			return {
-				...(await described(key, { calendarId, eventId }, saved)),
+				...(await describedAfterNotifying(
+					key,
+					'events.invite',
+					{ calendarId, eventId },
+					saved,
+				)),
 				invited,
 			};
 		},
@@ -474,9 +508,7 @@ export const events = {
 			}[] = [];
 			let refusal: ApiError | ICloudCalendarError | undefined;
 			await inBatches(parts, async (part) => {
-				const title = String(
-					whole(part.file).part.getFirstPropertyValue('summary') ?? '',
-				);
+				const { title } = part;
 				// A uid can be anything, a file name can't. The same event always gets the same name.
 				const eventId = /^[\w.@-]{1,150}$/.test(part.uid)
 					? `${part.uid}.ics`
@@ -487,7 +519,7 @@ export const events = {
 						'events.import',
 						calendarId,
 						eventId,
-						part.file,
+						part.make(),
 						null,
 					);
 					imported.push({ eventId, title });

@@ -13,6 +13,8 @@ const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 const MAX_PERIODS = 20_000;
 /** Dates one rule may give in one call. */
 const MAX_DATES = 5_000;
+/** Dates looked at to find those. A daily COUNT from fifty years ago needs 20,000. */
+const MAX_LOOKED_AT = 500_000;
 
 /** A rule as ical.js parses it: names in lower case, one value or a list. Values are checked below. */
 export type RawRule = Record<string, unknown>;
@@ -25,7 +27,7 @@ const unsupported = (what: string) =>
 
 function numbers(rule: RawRule, name: string, low: number, high: number) {
 	if (rule[name] === undefined) return null;
-	const values = [rule[name]].flat().map(Number);
+	const values = [...new Set([rule[name]].flat().map(Number))];
 	if (
 		!values.length ||
 		values.some((n) => !Number.isInteger(n) || Math.abs(n) > high || n < low)
@@ -37,7 +39,7 @@ function numbers(rule: RawRule, name: string, low: number, high: number) {
 /** "2MO" as { nth: 2, day: 1 }; plain "MO" has nth 0. */
 function weekdays(rule: RawRule) {
 	if (rule.byday === undefined) return null;
-	return [rule.byday].flat().map((value) => {
+	return [...new Set([rule.byday].flat())].map((value) => {
 		const match = /^([+-]?\d{1,2})?(SU|MO|TU|WE|TH|FR|SA)$/.exec(String(value));
 		if (!match) throw unsupported('byday');
 		return {
@@ -149,8 +151,10 @@ export function ruleDates(
 	const onWeekday = (day: number) =>
 		!days || days.some((d) => d.day === weekday(day));
 	/** The same, minding "the first Monday of [begin, end)" where a rule says which. */
-	const onNthWeekday = (begin: number, end: number) => (day: number) =>
-		!days || byWeekday(begin, end, days).includes(day);
+	const onNthWeekday = (begin: number, end: number) => {
+		const picked = days && new Set(byWeekday(begin, end, days));
+		return (day: number) => !picked || picked.has(day);
+	};
 
 	const ofMonth = (year: number, month: number): number[] => {
 		const length = daysIn(year, month);
@@ -264,11 +268,13 @@ export function ruleDates(
 	const last = Math.min(to - 1, until ?? Number.POSITIVE_INFINITY);
 	const found: number[] = [];
 	let counted = 0;
+	let lookedAt = 0;
 	for (let looked = 0; ; n++, looked++) {
 		const { begins, days: pick } = period(n);
 		// Also true of a date past the calendar's end, which reads as NaN.
 		if (!(begins <= last)) return found;
-		if (looked >= MAX_PERIODS) throw unsupported('too many repeats to count');
+		if (looked >= MAX_PERIODS || lookedAt > MAX_LOOKED_AT)
+			throw unsupported('too many repeats to count');
 		let set = [...new Set(pick())]
 			.sort((a, b) => a - b)
 			.flatMap((day) => times.map((time) => day + time));
@@ -276,6 +282,7 @@ export function ruleDates(
 			set = [
 				...new Set(positions.flatMap((p) => set.at(p > 0 ? p - 1 : p) ?? [])),
 			].sort((a, b) => a - b);
+		lookedAt += set.length;
 		for (const at of set) {
 			if (at < start) continue;
 			if (at > last) return found;

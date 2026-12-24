@@ -193,6 +193,7 @@ describe('reading events', () => {
 				response: 'accepted',
 				optional: false,
 				self: false,
+				notified: null,
 			},
 			{
 				name: 'Ana',
@@ -201,6 +202,7 @@ describe('reading events', () => {
 				response: 'needsAction',
 				optional: false,
 				self: true,
+				notified: null,
 			},
 			{
 				name: 'Cy',
@@ -209,6 +211,7 @@ describe('reading events', () => {
 				response: 'tentative',
 				optional: true,
 				self: false,
+				notified: null,
 			},
 		]);
 		const reports = icloud.calls.filter(({ method }) => method === 'REPORT');
@@ -554,7 +557,7 @@ describe('guests', () => {
 		const text = icloud.ics('home', 'lunch.ics').replace(/\r\n[ \t]/g, '');
 		expect(text).toContain(`ORGANIZER;CN=Ana Silva:${ORGANIZER}`);
 		expect(text).toMatch(
-			/ATTENDEE;CN="Bo; Li";ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;CUTYPE=INDIVIDUAL;RSVP=TRUE:mailto:bo@example.org/,
+			/ATTENDEE;CN="Bo; Li";ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;CUTYPE=INDIVIDUAL;RSVP=TRUE;SCHEDULE-STATUS=1.1:mailto:bo@example.org/,
 		);
 		expect(now.attendees.map(({ email, self }) => [email, self])).toEqual([
 			[null, true],
@@ -563,6 +566,69 @@ describe('guests', () => {
 		await expect(
 			api.events.invite({ ...where, guests: [{ email: 'bo@example.org' }] }),
 		).rejects.toThrow(/on the event already/);
+	});
+
+	it('says whose email could not go out, and forgets that before the next change', async () => {
+		const { event: now } = await api.events.invite({
+			...where,
+			guests: [{ email: 'bo@example.org' }, { email: 'cy@nowhere.invalid' }],
+		});
+		const told = (one: typeof now) =>
+			one.attendees.map(({ email, notified }) => [email, notified]);
+		expect(told(now)).toEqual([
+			[null, null],
+			['bo@example.org', true],
+			['cy@nowhere.invalid', false],
+		]);
+		const put = () => icloud.sent.filter(({ method }) => method === 'PUT');
+		const { event: later } = await api.events.updateAndNotify({
+			...where,
+			location: 'Room 2',
+		});
+		expect(put().at(-1)?.body).not.toContain('SCHEDULE-STATUS');
+		expect(told(later)).toEqual(told(now));
+		// The change is saved by then: a second look that fails takes nothing away.
+		let puts = 0;
+		icloud.queue = [
+			({ method }) => {
+				if (method === 'PUT') puts++;
+				return method === 'GET' && puts
+					? new Response(null, { status: 500 })
+					: null;
+			},
+		];
+		const { event: last } = await api.events.updateAndNotify({
+			...where,
+			location: 'Room 3',
+		});
+		expect(last.location).toBe('Room 3');
+		// Nor does one that finds the event changed again.
+		icloud.queue = [
+			({ method, url }) =>
+				method === 'GET' && url.endsWith('lunch.ics') && puts++ > 1
+					? new Response(calendar(), { headers: { etag: '"x"' } })
+					: null,
+		];
+		expect(
+			(await api.events.updateAndNotify({ ...where, location: 'Room 4' })).event
+				.location,
+		).toBe('Room 4');
+		expect(told(last)[1]).toEqual(['bo@example.org', null]);
+	});
+
+	it('invites nobody when iCloud does not say how to name the owner', async () => {
+		icloud.queue.push(({ url }) =>
+			url.endsWith('/1234567/principal/')
+				? new Response(
+						`<multistatus xmlns="DAV:"><response><href>/1234567/principal/</href><propstat><prop><calendar-home-set xmlns="urn:ietf:params:xml:ns:caldav"><href xmlns="DAV:">${HOME}</href></calendar-home-set><calendar-user-address-set xmlns="urn:ietf:params:xml:ns:caldav"><href xmlns="DAV:">mailto:ana@example.com</href></calendar-user-address-set></prop><status>HTTP/1.1 200 OK</status></propstat></response></multistatus>`,
+						{ status: 207 },
+					)
+				: null,
+		);
+		await expect(
+			api.events.invite({ ...where, guests: [{ email: 'bo@example.org' }] }),
+		).rejects.toThrow(/nothing was saved and nobody was invited/);
+		expect(icloud.ics('home', 'lunch.ics')).toBe(lunch);
 	});
 
 	it('events.update leaves an event with guests to updateAndNotify', async () => {
@@ -885,6 +951,69 @@ describe('answers that got lost', () => {
 				uid: 'older-0001',
 			}),
 		).rejects.toThrow(/502.*check before you try again/);
+	});
+
+	it('an event that says something else is not proof, whatever its stamp', async () => {
+		const older = lunch.replace('SUMMARY:Lunch', 'SUMMARY:Old lunch');
+		icloud.put('home', 'lunch.ics', older);
+		icloud.queue.push(lost(false));
+		const { imported, failed } = await api.events.import({
+			calendarId: 'home',
+			file,
+		});
+		expect(imported).toEqual([]);
+		expect(failed[0]).toMatchObject({ eventId: 'lunch.ics' });
+		icloud.queue.push(lost(true));
+		expect(
+			(await api.events.import({ calendarId: 'home', file })).imported,
+		).toEqual([{ eventId: 'lunch.ics', title: 'Lunch & learn &amp; café' }]);
+	});
+
+	it('one event that cannot be read does not cost the others', async () => {
+		const bad = {
+			base64: Buffer.from(
+				calendar(
+					...['a', 'b', 'c', 'd', 'e'].flatMap((uid) => [
+						'BEGIN:VEVENT',
+						`UID:${uid}`,
+						...(uid === 'e' ? [] : ['DTSTART:20260110T100000Z']),
+						`SUMMARY:${uid}`,
+						'END:VEVENT',
+					]),
+				),
+			).toString('base64'),
+		};
+		const { imported, failed } = await api.events.import({
+			calendarId: 'home',
+			file: bad,
+		});
+		expect(imported.map(({ title }) => title)).toEqual(['a', 'b', 'c', 'd']);
+		expect(failed).toEqual([
+			{ title: 'e', reason: expect.stringMatching(/no start/), eventId: null },
+		]);
+	});
+
+	it('an event without a uid is imported once', async () => {
+		const plain = {
+			base64: Buffer.from(lunch.replace(/UID:.*\r\n/, '')).toString('base64'),
+		};
+		const send = () => api.events.import({ calendarId: 'home', file: plain });
+		expect((await send()).imported).toHaveLength(1);
+		await expect(send()).rejects.toThrow(/already in the calendar/);
+	});
+
+	it('a calendar that was only partly deleted is not deleted', async () => {
+		icloud.queue.push(({ method }) =>
+			method === 'DELETE'
+				? new Response(
+						'<multistatus xmlns="DAV:"><response><href>/1234567/calendars/home/a.ics</href><status>HTTP/1.1 423 Locked</status></response></multistatus>',
+						{ status: 207 },
+					)
+				: null,
+		);
+		await expect(api.calendars.delete({ calendarId: 'home' })).rejects.toThrow(
+			/only a part/,
+		);
 	});
 
 	it('a new calendar too', async () => {

@@ -425,7 +425,8 @@ export type Account = {
 	/**
 	 * How the owner is named as an organizer, exactly as iCloud writes it: the
 	 * path with a long private token, as Apple's own apps do. With the phone
-	 * number there instead, iCloud saves the event and sends nobody anything.
+	 * number there instead, iCloud saves the event and sends nobody anything, so
+	 * without that path this is null.
 	 */
 	organizer: string | null;
 };
@@ -490,8 +491,6 @@ async function discover(key: string): Promise<Account> {
 		addresses: [...new Set(written.map(sameAddress))],
 		organizer:
 			written.find((address) => /^\/[\w-]{20,}\/principal\/?$/.test(address)) ??
-			written.find((address) => /^mailto:/i.test(address)) ??
-			written[0] ??
 			null,
 	};
 }

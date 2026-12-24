@@ -57,7 +57,7 @@ await corsair.icloudcalendar.api.availability.get({ from: '2026-01-12', to: '202
 |------|------|----------|-------------|
 | `from` | `string` | Yes | Start of the range: 2026-01-15 or 2026-01-15T09:00:00-05:00. |
 | `to` | `string` | Yes | End of the range, not included. Same forms as from. |
-| `timeZone` | `string` | No | IANA time zone for from and to without an offset, and for the times returned. Default: UTC for the range, and each event in its own zone. |
+| `timeZone` | `string` | No | IANA time zone for from and to without an offset, and for the busy times returned. Default: UTC. |
 | `calendarIds` | `string[]` | No | Only these calendars. Default: all of them. |
 
 
@@ -347,7 +347,8 @@ await corsair.icloudcalendar.api.events.create({
     phone: string | null,
     response: accepted | declined | tentative | needsAction,
     optional: boolean,
-    self: boolean
+    self: boolean,
+    notified: boolean | null
   }[],
   myResponse: accepted | declined | tentative | needsAction | null,
   createdAt: string | null,
@@ -497,7 +498,8 @@ await corsair.icloudcalendar.api.events.get({ calendarId: 'home', eventId: '8F37
     phone: string | null,
     response: accepted | declined | tentative | needsAction,
     optional: boolean,
-    self: boolean
+    self: boolean,
+    notified: boolean | null
   }[],
   myResponse: accepted | declined | tentative | needsAction | null,
   createdAt: string | null,
@@ -587,7 +589,7 @@ string | {
 
 `events.invite`
 
-Add guests to an event. iCloud emails each one an invitation
+Add guests to an event. iCloud emails each one an invitation, and notified on each guest says whether it could
 
 **Risk:** `destructive`
 
@@ -628,7 +630,7 @@ await corsair.icloudcalendar.api.events.invite({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `event` | `object` | Yes | — |
-| `invited` | `number` | Yes | — |
+| `invited` | `number` | Yes | How many guests are new on the event. Whether each could be told is in attendees, under notified. |
 
 <AccordionGroup>
 <Accordion title="event full type">
@@ -663,7 +665,8 @@ await corsair.icloudcalendar.api.events.invite({
     phone: string | null,
     response: accepted | declined | tentative | needsAction,
     optional: boolean,
-    self: boolean
+    self: boolean,
+    notified: boolean | null
   }[],
   myResponse: accepted | declined | tentative | needsAction | null,
   createdAt: string | null,
@@ -712,7 +715,7 @@ await corsair.icloudcalendar.api.events.list({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `events` | `object[]` | Yes | — |
-| `truncated` | `boolean` | Yes | More events matched than limit. Ask again from the last start, or for a shorter range. |
+| `truncated` | `boolean` | Yes | More events matched than limit, and there is no next page. Raise limit, or ask for a shorter range or fewer calendars. |
 | `problems` | `object[]` | Yes | Calendars or events that could not be read. |
 
 <AccordionGroup>
@@ -748,7 +751,8 @@ await corsair.icloudcalendar.api.events.list({
     phone: string | null,
     response: accepted | declined | tentative | needsAction,
     optional: boolean,
-    self: boolean
+    self: boolean,
+    notified: boolean | null
   }[],
   myResponse: accepted | declined | tentative | needsAction | null,
   createdAt: string | null,
@@ -869,7 +873,8 @@ await corsair.icloudcalendar.api.events.respond({ calendarId: 'home', eventId: '
     phone: string | null,
     response: accepted | declined | tentative | needsAction,
     optional: boolean,
-    self: boolean
+    self: boolean,
+    notified: boolean | null
   }[],
   myResponse: accepted | declined | tentative | needsAction | null,
   createdAt: string | null,
@@ -950,7 +955,8 @@ await corsair.icloudcalendar.api.events.uninvite({
     phone: string | null,
     response: accepted | declined | tentative | needsAction,
     optional: boolean,
-    self: boolean
+    self: boolean,
+    notified: boolean | null
   }[],
   myResponse: accepted | declined | tentative | needsAction | null,
   createdAt: string | null,
@@ -1042,7 +1048,8 @@ await corsair.icloudcalendar.api.events.update({
     phone: string | null,
     response: accepted | declined | tentative | needsAction,
     optional: boolean,
-    self: boolean
+    self: boolean,
+    notified: boolean | null
   }[],
   myResponse: accepted | declined | tentative | needsAction | null,
   createdAt: string | null,
@@ -1060,7 +1067,7 @@ await corsair.icloudcalendar.api.events.update({
 
 `events.updateAndNotify`
 
-Change an event that has guests. iCloud emails them about the change
+Change an event that has guests. iCloud emails them about the change, and notified on each guest says whether it could
 
 **Risk:** `destructive`
 
@@ -1129,7 +1136,8 @@ await corsair.icloudcalendar.api.events.updateAndNotify({ calendarId: 'home', ev
     phone: string | null,
     response: accepted | declined | tentative | needsAction,
     optional: boolean,
-    self: boolean
+    self: boolean,
+    notified: boolean | null
   }[],
   myResponse: accepted | declined | tentative | needsAction | null,
   createdAt: string | null,
