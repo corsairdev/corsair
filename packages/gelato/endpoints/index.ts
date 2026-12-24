@@ -81,7 +81,7 @@ const area = z
 const method = z.object({
 	shipmentMethodUid: text,
 	name: text,
-	type: text.optional(),
+	type: text.nullish(),
 	isBusiness: z.boolean().optional(),
 	isPrivate: z.boolean().optional(),
 });
@@ -694,7 +694,7 @@ const operations = {
 	'orders.quote': operation(
 		'orders.quote',
 		'read',
-		'Quote shipment methods and prices without submitting an order.',
+		'Quote print and shipping prices without submitting an order. A shipping price of null means Gelato cannot send it there now: shipmentMethodUid says why, such as api_out_of_stock.',
 		z.strictObject({
 			body: z.strictObject({
 				...refs,
@@ -716,17 +716,30 @@ const operations = {
 				z.object({
 					id: text,
 					itemReferenceIds: z.array(text),
-					fulfillmentCountry: text.optional(),
+					fulfillmentCountry: text.nullish(),
+					products: z
+						.array(
+							z.object({
+								itemReferenceId: text,
+								productUid: text,
+								quantity: positive.nullish(),
+								price: z.number().nullish(),
+								currency: z.string().nullish(),
+							}),
+						)
+						.nullish(),
 					shipmentMethods: z.array(
 						method.extend({
-							price: z.number(),
+							// Null when Gelato cannot print or send it, as when it is out of stock.
+							price: z.number().nullable(),
 							currency: text,
-							minDeliveryDays: z.number().optional(),
-							maxDeliveryDays: z.number().optional(),
+							minDeliveryDays: z.number().nullish(),
+							maxDeliveryDays: z.number().nullish(),
 						}),
 					),
 				}),
 			),
+			errors: z.array(z.looseObject({})).nullish(),
 		}),
 		(args) => ({ method: 'POST', path: `/orders:quote`, body: args.body }),
 	),

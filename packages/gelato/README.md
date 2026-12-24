@@ -20,7 +20,7 @@ pnpm add @corsair-dev/gelato
 | `orders.deleteDraft` | `gelato.api.orders.deleteDraft` | `destructive` | Delete a draft. An order that was submitted cannot be deleted, only canceled. |
 | `orders.get` | `gelato.api.orders.get` | `read` | Get print order status and item references. |
 | `orders.getShippingAddress` | `gelato.api.orders.getShippingAddress` | `read` | Get the delivery address of an order. |
-| `orders.quote` | `gelato.api.orders.quote` | `read` | Quote shipment methods and prices without submitting an order. |
+| `orders.quote` | `gelato.api.orders.quote` | `read` | Quote print and shipping prices without submitting an order. A shipping price of null means Gelato cannot send it there now: shipmentMethodUid says why, such as api_out_of_stock. |
 | `orders.resolve` | `gelato.api.orders.resolve` | `destructive` | Send a refused order again after you fixed its address, artwork or shipping method. It goes to production and is charged. |
 | `orders.search` | `gelato.api.orders.search` | `read` | Search orders by reference, type, store or destination. |
 | `orders.submit` | `gelato.api.orders.submit` | `destructive` | Convert a draft to a live print order. Charges production, shipping and applicable taxes. |

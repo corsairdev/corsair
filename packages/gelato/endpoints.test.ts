@@ -172,6 +172,43 @@ it('returns attribute values as a list when Gelato keys them by UID', async () =
 		productAttributes: [{ values: [keyed] }, { values: [untitled] }],
 	});
 });
+// Recorded on 2026-12-24. 116 of 306 quotes over the whole catalog looked like this.
+it('says a product is out of stock, and what printing it costs', async () => {
+	const quote = {
+		orderReferenceId: 'q1',
+		quotes: [
+			{
+				id: '1acdf5d6-6654-4531-83ed-07b7e7d90a1b',
+				itemReferenceIds: ['i1'],
+				fulfillmentCountry: 'DE',
+				products: [
+					{
+						itemReferenceId: 'i1',
+						productUid: 'frame_and_poster_product',
+						quantity: 1,
+						price: 0,
+						currency: 'EUR',
+					},
+				],
+				shipmentMethods: [
+					{
+						shipmentMethodUid: 'api_out_of_stock',
+						name: 'Standard delivery',
+						type: null,
+						price: null,
+						currency: 'EUR',
+						minDeliveryDays: 5,
+						maxDeliveryDays: 10,
+						isPrivate: true,
+						isBusiness: true,
+					},
+				],
+			},
+		],
+		errors: [],
+	};
+	await expect(reply('orders.quote', quote)).resolves.toEqual(quote);
+});
 it('keeps products whose weight Gelato leaves empty', async () => {
 	const product = {
 		productUid: 'wallpaper_product',
