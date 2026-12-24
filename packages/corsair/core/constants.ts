@@ -692,6 +692,7 @@ export const BaseProviders = [
 	'gorgias',
 	'gosquared',
 	'gotomeeting',
+	'govee',
 	'gradium',
 	'grafana',
 	'grain',
@@ -2464,6 +2465,7 @@ export const ProviderDisplayNames = {
 	gorgias: 'Gorgias',
 	gosquared: 'GoSquared',
 	gotomeeting: 'GoTo Meeting',
+	govee: 'Govee',
 	gradium: 'Gradium',
 	grafana: 'Grafana',
 	grain: 'Grain',
@@ -4243,6 +4245,7 @@ export type AllProviders =
 	| 'gorgias'
 	| 'gosquared'
 	| 'gotomeeting'
+	| 'govee'
 	| 'gradium'
 	| 'grafana'
 	| 'grain'
