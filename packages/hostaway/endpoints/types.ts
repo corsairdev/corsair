@@ -21,7 +21,45 @@ const envelope = z.looseObject({
 	totalPages: numeric.nullish(),
 });
 const collection = envelope.extend({ result: z.array(z.json()) });
+// Hostaway returns access details as nullable text. Preserve leading zeros.
+const accessFields = {
+	doorCode: z.string().nullish(),
+	doorCodeInstruction: z.string().nullish(),
+	doorSecurityCode: z.string().nullish(),
+	wifiUsername: z.string().nullish(),
+	wifiPassword: z.string().nullish(),
+};
+const listingRecord = z.looseObject({
+	id: identifier.nullish(),
+	name: z.string().nullish(),
+	...accessFields,
+});
+const listingLinks = {
+	listing: listingRecord.nullish(),
+	Listing: listingRecord.nullish(),
+	listingMap: listingRecord.nullish(),
+	ListingMap: listingRecord.nullish(),
+};
+const reservationRecord = z.looseObject({
+	id: identifier.nullish(),
+	...accessFields,
+	...listingLinks,
+});
+const conversationRecord = z.looseObject({
+	id: identifier.nullish(),
+	...accessFields,
+	...listingLinks,
+	Reservation: reservationRecord.nullish(),
+	reservation: reservationRecord.nullish(),
+});
+const calendarDay = z.looseObject({
+	...accessFields,
+	...listingLinks,
+	reservations: z.array(reservationRecord).nullish(),
+});
 const reservation = z.looseObject({
+	...accessFields,
+	ccCvc: z.never().optional(),
 	ccNumber: z.never().optional(),
 	ccName: z.never().optional(),
 	ccExpirationYear: z.never().optional(),
@@ -31,12 +69,12 @@ const reservation = z.looseObject({
 	listingMapId: identifier,
 	arrivalDate: z.string(),
 	departureDate: z.string(),
-	guestName: z.string().optional(),
-	guestEmail: z.string().optional(),
-	numberOfGuests: z.number().optional(),
-	totalPrice: z.number().optional(),
-	currency: z.string().optional(),
-	financeField: z.array(map).optional(),
+	guestName: z.string().nullish(),
+	guestEmail: z.string().nullish(),
+	numberOfGuests: z.number().nullish(),
+	totalPrice: z.number().nullish(),
+	currency: z.string().nullish(),
+	financeField: z.array(map).nullish(),
 });
 
 export const hostawayEndpointInputSchemas = {
@@ -60,7 +98,7 @@ export const hostawayEndpointInputSchemas = {
 		isBookingEngineActive: z.string().optional(),
 		'specialStatus[]': z.array(z.string()).optional(),
 	}),
-	'listings.create': z.strictObject({ body: map }),
+	'listings.create': z.strictObject({ body: z.looseObject(accessFields) }),
 	'listings.get': z.strictObject({
 		includeResources: z.number().optional(),
 		'attachObjects[]': z.array(z.string()).optional(),
@@ -77,6 +115,7 @@ export const hostawayEndpointInputSchemas = {
 	'listings.update': z.strictObject({
 		listingId: segment,
 		body: z.looseObject({
+			...accessFields,
 			listingImages: z.array(map).min(1).optional(),
 			listingAmenities: z.array(z.json()).min(1).optional(),
 			listingBedTypes: z.array(z.json()).min(1).optional(),
@@ -482,9 +521,9 @@ export const hostawayEndpointInputSchemas = {
 	}),
 };
 export const hostawayEndpointOutputSchemas = {
-	'listings.list': collection,
+	'listings.list': envelope.extend({ result: z.array(listingRecord) }),
 	'listings.create': envelope,
-	'listings.get': envelope,
+	'listings.get': envelope.extend({ result: listingRecord }),
 	'listings.update': envelope,
 	'listings.clearCollection': envelope,
 	'listings.remove': z
@@ -520,9 +559,9 @@ export const hostawayEndpointOutputSchemas = {
 	'cancellationPolicies.remove': z
 		.looseObject({ status: z.literal('success'), result: z.json().optional() })
 		.nullable(),
-	'reservations.list': collection,
+	'reservations.list': envelope.extend({ result: z.array(reservationRecord) }),
 	'reservations.create': envelope,
-	'reservations.get': envelope,
+	'reservations.get': envelope.extend({ result: reservationRecord }),
 	'reservations.update': envelope,
 	'reservations.remove': z
 		.looseObject({ status: z.literal('success'), result: z.json().optional() })
@@ -546,14 +585,18 @@ export const hostawayEndpointOutputSchemas = {
 	'reservations.getAgreement': envelope,
 	'messageTemplates.listForReservation': collection,
 	'messageTemplates.getForReservation': envelope,
-	'calendar.get': collection,
+	'calendar.get': envelope.extend({ result: z.array(calendarDay) }),
 	'calendar.update': collection,
 	'calendar.updateIntervals': z
 		.looseObject({ status: z.literal('success'), result: z.json().optional() })
 		.nullable(),
-	'conversations.list': collection,
-	'reservations.listConversations': collection,
-	'conversations.get': envelope,
+	'conversations.list': envelope.extend({
+		result: z.array(conversationRecord),
+	}),
+	'reservations.listConversations': envelope.extend({
+		result: z.array(conversationRecord),
+	}),
+	'conversations.get': envelope.extend({ result: conversationRecord }),
 	'messages.list': collection,
 	'messages.send': envelope,
 	'messages.get': envelope,

@@ -118,6 +118,7 @@ async function authorize(
 // Follow only the documented result rows. Never filter guest messages or custom fields.
 function clean(id: string, value: unknown) {
 	if (!value || typeof value !== 'object') return value;
+	stripCredentials(value);
 	const result = Reflect.get(value, 'result');
 	for (const v of Array.isArray(result) ? result : [result]) {
 		if (!v || typeof v !== 'object') continue;
@@ -138,12 +139,44 @@ function clean(id: string, value: unknown) {
 				}
 			}
 		}
-		if (id.startsWith('users.')) remove(v, ['verificationCode']);
+		if (id.startsWith('users.')) remove(v, ['verificationCode', 'icalKey']);
+		// Only this create response issues a new, single-use Stripe setup secret.
+		const setupSecret =
+			id === 'stripe.createSetupIntent' ? v.clientSecret : undefined;
 		scrubResources(v);
+		if (typeof setupSecret === 'string') v.clientSecret = setupSecret;
 	}
 	return value;
 }
-// Only documented resource relationships are traversed. Custom fields and message content remain untouched.
+// Property access instructions belong to the host. Portal links, account
+// credentials and card details must not travel with a returned record.
+const protectedFields = [
+	'guestPortalUrl',
+	'api_key',
+	'apiKey',
+	'access_token',
+	'accessToken',
+	'refresh_token',
+	'refreshToken',
+	'token',
+	'client_secret',
+	'clientSecret',
+	'ccNumber',
+	'ccName',
+	'ccNumberEndingDigits',
+	'ccExpirationYear',
+	'ccExpirationMonth',
+	'ccCvc',
+	'cvc',
+	'cardNumber',
+	'cvv',
+] as const;
+
+function stripCredentials(row: object) {
+	for (const name of protectedFields) Reflect.deleteProperty(row, name);
+}
+
+// Only follow Hostaway relationships. The same names in custom data and guest messages belong to the customer.
 function scrubResources(value: unknown) {
 	const queue = [value];
 	while (queue.length) {
@@ -153,15 +186,7 @@ function scrubResources(value: unknown) {
 			for (const entry of row) queue.push(entry);
 			continue;
 		}
-		for (const name of [
-			'doorCode',
-			'doorCodeInstruction',
-			'doorSecurityCode',
-			'guestPortalUrl',
-			'wifiUsername',
-			'wifiPassword',
-		])
-			Reflect.deleteProperty(row, name);
+		stripCredentials(row);
 		for (const key of [
 			'listing',
 			'Listing',
@@ -173,6 +198,16 @@ function scrubResources(value: unknown) {
 			'Reservations',
 			'conversation',
 			'Conversation',
+			'conversations',
+			'Conversations',
+			'cards',
+			'card',
+			'creditCard',
+			'paymentCards',
+			'paymentCard',
+			'PaymentCards',
+			'PaymentCard',
+			'transactions',
 			'calendar',
 			'calendarDays',
 			'resources',
@@ -182,6 +217,14 @@ function scrubResources(value: unknown) {
 			if (Object.hasOwn(row, key)) queue.push(Reflect.get(row, key));
 	}
 }
+// Hostaway may echo request values even in an error code. Use fixed labels
+// rather than including arbitrary provider text in errors or logs.
+function refusalCode(message: unknown) {
+	return message === 'You already responded to this review.'
+		? 'review_already_answered'
+		: 'refused';
+}
+
 // Transport input has already passed the operation-specific schema.
 export async function send(
 	resolved: string,
@@ -275,20 +318,9 @@ export async function send(
 		}
 		if (!res.ok) {
 			const code = await read(res)
-				.then((s) => {
-					const error = JSON.parse(s);
-					if (error?.message === 'You already responded to this review.')
-						return 'review_already_answered';
-					return error?.code;
-				})
-				.catch(() => undefined);
-			const suffix =
-				typeof code === 'string' &&
-				/^[A-Za-z0-9_.:-]{1,96}$/.test(code) &&
-				code !== key &&
-				code !== token
-					? ' ' + code
-					: '';
+				.then((text) => refusalCode(JSON.parse(text)?.message))
+				.catch(() => 'refused');
+			const suffix = code === 'refused' ? '' : ' ' + code;
 			throw new ApiError(
 				{ method, url: id },
 				{
@@ -328,11 +360,7 @@ export async function send(
 			});
 		const data = JSON.parse(text);
 		if (data?.status === 'fail' || data?.status === 'error') {
-			const code =
-				typeof data.code === 'string' &&
-				/^[A-Za-z0-9_.:-]{1,96}$/.test(data.code)
-					? data.code
-					: 'refused';
+			const code = refusalCode(data.message);
 			throw new ApiError(
 				{ method, url: id },
 				{

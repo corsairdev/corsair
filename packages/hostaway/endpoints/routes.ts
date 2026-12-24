@@ -3,7 +3,8 @@ export const routes = {
 	'listings.list': {
 		method: 'GET',
 		path: '/v1/listings',
-		description: 'Retrieve a listings list',
+		description:
+			'List properties, including door access codes and Wi-Fi details when available.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -25,7 +26,8 @@ export const routes = {
 	'listings.get': {
 		method: 'GET',
 		path: '/v1/listings/{listingId}',
-		description: 'Retrieve a listing',
+		description:
+			'Get a property, including its door access code and Wi-Fi details when available.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -37,7 +39,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/v1/listings/{listingId}',
 		description:
-			'Read with includeResources=1 before editing. Sending empty listingImages, listingAmenities or listingBedTypes deletes all photos, amenities or bed types. listingSettings is replaced as a whole. Read results omit door and Wi-Fi credentials.',
+			'Read with includeResources=1 before editing. Sending empty listingImages, listingAmenities or listingBedTypes deletes all photos, amenities or bed types. listingSettings is replaced as a whole.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: 'application/json',
@@ -313,7 +315,8 @@ export const routes = {
 	'reservations.list': {
 		method: 'GET',
 		path: '/v1/reservations',
-		description: 'Retrieve a reservations list',
+		description:
+			'List reservations. Results can include door access codes, entry instructions and Wi-Fi details.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -336,7 +339,8 @@ export const routes = {
 	'reservations.get': {
 		method: 'GET',
 		path: '/v1/reservations/{reservationId}',
-		description: 'Retrieve a reservation',
+		description:
+			'Get a reservation, including available door access codes, entry instructions and Wi-Fi details.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -527,7 +531,8 @@ export const routes = {
 	'calendar.get': {
 		method: 'GET',
 		path: '/v1/listings/{listingId}/calendar',
-		description: 'Retrieve a calendar',
+		description:
+			'Read availability. With includeResources=1, reservations can include door access codes, entry instructions and Wi-Fi details.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -561,7 +566,8 @@ export const routes = {
 	'conversations.list': {
 		method: 'GET',
 		path: '/v1/conversations',
-		description: 'Retrieve a conversations list',
+		description:
+			'List conversations. With includeResources=1, linked reservations can include access codes and Wi-Fi details.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -572,7 +578,8 @@ export const routes = {
 	'reservations.listConversations': {
 		method: 'GET',
 		path: '/v1/reservations/{reservationId}/conversations',
-		description: 'Retrieve a conversations list for the reservation',
+		description:
+			'List conversations for a reservation. Linked records can include access codes and Wi-Fi details.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',
@@ -583,7 +590,8 @@ export const routes = {
 	'conversations.get': {
 		method: 'GET',
 		path: '/v1/conversations/{conversationId}',
-		description: 'Retrieve a conversation object',
+		description:
+			'Get a conversation. With includeResources=1, the reservation can include access codes and Wi-Fi details.',
 		riskLevel: 'read',
 		accept: 'application/json',
 		contentType: '',

@@ -6,13 +6,15 @@ description: "Manage listings, bookings and availability, send guest messages an
 
 Use **Hostaway** through Corsair: one client, typed API calls.
 
+Listing and reservation reads can return `doorSecurityCode`, `doorCode`, `doorCodeInstruction`, `wifiUsername` and `wifiPassword`. Calendar days and conversations can include the same details on linked records when you request `includeResources: 1`. Treat these results as sensitive. Guest portal links, API credentials and card details stay hidden.
+
 In Hostaway API Keys, create a key for this integration and copy the account ID and secret. Use the secret for api_key. The plugin exchanges these credentials for a general access token, waits for activation and reuses it until expiry.
 
-Use agreements.update or agreements.duplicate for listing agreements. Start with listings.list and pass listingId to calendar.get. Check availability and pricing before reservations.create. Use cautious permissions to require approval before sending messages, changing inventory or booking stays. A reservation update with price components can delete omitted components. Read results omit door and Wi-Fi credentials. For reservations, pass afterId with the last reservation ID instead of deprecated offset. Use limit and offset only where the operation exposes them. Reports return CSV files. Unified webhooks can be configured through the API but have no published signature. Their saved login and password are not returned.
+Use agreements.update or agreements.duplicate for listing agreements. Start with listings.list and pass listingId to calendar.get. Check availability and pricing before reservations.create. Use cautious permissions to require approval before sending messages, changing inventory or booking stays. A reservation update with price components can delete omitted components. For reservations, pass afterId with the last reservation ID instead of deprecated offset. Use limit and offset only where the operation exposes them. Reports return CSV files. Unified webhooks can be configured through the API but have no published signature. Their saved login and password are not returned.
 
 [API reference](https://api.hostaway.com/documentation)
 
-The cautious permission mode needs a configured Corsair database to create approval requests. Without a database, calls requiring approval return blocked. For intentional removal of all photos, amenities or bed types, use listings.clearCollection. Ordinary updates reject empty collections.
+The cautious permission mode needs a configured Corsair database to create approval requests. Without a database, SDK calls requiring approval throw `PermissionRequiredError` before reaching Hostaway. For intentional removal of all photos, amenities or bed types, use listings.clearCollection. Ordinary updates reject empty collections.
 
 **What you get:**
 

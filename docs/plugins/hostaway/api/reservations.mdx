@@ -125,6 +125,12 @@ await corsair.hostaway.api.reservations.create({
 
 ```text
 {
+  doorCode?: string | null,
+  doorCodeInstruction?: string | null,
+  doorSecurityCode?: string | null,
+  wifiUsername?: string | null,
+  wifiPassword?: string | null,
+  ccCvc?: never,
   ccNumber?: never,
   ccName?: never,
   ccExpirationYear?: never,
@@ -134,12 +140,12 @@ await corsair.hostaway.api.reservations.create({
   listingMapId: number | string,
   arrivalDate: string,
   departureDate: string,
-  guestName?: string,
-  guestEmail?: string,
-  numberOfGuests?: number,
-  totalPrice?: number,
-  currency?: string,
-  financeField?: Record<string, JsonValue>[]
+  guestName?: string | null,
+  guestEmail?: string | null,
+  numberOfGuests?: number | null,
+  totalPrice?: number | null,
+  currency?: string | null,
+  financeField?: Record<string, JsonValue>[] | null
 }
 ```
 </Accordion>
@@ -167,7 +173,7 @@ await corsair.hostaway.api.reservations.create({
 
 `reservations.get`
 
-Retrieve a reservation
+Get a reservation, including available door access codes, entry instructions and Wi-Fi details.
 
 **Risk:** `read`
 
@@ -188,12 +194,64 @@ await corsair.hostaway.api.reservations.get({ reservationId: 12 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `success` | Yes | — |
-| `result` | `JsonValue` | Yes | — |
+| `result` | `object` | Yes | — |
 | `limit` | `number \| string \| null` | No | — |
 | `offset` | `number \| string \| null` | No | — |
 | `count` | `number \| string \| null` | No | — |
 | `page` | `number \| string \| null` | No | — |
 | `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | string | null,
+  doorCode?: string | null,
+  doorCodeInstruction?: string | null,
+  doorSecurityCode?: string | null,
+  wifiUsername?: string | null,
+  wifiPassword?: string | null,
+  listing?: {
+    id?: number | string | null,
+    name?: string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null
+  } | null,
+  Listing?: {
+    id?: number | string | null,
+    name?: string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null
+  } | null,
+  listingMap?: {
+    id?: number | string | null,
+    name?: string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null
+  } | null,
+  ListingMap?: {
+    id?: number | string | null,
+    name?: string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -239,7 +297,7 @@ await corsair.hostaway.api.reservations.getAgreement({ reservationId: 12 });
 
 `reservations.list`
 
-Retrieve a reservations list
+List reservations. Results can include door access codes, entry instructions and Wi-Fi details.
 
 **Risk:** `read`
 
@@ -285,12 +343,64 @@ await corsair.hostaway.api.reservations.list({ limit: 10, afterId: 40160 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `success` | Yes | — |
-| `result` | `JsonValue[]` | Yes | — |
+| `result` | `object[]` | Yes | — |
 | `limit` | `number \| string \| null` | No | — |
 | `offset` | `number \| string \| null` | No | — |
 | `count` | `number \| string \| null` | No | — |
 | `page` | `number \| string \| null` | No | — |
 | `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | string | null,
+  doorCode?: string | null,
+  doorCodeInstruction?: string | null,
+  doorSecurityCode?: string | null,
+  wifiUsername?: string | null,
+  wifiPassword?: string | null,
+  listing?: {
+    id?: number | string | null,
+    name?: string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null
+  } | null,
+  Listing?: {
+    id?: number | string | null,
+    name?: string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null
+  } | null,
+  listingMap?: {
+    id?: number | string | null,
+    name?: string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null
+  } | null,
+  ListingMap?: {
+    id?: number | string | null,
+    name?: string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -300,7 +410,7 @@ await corsair.hostaway.api.reservations.list({ limit: 10, afterId: 40160 });
 
 `reservations.listConversations`
 
-Retrieve a conversations list for the reservation
+List conversations for a reservation. Linked records can include access codes and Wi-Fi details.
 
 **Risk:** `read`
 
@@ -321,12 +431,152 @@ await corsair.hostaway.api.reservations.listConversations({ reservationId: 12 })
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `success` | Yes | — |
-| `result` | `JsonValue[]` | Yes | — |
+| `result` | `object[]` | Yes | — |
 | `limit` | `number \| string \| null` | No | — |
 | `offset` | `number \| string \| null` | No | — |
 | `count` | `number \| string \| null` | No | — |
 | `page` | `number \| string \| null` | No | — |
 | `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | string | null,
+  doorCode?: string | null,
+  doorCodeInstruction?: string | null,
+  doorSecurityCode?: string | null,
+  wifiUsername?: string | null,
+  wifiPassword?: string | null,
+  listing?: {
+    id?: number | string | null,
+    name?: string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null
+  } | null,
+  Listing?: {
+    id?: number | string | null,
+    name?: string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null
+  } | null,
+  listingMap?: {
+    id?: number | string | null,
+    name?: string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null
+  } | null,
+  ListingMap?: {
+    id?: number | string | null,
+    name?: string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null
+  } | null,
+  Reservation?: {
+    id?: number | string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null,
+    listing?: {
+      id?: number | string | null,
+      name?: string | null,
+      doorCode?: string | null,
+      doorCodeInstruction?: string | null,
+      doorSecurityCode?: string | null,
+      wifiUsername?: string | null,
+      wifiPassword?: string | null
+    } | null,
+    Listing?: {
+      id?: number | string | null,
+      name?: string | null,
+      doorCode?: string | null,
+      doorCodeInstruction?: string | null,
+      doorSecurityCode?: string | null,
+      wifiUsername?: string | null,
+      wifiPassword?: string | null
+    } | null,
+    listingMap?: {
+      id?: number | string | null,
+      name?: string | null,
+      doorCode?: string | null,
+      doorCodeInstruction?: string | null,
+      doorSecurityCode?: string | null,
+      wifiUsername?: string | null,
+      wifiPassword?: string | null
+    } | null,
+    ListingMap?: {
+      id?: number | string | null,
+      name?: string | null,
+      doorCode?: string | null,
+      doorCodeInstruction?: string | null,
+      doorSecurityCode?: string | null,
+      wifiUsername?: string | null,
+      wifiPassword?: string | null
+    } | null
+  } | null,
+  reservation?: {
+    id?: number | string | null,
+    doorCode?: string | null,
+    doorCodeInstruction?: string | null,
+    doorSecurityCode?: string | null,
+    wifiUsername?: string | null,
+    wifiPassword?: string | null,
+    listing?: {
+      id?: number | string | null,
+      name?: string | null,
+      doorCode?: string | null,
+      doorCodeInstruction?: string | null,
+      doorSecurityCode?: string | null,
+      wifiUsername?: string | null,
+      wifiPassword?: string | null
+    } | null,
+    Listing?: {
+      id?: number | string | null,
+      name?: string | null,
+      doorCode?: string | null,
+      doorCodeInstruction?: string | null,
+      doorSecurityCode?: string | null,
+      wifiUsername?: string | null,
+      wifiPassword?: string | null
+    } | null,
+    listingMap?: {
+      id?: number | string | null,
+      name?: string | null,
+      doorCode?: string | null,
+      doorCodeInstruction?: string | null,
+      doorSecurityCode?: string | null,
+      wifiUsername?: string | null,
+      wifiPassword?: string | null
+    } | null,
+    ListingMap?: {
+      id?: number | string | null,
+      name?: string | null,
+      doorCode?: string | null,
+      doorCodeInstruction?: string | null,
+      doorSecurityCode?: string | null,
+      wifiUsername?: string | null,
+      wifiPassword?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -500,6 +750,12 @@ await corsair.hostaway.api.reservations.update({
 
 ```text
 {
+  doorCode?: string | null,
+  doorCodeInstruction?: string | null,
+  doorSecurityCode?: string | null,
+  wifiUsername?: string | null,
+  wifiPassword?: string | null,
+  ccCvc?: never,
   ccNumber?: never,
   ccName?: never,
   ccExpirationYear?: never,
@@ -509,12 +765,12 @@ await corsair.hostaway.api.reservations.update({
   listingMapId?: number | string,
   arrivalDate?: string,
   departureDate?: string,
-  guestName?: string,
-  guestEmail?: string,
-  numberOfGuests?: number,
-  totalPrice?: number,
-  currency?: string,
-  financeField?: Record<string, JsonValue>[]
+  guestName?: string | null,
+  guestEmail?: string | null,
+  numberOfGuests?: number | null,
+  totalPrice?: number | null,
+  currency?: string | null,
+  financeField?: Record<string, JsonValue>[] | null
 }
 ```
 </Accordion>
