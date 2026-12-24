@@ -1,0 +1,366 @@
+displayName: Mendeley
+domain: mendeley.com
+category: education
+description: Search the Mendeley catalog, manage a research library, annotate papers and collaborate in private
+  groups.
+recommendedAuth: oauth_2
+overviewNote: Use a registered Mendeley OAuth application with the all scope. Save the same redirect URL for authorization
+  and refresh. Managed sign-in depends on a registered Corsair application. Start with profiles.me and documents.list.
+  Pass next_url back to the same operation to continue a list. Use files.list for the document ID and filehash needed
+  by annotations. Supply a filename and MIME type for uploads, with a limit of 256 MiB per file. A content ticket
+  from files.uploadContent can be linked to a document or added to a dataset. Check the resulting library before
+  repeating a change after a timeout. Shared changes, group invitations, dataset publication and removals require
+  approval. Mendeley documents that invitation email delivery is disabled. For the optional profile smoke test,
+  set MENDELEY_LIVE=1 and MENDELEY_ACCESS_TOKEN, MENDELEY_CLIENT_ID and MENDELEY_CLIENT_SECRET.
+examples:
+  read:
+    path: documents.list
+    title: List recent papers
+    args: &id001
+      view: all
+      limit: 20
+      sort: last_modified
+      order: desc
+  write:
+    path: folders.create
+    title: Create a reading folder
+    args: &id002
+      name: Reading list
+apiExamples:
+  profiles.me:
+    args: {}
+  profiles.get:
+    args:
+      id: 9930207c-c19f-3de0-b531-86bd4388fa94
+  documents.get:
+    args:
+      id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+      view: all
+  documents.list:
+    args: *id001
+  documents.bibtex:
+    args:
+      id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+  documents.listBibtex:
+    args:
+      limit: 10
+  documents.create:
+    args:
+      data:
+        type: journal
+        title: A study of migration
+  documents.createShared:
+    args:
+      data:
+        type: journal
+        title: A study of migration
+        group_id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+  documents.update:
+    args:
+      id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+      if_unmodified_since: Wed, 21 Oct 2015 07:28:00 GMT
+      data:
+        tags:
+        - Reviewed
+        abstract: null
+  documents.trash:
+    args:
+      id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+  documents.delete:
+    args:
+      id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+  documents.deleted:
+    args:
+      since: '2024-01-01T00:00:00Z'
+  trash.get:
+    args:
+      id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+  trash.list:
+    args:
+      limit: 15
+  trash.restore:
+    args:
+      id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+  trash.delete:
+    args:
+      id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+  catalog.lookup:
+    args:
+      doi: 10.1038/35095137
+  catalog.get:
+    args:
+      id: eaede082-7d8b-3f0c-be3a-fb7be685fbe6
+      view: stats
+  catalog.search:
+    args:
+      query: cervid evolution
+      limit: 10
+  catalog.advancedSearch:
+    args:
+      title: evolution
+      min_year: 1990
+      open_access: true
+  documents.search:
+    args:
+      query: cervid evolution
+      limit: 10
+  documents.advancedSearch:
+    args:
+      title: evolution
+      min_year: 1990
+  catalog.match:
+    args:
+      doi: 10.1038/35095137
+  annotations.list:
+    args:
+      document_id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+  annotations.get:
+    args:
+      id: f2405d7a-466b-46f3-8f2f-ab57003dafcd
+  annotations.create:
+    args:
+      data:
+        document_id: 2bf33ebd-7cd1-3786-903d-d74d04958e40
+        filehash: bd3293b2-d20c-0d9f-3773-df51a506c7b2
+        positions:
+        - top_left:
+            x: 269.035
+            y: 695.428
+          bottom_right:
+            x: 269.035
+            y: 695.428
+          page: 1
+        text: This is a sticky note
+        color:
+          r: 255
+          g: 255
+          b: 0
+        privacy_level: private
+  annotations.share:
+    args:
+      data:
+        document_id: 2bf33ebd-7cd1-3786-903d-d74d04958e40
+        filehash: bd3293b2-d20c-0d9f-3773-df51a506c7b2
+        positions:
+        - top_left:
+            x: 269.035
+            y: 695.428
+          bottom_right:
+            x: 269.035
+            y: 695.428
+          page: 1
+        text: This is a sticky note
+        color:
+          r: 255
+          g: 255
+          b: 0
+        privacy_level: group
+  annotations.update:
+    args:
+      id: f2405d7a-466b-46f3-8f2f-ab57003dafcd
+      data:
+        text: Another observation
+  annotations.delete:
+    args:
+      id: f2405d7a-466b-46f3-8f2f-ab57003dafcd
+  folders.list:
+    args:
+      limit: 10
+  folders.create:
+    args: *id002
+  folders.createSubfolder:
+    args:
+      name: Papers
+      parent_id: a6433ad4-e694-498d-8134-b06d356e7f17
+  folders.createShared:
+    args:
+      name: Sources
+      group_id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+  folders.update:
+    args:
+      id: a6433ad4-e694-498d-8134-b06d356e7f17
+      data:
+        name: Research
+  folders.delete:
+    args:
+      id: a6433ad4-e694-498d-8134-b06d356e7f17
+  folders.documents:
+    args:
+      id: a6433ad4-e694-498d-8134-b06d356e7f17
+      limit: 25
+  folders.addDocument:
+    args:
+      id: a6433ad4-e694-498d-8134-b06d356e7f17
+      document_id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+  folders.removeDocument:
+    args:
+      id: a6433ad4-e694-498d-8134-b06d356e7f17
+      document_id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+  files.list:
+    args:
+      document_id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+  documents.importFile:
+    args:
+      file: &id003
+        filename: example.pdf
+        contentType: application/pdf
+        base64: SGk=
+  files.uploadContent:
+    args:
+      file: *id003
+  files.upload:
+    args:
+      document_id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+      file: *id003
+  files.link:
+    args:
+      document_id: cb58a7d9-8463-34e2-b1b8-457a3872ecdc
+      filename: example.pdf
+      file_content_ticket: 3f2f968f-553b-467d-8121-ba02cab937a0
+  files.download:
+    args:
+      id: 16bd4f6e-4578-3391-356d-66b374143457
+  files.delete:
+    args:
+      id: 16bd4f6e-4578-3391-356d-66b374143457
+  groups.list:
+    args:
+      limit: 25
+  groups.get:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+  groups.members:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+  groups.create:
+    args:
+      data:
+        name: Lab group
+        access_level: private
+  groups.update:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+      data:
+        name: Research group
+  groups.delete:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+  groups.details:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+  groups.listMembers:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+  groups.removeMember:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+      profile_id: 9930207c-c19f-3de0-b531-86bd4388fa94
+  groups.setRole:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+      profile_id: 9930207c-c19f-3de0-b531-86bd4388fa94
+      membership: admin
+  groups.invite:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+      data:
+        recipients:
+        - email: researcher@example.org
+        message: Join the lab
+  invitations.list:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+  invitations.mine:
+    args: {}
+  invitations.accept:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+      invitation_id: d5a85daa-8eb3-4857-a6b2-28e11a97ca96
+  invitations.decline:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+      invitation_id: d5a85daa-8eb3-4857-a6b2-28e11a97ca96
+  invitations.revoke:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+      invitation_id: d5a85daa-8eb3-4857-a6b2-28e11a97ca96
+  invitations.resend:
+    args:
+      id: 3463d2a0-f87e-3fea-a446-6c8287ce5a2f
+      invitation_id: d5a85daa-8eb3-4857-a6b2-28e11a97ca96
+  datasets.list:
+    args:
+      fields:
+      - id
+      - name
+      - version
+  datasets.get:
+    args:
+      id: 856xgy2hy9
+      version: 2
+  drafts.list:
+    args:
+      roles:
+      - owner
+      - collaborator
+  drafts.get:
+    args:
+      id: jynm7bxcyb
+  drafts.create:
+    args:
+      data: &id004
+        name: Observations
+        description: Field observations
+        contributors:
+        - first_name: Alex
+          last_name: Taylor
+          email: alex@example.org
+  drafts.update:
+    args:
+      id: mp98hktrwp
+      data:
+        name: Updated observations
+  drafts.addFile:
+    args:
+      id: mp98hktrwp
+      data:
+        content_details:
+          id: 3f2f968f-553b-467d-8121-ba02cab937a0
+        filename: example.pdf
+  drafts.publish:
+    args:
+      id: mp98hktrwp
+      data: *id004
+  drafts.delete:
+    args:
+      id: mp98hktrwp
+  reference.academicStatuses:
+    args: {}
+  reference.disciplines:
+    args: {}
+  reference.identifiers:
+    args: {}
+  reference.subjectAreas:
+    args: {}
+  reference.roles:
+    args: {}
+  institutions.trees:
+    args:
+      institution_id: 7f821859-e00b-5e3c-ad18-a03ad306f343
+  institutions.tree:
+    args:
+      id: 575055ff-a851-577b-8ad4-9b8f938382e6
+  institutions.list:
+    args:
+      hint: mendel
+      limit: 3
+  institutions.get:
+    args:
+      id: 354eff87-07e7-5c9f-881b-a1fa3f5f4fa4
+  locations.suggest:
+    args:
+      prefix: Lon
+      limit: 3
+  locations.get:
+    args:
+      id: c8c1a5e9-841d-4e46-8796-35ee6b8b3839
