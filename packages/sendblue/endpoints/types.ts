@@ -3,6 +3,21 @@ import { z } from 'zod';
 
 // Ids come back as text or numbers, depending on the call. Both are taken as input.
 const id = z.union([z.string().min(1), z.number()]);
+// A day that the calendar does not have, such as 2027-02-30, is refused.
+const when = z.string().refine((text) => {
+	const day =
+		/^(?<year>\d{4})-(?<month>\d\d)-(?<date>\d\d)/.exec(text)?.groups ??
+		/^(?<month>\d\d)-(?<date>\d\d)-(?<year>\d{4})/.exec(text)?.groups;
+	if (!day) return true;
+	const { year, month, date } = day;
+	const real = new Date(
+		Date.UTC(Number(year), Number(month) - 1, Number(date)),
+	);
+	return (
+		real.getUTCMonth() + 1 === Number(month) &&
+		real.getUTCDate() === Number(date)
+	);
+}, 'This day does not exist');
 // The vendor leaves the shape of these objects open: customers and integrations name the keys.
 const map = z.record(z.string(), z.json());
 
@@ -492,12 +507,10 @@ export const sendblueEndpointInputSchemas = {
 	}),
 	'messages.list': z.strictObject({
 		account_email: z.string().optional().describe('Filter by account email'),
-		created_at_gte: z
-			.string()
+		created_at_gte: when
 			.optional()
 			.describe('Filter messages created after this date (ISO 8601 format)'),
-		created_at_lte: z
-			.string()
+		created_at_lte: when
 			.optional()
 			.describe('Filter messages created before this date (ISO 8601 format)'),
 		from_number: z
@@ -540,12 +553,10 @@ export const sendblueEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('Filter by Sendblue phone number'),
-		sent_at_gte: z
-			.string()
+		sent_at_gte: when
 			.optional()
 			.describe('Filter messages sent after this date (ISO 8601 format)'),
-		sent_at_lte: z
-			.string()
+		sent_at_lte: when
 			.optional()
 			.describe('Filter messages sent before this date (ISO 8601 format)'),
 		service: z
@@ -571,12 +582,10 @@ export const sendblueEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('Filter by recipient phone number'),
-		updated_at_gte: z
-			.string()
+		updated_at_gte: when
 			.optional()
 			.describe('Filter messages updated after this date (ISO 8601 format)'),
-		updated_at_lte: z
-			.string()
+		updated_at_lte: when
 			.optional()
 			.describe('Filter messages updated before this date (ISO 8601 format)'),
 	}),
@@ -768,8 +777,7 @@ export const sendblueEndpointInputSchemas = {
 	}),
 	'contacts.list': z.strictObject({
 		cid: z.string().optional().describe('Only the contact with this ID'),
-		created_at_gte: z
-			.string()
+		created_at_gte: when
 			.optional()
 			.describe(
 				'Filter contacts created at or after this ISO 8601 timestamp (event recovery)',
@@ -1158,7 +1166,7 @@ export const sendblueEndpointInputSchemas = {
 	'verifications.list': z.strictObject({
 		limit: z.number().optional(),
 		offset: z.number().optional(),
-		updated_at_gte: z.string().optional(),
+		updated_at_gte: when.optional(),
 	}),
 	'authenticators.list': z.strictObject({}),
 	'authenticators.remove': z.strictObject({ secret_id: z.string().min(1) }),

@@ -598,8 +598,9 @@ export const routes = {
 		method: 'GET',
 		path: '/api/account/webhooks',
 		description:
-			'List the addresses that get events, by type. Signing secrets are left out.',
+			'List the addresses that get events, by type. Signing secrets are left out. Keys in an address show as ***.',
 		riskLevel: 'read',
+		mask: true,
 	},
 	'webhooks.create': {
 		method: 'POST',
@@ -608,12 +609,15 @@ export const routes = {
 			'Send events of one type to another address. Existing ones stay.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 	},
 	'webhooks.remove': {
 		method: 'DELETE',
 		path: '/api/account/webhooks',
-		description: 'Stop sending events of one type to an address.',
+		description:
+			'Stop sending events of one type to an address. Give the whole address, also a part that webhooks.list hides.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 	},
 } as const satisfies Record<string, Route>;
