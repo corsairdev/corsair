@@ -1,0 +1,416 @@
+---
+title: "Confluent Cloud API: Gateways"
+sidebarTitle: "Gateways"
+description: "Confluent Cloud API reference for Gateways: 5 `confluent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Confluent Cloud API reference](/plugins/confluent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`gateways.create`
+
+Create a Gateway.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.confluent.api.gateways.create({
+	body: {
+		spec: {
+			config: { kind: 'AwsEgressPrivateLinkGatewaySpec', region: 'sample' },
+			environment: { id: 'env-00000' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  spec: {
+    display_name?: string,
+    config: {
+      kind: AwsEgressPrivateLinkGatewaySpec,
+      region: string
+    } | {
+      kind: AwsPrivateNetworkInterfaceGatewaySpec,
+      region: string,
+      zones: string[]
+    } | {
+      kind: AwsIngressPrivateLinkGatewaySpec,
+      region: string
+    } | {
+      kind: AwsPeeringGatewaySpec,
+      region: string
+    } | {
+      kind: AzurePeeringGatewaySpec,
+      region: string
+    } | {
+      kind: AzureEgressPrivateLinkGatewaySpec,
+      region: string
+    } | {
+      kind: AzureIngressPrivateLinkGatewaySpec,
+      region: string
+    } | {
+      kind: GcpPeeringGatewaySpec,
+      region: string
+    } | {
+      kind: GcpEgressPrivateServiceConnectGatewaySpec,
+      region: string
+    } | {
+      kind: GcpIngressPrivateServiceConnectGatewaySpec,
+      region: string
+    },
+    environment: {
+      id: string | number,
+      environment?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `spec` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  self?: string | null,
+  resource_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  display_name?: string | null,
+  config?: Record<string, JsonValue> | null,
+  environment?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  phase?: string | null,
+  error_code?: string | null,
+  error_message?: string | null,
+  cloud_gateway?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`gateways.delete`
+
+Delete a Gateway.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.confluent.api.gateways.delete({ id: '123', environment: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `environment` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`gateways.get`
+
+Read a Gateway.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.gateways.get({ id: '123', environment: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `environment` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `spec` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  self?: string | null,
+  resource_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  display_name?: string | null,
+  config?: Record<string, JsonValue> | null,
+  environment?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  phase?: string | null,
+  error_code?: string | null,
+  error_message?: string | null,
+  cloud_gateway?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`gateways.list`
+
+List of Gateways.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.gateways.list({
+	environment: 'sample',
+	gateway_type: ['sample'],
+	id: ['123'],
+	'spec.config.region': ['sample'],
+	'spec.display_name': ['sample'],
+	'status.phase': ['sample'],
+	page_size: 1,
+	page_token: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | Yes | — |
+| `gateway_type` | `string[]` | No | — |
+| `id` | `(string \| number)[]` | No | — |
+| `spec.config.region` | `string[]` | No | — |
+| `spec.display_name` | `string[]` | No | — |
+| `status.phase` | `string[]` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  total_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`gateways.update`
+
+Edit display name without changing the underlying resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.confluent.api.gateways.update({
+	id: '123',
+	body: {
+		spec: {
+			display_name: 'Operations',
+			environment: { id: 'env-00000' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  spec: {
+    display_name?: string,
+    environment: {
+      id: string | number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `spec` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  self?: string | null,
+  resource_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  display_name?: string | null,
+  config?: Record<string, JsonValue> | null,
+  environment?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  phase?: string | null,
+  error_code?: string | null,
+  error_message?: string | null,
+  cloud_gateway?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
