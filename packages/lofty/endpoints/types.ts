@@ -843,10 +843,7 @@ const NoteListResponse = z.looseObject({
 });
 const NoteSingleResponse = z.looseObject({ note: NoteResponse.nullish() });
 const noteRequestInput = z.strictObject({
-	content: z
-		.string()
-		.max(2000)
-		.describe('Note content. Silently truncated to 2000 characters.'),
+	content: z.string().max(2000).describe('Note content.'),
 	leadId: id.describe(
 		'ID of the lead this note belongs to. Must be accessible to the caller.',
 	),
@@ -1467,7 +1464,7 @@ const logTypeRequestInput = z.strictObject({
 		.string()
 		.max(5000)
 		.describe(
-			'Free-text body of the log entry: call notes, email body, or SMS content. Silently truncated to 5000 characters.',
+			'Free-text body of the log entry: call notes, email body, or SMS content.',
 		),
 	outboundOrInbound: z
 		.enum(['outbound', 'inbound'])
@@ -3072,9 +3069,7 @@ export const loftyEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.optional()
-			.describe(
-				'Zero-based index of the first entry to return. Values < 0 are silently reset to 0.',
-			),
+			.describe('Zero-based index of the first entry to return.'),
 		limit: z
 			.number()
 			.int()
@@ -3962,9 +3957,7 @@ export const loftyEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe(
-				'Number of entries to return per page. Values outside [1, 1000] are silently reset to 10. offset + limit must not exceed 20000.',
-			),
+			.describe('Number of entries to return per page.'),
 		currentId: id
 			.optional()
 			.describe(
@@ -4930,11 +4923,6 @@ export const loftyEndpointInputSchemas = {
 				.optional()
 				.describe(
 					'Tags to remove from the lead, by literal name. Names are matched literally, so a tag named "" is removed like any other. To remove ALL tags use the clearAllTags flag instead.',
-				),
-			pondId: id
-				.optional()
-				.describe(
-					"ID of the lead pond to move this lead into, as returned by GET /v1.0/team-features/lead-ponds. The pond replaces the lead's agent assignee.",
 				),
 		}),
 	}),

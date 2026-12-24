@@ -319,10 +319,14 @@ describe('setup', () => {
 		);
 		expect(store.map((h) => h.subscribeId)).toEqual([1]);
 	});
-	it('replaces what a failed try left, after the new set works', async () => {
+	it('clears what a failed try left, before it makes the new set', async () => {
 		store.push({ subscribeId: 2, listId: 3, callbackUrl: target });
 		await contract.subscribe!({ key }, ask);
-		expect(calls.at(-1)).toBe('DELETE /v1.0/webhook/2');
+		expect(calls.slice(0, 3)).toEqual([
+			'GET /v1.0/webhooks',
+			'DELETE /v1.0/webhook/2',
+			'POST /v1.0/webhook',
+		]);
 		expect(store.some((h) => h.subscribeId === 1)).toBe(true);
 	});
 	it('returns the new secrets even when the old set can not be removed', async () => {

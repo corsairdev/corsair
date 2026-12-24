@@ -145,7 +145,7 @@ export const routes = {
 		force: { welcomeEmail: false, leadAlert: false },
 		riskLevel: 'write',
 		description:
-			'Creates a lead without sending a welcome email. The lead goes to assignedUserId or pondId, or through your routing rules when both are left out. Only its agent sees it, unless leads.setVisibility opens it up. Smart Plans and auto-responders set up in Lofty may then message the lead.',
+			'Creates a lead without sending a welcome email. The lead goes to assignedUserId or pondId, or through your routing rules when both are left out. It starts out visible to the signed-in person only. leads.setVisibility changes that. Smart Plans and auto-responders set up in Lofty may then message the lead.',
 	},
 	'leads.update': {
 		method: 'PUT',

@@ -229,6 +229,9 @@ it('never merges, deletes or reveals a lead from a plain change', async () => {
 		}),
 	).rejects.toThrow(/Invalid/);
 	await expect(
+		call('leads.updateAndMerge', { leadId: '1', body: { pondId: 5 } }),
+	).rejects.toThrow(/Invalid/);
+	await expect(
 		call('leads.setVisibility', {
 			leadId: '1',
 			body: { ownershipScope: 'OFFICE' },

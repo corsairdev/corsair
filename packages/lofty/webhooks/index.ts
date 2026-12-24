@@ -317,6 +317,13 @@ export const webhookContract: PluginWebhookContract = {
 			const missing = kinds
 				.map((_, i) => i + 1)
 				.filter((listId) => !kept.some((h) => h.listId === listId));
+			// Others at this address come from a try whose secrets were never saved, so nothing can check what they send. They go first, since
+			// Lofty limits how many there can be. A failed cleanup waits for the next run.
+			await Promise.allSettled(
+				have
+					.filter((h) => !kept.includes(h))
+					.map((h) => remove(ctx.key, h.subscribeId)),
+			);
 			const made: { id: string; secret: string }[] = [];
 			try {
 				for (const listId of missing) {
@@ -333,12 +340,6 @@ export const webhookContract: PluginWebhookContract = {
 				await Promise.allSettled(made.map((m) => remove(ctx.key, m.id)));
 				throw e;
 			}
-			// What is left at this address belongs to an earlier try whose secrets were never saved. A failed cleanup waits for the next run.
-			await Promise.allSettled(
-				have
-					.filter((h) => !kept.includes(h))
-					.map((h) => remove(ctx.key, h.subscribeId)),
-			);
 			const vendorId = [
 				...kept.map((h) => String(h.subscribeId)),
 				...made.map((m) => m.id),
