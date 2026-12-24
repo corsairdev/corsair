@@ -1,0 +1,2460 @@
+displayName: Bitrix24
+domain: bitrix24.com
+description: Find and update CRM records, schedule events, manage tasks and Drive folders, send chat messages and log calls in Bitrix24
+  Cloud.
+category: crm
+readmeAuthLine: In Bitrix24 Cloud, open Developer resources and create an inbound webhook. Copy its full HTTPS URL into the inbound
+  webhook field. Treat the entire URL as a password. Run users.profile to confirm the connected user.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Inbound webhook URL
+  check:
+    op: users.profile
+overviewNote: 'In Bitrix24 Cloud, open Developer resources and create an inbound webhook. Copy its full HTTPS URL into the inbound webhook
+  field. Treat the entire URL as a password. Run users.profile to confirm the connected user.
+
+
+  Grant crm for CRM items, tasks for tasks, calendar for events, im for chat, disk for Drive, telephony and call for calls, and user
+  for the directory. Grant only the groups you need. For a local OAuth application, set portal to the Cloud account address and register
+  the callback URL when creating the application. Permissions are set on the application.
+
+
+  Start with items.list and entity deal, contact, company or lead. Use fields.list for portal-specific fields. For REST 3.0 use pagination.page
+  starting at 1, and reuse the same idempotencyKey for the same change. Older lists return next for start. Approve sends and deletes
+  carefully. Inbound events are unavailable because the outbound webhook carries a token without a body signature.
+
+
+  [API reference](https://apidocs.bitrix24.com/)'
+examples:
+  read:
+    path: users.profile
+    title: Get Basic Information About the Current User Profile.
+    args: {}
+apiExamples:
+  users.profile:
+    args: {}
+  users.access:
+    args:
+      ACCESS:
+      - D1
+      - SG1_K
+  users.admin:
+    args: {}
+  activityBinding.bind:
+    args:
+      activityId: 8463
+      parent:
+        entityTypeId: 2
+        entityId: 9001
+  activityBinding.list:
+    args:
+      filter:
+      - - activityId
+        - '='
+        - 8463
+  activityBinding.move:
+    args:
+      activityId: 8463
+      from:
+        entityTypeId: 1038
+        entityId: 41
+      to:
+        entityTypeId: 2
+        entityId: 9001
+  activityBinding.unbind:
+    args:
+      activityId: 8463
+      parent:
+        entityTypeId: 2
+        entityId: 9001
+  activities.complete:
+    args:
+      id: 8463
+  activities.delete:
+    args:
+      id: 8467
+  activityEmail.get:
+    args:
+      id: 1831
+  activityEmail.getThread:
+    args:
+      id: 1831
+  activities.get:
+    args:
+      id: 8463
+      select:
+      - id
+      - type
+      - providerId
+      - subject
+      - isCompleted
+      - assignedById
+      - deadlineTime
+      - bindings
+  activities.list:
+    args:
+      filter:
+        binding:
+          entityTypeId: 1038
+          entityId: 41
+        conditions:
+        - - isCompleted
+          - '='
+          - false
+      select:
+      - id
+      - subject
+      - isCompleted
+      - deadlineTime
+      order:
+        id: desc
+      pagination:
+        limit: 50
+  activities.reopen:
+    args:
+      id: 8463
+  activityCall.get:
+    args:
+      entity: smartprocess1038
+      id: 8471
+      select:
+      - id
+      - direction
+      - duration
+      - outcome
+      - record
+      - comment
+      - clientVote
+      - portalLine
+      - phoneNumber
+      - assignedById
+      - startTime
+      - bindings
+  activityCall.list:
+    args:
+      entity: smartprocess1038
+      filter:
+      - - ownerId
+        - '='
+        - 41
+      - - direction
+        - '='
+        - incoming
+      select:
+      - id
+      - startTime
+      - duration
+      - outcome
+      - phoneNumber
+      - record.downloadUrl
+      order:
+        startTime: desc
+      pagination:
+        limit: 50
+  itemActivities.complete:
+    args:
+      entity: smartprocess1038
+      id: 8463
+  activityCounter.list:
+    args:
+      entity: deal
+      filter:
+      - - categoryId
+        - '='
+        - 0
+      - - activityViewUserScope
+        - '='
+        - others
+  itemActivities.delete:
+    args:
+      entity: smartprocess1038
+      id: 8465
+  activityEmail.list:
+    args:
+      entity: deal
+      filter:
+      - - ownerId
+        - '='
+        - 741
+      - - direction
+        - '='
+        - outgoing
+      select:
+      - id
+      - subject
+      - from
+      - to
+      - createdTime
+      - isCompleted
+      order:
+        createdTime: desc
+      pagination:
+        limit: 50
+  activityEmail.send:
+    args:
+      entity: deal
+      fields:
+        ownerId: 741
+        subject: Sales Proposal
+        to:
+        - client@example.com
+        body: Hello! Here is our sales proposal.
+        from: sales@example.com
+  itemActivities.get:
+    args:
+      entity: smartprocess1038
+      id: 8463
+      select:
+      - id
+      - type
+      - providerId
+      - subject
+      - isCompleted
+      - assignedById
+      - deadlineTime
+      - bindings
+  itemActivities.list:
+    args:
+      entity: smartprocess1038
+      filter:
+      - - ownerId
+        - '='
+        - 41
+      - - isCompleted
+        - '='
+        - false
+      select:
+      - id
+      - subject
+      - isCompleted
+      - deadlineTime
+      order:
+        deadlineTime: asc
+      pagination:
+        limit: 50
+  activityOpenLine.get:
+    args:
+      entity: smartprocess1038
+      id: 8135
+      select:
+      - id
+      - direction
+      - lineId
+      - lineName
+      - connectorId
+      - sessionId
+      - chatId
+      - clientVote
+      - isCompleted
+      - startTime
+      - bindings
+  activityOpenLine.list:
+    args:
+      entity: smartprocess1038
+      filter:
+      - - ownerId
+        - '='
+        - 41
+      select:
+      - id
+      - direction
+      - lineName
+      - connectorId
+      - sessionId
+      - chatId
+      - clientVote
+      - isCompleted
+      - startTime
+      order:
+        startTime: desc
+      pagination:
+        limit: 50
+  activitySms.create:
+    args:
+      entity: deal
+      fields:
+        ownerId: 741
+        body: 'Your order #1075 is ready for pickup'
+        to: '+49300000011'
+        toEntityTypeId: 3
+        toEntityId: 2297
+  activitySmsField.get:
+    args:
+      entity: deal
+      name: senderId
+  activitySmsField.list:
+    args:
+      entity: deal
+      select:
+      - name
+      - requiredGroups
+      - editable
+  activitySms.get:
+    args:
+      entity: deal
+      id: 8715
+  activitySms.list:
+    args:
+      entity: deal
+      filter:
+      - - ownerId
+        - '='
+        - 741
+      - - direction
+        - '='
+        - outgoing
+      select:
+      - id
+      - body
+      - to
+      - deliveryStatus
+      - createdTime
+      order:
+        id: desc
+      pagination:
+        limit: 50
+  activitySms.getSendConfig:
+    args:
+      entity: deal
+      ownerId: 741
+  activitySms.send:
+    args:
+      entity: deal
+      fields:
+        ownerId: 741
+        body: 'Your order #1075 is ready for pickup'
+        to: '+49300000011'
+        senderId: rest
+        from: b4f8c2a19e7d4f0c8a6b3e5d1c9f2a7e|smsprovider
+  todos.create:
+    args:
+      entity: deal
+      fields:
+        ownerId: 10223
+        deadlineTime: '2026-12-22T15:00:00+03:00'
+        subject: Call the client
+        description: Confirm the delivery address
+        isImportant: true
+        pingOffsets:
+        - 15
+        - 60
+  todos.get:
+    args:
+      entity: deal
+      id: 8885
+      select:
+      - id
+      - subject
+      - deadlineTime
+      - isCompleted
+      - pingOffsets
+      - bindings
+  todos.list:
+    args:
+      entity: deal
+      filter:
+      - - ownerId
+        - '='
+        - 10223
+      - - isCompleted
+        - '='
+        - false
+      select:
+      - id
+      - subject
+      - deadlineTime
+      order:
+        deadlineTime: ASC
+      pagination:
+        limit: 20
+  todos.update:
+    args:
+      entity: deal
+      id: 8885
+      fields:
+        deadlineTime: '2026-12-23T11:00:00+03:00'
+        colorId: default
+      select:
+      - id
+      - deadlineTime
+      - colorId
+      - updatedTime
+  itemActivities.reopen:
+    args:
+      entity: smartprocess1038
+      id: 8463
+  address.list:
+    args:
+      filter:
+      - - ownerTypeId
+        - '='
+        - 3
+      - - id
+        - '>'
+        - 100
+      select:
+      - id
+      - typeId
+      - ownerTypeId
+      - ownerId
+      - requisiteId
+      - address1
+      - city
+      order:
+        id: asc
+      pagination:
+        limit: 50
+  address.create:
+    args:
+      entity: contact
+      fields:
+        contactId: 3219
+        typeId: 1
+        address1: Friedrichstraße 1
+        city: Berlin
+        postalCode: '10117'
+        country: Germany
+  address.delete:
+    args:
+      entity: contact
+      id: 633
+  address.get:
+    args:
+      entity: contact
+      id: 633
+  address.update:
+    args:
+      entity: contact
+      id: 633
+      fields:
+        address2: Office 10
+        postalCode: '10178'
+  leadAddress.set:
+    args:
+      id: 1001357
+      fields:
+        address1: Friedrichstraße 1
+        city: Berlin
+        postalCode: '10117'
+        country: Germany
+  exceptions.create:
+    args:
+      fields:
+        type: EMAIL
+        value: News@Partner-Shop.com
+        comment: The client asked not to receive emails
+  exceptions.delete:
+    args:
+      id: 27
+  exceptions.excludeEntity:
+    args:
+      entityTypeId: 2
+      id: 4521
+  exceptionsField.get:
+    args:
+      name: type
+  exceptionsField.list:
+    args:
+      select:
+      - name
+      - type
+  exceptions.list:
+    args:
+      select:
+      - id
+      - type
+      - value
+      - comment
+      - createdTime
+      filter:
+      - - type
+        - '='
+        - EMAIL
+      - - value
+        - like
+        - '%partner-shop.com%'
+      order:
+        id: DESC
+      pagination:
+        limit: 50
+  pipelines.create:
+    args:
+      entity: smartprocess1038
+      fields:
+        name: Equipment procurement
+        sort: 600
+  pipelines.delete:
+    args:
+      entity: smartprocess1038
+      id: 105
+  pipelines.get:
+    args:
+      entity: smartprocess1038
+      id: 105
+  pipelines.list:
+    args:
+      entity: smartprocess1038
+      pagination:
+        limit: 2
+  stages.create:
+    args:
+      entity: smartprocess1038
+      fields:
+        categoryId: 127
+        name: Document review
+        color: '#39A8EF'
+        sort: 25
+  stages.delete:
+    args:
+      entity: smartprocess1038
+      id: DT1038_127:UC_WUHOJE
+  stages.get:
+    args:
+      entity: smartprocess1038
+      id: DT1038_127:UC_WUHOJE
+  stages.list:
+    args:
+      entity: smartprocess1038
+      filter:
+      - categoryId
+      - '='
+      - 127
+  stages.replace:
+    args:
+      entity: smartprocess1038
+      categoryId: 127
+      stages:
+      - stageId: DT1038_127:PREPARATION
+        name: Request preparation
+      - stageId: DT1038_127:UC_WUHOJE
+        name: Contract review
+      - name: Budget approval
+        color: '#FFA900'
+  stages.update:
+    args:
+      entity: smartprocess1038
+      id: DT1038_127:UC_WUHOJE
+      fields:
+        name: Contract review
+        color: '#2FC6F6'
+  pipelines.update:
+    args:
+      entity: smartprocess1038
+      id: 105
+      fields:
+        name: Equipment and furniture procurement
+        sort: 650
+  quoteStage.create:
+    args:
+      fields:
+        name: Terms review
+        color: '#AABBCC'
+  quoteStage.delete:
+    args:
+      id: UC_9AD50Y
+  quoteStage.get:
+    args:
+      id: UC_9AD50Y
+  quoteStage.list:
+    args: {}
+  quoteStage.replace:
+    args:
+      stages:
+      - stageId: SENT
+        name: Sent to client
+      - stageId: UC_9AD50Y
+        name: Price review
+      - name: Signing
+        color: '#FFA900'
+  quoteStage.update:
+    args:
+      id: UC_9AD50Y
+      fields:
+        name: Price review
+        color: '#FFA900'
+  emailTemplateField.get:
+    args:
+      name: title
+  emailTemplateField.list:
+    args:
+      select:
+      - name
+      - type
+  emailTemplate.get:
+    args:
+      id: 1
+  emailTemplate.list:
+    args:
+      filter:
+      - - entityTypeId
+        - '='
+        - 2
+      select:
+      - id
+      - title
+      pagination:
+        limit: 20
+  fieldCustom.create:
+    args:
+      entity: smartprocess1038
+      fields:
+        name: UF_CRM_CONTRACT_NUMBER
+        userTypeId: string
+        editFormLabel:
+          en: Contract number
+          de: Vertragsnummer
+        showFilter: E
+        settings:
+          maxLength: 50
+  fieldCustom.delete:
+    args:
+      entity: smartprocess1038
+      id: 6008209
+  fieldCustomEnum.create:
+    args:
+      entity: smartprocess1038
+      fields:
+        fieldId: 6008205
+        value: Urgent
+        sort: 5
+        xmlId: URGENT
+  fieldCustomEnum.delete:
+    args:
+      entity: smartprocess1038
+      id: 4135
+  fieldCustomEnum.get:
+    args:
+      entity: smartprocess1038
+      id: 4135
+  fieldCustomEnum.list:
+    args:
+      entity: smartprocess1038
+      filter:
+      - fieldId
+      - '='
+      - 6008205
+      order:
+        sort: asc
+  fieldCustomEnum.update:
+    args:
+      entity: smartprocess1038
+      id: 4135
+      fields:
+        value: Very urgent
+        sort: 1
+  fieldCustom.get:
+    args:
+      entity: smartprocess1038
+      id: 6008209
+  fieldCustom.list:
+    args:
+      entity: smartprocess1038
+      select:
+      - id
+      - name
+      - userTypeId
+      - editFormLabel
+      order:
+        name: asc
+  fieldCustom.update:
+    args:
+      entity: smartprocess1038
+      id: 6008209
+      fields:
+        editFormLabel:
+          en: Client contract number
+          de: Kundenvertragsnummer
+        showFilter: S
+        settings:
+          maxLength: 40
+  fields.get:
+    args:
+      entity: smartprocess1038
+      name: stageId
+  fields.list:
+    args:
+      entity: smartprocess1038
+      select:
+      - name
+      - type
+      - title
+      - multiple
+      - editable
+  fieldRequired.clear:
+    args:
+      entity: smartprocess1038
+      fieldId: UF_CRM_CONTRACT_NUMBER
+      categoryId: 69
+  fieldRequired.get:
+    args:
+      entity: smartprocess1038
+      fieldId: UF_CRM_CONTRACT_NUMBER
+      categoryId: 69
+  fieldRequired.set:
+    args:
+      entity: smartprocess1038
+      fieldId: UF_CRM_CONTRACT_NUMBER
+      categoryId: 69
+      requiredStageIds:
+      - DT1038_69:CLIENT
+  history.list:
+    args:
+      entity: smartprocess1038
+      filter:
+      - - ownerId
+        - '='
+        - 69
+      select:
+      - id
+      - createdTime
+      - authorId
+      - fieldName
+      - title
+      - oldValue
+      - newValue
+      order:
+        createdTime: desc
+      pagination:
+        limit: 50
+  stageHistory.list:
+    args:
+      entity: smartprocess1038
+      filter:
+      - - ownerId
+        - '='
+        - 69
+      select:
+      - id
+      - createdTime
+      - entryType
+      - stageId
+      - categoryId
+      - previousStageId
+      - previousCategoryId
+      order:
+        createdTime: asc
+      pagination:
+        limit: 50
+  contact.setPrimaryCompany:
+    args:
+      id: 3215
+      companyId: 3159
+  deal.convert:
+    args:
+      id: 9787
+      entityTypeIds:
+      - 31
+      userFieldsSync: skip
+      fields:
+        smartInvoice:
+          title: Invoice for the supply agreement
+  items.addFieldValue:
+    args:
+      entity: smartprocess1038
+      id: 27
+      fieldName: observersId
+      value: 1
+  items.create:
+    args:
+      entity: smartprocess1038
+      fields:
+        title: Purchase request
+        assignedById: 1
+        opportunity: 150000
+        currencyId: EUR
+  items.createBasic:
+    args:
+      entity: deal
+      fields:
+        title: Annual maintenance
+  items.aggregate:
+    args:
+      entity: smartprocess1038
+      select:
+        count:
+        - id
+      filter:
+      - - categoryId
+        - '='
+        - 69
+      - - opportunity
+        - '>='
+        - 10000
+  items.copy:
+    args:
+      entity: smartprocess1038
+      id: 41
+      fields:
+        title: Copy of the purchase request
+        opportunity: 3000
+  items.deleteFieldValue:
+    args:
+      entity: smartprocess1038
+      id: 27
+      fieldName: contactsId
+      value: 3215
+  items.delete:
+    args:
+      entity: smartprocess1038
+      id: 15
+  duplicate.merge:
+    args:
+      entity: deal
+      primaryId: 4521
+      sourceIds:
+      - 4527
+      fieldSources:
+        title: 4527
+      conflictPolicy: preferPrimary
+  items.get:
+    args:
+      entity: smartprocess1038
+      id: 15
+      select:
+      - id
+      - title
+      - stageId
+      - stage.name
+      - assignedById
+      - assignedBy.firstName
+      - assignedBy.lastName
+      - opportunity
+      - currencyId
+      - createdTime
+  items.list:
+    args:
+      entity: smartprocess1038
+      select:
+      - id
+      - title
+      - stageId
+      - opportunity
+      - assignedBy.firstName
+      filter:
+      - - categoryId
+        - '='
+        - 69
+      - - opportunity
+        - '>='
+        - 10000
+      order:
+        opportunity: DESC
+      pagination:
+        limit: 2
+        page: 1
+  permissionsField.get:
+    args:
+      entity: deal
+      name: allowedStagesId
+  permissionsField.list:
+    args:
+      entity: deal
+      select:
+      - name
+      - type
+      - description
+  permissions.get:
+    args:
+      entity: deal
+      id: 741
+  items.setPrimaryContact:
+    args:
+      entity: smartprocess1038
+      id: 27
+      contactId: 3215
+  items.update:
+    args:
+      entity: smartprocess1038
+      id: 15
+      fields:
+        title: Equipment purchase request
+        opportunity: 180000
+  items.editDetails:
+    args:
+      entity: deal
+      fields:
+        title: Annual maintenance
+      id: 15
+  lead.convert:
+    args:
+      id: 1001627
+      entityTypeIds:
+      - 2
+      categoryId: 0
+      contactId: 5057
+      fields:
+        deal:
+          title: Equipment supply
+  myCompanyBasic.get:
+    args:
+      id: 3
+      select:
+      - id
+      - title
+      - phone
+      - email
+      - requisites.id
+      - requisites.presetId
+      - requisites.companyTitle
+      - requisites.inn
+      - bankRequisites.id
+      - bankRequisites.bankName
+  myCompanyBasic.list:
+    args:
+      select:
+      - id
+      - title
+      - phone
+      - email
+      - requisites.id
+      - requisites.presetId
+      - bankRequisites.id
+      - bankRequisites.bankName
+      filter:
+      - - id
+        - in
+        - - 3
+          - 79
+      order:
+        title: ASC
+      pagination:
+        limit: 10
+  myCompany.getDefault:
+    args: {}
+  myCompany.setDefault:
+    args:
+      id: 3
+  quote.convert:
+    args:
+      id: 37
+      entityTypeId: 2
+  lead.disable:
+    args: {}
+  lead.enable:
+    args: {}
+  lead.isEnabled:
+    args: {}
+  products.create:
+    args:
+      entity: smartprocess1038
+      fields:
+        ownerId: 37
+        productId: 6461
+        price: 100.5
+        quantity: 2
+        discountTypeId: 2
+        discountRate: 10
+        taxRate: 20
+        taxIncluded: true
+        measureCode: 796
+  products.delete:
+    args:
+      entity: smartprocess1038
+      id: 2415
+  products.getAvailableForPayment:
+    args:
+      entity: smartprocess1038
+      ownerId: 37
+      select:
+      - id
+      - productId
+      - productName
+      - price
+      - quantity
+  products.get:
+    args:
+      entity: smartprocess1038
+      id: 2409
+      select:
+      - id
+      - ownerId
+      - ownerTypeId
+      - productId
+      - productName
+      - price
+      - quantity
+      - discountTypeId
+      - discountRate
+      - discountSum
+      - taxRate
+      - taxIncluded
+      - measureCode
+      - measureName
+      - sort
+      - productTypeId
+  products.list:
+    args:
+      entity: smartprocess1038
+      filter:
+      - - ownerId
+        - '='
+        - 37
+      select:
+      - id
+      - productId
+      - productName
+      - price
+      - quantity
+      order:
+        sort: asc
+      pagination:
+        limit: 50
+  products.replace:
+    args:
+      entity: smartprocess1038
+      ownerId: 37
+      items:
+      - productId: 6461
+        price: 100.5
+        quantity: 1
+      - productName: Delivery
+        price: 700
+        quantity: 1
+      select:
+      - id
+      - productId
+      - productName
+      - price
+      - quantity
+  products.update:
+    args:
+      entity: smartprocess1038
+      id: 2411
+      fields:
+        price: 4500
+        quantity: 3
+      select:
+      - id
+      - productName
+      - price
+      - quantity
+      - sort
+  recurring.create:
+    args:
+      entity: deal
+      fields:
+        title: Monthly service
+        opportunity: 5000
+        currencyId: EUR
+        schedule:
+          mode: repeat
+          startDate: '2027-01-01'
+          interval:
+            unit: month
+            value: 1
+          end:
+            mode: never
+        onCreate:
+          closeDate:
+            mode: offset
+            unit: day
+            value: 14
+  recurring.delete:
+    args:
+      entity: deal
+      id: 10231
+  recurring.expose:
+    args:
+      entity: deal
+      id: 10235
+  recurring.get:
+    args:
+      entity: deal
+      id: 10235
+      select:
+      - id
+      - opportunity
+      - currencyId
+      - isActive
+      - nextExecutionDate
+      - createdCount
+      - schedule
+      - onCreate
+  recurring.list:
+    args:
+      entity: deal
+      filter:
+      - - isActive
+        - '='
+        - false
+      select:
+      - id
+      - isActive
+      - nextExecutionDate
+      - createdCount
+      order:
+        id: DESC
+      pagination:
+        limit: 3
+  recurring.update:
+    args:
+      entity: deal
+      id: 10235
+      fields:
+        isActive: false
+  recycleBinField.get:
+    args:
+      name: title
+      select:
+      - name
+      - filterable
+      - sortable
+  recycleBinField.list:
+    args:
+      select:
+      - name
+      - type
+      - description
+      - filterable
+      - sortable
+  recycleBin.list:
+    args:
+      filter:
+      - - entityTypeId
+        - in
+        - - 2
+          - 1038
+      - - deletedTime
+        - '>='
+        - '2026-11-01T00:00:00+01:00'
+      select:
+      - recordId
+      - entityTypeId
+      - id
+      - title
+      - deletedTime
+      - deletedById
+      order:
+        deletedTime: desc
+      pagination:
+        limit: 50
+  recycleBin.restore:
+    args:
+      recordId: 14533
+  repeatSaleSegmentField.get:
+    args:
+      name: id
+  repeatSaleSegmentField.list:
+    args:
+      select:
+      - name
+      - type
+  repeatSaleSegment.list:
+    args:
+      select:
+      - id
+      - title
+      pagination:
+        limit: 10
+  bankDetails.list:
+    args:
+      entity: company
+      filter:
+      - companyId
+      - '='
+      - 3167
+      select:
+      - id
+      - requisiteId
+      - name
+      - bankName
+      - iban
+      - bic
+      order:
+        id: asc
+      pagination:
+        limit: 50
+  clientDetails.get:
+    args:
+      entity: smartprocess1038
+      id: 43
+  clientDetails.set:
+    args:
+      entity: smartprocess1038
+      id: 43
+      fields:
+        requisiteId: 549
+        bankRequisiteId: 23
+  myCompanyDetails.get:
+    args:
+      entity: deal
+      id: 9003
+  myCompanyDetails.set:
+    args:
+      entity: deal
+      id: 9003
+      fields:
+        requisiteId: 3
+        bankRequisiteId: 3
+  requisite.create:
+    args:
+      entity: company
+      fields:
+        companyId: 3167
+        presetId: 1
+        name: Main requisite
+        companyTitle: Müller GmbH
+        inn: 21/815/08150
+        vatNumber: DE123456789
+        usrle: HRB 123456
+  requisiteAddress.create:
+    args:
+      entity: company
+      fields:
+        requisiteId: 549
+        typeId: 6
+        address1: Friedrichstraße 10
+        city: Berlin
+        postalCode: '10117'
+        country: Germany
+  requisiteAddress.delete:
+    args:
+      entity: company
+      requisiteId: 549
+      typeId: 6
+  requisiteAddress.get:
+    args:
+      entity: company
+      requisiteId: 549
+      typeId: 6
+      select:
+      - typeId
+      - address1
+      - city
+      - postalCode
+  requisiteAddress.list:
+    args:
+      entity: company
+      filter:
+      - - requisiteId
+        - '='
+        - 549
+      select:
+      - typeId
+      - address1
+      - city
+      - postalCode
+      order:
+        typeId: asc
+  requisiteAddress.update:
+    args:
+      entity: company
+      requisiteId: 549
+      typeId: 6
+      fields:
+        address2: Office 5
+  requisiteBankDetails.create:
+    args:
+      entity: company
+      fields:
+        requisiteId: 549
+        name: Main account
+        bankName: Berliner Handelsbank AG
+        bankRoutingNumber: '37040044'
+        bankAccountHolderName: Müller GmbH
+        bankAccountNumber: '0532013000'
+        iban: DE89370400440532013000
+        bic: COBADEFFXXX
+  requisiteBankDetails.delete:
+    args:
+      entity: company
+      id: 23
+  requisiteBankDetails.get:
+    args:
+      entity: company
+      id: 23
+      select:
+      - id
+      - requisiteId
+      - name
+      - bankName
+      - iban
+      - bic
+  requisiteBankDetails.list:
+    args:
+      entity: company
+      filter:
+      - requisiteId
+      - '='
+      - 549
+      select:
+      - id
+      - requisiteId
+      - name
+      - bankName
+      - iban
+      - bic
+      order:
+        name: asc
+      pagination:
+        limit: 50
+  requisiteBankDetails.update:
+    args:
+      entity: company
+      id: 23
+      fields:
+        comments: For supplier payments
+        bankAddress: Kurfürstendamm 21, 10719 Berlin, Germany
+  requisite.delete:
+    args:
+      entity: company
+      id: 549
+  requisite.get:
+    args:
+      entity: company
+      id: 549
+      select:
+      - id
+      - companyId
+      - presetId
+      - name
+      - inn
+      - vatNumber
+      - addresses.typeId
+      - addresses.city
+      - bankRequisites.name
+  requisite.list:
+    args:
+      entity: company
+      filter:
+      - - companyId
+        - '='
+        - 3167
+      select:
+      - id
+      - companyId
+      - presetId
+      - name
+      - inn
+      - vatNumber
+      order:
+        id: asc
+      pagination:
+        limit: 50
+  requisitePreset.get:
+    args:
+      entity: company
+      id: 1
+  requisitePreset.list:
+    args:
+      entity: company
+      order:
+        sort: asc
+  requisite.update:
+    args:
+      entity: company
+      id: 549
+      fields:
+        vatNumber: DE987654321
+        active: true
+  settingsField.get:
+    args:
+      name: value
+  settingsField.list:
+    args:
+      select:
+      - name
+      - type
+  settings.get:
+    args:
+      id: crm.deal.default_list_view
+  settings.list:
+    args: {}
+  settings.set:
+    args:
+      id: crm.deal.default_list_view
+      value: 3
+  smartProcess.create:
+    args:
+      fields:
+        title: Supplier Requests
+        code: supplier_requests
+        description: Requests for product supplies
+        isCategoriesEnabled: true
+        isStagesEnabled: true
+        isClientEnabled: true
+  smartProcess.delete:
+    args:
+      entityTypeId: 1038
+  smartProcessField.get:
+    args:
+      name: daysBeforeClose
+  smartProcessField.list:
+    args:
+      select:
+      - name
+      - type
+      - editable
+  smartProcess.get:
+    args:
+      entityTypeId: 1038
+  smartProcess.list:
+    args:
+      select:
+      - entityTypeId
+      - title
+      - isCategoriesEnabled
+      - isStagesEnabled
+      filter:
+      - - isClientEnabled
+        - '='
+        - true
+      order:
+        entityTypeId: ASC
+      pagination:
+        limit: 3
+  smartProcess.update:
+    args:
+      entityTypeId: 1038
+      fields:
+        description: Requests for product supplies
+        isObserversEnabled: true
+        daysBeforeClose: 30
+  timelineComments.create:
+    args:
+      entity: deal
+      fields:
+        ownerId: 741
+        text: Sent a commercial proposal, awaiting a response by December 1
+  timelineComments.get:
+    args:
+      entity: deal
+      id: 77161
+      select:
+      - id
+      - ownerTypeId
+      - ownerId
+      - text
+      - authorId
+      - createdTime
+  timelineComments.list:
+    args:
+      entity: deal
+      filter:
+      - - ownerId
+        - '='
+        - 741
+      select:
+      - id
+      - ownerTypeId
+      - ownerId
+      - text
+      - authorId
+      - createdTime
+      order:
+        createdTime: desc
+      pagination:
+        limit: 50
+  taskPlanner.list:
+    args: {}
+  tasksTaskResult.addFromComment:
+    args:
+      commentId: 3199
+  tasksTaskResult.addfromchatmessage:
+    args:
+      fields:
+        messageId: 335
+  tasksTaskResult.deleteFromComment:
+    args:
+      commentId: 3199
+  tasksTaskResult.delete:
+    args:
+      id: 17
+  tasksTaskResult.list:
+    args:
+      filter:
+      - - taskId
+        - 51
+      select:
+      - id
+      - taskId
+      - text
+      - authorId
+      - createdAt
+      - status
+      - messageId
+      order:
+        createdAt: DESC
+      pagination:
+        limit: 10
+        offset: 0
+  tasksTaskResult.update:
+    args:
+      id: 17
+      fields:
+        text: Task has been completed and verified
+  taskStages.create:
+    args:
+      fields:
+        TITLE: Stage title
+        COLOR: FFAAEE
+        AFTER_ID: 1
+        ENTITY_ID: 1
+      isAdmin: false
+  taskStages.canmovetask:
+    args:
+      entityId: 1
+      entityType: U
+  taskStages.delete:
+    args:
+      id: 5
+  taskStages.get:
+    args:
+      entityId: 0
+  taskStages.movetask:
+    args:
+      id: 1
+      stageId: 2
+      before: 3
+  taskStages.update:
+    args:
+      id: 5
+      fields:
+        TITLE: New Stage
+        COLOR: FF5733
+  tasks.complete:
+    args:
+      taskId: 1
+  tasks.defer:
+    args:
+      taskId: 1
+  tasks.pause:
+    args:
+      taskId: 1
+  tasks.renew:
+    args:
+      taskId: 1
+  tasks.start:
+    args:
+      taskId: 1
+  taskDependence.create:
+    args:
+      taskIdFrom: 100
+      taskIdTo: 101
+      linkType: 0
+  taskDependence.delete:
+    args:
+      taskIdFrom: 100
+      taskIdTo: 101
+  tasksTaskAccess.get:
+    args:
+      id: 8017
+  tasks.create:
+    args:
+      fields:
+        title: Task Title
+        deadline: '2025-12-31T23:59:59+02:00'
+        creatorId: 29
+        responsibleId: 1
+        crmItemIds:
+        - L_1000959
+  tasks.approve:
+    args:
+      taskId: 8017
+  tasksTaskChatMessageField.get:
+    args:
+      name: taskId
+      select:
+      - name
+      - type
+      - title
+      - description
+      - filterable
+      - sortable
+      - multiple
+  tasksTaskChatMessageField.list:
+    args:
+      select:
+      - name
+      - type
+      - title
+      - description
+      - filterable
+      - sortable
+      - multiple
+  taskMessages.send:
+    args:
+      fields:
+        taskId: 51
+        text: Message from external system
+  tasksTaskCounters.get:
+    args:
+      userId: 547
+      groupId: 0
+      type: view_all
+  tasks.delegate:
+    args:
+      taskId: 8017
+      userId: 547
+  tasks.delete:
+    args:
+      id: 8131
+  tasks.disapprove:
+    args:
+      taskId: 8017
+  taskFields.get:
+    args:
+      name: id
+      select:
+      - name
+      - type
+      - title
+      - description
+      - filterable
+      - sortable
+      - multiple
+  taskFields.list:
+    args:
+      select:
+      - name
+      - type
+      - title
+      - description
+      - filterable
+      - sortable
+      - multiple
+  tasksTaskGanttLink.list:
+    args:
+      filter:
+      - taskId
+      - 101
+      select:
+      - taskId
+      - dependentId
+      - type
+      - creatorId
+      pagination:
+        limit: 10
+        offset: 0
+  tasks.get:
+    args:
+      id: 8017
+      select:
+      - responsible.name
+      - responsible.email
+  tasksTaskHistory.list:
+    args:
+      taskId: 8137
+      filter:
+        FIELD: COMMENT
+      order:
+        CREATED_DATE: ASC
+  tasks.list:
+    args:
+      select:
+      - id
+      - title
+      - responsibleId
+      - deadline
+      - status
+      filter:
+      - - id
+        - '>'
+        - 1000
+      order:
+        id: ASC
+      pagination:
+        page: 1
+        limit: 20
+        offset: 0
+  tasks.update:
+    args:
+      id: 11
+      fields:
+        title: Task Title
+        deadline: '2025-12-31T23:59:59+02:00'
+        responsibleId: 1
+        crmItemIds:
+        - L_1000959
+  tasksTaskFavorite.create:
+    args:
+      taskId: 119
+  tasksTaskFavorite.remove:
+    args:
+      taskId: 119
+  tasks.mute:
+    args:
+      id: 8017
+  tasks.pin:
+    args:
+      id: 3897
+  tasks.startWatch:
+    args:
+      taskId: 8017
+  tasks.stopWatch:
+    args:
+      taskId: 8017
+  tasks.unmute:
+    args:
+      id: 8017
+  tasks.unpin:
+    args:
+      id: 3897
+  users.invite:
+    args:
+      EMAIL: newuser1@example.com
+      UF_DEPARTMENT:
+      - 1
+  users.current:
+    args: {}
+  users.fields:
+    args: {}
+  users.list:
+    args:
+      filter:
+        UF_DEPARTMENT: 1
+        ACTIVE: true
+      select:
+      - ID
+      - NAME
+      - LAST_NAME
+      - EMAIL
+      - WORK_POSITION
+      - UF_DEPARTMENT
+      - USER_TYPE
+      sort: LAST_NAME
+      order: ASC
+      start: 0
+  users.search:
+    args:
+      FILTER:
+        FIND: Klaus
+  users.update:
+    args:
+      ID: 1
+      NAME: Administrator
+      LAST_NAME: SomeLastName
+  diskAttachedObject.get:
+    args:
+      id: 495
+  files.copyTo:
+    args:
+      id: 9035
+      targetFolderId: 8930
+  files.delete:
+    args:
+      id: 9035
+  files.getVersions:
+    args:
+      id: 9043
+      filter:
+        NAME: '%test%'
+  files.get:
+    args:
+      id: 9043
+  files.markDeleted:
+    args:
+      id: 9037
+  files.moveTo:
+    args:
+      id: 8964
+      targetFolderId: 9023
+  files.rename:
+    args:
+      id: 8964
+      newName: New File Name.png
+  files.restoreFromVersion:
+    args:
+      id: 9043
+      versionId: 7199
+  files.restore:
+    args:
+      id: 9037
+  files.search:
+    args:
+      QUERY: test
+      TYPE: all
+      FILTER:
+        STORAGE_ID: 1
+  folders.addSubFolder:
+    args:
+      id: 8907
+      data:
+        NAME: Folder in Folder
+      rights:
+      - TASK_ID: 71
+        ACCESS_CODE: U1271
+  folders.copyTo:
+    args:
+      id: 8930
+      targetFolderId: 8895
+  folders.deleteTree:
+    args:
+      id: 8942
+  folders.getChildren:
+    args:
+      id: 8907
+      filter:
+        '>=CREATE_TIME': '2026-01-12'
+      order:
+        NAME: DESC
+  folders.get:
+    args:
+      id: 8930
+  folders.markDeleted:
+    args:
+      id: 8996
+  folders.moveTo:
+    args:
+      id: 8968
+      targetFolderId: 8907
+  folders.rename:
+    args:
+      id: 8968
+      newName: Neuer Ordnername
+  folders.restore:
+    args:
+      id: 8996
+  folders.shareToUser:
+    args:
+      id: 8994
+      userId: 1271
+      taskName: disk_access_read
+  diskRights.getTasks:
+    args: {}
+  storage.addFolder:
+    args:
+      id: 1357
+      data:
+        NAME: Neuer Ordner
+      rights:
+      - TASK_ID: 71
+        ACCESS_CODE: U1271
+  storage.getChildren:
+    args:
+      id: 1357
+      filter:
+        NAME: '%Folder%'
+      order:
+        NAME: DESC
+  storage.list:
+    args:
+      filter:
+        NAME: '%Bitrix24%'
+      order:
+        NAME: DESC
+  storage.getTypes:
+    args: {}
+  storage.get:
+    args:
+      id: 1357
+  diskVersion.get:
+    args:
+      id: 7169
+  callFollowupField.get:
+    args:
+      name: callId
+      select:
+      - name
+      - type
+      - title
+      - description
+      - filterable
+      - sortable
+      - multiple
+  callFollowupField.list:
+    args:
+      select:
+      - name
+      - type
+      - description
+  callFollowup.list:
+    args:
+      filter:
+        startDate:
+          from: '2026-01-01T00:00:00Z'
+          to: '2026-01-31T23:59:59Z'
+      select:
+      - callId
+      - startDate
+      - participants
+      - overview.topic
+      - overview.actionItems
+      order:
+        startDate: desc
+      pagination:
+        limit: 20
+      mentionFormat: html
+  syncconnectorFollowupField.get:
+    args:
+      name: uuid
+  syncconnectorFollowupField.list:
+    args:
+      select:
+      - name
+      - type
+      - description
+  syncconnectorFollowup.list:
+    args:
+      filter:
+        startDate:
+          from: '2026-11-01T00:00:00Z'
+          to: '2026-11-30T23:59:59Z'
+      select:
+      - callId
+      - startDate
+      - participants
+      - overview.topic
+      - overview.actionItems
+      order:
+        startDate: desc
+      pagination:
+        limit: 20
+      mentionFormat: html
+  telephonyCall.attachTranscription:
+    args:
+      CALL_ID: externalCall.716f1cb73def9700a23842adf9c4c568.1773130779
+      MESSAGES:
+      - SIDE: User
+        START_TIME: 1
+        STOP_TIME: 3
+        MESSAGE: Good afternoon
+      - SIDE: Client
+        START_TIME: 4
+        STOP_TIME: 7
+        MESSAGE: Hello
+  calls.finish:
+    args:
+      CALL_ID: externalCall.716f1cb73def9700a23842adf9c4c568.1773130779
+      USER_ID: 1269
+      DURATION: 95
+      STATUS_CODE: '200'
+      VOTE: 5
+      ADD_TO_CHAT: 0
+  calls.hide:
+    args:
+      CALL_ID: externalCall.716f1cb73def9700a23842adf9c4c568.1773130779
+      USER_ID: 1269
+  calls.register:
+    args:
+      USER_ID: 1269
+      PHONE_NUMBER: '14155550123'
+      TYPE: 2
+      CRM_ENTITY_TYPE: CONTACT
+      CRM_ENTITY_ID: 797
+      SHOW: 1
+      LINE_NUMBER: '3'
+      EXTERNAL_CALL_ID: asterisk-1710140185.18441
+  calls.searchCrmEntities:
+    args:
+      PHONE_NUMBER: '19062195047'
+  calls.show:
+    args:
+      CALL_ID: externalCall.716f1cb73def9700a23842adf9c4c568.1773130779
+      USER_ID: 1269
+  lines.create:
+    args:
+      NUMBER: '14151234567'
+      NAME: Main External Line
+      CRM_AUTO_CREATE: Y
+  lines.delete:
+    args:
+      NUMBER: '14151234567'
+  lines.get:
+    args: {}
+  lines.update:
+    args:
+      NUMBER: '14151234567'
+      NAME: Support Line
+      CRM_AUTO_CREATE: N
+  voximplantLine.get:
+    args: {}
+  voximplantLineOutgoing.get:
+    args: {}
+  voximplantLineOutgoing.set:
+    args:
+      LINE_ID: reg150907
+  voximplantUser.activatePhone:
+    args:
+      USER_ID: 1269
+  voximplantUser.deactivatePhone:
+    args:
+      USER_ID: 1269
+  voximplantCallback.start:
+    args:
+      FROM_LINE: reg151083
+      TO_NUMBER: '+19991234567'
+      TEXT_TO_PRONOUNCE: You have received a callback request
+      VOICE: internalfemale
+  voximplantInfoCall.startWithSound:
+    args:
+      FROM_LINE: reg151083
+      TO_NUMBER: '1234567890'
+      URL: https://example.com/sound/notice.mp3
+  voximplantInfoCall.startWithText:
+    args:
+      FROM_LINE: reg151083
+      TO_NUMBER: '+19991234567'
+      TEXT_TO_PRONOUNCE: Good afternoon. This is a reminder for your appointment.
+      VOICE: usenglishmale
+  voximplantStatistic.get:
+    args:
+      FILTER:
+        ID:
+        - 1
+        - 7
+        '>=CALL_START_DATE': '2025-01-01T00:00:00+01:00'
+      SORT: ID
+      ORDER: ASC
+  voximplantTtsVoices.get:
+    args: {}
+  calendarAccessibility.get:
+    args:
+      from: '2024-06-20'
+      to: '2024-12-20'
+      users:
+      - 1
+      - 2
+      - 34
+  events.create:
+    args:
+      type: user
+      ownerId: 2
+      name: New Event Name
+      description: Description for event
+      from: '2024-06-14'
+      to: '2024-06-14'
+      skip_time: Y
+      section: 5
+      color: '#9cbe1c'
+      text_color: '#283033'
+      accessibility: absent
+      importance: normal
+      is_meeting: Y
+      private_event: N
+      remind:
+      - type: min
+        count: 20
+      location: New York
+      attendees:
+      - 1
+      - 2
+      - 3
+      meeting:
+        notify: true
+        reinvite: false
+        allow_invite: false
+        hide_guests: false
+      rrule:
+        FREQ: WEEKLY
+        BYDAY:
+        - MO
+        - WE
+        COUNT: 10
+        INTERVAL: 1
+      crm_fields:
+      - C_5
+      - L_11
+  events.delete:
+    args:
+      id: 698
+  events.get:
+    args:
+      id: 324
+  calendarEventGet.nearest:
+    args:
+      type: user
+      ownerId: 2
+      days: 10
+      forCurrentUser: true
+      maxEventsCount: 100
+      detailUrl: /company/personal/user/#user_id#/calendar/
+  events.list:
+    args:
+      type: user
+      ownerId: 1
+      from: '2024-06-20'
+      to: '2024-08-20'
+      section:
+      - 21
+      - 44
+  events.update:
+    args:
+      id: 699
+      type: user
+      ownerId: 2
+      name: Changed Event Name
+      description: New description for event
+      from: '2024-06-17'
+      to: '2024-06-17'
+      skip_time: Y
+      section: 5
+      color: '#9cbe1c'
+      text_color: '#283033'
+      accessibility: free
+      importance: normal
+      is_meeting: Y
+      private_event: Y
+      recurrence_mode: next
+      current_date_from: '2024-12-04'
+      remind:
+      - type: min
+        count: 10
+      location: London
+      attendees:
+      - 1
+      - 2
+      - 3
+      host: 2
+      meeting:
+        notify: true
+        reinvite: false
+        allow_invite: false
+        hide_guests: false
+      rrule:
+        FREQ: WEEKLY
+        BYDAY:
+        - MO
+        - WE
+        COUNT: 10
+        INTERVAL: 1
+      crm_fields:
+      - C_5
+      - L_11
+  calendarMeetingStatus.get:
+    args:
+      eventId: 651
+  calendarMeetingStatus.set:
+    args:
+      eventId: 651
+      status: Y
+  calendars.create:
+    args:
+      type: user
+      ownerId: 2
+      name: New Section
+      description: Description for section
+      color: '#9cbeee'
+      text_color: '#283000'
+      export:
+        ALLOW: false
+        SET: '3_9'
+  calendars.delete:
+    args:
+      type: user
+      ownerId: 2
+      id: 521
+  calendars.get:
+    args:
+      type: user
+      ownerId: 1
+  calendars.update:
+    args:
+      id: 325
+      type: user
+      ownerId: 2
+      name: Changed Section Name
+      description: New description for section
+      color: '#9cbeaa'
+      text_color: '#283099'
+  calendarSettings.get:
+    args: {}
+  calendarUserSettings.get:
+    args: {}
+  calendarUserSettings.set:
+    args:
+      settings:
+        view: month
+        meetSection: '4'
+        crmSection: '4'
+        showDeclined: true
+        denyBusyInvitation: false
+        collapseOffHours: N
+        showWeekNumbers: N
+        showTasks: Y
+        syncTasks: N
+        showCompletedTasks: N
+        lastUsedSection: 'false'
+        sendFromEmail: ''
+        defaultSections:
+          user1: '4'
+          group6: '49'
+        syncPeriodPast: '3'
+        syncPeriodFuture: '12'
+        defaultReminders:
+          fullDay:
+          - type: min
+            count: 15
+          withTime:
+          - type: min
+            count: 50
+  calendarResource.create:
+    args:
+      name: My resource title
+  calendarResourceBooking.list:
+    args:
+      filter:
+        resourceTypeIdList:
+        - 10852
+        - 10888
+        - 10873
+        - 10871
+        - 10853
+        from: '2024-06-20'
+        to: '2024-08-20'
+  calendarResource.delete:
+    args:
+      resourceId: 521
+  calendarResource.update:
+    args:
+      resourceId: 197
+      name: Changed Resource Name
+  chats.setOwner:
+    args:
+      CHAT_ID: 2935
+      USER_ID: 1271
+  chats.updateColor:
+    args:
+      CHAT_ID: 2935
+      COLOR: SAND
+  chats.updateTitle:
+    args:
+      CHAT_ID: 2935
+      TITLE: Project Chat
+  chats.leave:
+    args:
+      CHAT_ID: 2935
+  imChatUser.create:
+    args:
+      CHAT_ID: 2935
+      USERS:
+      - 99
+      - 1271
+      HIDE_HISTORY: N
+  imChatUser.delete:
+    args:
+      CHAT_ID: 2935
+      USER_ID: 1291
+  imChatUser.list:
+    args:
+      CHAT_ID: 2935
+  imDialogUsers.list:
+    args:
+      DIALOG_ID: chat2935
+      SKIP_EXTERNAL: Y
+      LIMIT: 20
+      OFFSET: 0
+  imDepartmentColleagues.list:
+    args:
+      USER_DATA: Y
+      OFFSET: 0
+      LIMIT: 5
+  imDepartmentEmployees.get:
+    args:
+      ID:
+      - 3
+      - 7
+      USER_DATA: Y
+  imDepartment.get:
+    args:
+      ID:
+      - 3
+      - 7
+      USER_DATA: Y
+  imDepartmentManagers.get:
+    args:
+      ID:
+      - 3
+      - 7
+      USER_DATA: Y
+  chats.create:
+    args:
+      USERS:
+      - 103
+      - 547
+      TYPE: CHAT
+      TITLE: Deal Chat
+      DESCRIPTION: Discussing the deal here
+      COLOR: PINK
+      MESSAGE: Welcome to the deal chat
+      ENTITY_TYPE: CRM
+      ENTITY_ID: DEAL|1663
+  chats.get:
+    args:
+      ENTITY_TYPE: CRM
+      ENTITY_ID: DEAL|1663
+  imCounters.get:
+    args: {}
+  dialogs.get:
+    args:
+      DIALOG_ID: chat1435
+  recentChats.get:
+    args:
+      SKIP_OPENLINES: Y
+      LAST_UPDATE: '2026-02-25T18:30:00+01:00'
+  recentChats.list:
+    args:
+      LAST_MESSAGE_DATE: '2026-02-25T18:30:00+01:00'
+      SKIP_OPENLINES: N
+      SKIP_DIALOG: N
+      SKIP_CHAT: N
+      UNREAD_ONLY: Y
+      PARSE_TEXT: Y
+      GET_ORIGINAL_TEXT: N
+      SKIP_UNDISTRIBUTED_OPENLINES: Y
+      ONLY_COPILOT: N
+      ONLY_CHANNEL: N
+      CAN_MANAGE_MESSAGES: Y
+      OFFSET: 0
+      LIMIT: 20
+  dialogMessages.list:
+    args:
+      DIALOG_ID: chat1489
+      FIRST_ID: 84868
+      LIMIT: 10
+  dialogMessages.search:
+    args:
+      CHAT_ID: 3
+      SEARCH_MESSAGE: test
+      ORDER:
+        ID: DESC
+      LIMIT: 20
+  dialogs.read:
+    args:
+      DIALOG_ID: chat1489
+      MESSAGE_ID: 84875
+  dialogs.unread:
+    args:
+      DIALOG_ID: chat1489
+      MESSAGE_ID: 84869
+  dialogs.writing:
+    args:
+      DIALOG_ID: chat2935
+  messages.send:
+    args:
+      DIALOG_ID: chat2941
+      MESSAGE: Message text
+      SYSTEM: N
+      URL_PREVIEW: Y
+      REPLY_ID: 34237
+  messages.command:
+    args:
+      MESSAGE_ID: 34261
+      BOT_ID: 1291
+      COMMAND: task
+      COMMAND_PARAMS: 'task #1'
+  messages.delete:
+    args:
+      MESSAGE_ID: 34247
+  messages.like:
+    args:
+      MESSAGE_ID: 34247
+      ACTION: plus
+  messages.share:
+    args:
+      MESSAGE_ID: 34261
+      DIALOG_ID: chat2941
+      TYPE: TASK
+  messages.update:
+    args:
+      MESSAGE_ID: 34239
+      MESSAGE: Updated text
+  imNotify.answer:
+    args:
+      NOTIFY_ID: 270
+      ANSWER_TEXT: I will participate
+  imNotify.confirm:
+    args:
+      NOTIFY_ID: 288
+      NOTIFY_VALUE: Y
+  imNotify.delete:
+    args:
+      ID: 101
+  imNotify.get:
+    args:
+      LAST_ID: 1500
+      LAST_TYPE: 3
+      LIMIT: 20
+  imNotifyHistory.search:
+    args:
+      SEARCH_TEXT: invoice
+      SEARCH_TYPE: rest|rest_notify
+      SEARCH_DATE_FROM: '2026-11-01T00:00:00+01:00'
+      SEARCH_DATE_TO: '2026-11-10T00:00:00+01:00'
+      LIMIT: 20
+  imNotifyPersonal.create:
+    args:
+      USER_ID: 5
+      MESSAGE: Approve invoice [B]#42[/B]
+      MESSAGE_OUT: 'Approve invoice #42'
+      ATTACH:
+      - MESSAGE: 'Amount: 15,000 EUR'
+      - LINK:
+          NAME: Open invoice
+          LINK: https://example.com/invoice/42
+  imNotifyRead.list:
+    args:
+      IDS:
+      - 101
+      - 102
+      - 103
+      ACTION: Y
+  imNotify.read:
+    args:
+      ID: 101
+      ACTION: Y
+      ONLY_CURRENT: Y
+  imNotifySystem.create:
+    args:
+      USER_ID: 5
+      MESSAGE: Invoice [B]#42[/B] has been paid
+      MESSAGE_OUT: 'Invoice #42 has been paid'
+      ATTACH:
+      - MESSAGE: 'Amount: 15,000 EUR'
+      - LINK:
+          NAME: Open invoice
+          LINK: https://example.com/invoice/42
+  imSearchChat.list:
+    args:
+      FIND: Project
+      OFFSET: 0
+      LIMIT: 10
+  imSearchDepartment.list:
+    args:
+      FIND: Department
+      USER_DATA: Y
+      OFFSET: 0
+      LIMIT: 10
+  imSearchUser.list:
+    args:
+      FIND: John
+      BUSINESS: N
+      OFFSET: 0
+      LIMIT: 10
+  chats.mute:
+    args:
+      CHAT_ID: 1489
+      MUTE: Y
+  imDialogRead.all:
+    args: {}
+  recentChats.hide:
+    args:
+      DIALOG_ID: chat1489
+  recentChats.pin:
+    args:
+      DIALOG_ID: chat1489
+      PIN: Y
+  recentChats.unread:
+    args:
+      DIALOG_ID: chat2941
+      ACTION: Y
+  imUser.get:
+    args:
+      ID: 5
+      AVATAR_HR: Y
+  imUserList.get:
+    args:
+      ID:
+      - 4
+      - 5
+      AVATAR_HR: Y
+      RESULT_TYPE: array
+  imUserStatusIdle.start:
+    args:
+      AGO: 10
+  imUserStatus.set:
+    args:
+      STATUS: dnd
