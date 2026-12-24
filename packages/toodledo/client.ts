@@ -7,7 +7,7 @@ import { reasons } from './reasons';
 type Id = keyof typeof routes;
 // Each operation has its own input, checked by its schema before it gets here.
 type Fields = Record<string, unknown>;
-type Failure = { code: number; reason: string; ref?: string };
+type Failure = { index?: number; code: number; reason: string; ref?: string };
 const MAX_REPLY = 32 * 1024 * 1024;
 
 const isRecord = (value: unknown): value is Fields =>
@@ -111,7 +111,10 @@ export async function send(
 	}
 	if (text === undefined)
 		throw new Error(
-			'Toodledo ' + id + ' reply is over 32 MB. Ask for fewer with num.',
+			'Toodledo ' +
+				id +
+				' reply is over 32 MB.' +
+				(warning || ' Ask for fewer with num.'),
 		);
 	let value: unknown = null;
 	let malformed = false;
@@ -128,7 +131,13 @@ export async function send(
 			: response.status;
 		throw new ApiError(
 			{ method: 'POST', url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { code: failed?.code },
+			},
 			'Toodledo ' +
 				id +
 				' failed with ' +
@@ -162,7 +171,15 @@ export async function send(
 		};
 	}
 	if (route.shape === 'batch') {
-		const refused = value.map(failure).filter((v) => v !== undefined);
+		const sent = args[route.records ?? ''];
+		// The answers come in the order of the records, so the place finds one without a ref.
+		const placed = Array.isArray(sent) && sent.length === value.length;
+		const refused = value.flatMap((v, index) => {
+			const found = failure(v);
+			return found ? [{ ...(placed ? { index } : {}), ...found }] : [];
+		});
+		if (!value.length)
+			throw new Error('Toodledo ' + id + ' returned an empty reply.' + warning);
 		const done = value.filter((v) => !failure(v));
 		// Report what worked together with what did not. Only a batch in which
 		// nothing worked is an error.
@@ -192,7 +209,8 @@ export async function sendAuthorized(ctx: Caller, id: Id, args: Fields) {
 		return await send(ctx.key, id, args);
 	} catch (error) {
 		if (!(error instanceof ApiError) || !ctx._refreshAuth) throw error;
-		const usedUp = error.status === 429;
+		// Only its own code 3 says that the call was refused for this reason.
+		const usedUp = error.status === 429 && error.body?.code === 3;
 		const rejected = error.status === 401 && routes[id].riskLevel !== 'read';
 		if (!usedUp && !rejected) throw error;
 		return send(await ctx._refreshAuth(), id, args);

@@ -20,6 +20,7 @@ export const toodledoAuthConfig = {
 	managed: {},
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://api.toodledo.com/3/account/token.php';
+const defaultAuthType = 'oauth_2' as const;
 export type ToodledoPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
 
@@ -42,7 +43,7 @@ export type ToodledoPlugin<T extends ToodledoPluginOptions> = CorsairPlugin<
 	typeof endpoints,
 	{},
 	T,
-	'oauth_2',
+	typeof defaultAuthType,
 	typeof toodledoAuthConfig
 >;
 
@@ -53,7 +54,7 @@ export function toodledo<const T extends ToodledoPluginOptions>(
 ): ToodledoPlugin<T> {
 	const options = {
 		...incoming,
-		authType: incoming.authType ?? ('oauth_2' as const),
+		authType: incoming.authType ?? defaultAuthType,
 	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};

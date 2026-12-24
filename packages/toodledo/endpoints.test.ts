@@ -90,7 +90,14 @@ it('returns what worked and what did not', async () => {
 		}),
 	).toEqual({
 		done: [{ id: 1234, title: 'My Task', modified: 1281990824, completed: 0 }],
-		failed: [{ code: 601, reason: 'Your task must have a title', ref: '1234' }],
+		failed: [
+			{
+				index: 1,
+				code: 601,
+				reason: 'Your task must have a title',
+				ref: '1234',
+			},
+		],
 	});
 });
 it('fails when nothing worked', async () => {
@@ -176,18 +183,24 @@ it('renews a rejected write once and never repeats an uncertain one', async () =
 	expect(refresh).toHaveBeenCalledTimes(1);
 	expect(spy).toHaveBeenCalledTimes(4);
 });
-it('leaves a throttled write to the caller', async () => {
-	mock().mockImplementation(async () =>
-		Response.json({ errorCode: 3 }, { status: 429 }),
+it('leaves other limits to the caller', async () => {
+	const fresh = 'fresh';
+	const refresh = jest.fn(async () => fresh);
+	const spy = mock().mockImplementation(
+		async () => new Response('', { status: 429 }),
 	);
-	const read = await refusal('folders.list', {});
-	const write = await refusal('folders.delete', { id: 5 });
-	expect(await errorHandlers.RATE_LIMIT.handler(read)).toMatchObject({
-		maxRetries: 3,
-	});
-	expect(await errorHandlers.RATE_LIMIT.handler(write)).toEqual({
-		maxRetries: 0,
-	});
+	const ctx = { key, _refreshAuth: refresh };
+	const error = await refusal('folders.delete', { id: 5 }, ctx);
+	expect(error).toMatchObject({ status: 429 });
+	expect(refresh).not.toHaveBeenCalled();
+	expect(spy).toHaveBeenCalledTimes(1);
+	expect(await errorHandlers.RATE_LIMIT.handler()).toEqual({ maxRetries: 0 });
+});
+it('does not call an empty answer a success', async () => {
+	mock().mockResolvedValueOnce(Response.json([]));
+	await expect(
+		call('tasks.create', { tasks: [{ title: 'My Task' }] }),
+	).rejects.toThrow('Check the outcome before retrying');
 });
 it('refuses a malformed token, an unknown field and more than 50 records', async () => {
 	const spy = mock();

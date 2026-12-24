@@ -19,6 +19,7 @@ const stamp = z.number().int().min(0);
 const day = z.union([z.string().regex(/^\d{4}-\d\d-\d\d$/), stamp]);
 const failed = z.array(
 	z.object({
+		index: z.number().optional().describe('Its place in your list, from 0.'),
 		code: z.number(),
 		reason: z.string(),
 		ref: z.string().optional(),
