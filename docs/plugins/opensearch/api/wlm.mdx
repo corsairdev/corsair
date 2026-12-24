@@ -1,0 +1,173 @@
+---
+title: "OpenSearch API: Wlm"
+sidebarTitle: "Wlm"
+description: "OpenSearch API reference for Wlm: 5 `opensearch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenSearch API reference](/plugins/opensearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWorkloadGroup
+
+`wlm.createWorkloadGroup`
+
+Creates a new workload group and sets the resource limits for the new workload group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.wlm.createWorkloadGroup({
+	body: { name: 'movies-v1', resiliency_mode: 'enforced', resource_limits: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  resiliency_mode: string,
+  resource_limits: JsonValue,
+  settings?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteWorkloadGroup
+
+`wlm.deleteWorkloadGroup`
+
+Deletes the specified workload group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.wlm.deleteWorkloadGroup({ name: 'movies-v1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| (string \| number)[]` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## getWorkloadGroup
+
+`wlm.getWorkloadGroup`
+
+Retrieves the specified workload group. If no workload group is specified, all workload groups in the cluster are retrieved.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.wlm.getWorkloadGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| (string \| number)[]` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## stats
+
+`wlm.stats`
+
+Retrieves workload management statistics for workload groups on one or more nodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.wlm.stats({ node_id: 'node' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_id` | `string \| number \| (string \| number)[]` | No | — |
+| `workload_group_id` | `string \| number` | No | — |
+| `breach` | `boolean` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## updateWorkloadGroup
+
+`wlm.updateWorkloadGroup`
+
+Updates the specified workload group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.wlm.updateWorkloadGroup({
+	name: 'movies-v1',
+	body: {
+		settings: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| (string \| number)[]` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  resiliency_mode?: string,
+  resource_limits?: Record<string, JsonValue>,
+  settings?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+

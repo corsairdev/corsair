@@ -1,0 +1,555 @@
+---
+title: "GoTo Meeting API: Meetings"
+sidebarTitle: "Meetings"
+description: "GoTo Meeting API reference for Meetings: 11 `gotomeeting.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoTo Meeting API reference](/plugins/gotomeeting/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attendees
+
+`meetings.attendees`
+
+List all attendees for specified meetingId of historical meeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.meetings.attendees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  lastName?: string | null,
+  groupName?: string | null,
+  numAttendees?: number | null,
+  attendeeName?: string | null,
+  subject?: string | null,
+  endTime?: string | null,
+  conferenceCallInfo?: string | null,
+  organizerkey?: string | number | null,
+  startTime?: string | null,
+  meetingInstanceKey?: string | number | null,
+  duration?: number | null,
+  email?: string | null,
+  joinTime?: string | null,
+  name?: string | null,
+  leaveTime?: string | null,
+  attendeeEmail?: string | null,
+  meetingId?: string | number | null,
+  meetingType?: string | null,
+  firstName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancel
+
+`meetings.cancel`
+
+Cancel and delete the meeting. Participants lose access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.meetings.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`meetings.create`
+
+Create a meeting without granting co-organizer access or sending invitations. Returns the meeting ID and join URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.gotomeeting.api.meetings.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: string,
+  starttime: string,
+  endtime: string,
+  passwordrequired: boolean,
+  conferencecallinfo: string,
+  timezonekey?: string | number,
+  meetingtype: immediate | recurring | scheduled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  joinURL?: string | null,
+  meetingid?: string | number | null,
+  maxParticipants?: number | null,
+  uniqueMeetingId?: string | number | null,
+  conferenceCallInfo?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createWithCoorganizers
+
+`meetings.createWithCoorganizers`
+
+Create a meeting and grant the selected co-organizers permission to start it on your behalf.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.meetings.createWithCoorganizers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: string,
+  starttime: string,
+  endtime: string,
+  passwordrequired: boolean,
+  conferencecallinfo: string,
+  timezonekey?: string | number,
+  meetingtype: immediate | recurring | scheduled,
+  coorganizerKeys?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  joinURL?: string | null,
+  meetingid?: string | number | null,
+  maxParticipants?: number | null,
+  uniqueMeetingId?: string | number | null,
+  conferenceCallInfo?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`meetings.get`
+
+Returns the meeting details for the specified meeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.meetings.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    startTime?: string | null,
+    endTime?: string | null,
+    duration?: number | null,
+    createTime?: string | null,
+    passwordRequired?: string | null,
+    status?: string | null,
+    subject?: string | null,
+    conferenceCallInfo?: string | null,
+    maxParticipants?: number | null,
+    meetingId?: string | number | null,
+    meetingKey?: string | number | null,
+    meetingType?: string | null,
+    uniqueMeetingId?: string | number | null,
+    coorganizerKeys?: (string | number)[] | null,
+    joinURL?: string | null
+  } | {
+    startTime?: string | null,
+    endTime?: string | null,
+    duration?: string | null,
+    createTime?: string | null,
+    passwordRequired?: string | null,
+    status?: string | null,
+    subject?: string | null,
+    conferenceCallInfo?: string | null,
+    maxParticipants?: number | null,
+    meetingId?: string | number | null,
+    meetingKey?: string | number | null,
+    meetingType?: string | null,
+    uniqueMeetingId?: string | number | null,
+    coorganizerKeys?: (string | number)[] | null,
+    joinURL?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getHostUrl
+
+`meetings.getHostUrl`
+
+Issue a private host URL that starts the meeting without a login. Anyone with this link can host the meeting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.meetings.getHostUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostURL` | `string \| null` | No | — |
+
+
+
+---
+
+## history
+
+`meetings.history`
+
+Get historical meetings for the currently authenticated organizer that started within the specified date/time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.meetings.history({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startTime?: string | null,
+  lastName?: string | null,
+  duration?: string | null,
+  numAttendees?: string | null,
+  accountKey?: string | number | null,
+  email?: string | null,
+  sessionId?: string | number | null,
+  subject?: string | null,
+  locale?: string | null,
+  organizerKey?: string | number | null,
+  meetingId?: string | number | null,
+  meetingType?: string | null,
+  firstName?: string | null,
+  endTime?: string | null,
+  conferenceCallInfo?: string | null,
+  recording?: {
+    transcriptUrl?: string | null,
+    aiSummaryUrl?: string | null,
+    recordingName?: string | null,
+    recordingId?: string | number | null,
+    downloadUrl?: string | null,
+    fileSize?: number | null,
+    shareUrl?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## historyById
+
+`meetings.historyById`
+
+Get past sessions for a meeting ID. Ongoing meetings are excluded and licensed admins can query only their own meetings.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.meetings.historyById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string \| number` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `firstResult` | `number` | No | — |
+| `maxResults` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startTime?: string | null,
+  lastName?: string | null,
+  duration?: string | null,
+  numAttendees?: string | null,
+  accountKey?: string | number | null,
+  email?: string | null,
+  sessionId?: string | number | null,
+  subject?: string | null,
+  locale?: string | null,
+  organizerKey?: string | number | null,
+  meetingId?: string | number | null,
+  meetingType?: string | null,
+  firstName?: string | null,
+  endTime?: string | null,
+  conferenceCallInfo?: string | null,
+  recording?: {
+    transcriptUrl?: string | null,
+    aiSummaryUrl?: string | null,
+    recordingName?: string | null,
+    recordingId?: string | number | null,
+    downloadUrl?: string | null,
+    fileSize?: number | null,
+    shareUrl?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## profile
+
+`meetings.profile`
+
+Get a profile meeting using the userKey from identity.me.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.meetings.profile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userKey?: string | number | null,
+  meetingId?: string | number | null,
+  profileId?: string | number | null,
+  theme?: string | null,
+  showMeetMePage?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`meetings.replace`
+
+Replace the meeting definition including time, password requirement and co-organizer access. Include all settings you want to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.meetings.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: string,
+  starttime: string,
+  endtime: string,
+  passwordrequired: boolean,
+  conferencecallinfo: string,
+  timezonekey?: string | number,
+  meetingtype: immediate | recurring | scheduled,
+  coorganizerKeys?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## upcoming
+
+`meetings.upcoming`
+
+Gets upcoming meetings for the current authenticated organizer.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.meetings.upcoming({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startTime?: string | null,
+  endTime?: string | null,
+  lastName?: string | null,
+  accountKey?: string | number | null,
+  passwordRequired?: string | null,
+  email?: string | null,
+  status?: string | null,
+  subject?: string | null,
+  locale?: string | null,
+  organizerKey?: string | number | null,
+  meetingId?: string | number | null,
+  meetingType?: string | null,
+  firstName?: string | null,
+  conferenceCallInfo?: string | null,
+  joinURL?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

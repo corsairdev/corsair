@@ -1,0 +1,52 @@
+displayName: SumUp
+domain: sumup.com
+description: Reconcile merchant sales and payouts, manage customers and readers, and collect or refund payments with SumUp.
+category: finance
+docsUrl: https://developer.sumup.com/api/
+recommendedAuth: api_key
+authInstructions:
+  api_key: "For your own account, open Settings → API keys on me.sumup.com. Create a secret API key for your server and paste it here."
+  oauth_2: "In Settings → OAuth apps register a web app. Choose scopes, register your exact callback and create a client secret. Use the downloaded client ID and secret."
+  managed: "Requires a registered Corsair application and Hub provider. Use your own OAuth app until they are enabled."
+overviewNote: |
+  For your own merchant account, use a [secret API key](https://me.sumup.com/settings/api-keys). For another merchant, [register a web app](https://me.sumup.com/settings/oauth2-applications) with the exact redirect URL. Keep the client secret on the server. Call memberships.list first and use the resource_id of a merchant membership as merchant_code.
+
+  Default sign-in requests transactions.history for transaction history, details and receipts and user.profile_readonly for memberships, merchant details, persons and payouts. SumUp also lists user.app-settings as a default, which this plugin does not need. To request extra access, supply the complete scopes array before sign-in and reconnect. Use sales.read for point-of-sale sales, readers.read for reader status and settings, readers.write for pairing and terminal payments, and user.subaccounts for members and roles.
+
+  Restricted scopes require [manual verification](https://developer.sumup.com/resources/authorization/oauth/) by SumUp. Request payments for checkout and refund operations and payment_instruments for customers and saved cards. Each endpoint also lists granular alternatives from the API reference. Keep saved payment tokens confidential. Never send raw card numbers or security codes. Use hosted checkout or a saved instrument with the customer's permission.
+
+  Check the unit of every amount. Online checkouts use major units, so 5.00 is EUR 5.00. Partial refunds and reader payments use whole minor units, so 500 is EUR 5.00. CLP, COP and HUF have no decimals. Transactions, receipts and payouts return major units. Sales return minor units with a scale. Use a unique checkout_reference. Follow next_step for authentication and check checkouts.get before retrying. Reader acceptance is asynchronous. Check readers.getCheckout or transactions.get before charging again. If the reply to readers.startCheckout is lost you have no checkout_id, so look up your affiliate.foreign_transaction_id with transactions.get, or look for the payment in SumUp, before charging again. An idle reader does not mean the payment failed. Callbacks are unsigned. Always verify their status with a read. Payout CSV downloads are limited to 128 MiB.
+examples:
+  read:
+    path: memberships.list
+    title: Find your merchant code
+    args: { limit: 10 }
+  write:
+    path: customers.create
+    title: Create a customer using your own reference
+    args: { body: { customer_id: "customer-125" } }
+apiExamples:
+  transactions.history:
+    args: { merchant_code: MH4H92C7, limit: 10, "statuses[]": [SUCCESSFUL, REFUNDED] }
+  payouts.list:
+    args: { merchant_code: MH4H92C7, start_date: "2026-04-01", end_date: "2026-04-30" }
+  checkouts.prepare:
+    args: { body: { merchant_code: MH4H92C7, checkout_reference: "order-125", amount: 12.50, currency: EUR, hosted_checkout: { enabled: true } } }
+  transactions.refund:
+    args: { merchant_code: MH4H92C7, transaction_id: 4ffb8dfc-7f2b-413d-a497-2ad00766585e, body: { amount_minor: 2442 } }
+  sales.list:
+    args: { merchant_code: MH4H92C7, pagination_limit: 10 }
+  readers.list:
+    args: { merchant_code: MH4H92C7 }
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Secret API key
+  check:
+    op: memberships.list
+    args: { limit: 1 }
+readmeAuthLine: |
+  Use a [secret API key](https://me.sumup.com/settings/api-keys) for your own account. For other merchants, choose `authType: 'oauth_2'` and [register a web app](https://me.sumup.com/settings/oauth2-applications) with an exact redirect URL. Save its client ID and secret. Managed OAuth needs a configured Hub provider.
+
+  Start with `memberships.list` to find a merchant code. The default scopes cover transaction history and read-only profile access. Add `sales.read` for point-of-sale reports. SumUp must verify applications requesting `payments` or `payment_instruments`. Online checkouts use major currency units. Partial refunds and readers use whole minor units, so 500 is EUR 5.00. Confirm the outcome before retrying a payment or refund.

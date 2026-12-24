@@ -1,0 +1,506 @@
+---
+title: "GoTo Meeting API: Training Reports"
+sidebarTitle: "Training Reports"
+description: "GoTo Meeting API reference for Training Reports: 9 `gotomeeting.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoTo Meeting API reference](/plugins/gotomeeting/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attendees
+
+`trainingReports.attendees`
+
+Retrieves a list of registrants from a specific completed training session.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainingReports.attendees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  givenName?: string | null,
+  surname?: string | null,
+  email?: string | null,
+  timeInSession?: number | null,
+  inSessionTimes?: {
+    joinTime?: string | null,
+    leaveTime?: string | null,
+    timeInPartOfSession?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## polls
+
+`trainingReports.polls`
+
+This API retrieves a list of polls associated with a specified training key.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainingReports.polls({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trainingKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `(questionnaireKey \| questionnaireVersion)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `totalItems` | `number \| null` | No | — |
+| `sort` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  questionnaireKey?: string | number | null,
+  questionnaireValue?: string | null,
+  questionnaireName?: string | null,
+  createdBy?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pollSubmissions
+
+`trainingReports.pollSubmissions`
+
+This API retrieves detailed submissions data for polls based on training key, session key, questionnaire key, and version.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainingReports.pollSubmissions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trainingKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | No | — |
+| `questionnaireKey` | `string \| number` | No | — |
+| `questionnaireVersion` | `string` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `(questionnaireKey \| questionnaireVersion \| questionVersion \| deliveryTime \| questionKey \| questionType \| userKey)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `totalItems` | `number \| null` | No | — |
+| `sort` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  questionKey?: string | number | null,
+  questionVersion?: string | null,
+  questionText?: string | null,
+  questionType?: string | null,
+  userKey?: string | number | null,
+  deliveryTime?: string | null,
+  answer?: {
+    selectedOptions?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions
+
+`trainingReports.sessions`
+
+This call returns all session details over a given date range for a given organizer.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainingReports.sessions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate: string,
+  endDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sessionKey?: string | number | null,
+  trainingName?: string | null,
+  sessionStartTime?: string | null,
+  sessionEndTime?: string | null,
+  attendanceCount?: number | null,
+  duration?: number | null,
+  organizers?: {
+    organizerKey?: string | number | null,
+    email?: string | null,
+    givenName?: string | null,
+    surname?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sessionsByTraining
+
+`trainingReports.sessionsByTraining`
+
+Retrieves session details for a given training.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainingReports.sessionsByTraining({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `trainingKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sessionKey?: string | number | null,
+  trainingName?: string | null,
+  sessionStartTime?: string | null,
+  sessionEndTime?: string | null,
+  attendanceCount?: number | null,
+  duration?: number | null,
+  organizers?: {
+    organizerKey?: string | number | null,
+    email?: string | null,
+    givenName?: string | null,
+    surname?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## surveys
+
+`trainingReports.surveys`
+
+This API retrieves a list of surveys associated with a specified training key.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainingReports.surveys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trainingKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `(questionnaireKey \| questionnaireVersion)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `totalItems` | `number \| null` | No | — |
+| `sort` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  questionnaireKey?: string | number | null,
+  questionnaireValue?: string | null,
+  questionnaireName?: string | null,
+  createdBy?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## surveySubmissions
+
+`trainingReports.surveySubmissions`
+
+This API retrieves detailed submissions data for survey based on training key, session key, questionnaire key, and version.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainingReports.surveySubmissions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trainingKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | No | — |
+| `questionnaireKey` | `string \| number` | No | — |
+| `questionnaireVersion` | `string` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `(questionnaireKey \| questionnaireVersion \| questionVersion \| deliveryTime \| questionKey \| questionType \| userKey)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `totalItems` | `number \| null` | No | — |
+| `sort` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  questionKey?: string | number | null,
+  questionVersion?: string | null,
+  questionText?: string | null,
+  questionType?: string | null,
+  userKey?: string | number | null,
+  deliveryTime?: string | null,
+  answer?: {
+    answerText?: string | null,
+    selectedOptions?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tests
+
+`trainingReports.tests`
+
+This API retrieves a list of tests associated with a specified training key.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainingReports.tests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trainingKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `(questionnaireKey \| questionnaireVersion)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `totalItems` | `number \| null` | No | — |
+| `sort` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  questionnaireKey?: string | number | null,
+  questionnaireValue?: string | null,
+  questionnaireName?: string | null,
+  createdBy?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testSubmissions
+
+`trainingReports.testSubmissions`
+
+This API retrieves detailed submissions data for tests based on training key, session key, questionnaire key, and version.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainingReports.testSubmissions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trainingKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | No | — |
+| `questionnaireKey` | `string \| number` | No | — |
+| `questionnaireVersion` | `string` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `(questionnaireKey \| questionnaireVersion \| questionVersion \| deliveryTime \| questionKey \| questionType \| userKey)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `totalItems` | `number \| null` | No | — |
+| `sort` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  questionKey?: string | number | null,
+  questionVersion?: string | null,
+  questionText?: string | null,
+  questionType?: string | null,
+  userKey?: string | number | null,
+  deliveryTime?: string | null,
+  answer?: {
+    answerText?: string | null,
+    selectedOptions?: JsonValue | null,
+    isCorrect?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

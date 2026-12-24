@@ -1,0 +1,891 @@
+---
+title: "GoTo Meeting API: Webinars"
+sidebarTitle: "Webinars"
+description: "GoTo Meeting API reference for Webinars: 15 `gotomeeting.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoTo Meeting API reference](/plugins/gotomeeting/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attendees
+
+`webinars.attendees`
+
+Returns all attendees for all sessions of the specified webinar.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinars.attendees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  attendeeParticipationResponses: {
+    registrantKey?: string | number | null,
+    sessionKey?: string | number | null,
+    email?: string | null,
+    attendanceTimeInSeconds?: number | null,
+    attendance?: JsonValue | null,
+    firstName?: string | null,
+    lastName?: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number | null,
+  totalElements?: number | null,
+  totalPages?: number | null,
+  number?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`webinars.cancel`
+
+Cancel a webinar. By default all sessions in the series are deleted. Set deleteAll to false for a single session. sendCancellationEmails emails registrants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.webinars.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `sendCancellationEmails` | `boolean` | No | — |
+| `deleteAll` | `boolean` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## copy
+
+`webinars.copy`
+
+Copy a webinar including its session and email settings. This can schedule participant messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.webinars.copy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarKey` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string,
+  description?: string,
+  type?: string,
+  recordingAssetKey?: string | number,
+  isOndemand?: boolean,
+  locale?: en_US | de_DE | es_ES | fr_FR | it_IT | zh_CN,
+  emailSettings?: {
+    confirmationEmail?: {
+      enabled?: boolean
+    },
+    reminderEmail?: {
+      enabled?: boolean
+    },
+    absenteeFollowUpEmail?: {
+      enabled?: boolean
+    },
+    attendeeFollowUpEmail?: {
+      includeCertificate?: boolean,
+      enabled?: boolean
+    }
+  },
+  times?: {
+    startTime: string,
+    endTime: string
+  }[],
+  timeZone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarKey` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`webinars.create`
+
+Schedule a webinar. Email settings can enable confirmation, reminder and follow-up messages. Send times, or for type sequence send recurrenceStart, recurrenceEnd and recurrencePattern instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.webinars.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: string,
+  description?: string,
+  times?: {
+    startTime: string,
+    endTime: string
+  }[],
+  recurrenceStart?: {
+    startTime: string,
+    endTime: string
+  },
+  recurrenceEnd?: string,
+  recurrencePattern?: daily | weekly | monthly,
+  timeZone?: string,
+  type?: string,
+  locale?: en_US | de_DE | es_ES | fr_FR | it_IT | zh_CN,
+  isPasswordProtected?: boolean,
+  recordingAssetKey?: string | number,
+  isOndemand?: boolean,
+  isBreakout?: boolean,
+  experienceType?: string,
+  emailSettings?: {
+    confirmationEmail?: {
+      enabled?: boolean
+    },
+    reminderEmail?: {
+      enabled?: boolean
+    },
+    absenteeFollowUpEmail?: {
+      enabled?: boolean
+    },
+    attendeeFollowUpEmail?: {
+      includeCertificate?: boolean,
+      enabled?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarKey` | `string \| number \| null` | No | — |
+| `recurrenceKey` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`webinars.get`
+
+Retrieve information on a specific webinar.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinars.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarKey` | `string \| number \| null` | No | — |
+| `webinarID` | `string \| number \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `organizerKey` | `string \| number \| null` | No | — |
+| `organizerEmail` | `string \| null` | No | — |
+| `organizerName` | `string \| null` | No | — |
+| `times` | `object[] \| null` | No | — |
+| `registrationUrl` | `string \| null` | No | — |
+| `inSession` | `boolean \| null` | No | — |
+| `impromptu` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `numberOfRegistrants` | `number \| null` | No | — |
+| `registrationLimit` | `number \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `accountKey` | `string \| number \| null` | No | — |
+| `recurrencePeriod` | `string \| null` | No | — |
+| `experienceType` | `string \| null` | No | — |
+| `isPasswordProtected` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="times full type">
+
+```text
+{
+  startTime?: string | null,
+  endTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAudio
+
+`webinars.getAudio`
+
+Retrieves the audio/conferencing information for a specific webinar.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinars.getAudio({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `confCallNumbers` | `object \| null` | No | — |
+| `privateInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="confCallNumbers full type">
+
+```text
+Record<string, {
+  accessCodes?: {
+    organizer?: string | null,
+    panelist?: string | null,
+    attendee?: string | null
+  } | null,
+  toll?: string | null,
+  tollFree?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="privateInfo full type">
+
+```text
+{
+  attendee?: string | null,
+  organizer?: string | null,
+  panelist?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStartUrl
+
+`webinars.getStartUrl`
+
+Get a start URL. The organizer must sign in to launch the webinar.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinars.getStartUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarKey` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## inSession
+
+`webinars.inSession`
+
+Returns all insession webinars for the currently authenticated organizer that are scheduled within the specified date/time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinars.inSession({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `fromTime` | `string` | No | — |
+| `toTime` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  numberOfRegistrants?: number | null,
+  times?: {
+    startTime?: string | null,
+    endTime?: string | null
+  }[] | null,
+  description?: string | null,
+  subject?: string | null,
+  inSession?: boolean | null,
+  organizerKey?: string | number | null,
+  webinarKey?: string | number | null,
+  webinarID?: string | number | null,
+  timeZone?: string | null,
+  registrationUrl?: string | null,
+  experienceType?: string | null,
+  coorganizers?: {
+    email?: string | null,
+    organizerKey?: string | number | null
+  }[] | null,
+  organizerEmail?: string | null,
+  organizerName?: string | null,
+  impromptu?: boolean | null,
+  isOndemand?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webinars.list`
+
+Returns upcoming and past webinars for the currently authenticated organizer that are scheduled within the specified date/time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinars.list({
+	organizerKey: '710161738256079372',
+	fromTime: '2027-02-01T00:00:00Z',
+	toTime: '2027-03-01T00:00:00Z',
+	page: 0,
+	size: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `fromTime` | `string` | Yes | — |
+| `toTime` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  webinars: {
+    webinarKey?: string | number | null,
+    webinarID?: string | number | null,
+    organizerKey?: string | number | null,
+    accountKey?: string | number | null,
+    subject?: string | null,
+    description?: string | null,
+    times?: {
+      startTime?: string | null,
+      endTime?: string | null
+    }[] | null,
+    timeZone?: string | null,
+    locale?: string | null,
+    approvalType?: string | null,
+    registrationUrl?: string | null,
+    impromptu?: boolean | null,
+    isPasswordProtected?: boolean | null,
+    recurrenceType?: string | null,
+    experienceType?: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number | null,
+  totalElements?: number | null,
+  totalPages?: number | null,
+  number?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForAccount
+
+`webinars.listForAccount`
+
+Retrieves the list of webinars for an account within a given date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinars.listForAccount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountKey` | `string \| number` | Yes | — |
+| `fromTime` | `string` | Yes | — |
+| `toTime` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  webinars: {
+    webinarKey?: string | number | null,
+    webinarID?: string | number | null,
+    organizerKey?: string | number | null,
+    accountKey?: string | number | null,
+    subject?: string | null,
+    description?: string | null,
+    times?: {
+      startTime?: string | null,
+      endTime?: string | null
+    }[] | null,
+    timeZone?: string | null,
+    locale?: string | null,
+    approvalType?: string | null,
+    registrationUrl?: string | null,
+    impromptu?: boolean | null,
+    isPasswordProtected?: boolean | null,
+    recurrenceType?: string | null,
+    experienceType?: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number | null,
+  totalElements?: number | null,
+  totalPages?: number | null,
+  number?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## performance
+
+`webinars.performance`
+
+Gets performance details for all sessions of a specific webinar.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinars.performance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  sessionInfo?: {
+    webinarName?: string | null,
+    webinarId?: string | number | null,
+    sessionKey?: string | number | null,
+    timeZone?: string | null,
+    experienceType?: string | null,
+    recurrencePeriod?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    registrationEmailOpenedCount?: string | null,
+    registrationLinkClickedCount?: string | null
+  } | null,
+  attendance?: {
+    registrantCount?: number | null,
+    percentageAttendance?: number | null,
+    averageInterestRating?: number | null,
+    averageAttentiveness?: number | null,
+    averageAttendanceTimeSeconds?: number | null
+  } | null,
+  pollsAndSurveys?: {
+    pollCount?: number | null,
+    surveyCount?: number | null,
+    questionsAsked?: number | null,
+    percentagePollsCompleted?: number | null,
+    percentageSurveysCompleted?: number | null
+  } | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`webinars.replace`
+
+Replace the entire webinar session, series or sequence. Include all details to retain. notifyParticipants sends email. Acceptance is asynchronous, check webinars.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.webinars.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `notifyParticipants` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string,
+  description?: string,
+  times?: {
+    startTime: string,
+    endTime: string
+  }[],
+  timeZone?: string,
+  locale?: en_US | de_DE | es_ES | fr_FR | it_IT | zh_CN,
+  emailSettings?: {
+    confirmationEmail?: {
+      enabled?: boolean
+    },
+    reminderEmail?: {
+      enabled?: boolean
+    },
+    absenteeFollowUpEmail?: {
+      enabled?: boolean
+    },
+    attendeeFollowUpEmail?: {
+      includeCertificate?: boolean,
+      enabled?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## schedule
+
+`webinars.schedule`
+
+Schedule a webinar without configuring email campaigns. Send times, or for type sequence send recurrenceStart, recurrenceEnd and recurrencePattern instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.gotomeeting.api.webinars.schedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: string,
+  description?: string,
+  times?: {
+    startTime: string,
+    endTime: string
+  }[],
+  recurrenceStart?: {
+    startTime: string,
+    endTime: string
+  },
+  recurrenceEnd?: string,
+  recurrencePattern?: daily | weekly | monthly,
+  timeZone?: string,
+  type?: string,
+  locale?: en_US | de_DE | es_ES | fr_FR | it_IT | zh_CN,
+  isPasswordProtected?: boolean,
+  recordingAssetKey?: string | number,
+  isOndemand?: boolean,
+  isBreakout?: boolean,
+  experienceType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarKey` | `string \| number \| null` | No | — |
+| `recurrenceKey` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## times
+
+`webinars.times`
+
+Retrieves the meeting times for a webinar.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinars.times({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startTime?: string | null,
+  endTime?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAudio
+
+`webinars.updateAudio`
+
+Change webinar audio access details. notifyParticipants sends an update to participants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.webinars.updateAudio({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `notifyParticipants` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: PSTN | VOIP | Hybrid | Private,
+  pstnInfo?: {
+    tollFreeCountries?: (AE | AR | AT | AU | BE | BG | BH | BR | BY | CA | CH | CL | CN | CO | CZ | DE | DK | ES | FI | FR | GB | GR | HK | HU | ID | IE | IL | IN | IS | IT | JP | KR | LU | MX | MY | NL | NO | NZ | PA | PE | PH | PL | PT | RO | RU | SA | SE | SG | TH | TR | TW | UA | US | UY | VN | ZA)[],
+    tollCountries?: (AT | AU | BE | CA | CH | DE | DK | ES | FI | FR | GB | IE | IT | NL | NO | NZ | SE | US)[]
+  },
+  privateInfo?: {
+    attendee: string,
+    organizer?: string,
+    panelist?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
