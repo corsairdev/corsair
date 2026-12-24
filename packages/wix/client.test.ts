@@ -40,6 +40,15 @@ describe('makeWixRequest plumbing', () => {
 		mockRequest.mockResolvedValue({ ok: true });
 	});
 
+	it('sends a delete a single time', async () => {
+		await makeWixRequest('/events/v1/schedule/draft', 'tok', {
+			method: 'DELETE',
+		});
+		expect(mockRequest.mock.calls[0]?.[2]).toMatchObject({
+			rateLimitConfig: { enabled: false, maxRetries: 0 },
+		});
+	});
+
 	it('passes base, raw api-key auth header, and no-retry config for POST through', async () => {
 		await makeWixRequest('/contacts/v4/contacts/query', 'tok', {
 			method: 'POST',
@@ -90,6 +99,16 @@ describe('makeWixRequest plumbing', () => {
 		expect(config.HEADERS.Authorization).toBe('Bearer tok');
 		expect(extra.rateLimitConfig.enabled).toBe(true);
 		expect(extra.rateLimitConfig.maxRetries).toBe(3);
+	});
+
+	it('sends a one-click token as Bearer', async () => {
+		await makeWixRequest('/contacts/v4/contacts', 'tok', {
+			authType: 'managed',
+		});
+		const [config] = mockRequest.mock.calls[0] as [
+			{ HEADERS: Record<string, string> },
+		];
+		expect(config.HEADERS.Authorization).toBe('Bearer tok');
 	});
 
 	it('sends query on GET and body on POST', async () => {

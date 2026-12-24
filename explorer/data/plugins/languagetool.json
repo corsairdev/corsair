@@ -1,0 +1,246 @@
+{
+  "id": "languagetool",
+  "displayName": "LanguageTool",
+  "description": "Proofread text and annotated documents and manage personal dictionary words with a LanguageTool API plan.",
+  "npmPackageName": "@corsair-dev/languagetool",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 5,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "username"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "LanguageTool API key from Settings → Access tokens",
+        "required": true
+      },
+      "username": {
+        "label": "LanguageTool account email or username",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "dictionary.list",
+      "args": {
+        "limit": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "languagetool.api.dictionary.add",
+      "shortPath": "dictionary.add",
+      "description": "Save a word. Returns added=false if already present.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "word",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dict",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "added",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "languagetool.api.dictionary.list",
+      "shortPath": "dictionary.list",
+      "description": "List saved words. Page with offset and limit. Use comma-separated dictionary names for dicts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "dicts",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "words",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "languagetool.api.dictionary.remove",
+      "shortPath": "dictionary.remove",
+      "description": "Remove a word. Returns deleted=false if already absent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "word",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dict",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "languagetool.api.languages.list",
+      "shortPath": "languages.list",
+      "description": "List supported language codes and regional variants.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, code: string, longCode: string }[]"
+      }
+    },
+    {
+      "path": "languagetool.api.text.check",
+      "shortPath": "text.check",
+      "description": "Check plain text or annotated data for grammar, spelling and style. Uses API quota. Choose a language code or auto. Offsets refer to the original text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "language",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ annotation: ({ text: string } | { markup: string, interpretAs?: string })[] }"
+          },
+          {
+            "key": "dicts",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "motherTongue",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "preferredVariants",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enabledRules",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disabledRules",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enabledCategories",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disabledCategories",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enabledOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "level",
+            "optional": true,
+            "type": "default | picky"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "software",
+            "optional": true,
+            "type": "{ name: string, version: string, buildDate?: string | null, apiVersion?: number | null, premium?: boolean | null } | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "{ name: string, code: string, detectedLanguage?: { name: string, code: string } | null } | null"
+          },
+          {
+            "key": "matches",
+            "optional": false,
+            "type": "{ message: string, shortMessage?: string | null, offset: number, length: number, replacements?: { value: string }[] | null, context?: { text: string, offset: number, length: number } | null, sentence?: string | null, rule?: { id: string, description?: string | null, category?: { id: string, name: string } | null, issueType?: string | null } | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

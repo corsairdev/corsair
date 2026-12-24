@@ -1,12 +1,12 @@
 {
   "id": "gemini",
   "displayName": "Gemini",
-  "description": "Google multimodal AI API for text, image, and code generation with Gemini models.",
+  "description": "Google's Gemini API for text, images, speech, video, decisions, embeddings and agents.",
   "npmPackageName": "@corsair-dev/gemini",
   "authTypes": ["api_key"],
   "defaultAuthType": "api_key",
   "counts": {
-    "api": 8,
+    "api": 21,
     "webhooks": 0,
     "db": 0
   },
@@ -26,9 +26,224 @@
   },
   "api": [
     {
-      "path": "gemini.api.content.countTokens",
-      "shortPath": "content.countTokens",
-      "description": "Count tokens in text using Gemini tokenization, for cost estimation and input limit checks",
+      "path": "gemini.api.audio.generateSpeech",
+      "shortPath": "audio.generateSpeech",
+      "description": "Read text or a dialogue aloud and return the audio file",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Speech model: gemini-3.8-flash-lite-tts, gemini-3.8-flash-tts. Defaults to \"gemini-3.8-flash-lite-tts\"."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "What to say, word for word. Tags such as <laugh> and <short pause> are acted out"
+          },
+          {
+            "key": "style",
+            "optional": true,
+            "type": "string",
+            "description": "How to say it, for example \"calm and slow\""
+          },
+          {
+            "key": "voice",
+            "optional": true,
+            "type": "string",
+            "description": "A voice name or id from audio.listVoices. Defaults to \"Kore\"."
+          },
+          {
+            "key": "turns",
+            "optional": true,
+            "type": "{ speaker: string, text: string, style?: string }[]",
+            "description": "A dialogue, one entry a turn, in place of text"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "{ speaker: string, voice: string }[]",
+            "description": "The voice of each speaker in turns"
+          },
+          {
+            "key": "mimeType",
+            "optional": true,
+            "type": "audio/wav | audio/mp3 | audio/ogg_opus | audio/l16 | audio/mulaw | audio/alaw",
+            "description": "Defaults to \"audio/wav\"."
+          },
+          {
+            "key": "sampleRate",
+            "optional": true,
+            "type": "number",
+            "description": "In Hz, default 24000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ total_input_tokens?: number, total_output_tokens?: number, total_thought_tokens?: number, total_cached_tokens?: number, total_tokens?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gemini.api.audio.listVoices",
+      "shortPath": "audio.listVoices",
+      "description": "Find voices for audio.generateSpeech by language, gender, pitch or a search word. Free",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Text to find in the name or description"
+          },
+          {
+            "key": "language_code",
+            "optional": true,
+            "type": "string[]",
+            "description": "For example [\"en-US\", \"en-GB\"]"
+          },
+          {
+            "key": "region_code",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "accent",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "(female | male | neutral)[]"
+          },
+          {
+            "key": "pitch",
+            "optional": true,
+            "type": "(low | medium | high)[]"
+          },
+          {
+            "key": "persona",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "string[]",
+            "description": "For example [\"Audiobook\"]"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "(prebuilt | prompted | replicated)[]",
+            "description": "Google's own voices, or ones made in the account"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Default 50, at most 1000"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "next_page_token from the page before"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "voices",
+            "optional": false,
+            "type": "{ id: string, type?: string, display_name?: string, language_code?: string, region_code?: string, accent?: string, persona?: string, context?: string, gender?: string, pitch?: string, description?: string }[]"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gemini.api.content.batchEmbedContents",
+      "shortPath": "content.batchEmbedContents",
+      "description": "Turn several texts into vectors in one call, one vector each",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -37,13 +252,74 @@
             "key": "model",
             "optional": true,
             "type": "string",
-            "description": "Gemini model to count tokens against, e.g. gemini-2.5-flash, gemini-2.5-pro. Defaults to \"gemini-2.5-flash\"."
+            "description": "Embedding model: gemini-embedding-001, gemini-embedding-2. Vectors from different models can't be compared, so keep to one. Defaults to \"gemini-embedding-001\"."
+          },
+          {
+            "key": "taskType",
+            "optional": true,
+            "type": "string",
+            "description": "Task hint for gemini-embedding-001: SEMANTIC_SIMILARITY, RETRIEVAL_QUERY, RETRIEVAL_DOCUMENT, CLASSIFICATION or CLUSTERING. gemini-embedding-2 ignores it: put the task in the text"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title of the document, with taskType RETRIEVAL_DOCUMENT"
+          },
+          {
+            "key": "outputDimensionality",
+            "optional": true,
+            "type": "number",
+            "description": "Length of the vector: 3072 (default), 1536 or 768. gemini-embedding-001 returns a shorter one unnormalized"
           },
           {
             "key": "contents",
             "optional": false,
-            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, inlineData?: { mimeType: string, data: string } }[] }[]",
+            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, thoughtSignature?: string, inlineData?: { mimeType: string, data: string }, fileData?: { mimeType?: string, fileUri: string }, functionCall?: { id?: string, name: string, args?: Record<string, any> }, functionResponse?: { id?: string, name: string, response: Record<string, any> } }[] }[]",
+            "description": "What to embed: one vector for each entry, in the same order"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "embeddings",
+            "optional": false,
+            "type": "{ values: number[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gemini.api.content.countTokens",
+      "shortPath": "content.countTokens",
+      "description": "Count the tokens a request would use, for cost estimates and input limits. Free",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Model to count for: gemini-3.5-flash-lite, gemini-3.8-flash, gemini-helium, gemini-4-hydrogen, gemini-4-neon, gemini-4-carbon. Defaults to \"gemini-3.5-flash-lite\"."
+          },
+          {
+            "key": "contents",
+            "optional": false,
+            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, thoughtSignature?: string, inlineData?: { mimeType: string, data: string }, fileData?: { mimeType?: string, fileUri: string }, functionCall?: { id?: string, name: string, args?: Record<string, any> }, functionResponse?: { id?: string, name: string, response: Record<string, any> } }[] }[]",
             "description": "The content to count tokens for"
+          },
+          {
+            "key": "systemInstruction",
+            "optional": true,
+            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, thoughtSignature?: string, inlineData?: { mimeType: string, data: string }, fileData?: { mimeType?: string, fileUri: string }, functionCall?: { id?: string, name: string, args?: Record<string, any> }, functionResponse?: { id?: string, name: string, response: Record<string, any> } }[] }"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ functionDeclarations?: { name: string, description?: string, parameters?: Record<string, any>, parametersJsonSchema?: Record<string, any> }[], googleSearch?: Record<string, any>, googleMaps?: Record<string, any>, urlContext?: Record<string, any>, codeExecution?: Record<string, any>, fileSearch?: Record<string, any> }[]"
           }
         ]
       },
@@ -66,7 +342,7 @@
     {
       "path": "gemini.api.content.embedContent",
       "shortPath": "content.embedContent",
-      "description": "Generate a numerical vector embedding for text, for semantic search and similarity comparison",
+      "description": "Turn text into a vector, for semantic search and similarity",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -75,25 +351,31 @@
             "key": "model",
             "optional": true,
             "type": "string",
-            "description": "Gemini embedding model, e.g. gemini-embedding-001. Defaults to \"gemini-embedding-001\"."
-          },
-          {
-            "key": "content",
-            "optional": false,
-            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, inlineData?: { mimeType: string, data: string } }[] }",
-            "description": "The content to embed"
+            "description": "Embedding model: gemini-embedding-001, gemini-embedding-2. Vectors from different models can't be compared, so keep to one. Defaults to \"gemini-embedding-001\"."
           },
           {
             "key": "taskType",
             "optional": true,
             "type": "string",
-            "description": "Optional task type hint, e.g. SEMANTIC_SIMILARITY, RETRIEVAL_QUERY, RETRIEVAL_DOCUMENT, CLASSIFICATION, CLUSTERING"
+            "description": "Task hint for gemini-embedding-001: SEMANTIC_SIMILARITY, RETRIEVAL_QUERY, RETRIEVAL_DOCUMENT, CLASSIFICATION or CLUSTERING. gemini-embedding-2 ignores it: put the task in the text"
           },
           {
             "key": "title",
             "optional": true,
             "type": "string",
-            "description": "Optional title, used with RETRIEVAL_DOCUMENT taskType"
+            "description": "Title of the document, with taskType RETRIEVAL_DOCUMENT"
+          },
+          {
+            "key": "outputDimensionality",
+            "optional": true,
+            "type": "number",
+            "description": "Length of the vector: 3072 (default), 1536 or 768. gemini-embedding-001 returns a shorter one unnormalized"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, thoughtSignature?: string, inlineData?: { mimeType: string, data: string }, fileData?: { mimeType?: string, fileUri: string }, functionCall?: { id?: string, name: string, args?: Record<string, any> }, functionResponse?: { id?: string, name: string, response: Record<string, any> } }[] }",
+            "description": "The content to embed, as one vector"
           }
         ]
       },
@@ -111,7 +393,7 @@
     {
       "path": "gemini.api.content.generateContent",
       "shortPath": "content.generateContent",
-      "description": "Generate text or speech audio from a prompt using a Gemini Flash/Pro model",
+      "description": "Generate text, JSON or a function call from a prompt, images, audio, video or PDFs, with Google Search, URL reading or code execution when asked",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -120,12 +402,12 @@
             "key": "model",
             "optional": true,
             "type": "string",
-            "description": "Gemini model to generate with, e.g. gemini-2.5-flash, gemini-2.5-pro. Defaults to \"gemini-2.5-flash\"."
+            "description": "Model to generate with: gemini-3.5-flash-lite, gemini-3.8-flash, gemini-helium, gemini-4-hydrogen, gemini-4-neon, gemini-4-carbon. Defaults to \"gemini-3.5-flash-lite\"."
           },
           {
             "key": "contents",
             "optional": false,
-            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, inlineData?: { mimeType: string, data: string } }[] }[]",
+            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, thoughtSignature?: string, inlineData?: { mimeType: string, data: string }, fileData?: { mimeType?: string, fileUri: string }, functionCall?: { id?: string, name: string, args?: Record<string, any> }, functionResponse?: { id?: string, name: string, response: Record<string, any> } }[] }[]",
             "description": "Conversation contents to generate a response for"
           },
           {
@@ -137,7 +419,7 @@
           {
             "key": "generationConfig",
             "optional": true,
-            "type": "{ temperature?: number, topP?: number, topK?: number, candidateCount?: number, maxOutputTokens?: number, stopSequences?: string[], responseModalities?: (TEXT | IMAGE | AUDIO)[] }"
+            "type": "{ temperature?: number, topP?: number, topK?: number, candidateCount?: number, maxOutputTokens?: number, stopSequences?: string[], seed?: number, responseModalities?: (TEXT | IMAGE | AUDIO)[], responseMimeType?: string, responseJsonSchema?: Record<string, any>, thinkingConfig?: { includeThoughts?: boolean, thinkingLevel?: MINIMAL | LOW | MEDIUM | HIGH | XHIGH, thinkingBudget?: number }, imageConfig?: { aspectRatio?: string, imageSize?: string, background?: AUTO | TRANSPARENT | OPAQUE } }"
           },
           {
             "key": "safetySettings",
@@ -147,7 +429,39 @@
           {
             "key": "systemInstruction",
             "optional": true,
-            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, inlineData?: { mimeType: string, data: string } }[] }"
+            "type": "{ role?: user | model, parts: { text?: string, thought?: boolean, thoughtSignature?: string, inlineData?: { mimeType: string, data: string }, fileData?: { mimeType?: string, fileUri: string }, functionCall?: { id?: string, name: string, args?: Record<string, any> }, functionResponse?: { id?: string, name: string, response: Record<string, any> } }[] }"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ functionDeclarations?: { name: string, description?: string, parameters?: Record<string, any>, parametersJsonSchema?: Record<string, any> }[], googleSearch?: Record<string, any>, googleMaps?: Record<string, any>, urlContext?: Record<string, any>, codeExecution?: Record<string, any>, fileSearch?: Record<string, any> }[]"
+          },
+          {
+            "key": "toolConfig",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "cachedContent",
+            "optional": true,
+            "type": "string",
+            "description": "Name of a cached content, cachedContents/…"
+          },
+          {
+            "key": "serviceTier",
+            "optional": true,
+            "type": "standard | flex | priority"
+          },
+          {
+            "key": "store",
+            "optional": true,
+            "type": "false",
+            "description": "false keeps the request out of the project logs. Paid projects made since October 2026 log it otherwise"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "Record<string, string>"
           }
         ]
       },
@@ -157,12 +471,28 @@
           {
             "key": "candidates",
             "optional": true,
-            "type": "{ content?: { role?: user | model, parts: { text?: string, thought?: boolean, inlineData?: { mimeType: string, data: string } }[] }, finishReason?: string, index?: number, safetyRatings?: any[] }[]"
+            "type": "{ content?: { role?: string, parts?: { text?: string, thought?: boolean, thoughtSignature?: string, inlineData?: { mimeType: string, data: string }, fileData?: { mimeType?: string, fileUri: string }, functionCall?: { id?: string, name: string, args?: Record<string, any> }, functionResponse?: { id?: string, name: string, response: Record<string, any> } }[] }, finishReason?: string, finishMessage?: string, index?: number, safetyRatings?: any[] }[]"
+          },
+          {
+            "key": "promptFeedback",
+            "optional": true,
+            "type": "{ blockReason?: string }",
+            "description": "Says why, when the prompt was blocked and nothing came back"
           },
           {
             "key": "usageMetadata",
             "optional": true,
-            "type": "{ promptTokenCount?: number, candidatesTokenCount?: number, totalTokenCount?: number, cachedContentTokenCount?: number }"
+            "type": "{ promptTokenCount?: number, candidatesTokenCount?: number, thoughtsTokenCount?: number, toolUsePromptTokenCount?: number, totalTokenCount?: number, cachedContentTokenCount?: number, promptTokensDetails?: { modality?: string, tokenCount?: number }[], candidatesTokensDetails?: { modality?: string, tokenCount?: number }[] }"
+          },
+          {
+            "key": "modelVersion",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "responseId",
+            "optional": true,
+            "type": "string"
           },
           {
             "key": "text",
@@ -174,9 +504,267 @@
       }
     },
     {
+      "path": "gemini.api.decisions.create",
+      "shortPath": "decisions.create",
+      "description": "Judge text, an image, audio, video or a PDF against yes/no, multiple-choice or rating questions, many at once. Returns a probability for each answer instead of written text, to route, filter, check or rank",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Decision model: gemini-decision-2, gemini-decision-1. Defaults to \"gemini-decision-2\"."
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string | { type: text | image | audio | video | document, text?: string, uri?: string, data?: string, mime_type?: string, resolution?: low | medium | high | ultra_high }[]",
+            "description": "What to judge: text, or a list with images, audio, video or PDFs"
+          },
+          {
+            "key": "questions",
+            "optional": false,
+            "type": "Record<string, { type: noul, instructions: string, criteria?: { true_description?: string, false_description?: string } } | { type: choice, instructions: string, criteria: Record<string, string> } | { type: score, instructions: string, criteria: string[] }>",
+            "description": "Up to 1,000 questions by a name of your own; the answers come back under the same names"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "answers",
+            "optional": false,
+            "type": "Record<string, { type: string, confidence: number, noul?: number, choice?: string, score?: number, probabilities?: Record<string, number> }>"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ total_input_tokens?: number, total_output_tokens?: number, total_thought_tokens?: number, total_cached_tokens?: number, total_tokens?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gemini.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete an uploaded file",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The file name, for example files/abc-123"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gemini.api.files.get",
+      "shortPath": "files.get",
+      "description": "Read a file's details, such as whether it is ready to use (state ACTIVE)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The file name, for example files/abc-123"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mimeType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sizeBytes",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uri",
+            "optional": true,
+            "type": "string",
+            "description": "What generateContent and videos.generateVideos take"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string",
+            "description": "PROCESSING, ACTIVE (ready to use) or FAILED"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expirationTime",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gemini.api.files.list",
+      "shortPath": "files.list",
+      "description": "List the files uploaded to Gemini",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "nextPageToken from the page before"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ name: string, displayName?: string, mimeType?: string, sizeBytes?: string, uri?: string, state?: string, createTime?: string, updateTime?: string, expirationTime?: string }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gemini.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a file to Gemini for prompts to use, up to 100 MB. Google deletes it after 48 hours. Takes a public link or base64; on Corsair, pass a Files id",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string",
+            "description": "Name to show. Default: the name of the file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mimeType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sizeBytes",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "uri",
+            "optional": true,
+            "type": "string",
+            "description": "What generateContent and videos.generateVideos take"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string",
+            "description": "PROCESSING, ACTIVE (ready to use) or FAILED"
+          },
+          {
+            "key": "createTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expirationTime",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
       "path": "gemini.api.images.generateImage",
       "shortPath": "images.generateImage",
-      "description": "Generate a raster image (JPG/PNG/WebP) from a prompt using a Nano Banana image model",
+      "description": "Generate or edit an image from a prompt and optional reference images, using a Nano Banana model. Takes a reference as a public link or base64; on Corsair, pass a Files id",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -185,7 +773,7 @@
             "key": "model",
             "optional": true,
             "type": "string",
-            "description": "Nano Banana image model, e.g. gemini-2.5-flash-image, gemini-3-pro-image-preview, gemini-2.0-flash-exp-image-generation. Defaults to \"gemini-2.5-flash-image\"."
+            "description": "Nano Banana image model: gemini-nano-banana-3, gemini-nano-banana-2.1, gemini-3.1-flash-lite-image, gemini-3-pro-image. Defaults to \"gemini-nano-banana-3\"."
           },
           {
             "key": "prompt",
@@ -196,13 +784,14 @@
           {
             "key": "referenceImages",
             "optional": true,
-            "type": "{ mimeType: string, data: string }[]",
-            "description": "Optional reference/input images for image editing or composition"
+            "type": "({ mimeType: string, data: string } | string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "Images to edit, combine or take a style from"
           },
           {
             "key": "generationConfig",
             "optional": true,
-            "type": "{ temperature?: number, topP?: number, topK?: number, candidateCount?: number, maxOutputTokens?: number, stopSequences?: string[], responseModalities?: (TEXT | IMAGE | AUDIO)[] }"
+            "type": "{ temperature?: number, topP?: number, topK?: number, candidateCount?: number, maxOutputTokens?: number, stopSequences?: string[], seed?: number, responseModalities?: (TEXT | IMAGE | AUDIO)[], responseMimeType?: string, responseJsonSchema?: Record<string, any>, thinkingConfig?: { includeThoughts?: boolean, thinkingLevel?: MINIMAL | LOW | MEDIUM | HIGH | XHIGH, thinkingBudget?: number }, imageConfig?: { aspectRatio?: string, imageSize?: string, background?: AUTO | TRANSPARENT | OPAQUE } }",
+            "description": "Size and shape go in imageConfig, for example {imageConfig: {aspectRatio: \"16:9\", imageSize: \"2K\"}}"
           }
         ]
       },
@@ -217,33 +806,29 @@
           {
             "key": "candidates",
             "optional": true,
-            "type": "{ content?: { role?: user | model, parts: { text?: string, thought?: boolean, inlineData?: { mimeType: string, data: string } }[] }, finishReason?: string, index?: number, safetyRatings?: any[] }[]"
+            "type": "{ content?: { role?: string, parts?: { text?: string, thought?: boolean, thoughtSignature?: string, inlineData?: { mimeType: string, data: string }, fileData?: { mimeType?: string, fileUri: string }, functionCall?: { id?: string, name: string, args?: Record<string, any> }, functionResponse?: { id?: string, name: string, response: Record<string, any> } }[] }, finishReason?: string, finishMessage?: string, index?: number, safetyRatings?: any[] }[]"
           },
           {
             "key": "usageMetadata",
             "optional": true,
-            "type": "{ promptTokenCount?: number, candidatesTokenCount?: number, totalTokenCount?: number, cachedContentTokenCount?: number }"
+            "type": "{ promptTokenCount?: number, candidatesTokenCount?: number, thoughtsTokenCount?: number, toolUsePromptTokenCount?: number, totalTokenCount?: number, cachedContentTokenCount?: number, promptTokensDetails?: { modality?: string, tokenCount?: number }[], candidatesTokensDetails?: { modality?: string, tokenCount?: number }[] }"
           }
         ]
       }
     },
     {
-      "path": "gemini.api.models.listModels",
-      "shortPath": "models.listModels",
-      "description": "List available Gemini and Veo models and their capabilities/limits",
-      "riskLevel": "read",
+      "path": "gemini.api.interactions.cancel",
+      "shortPath": "interactions.cancel",
+      "description": "Stop an interaction running in the background",
+      "riskLevel": "write",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "pageSize",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "pageToken",
-            "optional": true,
-            "type": "string"
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The id interactions.create returned"
           }
         ]
       },
@@ -251,33 +836,65 @@
         "kind": "object",
         "fields": [
           {
-            "key": "models",
-            "optional": false,
-            "type": "{ name: string, baseModelId?: string, version?: string, displayName?: string, description?: string, inputTokenLimit?: number, outputTokenLimit?: number, supportedGenerationMethods?: string[], temperature?: number, topP?: number, topK?: number }[]"
-          },
-          {
-            "key": "nextPageToken",
+            "key": "id",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "One of in_progress, requires_action, completed, failed, cancelled, incomplete, requires_continuation"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "agent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ type: string, content?: { type: string, text?: string, data?: string, uri?: string, mime_type?: string }[] }[]"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ total_input_tokens?: number, total_output_tokens?: number, total_thought_tokens?: number, total_cached_tokens?: number, total_tokens?: number }"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ code?: string, message?: string }[]"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Convenience field: the text of the answer, joined from the model_output steps"
           }
         ]
       }
     },
     {
-      "path": "gemini.api.videos.generateVideos",
-      "shortPath": "videos.generateVideos",
-      "description": "Generate a text-to-video clip using a Veo model; returns an operation name for status tracking",
+      "path": "gemini.api.interactions.create",
+      "shortPath": "interactions.create",
+      "description": "Run a model or an agent, such as Deep Research, with Google's Interactions API. Pass background true for long work and read it with interactions.get",
       "riskLevel": "write",
-      "job": {
-        "idPath": "operationName",
-        "status": {
-          "op": "videos.getVideosOperation",
-          "idArg": "operationName",
-          "statusPath": "state",
-          "done": ["SUCCEEDED"],
-          "failed": ["FAILED"]
-        }
-      },
       "input": {
         "kind": "object",
         "fields": [
@@ -285,23 +902,85 @@
             "key": "model",
             "optional": true,
             "type": "string",
-            "description": "Veo video model, e.g. veo-2.0-generate-001. Defaults to \"veo-2.0-generate-001\"."
+            "description": "Model to run, for example gemini-3.5-flash-lite, gemini-3.8-flash, gemini-helium. Give this or agent"
           },
           {
-            "key": "prompt",
-            "optional": false,
+            "key": "agent",
+            "optional": true,
             "type": "string",
-            "description": "Text prompt describing the video to generate"
+            "description": "Agent to run instead of a model, for example deep-research-preview-04-2026 or antigravity-preview-09-2026"
           },
           {
-            "key": "image",
-            "optional": true,
-            "type": "{ bytesBase64Encoded: string, mimeType: string }"
+            "key": "input",
+            "optional": false,
+            "type": "string | { type: string }[]",
+            "description": "The prompt, or a list such as [{type: \"image\", uri, mime_type}, {type: \"text\", text}]"
           },
           {
-            "key": "parameters",
+            "key": "system_instruction",
             "optional": true,
-            "type": "{ aspectRatio?: string, personGeneration?: string, numberOfVideos?: number, durationSeconds?: number, negativePrompt?: string }"
+            "type": "string"
+          },
+          {
+            "key": "previous_interaction_id",
+            "optional": true,
+            "type": "string",
+            "description": "Continue a stored interaction. Its tools, system_instruction and generation_config are not carried over"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ type: string }[]",
+            "description": "For example [{type: \"google_search\"}], or url_context, code_execution, file_search, function, mcp_server"
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "Record<string, any> | Record<string, any>[]",
+            "description": "For JSON: {type: \"text\", mime_type: \"application/json\", schema}. Use videos.generateVideos for video and audio.generateSpeech for speech"
+          },
+          {
+            "key": "generation_config",
+            "optional": true,
+            "type": "{ thinking_level?: minimal | low | medium | high | xhigh, max_output_tokens?: number }"
+          },
+          {
+            "key": "agent_config",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "continuation_token",
+            "optional": true,
+            "type": "string",
+            "description": "From an interaction that ended with status requires_continuation: send the same request again with it to go on"
+          },
+          {
+            "key": "background",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return at once with an id and read the result with interactions.get. For long work, agents above all. Needs store"
+          },
+          {
+            "key": "store",
+            "optional": true,
+            "type": "boolean",
+            "description": "Default true: Google keeps the interaction (1 day on the free tier, 55 days on paid) so it can be read back or continued"
+          },
+          {
+            "key": "service_tier",
+            "optional": true,
+            "type": "standard | flex | priority"
+          },
+          {
+            "key": "safety_settings",
+            "optional": true,
+            "type": "{ type: string }[]"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "Record<string, string>"
           }
         ]
       },
@@ -309,32 +988,180 @@
         "kind": "object",
         "fields": [
           {
-            "key": "operationName",
-            "optional": false,
-            "type": "string",
-            "description": "Pass to GEMINI_GET_VIDEOS_OPERATION or GEMINI_WAIT_FOR_VIDEO"
+            "key": "id",
+            "optional": true,
+            "type": "string"
           },
           {
-            "key": "done",
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "One of in_progress, requires_action, completed, failed, cancelled, incomplete, requires_continuation"
+          },
+          {
+            "key": "model",
             "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "agent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ type: string, content?: { type: string, text?: string, data?: string, uri?: string, mime_type?: string }[] }[]"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ total_input_tokens?: number, total_output_tokens?: number, total_thought_tokens?: number, total_cached_tokens?: number, total_tokens?: number }"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ code?: string, message?: string }[]"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Convenience field: the text of the answer, joined from the model_output steps"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gemini.api.interactions.delete",
+      "shortPath": "interactions.delete",
+      "description": "Delete a stored interaction. It can no longer be read or continued",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The id interactions.create returned"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
             "type": "boolean"
           }
         ]
       }
     },
     {
-      "path": "gemini.api.videos.getVideosOperation",
-      "shortPath": "videos.getVideosOperation",
-      "description": "Where a Veo video generation stands: state RUNNING, SUCCEEDED or FAILED. videos.waitForVideo waits for it and returns the file",
+      "path": "gemini.api.interactions.get",
+      "shortPath": "interactions.get",
+      "description": "Read a stored interaction: its status and, once completed, its answer",
       "riskLevel": "read",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "operationName",
+            "key": "id",
             "optional": false,
             "type": "string",
-            "description": "The operation name returned by GEMINI_GENERATE_VIDEOS"
+            "description": "The id interactions.create returned"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "One of in_progress, requires_action, completed, failed, cancelled, incomplete, requires_continuation"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "agent",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ type: string, content?: { type: string, text?: string, data?: string, uri?: string, mime_type?: string }[] }[]"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ total_input_tokens?: number, total_output_tokens?: number, total_thought_tokens?: number, total_cached_tokens?: number, total_tokens?: number }"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ code?: string, message?: string }[]"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Convenience field: the text of the answer, joined from the model_output steps"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gemini.api.models.getModel",
+      "shortPath": "models.getModel",
+      "description": "Read one model's details and limits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "For example gemini-3.8-flash"
           }
         ]
       },
@@ -347,30 +1174,305 @@
             "type": "string"
           },
           {
-            "key": "done",
+            "key": "baseModelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "inputTokenLimit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "outputTokenLimit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "supportedGenerationMethods",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "thinking",
             "optional": true,
             "type": "boolean"
           },
           {
-            "key": "metadata",
+            "key": "temperature",
             "optional": true,
-            "type": "any"
+            "type": "number"
           },
           {
-            "key": "error",
+            "key": "maxTemperature",
             "optional": true,
-            "type": "{ code?: number, message?: string }"
+            "type": "number"
           },
           {
-            "key": "response",
+            "key": "topP",
             "optional": true,
-            "type": "{ generateVideoResponse?: { generatedSamples?: { video?: { uri?: string } }[] } }"
+            "type": "number"
+          },
+          {
+            "key": "topK",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gemini.api.models.listModels",
+      "shortPath": "models.listModels",
+      "description": "List the models this key can use, with their limits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "string",
+            "description": "nextPageToken from the page before"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "models",
+            "optional": false,
+            "type": "{ name: string, baseModelId?: string, version?: string, displayName?: string, description?: string, inputTokenLimit?: number, outputTokenLimit?: number, supportedGenerationMethods?: string[], thinking?: boolean, temperature?: number, maxTemperature?: number, topP?: number, topK?: number }[]"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gemini.api.videos.generateVideos",
+      "shortPath": "videos.generateVideos",
+      "description": "Start a video of 3 to 15 seconds with sound, from a prompt and optional images, or edit or extend an earlier one, using Gemini Omni. Returns an interactionId at once. Takes an image as a public link or base64; on Corsair, pass a Files id",
+      "riskLevel": "write",
+      "job": {
+        "idPath": "interactionId",
+        "status": {
+          "op": "videos.getVideosOperation",
+          "idArg": "interactionId",
+          "statusPath": "state",
+          "done": ["SUCCEEDED"],
+          "failed": ["FAILED"]
+        },
+        "cancel": {
+          "op": "interactions.cancel",
+          "idArg": "id"
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Gemini Omni video model: gemini-omni-1.2-flash. Defaults to \"gemini-omni-1.2-flash\"."
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "The video to generate, or the change to make to one"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "Images to animate or keep to. Two images with a prompt that says so are the first and last frame"
+          },
+          {
+            "key": "previousInteractionId",
+            "optional": true,
+            "type": "string",
+            "description": "Edit or extend a video generated before: the interactionId it had"
+          },
+          {
+            "key": "videoUri",
+            "optional": true,
+            "type": "string",
+            "description": "Edit or extend a video of your own, at most 15 seconds: the uri files.upload returned, once the file is ACTIVE"
+          },
+          {
+            "key": "aspectRatio",
+            "optional": true,
+            "type": "16:9 | 9:16",
+            "description": "Default 16:9"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "360p | 720p | 1080p | 4k",
+            "description": "Default 720p. Google charges more for a higher one"
+          },
+          {
+            "key": "durationSeconds",
+            "optional": true,
+            "type": "number",
+            "description": "3 to 15, default 10. At most 10 when extending a video"
+          },
+          {
+            "key": "task",
+            "optional": true,
+            "type": "text_to_video | image_to_video | reference_to_video | edit | extend",
+            "description": "Leave out unless the prompt alone picks the wrong one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interactionId",
+            "optional": false,
+            "type": "string",
+            "description": "Pass to videos.getVideosOperation or videos.waitForVideo, or as previousInteractionId to edit the video"
           },
           {
             "key": "state",
             "optional": false,
             "type": "RUNNING | SUCCEEDED | FAILED",
-            "description": "RUNNING until the operation is done; then SUCCEEDED with a generated video, or FAILED with an error or no video"
+            "description": "RUNNING until it ends; then SUCCEEDED with a video, or FAILED with an error or no video"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "Google's own status"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "What the model said, often why there is no video"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ code?: string, message?: string }[]"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ total_input_tokens?: number, total_output_tokens?: number, total_thought_tokens?: number, total_cached_tokens?: number, total_tokens?: number }"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gemini.api.videos.getVideosOperation",
+      "shortPath": "videos.getVideosOperation",
+      "description": "Where a video generation stands: state RUNNING, SUCCEEDED or FAILED. videos.waitForVideo waits for it and returns the file",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interactionId",
+            "optional": false,
+            "type": "string",
+            "description": "The interactionId videos.generateVideos returned"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interactionId",
+            "optional": false,
+            "type": "string",
+            "description": "Pass to videos.getVideosOperation or videos.waitForVideo, or as previousInteractionId to edit the video"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "RUNNING | SUCCEEDED | FAILED",
+            "description": "RUNNING until it ends; then SUCCEEDED with a video, or FAILED with an error or no video"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string",
+            "description": "Google's own status"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "What the model said, often why there is no video"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ code?: string, message?: string }[]"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ total_input_tokens?: number, total_output_tokens?: number, total_thought_tokens?: number, total_cached_tokens?: number, total_tokens?: number }"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string"
           }
         ]
       }
@@ -378,16 +1480,16 @@
     {
       "path": "gemini.api.videos.waitForVideo",
       "shortPath": "videos.waitForVideo",
-      "description": "Poll a Veo video generation operation until it completes and return the generated video. On Corsair up to about 700 KB comes back inline and a larger video comes back as fileId, a Files id; without a host that keeps files the video comes back inline up to 100 MB, or contentOmitted.",
+      "description": "Wait for a video generation to end and return the video. On Corsair up to about 700 KB comes back inline and a larger video comes back as fileId, a Files id; without a host that keeps files the video comes back inline up to 100 MB, or contentOmitted.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "operationName",
+            "key": "interactionId",
             "optional": false,
             "type": "string",
-            "description": "The operation name returned by GEMINI_GENERATE_VIDEOS"
+            "description": "The interactionId videos.generateVideos returned"
           },
           {
             "key": "pollIntervalMs",
@@ -407,7 +1509,7 @@
         "kind": "object",
         "fields": [
           {
-            "key": "operationName",
+            "key": "interactionId",
             "optional": false,
             "type": "string"
           },
@@ -424,7 +1526,7 @@
           {
             "key": "error",
             "optional": true,
-            "type": "{ code?: number, message?: string }"
+            "type": "{ code?: string, message?: string }"
           }
         ]
       }

@@ -1,0 +1,1803 @@
+{
+  "id": "drupal",
+  "displayName": "Drupal",
+  "description": "Read and publish Drupal content, manage relationships and upload files with Drupal core JSON:API.",
+  "npmPackageName": "@corsair-dev/drupal",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 28,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "server_url",
+        "username"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "server_url"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "server_url": {
+        "required": true,
+        "label": "Drupal home URL including any installation path",
+        "example": "https://cms.example.org"
+      },
+      "username": {
+        "required": true,
+        "label": "Drupal username",
+        "placeholder": "editor"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Drupal password",
+        "placeholder": "••••••••"
+      }
+    },
+    "check": {
+      "op": "site.discover",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "drupal.api.comments.get",
+      "shortPath": "comments.get",
+      "description": "Get one comment by UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "resourceVersion",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "Browse comments with filters, includes and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.files.get",
+      "shortPath": "files.get",
+      "description": "Get one file by UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "resourceVersion",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.files.list",
+      "shortPath": "files.list",
+      "description": "Browse files with filters, includes and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a file for later use in a new resource, without editing an existing entity.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.files.uploadToEntity",
+      "shortPath": "files.uploadToEntity",
+      "description": "Upload a file and update the live entity field.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.media.get",
+      "shortPath": "media.get",
+      "description": "Get one media by UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "resourceVersion",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.media.list",
+      "shortPath": "media.list",
+      "description": "Browse media with filters, includes and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.nodes.createDraft",
+      "shortPath": "nodes.createDraft",
+      "description": "Create an unpublished node without changing access or existing content.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ value: string, format: string, summary?: string }"
+          },
+          {
+            "key": "moderationState",
+            "optional": true,
+            "type": "draft"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.nodes.get",
+      "shortPath": "nodes.get",
+      "description": "Get one node by UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "resourceVersion",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.nodes.list",
+      "shortPath": "nodes.list",
+      "description": "Browse nodes with filters, includes and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.nodes.publish",
+      "shortPath": "nodes.publish",
+      "description": "Publish a node by UUID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moderationState",
+            "optional": true,
+            "type": "published"
+          },
+          {
+            "key": "bundle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | { data: { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null } | null, included?: { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null, links?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null } | { meta: Record<string, JsonValue>, data?: never } | { links: Record<string, JsonValue>, data?: never }"
+      }
+    },
+    {
+      "path": "drupal.api.nodes.unpublish",
+      "shortPath": "nodes.unpublish",
+      "description": "Take the default revision offline. Use an unpublished default state such as archived for Editorial. A draft leaves the published page live. Check livePublished after the update.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moderationState",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bundle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "receipt",
+            "optional": false,
+            "type": "null | { data: { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null } | null, included?: { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null, links?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null } | { meta: Record<string, JsonValue>, data?: never } | { links: Record<string, JsonValue>, data?: never }"
+          },
+          {
+            "key": "livePublished",
+            "optional": false,
+            "type": "boolean | null"
+          },
+          {
+            "key": "publicationCheck",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.relationships.add",
+      "shortPath": "relationships.add",
+      "description": "Append links to a to-many field.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string | virtual, meta?: Record<string, JsonValue> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { type: string, id: string | virtual | missing } | { type: string, id: string | virtual | missing }[] | null, included?: { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null, links?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null } | null | { meta: Record<string, JsonValue>, data?: never } | { links: Record<string, JsonValue>, data?: never }"
+      }
+    },
+    {
+      "path": "drupal.api.relationships.get",
+      "shortPath": "relationships.get",
+      "description": "Read linkage identifiers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "resourceVersion",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string | virtual | missing } | { type: string, id: string | virtual | missing }[] | null"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.relationships.related",
+      "shortPath": "relationships.related",
+      "description": "Read the related entities themselves.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.relationships.remove",
+      "shortPath": "relationships.remove",
+      "description": "Remove links from a to-many relationship without deleting the linked entities.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string | virtual, meta?: Record<string, JsonValue> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { type: string, id: string | virtual | missing } | { type: string, id: string | virtual | missing }[] | null, included?: { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null, links?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null } | null | { meta: Record<string, JsonValue>, data?: never } | { links: Record<string, JsonValue>, data?: never }"
+      }
+    },
+    {
+      "path": "drupal.api.relationships.replace",
+      "shortPath": "relationships.replace",
+      "description": "Replace a relationship, or clear a to-one relationship with null.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string | virtual, meta?: Record<string, JsonValue> } | { type: string, id: string | virtual, meta?: Record<string, JsonValue> }[] | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { type: string, id: string | virtual | missing } | { type: string, id: string | virtual | missing }[] | null, included?: { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null, links?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null } | null | { meta: Record<string, JsonValue>, data?: never } | { links: Record<string, JsonValue>, data?: never }"
+      }
+    },
+    {
+      "path": "drupal.api.resources.create",
+      "shortPath": "resources.create",
+      "description": "Create a resource. This can publish content or grant access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "relationships",
+            "optional": true,
+            "type": "Record<string, { data: { type: string, id: string | virtual, meta?: Record<string, JsonValue> } | { type: string, id: string | virtual, meta?: Record<string, JsonValue> }[] | null }>"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.resources.delete",
+      "shortPath": "resources.delete",
+      "description": "Delete an entity and all its translations.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | { data: { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null } | null, included?: { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null, links?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null } | { meta: Record<string, JsonValue>, data?: never } | { links: Record<string, JsonValue>, data?: never }"
+      }
+    },
+    {
+      "path": "drupal.api.resources.get",
+      "shortPath": "resources.get",
+      "description": "Fetch a resource by UUID, optionally including related entities or a revision.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "resourceVersion",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.resources.list",
+      "shortPath": "resources.list",
+      "description": "Filter, sort and page through a resource collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.resources.update",
+      "shortPath": "resources.update",
+      "description": "Update fields or replace relationships. This can publish content or grant access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "relationships",
+            "optional": true,
+            "type": "Record<string, { data: { type: string, id: string | virtual, meta?: Record<string, JsonValue> } | { type: string, id: string | virtual, meta?: Record<string, JsonValue> }[] | null }>"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | { data: { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null } | null, included?: { type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null, links?: Record<string, JsonValue> | null, meta?: Record<string, JsonValue> | null } | { meta: Record<string, JsonValue>, data?: never } | { links: Record<string, JsonValue>, data?: never }"
+      }
+    },
+    {
+      "path": "drupal.api.site.discover",
+      "shortPath": "site.discover",
+      "description": "List resource links and verify the signed-in Drupal user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ links: { me: { meta: { id: string }, href?: string } } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.terms.get",
+      "shortPath": "terms.get",
+      "description": "Get one taxonomy term by UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "resourceVersion",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.terms.list",
+      "shortPath": "terms.list",
+      "description": "Browse terms with filters, includes and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get one user by UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "resourceVersion",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drupal.api.users.list",
+      "shortPath": "users.list",
+      "description": "Browse users with filters, includes and pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "langCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "{ type: string, id: string, attributes?: Record<string, JsonValue> | null, relationships?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

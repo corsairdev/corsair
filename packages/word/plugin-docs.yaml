@@ -1,0 +1,60 @@
+displayName: Word
+description: Create, read and edit Word documents in OneDrive through Microsoft Graph, with formatting kept.
+domain: graph.microsoft.com
+recommendedAuth: oauth_2
+category: docs
+overviewNote: |
+  Microsoft Graph has no API for what is inside a Word document, so this plugin downloads the .docx from OneDrive, edits it, and saves it back. Text you replace keeps its formatting, a match may span formatting changes, and everything the edit does not touch stays as it was.
+
+  Read a document first: documents.read returns its paragraphs and tables numbered in reading order, and every edit addresses them by that number. It also returns an eTag; pass it to the edit, and the edit is refused if someone changed the document in between. Saving is conditional too, so an edit never overwrites a change made while it ran. OneDrive keeps every earlier version. documents.read marks a paragraph that holds an image, a field, a footnote, a content control or a section break. documents.updateParagraph and tables.updateCell refuse to remove those (replaceText still changes the words around them). documents.deleteBlocks removes the blocks you name, images included, but won't remove a section break or cut a field such as a table of contents in half.
+
+  New content is Markdown: headings use the document's own heading styles, lists get Word numbering, and tables become Word tables. Documents up to 10 MB are edited; documents.download and documents.exportPdf take documents up to 50 MB. The plugin asks for Files.ReadWrite, the signed-in user's own files, which work and personal accounts can both approve. Documents in SharePoint libraries or shared with you are not reached yet.
+examples:
+  read:
+    path: documents.read
+    title: Read a document
+    args:
+      path: Reports/Q3.docx
+  write:
+    path: documents.fillTemplate
+    title: Fill a template as a new document
+    args:
+      path: Templates/Offer letter.docx
+      values:
+        name: Ana Silva
+        role: Product Designer
+      saveAs:
+        path: Offers/Ana Silva.docx
+apiExamples:
+  documents.list:
+    call: "{ folder: 'Reports' }"
+  documents.read:
+    call: "{ path: 'Reports/Q3.docx' }"
+  documents.create:
+    call: "{ path: 'Reports/Q3 summary.docx', markdown: '# Q3 summary\\n\\nRevenue grew **12%**.\\n\\n- EU up 8%\\n- US up 14%' }"
+  documents.upload:
+    call: "{ file: 'file_abc123', path: 'Contracts/NDA.docx' }"
+  documents.download:
+    call: "{ itemId: 'item-id' }"
+  documents.exportPdf:
+    call: "{ itemId: 'item-id' }"
+  documents.replaceText:
+    call: "{ itemId: 'item-id', find: 'ACME Corp', replace: 'Acme Inc.', eTag: 'etag-from-read' }"
+  documents.fillTemplate:
+    call: "{ path: 'Templates/Offer letter.docx', values: { name: 'Ana Silva', start_date: '2 February' }, saveAs: { path: 'Offers/Ana Silva.docx' } }"
+  documents.insertContent:
+    call: "{ itemId: 'item-id', position: 'after', block: 3, markdown: '## Next steps\\n\\n1. Sign the contract\\n2. Book the kickoff' }"
+  documents.updateParagraph:
+    call: "{ itemId: 'item-id', block: 2, text: 'Revenue grew **14%** this quarter.' }"
+  documents.deleteBlocks:
+    call: "{ itemId: 'item-id', fromBlock: 5, toBlock: 7 }"
+  tables.updateCell:
+    call: "{ itemId: 'item-id', table: 4, row: 1, column: 2, text: '$2.9M' }"
+  tables.addRows:
+    call: "{ itemId: 'item-id', table: 4, rows: [['APAC', '$0.6M', '21%']] }"
+  tables.deleteRows:
+    call: "{ itemId: 'item-id', table: 4, fromRow: 3 }"
+  comments.list:
+    call: "{ itemId: 'item-id' }"
+  comments.add:
+    call: "{ itemId: 'item-id', block: 2, anchorText: '14%', comment: 'Source for this figure?' }"

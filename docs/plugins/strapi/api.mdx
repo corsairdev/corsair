@@ -1,0 +1,1398 @@
+---
+title: "Strapi API reference"
+sidebarTitle: "API"
+description: "API reference for the Strapi plugin in Corsair: every `strapi.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Collections
+
+### create
+
+`collections.create`
+
+Create a document. Publishes unless draft status is supported and requested. Replacing lists removes omitted entries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.strapi.api.collections.create({
+	contentType: 'restaurants',
+	body: {
+		data: { name: 'Bistro' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `locale` | `string` | No | — |
+| `status` | `draft \| published` | No | — |
+| `fields` | `string[]` | No | — |
+| `populate` | `string \| string[] \| Record<string, JsonValue>` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  documentId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  publishedAt?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createDraft
+
+`collections.createDraft`
+
+Save a draft after confirming Draft & Publish is enabled. Check publicationWarning if the setting changes during the write.
+
+**Risk:** `write`
+
+```ts
+await corsair.strapi.api.collections.createDraft({
+	contentType: 'restaurants',
+	body: {
+		data: { name: 'Bistro' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `locale` | `string` | No | — |
+| `fields` | `string[]` | No | — |
+| `populate` | `string \| string[] \| Record<string, JsonValue>` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+| `meta` | `object` | No | — |
+| `publicationWarning` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  documentId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  publishedAt?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`collections.delete`
+
+Delete the selected document. Setting locale to * deletes every translation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.strapi.api.collections.delete({ contentType: 'restaurants', documentId: 'hgv1vny5cebq2l3czil1rpb3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
+| `locale` | `string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`collections.get`
+
+Fetch one document by API ID and document ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.collections.get({ contentType: 'restaurants', documentId: 'hgv1vny5cebq2l3czil1rpb3', status: 'draft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
+| `locale` | `string` | No | — |
+| `status` | `draft \| published` | No | — |
+| `fields` | `string[]` | No | — |
+| `populate` | `string \| string[] \| Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  documentId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  publishedAt?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`collections.list`
+
+List documents with nested filters, sorting, fields and population.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.collections.list({
+	contentType: 'restaurants',
+	filters: {
+		name: { $eq: 'Bistro' },
+	},
+	pagination: { page: 1, pageSize: 10 },
+	populate: ['photos'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `locale` | `string` | No | — |
+| `status` | `draft \| published` | No | — |
+| `fields` | `string[]` | No | — |
+| `populate` | `string \| string[] \| Record<string, JsonValue>` | No | — |
+| `sort` | `string \| string[]` | No | — |
+| `filters` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number,
+  pageSize?: number,
+  withCount?: boolean
+} | {
+  start?: number,
+  limit?: number,
+  withCount?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  documentId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  publishedAt?: string | null,
+  locale?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination: {
+    page?: number,
+    pageSize?: number,
+    total?: number,
+    pageCount?: number,
+    start?: number,
+    limit?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### saveDraft
+
+`collections.saveDraft`
+
+Save a draft after confirming Draft & Publish is enabled. Check publicationWarning if the setting changes during the write.
+
+**Risk:** `write`
+
+```ts
+await corsair.strapi.api.collections.saveDraft({
+	contentType: 'restaurants',
+	documentId: 'hgv1vny5cebq2l3czil1rpb3',
+	body: {
+		data: { name: 'Bistro' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
+| `locale` | `string` | No | — |
+| `fields` | `string[]` | No | — |
+| `populate` | `string \| string[] \| Record<string, JsonValue>` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+| `meta` | `object` | No | — |
+| `publicationWarning` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  documentId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  publishedAt?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`collections.update`
+
+Update a document. Publishes unless draft status is supported and requested. Replacing lists removes omitted entries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.strapi.api.collections.update({
+	contentType: 'restaurants',
+	documentId: 'hgv1vny5cebq2l3czil1rpb3',
+	body: {
+		data: { name: 'Bistro' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `documentId` | `string \| number` | Yes | — |
+| `locale` | `string` | No | — |
+| `status` | `draft \| published` | No | — |
+| `fields` | `string[]` | No | — |
+| `populate` | `string \| string[] \| Record<string, JsonValue>` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  documentId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  publishedAt?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Components
+
+### get
+
+`components.get`
+
+Inspect fields and relations by UID from components.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.components.get({ uid: 'shared.address' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid: string,
+  schema: {
+    displayName?: string,
+    attributes: Record<string, {
+      type: string
+    }>,
+    pluralName?: string,
+    singularName?: string,
+    draftAndPublish?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`components.list`
+
+List components and inspect their fields and UIDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.components.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid: string,
+  schema: {
+    displayName?: string,
+    attributes: Record<string, {
+      type: string
+    }>,
+    pluralName?: string,
+    singularName?: string,
+    draftAndPublish?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Content Types
+
+### get
+
+`contentTypes.get`
+
+Inspect fields and relations by UID from contentTypes.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.contentTypes.get({ uid: 'api::restaurant.restaurant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid: string,
+  schema: {
+    displayName?: string,
+    attributes: Record<string, {
+      type: string
+    }>,
+    pluralName?: string,
+    singularName?: string,
+    draftAndPublish?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`contentTypes.list`
+
+List content types and inspect their fields and UIDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.contentTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `collectionType \| singleType` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid: string,
+  schema: {
+    displayName?: string,
+    attributes: Record<string, {
+      type: string
+    }>,
+    pluralName?: string,
+    singularName?: string,
+    draftAndPublish?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Folders
+
+### get
+
+`folders.get`
+
+Read folder details. Requires Strapi 5.63 or later.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.folders.get({ id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  path?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPage
+
+`folders.listPage`
+
+List a page of folders. Requires Strapi 5.63 or later.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.folders.listPage({
+	pagination: { page: 1, pageSize: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `string \| string[]` | No | — |
+| `filters` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number,
+  pageSize?: number,
+  withCount?: boolean
+} | {
+  start?: number,
+  limit?: number,
+  withCount?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  path?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination: {
+    page?: number,
+    pageSize?: number,
+    total?: number,
+    pageCount?: number,
+    start?: number,
+    limit?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Media
+
+### delete
+
+`media.delete`
+
+Permanently delete the selected media file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.strapi.api.media.delete({ id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `documentId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `mime` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `alternativeText` | `string \| null` | No | — |
+| `caption` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`media.get`
+
+Read file details.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.media.get({ id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `documentId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `mime` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `alternativeText` | `string \| null` | No | — |
+| `caption` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`media.list`
+
+List all media files without pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.media.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | No | — |
+| `populate` | `string \| string[] \| Record<string, JsonValue>` | No | — |
+| `sort` | `string \| string[]` | No | — |
+| `filters` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  documentId?: string | null,
+  name?: string | null,
+  url?: string | null,
+  mime?: string | null,
+  size?: number | null,
+  alternativeText?: string | null,
+  caption?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPage
+
+`media.listPage`
+
+List a page of files on Strapi 5.49 or later. Use media.list on older sites.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.media.listPage({
+	pagination: { page: 1, pageSize: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `string \| string[]` | No | — |
+| `filters` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+| `fields` | `string[]` | No | — |
+| `populate` | `string \| string[] \| Record<string, JsonValue>` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number,
+  pageSize?: number,
+  withCount?: boolean
+} | {
+  start?: number,
+  limit?: number,
+  withCount?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  documentId?: string | null,
+  name?: string | null,
+  url?: string | null,
+  mime?: string | null,
+  size?: number | null,
+  alternativeText?: string | null,
+  caption?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination: {
+    page?: number,
+    pageSize?: number,
+    total?: number,
+    pageCount?: number,
+    start?: number,
+    limit?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replace
+
+`media.replace`
+
+Replace the bytes of the selected file everywhere it is used.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.strapi.api.media.replace({
+	id: 8,
+	body: {
+		file: { base64: 'R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', filename: 'asset.gif', contentType: 'image/gif' },
+		fileInfo: { caption: 'Summer' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  fileInfo?: {
+    name?: string,
+    alternativeText?: string | null,
+    caption?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `documentId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `mime` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `alternativeText` | `string \| null` | No | — |
+| `caption` | `string \| null` | No | — |
+
+
+
+---
+
+### updateInfo
+
+`media.updateInfo`
+
+Edit a file name, alternative text or caption. Send an empty string to clear a caption or alternative text.
+
+**Risk:** `write`
+
+```ts
+await corsair.strapi.api.media.updateInfo({
+	id: 8,
+	body: {
+		fileInfo: { caption: 'Summer' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fileInfo: {
+    name?: string,
+    alternativeText?: string,
+    caption?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `documentId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `mime` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `alternativeText` | `string \| null` | No | — |
+| `caption` | `string \| null` | No | — |
+
+
+
+---
+
+### upload
+
+`media.upload`
+
+Upload a media file. Set folder to a folder ID or null for the library root. Omit it for API Uploads. Older versions may ignore folder. Use 5.68 or later for folder placement.
+
+**Risk:** `write`
+
+```ts
+await corsair.strapi.api.media.upload({
+	body: {
+		file: { base64: 'R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', filename: 'asset.gif', contentType: 'image/gif' },
+		fileInfo: { caption: 'Summer' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  folder?: number | null,
+  fileInfo?: {
+    name?: string,
+    alternativeText?: string | null,
+    caption?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  documentId?: string | null,
+  name?: string | null,
+  url?: string | null,
+  mime?: string | null,
+  size?: number | null,
+  alternativeText?: string | null,
+  caption?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Singles
+
+### delete
+
+`singles.delete`
+
+Delete the selected document. Setting locale to * deletes every translation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.strapi.api.singles.delete({ contentType: 'homepage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `locale` | `string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`singles.get`
+
+Fetch one document by API ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.strapi.api.singles.get({ contentType: 'homepage', status: 'draft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `locale` | `string` | No | — |
+| `status` | `draft \| published` | No | — |
+| `fields` | `string[]` | No | — |
+| `populate` | `string \| string[] \| Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  documentId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  publishedAt?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upsert
+
+`singles.upsert`
+
+Upsert a document. Publishes unless draft status is supported and requested. Replacing lists removes omitted entries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.strapi.api.singles.upsert({
+	contentType: 'homepage',
+	body: {
+		data: { name: 'Bistro' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | — |
+| `locale` | `string` | No | — |
+| `status` | `draft \| published` | No | — |
+| `fields` | `string[]` | No | — |
+| `populate` | `string \| string[] \| Record<string, JsonValue>` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  documentId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  publishedAt?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

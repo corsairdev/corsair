@@ -1,0 +1,372 @@
+---
+title: "Aikido Security API: Tasks"
+sidebarTitle: "Tasks"
+description: "Aikido Security API reference for Tasks: 9 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getIssueGroupTasks
+
+`tasks.getIssueGroupTasks`
+
+Returns the tasks related to an issue group Requires issues:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.tasks.getIssueGroupTasks({ issue_group_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_group_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## getProjectMapping
+
+`tasks.getProjectMapping`
+
+Get project mapping Requires task_tracking:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.tasks.getProjectMapping({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `number \| string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## getProjects
+
+`tasks.getProjects`
+
+List task tracking projects Requires task_tracking:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.tasks.getProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `number \| string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## getTasks
+
+`tasks.getTasks`
+
+List tasks live from the integrated task tracker Requires task_tracking:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.tasks.getTasks({ project_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| string` | Yes | — |
+| `search` | `string` | No | — |
+| `integration_id` | `number \| string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## linkTaskToIssueGroup
+
+`tasks.linkTaskToIssueGroup`
+
+Link existing task to issue group Requires task_tracking:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.tasks.linkTaskToIssueGroup({
+	body: {
+		issue_group_id: 1,
+		task_id: '10123',
+		project_id: '10000',
+		scope: 'repo',
+		scope_id: 11111,
+		integration_id: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  issue_group_id: number | string,
+  task_id: number | string,
+  project_id: number | string,
+  scope?: string,
+  scope_id?: number | string,
+  integration_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTaskTrackingIntegrations
+
+`tasks.listTaskTrackingIntegrations`
+
+List task tracking integrations Requires task_tracking:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.tasks.listTaskTrackingIntegrations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## mapReposToProject
+
+`tasks.mapReposToProject`
+
+Map code repo to task tracking projects. Make sure the mapping mode is set to 'repos' in the task tracker settings. Requires task_tracking:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.tasks.mapReposToProject({
+	body: {
+		project_repos_map: {
+			10000: [1, 2, 3],
+			10001: [4, 6],
+		},
+		integration_id: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  project_repos_map: Record<string, (number | string)[]>,
+  integration_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## mapTeamsToProject
+
+`tasks.mapTeamsToProject`
+
+Map teams to task tracking projects. Make sure the mapping mode is set to 'teams' in the task tracker settings. Requires task_tracking:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.tasks.mapTeamsToProject({
+	body: {
+		project_teams_map: {
+			10000: [1, 2, 3],
+			10001: [4, 6],
+		},
+		integration_id: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  project_teams_map: Record<string, (number | string)[]>,
+  integration_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unlinkTaskFromIssueGroup
+
+`tasks.unlinkTaskFromIssueGroup`
+
+Removes the link between a task and an issue group. Requires task_tracking:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.tasks.unlinkTaskFromIssueGroup({
+	body: { issue_group_id: 1, task_id: 42 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  issue_group_id: number | string,
+  task_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,264 @@
+---
+title: "Kraken API: Strategies"
+sidebarTitle: "Strategies"
+description: "Kraken API reference for Strategies: 5 `kraken.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kraken API reference](/plugins/kraken/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addStrategy
+
+`strategies.addStrategy`
+
+Create a new algorithmic strategy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.strategies.addStrategy({
+	symbol: 'BTC/USD',
+	asset_class: 'forex',
+	strategy_type: 'twap',
+	side: 'buy',
+	volume: '1.5',
+	ordertype: 'limit',
+	price: '67000.0',
+	expiretm: '+3600',
+	validate: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `strategy_type` | `twap` | Yes | — |
+| `symbol` | `string` | Yes | — |
+| `asset_class` | `forex` | Yes | — |
+| `validate` | `boolean` | No | — |
+| `side` | `buy \| sell` | Yes | — |
+| `volume` | `string` | Yes | — |
+| `ordertype` | `market \| limit` | Yes | — |
+| `price` | `string` | No | — |
+| `starttm` | `string` | No | — |
+| `expiretm` | `string` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    strategy_id?: string | number | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelStrategy
+
+`strategies.cancelStrategy`
+
+Cancel a `pending` or `open` strategy by `strategy_id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.strategies.cancelStrategy({ strategy_id: 'ASMBA64-R23M2-J7JRJV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `strategy_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    strategy_id?: string | number | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getClosedStrategies
+
+`strategies.getClosedStrategies`
+
+Retrieve strategies in a terminal state (`closed`, `expired` or `cancelled`) as an ordered array in `result.closed`.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.strategies.getClosedStrategies({
+	strategy_type: 'twap',
+	status: 'cancelled',
+	start: 1781100000,
+	end: 1781200000,
+	query_time_mode: 'close',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_class` | `forex \| tokenized_asset \| synthetic_pair` | No | — |
+| `strategy_type` | `twap` | No | — |
+| `status` | `closed \| expired \| cancelled` | No | — |
+| `start` | `number` | No | — |
+| `end` | `number` | No | — |
+| `query_time_mode` | `open \| close \| both` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    closed?: {
+      strategy_id?: JsonValue | null,
+      status?: JsonValue | null,
+      reason?: JsonValue | null,
+      details?: JsonValue | null
+    }[] | null,
+    next_cursor?: string | null
+  },
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOpenStrategies
+
+`strategies.getOpenStrategies`
+
+List active algorithmic strategies.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.strategies.getOpenStrategies({ strategy_type: 'twap' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `strategy_type` | `twap` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    open?: Record<string, {
+      strategy_id?: JsonValue | null,
+      status?: JsonValue | null,
+      reason?: JsonValue | null,
+      details?: JsonValue | null
+    }> | null
+  },
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryStrategies
+
+`strategies.queryStrategies`
+
+Retrieve specific strategies by `strategy_ids`, a comma delimited list.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.strategies.queryStrategies({ strategy_ids: 'ASPBVCI-6MKBA-QE4VF6,ASMBA64-R23M2-J7JRJV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `strategy_ids` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: {
+    strategies?: Record<string, {
+      strategy_id?: JsonValue | null,
+      status?: JsonValue | null,
+      reason?: JsonValue | null,
+      details?: JsonValue | null
+    }> | null
+  },
+  error?: string[] | null
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

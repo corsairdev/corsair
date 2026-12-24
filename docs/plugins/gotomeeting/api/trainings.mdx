@@ -1,0 +1,552 @@
+---
+title: "GoTo Meeting API: Trainings"
+sidebarTitle: "Trainings"
+description: "GoTo Meeting API reference for Trainings: 13 `gotomeeting.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoTo Meeting API reference](/plugins/gotomeeting/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`trainings.cancel`
+
+Cancel the entire training and its sessions for all registrants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.trainings.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `trainingKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`trainings.create`
+
+Schedule a training. Adding other organizers grants them access and can notify them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.trainings.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  timeZone: string,
+  times: {
+    startDate: string,
+    endDate: string
+  }[],
+  registrationSettings?: {
+    disableConfirmationEmail: boolean,
+    disableWebRegistration: boolean
+  },
+  organizers?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number \| "" \| null`
+
+
+---
+
+## get
+
+`trainings.get`
+
+Uses the organizer key and training key to retrieve information on a scheduled training.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainings.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `trainingKey` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trainingId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `times` | `object[] \| null` | No | — |
+| `organizers` | `object[] \| null` | No | — |
+| `creatorKey` | `string \| number \| null` | No | — |
+| `registrationSettings` | `object \| null` | No | — |
+| `trainingKey` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="times full type">
+
+```text
+{
+  startDate?: string | null,
+  endDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="organizers full type">
+
+```text
+{
+  organizerKey?: string | number | null,
+  email?: string | null,
+  givenName?: string | null,
+  surname?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="registrationSettings full type">
+
+```text
+{
+  disableConfirmationEmail?: boolean | string | null,
+  disableWebRegistration?: boolean | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHostUrl
+
+`trainings.getHostUrl`
+
+Issue a private host URL that starts training without a login. Anyone with it can host.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.trainings.getHostUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trainingKey` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostURL` | `string \| null` | No | — |
+
+
+
+---
+
+## getManageUrl
+
+`trainings.getManageUrl`
+
+Retrieves a direct URL to the admin portal for a specific training.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainings.getManageUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `trainingKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getStartUrl
+
+`trainings.getStartUrl`
+
+Retrieves a URL that can be used to start a training.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainings.getStartUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `trainingKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## list
+
+`trainings.list`
+
+Retrieves all scheduled trainings for a given organizer.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainings.list({ organizerKey: '710161738256079372' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  trainingId?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  timeZone?: string | null,
+  times?: {
+    startDate?: string | null,
+    endDate?: string | null
+  }[] | null,
+  organizers?: {
+    organizerKey?: string | number | null,
+    email?: string | null,
+    givenName?: string | null,
+    surname?: string | null
+  }[] | null,
+  creatorKey?: string | number | null,
+  registrationSettings?: {
+    disableConfirmationEmail?: boolean | string | null,
+    disableWebRegistration?: boolean | string | null
+  } | null,
+  trainingKey?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## organizers
+
+`trainings.organizers`
+
+Retrieves organizer details for a specific training.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.trainings.organizers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `trainingKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  organizerKey?: string | number | null,
+  email?: string | null,
+  givenName?: string | null,
+  surname?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceOrganizers
+
+`trainings.replaceOrganizers`
+
+Replace the full organizer list on a multi-user account with sharing enabled. The scheduling organizer must stay. Omitted organizers lose access. notifyOrganizers sends an email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.trainings.replaceOrganizers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `trainingKey` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organizers: (number | string)[],
+  notifyOrganizers?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## schedule
+
+`trainings.schedule`
+
+Schedule training for the current organizer without inviting others or changing registration settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.gotomeeting.api.trainings.schedule({
+	organizerKey: '710161738256079372',
+	body: {
+		name: 'Product training',
+		timeZone: 'America/New_York',
+		times: [{ startDate: '2027-02-01T15:00:00Z', endDate: '2027-02-01T16:00:00Z' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  timeZone: string,
+  times: {
+    startDate: string,
+    endDate: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number \| "" \| null`
+
+
+---
+
+## updateDetails
+
+`trainings.updateDetails`
+
+Edit the training name and description. Include the existing description to keep it.
+
+**Risk:** `write`
+
+```ts
+await corsair.gotomeeting.api.trainings.updateDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `trainingKey` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateRegistration
+
+`trainings.updateRegistration`
+
+Change who can register and whether confirmation emails are sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.trainings.updateRegistration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `trainingKey` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  disableConfirmationEmail: boolean,
+  disableWebRegistration: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateTimes
+
+`trainings.updateTimes`
+
+Replace the session schedule. Supply every session to keep. notifyTrainers and notifyRegistrants send email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gotomeeting.api.trainings.updateTimes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `trainingKey` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  timeZone: string,
+  times: {
+    startDate: string,
+    endDate: string
+  }[],
+  notifyRegistrants?: boolean,
+  notifyTrainers?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifiedRegistrants` | `number \| null` | No | — |
+| `notifiedTrainers` | `number \| null` | No | — |
+
+
+
+---
+

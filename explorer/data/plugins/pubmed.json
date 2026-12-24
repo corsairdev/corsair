@@ -1,0 +1,383 @@
+{
+  "id": "pubmed",
+  "displayName": "PubMed",
+  "description": "Find PubMed citations, read abstracts and follow links to related research using NCBI E-utilities.",
+  "npmPackageName": "@corsair-dev/pubmed",
+  "authTypes": [],
+  "counts": {
+    "api": 9,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "publicdata",
+  "auth": [],
+  "api": [
+    {
+      "path": "pubmed.api.articles.exportText",
+      "shortPath": "articles.exportText",
+      "description": "Read plain-text abstracts, MEDLINE records or a list of identifiers for up to 200 PMIDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "rettype",
+            "optional": false,
+            "type": "abstract | medline | uilist"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "pubmed.api.articles.fetch",
+      "shortPath": "articles.fetch",
+      "description": "Retrieve complete PubMed citation XML with author information and available abstracts. Journal full text is excluded. Fetch smaller batches if the XML would exceed the 1,000,000-byte Corsair Cloud result limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "WebEnv",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query_key",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "retstart",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "retmax",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "pubmed.api.articles.links",
+      "shortPath": "articles.links",
+      "description": "Find related records, citations and links. Each PMID is sent separately to preserve source associations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "db",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cmd",
+            "optional": true,
+            "type": "neighbor | neighbor_score | acheck | ncheck | lcheck | llinks | llinkslib | prlinks"
+          },
+          {
+            "key": "linkname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "term",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "datetype",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reldate",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mindate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxdate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linksets",
+            "optional": false,
+            "type": "{ dbfrom: string, ids?: (string | number)[], linksetdbs?: { dbto: string, linkname: string, links: (string | number | { id: string | number, score: number })[] }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pubmed.api.articles.match",
+      "shortPath": "articles.match",
+      "description": "Match journal citations to PMIDs. Supply an empty string for an unknown field. Results can indicate ambiguous or missing matches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "citations",
+            "optional": false,
+            "type": "{ journal: string, year: string, volume: string, firstPage: string, author: string, key: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ key: string, match: string }[]"
+      }
+    },
+    {
+      "path": "pubmed.api.articles.search",
+      "shortPath": "articles.search",
+      "description": "Search PubMed by term and filters. Use zero-based retstart within the first 10,000 results. With usehistory=y the server retains a temporary result set.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "term",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "retstart",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "retmax",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "datetype",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reldate",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mindate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxdate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "usehistory",
+            "optional": true,
+            "type": "y | n"
+          },
+          {
+            "key": "WebEnv",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query_key",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "esearchresult",
+            "optional": false,
+            "type": "{ count: string | number, retmax: string | number, retstart: string | number, idlist: (string | number)[], querytranslation?: string, webenv?: string, querykey?: string | number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pubmed.api.articles.spell",
+      "shortPath": "articles.spell",
+      "description": "Suggest a spelling correction for a PubMed query. An empty correction means no change was suggested.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "term",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "CorrectedQuery",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pubmed.api.articles.summarize",
+      "shortPath": "articles.summarize",
+      "description": "Read bibliographic summaries by PMID or WebEnv and query_key. For each uid in result.uids, read result[String(uid)] for title, authors, publication date and identifiers or a per-record error.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "WebEnv",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query_key",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "retstart",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "retmax",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ uids: (string | number)[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pubmed.api.database.info",
+      "shortPath": "database.info",
+      "description": "List PubMed search fields, available link names and the database record count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "einforesult",
+            "optional": false,
+            "type": "{ dbinfo: { dbname: string, count: string | number, fieldlist: { name: string, fullname: string }[], linklist: { name: string }[] }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pubmed.api.history.post",
+      "shortPath": "history.post",
+      "description": "Save PMIDs in a temporary NCBI History set. Use QueryKey as query_key alongside WebEnv to fetch the records.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "WebEnv",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "QueryKey",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "WebEnv",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

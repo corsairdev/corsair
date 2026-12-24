@@ -1,0 +1,120 @@
+---
+title: "Plane webhooks"
+sidebarTitle: "Webhooks"
+description: "Plane incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Plane plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/plane/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `cycle`
+  - [`archived`](/plugins/plane/webhooks/cycle#archived) (`cycle.archived`)
+  - [`created`](/plugins/plane/webhooks/cycle#created) (`cycle.created`)
+  - [`deleted`](/plugins/plane/webhooks/cycle#deleted) (`cycle.deleted`)
+  - [`updated`](/plugins/plane/webhooks/cycle#updated) (`cycle.updated`)
+- `milestone`
+  - [`created`](/plugins/plane/webhooks/milestone#created) (`milestone.created`)
+  - [`deleted`](/plugins/plane/webhooks/milestone#deleted) (`milestone.deleted`)
+  - [`updated`](/plugins/plane/webhooks/milestone#updated) (`milestone.updated`)
+- `module`
+  - [`archived`](/plugins/plane/webhooks/module#archived) (`module.archived`)
+  - [`created`](/plugins/plane/webhooks/module#created) (`module.created`)
+  - [`deleted`](/plugins/plane/webhooks/module#deleted) (`module.deleted`)
+  - [`updated`](/plugins/plane/webhooks/module#updated) (`module.updated`)
+- `page`
+  - [`archived`](/plugins/plane/webhooks/page#archived) (`page.archived`)
+  - [`created`](/plugins/plane/webhooks/page#created) (`page.created`)
+  - [`deleted`](/plugins/plane/webhooks/page#deleted) (`page.deleted`)
+  - [`updated`](/plugins/plane/webhooks/page#updated) (`page.updated`)
+- `pageComment`
+  - [`created`](/plugins/plane/webhooks/page-comment#created) (`pageComment.created`)
+  - [`deleted`](/plugins/plane/webhooks/page-comment#deleted) (`pageComment.deleted`)
+  - [`updated`](/plugins/plane/webhooks/page-comment#updated) (`pageComment.updated`)
+- `project`
+  - [`archived`](/plugins/plane/webhooks/project#archived) (`project.archived`)
+  - [`created`](/plugins/plane/webhooks/project#created) (`project.created`)
+  - [`deleted`](/plugins/plane/webhooks/project#deleted) (`project.deleted`)
+  - [`updated`](/plugins/plane/webhooks/project#updated) (`project.updated`)
+- `workItem`
+  - [`archived`](/plugins/plane/webhooks/work-item#archived) (`workItem.archived`)
+  - [`created`](/plugins/plane/webhooks/work-item#created) (`workItem.created`)
+  - [`deleted`](/plugins/plane/webhooks/work-item#deleted) (`workItem.deleted`)
+  - [`updated`](/plugins/plane/webhooks/work-item#updated) (`workItem.updated`)
+- `workItemAttachment`
+  - [`created`](/plugins/plane/webhooks/work-item-attachment#created) (`workItemAttachment.created`)
+  - [`deleted`](/plugins/plane/webhooks/work-item-attachment#deleted) (`workItemAttachment.deleted`)
+  - [`updated`](/plugins/plane/webhooks/work-item-attachment#updated) (`workItemAttachment.updated`)
+- `workItemComment`
+  - [`created`](/plugins/plane/webhooks/work-item-comment#created) (`workItemComment.created`)
+  - [`deleted`](/plugins/plane/webhooks/work-item-comment#deleted) (`workItemComment.deleted`)
+  - [`updated`](/plugins/plane/webhooks/work-item-comment#updated) (`workItemComment.updated`)
+- `workItemDependency`
+  - [`created`](/plugins/plane/webhooks/work-item-dependency#created) (`workItemDependency.created`)
+  - [`deleted`](/plugins/plane/webhooks/work-item-dependency#deleted) (`workItemDependency.deleted`)
+- `workItemLink`
+  - [`created`](/plugins/plane/webhooks/work-item-link#created) (`workItemLink.created`)
+  - [`deleted`](/plugins/plane/webhooks/work-item-link#deleted) (`workItemLink.deleted`)
+  - [`updated`](/plugins/plane/webhooks/work-item-link#updated) (`workItemLink.updated`)
+- `workItemPageLink`
+  - [`created`](/plugins/plane/webhooks/work-item-page-link#created) (`workItemPageLink.created`)
+  - [`deleted`](/plugins/plane/webhooks/work-item-page-link#deleted) (`workItemPageLink.deleted`)
+- `workItemRelation`
+  - [`created`](/plugins/plane/webhooks/work-item-relation#created) (`workItemRelation.created`)
+  - [`deleted`](/plugins/plane/webhooks/work-item-relation#deleted) (`workItemRelation.deleted`)
+- `workItemVote`
+  - [`created`](/plugins/plane/webhooks/work-item-vote#created) (`workItemVote.created`)
+  - [`deleted`](/plugins/plane/webhooks/work-item-vote#deleted) (`workItemVote.deleted`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Plane has 43 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Cycle | 4 | [Cycle](/plugins/plane/webhooks/cycle) |
+| Milestone | 3 | [Milestone](/plugins/plane/webhooks/milestone) |
+| Module | 4 | [Module](/plugins/plane/webhooks/module) |
+| Page | 4 | [Page](/plugins/plane/webhooks/page) |
+| Page Comment | 3 | [Page Comment](/plugins/plane/webhooks/page-comment) |
+| Project | 4 | [Project](/plugins/plane/webhooks/project) |
+| Work Item | 4 | [Work Item](/plugins/plane/webhooks/work-item) |
+| Work Item Attachment | 3 | [Work Item Attachment](/plugins/plane/webhooks/work-item-attachment) |
+| Work Item Comment | 3 | [Work Item Comment](/plugins/plane/webhooks/work-item-comment) |
+| Work Item Dependency | 2 | [Work Item Dependency](/plugins/plane/webhooks/work-item-dependency) |
+| Work Item Link | 3 | [Work Item Link](/plugins/plane/webhooks/work-item-link) |
+| Work Item Page Link | 2 | [Work Item Page Link](/plugins/plane/webhooks/work-item-page-link) |
+| Work Item Relation | 2 | [Work Item Relation](/plugins/plane/webhooks/work-item-relation) |
+| Work Item Vote | 2 | [Work Item Vote](/plugins/plane/webhooks/work-item-vote) |

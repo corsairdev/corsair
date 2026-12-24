@@ -1,0 +1,87 @@
+displayName: Evernote
+domain: evernote.com
+category: docs
+description: "Search and manage notes, tasks, notebooks, tags and spaces through the official Evernote MCP server."
+recommendedAuth: oauth_2
+
+authInstructions:
+  oauth_2: "For your own app, register the Hub callback with Evernote and save just the public client ID in Hub once its Evernote provider is enabled. Evernote issues no secret. Self-hosted SDK apps must handle the PKCE callback and call exchangeEvernoteCode themselves."
+  managed: "Managed sign-in requires a registered Corsair client and an Evernote entry in Hub. Until then, use a custom SDK callback."
+overviewNote: |
+  Connect a supported paid Evernote account through the [official MCP server](https://dev.evernote.com/mcp). The server is in beta. Free accounts do not have access. Sign in using OAuth with PKCE. The application must support [dynamic client registration](https://dev.evernote.com/mcp/authentication) at `https://accounts.evernote.com/auth/register` with a public client, an HTTPS callback or HTTP loopback and token endpoint authentication method `none`. Store the returned client ID. This plugin does not register an app.
+
+  **Your own app in Hub.** Use `evernote({authType: 'oauth_2'})`. Once Hub enables its Evernote provider, register the exact callback URL shown in Hub and enter only the returned client ID in Hub. Evernote issues no secret. Hub handles PKCE and token exchange. Leave the local integration credentials unset for this connection. The connect-link example below depends on that provider.
+
+  **Self-hosted SDK without Hub.** The SDK’s standard OAuth connect link and callback require a client secret, so implement the public-client flow yourself. Register your own callback and use `evernote({authType: 'oauth_2'})`. Redirect to `https://accounts.evernote.com/auth/authorize` with the registered client ID and redirect URI, response type `code`, state, an S256 PKCE challenge, the requested scopes and resource `https://mcp.evernote.com`. Verify state in the callback and call `exchangeEvernoteCode(redirectUri, clientId, code, verifier)` from `@corsair-dev/evernote`. Save `client_id` on the integration and `access_token`, `refresh_token` and `expires_at` (current Unix seconds plus `expires_in`) on the account. The SDK credential check can report `missing_integration` because it expects a secret. Check the saved grant with `notes.search`.
+
+  Request `read` for search and retrieval, `create` for new records, `write` for changes and attachments, and `delete` to trash notes or remove tasks.
+
+  Tool replies keep MCP `content` and any `structuredContent`. Find a note with `notes.search`, then use its noteId for `notes.get`. Page with startIndex and maxResults. For tasks send nextCursor as cursor. Use `tasks.search` for individual accounts and `tasks.searchAssigned` for business accounts.
+
+  Create an empty note first, then use `notes.edit` to append an ENML fragment such as `<p>Hello</p>`. To attach a file, call `attachments.upload` and insert the returned en-media tag with `notes.edit`. If a change fails after submission, inspect the note before trying again. The MCP server has no documented signed webhooks.
+examples:
+  read:
+    path: notes.search
+    title: "Find notes with the work tag"
+    args: {"query": "tag:work", "maxResults": 10, "startIndex": 0}
+  write:
+    path: notes.create
+    title: "Create an empty note"
+    args: {"title": "My note"}
+apiExamples:
+  notes.search:
+    args: {"query": "tag:work", "maxResults": 10, "startIndex": 0}
+  notes.semanticSearch:
+    args: {"query": "ideas from the last planning meeting"}
+  notes.get:
+    args: {"noteId": "11111111-1111-4111-8111-111111111111"}
+  notes.create:
+    args: {"title": "My note"}
+  notes.edit:
+    args: {"noteId": "11111111-1111-4111-8111-111111111111", "mode": "append", "content": "<p>Hello</p>"}
+  notes.delete:
+    args: {"noteId": "11111111-1111-4111-8111-111111111111"}
+  notes.restore:
+    args: {"noteId": "11111111-1111-4111-8111-111111111111"}
+  notes.move:
+    args: {"noteIds": ["11111111-1111-4111-8111-111111111111"], "destinationNotebookId": "22222222-2222-4222-8222-222222222222"}
+  notes.updateTags:
+    args: {"noteIds": ["11111111-1111-4111-8111-111111111111"], "tagIdsToAdd": ["33333333-3333-4333-8333-333333333333"]}
+  notebooks.search:
+    args: {"defaultOnly": true}
+  notebooks.create:
+    args: {"name": "Field notes"}
+  notebooks.rename:
+    args: {"notebookId": "22222222-2222-4222-8222-222222222222", "newName": "Field notes"}
+  notebooks.move:
+    args: {"notebookId": "22222222-2222-4222-8222-222222222222", "destinationSpaceId": null}
+  spaces.search:
+    args: {"query": "Design"}
+  spaces.get:
+    args: {"workspaceId": "22222222-2222-4222-8222-222222222222"}
+  spaces.create:
+    args: {"name": "Planning"}
+  spaces.createShared:
+    args: {"name": "Research", "type": "OPEN", "defaultPrivilege": "READ"}
+  tags.search:
+    args: {"query": "work"}
+  tags.create:
+    args: {"name": "work"}
+  tags.edit:
+    args: {"tagId": "33333333-3333-4333-8333-333333333333", "parentId": null}
+  tasks.search:
+    args: {"status": "open", "limit": 10}
+  tasks.searchAssigned:
+    args: {"status": "open"}
+  tasks.get:
+    args: {"taskId": "33333333-3333-4333-8333-333333333333"}
+  tasks.create:
+    args: {"label": "Review draft", "noteId": "11111111-1111-4111-8111-111111111111"}
+  tasks.update:
+    args: {"taskId": "33333333-3333-4333-8333-333333333333", "description": null, "priority": "high"}
+  tasks.setStatus:
+    args: {"taskId": "33333333-3333-4333-8333-333333333333", "status": "completed"}
+  tasks.delete:
+    args: {"taskId": "33333333-3333-4333-8333-333333333333"}
+  attachments.upload:
+    args: {"noteId": "11111111-1111-4111-8111-111111111111", "file": {"base64": "YWJj", "filename": "draft.txt", "contentType": "text/plain"}}

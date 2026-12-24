@@ -1,0 +1,1154 @@
+---
+title: "iCloud Calendar API reference"
+sidebarTitle: "API"
+description: "API reference for iCloud Calendar: every `icloudcalendar.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get the account owner's name, email addresses and phone numbers
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudcalendar.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | Yes | — |
+| `emails` | `string[]` | Yes | Addresses iCloud knows the owner by, the main one first. |
+| `phones` | `string[]` | Yes | — |
+
+
+
+---
+
+## Availability
+
+### get
+
+`availability.get`
+
+Get the busy times in a date range, without event details. Free, cancelled and declined events are left out
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudcalendar.api.availability.get({ from: '2026-01-12', to: '2026-01-17', timeZone: 'America/New_York' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Start of the range: 2026-01-15 or 2026-01-15T09:00:00-05:00. |
+| `to` | `string` | Yes | End of the range, not included. Same forms as from. |
+| `timeZone` | `string` | No | IANA time zone for from and to without an offset, and for the busy times returned. Default: UTC. |
+| `calendarIds` | `string[]` | No | Only these calendars. Default: all of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `busy` | `object[]` | Yes | Busy times, joined where they touch, soonest first. |
+| `problems` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="busy full type">
+
+```text
+{
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+
+<Accordion title="problems full type">
+
+```text
+{
+  calendarId: string,
+  eventId: string | null,
+  reason: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Calendars
+
+### create
+
+`calendars.create`
+
+Add a new, empty calendar
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcalendar.api.calendars.create({ name: 'Travel', color: '#1BADF8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `color` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="calendar full type">
+
+```text
+{
+  id: string,
+  name: string,
+  color: string | null,
+  description: string | null,
+  readOnly: boolean,
+  shared: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`calendars.delete`
+
+Delete a calendar and every event in it. Guests of those events may be told they are cancelled
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudcalendar.api.calendars.delete({ calendarId: 'work' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar id from calendars.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `calendarId` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`calendars.list`
+
+List the calendars in the iCloud account, with their ids, names and colors
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudcalendar.api.calendars.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendars` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="calendars full type">
+
+```text
+{
+  id: string,
+  name: string,
+  color: string | null,
+  description: string | null,
+  readOnly: boolean,
+  shared: boolean,
+  isDefault: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`calendars.update`
+
+Change a calendar's name, color or description
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcalendar.api.calendars.update({ calendarId: 'work', name: 'Office' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar id from calendars.list. |
+| `name` | `string` | No | — |
+| `color` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="calendar full type">
+
+```text
+{
+  id: string,
+  name: string,
+  color: string | null,
+  description: string | null,
+  readOnly: boolean,
+  shared: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Events
+
+### create
+
+`events.create`
+
+Add an event to a calendar, once or repeating. To invite people, call events.invite afterwards
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcalendar.api.events.create({
+	title: 'Stand-up',
+	start: '2026-01-12T09:00:00',
+	end: '2026-01-12T09:15:00',
+	timeZone: 'Europe/Berlin',
+	recurrenceRule: 'FREQ=WEEKLY;BYDAY=MO,WE,FR',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | No | Calendar id from calendars.list. Default: the account's default calendar. |
+| `title` | `string` | Yes | What the event is called. |
+| `start` | `string` | Yes | 2026-01-15T09:30:00 with timeZone, 2026-01-15T09:30:00-05:00, or 2026-01-15 for a whole day. |
+| `end` | `string` | No | Same form as start. For whole days it is the day after the last one. Default: one hour, or one day. |
+| `timeZone` | `string` | No | IANA time zone the event is kept in, for example America/New_York. A repeating event needs it. |
+| `description` | `string \| null` | No | Notes. null clears them. |
+| `location` | `string \| null` | No | Address or room. null clears it. |
+| `url` | `string \| null` | No | A link, such as the call. null clears it. |
+| `recurrenceRule` | `string \| null` | No | iCalendar RRULE, for example FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20261231. null stops repeating. |
+| `alerts` | `number[]` | No | Reminders, in minutes before the start: [10, 1440]. [] removes them. |
+| `showAs` | `busy \| free` | No | Default: busy, or free for a whole day. |
+| `status` | `confirmed \| tentative \| cancelled` | No | — |
+| `uid` | `string` | No | Your own unique id for the event. Sending the same one twice never makes two events. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string,
+  calendarId: string,
+  uid: string | null,
+  etag: string | null,
+  title: string,
+  start: string,
+  end: string,
+  allDay: boolean,
+  timeZone: string | null,
+  description: string | null,
+  location: string | null,
+  url: string | null,
+  status: confirmed | tentative | cancelled,
+  showAs: busy | free,
+  recurrenceRule: string | null,
+  occurrence: string | null,
+  alerts: number[],
+  organizer: {
+    name: string | null,
+    email: string | null,
+    phone: string | null
+  } | null,
+  attendees: {
+    name: string | null,
+    email: string | null,
+    phone: string | null,
+    response: accepted | declined | tentative | needsAction,
+    optional: boolean,
+    self: boolean,
+    notified: boolean | null
+  }[],
+  myResponse: accepted | declined | tentative | needsAction | null,
+  createdAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`events.delete`
+
+Delete an event, its whole series, or one date of it. Guests get a cancellation; deleting an invitation declines it
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudcalendar.api.events.delete({ calendarId: 'home', eventId: '8F37A7A4.ics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar id from calendars.list. |
+| `eventId` | `string` | Yes | Event id from events.list, as it is (it often ends in .ics). |
+| `occurrence` | `string` | No | For a repeating event: the occurrence value from events.list, to change that date only. Leave it out for the whole series. |
+| `etag` | `string` | No | The etag you read with the event. When it changed since, nothing is saved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurrence` | `string \| null` | Yes | — |
+
+
+
+---
+
+### export
+
+`events.export`
+
+Get an event as an .ics file, to hand to another app
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudcalendar.api.events.export({ calendarId: 'home', eventId: '8F37A7A4.ics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar id from calendars.list. |
+| `eventId` | `string` | Yes | Event id from events.list, as it is (it often ends in .ics). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### get
+
+`events.get`
+
+Get one event, or one date of a repeating event
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudcalendar.api.events.get({ calendarId: 'home', eventId: '8F37A7A4.ics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar id from calendars.list. |
+| `eventId` | `string` | Yes | Event id from events.list, as it is (it often ends in .ics). |
+| `occurrence` | `string` | No | For a repeating event: the occurrence value from events.list, to change that date only. Leave it out for the whole series. |
+| `timeZone` | `string` | No | IANA time zone for the times returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string,
+  calendarId: string,
+  uid: string | null,
+  etag: string | null,
+  title: string,
+  start: string,
+  end: string,
+  allDay: boolean,
+  timeZone: string | null,
+  description: string | null,
+  location: string | null,
+  url: string | null,
+  status: confirmed | tentative | cancelled,
+  showAs: busy | free,
+  recurrenceRule: string | null,
+  occurrence: string | null,
+  alerts: number[],
+  organizer: {
+    name: string | null,
+    email: string | null,
+    phone: string | null
+  } | null,
+  attendees: {
+    name: string | null,
+    email: string | null,
+    phone: string | null,
+    response: accepted | declined | tentative | needsAction,
+    optional: boolean,
+    self: boolean,
+    notified: boolean | null
+  }[],
+  myResponse: accepted | declined | tentative | needsAction | null,
+  createdAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### import
+
+`events.import`
+
+Add the events of an .ics file to a calendar. Guest lists and email alerts are left out, so nobody is emailed
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcalendar.api.events.import({ calendarId: 'home', file: 'https://example.com/flight.ics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar id from calendars.list. |
+| `file` | `string \| object` | Yes | An .ics file: a public URL to it, or &#123;base64, filename&#125;. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imported` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="imported full type">
+
+```text
+{
+  eventId: string,
+  title: string
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  title: string,
+  reason: string,
+  eventId: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### invite
+
+`events.invite`
+
+Add guests to an event. iCloud emails each one an invitation, and notified on each guest says whether it could
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudcalendar.api.events.invite({
+	calendarId: 'home',
+	eventId: '8F37A7A4.ics',
+	guests: [{ email: 'bo@example.org', name: 'Bo Li' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar id from calendars.list. |
+| `eventId` | `string` | Yes | Event id from events.list, as it is (it often ends in .ics). |
+| `guests` | `object[]` | Yes | — |
+| `etag` | `string` | No | The etag you read with the event. When it changed since, nothing is saved. |
+
+<AccordionGroup>
+<Accordion title="guests full type">
+
+```text
+{
+  email: string,
+  name?: string,
+  optional?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | — |
+| `invited` | `number` | Yes | How many guests are new on the event. Whether each could be told is in attendees, under notified. |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string,
+  calendarId: string,
+  uid: string | null,
+  etag: string | null,
+  title: string,
+  start: string,
+  end: string,
+  allDay: boolean,
+  timeZone: string | null,
+  description: string | null,
+  location: string | null,
+  url: string | null,
+  status: confirmed | tentative | cancelled,
+  showAs: busy | free,
+  recurrenceRule: string | null,
+  occurrence: string | null,
+  alerts: number[],
+  organizer: {
+    name: string | null,
+    email: string | null,
+    phone: string | null
+  } | null,
+  attendees: {
+    name: string | null,
+    email: string | null,
+    phone: string | null,
+    response: accepted | declined | tentative | needsAction,
+    optional: boolean,
+    self: boolean,
+    notified: boolean | null
+  }[],
+  myResponse: accepted | declined | tentative | needsAction | null,
+  createdAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`events.list`
+
+List or search the events in a date range, in all calendars or some. A repeating event appears once for each date
+
+**Risk:** `read`
+
+```ts
+await corsair.icloudcalendar.api.events.list({
+	from: '2026-01-12',
+	to: '2026-01-19',
+	timeZone: 'America/New_York',
+	query: 'dentist',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Start of the range: 2026-01-15 or 2026-01-15T09:00:00-05:00. |
+| `to` | `string` | Yes | End of the range, not included. Same forms as from. |
+| `timeZone` | `string` | No | IANA time zone for from and to without an offset, and for the times returned. Default: UTC for the range, and each event in its own zone. |
+| `calendarIds` | `string[]` | No | Only these calendars. Default: all of them. |
+| `query` | `string` | No | Only events with these words in the title, notes, location or guests. |
+| `limit` | `number` | No | How many events, soonest first. Defaults to 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `truncated` | `boolean` | Yes | More events matched than limit, and there is no next page. Raise limit, or ask for a shorter range, fewer calendars or a query. More than 1,000 matches at the same time in one calendar cannot all be listed. |
+| `problems` | `object[]` | Yes | Calendars or events that could not be read. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id: string,
+  calendarId: string,
+  uid: string | null,
+  etag: string | null,
+  title: string,
+  start: string,
+  end: string,
+  allDay: boolean,
+  timeZone: string | null,
+  description: string | null,
+  location: string | null,
+  url: string | null,
+  status: confirmed | tentative | cancelled,
+  showAs: busy | free,
+  recurrenceRule: string | null,
+  occurrence: string | null,
+  alerts: number[],
+  organizer: {
+    name: string | null,
+    email: string | null,
+    phone: string | null
+  } | null,
+  attendees: {
+    name: string | null,
+    email: string | null,
+    phone: string | null,
+    response: accepted | declined | tentative | needsAction,
+    optional: boolean,
+    self: boolean,
+    notified: boolean | null
+  }[],
+  myResponse: accepted | declined | tentative | needsAction | null,
+  createdAt: string | null,
+  updatedAt: string | null,
+  calendarName: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="problems full type">
+
+```text
+{
+  calendarId: string,
+  eventId: string | null,
+  reason: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`events.move`
+
+Move an event to another calendar in the same account. People who share that calendar can then see it
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcalendar.api.events.move({ calendarId: 'home', eventId: '8F37A7A4.ics', toCalendarId: 'work' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar id from calendars.list. |
+| `eventId` | `string` | Yes | Event id from events.list, as it is (it often ends in .ics). |
+| `toCalendarId` | `string` | Yes | Calendar to move it to, from calendars.list. |
+| `etag` | `string` | No | The etag you read with the event. When it changed since, nothing is saved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+| `calendarId` | `string` | Yes | — |
+
+
+
+---
+
+### respond
+
+`events.respond`
+
+Accept, decline or tentatively accept an invitation. iCloud tells the organizer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudcalendar.api.events.respond({ calendarId: 'home', eventId: '8F37A7A4.ics', response: 'accepted' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar id from calendars.list. |
+| `eventId` | `string` | Yes | Event id from events.list, as it is (it often ends in .ics). |
+| `response` | `accepted \| declined \| tentative` | Yes | — |
+| `etag` | `string` | No | The etag you read with the event. When it changed since, nothing is saved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string,
+  calendarId: string,
+  uid: string | null,
+  etag: string | null,
+  title: string,
+  start: string,
+  end: string,
+  allDay: boolean,
+  timeZone: string | null,
+  description: string | null,
+  location: string | null,
+  url: string | null,
+  status: confirmed | tentative | cancelled,
+  showAs: busy | free,
+  recurrenceRule: string | null,
+  occurrence: string | null,
+  alerts: number[],
+  organizer: {
+    name: string | null,
+    email: string | null,
+    phone: string | null
+  } | null,
+  attendees: {
+    name: string | null,
+    email: string | null,
+    phone: string | null,
+    response: accepted | declined | tentative | needsAction,
+    optional: boolean,
+    self: boolean,
+    notified: boolean | null
+  }[],
+  myResponse: accepted | declined | tentative | needsAction | null,
+  createdAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### uninvite
+
+`events.uninvite`
+
+Take guests off an event. iCloud emails each one a cancellation, but does not report whether it could
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudcalendar.api.events.uninvite({
+	calendarId: 'home',
+	eventId: '8F37A7A4.ics',
+	emails: ['bo@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar id from calendars.list. |
+| `eventId` | `string` | Yes | Event id from events.list, as it is (it often ends in .ics). |
+| `emails` | `string[]` | Yes | — |
+| `etag` | `string` | No | The etag you read with the event. When it changed since, nothing is saved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | — |
+| `removed` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string,
+  calendarId: string,
+  uid: string | null,
+  etag: string | null,
+  title: string,
+  start: string,
+  end: string,
+  allDay: boolean,
+  timeZone: string | null,
+  description: string | null,
+  location: string | null,
+  url: string | null,
+  status: confirmed | tentative | cancelled,
+  showAs: busy | free,
+  recurrenceRule: string | null,
+  occurrence: string | null,
+  alerts: number[],
+  organizer: {
+    name: string | null,
+    email: string | null,
+    phone: string | null
+  } | null,
+  attendees: {
+    name: string | null,
+    email: string | null,
+    phone: string | null,
+    response: accepted | declined | tentative | needsAction,
+    optional: boolean,
+    self: boolean,
+    notified: boolean | null
+  }[],
+  myResponse: accepted | declined | tentative | needsAction | null,
+  createdAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`events.update`
+
+Change an event, its whole series, or one date of it. Only the fields you send change. Dates of a series that were changed on their own keep their own values. Refuses an event with guests: use events.updateAndNotify for those
+
+**Risk:** `write`
+
+```ts
+await corsair.icloudcalendar.api.events.update({
+	calendarId: 'home',
+	eventId: '8F37A7A4.ics',
+	occurrence: '2026-01-14T08:00:00Z',
+	start: '2026-01-14T11:00:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar id from calendars.list. |
+| `eventId` | `string` | Yes | Event id from events.list, as it is (it often ends in .ics). |
+| `occurrence` | `string` | No | For a repeating event: the occurrence value from events.list, to change that date only. Leave it out for the whole series. |
+| `etag` | `string` | No | The etag you read with the event. When it changed since, nothing is saved. |
+| `title` | `string` | No | What the event is called. |
+| `start` | `string` | No | New start, in the forms events.create takes. For a whole series it is the start of its first date. |
+| `end` | `string` | No | Same form as start. For whole days it is the day after the last one. Default: one hour, or one day. |
+| `timeZone` | `string` | No | IANA time zone the event is kept in, for example America/New_York. A repeating event needs it. |
+| `description` | `string \| null` | No | Notes. null clears them. |
+| `location` | `string \| null` | No | Address or room. null clears it. |
+| `url` | `string \| null` | No | A link, such as the call. null clears it. |
+| `recurrenceRule` | `string \| null` | No | iCalendar RRULE, for example FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20261231. null stops repeating. |
+| `alerts` | `number[]` | No | Reminders, in minutes before the start: [10, 1440]. [] removes them. |
+| `showAs` | `busy \| free` | No | Default: busy, or free for a whole day. |
+| `status` | `confirmed \| tentative \| cancelled` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string,
+  calendarId: string,
+  uid: string | null,
+  etag: string | null,
+  title: string,
+  start: string,
+  end: string,
+  allDay: boolean,
+  timeZone: string | null,
+  description: string | null,
+  location: string | null,
+  url: string | null,
+  status: confirmed | tentative | cancelled,
+  showAs: busy | free,
+  recurrenceRule: string | null,
+  occurrence: string | null,
+  alerts: number[],
+  organizer: {
+    name: string | null,
+    email: string | null,
+    phone: string | null
+  } | null,
+  attendees: {
+    name: string | null,
+    email: string | null,
+    phone: string | null,
+    response: accepted | declined | tentative | needsAction,
+    optional: boolean,
+    self: boolean,
+    notified: boolean | null
+  }[],
+  myResponse: accepted | declined | tentative | needsAction | null,
+  createdAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateAndNotify
+
+`events.updateAndNotify`
+
+Change an event that has guests. iCloud normally emails them about it, and notified on each guest says whether it did. The change is saved either way, so when notified is false or null, do not count on them knowing
+
+**Risk:** `destructive`
+
+```ts
+await corsair.icloudcalendar.api.events.updateAndNotify({ calendarId: 'home', eventId: '8F37A7A4.ics', start: '2026-01-15T14:00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar id from calendars.list. |
+| `eventId` | `string` | Yes | Event id from events.list, as it is (it often ends in .ics). |
+| `occurrence` | `string` | No | For a repeating event: the occurrence value from events.list, to change that date only. Leave it out for the whole series. |
+| `etag` | `string` | No | The etag you read with the event. When it changed since, nothing is saved. |
+| `title` | `string` | No | What the event is called. |
+| `start` | `string` | No | New start, in the forms events.create takes. For a whole series it is the start of its first date. |
+| `end` | `string` | No | Same form as start. For whole days it is the day after the last one. Default: one hour, or one day. |
+| `timeZone` | `string` | No | IANA time zone the event is kept in, for example America/New_York. A repeating event needs it. |
+| `description` | `string \| null` | No | Notes. null clears them. |
+| `location` | `string \| null` | No | Address or room. null clears it. |
+| `url` | `string \| null` | No | A link, such as the call. null clears it. |
+| `recurrenceRule` | `string \| null` | No | iCalendar RRULE, for example FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20261231. null stops repeating. |
+| `alerts` | `number[]` | No | Reminders, in minutes before the start: [10, 1440]. [] removes them. |
+| `showAs` | `busy \| free` | No | Default: busy, or free for a whole day. |
+| `status` | `confirmed \| tentative \| cancelled` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string,
+  calendarId: string,
+  uid: string | null,
+  etag: string | null,
+  title: string,
+  start: string,
+  end: string,
+  allDay: boolean,
+  timeZone: string | null,
+  description: string | null,
+  location: string | null,
+  url: string | null,
+  status: confirmed | tentative | cancelled,
+  showAs: busy | free,
+  recurrenceRule: string | null,
+  occurrence: string | null,
+  alerts: number[],
+  organizer: {
+    name: string | null,
+    email: string | null,
+    phone: string | null
+  } | null,
+  attendees: {
+    name: string | null,
+    email: string | null,
+    phone: string | null,
+    response: accepted | declined | tentative | needsAction,
+    optional: boolean,
+    self: boolean,
+    notified: boolean | null
+  }[],
+  myResponse: accepted | declined | tentative | needsAction | null,
+  createdAt: string | null,
+  updatedAt: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

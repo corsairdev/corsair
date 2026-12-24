@@ -1,0 +1,5177 @@
+---
+title: "Cisco Meraki API: Switch"
+sidebarTitle: "Switch"
+description: "Cisco Meraki API reference for Switch: 72 `meraki.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cisco Meraki API reference](/plugins/meraki/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNetworkStack
+
+`switch.addNetworkStack`
+
+Add a switch to a stack. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.addNetworkStack({
+	networkId: '123',
+	switchStackId: '123',
+	body: { serial: 'QBZY-XWVU-TSRQ' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `switchStackId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  serial: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `serials` | `string[] \| null` | No | — |
+| `isMonitorOnly` | `boolean \| null` | No | — |
+| `virtualMac` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  serial?: string | null,
+  name?: string | null,
+  model?: string | null,
+  mac?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cloneOrganizationDevices
+
+`switch.cloneOrganizationDevices`
+
+Clone port-level and some switch-level configuration settings from a source switch to one or more target switches. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.cloneOrganizationDevices({
+	organizationId: '123',
+	body: {
+		sourceSerial: 'Q234-ABCD-5678',
+		targetSerials: ['Q234-ABCD-0001', 'Q234-ABCD-0002', 'Q234-ABCD-0003'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceSerial: string,
+  targetSerials: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceSerial` | `string \| null` | No | — |
+| `targetSerials` | `string[] \| null` | No | — |
+
+
+
+---
+
+## createDeviceRoutingInterface
+
+`switch.createDeviceRoutingInterface`
+
+Create a layer 3 interface for a switch. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.createDeviceRoutingInterface({
+	serial: 'sample',
+	body: {
+		name: 'L3 interface',
+		mode: 'vlan',
+		subnet: '192.168.1.0/24',
+		switchPortId: '1',
+		interfaceIp: '192.168.1.2',
+		mtu: 1500,
+		multicastRouting: 'disabled',
+		vlanId: 100,
+		defaultGateway: '192.168.1.1',
+		ospfSettings: {
+			area: '0',
+			cost: 1,
+			isPassiveEnabled: true,
+			networkType: 'broadcast',
+		},
+		ipv6: {
+			assignmentMode: 'static',
+			prefix: '2001:db8::/32',
+			address: '2001:db8::1',
+			gateway: '2001:db8::2',
+		},
+		vrf: { name: 'Blue' },
+		bidirectionalForwardingDetection: {
+			enabled: true,
+			intervalInterface: { msecs: 100, minRx: 75, multiplier: 5 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  mode?: loopback | oob_management | routed | vlan,
+  subnet?: string | null,
+  switchPortId?: string | number | null,
+  interfaceIp?: string | null,
+  mtu?: number | null,
+  multicastRouting?: IGMP snooping querier | disabled | enabled,
+  vlanId?: number | string | null,
+  defaultGateway?: string,
+  ospfSettings?: {
+    area?: string,
+    cost?: number,
+    isPassiveEnabled?: boolean,
+    networkType?: broadcast | point-to-point
+  },
+  ipv6?: {
+    assignmentMode?: string | null,
+    prefix?: string | null,
+    address?: string | null,
+    gateway?: string
+  },
+  vrf?: {
+    name?: string
+  },
+  loopback?: Record<string, JsonValue>,
+  bidirectionalForwardingDetection?: {
+    enabled?: boolean,
+    intervalInterface?: {
+      msecs?: number | null,
+      minRx?: number | null,
+      multiplier?: number | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interfaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `subnet` | `string \| null` | No | — |
+| `interfaceIp` | `string \| null` | No | — |
+| `mtu` | `number \| string \| null` | No | — |
+| `serial` | `string \| null` | No | — |
+| `switchPortId` | `string \| number \| null` | No | — |
+| `multicastRouting` | `string \| null` | No | — |
+| `vlanId` | `string \| number \| null` | No | — |
+| `uplinkV4` | `boolean \| null` | No | — |
+| `uplinkV6` | `boolean \| null` | No | — |
+| `ospfSettings` | `object \| null` | No | — |
+| `ospfV3` | `object \| null` | No | — |
+| `ipv6` | `object \| null` | No | — |
+| `vrf` | `object \| null` | No | — |
+| `loopback` | `Record<string, JsonValue> \| null` | No | — |
+| `bidirectionalForwardingDetection` | `object \| null` | No | — |
+| `defaultGateway` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ospfSettings full type">
+
+```text
+{
+  area?: string | null,
+  cost?: number | string | null,
+  isPassiveEnabled?: boolean | null,
+  networkType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ospfV3 full type">
+
+```text
+{
+  area?: string | null,
+  cost?: number | string | null,
+  isPassiveEnabled?: boolean | null,
+  networkType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ipv6 full type">
+
+```text
+{
+  assignmentMode?: string | null,
+  address?: string | null,
+  prefix?: string | null,
+  gateway?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vrf full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bidirectionalForwardingDetection full type">
+
+```text
+{
+  enabled?: boolean | null,
+  intervalInterface?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDeviceRoutingStaticRoute
+
+`switch.createDeviceRoutingStaticRoute`
+
+Create a layer 3 static route for a switch. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.createDeviceRoutingStaticRoute({
+	serial: 'sample',
+	body: {
+		name: 'My route',
+		subnet: '192.168.1.0/24',
+		nextHopIp: '1.2.3.4',
+		advertiseViaOspfEnabled: false,
+		preferOverOspfRoutesEnabled: false,
+		vrf: { name: 'Blue', leakRouteToDefaultVrf: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  subnet: string,
+  nextHopIp: string,
+  advertiseViaOspfEnabled?: boolean,
+  preferOverOspfRoutesEnabled?: boolean,
+  vrf?: {
+    name?: string,
+    leakRouteToDefaultVrf?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `staticRouteId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `subnet` | `string \| null` | No | — |
+| `nextHopIp` | `string \| null` | No | — |
+| `managementNextHop` | `string \| null` | No | — |
+| `vrf` | `object \| null` | No | — |
+| `advertiseViaOspfEnabled` | `boolean \| null` | No | — |
+| `preferOverOspfRoutesEnabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vrf full type">
+
+```text
+{
+  name?: string | null,
+  leakRouteToDefaultVrf?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNetworkAccessPolicy
+
+`switch.createNetworkAccessPolicy`
+
+Create an access policy for a switch network. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.createNetworkAccessPolicy({
+	networkId: '123',
+	body: {
+		name: 'Access policy #1',
+		radiusServers: [{
+			serverId: '1',
+			organizationRadiusServerId: '42',
+			host: '1.2.3.4',
+			port: 22,
+			secret: 'secret',
+			radsec: { enabled: false },
+		}],
+		radius: {
+			criticalAuth: {
+				dataVlanId: 100,
+				voiceVlanId: 100,
+				suspendPortBounce: true,
+				dataGroupPolicyId: '1234',
+				voiceGroupPolicyId: '1234',
+				dataSgtId: 1234,
+				voiceSgtId: 1234,
+			},
+			failedAuthVlanId: 100,
+			failedAuthGroupPolicyId: '1234',
+			failedAuthSgtId: 1284392014819,
+			reAuthenticationInterval: 120,
+			cache: { enabled: false, timeout: 24 },
+			authentication: { mode: 'Open' },
+			preAuthenticationGroupPolicyId: '1234',
+		},
+		guestPortBouncing: false,
+		radiusTestingEnabled: false,
+		radiusCoaSupportEnabled: false,
+		radiusAccountingEnabled: true,
+		radiusAccountingServers: [{
+			serverId: '2',
+			organizationRadiusServerId: '42',
+			host: '1.2.3.4',
+			port: 22,
+			secret: 'secret',
+			radsec: { enabled: true },
+		}],
+		radiusGroupAttribute: '11',
+		hostMode: 'Single-Host',
+		accessPolicyType: 'Hybrid authentication',
+		authenticationMethod: 'my RADIUS server',
+		increaseAccessSpeed: false,
+		guestVlanId: 100,
+		dot1x: { controlDirection: 'inbound' },
+		voiceVlanClients: true,
+		urlRedirectWalledGardenEnabled: true,
+		urlRedirectWalledGardenRanges: ['192.168.1.0/24'],
+		guestGroupPolicyId: '1234',
+		guestSgtId: 1284392014819,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  radiusServers: {
+    serverId?: string | number,
+    organizationRadiusServerId?: string | number,
+    host?: string,
+    port?: number,
+    secret?: string,
+    radsec?: {
+      enabled: boolean
+    }
+  }[],
+  radius?: {
+    criticalAuth?: {
+      dataVlanId?: number | string | null,
+      voiceVlanId?: number | string | null,
+      suspendPortBounce?: boolean,
+      dataGroupPolicyId?: string | number | null,
+      voiceGroupPolicyId?: string | number | null,
+      dataSgtId?: number | string | null,
+      voiceSgtId?: number | string | null
+    },
+    failedAuthVlanId?: number | string | null,
+    failedAuthGroupPolicyId?: string | number | null,
+    failedAuthSgtId?: number | string | null,
+    reAuthenticationInterval?: number | null,
+    cache?: {
+      enabled?: boolean,
+      timeout?: number
+    },
+    authentication?: {
+      mode?: Closed | Open | null
+    },
+    preAuthenticationGroupPolicyId?: string | number | null
+  },
+  guestPortBouncing?: boolean,
+  radiusTestingEnabled?: boolean,
+  radiusCoaSupportEnabled?: boolean,
+  radiusAccountingEnabled: boolean,
+  radiusAccountingServers?: {
+    serverId?: string | number,
+    organizationRadiusServerId?: string | number,
+    host?: string,
+    port?: number,
+    secret?: string,
+    radsec?: {
+      enabled: boolean
+    }
+  }[],
+  radiusGroupAttribute?: string,
+  hostMode?: Multi-Auth | Multi-Domain | Multi-Host | Single-Host,
+  accessPolicyType?: 802.1x | Hybrid authentication | MAC authentication bypass,
+  authenticationMethod?: Meraki authentication | NAC | my RADIUS server | null,
+  increaseAccessSpeed?: boolean,
+  guestVlanId?: number | string | null,
+  dot1x?: {
+    controlDirection?: both | inbound | null
+  },
+  voiceVlanClients?: boolean,
+  urlRedirectWalledGardenEnabled?: boolean,
+  urlRedirectWalledGardenRanges?: string[],
+  guestGroupPolicyId?: string | number | null,
+  guestSgtId?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessPolicyNumber` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `radiusServers` | `object[] \| null` | No | — |
+| `radius` | `object \| null` | No | — |
+| `enforceRadiusMonitoring` | `boolean \| null` | No | — |
+| `guestPortBouncing` | `boolean \| null` | No | — |
+| `radiusTestingEnabled` | `boolean \| null` | No | — |
+| `radiusCoaSupportEnabled` | `boolean \| null` | No | — |
+| `radiusAccountingEnabled` | `boolean \| null` | No | — |
+| `radiusAccountingServers` | `object[] \| null` | No | — |
+| `radiusGroupAttribute` | `string \| null` | No | — |
+| `hostMode` | `string \| null` | No | — |
+| `accessPolicyType` | `string \| null` | No | — |
+| `authenticationMethod` | `string \| null` | No | — |
+| `increaseAccessSpeed` | `boolean \| null` | No | — |
+| `guestVlanId` | `string \| number \| null` | No | — |
+| `dot1x` | `object \| null` | No | — |
+| `voiceVlanClients` | `boolean \| null` | No | — |
+| `urlRedirectWalledGardenEnabled` | `boolean \| null` | No | — |
+| `urlRedirectWalledGardenRanges` | `string[] \| null` | No | — |
+| `counts` | `object \| null` | No | — |
+| `guestGroupPolicyId` | `string \| number \| null` | No | — |
+| `guestSgtId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="radiusServers full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="radius full type">
+
+```text
+{
+  criticalAuth?: {
+  } | null,
+  failedAuthVlanId?: string | number | null,
+  failedAuthGroupPolicyId?: string | number | null,
+  failedAuthSgtId?: string | number | null,
+  reAuthenticationInterval?: number | string | null,
+  cache?: {
+  } | null,
+  authentication?: {
+  } | null,
+  preAuthenticationGroupPolicyId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="radiusAccountingServers full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dot1x full type">
+
+```text
+{
+  controlDirection?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  ports?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNetworkLinkAggregation
+
+`switch.createNetworkLinkAggregation`
+
+Create a link aggregation group. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.createNetworkLinkAggregation({
+	networkId: '123',
+	body: {
+		switchPorts: [{ serial: 'Q234-ABCD-0001', portId: '1' }],
+		switchProfilePorts: [{ profile: '1234', portId: '2' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  switchPorts?: {
+    serial: string,
+    portId: string | number
+  }[],
+  switchProfilePorts?: {
+    profile: string,
+    portId: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `switchPorts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="switchPorts full type">
+
+```text
+{
+  serial?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNetworkPortSchedule
+
+`switch.createNetworkPortSchedule`
+
+Add a switch port schedule. OAuth needs switch:config:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.meraki.api.switch.createNetworkPortSchedule({
+	networkId: '123',
+	body: {
+		name: 'Weekdays schedule',
+		portSchedule: {
+			monday: { active: true, from: '9:00', to: '17:00' },
+			tuesday: { active: true, from: '9:00', to: '17:00' },
+			wednesday: { active: true, from: '9:00', to: '17:00' },
+			thursday: { active: true, from: '9:00', to: '17:00' },
+			friday: { active: true, from: '9:00', to: '17:00' },
+			saturday: { active: false, from: '0:00', to: '24:00' },
+			sunday: { active: false, from: '0:00', to: '24:00' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  portSchedule?: {
+    monday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    tuesday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    wednesday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    thursday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    friday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    saturday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    sunday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `networkId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `portSchedule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="portSchedule full type">
+
+```text
+{
+  monday?: {
+  } | null,
+  tuesday?: {
+  } | null,
+  wednesday?: {
+  } | null,
+  thursday?: {
+  } | null,
+  friday?: {
+  } | null,
+  saturday?: {
+  } | null,
+  sunday?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNetworkQosRule
+
+`switch.createNetworkQosRule`
+
+Add a quality of service rule. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.createNetworkQosRule({
+	networkId: '123',
+	body: {
+		vlan: 100,
+		protocol: 'TCP',
+		srcPort: 2000,
+		srcPortRange: '70-80',
+		dstPort: 3000,
+		dstPortRange: '3000-3100',
+		dscp: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  vlan: number | null,
+  protocol?: ANY | TCP | UDP,
+  srcPort?: number | null,
+  srcPortRange?: string,
+  dstPort?: number | null,
+  dstPortRange?: string,
+  dscp?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `vlan` | `number \| string \| null` | No | — |
+| `protocol` | `string \| null` | No | — |
+| `srcPort` | `number \| string \| null` | No | — |
+| `srcPortRange` | `string \| null` | No | — |
+| `dstPort` | `number \| string \| null` | No | — |
+| `dstPortRange` | `string \| null` | No | — |
+| `dscp` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## createNetworkRoutingMulticastRendezvousPoint
+
+`switch.createNetworkRoutingMulticastRendezvousPoint`
+
+Create a multicast rendezvous point. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.createNetworkRoutingMulticastRendezvousPoint({
+	networkId: '123',
+	body: {
+		interfaceIp: '192.168.1.2',
+		multicastGroup: 'Any',
+		vrf: { name: 'Blue' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  interfaceIp: string,
+  multicastGroup: string,
+  vrf?: {
+    name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rendezvousPointId` | `string \| number \| null` | No | — |
+| `serial` | `string \| null` | No | — |
+| `interfaceName` | `string \| null` | No | — |
+| `interfaceIp` | `string \| null` | No | — |
+| `multicastGroup` | `string \| null` | No | — |
+
+
+
+---
+
+## createNetworkStack
+
+`switch.createNetworkStack`
+
+Create a switch stack. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.createNetworkStack({
+	networkId: '123',
+	body: {
+		name: 'A cool stack',
+		serials: ['QBZY-XWVU-TSRQ', 'QBAB-CDEF-GHIJ'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  serials: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `serials` | `string[] \| null` | No | — |
+| `workflowId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deleteDeviceRoutingInterface
+
+`switch.deleteDeviceRoutingInterface`
+
+Delete a layer 3 interface from the switch. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.deleteDeviceRoutingInterface({ serial: 'sample', interfaceId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `interfaceId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteDeviceRoutingStaticRoute
+
+`switch.deleteDeviceRoutingStaticRoute`
+
+Delete a layer 3 static route for a switch. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.deleteDeviceRoutingStaticRoute({ serial: 'sample', staticRouteId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `staticRouteId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteNetworkAccessPolicy
+
+`switch.deleteNetworkAccessPolicy`
+
+Delete an access policy for a switch network. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.deleteNetworkAccessPolicy({ networkId: '123', accessPolicyNumber: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `accessPolicyNumber` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteNetworkLinkAggregation
+
+`switch.deleteNetworkLinkAggregation`
+
+Split a link aggregation group into separate ports. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.deleteNetworkLinkAggregation({ networkId: '123', linkAggregationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `linkAggregationId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteNetworkPortSchedule
+
+`switch.deleteNetworkPortSchedule`
+
+Delete a switch port schedule. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.deleteNetworkPortSchedule({ networkId: '123', portScheduleId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `portScheduleId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteNetworkQosRule
+
+`switch.deleteNetworkQosRule`
+
+Delete a quality of service rule. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.deleteNetworkQosRule({ networkId: '123', qosRuleId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `qosRuleId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteNetworkStack
+
+`switch.deleteNetworkStack`
+
+Delete a stack. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.deleteNetworkStack({ networkId: '123', switchStackId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `switchStackId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getDevicePort
+
+`switch.getDevicePort`
+
+Return a switch port. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getDevicePort({ serial: 'sample', portId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `portId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `poeEnabled` | `boolean \| null` | No | — |
+| `perpetualPoe` | `object \| null` | No | — |
+| `fastPoe` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `vlan` | `number \| string \| null` | No | — |
+| `voiceVlan` | `number \| string \| null` | No | — |
+| `allowedVlans` | `string \| null` | No | — |
+| `isolationEnabled` | `boolean \| null` | No | — |
+| `rstpEnabled` | `boolean \| null` | No | — |
+| `stpGuard` | `string \| null` | No | — |
+| `stpPortFastTrunk` | `boolean \| null` | No | — |
+| `linkNegotiation` | `string \| null` | No | — |
+| `linkNegotiationCapabilities` | `string[] \| null` | No | — |
+| `portScheduleId` | `string \| number \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `udld` | `string \| null` | No | — |
+| `accessPolicyType` | `string \| null` | No | — |
+| `accessPolicyNumber` | `number \| string \| null` | No | — |
+| `macAllowList` | `string[] \| null` | No | — |
+| `macWhitelistLimit` | `number \| string \| null` | No | — |
+| `stickyMacAllowList` | `string[] \| null` | No | — |
+| `stickyMacAllowListLimit` | `number \| string \| null` | No | — |
+| `stormControlEnabled` | `boolean \| null` | No | — |
+| `adaptivePolicyGroupId` | `string \| number \| null` | No | — |
+| `adaptivePolicyGroup` | `object \| null` | No | — |
+| `peerSgtCapable` | `boolean \| null` | No | — |
+| `flexibleStackingEnabled` | `boolean \| null` | No | — |
+| `daiTrusted` | `boolean \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `module` | `object \| null` | No | — |
+| `mirror` | `object \| null` | No | — |
+| `dot3az` | `object \| null` | No | — |
+| `highSpeed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="perpetualPoe full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fastPoe full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="adaptivePolicyGroup full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  enabled?: boolean | null,
+  id?: string | number | null,
+  iname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="module full type">
+
+```text
+{
+  model?: string | null,
+  serial?: string | null,
+  slot?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mirror full type">
+
+```text
+{
+  mode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dot3az full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="highSpeed full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDevicePortsStatuses
+
+`switch.getDevicePortsStatuses`
+
+Return the status for all the ports of a switch. OAuth needs switch:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getDevicePortsStatuses({ serial: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  portId?: string | number | null,
+  enabled?: boolean | null,
+  status?: string | null,
+  isUplink?: boolean | null,
+  errors?: string[] | null,
+  warnings?: string[] | null,
+  speed?: string | null,
+  duplex?: string | null,
+  spanningTree?: {
+  } | null,
+  poe?: {
+  } | null,
+  usageInKb?: {
+  } | null,
+  cdp?: {
+  } | null,
+  lldp?: {
+  } | null,
+  clientCount?: number | string | null,
+  powerUsageInWh?: number | string | null,
+  trafficInKbps?: {
+  } | null,
+  securePort?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDevicePortsStatusesPackets
+
+`switch.getDevicePortsStatusesPackets`
+
+Return the packet counters for all the ports of a switch. OAuth needs switch:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getDevicePortsStatusesPackets({ serial: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  portId?: string | number | null,
+  packets?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDeviceRoutingInterface
+
+`switch.getDeviceRoutingInterface`
+
+Return a layer 3 interface for a switch. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getDeviceRoutingInterface({ serial: 'sample', interfaceId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `interfaceId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interfaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `subnet` | `string \| null` | No | — |
+| `interfaceIp` | `string \| null` | No | — |
+| `mtu` | `number \| string \| null` | No | — |
+| `serial` | `string \| null` | No | — |
+| `switchPortId` | `string \| number \| null` | No | — |
+| `multicastRouting` | `string \| null` | No | — |
+| `vlanId` | `string \| number \| null` | No | — |
+| `uplinkV4` | `boolean \| null` | No | — |
+| `uplinkV6` | `boolean \| null` | No | — |
+| `ospfSettings` | `object \| null` | No | — |
+| `ospfV3` | `object \| null` | No | — |
+| `ipv6` | `object \| null` | No | — |
+| `vrf` | `object \| null` | No | — |
+| `loopback` | `Record<string, JsonValue> \| null` | No | — |
+| `bidirectionalForwardingDetection` | `object \| null` | No | — |
+| `defaultGateway` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ospfSettings full type">
+
+```text
+{
+  area?: string | null,
+  cost?: number | string | null,
+  isPassiveEnabled?: boolean | null,
+  networkType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ospfV3 full type">
+
+```text
+{
+  area?: string | null,
+  cost?: number | string | null,
+  isPassiveEnabled?: boolean | null,
+  networkType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ipv6 full type">
+
+```text
+{
+  assignmentMode?: string | null,
+  address?: string | null,
+  prefix?: string | null,
+  gateway?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vrf full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bidirectionalForwardingDetection full type">
+
+```text
+{
+  enabled?: boolean | null,
+  intervalInterface?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeviceRoutingStaticRoute
+
+`switch.getDeviceRoutingStaticRoute`
+
+Return a layer 3 static route for a switch. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getDeviceRoutingStaticRoute({ serial: 'sample', staticRouteId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `staticRouteId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `staticRouteId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `subnet` | `string \| null` | No | — |
+| `nextHopIp` | `string \| null` | No | — |
+| `managementNextHop` | `string \| null` | No | — |
+| `vrf` | `object \| null` | No | — |
+| `advertiseViaOspfEnabled` | `boolean \| null` | No | — |
+| `preferOverOspfRoutesEnabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vrf full type">
+
+```text
+{
+  name?: string | null,
+  leakRouteToDefaultVrf?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeviceWarmSpare
+
+`switch.getDeviceWarmSpare`
+
+Return warm spare configuration for a switch. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getDeviceWarmSpare({ serial: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `primarySerial` | `string \| null` | No | — |
+| `spareSerial` | `string \| null` | No | — |
+
+
+
+---
+
+## getNetworkAccessControlLists
+
+`switch.getNetworkAccessControlLists`
+
+Return the access control lists for a MS network. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkAccessControlLists({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetworkAccessPolicy
+
+`switch.getNetworkAccessPolicy`
+
+Return a specific access policy for a switch network. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkAccessPolicy({ networkId: '123', accessPolicyNumber: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `accessPolicyNumber` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessPolicyNumber` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `radiusServers` | `object[] \| null` | No | — |
+| `radius` | `object \| null` | No | — |
+| `enforceRadiusMonitoring` | `boolean \| null` | No | — |
+| `guestPortBouncing` | `boolean \| null` | No | — |
+| `radiusTestingEnabled` | `boolean \| null` | No | — |
+| `radiusCoaSupportEnabled` | `boolean \| null` | No | — |
+| `radiusAccountingEnabled` | `boolean \| null` | No | — |
+| `radiusAccountingServers` | `object[] \| null` | No | — |
+| `radiusGroupAttribute` | `string \| null` | No | — |
+| `hostMode` | `string \| null` | No | — |
+| `accessPolicyType` | `string \| null` | No | — |
+| `authenticationMethod` | `string \| null` | No | — |
+| `increaseAccessSpeed` | `boolean \| null` | No | — |
+| `guestVlanId` | `string \| number \| null` | No | — |
+| `dot1x` | `object \| null` | No | — |
+| `voiceVlanClients` | `boolean \| null` | No | — |
+| `urlRedirectWalledGardenEnabled` | `boolean \| null` | No | — |
+| `urlRedirectWalledGardenRanges` | `string[] \| null` | No | — |
+| `counts` | `object \| null` | No | — |
+| `guestGroupPolicyId` | `string \| number \| null` | No | — |
+| `guestSgtId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="radiusServers full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="radius full type">
+
+```text
+{
+  criticalAuth?: {
+  } | null,
+  failedAuthVlanId?: string | number | null,
+  failedAuthGroupPolicyId?: string | number | null,
+  failedAuthSgtId?: string | number | null,
+  reAuthenticationInterval?: number | string | null,
+  cache?: {
+  } | null,
+  authentication?: {
+  } | null,
+  preAuthenticationGroupPolicyId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="radiusAccountingServers full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dot1x full type">
+
+```text
+{
+  controlDirection?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  ports?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetworkAlternateManagementInterface
+
+`switch.getNetworkAlternateManagementInterface`
+
+Return the switch alternate management interface for the network. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkAlternateManagementInterface({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `useOobMgmt` | `boolean \| null` | No | — |
+| `vlanId` | `string \| number \| null` | No | — |
+| `protocols` | `string[] \| null` | No | — |
+| `switches` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="switches full type">
+
+```text
+{
+  serial?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetworkDhcpServerPolicy
+
+`switch.getNetworkDhcpServerPolicy`
+
+Return the DHCP server settings. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkDhcpServerPolicy({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alerts` | `object \| null` | No | — |
+| `defaultPolicy` | `string \| null` | No | — |
+| `blockedServers` | `string[] \| null` | No | — |
+| `allowedServers` | `string[] \| null` | No | — |
+| `alwaysAllowedServers` | `string[] \| null` | No | — |
+| `arpInspection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  email?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="arpInspection full type">
+
+```text
+{
+  enabled?: boolean | null,
+  unsupportedModels?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetworkDscpToCosMappings
+
+`switch.getNetworkDscpToCosMappings`
+
+Return the DSCP to CoS mappings. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkDscpToCosMappings({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mappings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetworkMtu
+
+`switch.getNetworkMtu`
+
+Return the MTU configuration. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkMtu({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultMtuSize` | `number \| string \| null` | No | — |
+| `overrides` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="overrides full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetworkQosRule
+
+`switch.getNetworkQosRule`
+
+Return a quality of service rule. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkQosRule({ networkId: '123', qosRuleId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `qosRuleId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `vlan` | `number \| string \| null` | No | — |
+| `protocol` | `string \| null` | No | — |
+| `srcPort` | `number \| string \| null` | No | — |
+| `srcPortRange` | `string \| null` | No | — |
+| `dstPort` | `number \| string \| null` | No | — |
+| `dstPortRange` | `string \| null` | No | — |
+| `dscp` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getNetworkQosRulesOrder
+
+`switch.getNetworkQosRulesOrder`
+
+Return the quality of service rule IDs by order in which they will be processed by the switch. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkQosRulesOrder({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleIds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getNetworkRoutingMulticast
+
+`switch.getNetworkRoutingMulticast`
+
+Return multicast settings for a network. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkRoutingMulticast({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultSettings` | `object \| null` | No | — |
+| `overrides` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaultSettings full type">
+
+```text
+{
+  igmpSnoopingEnabled?: boolean | null,
+  floodUnknownMulticastTrafficEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetworkRoutingOspf
+
+`switch.getNetworkRoutingOspf`
+
+Return layer 3 OSPF routing configuration. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkRoutingOspf({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `vrf` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `helloTimerInSeconds` | `number \| string \| null` | No | — |
+| `deadTimerInSeconds` | `number \| string \| null` | No | — |
+| `areas` | `object[] \| null` | No | — |
+| `v3` | `object \| null` | No | — |
+| `md5AuthenticationEnabled` | `boolean \| null` | No | — |
+| `md5AuthenticationKey` | `object \| null` | No | — |
+| `vrf` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="areas full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="v3 full type">
+
+```text
+{
+  enabled?: boolean | null,
+  helloTimerInSeconds?: number | string | null,
+  deadTimerInSeconds?: number | string | null,
+  areas?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="md5AuthenticationKey full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vrf full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetworkSettings
+
+`switch.getNetworkSettings`
+
+Returns the switch network settings. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkSettings({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vlan` | `number \| string \| null` | No | — |
+| `useCombinedPower` | `boolean \| null` | No | — |
+| `powerExceptions` | `object[] \| null` | No | — |
+| `uplinkClientSampling` | `object \| null` | No | — |
+| `macBlocklist` | `object \| null` | No | — |
+| `clientTracking` | `object \| null` | No | — |
+| `portChannelFallback` | `boolean \| null` | No | — |
+| `uplinkSelection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="powerExceptions full type">
+
+```text
+{
+  serial?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="uplinkClientSampling full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="macBlocklist full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clientTracking full type">
+
+```text
+{
+  deviceConfigMode?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="uplinkSelection full type">
+
+```text
+{
+  failback?: {
+  } | null,
+  candidates?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetworkStack
+
+`switch.getNetworkStack`
+
+Show a switch stack. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkStack({ networkId: '123', switchStackId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `switchStackId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `serials` | `string[] \| null` | No | — |
+| `isMonitorOnly` | `boolean \| null` | No | — |
+| `virtualMac` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  serial?: string | null,
+  name?: string | null,
+  model?: string | null,
+  mac?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetworkStormControl
+
+`switch.getNetworkStormControl`
+
+Return the storm control configuration for a switch network. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkStormControl({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastThreshold` | `number \| string \| null` | No | — |
+| `multicastThreshold` | `number \| string \| null` | No | — |
+| `unknownUnicastThreshold` | `number \| string \| null` | No | — |
+| `treatTheseTrafficTypesAsOneThreshold` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getNetworkStp
+
+`switch.getNetworkStp`
+
+Returns STP settings. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getNetworkStp({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rstpEnabled` | `boolean \| null` | No | — |
+| `stpBridgePriority` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stpBridgePriority full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrganizationPortsOverview
+
+`switch.getOrganizationPortsOverview`
+
+Returns the counts of all active ports for the requested timespan, grouped by speed. OAuth needs switch:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getOrganizationPortsOverview({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `counts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | string | null,
+  byStatus?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrganizationSummaryPowerHistory
+
+`switch.getOrganizationSummaryPowerHistory`
+
+Returns the total PoE power draw for all switch ports in the organization over the requested timespan (by default the last 24 hours). OAuth needs switch:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.getOrganizationSummaryPowerHistory({ organizationId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `t0` | `string` | No | — |
+| `t1` | `string` | No | — |
+| `timespan` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ts?: string | null,
+  draw?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDevicePorts
+
+`switch.listDevicePorts`
+
+List the switch ports for a switch. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.listDevicePorts({ serial: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  portId?: string | number | null,
+  name?: string | null,
+  tags?: string[] | null,
+  enabled?: boolean | null,
+  poeEnabled?: boolean | null,
+  perpetualPoe?: {
+  } | null,
+  fastPoe?: {
+  } | null,
+  type?: string | null,
+  vlan?: number | string | null,
+  voiceVlan?: number | string | null,
+  allowedVlans?: string | null,
+  isolationEnabled?: boolean | null,
+  rstpEnabled?: boolean | null,
+  stpGuard?: string | null,
+  stpPortFastTrunk?: boolean | null,
+  linkNegotiation?: string | null,
+  linkNegotiationCapabilities?: string[] | null,
+  portScheduleId?: string | number | null,
+  schedule?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  udld?: string | null,
+  accessPolicyType?: string | null,
+  accessPolicyNumber?: number | string | null,
+  macAllowList?: string[] | null,
+  macWhitelistLimit?: number | string | null,
+  stickyMacAllowList?: string[] | null,
+  stickyMacAllowListLimit?: number | string | null,
+  stormControlEnabled?: boolean | null,
+  adaptivePolicyGroupId?: string | number | null,
+  adaptivePolicyGroup?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  peerSgtCapable?: boolean | null,
+  flexibleStackingEnabled?: boolean | null,
+  daiTrusted?: boolean | null,
+  profile?: {
+    id?: string | number | null
+  } | null,
+  module?: {
+    model?: string | null,
+    serial?: string | null
+  } | null,
+  mirror?: {
+  } | null,
+  dot3az?: {
+  } | null,
+  highSpeed?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeviceRoutingInterfaces
+
+`switch.listDeviceRoutingInterfaces`
+
+List layer 3 interfaces for a switch. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.listDeviceRoutingInterfaces({ serial: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `mode` | `loopback \| oob_management \| routed \| vlan` | No | — |
+| `protocol` | `ipv4 \| ipv6` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  interfaceId?: string | number | null,
+  name?: string | null,
+  mode?: string | null,
+  subnet?: string | null,
+  interfaceIp?: string | null,
+  mtu?: number | string | null,
+  serial?: string | null,
+  switchPortId?: string | number | null,
+  multicastRouting?: string | null,
+  vlanId?: string | number | null,
+  uplinkV4?: boolean | null,
+  uplinkV6?: boolean | null,
+  ospfSettings?: {
+  } | null,
+  ospfV3?: {
+  } | null,
+  ipv6?: {
+  } | null,
+  vrf?: {
+    name?: string | null
+  } | null,
+  loopback?: Record<string, JsonValue> | null,
+  bidirectionalForwardingDetection?: {
+  } | null,
+  defaultGateway?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeviceRoutingStaticRoutes
+
+`switch.listDeviceRoutingStaticRoutes`
+
+List layer 3 static routes for a switch. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.listDeviceRoutingStaticRoutes({ serial: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  staticRouteId?: string | number | null,
+  name?: string | null,
+  subnet?: string | null,
+  nextHopIp?: string | null,
+  managementNextHop?: string | null,
+  vrf?: {
+    name?: string | null
+  } | null,
+  advertiseViaOspfEnabled?: boolean | null,
+  preferOverOspfRoutesEnabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNetworkAccessPolicies
+
+`switch.listNetworkAccessPolicies`
+
+List the access policies for a switch network. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.listNetworkAccessPolicies({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accessPolicyNumber?: string | null,
+  name?: string | null,
+  radiusServers?: JsonValue[] | null,
+  radius?: {
+  } | null,
+  enforceRadiusMonitoring?: boolean | null,
+  guestPortBouncing?: boolean | null,
+  radiusTestingEnabled?: boolean | null,
+  radiusCoaSupportEnabled?: boolean | null,
+  radiusAccountingEnabled?: boolean | null,
+  radiusAccountingServers?: JsonValue[] | null,
+  radiusGroupAttribute?: string | null,
+  hostMode?: string | null,
+  accessPolicyType?: string | null,
+  authenticationMethod?: string | null,
+  increaseAccessSpeed?: boolean | null,
+  guestVlanId?: string | number | null,
+  dot1x?: {
+  } | null,
+  voiceVlanClients?: boolean | null,
+  urlRedirectWalledGardenEnabled?: boolean | null,
+  urlRedirectWalledGardenRanges?: string[] | null,
+  counts?: {
+  } | null,
+  guestGroupPolicyId?: string | number | null,
+  guestSgtId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNetworkLinkAggregations
+
+`switch.listNetworkLinkAggregations`
+
+List link aggregation groups. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.listNetworkLinkAggregations({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  switchPorts?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNetworkPortSchedules
+
+`switch.listNetworkPortSchedules`
+
+List switch port schedules. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.listNetworkPortSchedules({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  networkId?: string | number | null,
+  name?: string | null,
+  portSchedule?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNetworkQosRules
+
+`switch.listNetworkQosRules`
+
+List quality of service rules. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.listNetworkQosRules({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  vlan?: number | string | null,
+  protocol?: string | null,
+  srcPort?: number | string | null,
+  srcPortRange?: string | null,
+  dstPort?: number | string | null,
+  dstPortRange?: string | null,
+  dscp?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNetworkRoutingMulticastRendezvousPoints
+
+`switch.listNetworkRoutingMulticastRendezvousPoints`
+
+List multicast rendezvous points. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.listNetworkRoutingMulticastRendezvousPoints({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rendezvousPointId?: string | number | null,
+  serial?: string | null,
+  interfaceName?: string | null,
+  interfaceIp?: string | null,
+  multicastGroup?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNetworkStacks
+
+`switch.listNetworkStacks`
+
+List the switch stacks in a network. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.listNetworkStacks({ networkId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  serials?: string[] | null,
+  isMonitorOnly?: boolean | null,
+  virtualMac?: string | null,
+  members?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOrganizationPortsBy
+
+`switch.listOrganizationPortsBy`
+
+List the switchports in an organization by switch. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.listOrganizationPortsBy({
+	organizationId: '123',
+	perPage: 10,
+	macs: ['sample'],
+	networkIds: ['sample'],
+	portProfileIds: ['sample'],
+	serials: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `configurationUpdatedAfter` | `string` | No | — |
+| `mac` | `string` | No | — |
+| `macs` | `string[]` | No | — |
+| `name` | `string` | No | — |
+| `networkIds` | `string[]` | No | — |
+| `portProfileIds` | `string[]` | No | — |
+| `serial` | `string` | No | — |
+| `serials` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  serial?: string | null,
+  mac?: string | null,
+  network?: {
+    name?: string | null,
+    id?: string | number | null
+  } | null,
+  model?: string | null,
+  ports?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrganizationPortsStatusesBy
+
+`switch.listOrganizationPortsStatusesBy`
+
+List the switchports in an organization. OAuth needs switch:telemetry:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.listOrganizationPortsStatusesBy({
+	organizationId: '123',
+	perPage: 10,
+	macs: ['sample'],
+	networkIds: ['sample'],
+	portProfileIds: ['sample'],
+	serials: ['sample'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+| `configurationUpdatedAfter` | `string` | No | — |
+| `mac` | `string` | No | — |
+| `macs` | `string[]` | No | — |
+| `name` | `string` | No | — |
+| `networkIds` | `string[]` | No | — |
+| `portProfileIds` | `string[]` | No | — |
+| `serial` | `string` | No | — |
+| `serials` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  items: {
+    name?: string | null,
+    serial?: string | null,
+    mac?: string | null,
+    model?: string | null
+  }[],
+  meta?: {
+    counts?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrganizationRoutingStaticRoutes
+
+`switch.listOrganizationRoutingStaticRoutes`
+
+List layer 3 static routes for switches in an organization. OAuth needs switch:config:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.meraki.api.switch.listOrganizationRoutingStaticRoutes({
+	organizationId: '123',
+	networkIds: ['sample'],
+	staticRouteIds: ['sample'],
+	serials: ['sample'],
+	switchStackIds: ['sample'],
+	perPage: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `networkIds` | `string[]` | No | — |
+| `staticRouteIds` | `string[]` | No | — |
+| `serials` | `string[]` | No | — |
+| `switchStackIds` | `string[]` | No | — |
+| `perPage` | `number` | No | — |
+| `startingAfter` | `string` | No | — |
+| `endingBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object` | Yes | — |
+| `next` | `string` | No | — |
+| `previous` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  items: {
+    name?: string | null,
+    networkId?: string | number | null,
+    serial?: string | null
+  }[],
+  meta?: {
+    counts?: {
+    } | null
+  } | null,
+  errors?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeNetworkStack
+
+`switch.removeNetworkStack`
+
+Remove a switch from a stack. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.removeNetworkStack({
+	networkId: '123',
+	switchStackId: '123',
+	body: { serial: 'QBZY-XWVU-TSRQ' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `switchStackId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  serial: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `serials` | `string[] \| null` | No | — |
+| `isMonitorOnly` | `boolean \| null` | No | — |
+| `virtualMac` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  serial?: string | null,
+  name?: string | null,
+  model?: string | null,
+  mac?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDevicePort
+
+`switch.updateDevicePort`
+
+Update a switch port. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateDevicePort({
+	serial: 'sample',
+	portId: '123',
+	body: {
+		name: 'My switch port',
+		tags: ['tag1', 'tag2'],
+		enabled: true,
+		poeEnabled: true,
+		perpetualPoe: { enabled: true },
+		fastPoe: { enabled: true },
+		type: 'access',
+		vlan: 10,
+		voiceVlan: 20,
+		allowedVlans: '1,3,5-10',
+		isolationEnabled: false,
+		rstpEnabled: true,
+		stpGuard: 'disabled',
+		stpPortFastTrunk: false,
+		linkNegotiation: 'Auto negotiate',
+		portScheduleId: '1234',
+		udld: 'Alert only',
+		accessPolicyType: 'Sticky MAC allow list',
+		accessPolicyNumber: 2,
+		macAllowList: ['34:56:fe:ce:8e:a0', '34:56:fe:ce:8e:a1'],
+		macWhitelistLimit: 10,
+		stickyMacAllowList: ['34:56:fe:ce:8e:b0', '34:56:fe:ce:8e:b1'],
+		stickyMacAllowListLimit: 5,
+		stormControlEnabled: true,
+		adaptivePolicyGroupId: '123',
+		peerSgtCapable: false,
+		flexibleStackingEnabled: true,
+		daiTrusted: false,
+		profile: { enabled: false, id: '1284392014819', iname: 'iname' },
+		dot3az: { enabled: false },
+		highSpeed: { enabled: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `portId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  tags?: string[],
+  enabled?: boolean,
+  poeEnabled?: boolean,
+  perpetualPoe?: {
+    enabled?: boolean
+  },
+  fastPoe?: {
+    enabled?: boolean
+  },
+  type?: access | dad | routed | stack | svl | trunk,
+  vlan?: number | null,
+  voiceVlan?: number | null,
+  allowedVlans?: string,
+  isolationEnabled?: boolean,
+  rstpEnabled?: boolean,
+  stpGuard?: bpdu guard | disabled | loop guard | root guard,
+  stpPortFastTrunk?: boolean,
+  linkNegotiation?: string,
+  portScheduleId?: string | number | null,
+  udld?: Alert only | Enforce,
+  accessPolicyType?: Custom access policy | MAC allow list | Open | Sticky MAC allow list,
+  accessPolicyNumber?: number,
+  macAllowList?: string[],
+  macWhitelistLimit?: number | null,
+  stickyMacAllowList?: string[],
+  stickyMacAllowListLimit?: number,
+  stormControlEnabled?: boolean,
+  adaptivePolicyGroupId?: string | number | null,
+  peerSgtCapable?: boolean,
+  flexibleStackingEnabled?: boolean,
+  daiTrusted?: boolean,
+  profile?: {
+    enabled?: boolean,
+    id?: string | number | null,
+    iname?: string | null
+  },
+  dot3az?: {
+    enabled?: boolean
+  },
+  highSpeed?: {
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `poeEnabled` | `boolean \| null` | No | — |
+| `perpetualPoe` | `object \| null` | No | — |
+| `fastPoe` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `vlan` | `number \| string \| null` | No | — |
+| `voiceVlan` | `number \| string \| null` | No | — |
+| `allowedVlans` | `string \| null` | No | — |
+| `isolationEnabled` | `boolean \| null` | No | — |
+| `rstpEnabled` | `boolean \| null` | No | — |
+| `stpGuard` | `string \| null` | No | — |
+| `stpPortFastTrunk` | `boolean \| null` | No | — |
+| `linkNegotiation` | `string \| null` | No | — |
+| `linkNegotiationCapabilities` | `string[] \| null` | No | — |
+| `portScheduleId` | `string \| number \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+| `udld` | `string \| null` | No | — |
+| `accessPolicyType` | `string \| null` | No | — |
+| `accessPolicyNumber` | `number \| string \| null` | No | — |
+| `macAllowList` | `string[] \| null` | No | — |
+| `macWhitelistLimit` | `number \| string \| null` | No | — |
+| `stickyMacAllowList` | `string[] \| null` | No | — |
+| `stickyMacAllowListLimit` | `number \| string \| null` | No | — |
+| `stormControlEnabled` | `boolean \| null` | No | — |
+| `adaptivePolicyGroupId` | `string \| number \| null` | No | — |
+| `adaptivePolicyGroup` | `object \| null` | No | — |
+| `peerSgtCapable` | `boolean \| null` | No | — |
+| `flexibleStackingEnabled` | `boolean \| null` | No | — |
+| `daiTrusted` | `boolean \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `module` | `object \| null` | No | — |
+| `mirror` | `object \| null` | No | — |
+| `dot3az` | `object \| null` | No | — |
+| `highSpeed` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="perpetualPoe full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fastPoe full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="adaptivePolicyGroup full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  enabled?: boolean | null,
+  id?: string | number | null,
+  iname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="module full type">
+
+```text
+{
+  model?: string | null,
+  serial?: string | null,
+  slot?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mirror full type">
+
+```text
+{
+  mode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dot3az full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="highSpeed full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDeviceRoutingInterface
+
+`switch.updateDeviceRoutingInterface`
+
+Update a layer 3 interface for a switch. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateDeviceRoutingInterface({
+	serial: 'sample',
+	interfaceId: '123',
+	body: {
+		name: 'L3 interface',
+		subnet: '192.168.1.0/24',
+		switchPortId: '1',
+		interfaceIp: '192.168.1.2',
+		mtu: 1500,
+		multicastRouting: 'disabled',
+		vlanId: 100,
+		defaultGateway: '192.168.1.1',
+		ospfSettings: {
+			area: '0',
+			cost: 1,
+			isPassiveEnabled: true,
+			networkType: 'broadcast',
+		},
+		ipv6: {
+			assignmentMode: 'static',
+			prefix: '2001:db8::/32',
+			address: '2001:db8::1',
+			gateway: '2001:db8::2',
+		},
+		vrf: { name: 'Blue' },
+		bidirectionalForwardingDetection: {
+			enabled: true,
+			intervalInterface: { msecs: 100, minRx: 75, multiplier: 5 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `interfaceId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  subnet?: string | null,
+  switchPortId?: string | number | null,
+  interfaceIp?: string | null,
+  mtu?: number | null,
+  multicastRouting?: IGMP snooping querier | disabled | enabled,
+  vlanId?: number | string | null,
+  defaultGateway?: string,
+  ospfSettings?: {
+    area?: string,
+    cost?: number,
+    isPassiveEnabled?: boolean,
+    networkType?: broadcast | point-to-point
+  },
+  ipv6?: {
+    assignmentMode?: string | null,
+    prefix?: string | null,
+    address?: string | null,
+    gateway?: string
+  },
+  vrf?: {
+    name?: string
+  },
+  loopback?: Record<string, JsonValue>,
+  bidirectionalForwardingDetection?: {
+    enabled?: boolean,
+    intervalInterface?: {
+      msecs?: number | null,
+      minRx?: number | null,
+      multiplier?: number | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interfaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `subnet` | `string \| null` | No | — |
+| `interfaceIp` | `string \| null` | No | — |
+| `mtu` | `number \| string \| null` | No | — |
+| `serial` | `string \| null` | No | — |
+| `switchPortId` | `string \| number \| null` | No | — |
+| `multicastRouting` | `string \| null` | No | — |
+| `vlanId` | `string \| number \| null` | No | — |
+| `uplinkV4` | `boolean \| null` | No | — |
+| `uplinkV6` | `boolean \| null` | No | — |
+| `ospfSettings` | `object \| null` | No | — |
+| `ospfV3` | `object \| null` | No | — |
+| `ipv6` | `object \| null` | No | — |
+| `vrf` | `object \| null` | No | — |
+| `loopback` | `Record<string, JsonValue> \| null` | No | — |
+| `bidirectionalForwardingDetection` | `object \| null` | No | — |
+| `defaultGateway` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ospfSettings full type">
+
+```text
+{
+  area?: string | null,
+  cost?: number | string | null,
+  isPassiveEnabled?: boolean | null,
+  networkType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ospfV3 full type">
+
+```text
+{
+  area?: string | null,
+  cost?: number | string | null,
+  isPassiveEnabled?: boolean | null,
+  networkType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ipv6 full type">
+
+```text
+{
+  assignmentMode?: string | null,
+  address?: string | null,
+  prefix?: string | null,
+  gateway?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vrf full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bidirectionalForwardingDetection full type">
+
+```text
+{
+  enabled?: boolean | null,
+  intervalInterface?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDeviceRoutingStaticRoute
+
+`switch.updateDeviceRoutingStaticRoute`
+
+Update a layer 3 static route for a switch. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateDeviceRoutingStaticRoute({
+	serial: 'sample',
+	staticRouteId: '123',
+	body: {
+		name: 'My route',
+		subnet: '192.168.1.0/24',
+		nextHopIp: '1.2.3.4',
+		managementNextHop: '1.2.3.5',
+		advertiseViaOspfEnabled: false,
+		preferOverOspfRoutesEnabled: false,
+		vrf: { name: 'Blue', leakRouteToDefaultVrf: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `staticRouteId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  subnet?: string,
+  nextHopIp?: string,
+  managementNextHop?: string | null,
+  advertiseViaOspfEnabled?: boolean,
+  preferOverOspfRoutesEnabled?: boolean,
+  vrf?: {
+    name?: string,
+    leakRouteToDefaultVrf?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `staticRouteId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `subnet` | `string \| null` | No | — |
+| `nextHopIp` | `string \| null` | No | — |
+| `managementNextHop` | `string \| null` | No | — |
+| `vrf` | `object \| null` | No | — |
+| `advertiseViaOspfEnabled` | `boolean \| null` | No | — |
+| `preferOverOspfRoutesEnabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vrf full type">
+
+```text
+{
+  name?: string | null,
+  leakRouteToDefaultVrf?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDeviceWarmSpare
+
+`switch.updateDeviceWarmSpare`
+
+Update warm spare configuration for a switch. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateDeviceWarmSpare({
+	serial: 'sample',
+	body: { enabled: true, spareSerial: 'Q234-ABCD-0002' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serial` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled: boolean,
+  spareSerial?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `primarySerial` | `string \| null` | No | — |
+| `spareSerial` | `string \| null` | No | — |
+
+
+
+---
+
+## updateNetworkAccessControlLists
+
+`switch.updateNetworkAccessControlLists`
+
+Update the access control lists for a MS network. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkAccessControlLists({
+	networkId: '123',
+	body: {
+		rules: [{
+			comment: 'Deny SSH',
+			policy: 'deny',
+			ipVersion: 'ipv4',
+			protocol: 'tcp',
+			srcCidr: '10.1.10.0/24',
+			srcPort: 'any',
+			dstCidr: '172.16.30/24',
+			dstPort: '22',
+			vlan: '10',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  rules: {
+    comment?: string,
+    policy: allow | deny,
+    ipVersion?: any | ipv4 | ipv6,
+    protocol: any | tcp | udp,
+    srcCidr: string,
+    srcPort?: string,
+    dstCidr: string,
+    dstPort?: string,
+    vlan?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkAccessPolicy
+
+`switch.updateNetworkAccessPolicy`
+
+Update an access policy for a switch network. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkAccessPolicy({
+	networkId: '123',
+	accessPolicyNumber: 'sample',
+	body: {
+		name: 'Access policy #1',
+		radiusServers: [{
+			serverId: '1',
+			organizationRadiusServerId: '42',
+			host: '1.2.3.4',
+			port: 22,
+			secret: 'secret',
+			radsec: { enabled: false },
+		}],
+		radius: {
+			criticalAuth: {
+				dataVlanId: 100,
+				voiceVlanId: 100,
+				suspendPortBounce: true,
+				dataGroupPolicyId: '1234',
+				voiceGroupPolicyId: '1234',
+				dataSgtId: 1234,
+				voiceSgtId: 1234,
+			},
+			failedAuthVlanId: 100,
+			failedAuthGroupPolicyId: '1234',
+			failedAuthSgtId: 1284392014819,
+			reAuthenticationInterval: 120,
+			cache: { enabled: false, timeout: 24 },
+			authentication: { mode: 'Open' },
+			preAuthenticationGroupPolicyId: '1234',
+		},
+		guestPortBouncing: false,
+		radiusTestingEnabled: false,
+		radiusCoaSupportEnabled: false,
+		radiusAccountingEnabled: true,
+		radiusAccountingServers: [{
+			serverId: '2',
+			organizationRadiusServerId: '42',
+			host: '1.2.3.4',
+			port: 22,
+			secret: 'secret',
+			radsec: { enabled: true },
+		}],
+		radiusGroupAttribute: '11',
+		hostMode: 'Single-Host',
+		accessPolicyType: 'Hybrid authentication',
+		authenticationMethod: 'my RADIUS server',
+		increaseAccessSpeed: false,
+		guestVlanId: 100,
+		dot1x: { controlDirection: 'inbound' },
+		voiceVlanClients: true,
+		urlRedirectWalledGardenEnabled: true,
+		urlRedirectWalledGardenRanges: ['192.168.1.0/24'],
+		guestGroupPolicyId: '1234',
+		guestSgtId: 1284392014819,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `accessPolicyNumber` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  radiusServers?: {
+    serverId?: string | number,
+    organizationRadiusServerId?: string | number,
+    host?: string,
+    port?: number,
+    secret?: string,
+    radsec?: {
+      enabled: boolean
+    }
+  }[],
+  radius?: {
+    criticalAuth?: {
+      dataVlanId?: number | string | null,
+      voiceVlanId?: number | string | null,
+      suspendPortBounce?: boolean,
+      dataGroupPolicyId?: string | number | null,
+      voiceGroupPolicyId?: string | number | null,
+      dataSgtId?: number | string | null,
+      voiceSgtId?: number | string | null
+    },
+    failedAuthVlanId?: number | string | null,
+    failedAuthGroupPolicyId?: string | number | null,
+    failedAuthSgtId?: number | string | null,
+    reAuthenticationInterval?: number | null,
+    cache?: {
+      enabled?: boolean,
+      timeout?: number
+    },
+    authentication?: {
+      mode?: Closed | Open | null
+    },
+    preAuthenticationGroupPolicyId?: string | number | null
+  },
+  guestPortBouncing?: boolean,
+  radiusTestingEnabled?: boolean,
+  radiusCoaSupportEnabled?: boolean,
+  radiusAccountingEnabled?: boolean,
+  radiusAccountingServers?: {
+    serverId?: string | number,
+    organizationRadiusServerId?: string | number,
+    host?: string,
+    port?: number,
+    secret?: string,
+    radsec?: {
+      enabled: boolean
+    }
+  }[],
+  radiusGroupAttribute?: string,
+  hostMode?: Multi-Auth | Multi-Domain | Multi-Host | Single-Host,
+  accessPolicyType?: 802.1x | Hybrid authentication | MAC authentication bypass,
+  authenticationMethod?: Meraki authentication | NAC | my RADIUS server | null,
+  increaseAccessSpeed?: boolean,
+  guestVlanId?: number | string | null,
+  dot1x?: {
+    controlDirection?: both | inbound | null
+  },
+  voiceVlanClients?: boolean,
+  urlRedirectWalledGardenEnabled?: boolean,
+  urlRedirectWalledGardenRanges?: string[],
+  guestGroupPolicyId?: string | number | null,
+  guestSgtId?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessPolicyNumber` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `radiusServers` | `object[] \| null` | No | — |
+| `radius` | `object \| null` | No | — |
+| `enforceRadiusMonitoring` | `boolean \| null` | No | — |
+| `guestPortBouncing` | `boolean \| null` | No | — |
+| `radiusTestingEnabled` | `boolean \| null` | No | — |
+| `radiusCoaSupportEnabled` | `boolean \| null` | No | — |
+| `radiusAccountingEnabled` | `boolean \| null` | No | — |
+| `radiusAccountingServers` | `object[] \| null` | No | — |
+| `radiusGroupAttribute` | `string \| null` | No | — |
+| `hostMode` | `string \| null` | No | — |
+| `accessPolicyType` | `string \| null` | No | — |
+| `authenticationMethod` | `string \| null` | No | — |
+| `increaseAccessSpeed` | `boolean \| null` | No | — |
+| `guestVlanId` | `string \| number \| null` | No | — |
+| `dot1x` | `object \| null` | No | — |
+| `voiceVlanClients` | `boolean \| null` | No | — |
+| `urlRedirectWalledGardenEnabled` | `boolean \| null` | No | — |
+| `urlRedirectWalledGardenRanges` | `string[] \| null` | No | — |
+| `counts` | `object \| null` | No | — |
+| `guestGroupPolicyId` | `string \| number \| null` | No | — |
+| `guestSgtId` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="radiusServers full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="radius full type">
+
+```text
+{
+  criticalAuth?: {
+  } | null,
+  failedAuthVlanId?: string | number | null,
+  failedAuthGroupPolicyId?: string | number | null,
+  failedAuthSgtId?: string | number | null,
+  reAuthenticationInterval?: number | string | null,
+  cache?: {
+  } | null,
+  authentication?: {
+  } | null,
+  preAuthenticationGroupPolicyId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="radiusAccountingServers full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dot1x full type">
+
+```text
+{
+  controlDirection?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  ports?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkAlternateManagementInterface
+
+`switch.updateNetworkAlternateManagementInterface`
+
+Update the switch alternate management interface for the network. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkAlternateManagementInterface({
+	networkId: '123',
+	body: {
+		enabled: true,
+		vlanId: 100,
+		protocols: ['radius', 'snmp', 'syslog'],
+		switches: [{
+			serial: 'Q234-ABCD-5678',
+			alternateManagementIp: '1.2.3.4',
+			subnetMask: '255.255.255.0',
+			gateway: '1.2.3.5',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  vlanId?: number | string,
+  protocols?: (radius | snmp | syslog)[],
+  switches?: {
+    serial: string,
+    alternateManagementIp: string,
+    subnetMask?: string,
+    gateway?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `useOobMgmt` | `boolean \| null` | No | — |
+| `vlanId` | `string \| number \| null` | No | — |
+| `protocols` | `string[] \| null` | No | — |
+| `switches` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="switches full type">
+
+```text
+{
+  serial?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkDhcpServerPolicy
+
+`switch.updateNetworkDhcpServerPolicy`
+
+Update the DHCP server settings. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkDhcpServerPolicy({
+	networkId: '123',
+	body: {
+		alerts: {
+			email: { enabled: true },
+		},
+		defaultPolicy: 'block',
+		blockedServers: ['00:50:56:00:00:03', '00:50:56:00:00:04'],
+		allowedServers: ['00:50:56:00:00:01', '00:50:56:00:00:02'],
+		alwaysAllowedServers: ['00:50:56:00:00:05', '00:50:56:00:00:06'],
+		arpInspection: { enabled: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alerts?: {
+    email?: {
+      enabled?: boolean
+    }
+  },
+  defaultPolicy?: allow | block,
+  allowedServers?: string[],
+  blockedServers?: string[],
+  arpInspection?: {
+    enabled?: boolean
+  },
+  alwaysAllowedServers?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alerts` | `object \| null` | No | — |
+| `defaultPolicy` | `string \| null` | No | — |
+| `blockedServers` | `string[] \| null` | No | — |
+| `allowedServers` | `string[] \| null` | No | — |
+| `alwaysAllowedServers` | `string[] \| null` | No | — |
+| `arpInspection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  email?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="arpInspection full type">
+
+```text
+{
+  enabled?: boolean | null,
+  unsupportedModels?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkDscpToCosMappings
+
+`switch.updateNetworkDscpToCosMappings`
+
+Update the DSCP to CoS mappings. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkDscpToCosMappings({
+	networkId: '123',
+	body: {
+		mappings: [{ dscp: 1, cos: 1, title: 'Video' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mappings: {
+    dscp: number,
+    cos: number,
+    title?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mappings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkLinkAggregation
+
+`switch.updateNetworkLinkAggregation`
+
+Update a link aggregation group. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkLinkAggregation({
+	networkId: '123',
+	linkAggregationId: '123',
+	body: {
+		switchPorts: [{ serial: 'Q234-ABCD-0001', portId: '1' }],
+		switchProfilePorts: [{ profile: '1234', portId: '2' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `linkAggregationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  switchPorts?: {
+    serial: string,
+    portId: string | number
+  }[],
+  switchProfilePorts?: {
+    profile: string,
+    portId: string | number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `switchPorts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="switchPorts full type">
+
+```text
+{
+  serial?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkMtu
+
+`switch.updateNetworkMtu`
+
+Update the MTU configuration. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkMtu({
+	networkId: '123',
+	body: {
+		defaultMtuSize: 9578,
+		overrides: [{
+			switches: ['Q234-ABCD-0001', 'Q234-ABCD-0002', 'Q234-ABCD-0003'],
+			switchProfiles: ['1284392014819', '2983092129865'],
+			mtuSize: 1500,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  defaultMtuSize?: number,
+  overrides?: {
+    switches?: string[],
+    switchProfiles?: string[],
+    mtuSize: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultMtuSize` | `number \| string \| null` | No | — |
+| `overrides` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="overrides full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkPortSchedule
+
+`switch.updateNetworkPortSchedule`
+
+Update a switch port schedule. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkPortSchedule({
+	networkId: '123',
+	portScheduleId: '123',
+	body: {
+		name: 'Weekdays schedule',
+		portSchedule: {
+			monday: { active: true, from: '9:00', to: '17:00' },
+			tuesday: { active: true, from: '9:00', to: '17:00' },
+			wednesday: { active: true, from: '9:00', to: '17:00' },
+			thursday: { active: true, from: '9:00', to: '17:00' },
+			friday: { active: true, from: '9:00', to: '17:00' },
+			saturday: { active: false, from: '0:00', to: '24:00' },
+			sunday: { active: false, from: '0:00', to: '24:00' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `portScheduleId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  portSchedule?: {
+    monday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    tuesday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    wednesday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    thursday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    friday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    saturday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    },
+    sunday?: {
+      active?: boolean,
+      from?: string,
+      to?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `networkId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `portSchedule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="portSchedule full type">
+
+```text
+{
+  monday?: {
+  } | null,
+  tuesday?: {
+  } | null,
+  wednesday?: {
+  } | null,
+  thursday?: {
+  } | null,
+  friday?: {
+  } | null,
+  saturday?: {
+  } | null,
+  sunday?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkQosRule
+
+`switch.updateNetworkQosRule`
+
+Update a quality of service rule. Replaces the current configuration. Include all settings to keep. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkQosRule({
+	networkId: '123',
+	qosRuleId: '123',
+	body: {
+		vlan: 100,
+		protocol: 'TCP',
+		srcPort: 2000,
+		srcPortRange: '70-80',
+		dstPort: 3000,
+		dstPortRange: '3000-3100',
+		dscp: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `qosRuleId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  vlan?: number | null,
+  protocol?: ANY | TCP | UDP,
+  srcPort?: number | null,
+  srcPortRange?: string,
+  dstPort?: number | null,
+  dstPortRange?: string,
+  dscp?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `vlan` | `number \| string \| null` | No | — |
+| `protocol` | `string \| null` | No | — |
+| `srcPort` | `number \| string \| null` | No | — |
+| `srcPortRange` | `string \| null` | No | — |
+| `dstPort` | `number \| string \| null` | No | — |
+| `dstPortRange` | `string \| null` | No | — |
+| `dscp` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## updateNetworkQosRulesOrder
+
+`switch.updateNetworkQosRulesOrder`
+
+Update the order in which the rules should be processed by the switch. Replaces the current configuration. Include all settings to keep. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkQosRulesOrder({
+	networkId: '123',
+	body: {
+		ruleIds: ['1284392014819', '2983092129865'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ruleIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleIds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## updateNetworkRoutingMulticast
+
+`switch.updateNetworkRoutingMulticast`
+
+Update multicast settings for a network. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkRoutingMulticast({
+	networkId: '123',
+	body: {
+		defaultSettings: { igmpSnoopingEnabled: true, floodUnknownMulticastTrafficEnabled: true },
+		overrides: [{
+			switchProfiles: ['1234', '4567'],
+			switches: ['Q234-ABCD-0001', 'Q234-ABCD-0002', 'Q234-ABCD-0003'],
+			stacks: ['789102', '123456', '129102'],
+			igmpSnoopingEnabled: true,
+			floodUnknownMulticastTrafficEnabled: true,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  defaultSettings?: {
+    igmpSnoopingEnabled: boolean,
+    floodUnknownMulticastTrafficEnabled: boolean
+  },
+  overrides?: {
+    switchProfiles?: string[],
+    switches?: string[],
+    stacks?: string[],
+    igmpSnoopingEnabled: boolean,
+    floodUnknownMulticastTrafficEnabled: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultSettings` | `object \| null` | No | — |
+| `overrides` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaultSettings full type">
+
+```text
+{
+  igmpSnoopingEnabled?: boolean | null,
+  floodUnknownMulticastTrafficEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkRoutingOspf
+
+`switch.updateNetworkRoutingOspf`
+
+Update layer 3 OSPF routing configuration. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkRoutingOspf({
+	networkId: '123',
+	body: {
+		enabled: true,
+		helloTimerInSeconds: 10,
+		deadTimerInSeconds: 40,
+		areas: [{ areaId: '1284392014819', areaName: 'Backbone', areaType: 'normal' }],
+		v3: {
+			enabled: true,
+			helloTimerInSeconds: 10,
+			deadTimerInSeconds: 40,
+			areas: [{ areaId: '1284392014819', areaName: 'V3 Backbone', areaType: 'normal' }],
+		},
+		md5AuthenticationEnabled: true,
+		md5AuthenticationKey: { id: 1234, passphrase: 'abc1234' },
+		vrf: 'Blue',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `vrf` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  helloTimerInSeconds?: number,
+  deadTimerInSeconds?: number,
+  areas?: {
+    areaId: string | number,
+    areaName: string,
+    areaType: normal | nssa | stub
+  }[],
+  v3?: {
+    enabled?: boolean,
+    helloTimerInSeconds?: number,
+    deadTimerInSeconds?: number,
+    areas?: {
+      areaId: string | number,
+      areaName: string,
+      areaType: normal | nssa | stub
+    }[]
+  },
+  md5AuthenticationEnabled?: boolean,
+  md5AuthenticationKey?: {
+    id?: number | string,
+    passphrase?: string
+  },
+  vrf?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `helloTimerInSeconds` | `number \| string \| null` | No | — |
+| `deadTimerInSeconds` | `number \| string \| null` | No | — |
+| `areas` | `object[] \| null` | No | — |
+| `v3` | `object \| null` | No | — |
+| `md5AuthenticationEnabled` | `boolean \| null` | No | — |
+| `md5AuthenticationKey` | `object \| null` | No | — |
+| `vrf` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="areas full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="v3 full type">
+
+```text
+{
+  enabled?: boolean | null,
+  helloTimerInSeconds?: number | string | null,
+  deadTimerInSeconds?: number | string | null,
+  areas?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="md5AuthenticationKey full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vrf full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkSettings
+
+`switch.updateNetworkSettings`
+
+Update switch network settings. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkSettings({
+	networkId: '123',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  vlan?: number,
+  useCombinedPower?: boolean,
+  powerExceptions?: {
+    serial: string,
+    powerType: combined | redundant | useNetworkSetting
+  }[],
+  uplinkClientSampling?: {
+    enabled: boolean
+  },
+  macBlocklist?: {
+    enabled: boolean
+  },
+  clientTracking?: {
+    deviceConfigMode?: Record<string, JsonValue>
+  },
+  portChannelFallback?: boolean,
+  uplinkSelection?: {
+    failback: {
+      enabled: boolean
+    },
+    candidates: all | designated
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vlan` | `number \| string \| null` | No | — |
+| `useCombinedPower` | `boolean \| null` | No | — |
+| `powerExceptions` | `object[] \| null` | No | — |
+| `uplinkClientSampling` | `object \| null` | No | — |
+| `macBlocklist` | `object \| null` | No | — |
+| `clientTracking` | `object \| null` | No | — |
+| `portChannelFallback` | `boolean \| null` | No | — |
+| `uplinkSelection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="powerExceptions full type">
+
+```text
+{
+  serial?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="uplinkClientSampling full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="macBlocklist full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clientTracking full type">
+
+```text
+{
+  deviceConfigMode?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="uplinkSelection full type">
+
+```text
+{
+  failback?: {
+  } | null,
+  candidates?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkStack
+
+`switch.updateNetworkStack`
+
+Update a switch stack. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkStack({
+	networkId: '123',
+	switchStackId: '123',
+	body: {
+		name: 'A cool stack',
+		members: [{ serial: 'QBZY-XWVU-TSRQ' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `switchStackId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  members?: {
+    serial: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `serials` | `string[] \| null` | No | — |
+| `isMonitorOnly` | `boolean \| null` | No | — |
+| `virtualMac` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  serial?: string | null,
+  name?: string | null,
+  model?: string | null,
+  mac?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkStormControl
+
+`switch.updateNetworkStormControl`
+
+Update the storm control configuration for a switch network. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkStormControl({
+	networkId: '123',
+	body: {
+		broadcastThreshold: 30,
+		multicastThreshold: 30,
+		unknownUnicastThreshold: 30,
+		treatTheseTrafficTypesAsOneThreshold: ['broadcast', 'multicast'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  broadcastThreshold?: number,
+  multicastThreshold?: number,
+  unknownUnicastThreshold?: number,
+  treatTheseTrafficTypesAsOneThreshold?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastThreshold` | `number \| string \| null` | No | — |
+| `multicastThreshold` | `number \| string \| null` | No | — |
+| `unknownUnicastThreshold` | `number \| string \| null` | No | — |
+| `treatTheseTrafficTypesAsOneThreshold` | `string[] \| null` | No | — |
+
+
+
+---
+
+## updateNetworkStp
+
+`switch.updateNetworkStp`
+
+Updates STP settings. OAuth needs switch:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.switch.updateNetworkStp({
+	networkId: '123',
+	body: {
+		rstpEnabled: true,
+		stpBridgePriority: [{
+			switchProfiles: ['1098', '1099', '1100'],
+			switches: ['Q234-ABCD-0001', 'Q234-ABCD-0002', 'Q234-ABCD-0003'],
+			stacks: ['789102', '123456', '129102'],
+			stpPriority: 4096,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  rstpEnabled?: boolean,
+  stpBridgePriority?: {
+    switchProfiles?: string[],
+    switches?: string[],
+    stacks?: string[],
+    stpPriority: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rstpEnabled` | `boolean \| null` | No | — |
+| `stpBridgePriority` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stpBridgePriority full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

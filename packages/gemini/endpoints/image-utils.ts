@@ -1,4 +1,4 @@
-import type { Candidate } from '../schema/content';
+import type { Candidate, Part } from '../schema/content';
 
 /**
  * Build generationConfig for image generation.
@@ -15,15 +15,20 @@ export function buildImageGenerationConfig(
 	};
 }
 
-/** Extract base64 images from generateContent candidates (image modality). */
+/**
+ * Extract base64 images from generateContent candidates (image modality).
+ * Drafts the model made while thinking are marked `thought` and left out.
+ */
 export function extractImagesFromCandidates(
 	candidates: Candidate[] | undefined,
 ): Array<{ mimeType: string; contentBase64: string }> {
 	return (candidates ?? []).flatMap((candidate) =>
 		(candidate.content?.parts ?? [])
 			.filter(
-				(part): part is { inlineData: { mimeType: string; data: string } } =>
-					part.inlineData !== undefined,
+				(
+					part,
+				): part is Part & { inlineData: NonNullable<Part['inlineData']> } =>
+					part.inlineData !== undefined && part.thought !== true,
 			)
 			.map((part) => ({
 				mimeType: part.inlineData.mimeType,

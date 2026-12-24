@@ -1,0 +1,1587 @@
+---
+title: "OpenProject API: Work Packages"
+sidebarTitle: "Work Packages"
+description: "OpenProject API reference for Work Packages: 34 `openproject.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenProject API reference](/plugins/openproject/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addWatcher
+
+`workPackages.addWatcher`
+
+Add watcher
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openproject.api.workPackages.addWatcher({
+	id: 12,
+	body: {
+		_links: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## create
+
+`workPackages.create`
+
+Create a work package. Suppresses email to watchers.
+
+**Risk:** `write`
+
+```ts
+await corsair.openproject.api.workPackages.create({
+	notify: false,
+	body: {
+		subject: 'Investigate build delay',
+		_links: {
+			project: { href: '/api/v3/projects/1' },
+			type: { href: '/api/v3/types/1' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notify` | `false` | No | Defaults to false. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string | null,
+  lockVersion?: number | null,
+  description?: {
+    raw?: string | null
+  } | null,
+  startDate?: string | null,
+  dueDate?: string | null,
+  _links?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## createActivity
+
+`workPackages.createActivity`
+
+Comment work package. May notify watchers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openproject.api.workPackages.createActivity({
+	notify: false,
+	id: 12,
+	body: {
+		comment: { raw: 'Ready to review.' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notify` | `boolean` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## createAndNotify
+
+`workPackages.createAndNotify`
+
+Create a work package. May email watchers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openproject.api.workPackages.createAndNotify({
+	notify: true,
+	body: {
+		subject: 'Investigate build delay',
+		_links: {
+			project: { href: '/api/v3/projects/1' },
+			type: { href: '/api/v3/types/1' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notify` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string | null,
+  lockVersion?: number | null,
+  description?: {
+    raw?: string | null
+  } | null,
+  startDate?: string | null,
+  dueDate?: string | null,
+  _links?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## createFileLink
+
+`workPackages.createFileLink`
+
+Creates file links.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openproject.api.workPackages.createFileLink({
+	id: 12,
+	body: {
+		_type: 'Collection',
+		_embedded: {
+			elements: [{
+				originData: {
+					id: 5503,
+					name: 'logo.png',
+					mimeType: 'image/png',
+					size: 433765,
+					createdAt: '2021-12-19T09:42:10.170Z',
+					lastModifiedAt: '2021-12-20T14:00:13.987Z',
+					createdByName: 'Luke Skywalker',
+					lastModifiedByName: 'Anakin Skywalker',
+				},
+				_links: {
+					storageUrl: { href: 'https://nextcloud.deathstar.rocks/' },
+				},
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createReminder
+
+`workPackages.createReminder`
+
+Create a work package reminder
+
+**Risk:** `write`
+
+```ts
+await corsair.openproject.api.workPackages.createReminder({
+	id: 12,
+	body: {
+		_links: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## createWorkspace
+
+`workPackages.createWorkspace`
+
+Create a work package. Suppresses email to watchers.
+
+**Risk:** `write`
+
+```ts
+await corsair.openproject.api.workPackages.createWorkspace({
+	notify: false,
+	id: 12,
+	body: {
+		subject: 'Investigate build delay',
+		_links: {
+			project: { href: '/api/v3/projects/1' },
+			type: { href: '/api/v3/types/1' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notify` | `false` | No | Defaults to false. |
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string | null,
+  lockVersion?: number | null,
+  description?: {
+    raw?: string | null
+  } | null,
+  startDate?: string | null,
+  dueDate?: string | null,
+  _links?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## createWorkspaceAndNotify
+
+`workPackages.createWorkspaceAndNotify`
+
+Create a work package. May email watchers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openproject.api.workPackages.createWorkspaceAndNotify({
+	notify: true,
+	id: 12,
+	body: {
+		subject: 'Investigate build delay',
+		_links: {
+			project: { href: '/api/v3/projects/1' },
+			type: { href: '/api/v3/types/1' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notify` | `boolean` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string | null,
+  lockVersion?: number | null,
+  description?: {
+    raw?: string | null
+  } | null,
+  startDate?: string | null,
+  dueDate?: string | null,
+  _links?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`workPackages.delete`
+
+Delete Work Package
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openproject.api.workPackages.delete({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`workPackages.get`
+
+View Work Package
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamps` | `string` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getPdf
+
+`workPackages.getPdf`
+
+Export a work package as PDF
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.getPdf({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template` | `string` | No | — |
+| `footerText` | `string` | No | — |
+| `pageOrientation` | `string` | No | — |
+| `headerTextRight` | `string` | No | — |
+| `footerTextCenter` | `string` | No | — |
+| `toc` | `boolean` | No | — |
+| `includeLifecycle` | `boolean` | No | — |
+| `includeBudget` | `boolean` | No | — |
+| `hyphenation` | `boolean` | No | — |
+| `hyphenationLanguage` | `string` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getSchema
+
+`workPackages.getSchema`
+
+View Work Package Schema
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.getSchema({ identifier: '12-3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getWorkspaceCollection
+
+`workPackages.getWorkspaceCollection`
+
+Get work packages of workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.getWorkspaceCollection({ offset: 25, pageSize: 25, id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `filters` | `string` | No | — |
+| `sortBy` | `string` | No | — |
+| `groupBy` | `string` | No | — |
+| `showSums` | `boolean` | No | — |
+| `select` | `string` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workPackages.list`
+
+List work packages
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.list({ offset: 25, pageSize: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `filters` | `string` | No | — |
+| `sortBy` | `string` | No | — |
+| `groupBy` | `string` | No | — |
+| `showSums` | `boolean` | No | — |
+| `select` | `string` | No | — |
+| `timestamps` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivities
+
+`workPackages.listActivities`
+
+List work package activities
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listActivities({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableAssigneesFor
+
+`workPackages.listAvailableAssigneesFor`
+
+Work Package Available assignees
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listAvailableAssigneesFor({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableProjectsFor
+
+`workPackages.listAvailableProjectsFor`
+
+Available projects for work package
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listAvailableProjectsFor({ id: 12, offset: 2, pageSize: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableRelationCandidates
+
+`workPackages.listAvailableRelationCandidates`
+
+Available relation candidates
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listAvailableRelationCandidates({ pageSize: 25, id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `filters` | `string` | No | — |
+| `query` | `string` | No | — |
+| `type` | `string` | No | — |
+| `sortBy` | `string` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableWatchersFor
+
+`workPackages.listAvailableWatchersFor`
+
+Available watchers
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listAvailableWatchersFor({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFileLinks
+
+`workPackages.listFileLinks`
+
+Gets all file links of a work package
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listFileLinks({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReminders
+
+`workPackages.listReminders`
+
+List work package reminders
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listReminders({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepositoryBranches
+
+`workPackages.listRepositoryBranches`
+
+List repository branches of a work package
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listRepositoryBranches({ offset: 1, pageSize: 25, id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepositoryCommits
+
+`workPackages.listRepositoryCommits`
+
+List repository commits of a work package
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listRepositoryCommits({ offset: 1, pageSize: 25, id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepositoryIssues
+
+`workPackages.listRepositoryIssues`
+
+List repository issues of a work package
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listRepositoryIssues({ offset: 1, pageSize: 25, id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepositoryMergeRequests
+
+`workPackages.listRepositoryMergeRequests`
+
+List repository merge requests of a work package
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listRepositoryMergeRequests({ offset: 1, pageSize: 25, id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevisions
+
+`workPackages.listRevisions`
+
+Revisions
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listRevisions({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSchemas
+
+`workPackages.listSchemas`
+
+List Work Package Schemas
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listSchemas({ filters: '[]' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWatchers
+
+`workPackages.listWatchers`
+
+List watchers
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.listWatchers({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  elements: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeWatcher
+
+`workPackages.removeWatcher`
+
+Remove watcher
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openproject.api.workPackages.removeWatcher({ id: 12, user_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## update
+
+`workPackages.update`
+
+Edit the work package with its current lockVersion. Suppresses email to watchers.
+
+**Risk:** `write`
+
+```ts
+await corsair.openproject.api.workPackages.update({
+	notify: false,
+	id: 12,
+	body: { subject: 'Investigate build delay', lockVersion: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notify` | `false` | No | Defaults to false. |
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string | null,
+  lockVersion: number,
+  description?: {
+    raw?: string | null
+  } | null,
+  startDate?: string | null,
+  dueDate?: string | null,
+  _links?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateAndNotify
+
+`workPackages.updateAndNotify`
+
+Edit the work package with its current lockVersion. May email watchers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openproject.api.workPackages.updateAndNotify({
+	notify: true,
+	id: 12,
+	body: { subject: 'Investigate build delay', lockVersion: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notify` | `boolean` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string | null,
+  lockVersion: number,
+  description?: {
+    raw?: string | null
+  } | null,
+  startDate?: string | null,
+  dueDate?: string | null,
+  _links?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## validateCreateForm
+
+`workPackages.validateCreateForm`
+
+Form for creating a Work Package
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.validateCreateForm({
+	body: {
+		subject: 'Install Dromund Kass planetary shield',
+		description: { format: 'markdown', raw: '# TODO\n\nThe planetary shield of Dromund Kass needs to be installed to protect the planet from orbital bombardment.' },
+		startDate: '2877-07-21',
+		duration: 'P1337D',
+		estimatedTime: 'P370DT13H',
+		ignoreNonWorkingDays: true,
+		project: { href: '/api/v3/projects/42' },
+		type: { href: '/api/v3/types/13' },
+		status: { href: '/api/v3/statuses/2' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## validateUpdateForm
+
+`workPackages.validateUpdateForm`
+
+Form for editing a Work Package
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.validateUpdateForm({
+	id: 12,
+	body: { subject: 'Replace GNK power droids' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## validateWorkspaceCreateForm
+
+`workPackages.validateWorkspaceCreateForm`
+
+Form for creating Work Packages in a Workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.openproject.api.workPackages.validateWorkspaceCreateForm({
+	id: 12,
+	body: { subject: 'Replace GNK power droids' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_type` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `_links` | `Record<string, JsonValue> \| null` | No | — |
+| `_embedded` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

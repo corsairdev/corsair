@@ -1,0 +1,441 @@
+---
+title: "Kraken API: Futures Orders"
+sidebarTitle: "Futures Orders"
+description: "Kraken API reference for Futures Orders: 8 `kraken.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kraken API reference](/plugins/kraken/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelAllOrders
+
+`futuresOrders.cancelAllOrders`
+
+Cancel all open orders. On Futures you can restrict cancellation by symbol.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.futuresOrders.cancelAllOrders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `algoId` | `string` | No | — |
+| `symbol` | `string` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  serverTime?: string | number | null,
+  result?: string | null,
+  cancelStatus?: {
+    cancelOnly?: string | null,
+    cancelledOrders?: JsonValue[] | null,
+    orderEvents?: JsonValue[] | null,
+    receivedTime?: string | number | null,
+    status?: string | null
+  } | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelAllOrdersAfter
+
+`futuresOrders.cancelAllOrdersAfter`
+
+Schedule cancellation of all orders after the timeout in seconds. Zero disarms the timer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.futuresOrders.cancelAllOrdersAfter({ timeout: 60 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `algoId` | `string` | No | — |
+| `timeout` | `number` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  serverTime?: string | number | null,
+  result?: string | null,
+  status?: {
+    currentTime?: string | number | null,
+    triggerTime?: string | number | null
+  } | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelOrder
+
+`futuresOrders.cancelOrder`
+
+This endpoint allows cancelling an open order for a Futures contract.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.futuresOrders.cancelOrder({ cliOrdId: 'desk-14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `algoId` | `string` | No | — |
+| `processBefore` | `string` | No | — |
+| `order_id` | `string \| number` | No | — |
+| `cliOrdId` | `string \| number` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  serverTime?: string | number | null,
+  result?: string | null,
+  cancelStatus?: {
+    cliOrdId?: JsonValue | JsonValue | null,
+    orderEvents?: JsonValue[] | null,
+    order_id?: string | number | null,
+    receivedTime?: string | number | null,
+    status?: string | null
+  } | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## editOrder
+
+`futuresOrders.editOrder`
+
+This endpoint allows editing an existing order for a currently listed Futures contract.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.futuresOrders.editOrder({ cliOrdId: 'desk-14', size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `algoId` | `string` | No | — |
+| `processBefore` | `string` | No | — |
+| `orderId` | `string \| number` | No | — |
+| `cliOrdId` | `string \| number` | No | — |
+| `size` | `number` | No | — |
+| `limitPrice` | `number` | No | — |
+| `stopPrice` | `number` | No | — |
+| `trailingStopMaxDeviation` | `number` | No | — |
+| `trailingStopDeviationUnit` | `PERCENT \| QUOTE_CURRENCY` | No | — |
+| `qtyMode` | `ABSOLUTE \| RELATIVE` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  serverTime?: string | number | null,
+  result?: string | null,
+  editStatus?: {
+    orderId?: JsonValue | JsonValue | null,
+    cliOrdId?: JsonValue | JsonValue | null,
+    orderEvents?: JsonValue[] | null,
+    receivedTime?: JsonValue | JsonValue | null,
+    status?: string | null
+  } | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOpenOrders
+
+`futuresOrders.getOpenOrders`
+
+This endpoint returns information on all open orders for all Futures contracts.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.futuresOrders.getOpenOrders({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverTime` | `string \| number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `openOrders` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getOrderStatus
+
+`futuresOrders.getOrderStatus`
+
+Returns information on specified orders which are open or were filled/cancelled in the last 5 seconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.futuresOrders.getOrderStatus({
+	cliOrdIds: ['desk-14'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderIds` | `(string \| number)[]` | No | — |
+| `cliOrdIds` | `(string \| number)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverTime` | `string \| number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `orders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  order?: JsonValue | null,
+  status?: JsonValue | null,
+  updateReason?: JsonValue | null,
+  error?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendBatchOrder
+
+`futuresOrders.sendBatchOrder`
+
+Place, edit or cancel Futures orders in one batch. Check every batchStatus entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.futuresOrders.sendBatchOrder({
+	json: {
+		batchOrder: [{
+			order: 'send',
+			order_tag: '1',
+			orderType: 'lmt',
+			symbol: 'PF_XBTUSD',
+			side: 'buy',
+			size: 1,
+			limitPrice: 40000,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `algoId` | `string` | No | — |
+| `processBefore` | `string` | No | — |
+| `json` | `object` | Yes | — |
+| `broker` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="json full type">
+
+```text
+{
+  batchOrder: (
+    {
+      order: send,
+      order_tag: string,
+      orderType: lmt | post | ioc | mkt | stp | take_profit | trailing_stop | fok,
+      symbol: string,
+      side: buy | sell,
+      size: number,
+      limitPrice?: number,
+      stopPrice?: number,
+      cliOrdId?: string | number,
+      triggerSignal?: mark | index | last,
+      reduceOnly?: boolean,
+      trailingStopMaxDeviation?: number,
+      trailingStopDeviationUnit?: PERCENT | QUOTE_CURRENCY
+    } | {
+      order: edit,
+      size?: number,
+      limitPrice?: number,
+      stopPrice?: number,
+      trailingStopMaxDeviation?: number,
+      trailingStopDeviationUnit?: PERCENT | QUOTE_CURRENCY,
+      qtyMode?: ABSOLUTE | RELATIVE,
+      cliOrdId?: string | number | null,
+      order_id: string | number
+    } | {
+      order_id?: string | number,
+      cliOrdId?: string | number,
+      order: cancel
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  serverTime?: string | number | null,
+  result?: string | null,
+  batchStatus?: {
+    cliOrdId?: JsonValue | null,
+    dateTimeReceived?: JsonValue | null,
+    orderEvents?: JsonValue | null,
+    order_id?: JsonValue | null,
+    order_tag?: JsonValue | null,
+    status?: JsonValue | null
+  }[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendOrder
+
+`futuresOrders.sendOrder`
+
+Submit a Futures order. Inspect sendStatus even when result is success.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.futuresOrders.sendOrder({
+	symbol: 'PF_XBTUSD',
+	side: 'buy',
+	size: 1,
+	orderType: 'lmt',
+	limitPrice: 40000,
+	cliOrdId: 'desk-14',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `algoId` | `string` | No | — |
+| `processBefore` | `string` | No | — |
+| `orderType` | `lmt \| post \| ioc \| mkt \| stp \| take_profit \| trailing_stop \| fok` | Yes | — |
+| `symbol` | `string` | Yes | — |
+| `side` | `buy \| sell` | Yes | — |
+| `size` | `number` | Yes | — |
+| `limitPrice` | `number` | No | — |
+| `stopPrice` | `number` | No | — |
+| `cliOrdId` | `string \| number` | No | — |
+| `triggerSignal` | `mark \| index \| last` | No | — |
+| `reduceOnly` | `boolean` | No | — |
+| `trailingStopMaxDeviation` | `number` | No | — |
+| `trailingStopDeviationUnit` | `PERCENT \| QUOTE_CURRENCY` | No | — |
+| `limitPriceOffsetValue` | `number` | No | — |
+| `limitPriceOffsetUnit` | `QUOTE_CURRENCY \| PERCENT` | No | — |
+| `broker` | `string` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  serverTime?: string | number | null,
+  result?: string | null,
+  sendStatus?: {
+    cliOrdId?: string | number | null,
+    orderEvents?: JsonValue[] | null,
+    order_id?: string | number | null,
+    receivedTime?: string | number | null,
+    status?: string | null
+  } | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
