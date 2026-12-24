@@ -4806,50 +4806,64 @@ export const fieldpulseEndpointInputSchemas = {
 			.describe('Page number. Starts from 1, defaults to 1.'),
 		calculate_count: z.boolean().optional().describe('true or false.'),
 	}),
-	'projects.create': z.strictObject({
-		body: z.strictObject({
-			customer_id: id.describe('Existing customer id.'),
-			name: z.string().max(255),
-			description: z.string().max(1000).optional(),
-			status: z
-				.literal([1, 2, 3, 4, 5, 6, 7])
-				.optional()
-				.describe('Required if status_id is not set.'),
-			status_id: id.optional().describe('Required if status is not set.'),
-			status_workflow_id: id.optional().describe('Required with status_id.'),
-			location_id: id.optional().describe('Existing location id.'),
-			location: z
-				.string()
-				.max(5000)
-				.optional()
-				.describe('Location string like "Street 1, City, State, Zip code".'),
-			start_time: z.number().int().optional().describe('Timestamp.'),
-			end_time: z.number().int().optional().describe('Timestamp.'),
-			notes: z.string().max(7500).optional(),
-			job_notes: z.string().max(1000).nullable().optional(),
-			completion_percentage: z
-				.union([z.number(), z.string()])
-				.optional()
-				.describe('A whole number from 0 to 100.'),
-			customfields: z
-				.array(
-					z.strictObject({
-						id: id
-							.nullable()
-							.optional()
-							.describe('Required if field_instance_id is not set.'),
-						field_instance_id: id
-							.nullable()
-							.optional()
-							.describe('Required if id is not set.'),
-						value: z.string().describe('Custom value.'),
-					}),
-				)
-				.optional()
-				.describe('Array of custom fields.'),
-			tags: z.array(z.number().int()).optional().describe('Array of tag ids.'),
-		}),
-	}),
+	'projects.create': z
+		.strictObject({
+			body: z.strictObject({
+				customer_id: id.describe('Existing customer id.'),
+				name: z.string().max(255),
+				description: z.string().max(1000).optional(),
+				status: z
+					.literal([1, 2, 3, 4, 5, 6, 7])
+					.optional()
+					.describe('Required if status_id is not set.'),
+				status_id: id.optional().describe('Required if status is not set.'),
+				status_workflow_id: id.optional().describe('Required with status_id.'),
+				location_id: id.optional().describe('Existing location id.'),
+				location: z
+					.string()
+					.max(5000)
+					.optional()
+					.describe('Location string like "Street 1, City, State, Zip code".'),
+				start_time: z.number().int().optional().describe('Timestamp.'),
+				end_time: z.number().int().optional().describe('Timestamp.'),
+				notes: z.string().max(7500).optional(),
+				job_notes: z.string().max(1000).nullable().optional(),
+				completion_percentage: z
+					.union([z.number(), z.string()])
+					.optional()
+					.describe('A whole number from 0 to 100.'),
+				customfields: z
+					.array(
+						z.strictObject({
+							id: id
+								.nullable()
+								.optional()
+								.describe('Required if field_instance_id is not set.'),
+							field_instance_id: id
+								.nullable()
+								.optional()
+								.describe('Required if id is not set.'),
+							value: z.string().describe('Custom value.'),
+						}),
+					)
+					.optional()
+					.describe('Array of custom fields.'),
+				tags: z
+					.array(z.number().int())
+					.optional()
+					.describe('Array of tag ids.'),
+			}),
+		})
+		.refine(
+			(v) =>
+				v.body.status !== undefined ||
+				(v.body.status_id !== undefined &&
+					v.body.status_workflow_id !== undefined),
+			{
+				message: 'Give a status, or a status_id with its status_workflow_id',
+				path: ['body', 'status'],
+			},
+		),
 	'projects.list': z.strictObject({
 		limit: z
 			.number()

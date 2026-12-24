@@ -194,6 +194,9 @@ it('asks for a status on a new job and a view on agreements', async () => {
 		await expect(
 			call('jobs.create', { body: { ...body, ...extra } }),
 		).rejects.toThrow(/Invalid/);
+	await expect(
+		call('projects.create', { body: { customer_id: 1, name: 'Roof' } }),
+	).rejects.toThrow(/Invalid/);
 	await expect(call('maintenanceAgreements.list', {})).rejects.toThrow(/view/);
 	expect(mock).not.toHaveBeenCalled();
 });
