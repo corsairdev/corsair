@@ -740,6 +740,7 @@ export const BaseProviders = [
 	'aiven',
 	'bitrise',
 	'confluent',
+	'learndash',
 	'meraki',
 	'ovhcloud',
 	'signoz',
@@ -2524,6 +2525,7 @@ export const ProviderDisplayNames = {
 	aiven: 'Aiven',
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
+	learndash: 'LearnDash',
 	meraki: 'Cisco Meraki',
 	ovhcloud: 'OVHcloud',
 	signoz: 'SigNoz',
@@ -4315,6 +4317,7 @@ export type AllProviders =
 	| 'aiven'
 	| 'bitrise'
 	| 'confluent'
+	| 'learndash'
 	| 'meraki'
 	| 'ovhcloud'
 	| 'signoz'

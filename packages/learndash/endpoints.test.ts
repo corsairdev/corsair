@@ -1,0 +1,346 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
+import { learndash, learndashEndpointSchemas as schemas } from './index';
+
+type Id = keyof typeof schemas;
+// The fixtures span different operations. Each uses its own schema below.
+type Sample = {
+	id: Id;
+	args: Record<string, unknown>;
+	response: unknown;
+	url: string;
+	method: string;
+	status: number;
+	risk: string;
+};
+const wire: Sample[] = JSON.parse(
+	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
+);
+const examples: Sample[] = JSON.parse(
+	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
+);
+const opts = {
+	key: 'abcd EFGH 1234',
+	username: 'course.admin@example.org',
+	siteUrl:
+		'https://school.example.org/wp-admin/admin.php?page=learndash_lms_settings#x',
+};
+const plugin = learndash({ ...opts, permissions: { mode: 'open' } });
+const app = createCorsair({ plugins: [plugin] });
+// Each operation has a distinct signature. Dynamic lookup is limited to the test harness.
+const api = app.learndash.api as unknown as Record<
+	string,
+	Record<string, (args: object) => Promise<unknown>>
+>;
+function call(id: Id, args: object) {
+	const [g, v] = id.split('.');
+	return api[g!]![v!]!(args);
+}
+function intercept() {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('unexpected request'));
+
+	return mock;
+}
+it('covers each registered operation once', () =>
+	expect(wire.map((t) => t.id).sort()).toEqual(Object.keys(schemas).sort()));
+it.each(wire)('$id sends the documented request', async (t) => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		t.response === null
+			? new Response(null, { status: t.status })
+			: Response.json(t.response, { status: t.status }),
+	);
+	const result = await call(t.id, t.args);
+	expect(result).toEqual(
+		'list' in routes[t.id] ? { items: t.response } : t.response,
+	);
+	expect(endpointMeta[t.id].riskLevel).toBe(t.risk);
+	const [url, init] = mock.mock.calls.at(-1)!;
+	expect(String(url)).toBe(t.url);
+	expect(init).toMatchObject({ method: t.method, redirect: 'manual' });
+	const headers = new Headers(init?.headers);
+	expect(headers.get('accept')).toBe('application/json');
+	expect(headers.get('content-type')).toBe(
+		t.args.body === undefined ? null : 'application/json',
+	);
+	expect(headers.get('authorization')).toBe(
+		'Basic ' +
+			Buffer.from('course.admin@example.org:abcdEFGH1234').toString('base64'),
+	);
+	expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+		t.args.body,
+	);
+});
+it('parses the published request and response examples', () => {
+	const failures: string[] = [];
+	for (const t of examples) {
+		const r = t.args
+			? schemas[t.id].input.safeParse(t.args)
+			: schemas[t.id].output.safeParse(t.response);
+		if (!r.success)
+			failures.push(
+				t.id +
+					' ' +
+					(t.args ? 'input' : 'output') +
+					' ' +
+					r.error.issues.map((e) => e.path.join('.') + ' ' + e.code).join(','),
+			);
+	}
+	expect(failures).toEqual([]);
+});
+const first = wire.find((t) => t.id === 'account.get')!;
+it('does not turn malformed lists into empty accounts', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(first.id, {})).rejects.toThrow();
+});
+it('keeps the status and retry delay without echoing the error body', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				code: 'slow_down',
+				message: 'private',
+				data: { status: 429, params: { per_page: 'private' } },
+			},
+			{ status: 429, headers: { 'Retry-After': '90' } },
+		),
+	);
+	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
+	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
+	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
+	expect(e.message).toContain('slow_down');
+	expect(e.message).not.toContain('private');
+});
+it('does not replay or expose an ambiguous change', async () => {
+	const mock = intercept();
+	const t = wire.find((x) => x.risk !== 'read')!;
+	mock.mockRejectedValueOnce(new Error('private'));
+	await expect(call(t.id, t.args)).rejects.toThrow(
+		/check the outcome before retrying/i,
+	);
+	expect(mock.mock.calls.filter(([url]) => String(url) === t.url)).toHaveLength(
+		1,
+	);
+});
+it('honors stored fields and permits per-field fallback only in confirmed default scope', async () => {
+	const build = plugin.keyBuilder!;
+	const keys = {
+		get_api_key: async () => 'stored',
+		get_username: async () => null,
+		get_site_url: async () => null,
+	};
+	const ctx = {
+		tenantId: 'default',
+		hasExplicitAccount: false,
+		keys,
+		authType: 'api_key',
+	};
+	expect(JSON.parse(await build(ctx as never, 'endpoint'))).toMatchObject({
+		...opts,
+		key: 'stored',
+	});
+	for (const c of [
+		{ tenantId: 'default' },
+		{ tenantId: 'default', hasExplicitAccount: true },
+		{ tenantId: 'other', hasExplicitAccount: false },
+	]) {
+		await expect(build(c as never, 'endpoint')).rejects.toThrow();
+	}
+	for (const key of ['', '\nprivate', 'é', 'tab\there']) {
+		await expect(
+			build(
+				{ ...ctx, keys: { ...keys, get_api_key: async () => key } } as never,
+				'endpoint',
+			),
+		).rejects.toThrow();
+	}
+});
+
+it('finds the site from any page a person pastes, and only trusts https', async () => {
+	const plain = wire.find((t) => t.id === 'courses.list')!;
+	for (const [site, root] of [
+		['https://school.example.org/', 'https://school.example.org'],
+		['school.example.org', 'https://school.example.org'],
+		[
+			'https://school.example.org/shop/wp-admin/admin.php?page=x#y',
+			'https://school.example.org/shop',
+		],
+		['https://school.example.org/wp-json/', 'https://school.example.org'],
+		[
+			'https://school.example.org/wp-login.php?redirect_to=x',
+			'https://school.example.org',
+		],
+		['http://localhost:8080/site', 'http://localhost:8080/site'],
+	] as const) {
+		const mock = intercept();
+		mock.mockResolvedValueOnce(Response.json([]));
+		const c = createCorsair({
+			plugins: [learndash({ ...opts, siteUrl: site })],
+		});
+		await (c.learndash.api.courses.list as (a: object) => Promise<unknown>)({});
+		expect(String(mock.mock.calls.at(-1)![0]).split('?')[0]).toBe(
+			root + plain.url.split('?')[0]!.replace('https://school.example.org', ''),
+		);
+		mock.mockRestore();
+	}
+	for (const site of [
+		'http://school.example.org',
+		'https://a:b@school.example.org',
+		'https://school.example.org\\@evil.org',
+		'ftp://school.example.org',
+		'https://',
+	])
+		await expect(
+			createCorsair({
+				plugins: [learndash({ ...opts, siteUrl: site })],
+			}).learndash.api.courses.list({}),
+		).rejects.toThrow();
+});
+it('does not follow a redirect with the key', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		new Response(null, {
+			status: 301,
+			headers: { Location: 'https://www.school.example.org/' },
+		}),
+	);
+	await expect(call(first.id, {})).rejects.toThrow('with or without www');
+	expect(mock.mock.calls.at(-1)![1]?.redirect).toBe('manual');
+});
+
+it('returns WordPress totals and takes a single record in either documented shape', async () => {
+	const mock = intercept();
+	mock
+		.mockResolvedValueOnce(
+			Response.json([], {
+				headers: { 'X-WP-Total': '31', 'X-WP-TotalPages': '4' },
+			}),
+		)
+		.mockResolvedValueOnce(Response.json([{ id: 5 }]))
+		.mockResolvedValueOnce(Response.json([]));
+	expect(await app.learndash.api.lessons.list({ page: 4 })).toEqual({
+		items: [],
+		total: 31,
+		total_pages: 4,
+	});
+	expect(await app.learndash.api.quizzes.get({ id: 5 })).toEqual({ id: 5 });
+	await expect(app.learndash.api.quizzes.get({ id: 5 })).rejects.toThrow();
+});
+it('says which setting WordPress refused and what to do about sign-in errors', async () => {
+	const mock = intercept();
+	mock
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					code: 'rest_invalid_param',
+					message: 'private',
+					data: {
+						status: 400,
+						params: { price_type: 'private is not one of' },
+					},
+				},
+				{ status: 400 },
+			),
+		)
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					code: 'incorrect_password',
+					message: 'private',
+					data: { status: 401 },
+				},
+				{ status: 401 },
+			),
+		);
+	await expect(
+		call('courses.update', { id: 1, body: { price_type: 'free' } }),
+	).rejects.toThrow(
+		'LearnDash courses.update invalid request 400 (rest_invalid_param, field price_type)',
+	);
+	await expect(call('account.get', {})).rejects.toThrow(
+		'WordPress refused the application password',
+	);
+});
+it('keeps publishing, prices and access out of the plain writes', async () => {
+	for (const g of [
+		'courses',
+		'lessons',
+		'topics',
+		'quizzes',
+		'questions',
+		'groups',
+	] as const) {
+		const draft = wire.find((x) => x.id === g + '.createDraft')!;
+		const body = draft.args.body as Record<string, unknown>;
+		expect(
+			schemas[draft.id].input.safeParse({
+				body: { ...body, status: 'publish' },
+			}).success,
+		).toBe(false);
+		expect(
+			schemas[(g + '.updateContent') as Id].input.safeParse({
+				id: 1,
+				body: { status: 'publish' },
+			}).success,
+		).toBe(false);
+		const { status: _, ...rest } = body;
+		const mock = intercept();
+		mock.mockResolvedValueOnce(Response.json({ id: 1 }, { status: 201 }));
+		await call(draft.id, { body: rest });
+		expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)).status).toBe(
+			'draft',
+		);
+		mock.mockRestore();
+	}
+	expect(
+		schemas['courses.createDraft'].input.safeParse({
+			body: { title: 'x', price_type: 'open' },
+		}).success,
+	).toBe(false);
+});
+it('saves back the outline and raw text it read', async () => {
+	const steps = {
+		'sfwd-lessons': {
+			'2': {
+				'sfwd-topic': { '4': { 'sfwd-quiz': { '5': {} } } },
+				'sfwd-quiz': {},
+			},
+		},
+		'sfwd-quiz': { '6': {} },
+	};
+	const raw = '<p>Your code is 123456</p>[learndash_login token="abc"]';
+	const mock = intercept();
+	mock
+		.mockResolvedValueOnce(Response.json(steps))
+		.mockResolvedValueOnce(Response.json(steps))
+		.mockResolvedValueOnce(
+			Response.json({ id: 1, content: { raw, rendered: '<p>x</p>' } }),
+		)
+		.mockResolvedValueOnce(Response.json({ id: 1 }));
+	const got = await app.learndash.api.courses.getSteps({ id: 1, type: 'h' });
+	await app.learndash.api.courses.setSteps({
+		id: 1,
+		body: got as Parameters<
+			typeof app.learndash.api.courses.setSteps
+		>[0]['body'],
+	});
+	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))).toEqual(steps);
+	const course = await app.learndash.api.courses.get({
+		id: 1,
+		context: 'edit',
+	});
+	await app.learndash.api.courses.updateContent({
+		id: 1,
+		body: { content: (course.content as { raw: string }).raw },
+	});
+	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))).toEqual({
+		content: raw,
+	});
+});

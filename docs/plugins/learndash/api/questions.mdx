@@ -1,0 +1,1007 @@
+---
+title: "LearnDash API: Questions"
+sidebarTitle: "Questions"
+description: "LearnDash API reference for Questions: 7 `learndash.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LearnDash API reference](/plugins/learndash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`questions.create`
+
+Create a quiz question with any setting, and publish it if status says so. Learners meet it in the quiz.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learndash.api.questions.create({
+	body: {
+		status: 'publish',
+		title: 'Which flour?',
+		quiz: 301,
+		question_type: 'essay',
+		answers: [{ _answer: '', _gradedType: 'text', _gradingProgression: 'not-graded-none' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date?: string,
+  date_gmt?: string,
+  slug?: string,
+  status: publish | future | draft | pending | private,
+  password?: string,
+  title: string,
+  content?: string,
+  author?: number,
+  featured_media?: number,
+  menu_order?: number,
+  template?: string,
+  quiz?: number,
+  question_type?: single | multiple | free_answer | sort_answer | matrix_sort_answer | cloze_answer | assessment_answer | essay,
+  points_total?: number,
+  points_per_answer?: boolean,
+  points_show_in_message?: boolean,
+  points_diff_modus?: boolean,
+  disable_correct?: boolean,
+  correct_message?: string,
+  incorrect_message?: string,
+  correct_same?: boolean,
+  hints_enabled?: boolean,
+  hints_message?: string,
+  answers: {
+    _answer?: string,
+    _html?: boolean,
+    _points?: number,
+    _correct?: boolean,
+    _sortString?: string,
+    _sortStringHtml?: boolean,
+    _graded?: boolean,
+    _gradingProgression?: not-graded-none | not-graded-full | graded-full,
+    _gradedType?: text | upload
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+| `date_gmt` | `string \| number \| boolean \| null` | No | — |
+| `modified` | `string \| number \| boolean \| null` | No | — |
+| `modified_gmt` | `string \| number \| boolean \| null` | No | — |
+| `slug` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `type` | `string \| number \| boolean \| null` | No | — |
+| `link` | `string \| number \| boolean \| null` | No | — |
+| `title` | `object \| string \| null` | No | — |
+| `content` | `object \| string \| null` | No | — |
+| `excerpt` | `object \| string \| null` | No | — |
+| `author` | `string \| number \| boolean \| null` | No | — |
+| `featured_media` | `string \| number \| boolean \| null` | No | — |
+| `template` | `string \| number \| boolean \| null` | No | — |
+| `quiz` | `string \| number \| boolean \| null` | No | — |
+| `question_type` | `string \| number \| boolean \| null` | No | — |
+| `points_total` | `string \| number \| boolean \| null` | No | — |
+| `points_per_answer` | `string \| number \| boolean \| null` | No | — |
+| `points_show_in_message` | `string \| number \| boolean \| null` | No | — |
+| `points_diff_modus` | `string \| number \| boolean \| null` | No | — |
+| `disable_correct` | `string \| number \| boolean \| null` | No | — |
+| `correct_message` | `object \| string \| null` | No | — |
+| `incorrect_message` | `object \| string \| null` | No | — |
+| `correct_same` | `string \| number \| boolean \| null` | No | — |
+| `hints_enabled` | `string \| number \| boolean \| null` | No | — |
+| `hints_message` | `object \| string \| null` | No | — |
+| `answers` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="excerpt full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="correct_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="incorrect_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="hints_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`questions.createDraft`
+
+Write a quiz question as a draft. Learners do not see it until questions.update publishes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.learndash.api.questions.createDraft({
+	body: {
+		title: 'Which flour?',
+		quiz: 301,
+		question_type: 'single',
+		answers: [{ _answer: 'Strong', _correct: true }, { _answer: 'Plain', _correct: false }],
+		status: 'draft',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  content?: string,
+  featured_media?: number,
+  menu_order?: number,
+  quiz?: number,
+  question_type?: single | multiple | free_answer | sort_answer | matrix_sort_answer | cloze_answer | assessment_answer | essay,
+  points_total?: number,
+  correct_message?: string,
+  incorrect_message?: string,
+  hints_message?: string,
+  answers: {
+    _answer?: string,
+    _html?: boolean,
+    _points?: number,
+    _correct?: boolean,
+    _sortString?: string,
+    _sortStringHtml?: boolean,
+    _graded?: boolean,
+    _gradingProgression?: not-graded-none | not-graded-full | graded-full,
+    _gradedType?: text | upload
+  }[],
+  status: draft
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+| `date_gmt` | `string \| number \| boolean \| null` | No | — |
+| `modified` | `string \| number \| boolean \| null` | No | — |
+| `modified_gmt` | `string \| number \| boolean \| null` | No | — |
+| `slug` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `type` | `string \| number \| boolean \| null` | No | — |
+| `link` | `string \| number \| boolean \| null` | No | — |
+| `title` | `object \| string \| null` | No | — |
+| `content` | `object \| string \| null` | No | — |
+| `excerpt` | `object \| string \| null` | No | — |
+| `author` | `string \| number \| boolean \| null` | No | — |
+| `featured_media` | `string \| number \| boolean \| null` | No | — |
+| `template` | `string \| number \| boolean \| null` | No | — |
+| `quiz` | `string \| number \| boolean \| null` | No | — |
+| `question_type` | `string \| number \| boolean \| null` | No | — |
+| `points_total` | `string \| number \| boolean \| null` | No | — |
+| `points_per_answer` | `string \| number \| boolean \| null` | No | — |
+| `points_show_in_message` | `string \| number \| boolean \| null` | No | — |
+| `points_diff_modus` | `string \| number \| boolean \| null` | No | — |
+| `disable_correct` | `string \| number \| boolean \| null` | No | — |
+| `correct_message` | `object \| string \| null` | No | — |
+| `incorrect_message` | `object \| string \| null` | No | — |
+| `correct_same` | `string \| number \| boolean \| null` | No | — |
+| `hints_enabled` | `string \| number \| boolean \| null` | No | — |
+| `hints_message` | `object \| string \| null` | No | — |
+| `answers` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="excerpt full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="correct_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="incorrect_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="hints_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`questions.get`
+
+Get one question with its text and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.learndash.api.questions.get({ id: 101, context: 'edit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+| `date_gmt` | `string \| number \| boolean \| null` | No | — |
+| `modified` | `string \| number \| boolean \| null` | No | — |
+| `modified_gmt` | `string \| number \| boolean \| null` | No | — |
+| `slug` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `type` | `string \| number \| boolean \| null` | No | — |
+| `link` | `string \| number \| boolean \| null` | No | — |
+| `title` | `object \| string \| null` | No | — |
+| `content` | `object \| string \| null` | No | — |
+| `excerpt` | `object \| string \| null` | No | — |
+| `author` | `string \| number \| boolean \| null` | No | — |
+| `featured_media` | `string \| number \| boolean \| null` | No | — |
+| `template` | `string \| number \| boolean \| null` | No | — |
+| `quiz` | `string \| number \| boolean \| null` | No | — |
+| `question_type` | `string \| number \| boolean \| null` | No | — |
+| `points_total` | `string \| number \| boolean \| null` | No | — |
+| `points_per_answer` | `string \| number \| boolean \| null` | No | — |
+| `points_show_in_message` | `string \| number \| boolean \| null` | No | — |
+| `points_diff_modus` | `string \| number \| boolean \| null` | No | — |
+| `disable_correct` | `string \| number \| boolean \| null` | No | — |
+| `correct_message` | `object \| string \| null` | No | — |
+| `incorrect_message` | `object \| string \| null` | No | — |
+| `correct_same` | `string \| number \| boolean \| null` | No | — |
+| `hints_enabled` | `string \| number \| boolean \| null` | No | — |
+| `hints_message` | `object \| string \| null` | No | — |
+| `answers` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="excerpt full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="correct_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="incorrect_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="hints_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`questions.list`
+
+List questions. The quiz field says which quiz each belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.learndash.api.questions.list({
+	per_page: 25,
+	search: 'bread',
+	order: 'asc',
+	orderby: 'title',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `after` | `string` | No | Limit response to posts published after a given ISO8601 compliant date. |
+| `modified_after` | `string` | No | Limit response to posts modified after a given ISO8601 compliant date. |
+| `author` | `number[]` | No | Limit result set to posts assigned to specific authors. |
+| `before` | `string` | No | Limit response to posts published before a given ISO8601 compliant date. |
+| `modified_before` | `string` | No | Limit response to posts modified before a given ISO8601 compliant date. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific IDs. |
+| `order` | `asc \| desc` | No | — |
+| `orderby` | `string` | No | Sort collection by post attribute. |
+| `slug` | `string[]` | No | Limit result set to posts with one or more specific slugs. |
+| `status` | `string[]` | No | Limit result set to posts assigned one or more statuses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+| `total_pages` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  date?: string | number | boolean | null,
+  date_gmt?: string | number | boolean | null,
+  modified?: string | number | boolean | null,
+  modified_gmt?: string | number | boolean | null,
+  slug?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  link?: string | number | boolean | null,
+  title?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  content?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  excerpt?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  author?: string | number | boolean | null,
+  featured_media?: string | number | boolean | null,
+  template?: string | number | boolean | null,
+  quiz?: string | number | boolean | null,
+  question_type?: string | number | boolean | null,
+  points_total?: string | number | boolean | null,
+  points_per_answer?: string | number | boolean | null,
+  points_show_in_message?: string | number | boolean | null,
+  points_diff_modus?: string | number | boolean | null,
+  disable_correct?: string | number | boolean | null,
+  correct_message?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  incorrect_message?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  correct_same?: string | number | boolean | null,
+  hints_enabled?: string | number | boolean | null,
+  hints_message?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  answers?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`questions.remove`
+
+Move a quiz question to the trash, or delete it for good with force.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learndash.api.questions.remove({ id: 101, force: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `force` | `boolean` | No | true deletes for good. Otherwise it goes to the WordPress trash. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  date?: string | number | boolean | null,
+  date_gmt?: string | number | boolean | null,
+  modified?: string | number | boolean | null,
+  modified_gmt?: string | number | boolean | null,
+  slug?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  link?: string | number | boolean | null,
+  title?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  content?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  excerpt?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  author?: string | number | boolean | null,
+  featured_media?: string | number | boolean | null,
+  template?: string | number | boolean | null,
+  quiz?: string | number | boolean | null,
+  question_type?: string | number | boolean | null,
+  points_total?: string | number | boolean | null,
+  points_per_answer?: string | number | boolean | null,
+  points_show_in_message?: string | number | boolean | null,
+  points_diff_modus?: string | number | boolean | null,
+  disable_correct?: string | number | boolean | null,
+  correct_message?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  incorrect_message?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  correct_same?: string | number | boolean | null,
+  hints_enabled?: string | number | boolean | null,
+  hints_message?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  answers?: JsonValue | null
+} | {
+  deleted: boolean,
+  previous?: {
+    id: string | number,
+    date?: string | number | boolean | null,
+    date_gmt?: string | number | boolean | null,
+    modified?: string | number | boolean | null,
+    modified_gmt?: string | number | boolean | null,
+    slug?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    link?: string | number | boolean | null,
+    title?: {
+      rendered?: string | null,
+      raw?: string | null
+    } | string | null,
+    content?: {
+      rendered?: string | null,
+      raw?: string | null
+    } | string | null,
+    excerpt?: {
+      rendered?: string | null,
+      raw?: string | null
+    } | string | null,
+    author?: string | number | boolean | null,
+    featured_media?: string | number | boolean | null,
+    template?: string | number | boolean | null,
+    quiz?: string | number | boolean | null,
+    question_type?: string | number | boolean | null,
+    points_total?: string | number | boolean | null,
+    points_per_answer?: string | number | boolean | null,
+    points_show_in_message?: string | number | boolean | null,
+    points_diff_modus?: string | number | boolean | null,
+    disable_correct?: string | number | boolean | null,
+    correct_message?: {
+      rendered?: string | null,
+      raw?: string | null
+    } | string | null,
+    incorrect_message?: {
+      rendered?: string | null,
+      raw?: string | null
+    } | string | null,
+    correct_same?: string | number | boolean | null,
+    hints_enabled?: string | number | boolean | null,
+    hints_message?: {
+      rendered?: string | null,
+      raw?: string | null
+    } | string | null,
+    answers?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`questions.update`
+
+Publish or hide a quiz question, or change its type, answers or points. Fields you leave out stay. answers replaces every answer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learndash.api.questions.update({
+	id: 101,
+	body: { points_total: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date?: string,
+  date_gmt?: string,
+  slug?: string,
+  status?: publish | future | draft | pending | private,
+  password?: string,
+  title?: string,
+  content?: string,
+  author?: number,
+  featured_media?: number,
+  menu_order?: number,
+  template?: string,
+  quiz?: number,
+  question_type?: single | multiple | free_answer | sort_answer | matrix_sort_answer | cloze_answer | assessment_answer | essay,
+  points_total?: number,
+  points_per_answer?: boolean,
+  points_show_in_message?: boolean,
+  points_diff_modus?: boolean,
+  disable_correct?: boolean,
+  correct_message?: string,
+  incorrect_message?: string,
+  correct_same?: boolean,
+  hints_enabled?: boolean,
+  hints_message?: string,
+  answers?: {
+    _answer?: string,
+    _html?: boolean,
+    _points?: number,
+    _correct?: boolean,
+    _sortString?: string,
+    _sortStringHtml?: boolean,
+    _graded?: boolean,
+    _gradingProgression?: not-graded-none | not-graded-full | graded-full,
+    _gradedType?: text | upload
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+| `date_gmt` | `string \| number \| boolean \| null` | No | — |
+| `modified` | `string \| number \| boolean \| null` | No | — |
+| `modified_gmt` | `string \| number \| boolean \| null` | No | — |
+| `slug` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `type` | `string \| number \| boolean \| null` | No | — |
+| `link` | `string \| number \| boolean \| null` | No | — |
+| `title` | `object \| string \| null` | No | — |
+| `content` | `object \| string \| null` | No | — |
+| `excerpt` | `object \| string \| null` | No | — |
+| `author` | `string \| number \| boolean \| null` | No | — |
+| `featured_media` | `string \| number \| boolean \| null` | No | — |
+| `template` | `string \| number \| boolean \| null` | No | — |
+| `quiz` | `string \| number \| boolean \| null` | No | — |
+| `question_type` | `string \| number \| boolean \| null` | No | — |
+| `points_total` | `string \| number \| boolean \| null` | No | — |
+| `points_per_answer` | `string \| number \| boolean \| null` | No | — |
+| `points_show_in_message` | `string \| number \| boolean \| null` | No | — |
+| `points_diff_modus` | `string \| number \| boolean \| null` | No | — |
+| `disable_correct` | `string \| number \| boolean \| null` | No | — |
+| `correct_message` | `object \| string \| null` | No | — |
+| `incorrect_message` | `object \| string \| null` | No | — |
+| `correct_same` | `string \| number \| boolean \| null` | No | — |
+| `hints_enabled` | `string \| number \| boolean \| null` | No | — |
+| `hints_message` | `object \| string \| null` | No | — |
+| `answers` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="excerpt full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="correct_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="incorrect_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="hints_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContent
+
+`questions.updateContent`
+
+Edit the title, text, image or categories of a quiz question. Learners see a change to something already published. Settings stay as they are.
+
+**Risk:** `write`
+
+```ts
+await corsair.learndash.api.questions.updateContent({
+	id: 101,
+	body: { title: 'Which flour? 2', menu_order: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  content?: string,
+  featured_media?: number,
+  menu_order?: number,
+  correct_message?: string,
+  incorrect_message?: string,
+  hints_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+| `date_gmt` | `string \| number \| boolean \| null` | No | — |
+| `modified` | `string \| number \| boolean \| null` | No | — |
+| `modified_gmt` | `string \| number \| boolean \| null` | No | — |
+| `slug` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `type` | `string \| number \| boolean \| null` | No | — |
+| `link` | `string \| number \| boolean \| null` | No | — |
+| `title` | `object \| string \| null` | No | — |
+| `content` | `object \| string \| null` | No | — |
+| `excerpt` | `object \| string \| null` | No | — |
+| `author` | `string \| number \| boolean \| null` | No | — |
+| `featured_media` | `string \| number \| boolean \| null` | No | — |
+| `template` | `string \| number \| boolean \| null` | No | — |
+| `quiz` | `string \| number \| boolean \| null` | No | — |
+| `question_type` | `string \| number \| boolean \| null` | No | — |
+| `points_total` | `string \| number \| boolean \| null` | No | — |
+| `points_per_answer` | `string \| number \| boolean \| null` | No | — |
+| `points_show_in_message` | `string \| number \| boolean \| null` | No | — |
+| `points_diff_modus` | `string \| number \| boolean \| null` | No | — |
+| `disable_correct` | `string \| number \| boolean \| null` | No | — |
+| `correct_message` | `object \| string \| null` | No | — |
+| `incorrect_message` | `object \| string \| null` | No | — |
+| `correct_same` | `string \| number \| boolean \| null` | No | — |
+| `hints_enabled` | `string \| number \| boolean \| null` | No | — |
+| `hints_message` | `object \| string \| null` | No | — |
+| `answers` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="title full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="excerpt full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="correct_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="incorrect_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="hints_message full type">
+
+```text
+{
+  rendered?: string | null,
+  raw?: string | null
+} | string | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
