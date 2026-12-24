@@ -252,6 +252,93 @@ it('says which setting WordPress refused and what to do about sign-in errors', a
 		'WordPress refused the application password',
 	);
 });
+it('only offers the grades LearnDash can store', async () => {
+	// The server approves an assignment for any text it gets here, not_approved included, and never takes it back.
+	const grade = (body: object) =>
+		schemas['assignments.grade'].input.safeParse({ id: 1, body }).success;
+	expect(grade({ approved_status: 'approved' })).toBe(true);
+	for (const body of [
+		{ approved_status: 'not_approved' },
+		{ approved_status: '' },
+		{ points_enabled: true },
+		{ points_max: 5 },
+		{},
+	])
+		expect(grade(body)).toBe(false);
+	// Without points the quiz never counts the essay as graded, and not_graded keeps the points.
+	for (const body of [
+		{ status: 'graded' },
+		{ status: 'not_graded', points_awarded: 2 },
+	])
+		expect(
+			schemas['essays.grade'].input.safeParse({ id: 1, body }).success,
+		).toBe(false);
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({ id: 1 }));
+	await app.learndash.api.essays.grade({ id: 1, body: { points_awarded: 4 } });
+	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))).toEqual({
+		status: 'graded',
+		points_awarded: 4,
+	});
+});
+it('deletes a question for good and takes the bare true LearnDash answers', async () => {
+	expect(
+		schemas['questions.remove'].input.safeParse({ id: 1, force: false })
+			.success,
+	).toBe(false);
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json(true));
+	expect(await app.learndash.api.questions.remove({ id: 1 })).toBe(true);
+	expect(String(mock.mock.calls.at(-1)![0])).not.toContain('force');
+});
+it('passes on who could not be added or removed', async () => {
+	const failed = [
+		{
+			user_id: 9,
+			status: 'failed',
+			code: 'rest_user_invalid_id',
+			message: 'Invalid User ID.',
+		},
+	];
+	const none = [
+		{
+			course_id: 101,
+			status: 'failed',
+			code: 'learndash_rest_unenroll_failed',
+			message: 'User not enrolled from course.',
+		},
+	];
+	const mock = intercept();
+	mock
+		.mockResolvedValueOnce(Response.json(failed))
+		.mockResolvedValueOnce(Response.json(none, { status: 422 }))
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					code: 'learndash_rest_rejected_course_open',
+					message: 'private',
+					data: { status: 406 },
+				},
+				{ status: 406 },
+			),
+		);
+	expect(
+		await app.learndash.api.courses.addUsers({
+			id: 1,
+			body: { user_ids: [9] },
+		}),
+	).toEqual(failed);
+	// When nobody could be removed the list comes with a 422.
+	expect(
+		await app.learndash.api.users.removeCourses({ id: 9, course_ids: [101] }),
+	).toEqual(none);
+	await expect(
+		app.learndash.api.courses.addUsers({ id: 1, body: { user_ids: [9] } }),
+	).rejects.toThrow('open to everyone');
+	expect(endpointMeta['courses.addUsers'].description).toContain(
+		'status failed',
+	);
+});
 it('keeps publishing, prices and access out of the plain writes', async () => {
 	for (const g of [
 		'courses',
@@ -343,4 +430,24 @@ it('saves back the raw text it read', async () => {
 	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))).toEqual({
 		content: raw,
 	});
+});
+
+it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
+	const check = wire.find((t) => t.id === 'account.get')!;
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				code: 'rest_not_logged_in',
+				message: 'You are not currently logged in.',
+				data: { status: 401 },
+			},
+			{ status: 401 },
+		),
+	);
+	await expect(call(check.id, check.args)).rejects.toMatchObject({
+		status: 401,
+	});
+	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
+	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
 });

@@ -366,9 +366,9 @@ export const routes = {
 			'orderby',
 			'slug',
 			'status',
+			'quiz',
 		],
-		description:
-			'List questions. The quiz field says which quiz each belongs to.',
+		description: 'List questions. Set quiz for one quiz.',
 		riskLevel: 'read',
 		empty: false,
 		list: true,
@@ -417,7 +417,7 @@ export const routes = {
 		path: '/ldlms/v2/sfwd-question/{id}',
 		query: [],
 		description:
-			'Publish or hide a quiz question, or change its type, answers or points. Fields you leave out stay. answers replaces every answer.',
+			'Publish or hide a quiz question, or change its type, answers or points. Fields you leave out stay. answers replaces every answer. Setting quiz adds the question to that quiz and leaves it in the old one too.',
 		riskLevel: 'destructive',
 		empty: false,
 		single: true,
@@ -425,12 +425,11 @@ export const routes = {
 	'questions.remove': {
 		method: 'DELETE',
 		path: '/ldlms/v2/sfwd-question/{id}',
-		query: ['force'],
+		query: [],
 		description:
-			'Move a quiz question to the trash, or delete it for good with force.',
+			'Delete a quiz question for good. LearnDash has no trash for questions.',
 		riskLevel: 'destructive',
 		empty: false,
-		single: true,
 	},
 	'groups.list': {
 		method: 'GET',
@@ -572,7 +571,7 @@ export const routes = {
 		path: '/ldlms/v2/sfwd-courses/{id}/users',
 		query: [],
 		description:
-			'Give people access to a course. LearnDash answers with an empty list when it worked.',
+			"Give people access to a course. An open course refuses, because everyone has it. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -581,9 +580,10 @@ export const routes = {
 		path: '/ldlms/v2/sfwd-courses/{id}/users',
 		query: ['user_ids'],
 		description:
-			'Take people out of a course. They lose access. LearnDash answers with an empty list when it worked.',
+			"Take people out of a course. Someone who also has it through a group keeps it. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners.",
 		riskLevel: 'destructive',
 		empty: false,
+		results: true,
 	},
 	'courses.listGroups': {
 		method: 'GET',
@@ -617,7 +617,7 @@ export const routes = {
 		path: '/ldlms/v2/sfwd-courses/{id}/groups',
 		query: [],
 		description:
-			'Add a course to groups. Everyone in them gets access. Each one gets its own result.',
+			"Add a course to groups. Everyone in them gets access. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -626,9 +626,10 @@ export const routes = {
 		path: '/ldlms/v2/sfwd-courses/{id}/groups',
 		query: ['group_ids'],
 		description:
-			'Take a course out of groups. People who had it only through them lose access. Each one gets its own result.',
+			"Take a course out of groups. People who had it only through them lose access. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners.",
 		riskLevel: 'destructive',
 		empty: false,
+		results: true,
 	},
 	'courses.listPrerequisites': {
 		method: 'GET',
@@ -682,7 +683,7 @@ export const routes = {
 		path: '/ldlms/v2/groups/{id}/users',
 		query: [],
 		description:
-			'Add people to a group. They get all of its courses. Each one gets its own result.',
+			"Add people to a group. They get all of its courses. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -691,9 +692,10 @@ export const routes = {
 		path: '/ldlms/v2/groups/{id}/users',
 		query: ['user_ids'],
 		description:
-			'Take people out of a group. They lose the courses it gave them. Each one gets its own result.',
+			"Take people out of a group. They lose the courses it gave them. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners.",
 		riskLevel: 'destructive',
 		empty: false,
+		results: true,
 	},
 	'groups.listLeaders': {
 		method: 'GET',
@@ -720,7 +722,7 @@ export const routes = {
 		path: '/ldlms/v2/groups/{id}/leaders',
 		query: [],
 		description:
-			'Make people leaders of a group, so they can manage its learners and see their results. Each one gets its own result.',
+			'Make people leaders of a group, so they can manage its learners and see their results. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -728,9 +730,11 @@ export const routes = {
 		method: 'DELETE',
 		path: '/ldlms/v2/groups/{id}/leaders',
 		query: ['user_ids'],
-		description: 'Take away group leader rights. Each one gets its own result.',
+		description:
+			'Take away group leader rights. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed.',
 		riskLevel: 'destructive',
 		empty: false,
+		results: true,
 	},
 	'groups.listCourses': {
 		method: 'GET',
@@ -764,7 +768,7 @@ export const routes = {
 		path: '/ldlms/v2/groups/{id}/courses',
 		query: [],
 		description:
-			'Add courses to a group. Everyone in it gets access. Each one gets its own result.',
+			"Add courses to a group. Everyone in it gets access. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -773,9 +777,10 @@ export const routes = {
 		path: '/ldlms/v2/groups/{id}/courses',
 		query: ['course_ids'],
 		description:
-			'Take courses out of a group. People who had them only through it lose access. Each one gets its own result.',
+			"Take courses out of a group. People who had them only through it lose access. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners.",
 		riskLevel: 'destructive',
 		empty: false,
+		results: true,
 	},
 	'users.listCourses': {
 		method: 'GET',
@@ -810,7 +815,7 @@ export const routes = {
 		path: '/ldlms/v2/users/{id}/courses',
 		query: [],
 		description:
-			'Give a person access to courses. Each one gets its own result.',
+			"Give a person access to courses. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -819,9 +824,10 @@ export const routes = {
 		path: '/ldlms/v2/users/{id}/courses',
 		query: ['course_ids'],
 		description:
-			'Take courses away from a person. Each one gets its own result.',
+			"Take courses away from a person. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners.",
 		riskLevel: 'destructive',
 		empty: false,
+		results: true,
 	},
 	'users.listGroups': {
 		method: 'GET',
@@ -855,7 +861,7 @@ export const routes = {
 		path: '/ldlms/v2/users/{id}/groups',
 		query: [],
 		description:
-			'Add a person to groups. They get the courses of each one. Each one gets its own result.',
+			"Add a person to groups. They get the courses of each one. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -864,16 +870,17 @@ export const routes = {
 		path: '/ldlms/v2/users/{id}/groups',
 		query: ['group_ids'],
 		description:
-			'Take a person out of groups. They lose the courses those gave them. Each one gets its own result.',
+			"Take a person out of groups. They lose the courses those gave them. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners.",
 		riskLevel: 'destructive',
 		empty: false,
+		results: true,
 	},
 	'users.setEnrollmentDate': {
 		method: 'PATCH',
 		path: '/ldlms/v2/users/{id}/courses/{course}',
 		query: [],
 		description:
-			'Change the date a person got a course. It moves when timed lessons open and when access ends.',
+			"Change the date a person got a course. It moves when timed lessons open and when access ends. The reply says failed if the date is the one they already have. The site's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1081,7 +1088,7 @@ export const routes = {
 		path: '/ldlms/v2/sfwd-assignment/{id}',
 		query: [],
 		description:
-			'Approve an assignment or give it points. The learner sees it, and approval can complete the lesson.',
+			"Approve an assignment or give it points. Approval can complete the lesson for the learner, and it can't be taken back. LearnDash has no way to reject one here. The site's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 		single: true,
@@ -1091,7 +1098,7 @@ export const routes = {
 		path: '/ldlms/v2/sfwd-essays/{id}',
 		query: [],
 		description:
-			'Grade an essay answer. The learner sees the points, and the quiz score changes with them.',
+			"Grade an essay answer with points. The learner sees them, the quiz percentage changes, and the quiz can be completed by it. Grade it again to change the points. LearnDash does not count a first grade of 0 points, so give that one in WordPress. The site's automations may message the learner.",
 		riskLevel: 'destructive',
 		empty: false,
 		single: true,

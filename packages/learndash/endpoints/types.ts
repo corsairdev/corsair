@@ -528,7 +528,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -608,7 +610,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 	}),
 	'courses.createDraft': z.strictObject({
 		body: z.strictObject({
@@ -1030,7 +1034,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -1117,7 +1123,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 	}),
 	'lessons.createDraft': z.strictObject({
 		body: z.strictObject({
@@ -1562,7 +1570,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -1656,7 +1666,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 	}),
 	'topics.createDraft': z.strictObject({
 		body: z.strictObject({
@@ -2099,7 +2111,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -2188,7 +2202,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 	}),
 	'quizzes.createDraft': z.strictObject({
 		body: z.strictObject({
@@ -3014,7 +3030,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -3076,13 +3094,22 @@ export const learndashEndpointInputSchemas = {
 			.array(z.string())
 			.optional()
 			.describe('Limit result set to posts assigned one or more statuses.'),
+		quiz: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'Only the questions of this quiz, in the order the quiz has them.',
+			),
 	}),
 	'questions.get': z.strictObject({
 		id: segment,
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 	}),
 	'questions.createDraft': z.strictObject({
 		body: z.strictObject({
@@ -3526,20 +3553,14 @@ export const learndashEndpointInputSchemas = {
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
-	'questions.remove': z.strictObject({
-		id: segment,
-		force: z
-			.boolean()
-			.optional()
-			.describe(
-				'true deletes for good. Otherwise it goes to the WordPress trash.',
-			),
-	}),
+	'questions.remove': z.strictObject({ id: segment }),
 	'groups.list': z.strictObject({
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -3619,7 +3640,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 	}),
 	'groups.createDraft': z.strictObject({
 		body: z.strictObject({
@@ -4031,7 +4054,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4083,7 +4108,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4173,7 +4200,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4253,7 +4282,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4305,7 +4336,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4357,7 +4390,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4447,7 +4482,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4537,7 +4574,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4644,7 +4683,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		exclude: z
 			.array(z.number().int())
 			.optional()
@@ -4713,7 +4754,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		orderby: z.string().optional(),
 		order: z.enum(['asc', 'desc']).optional(),
 		per_page: z
@@ -4730,7 +4773,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4763,7 +4808,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4782,7 +4829,9 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4859,13 +4908,17 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 	}),
 	'essays.list': z.strictObject({
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 		page: z.number().int().min(1).optional(),
 		per_page: z
 			.number()
@@ -4936,27 +4989,38 @@ export const learndashEndpointInputSchemas = {
 		context: z
 			.enum(['view', 'edit'])
 			.optional()
-			.describe('edit also returns the raw text and private fields.'),
+			.describe(
+				'edit also returns the raw text and private fields, a page password included.',
+			),
 	}),
 	'assignments.grade': z.strictObject({
 		id: segment,
 		body: z
 			.strictObject({
-				approved_status: z.enum(['approved', 'not_approved']).optional(),
-				points_awarded: z.number().int().min(0).optional(),
-				points_enabled: z.boolean().optional(),
-				points_max: z.number().int().min(0).optional(),
+				approved_status: z
+					.literal('approved')
+					.optional()
+					.describe('Leave it out to give points only.'),
+				points_awarded: z
+					.number()
+					.int()
+					.min(0)
+					.optional()
+					.describe(
+						'Cut to the maximum of the lesson. Ignored when the lesson gives no points.',
+					),
 			})
 			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
 	}),
 	'essays.grade': z.strictObject({
 		id: segment,
-		body: z
-			.strictObject({
-				status: z.enum(['graded', 'not_graded']).optional(),
-				points_awarded: z.number().min(0).optional(),
-			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		body: z.strictObject({
+			status: z.literal('graded').default('graded'),
+			points_awarded: z
+				.number()
+				.min(0)
+				.describe('Cut to the maximum of the question.'),
+		}),
 	}),
 	'settings.listPriceTypes': z.strictObject({}),
 	'settings.listProgressStatuses': z.strictObject({}),
@@ -5010,10 +5074,7 @@ export const learndashEndpointOutputSchemas = {
 	'questions.create': question,
 	'questions.updateContent': question,
 	'questions.update': question,
-	'questions.remove': z.union([
-		question,
-		z.looseObject({ deleted: z.boolean(), previous: question.nullish() }),
-	]),
+	'questions.remove': z.literal(true),
 	'groups.list': page(group),
 	'groups.get': group,
 	'groups.createDraft': group,
@@ -5028,8 +5089,8 @@ export const learndashEndpointOutputSchemas = {
 	'courses.listSteps': z.json(),
 	'courses.setSteps': outline,
 	'courses.listUsers': page(user),
-	'courses.addUsers': z.union([z.array(result), z.strictObject({})]),
-	'courses.removeUsers': z.union([z.array(result), z.strictObject({})]),
+	'courses.addUsers': z.array(result),
+	'courses.removeUsers': z.array(result),
 	'courses.listGroups': page(group),
 	'courses.addGroups': z.array(result),
 	'courses.removeGroups': z.array(result),

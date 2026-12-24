@@ -14,10 +14,10 @@ pnpm add @corsair-dev/learndash
 |-----------|--------------|------|-------------|
 | `account.get` | `learndash.api.account.get` | `read` | See which WordPress user this connection uses, and its roles. |
 | `assignments.get` | `learndash.api.assignments.get` | `read` | Get one assignment a learner handed in. |
-| `assignments.grade` | `learndash.api.assignments.grade` | `destructive` | Approve an assignment or give it points. The learner sees it, and approval can complete the lesson. |
+| `assignments.grade` | `learndash.api.assignments.grade` | `destructive` | Approve an assignment or give it points. Approval can complete the lesson for the learner, and it can't be taken back. LearnDash has no way to reject one here. The site's automations may message the learner. |
 | `assignments.list` | `learndash.api.assignments.list` | `read` | List files learners handed in. Set approved_status to not_approved for the ones that still need you. |
-| `courses.addGroups` | `learndash.api.courses.addGroups` | `destructive` | Add a course to groups. Everyone in them gets access. Each one gets its own result. |
-| `courses.addUsers` | `learndash.api.courses.addUsers` | `destructive` | Give people access to a course. LearnDash answers with an empty list when it worked. |
+| `courses.addGroups` | `learndash.api.courses.addGroups` | `destructive` | Add a course to groups. Everyone in them gets access. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners. |
+| `courses.addUsers` | `learndash.api.courses.addUsers` | `destructive` | Give people access to a course. An open course refuses, because everyone has it. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners. |
 | `courses.create` | `learndash.api.courses.create` | `destructive` | Create a course with any setting, and publish it if status says so. Learners see it, and an open or free course lets people in at once. |
 | `courses.createDraft` | `learndash.api.courses.createDraft` | `write` | Write a course as a draft. Learners do not see it until courses.update publishes it. |
 | `courses.get` | `learndash.api.courses.get` | `read` | Get one course with its text and settings. |
@@ -28,17 +28,17 @@ pnpm add @corsair-dev/learndash
 | `courses.listSteps` | `learndash.api.courses.listSteps` | `read` | See the steps of a course another way: as one ordered list, by type, or with the parents of each step. |
 | `courses.listUsers` | `learndash.api.courses.listUsers` | `read` | List the people in a course. |
 | `courses.remove` | `learndash.api.courses.remove` | `destructive` | Move a course to the trash, or delete it for good with force. |
-| `courses.removeGroups` | `learndash.api.courses.removeGroups` | `destructive` | Take a course out of groups. People who had it only through them lose access. Each one gets its own result. |
-| `courses.removeUsers` | `learndash.api.courses.removeUsers` | `destructive` | Take people out of a course. They lose access. LearnDash answers with an empty list when it worked. |
+| `courses.removeGroups` | `learndash.api.courses.removeGroups` | `destructive` | Take a course out of groups. People who had it only through them lose access. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners. |
+| `courses.removeUsers` | `learndash.api.courses.removeUsers` | `destructive` | Take people out of a course. Someone who also has it through a group keeps it. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners. |
 | `courses.setSteps` | `learndash.api.courses.setSteps` | `destructive` | Set the whole outline of a course, in order. Any lesson, topic or quiz you leave out drops out of the course, so read courses.getSteps right before and change that. |
 | `courses.update` | `learndash.api.courses.update` | `destructive` | Publish or hide a course, or change its price, access rules, dates or certificate. Fields you leave out stay. With expire_access_delete_progress on, learners lose their progress when access ends. |
 | `courses.updateContent` | `learndash.api.courses.updateContent` | `write` | Edit the title, text, image or categories of a course. Learners see a change to something already published. Settings stay as they are. |
 | `essays.get` | `learndash.api.essays.get` | `read` | Get one essay answer. |
-| `essays.grade` | `learndash.api.essays.grade` | `destructive` | Grade an essay answer. The learner sees the points, and the quiz score changes with them. |
+| `essays.grade` | `learndash.api.essays.grade` | `destructive` | Grade an essay answer with points. The learner sees them, the quiz percentage changes, and the quiz can be completed by it. Grade it again to change the points. LearnDash does not count a first grade of 0 points, so give that one in WordPress. The site's automations may message the learner. |
 | `essays.list` | `learndash.api.essays.list` | `read` | List essay answers. Set status to not_graded for the ones that still need you. |
-| `groups.addCourses` | `learndash.api.groups.addCourses` | `destructive` | Add courses to a group. Everyone in it gets access. Each one gets its own result. |
-| `groups.addLeaders` | `learndash.api.groups.addLeaders` | `destructive` | Make people leaders of a group, so they can manage its learners and see their results. Each one gets its own result. |
-| `groups.addUsers` | `learndash.api.groups.addUsers` | `destructive` | Add people to a group. They get all of its courses. Each one gets its own result. |
+| `groups.addCourses` | `learndash.api.groups.addCourses` | `destructive` | Add courses to a group. Everyone in it gets access. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners. |
+| `groups.addLeaders` | `learndash.api.groups.addLeaders` | `destructive` | Make people leaders of a group, so they can manage its learners and see their results. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. |
+| `groups.addUsers` | `learndash.api.groups.addUsers` | `destructive` | Add people to a group. They get all of its courses. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners. |
 | `groups.create` | `learndash.api.groups.create` | `destructive` | Create a group of learners who share courses with any setting, and publish it if status says so. People can find and join it. |
 | `groups.createDraft` | `learndash.api.groups.createDraft` | `write` | Write a group of learners who share courses as a draft. Learners do not see it until groups.update publishes it. |
 | `groups.get` | `learndash.api.groups.get` | `read` | Get one group with its text and settings. |
@@ -47,9 +47,9 @@ pnpm add @corsair-dev/learndash
 | `groups.listLeaders` | `learndash.api.groups.listLeaders` | `read` | List the leaders of a group. |
 | `groups.listUsers` | `learndash.api.groups.listUsers` | `read` | List the people in a group. |
 | `groups.remove` | `learndash.api.groups.remove` | `destructive` | Move a group of learners who share courses to the trash, or delete it for good with force. |
-| `groups.removeCourses` | `learndash.api.groups.removeCourses` | `destructive` | Take courses out of a group. People who had them only through it lose access. Each one gets its own result. |
-| `groups.removeLeaders` | `learndash.api.groups.removeLeaders` | `destructive` | Take away group leader rights. Each one gets its own result. |
-| `groups.removeUsers` | `learndash.api.groups.removeUsers` | `destructive` | Take people out of a group. They lose the courses it gave them. Each one gets its own result. |
+| `groups.removeCourses` | `learndash.api.groups.removeCourses` | `destructive` | Take courses out of a group. People who had them only through it lose access. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners. |
+| `groups.removeLeaders` | `learndash.api.groups.removeLeaders` | `destructive` | Take away group leader rights. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. |
+| `groups.removeUsers` | `learndash.api.groups.removeUsers` | `destructive` | Take people out of a group. They lose the courses it gave them. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners. |
 | `groups.update` | `learndash.api.groups.update` | `destructive` | Publish or hide a group of learners who share courses, or change its price, dates, seats or certificate. Fields you leave out stay. |
 | `groups.updateContent` | `learndash.api.groups.updateContent` | `write` | Edit the title, text, image or categories of a group of learners who share courses. Learners see a change to something already published. Settings stay as they are. |
 | `lessons.create` | `learndash.api.lessons.create` | `destructive` | Create a lesson with any setting, and publish it if status says so. Learners in the course see it. |
@@ -62,9 +62,9 @@ pnpm add @corsair-dev/learndash
 | `questions.create` | `learndash.api.questions.create` | `destructive` | Create a quiz question with any setting, and publish it if status says so. Learners meet it in the quiz. |
 | `questions.createDraft` | `learndash.api.questions.createDraft` | `write` | Write a quiz question as a draft. Learners do not see it until questions.update publishes it. |
 | `questions.get` | `learndash.api.questions.get` | `read` | Get one question with its text and settings. |
-| `questions.list` | `learndash.api.questions.list` | `read` | List questions. The quiz field says which quiz each belongs to. |
-| `questions.remove` | `learndash.api.questions.remove` | `destructive` | Move a quiz question to the trash, or delete it for good with force. |
-| `questions.update` | `learndash.api.questions.update` | `destructive` | Publish or hide a quiz question, or change its type, answers or points. Fields you leave out stay. answers replaces every answer. |
+| `questions.list` | `learndash.api.questions.list` | `read` | List questions. Set quiz for one quiz. |
+| `questions.remove` | `learndash.api.questions.remove` | `destructive` | Delete a quiz question for good. LearnDash has no trash for questions. |
+| `questions.update` | `learndash.api.questions.update` | `destructive` | Publish or hide a quiz question, or change its type, answers or points. Fields you leave out stay. answers replaces every answer. Setting quiz adds the question to that quiz and leaves it in the old one too. |
 | `questions.updateContent` | `learndash.api.questions.updateContent` | `write` | Edit the title, text or image of a quiz question. Learners see a change to something already published. Settings stay as they are. |
 | `quizzes.create` | `learndash.api.quizzes.create` | `destructive` | Create a quiz with any setting, and publish it if status says so. Learners can take it, and it can email them and you. |
 | `quizzes.createDraft` | `learndash.api.quizzes.createDraft` | `write` | Write a quiz as a draft. Learners do not see it until quizzes.update publishes it. |
@@ -88,8 +88,8 @@ pnpm add @corsair-dev/learndash
 | `topics.remove` | `learndash.api.topics.remove` | `destructive` | Move a topic to the trash, or delete it for good with force. |
 | `topics.update` | `learndash.api.topics.update` | `destructive` | Publish or hide a topic, or change its video, assignment, timer or release settings. Fields you leave out stay. |
 | `topics.updateContent` | `learndash.api.topics.updateContent` | `write` | Edit the title, text, image or categories of a topic. Learners see a change to something already published. Settings stay as they are. |
-| `users.addCourses` | `learndash.api.users.addCourses` | `destructive` | Give a person access to courses. Each one gets its own result. |
-| `users.addGroups` | `learndash.api.users.addGroups` | `destructive` | Add a person to groups. They get the courses of each one. Each one gets its own result. |
+| `users.addCourses` | `learndash.api.users.addCourses` | `destructive` | Give a person access to courses. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners. |
+| `users.addGroups` | `learndash.api.users.addGroups` | `destructive` | Add a person to groups. They get the courses of each one. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners. |
 | `users.find` | `learndash.api.users.find` | `read` | Find a WordPress user by name, username or email. Every other user operation takes the ID. |
 | `users.getCourseProgress` | `learndash.api.users.getCourseProgress` | `read` | See how far a person is in one course. |
 | `users.getExamProgress` | `learndash.api.users.getExamProgress` | `read` | See how a person did in the challenge exam of a course. |
@@ -98,13 +98,13 @@ pnpm add @corsair-dev/learndash
 | `users.listGroups` | `learndash.api.users.listGroups` | `read` | List the groups a person is in. |
 | `users.listQuizProgress` | `learndash.api.users.listQuizProgress` | `read` | List the quiz attempts of a person with score and time. Set quiz or course for one of them. |
 | `users.listStepProgress` | `learndash.api.users.listStepProgress` | `read` | See which lessons, topics and quizzes of a course a person has finished. |
-| `users.removeCourses` | `learndash.api.users.removeCourses` | `destructive` | Take courses away from a person. Each one gets its own result. |
-| `users.removeGroups` | `learndash.api.users.removeGroups` | `destructive` | Take a person out of groups. They lose the courses those gave them. Each one gets its own result. |
-| `users.setEnrollmentDate` | `learndash.api.users.setEnrollmentDate` | `destructive` | Change the date a person got a course. It moves when timed lessons open and when access ends. |
+| `users.removeCourses` | `learndash.api.users.removeCourses` | `destructive` | Take courses away from a person. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners. |
+| `users.removeGroups` | `learndash.api.users.removeGroups` | `destructive` | Take a person out of groups. They lose the courses those gave them. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners. |
+| `users.setEnrollmentDate` | `learndash.api.users.setEnrollmentDate` | `destructive` | Change the date a person got a course. It moves when timed lessons open and when access ends. The reply says failed if the date is the one they already have. The site's automations may message the learner. |
 
 ## Auth
 
-In WordPress, sign in as an administrator, open Users → Profile → Application Passwords and add one. Spaces in the password are fine. Then turn on REST API v2 under LearnDash LMS → Settings → Advanced.
+In WordPress, sign in as an administrator, open Users → Profile → Application Passwords and add one. Spaces in the password are fine. LearnDash has to be version 5.0 or newer. Its REST API is on unless someone turned it off.
 
 ## Webhooks
 

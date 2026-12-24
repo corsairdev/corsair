@@ -33,7 +33,15 @@ function siteRoot(value: string) {
 }
 const hints: Record<string, string> = {
 	rest_no_route:
-		'Check the site address, and that REST API v2 is on under LearnDash LMS → Settings → Advanced.',
+		'Check the site address and that LearnDash is version 5.0 or newer. The site owner can also have turned its REST API off or renamed the paths.',
+	learndash_rest_rejected_course_open:
+		'The course is open to everyone, so nobody can be added or removed.',
+	learndash_rest_user_not_enrolled: 'The person does not have this course.',
+	learndash_rest_admin_auto_enroll:
+		'This site gives administrators every course.',
+	learndash_rest_invalid_user_id: 'Nobody has this ID.',
+	learndash_rest_invalid_course_id: 'No course has this ID.',
+	learndash_rest_post_invalid_id: 'Nothing has this ID.',
 	incorrect_password:
 		'WordPress refused the application password. Make a new one for this username.',
 	invalid_username: 'WordPress does not know this username.',
@@ -129,6 +137,9 @@ export async function send(
 				: undefined;
 			const info = errorInfo(data);
 
+			// A removal where nothing could be removed answers 422 with a result for each ID.
+			if ('results' in route && res.status === 422 && Array.isArray(data))
+				return data;
 			if (!res.ok || info.failed) {
 				const status = res.ok ? info.status : res.status;
 				const secrets = [

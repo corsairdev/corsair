@@ -13,7 +13,7 @@ Part of the [LearnDash API reference](/plugins/learndash/api), which lists every
 
 `courses.addGroups`
 
-Add a course to groups. Everyone in them gets access. Each one gets its own result.
+Add a course to groups. Everyone in them gets access. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners.
 
 **Risk:** `destructive`
 
@@ -71,7 +71,7 @@ await corsair.learndash.api.courses.addGroups({
 
 `courses.addUsers`
 
-Give people access to a course. LearnDash answers with an empty list when it worked.
+Give people access to a course. An open course refuses, because everyone has it. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners.
 
 **Risk:** `destructive`
 
@@ -104,7 +104,7 @@ await corsair.learndash.api.courses.addUsers({
 
 
 
-**Output:** `object[] \| object`
+**Output:** `object[]`
 
 <AccordionGroup>
 <Accordion title="Output full type">
@@ -117,8 +117,7 @@ await corsair.learndash.api.courses.addUsers({
   course_id?: string | number | boolean | null,
   group_id?: string | number | boolean | null,
   user_id?: string | number | boolean | null
-}[] | {
-}
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -453,7 +452,7 @@ await corsair.learndash.api.courses.get({ id: 101, context: 'edit' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
-| `context` | `view \| edit` | No | edit also returns the raw text and private fields. |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields, a page password included. |
 
 
 
@@ -623,7 +622,7 @@ await corsair.learndash.api.courses.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `context` | `view \| edit` | No | edit also returns the raw text and private fields. |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields, a page password included. |
 | `page` | `number` | No | — |
 | `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
 | `search` | `string` | No | Limit results to those matching a string. |
@@ -738,7 +737,7 @@ await corsair.learndash.api.courses.listGroups({ id: 101, per_page: 25, context:
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
-| `context` | `view \| edit` | No | edit also returns the raw text and private fields. |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields, a page password included. |
 | `page` | `number` | No | — |
 | `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
 | `search` | `string` | No | Limit results to those matching a string. |
@@ -842,7 +841,7 @@ await corsair.learndash.api.courses.listPrerequisites({ id: 101, per_page: 25 })
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
-| `context` | `view \| edit` | No | edit also returns the raw text and private fields. |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields, a page password included. |
 | `page` | `number` | No | — |
 | `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
 | `search` | `string` | No | Limit results to those matching a string. |
@@ -983,7 +982,7 @@ await corsair.learndash.api.courses.listUsers({ id: 101, per_page: 25, context: 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
-| `context` | `view \| edit` | No | edit also returns the raw text and private fields. |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields, a page password included. |
 | `page` | `number` | No | — |
 | `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
 | `search` | `string` | No | Limit results to those matching a string. |
@@ -1186,7 +1185,7 @@ await corsair.learndash.api.courses.remove({ id: 101, force: false });
 
 `courses.removeGroups`
 
-Take a course out of groups. People who had it only through them lose access. Each one gets its own result.
+Take a course out of groups. People who had it only through them lose access. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners.
 
 **Risk:** `destructive`
 
@@ -1231,7 +1230,7 @@ await corsair.learndash.api.courses.removeGroups({
 
 `courses.removeUsers`
 
-Take people out of a course. They lose access. LearnDash answers with an empty list when it worked.
+Take people out of a course. Someone who also has it through a group keeps it. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners.
 
 **Risk:** `destructive`
 
@@ -1251,7 +1250,7 @@ await corsair.learndash.api.courses.removeUsers({
 
 
 
-**Output:** `object[] \| object`
+**Output:** `object[]`
 
 <AccordionGroup>
 <Accordion title="Output full type">
@@ -1264,8 +1263,7 @@ await corsair.learndash.api.courses.removeUsers({
   course_id?: string | number | boolean | null,
   group_id?: string | number | boolean | null,
   user_id?: string | number | boolean | null
-}[] | {
-}
+}[]
 ```
 </Accordion>
 </AccordionGroup>

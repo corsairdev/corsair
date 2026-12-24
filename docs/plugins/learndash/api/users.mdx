@@ -13,7 +13,7 @@ Part of the [LearnDash API reference](/plugins/learndash/api), which lists every
 
 `users.addCourses`
 
-Give a person access to courses. Each one gets its own result.
+Give a person access to courses. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners.
 
 **Risk:** `destructive`
 
@@ -71,7 +71,7 @@ await corsair.learndash.api.users.addCourses({
 
 `users.addGroups`
 
-Add a person to groups. They get the courses of each one. Each one gets its own result.
+Add a person to groups. They get the courses of each one. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners.
 
 **Risk:** `destructive`
 
@@ -282,7 +282,7 @@ await corsair.learndash.api.users.listCourseProgress({ id: 101, per_page: 25 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
-| `context` | `view \| edit` | No | edit also returns the raw text and private fields. |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields, a page password included. |
 | `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
 | `include` | `number[]` | No | Limit result set to specific IDs. |
 | `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
@@ -338,7 +338,7 @@ await corsair.learndash.api.users.listCourses({ id: 101, per_page: 25, context: 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
-| `context` | `view \| edit` | No | edit also returns the raw text and private fields. |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields, a page password included. |
 | `page` | `number` | No | — |
 | `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
 | `search` | `string` | No | Limit results to those matching a string. |
@@ -455,7 +455,7 @@ await corsair.learndash.api.users.listGroups({ id: 101, per_page: 25, context: '
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
-| `context` | `view \| edit` | No | edit also returns the raw text and private fields. |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields, a page password included. |
 | `page` | `number` | No | — |
 | `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
 | `search` | `string` | No | Limit results to those matching a string. |
@@ -563,7 +563,7 @@ await corsair.learndash.api.users.listQuizProgress({ id: 101, per_page: 25, quiz
 | `course` | `number` | No | Limit results to be within a specific Course. |
 | `lesson` | `number` | No | Limit results to be within a specific Lesson. Pass zero to show global Course Quizzes. Must be used with Course parameter. |
 | `topic` | `number` | No | Limit results to be within a specific Topic. Must be used with Course parameter. |
-| `context` | `view \| edit` | No | edit also returns the raw text and private fields. |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields, a page password included. |
 | `orderby` | `string` | No | — |
 | `order` | `asc \| desc` | No | — |
 | `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
@@ -667,7 +667,7 @@ await corsair.learndash.api.users.listStepProgress({ id: 101, course: 101, per_p
 
 `users.removeCourses`
 
-Take courses away from a person. Each one gets its own result.
+Take courses away from a person. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners.
 
 **Risk:** `destructive`
 
@@ -712,7 +712,7 @@ await corsair.learndash.api.users.removeCourses({
 
 `users.removeGroups`
 
-Take a person out of groups. They lose the courses those gave them. Each one gets its own result.
+Take a person out of groups. They lose the courses those gave them. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners.
 
 **Risk:** `destructive`
 
@@ -757,7 +757,7 @@ await corsair.learndash.api.users.removeGroups({
 
 `users.setEnrollmentDate`
 
-Change the date a person got a course. It moves when timed lessons open and when access ends.
+Change the date a person got a course. It moves when timed lessons open and when access ends. The reply says failed if the date is the one they already have. The site's automations may message the learner.
 
 **Risk:** `destructive`
 

@@ -356,7 +356,7 @@ await corsair.learndash.api.questions.get({ id: 101, context: 'edit' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
-| `context` | `view \| edit` | No | edit also returns the raw text and private fields. |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields, a page password included. |
 
 
 
@@ -463,7 +463,7 @@ await corsair.learndash.api.questions.get({ id: 101, context: 'edit' });
 
 `questions.list`
 
-List questions. The quiz field says which quiz each belongs to.
+List questions. Set quiz for one quiz.
 
 **Risk:** `read`
 
@@ -473,6 +473,7 @@ await corsair.learndash.api.questions.list({
 	search: 'bread',
 	order: 'asc',
 	orderby: 'title',
+	quiz: 301,
 });
 ```
 
@@ -480,7 +481,7 @@ await corsair.learndash.api.questions.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `context` | `view \| edit` | No | edit also returns the raw text and private fields. |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields, a page password included. |
 | `page` | `number` | No | — |
 | `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
 | `search` | `string` | No | Limit results to those matching a string. |
@@ -495,6 +496,7 @@ await corsair.learndash.api.questions.list({
 | `orderby` | `string` | No | Sort collection by post attribute. |
 | `slug` | `string[]` | No | Limit result set to posts with one or more specific slugs. |
 | `status` | `string[]` | No | Limit result set to posts assigned one or more statuses. |
+| `quiz` | `number` | No | Only the questions of this quiz, in the order the quiz has them. |
 
 
 
@@ -570,12 +572,12 @@ await corsair.learndash.api.questions.list({
 
 `questions.remove`
 
-Move a quiz question to the trash, or delete it for good with force.
+Delete a quiz question for good. LearnDash has no trash for questions.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.learndash.api.questions.remove({ id: 101, force: false });
+await corsair.learndash.api.questions.remove({ id: 101 });
 ```
 
 **Input**
@@ -583,117 +585,10 @@ await corsair.learndash.api.questions.remove({ id: 101, force: false });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
-| `force` | `boolean` | No | true deletes for good. Otherwise it goes to the WordPress trash. |
 
 
 
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id: string | number,
-  date?: string | number | boolean | null,
-  date_gmt?: string | number | boolean | null,
-  modified?: string | number | boolean | null,
-  modified_gmt?: string | number | boolean | null,
-  slug?: string | number | boolean | null,
-  status?: string | number | boolean | null,
-  type?: string | number | boolean | null,
-  link?: string | number | boolean | null,
-  title?: {
-    rendered?: string | null,
-    raw?: string | null
-  } | string | null,
-  content?: {
-    rendered?: string | null,
-    raw?: string | null
-  } | string | null,
-  excerpt?: {
-    rendered?: string | null,
-    raw?: string | null
-  } | string | null,
-  author?: string | number | boolean | null,
-  featured_media?: string | number | boolean | null,
-  template?: string | number | boolean | null,
-  quiz?: string | number | boolean | null,
-  question_type?: string | number | boolean | null,
-  points_total?: string | number | boolean | null,
-  points_per_answer?: string | number | boolean | null,
-  points_show_in_message?: string | number | boolean | null,
-  points_diff_modus?: string | number | boolean | null,
-  disable_correct?: string | number | boolean | null,
-  correct_message?: {
-    rendered?: string | null,
-    raw?: string | null
-  } | string | null,
-  incorrect_message?: {
-    rendered?: string | null,
-    raw?: string | null
-  } | string | null,
-  correct_same?: string | number | boolean | null,
-  hints_enabled?: string | number | boolean | null,
-  hints_message?: {
-    rendered?: string | null,
-    raw?: string | null
-  } | string | null,
-  answers?: JsonValue | null
-} | {
-  deleted: boolean,
-  previous?: {
-    id: string | number,
-    date?: string | number | boolean | null,
-    date_gmt?: string | number | boolean | null,
-    modified?: string | number | boolean | null,
-    modified_gmt?: string | number | boolean | null,
-    slug?: string | number | boolean | null,
-    status?: string | number | boolean | null,
-    type?: string | number | boolean | null,
-    link?: string | number | boolean | null,
-    title?: {
-      rendered?: string | null,
-      raw?: string | null
-    } | string | null,
-    content?: {
-      rendered?: string | null,
-      raw?: string | null
-    } | string | null,
-    excerpt?: {
-      rendered?: string | null,
-      raw?: string | null
-    } | string | null,
-    author?: string | number | boolean | null,
-    featured_media?: string | number | boolean | null,
-    template?: string | number | boolean | null,
-    quiz?: string | number | boolean | null,
-    question_type?: string | number | boolean | null,
-    points_total?: string | number | boolean | null,
-    points_per_answer?: string | number | boolean | null,
-    points_show_in_message?: string | number | boolean | null,
-    points_diff_modus?: string | number | boolean | null,
-    disable_correct?: string | number | boolean | null,
-    correct_message?: {
-      rendered?: string | null,
-      raw?: string | null
-    } | string | null,
-    incorrect_message?: {
-      rendered?: string | null,
-      raw?: string | null
-    } | string | null,
-    correct_same?: string | number | boolean | null,
-    hints_enabled?: string | number | boolean | null,
-    hints_message?: {
-      rendered?: string | null,
-      raw?: string | null
-    } | string | null,
-    answers?: JsonValue | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
+**Output:** `true`
 
 
 ---
@@ -702,7 +597,7 @@ await corsair.learndash.api.questions.remove({ id: 101, force: false });
 
 `questions.update`
 
-Publish or hide a quiz question, or change its type, answers or points. Fields you leave out stay. answers replaces every answer.
+Publish or hide a quiz question, or change its type, answers or points. Fields you leave out stay. answers replaces every answer. Setting quiz adds the question to that quiz and leaves it in the old one too.
 
 **Risk:** `destructive`
 
