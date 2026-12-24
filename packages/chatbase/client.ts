@@ -107,6 +107,7 @@ async function attach(files: unknown) {
 		(files as FileInput[]).map(async (input) => {
 			const { file } = await resolveFileInput(input, {
 				maxBytes: 3 * 1024 * 1024,
+				httpsOnly: true,
 			});
 			return {
 				name: file.name,
@@ -116,6 +117,16 @@ async function attach(files: unknown) {
 		}),
 	);
 }
+
+// A refusal can come with HTTP 200.
+const failed = (data: unknown) =>
+	isRecord(data) &&
+	(data.success === false ||
+		[data.error, data.errors].some((value) =>
+			typeof value === 'object' && value !== null
+				? Object.keys(value).length > 0
+				: Boolean(value),
+		));
 
 function segment(name: string, value: unknown) {
 	const text =
@@ -170,6 +181,7 @@ export async function send(
 				}
 				const { file } = await resolveFileInput(value as FileInput, {
 					maxBytes: (route.megabytes ?? 20) * 1024 * 1024,
+					httpsOnly: true,
 				});
 				form.append(route.file, file);
 			}
@@ -243,6 +255,7 @@ export async function deliver(
 	const data = parse(text);
 	if (!response.ok)
 		throw refuse(response.status, errorCode(data), retryAfter(response));
+	if (failed(data)) throw refuse(400, errorCode(data));
 	if (data === undefined)
 		throw new Error(
 			route.riskLevel === 'read'

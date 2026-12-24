@@ -22,14 +22,14 @@ In Chatbase, open **Workspace settings > API keys**, choose **Create API Key** a
 
 Almost every operation takes an `agentId`. `agents.list` shows yours.
 
-`agents.chat` talks to an agent. Pass `conversationId` from the reply to go on. Each answer uses message credits, and the agent can run its actions, so it asks for approval.
+`agents.chat` talks to an agent. Pass `conversationId` from the reply to go on. Each answer uses message credits, and the agent can run its actions, so it is destructive.
 
-Texts, links and files you add teach the live agent within seconds. That is why adding one asks for approval, as changes to the agent, its look, actions and procedures do. Replies to customers, WhatsApp templates and mission events ask too. Notes, contacts and ticket details don't.
+Texts, links and files you add teach the live agent within seconds. That is why adding one is destructive, as changes to the agent, its look, actions and procedures do. Replies to customers, WhatsApp templates and mission events ask too. Notes, contacts and ticket details don't.
 
 `conversations.list` and `conversations.get` only know conversations made through the API. Use `conversations.search` and `conversations.export` for the website, WhatsApp, Slack and the rest.
 
 Events come from webhooks you add in Chatbase: under **Destinations** in a Collect Leads or Collect Data action, in **Settings > Webhooks** for custom forms, and in **Phone > Connections** for call summaries. Paste the Corsair webhook address there and store the webhook's secret as `webhook_signature`. With several webhooks, store all their secrets there, separated by spaces.
 
-In your own code, nothing waits for approval by default. With `permissions: { mode: 'cautious' }` on the plugin, destructive calls do. The mode `strict` asks before every write and refuses destructive calls. Approvals are kept in the `database` of `createCorsair`. Without one, a call that needs approval is refused.
+In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. Approvals are kept in the `database` of `createCorsair`. Without one, a call that needs approval is refused.
 
 [API reference](https://www.chatbase.com/docs/api-reference/v2/overview)

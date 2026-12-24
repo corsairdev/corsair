@@ -182,6 +182,36 @@ it('says a change was accepted when only its reply is unreadable', async () => {
 	}
 });
 
+it('takes a refusal that comes with HTTP 200 as a refusal', async () => {
+	for (const { id, args } of [reading, changing]) {
+		mock.mockResolvedValueOnce(
+			Response.json({
+				...{
+					error: {
+						code: 'SUBSCRIPTION_API_RESTRICTED_PLAN',
+						message: 'private',
+						details: { email: 'private' },
+					},
+				},
+				success: false,
+			}),
+		);
+		const refused = call(id, args);
+		await expect(refused).rejects.toThrow(
+			/was not accepted|not allowed|refused/,
+		);
+		await expect(refused).rejects.not.toThrow('private');
+	}
+});
+
+it('refuses a day that does not exist', async () => {
+	const { args } = wire.find((c) => c.id === 'agents.getAnalytics')!;
+	await expect(
+		call('agents.getAnalytics', { ...args, startDate: '2027-02-30' }),
+	).rejects.toThrow('startDate');
+	expect(mock).not.toHaveBeenCalled();
+});
+
 it('refuses an empty object where the vendor always sends a result', async () => {
 	mock.mockResolvedValueOnce(Response.json({}));
 	await expect(

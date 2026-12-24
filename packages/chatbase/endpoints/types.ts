@@ -1,6 +1,21 @@
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
+// A day that the calendar does not have, such as 2027-02-30, is refused.
+const when = z.string().refine((text) => {
+	const day =
+		/^(?<year>\d{4})-(?<month>\d\d)-(?<date>\d\d)/.exec(text)?.groups ??
+		/^(?<month>\d\d)-(?<date>\d\d)-(?<year>\d{4})/.exec(text)?.groups;
+	if (!day) return true;
+	const { year, month, date } = day;
+	const real = new Date(
+		Date.UTC(Number(year), Number(month) - 1, Number(date)),
+	);
+	return (
+		real.getUTCMonth() + 1 === Number(month) &&
+		real.getUTCDate() === Number(date)
+	);
+}, 'This day does not exist');
 // The vendor leaves the shape of these objects open: customers and integrations name the keys.
 const map = z.record(z.string(), z.json());
 
@@ -1574,14 +1589,12 @@ export const chatbaseEndpointInputSchemas = {
 	}),
 	'agents.getAnalytics': z.strictObject({
 		agentId: z.string().min(1).describe('Agent ID, from agents.list'),
-		startDate: z
-			.string()
+		startDate: when
 			.optional()
 			.describe(
 				'Range start (YYYY-MM-DD or ISO 8601). Defaults to 7 days before endDate.',
 			),
-		endDate: z
-			.string()
+		endDate: when
 			.optional()
 			.describe(
 				'Range end (YYYY-MM-DD, inclusive, or ISO 8601). Defaults to now; a later end is capped to now.',
@@ -1692,14 +1705,12 @@ export const chatbaseEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe('Number of items per page (1 to 100, default 20)'),
-		startDate: z
-			.string()
+		startDate: when
 			.optional()
 			.describe(
 				'Only return conversations created at or after this point. Accepts a calendar date (YYYY-MM-DD, interpreted as the start of that day in UTC) or an ISO 8601 date-time.',
 			),
-		endDate: z
-			.string()
+		endDate: when
 			.optional()
 			.describe(
 				'Only return conversations created at or before this point. Accepts a calendar date (YYYY-MM-DD, interpreted as the end of that day in UTC, so the day itself is included) or an ISO 8601 date-time.',
@@ -1707,14 +1718,12 @@ export const chatbaseEndpointInputSchemas = {
 	}),
 	'conversations.search': z.strictObject({
 		agentId: z.string().min(1).describe('Agent ID, from agents.list'),
-		startDate: z
-			.string()
+		startDate: when
 			.optional()
 			.describe(
 				'Created at or after this point (YYYY-MM-DD or ISO 8601). Must be inside the searchable window.',
 			),
-		endDate: z
-			.string()
+		endDate: when
 			.optional()
 			.describe(
 				'Created at or before this point (YYYY-MM-DD, inclusive, or ISO 8601).',
@@ -1781,12 +1790,10 @@ export const chatbaseEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe('Whether a voice session took place.'),
-		updatedAfter: z
-			.string()
+		updatedAfter: when
 			.optional()
 			.describe('Last active at or after this point (YYYY-MM-DD or ISO 8601).'),
-		updatedBefore: z
-			.string()
+		updatedBefore: when
 			.optional()
 			.describe(
 				'Last active at or before this point (YYYY-MM-DD, inclusive, or ISO 8601).',
@@ -1821,14 +1828,12 @@ export const chatbaseEndpointInputSchemas = {
 			.max(20)
 			.optional()
 			.describe('Number of items per page (1–20, default 20)'),
-		startDate: z
-			.string()
+		startDate: when
 			.optional()
 			.describe(
 				'Only return conversations created at or after this point. Accepts a calendar date (YYYY-MM-DD, interpreted as the start of that day in UTC) or an ISO 8601 date-time.',
 			),
-		endDate: z
-			.string()
+		endDate: when
 			.optional()
 			.describe(
 				'Only return conversations created at or before this point. Accepts a calendar date (YYYY-MM-DD, interpreted as the end of that day in UTC, so the day itself is included) or an ISO 8601 date-time.',
@@ -1930,12 +1935,10 @@ export const chatbaseEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe('Number of items per page (1 to 100, default 20)'),
-		startDate: z
-			.string()
+		startDate: when
 			.optional()
 			.describe('Created after this. YYYY-MM-DD (UTC) or ISO 8601.'),
-		endDate: z
-			.string()
+		endDate: when
 			.optional()
 			.describe(
 				'Created before this. YYYY-MM-DD (UTC, day included) or ISO 8601.',
@@ -1961,12 +1964,10 @@ export const chatbaseEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe('Return only submissions collected by the Action with this ID'),
-		startDate: z
-			.string()
+		startDate: when
 			.optional()
 			.describe('Created after this. YYYY-MM-DD (UTC) or ISO 8601.'),
-		endDate: z
-			.string()
+		endDate: when
 			.optional()
 			.describe(
 				'Created at or before this. YYYY-MM-DD (UTC, day included) or ISO 8601.',
@@ -2428,12 +2429,10 @@ export const chatbaseEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe("Only this customer's tickets: customer.id on a ticket."),
-		createdAfter: z
-			.string()
+		createdAfter: when
 			.optional()
 			.describe('Only tickets created at or after this ISO 8601 timestamp.'),
-		createdBefore: z
-			.string()
+		createdBefore: when
 			.optional()
 			.describe('Only tickets created at or before this ISO 8601 timestamp.'),
 		sortBy: z
@@ -2786,16 +2785,12 @@ export const chatbaseEndpointInputSchemas = {
 			.max(1000)
 			.optional()
 			.describe('Number of items per page (1 to 1000, default 100)'),
-		startDate: z
-			.string()
-			.describe(
-				'First day to return (YYYY-MM-DD), as a calendar day in timezone. At most 396 days ago.',
-			),
-		endDate: z
-			.string()
-			.describe(
-				'Last day to return (YYYY-MM-DD), inclusive. Not after today in timezone, and at most 31 days from startDate counting both.',
-			),
+		startDate: when.describe(
+			'First day to return (YYYY-MM-DD), as a calendar day in timezone. At most 396 days ago.',
+		),
+		endDate: when.describe(
+			'Last day to return (YYYY-MM-DD), inclusive. Not after today in timezone, and at most 31 days from startDate counting both.',
+		),
 		timezone: z
 			.string()
 			.describe(
@@ -2817,16 +2812,12 @@ export const chatbaseEndpointInputSchemas = {
 			.max(1000)
 			.optional()
 			.describe('Number of items per page (1 to 1000, default 100)'),
-		startDate: z
-			.string()
-			.describe(
-				'First day to return (YYYY-MM-DD), as a calendar day in timezone. At most 396 days ago.',
-			),
-		endDate: z
-			.string()
-			.describe(
-				'Last day to return (YYYY-MM-DD), inclusive. Not after today in timezone, and at most 31 days from startDate counting both.',
-			),
+		startDate: when.describe(
+			'First day to return (YYYY-MM-DD), as a calendar day in timezone. At most 396 days ago.',
+		),
+		endDate: when.describe(
+			'Last day to return (YYYY-MM-DD), inclusive. Not after today in timezone, and at most 31 days from startDate counting both.',
+		),
 		timezone: z
 			.string()
 			.describe(
@@ -2922,12 +2913,10 @@ export const chatbaseEndpointInputSchemas = {
 			.describe(
 				'Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true.',
 			),
-		startDate: z.string().describe('First day to return (YYYY-MM-DD).'),
-		endDate: z
-			.string()
-			.describe(
-				'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
-			),
+		startDate: when.describe('First day to return (YYYY-MM-DD).'),
+		endDate: when.describe(
+			'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
+		),
 		agentId: z
 			.string()
 			.min(1)
@@ -2958,12 +2947,10 @@ export const chatbaseEndpointInputSchemas = {
 			.describe(
 				'Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true.',
 			),
-		startDate: z.string().describe('First day to return (YYYY-MM-DD).'),
-		endDate: z
-			.string()
-			.describe(
-				'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
-			),
+		startDate: when.describe('First day to return (YYYY-MM-DD).'),
+		endDate: when.describe(
+			'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
+		),
 		agentId: z
 			.string()
 			.min(1)
@@ -2994,12 +2981,10 @@ export const chatbaseEndpointInputSchemas = {
 			.describe(
 				'Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true.',
 			),
-		startDate: z.string().describe('First day to return (YYYY-MM-DD).'),
-		endDate: z
-			.string()
-			.describe(
-				'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
-			),
+		startDate: when.describe('First day to return (YYYY-MM-DD).'),
+		endDate: when.describe(
+			'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
+		),
 		agentId: z
 			.string()
 			.min(1)
@@ -3024,12 +3009,10 @@ export const chatbaseEndpointInputSchemas = {
 			.describe(
 				'Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true.',
 			),
-		startDate: z.string().describe('First day to return (YYYY-MM-DD).'),
-		endDate: z
-			.string()
-			.describe(
-				'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
-			),
+		startDate: when.describe('First day to return (YYYY-MM-DD).'),
+		endDate: when.describe(
+			'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
+		),
 		agentId: z
 			.string()
 			.min(1)
@@ -3054,12 +3037,10 @@ export const chatbaseEndpointInputSchemas = {
 			.describe(
 				'Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true.',
 			),
-		startDate: z.string().describe('First day to return (YYYY-MM-DD).'),
-		endDate: z
-			.string()
-			.describe(
-				'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
-			),
+		startDate: when.describe('First day to return (YYYY-MM-DD).'),
+		endDate: when.describe(
+			'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
+		),
 		agentId: z
 			.string()
 			.min(1)
@@ -3084,12 +3065,10 @@ export const chatbaseEndpointInputSchemas = {
 			.describe(
 				'Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true.',
 			),
-		startDate: z.string().describe('First day to return (YYYY-MM-DD).'),
-		endDate: z
-			.string()
-			.describe(
-				'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
-			),
+		startDate: when.describe('First day to return (YYYY-MM-DD).'),
+		endDate: when.describe(
+			'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
+		),
 		agentId: z
 			.string()
 			.min(1)
@@ -3114,12 +3093,10 @@ export const chatbaseEndpointInputSchemas = {
 			.describe(
 				'Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true.',
 			),
-		startDate: z.string().describe('First day to return (YYYY-MM-DD).'),
-		endDate: z
-			.string()
-			.describe(
-				'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
-			),
+		startDate: when.describe('First day to return (YYYY-MM-DD).'),
+		endDate: when.describe(
+			'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
+		),
 		agentId: z
 			.string()
 			.min(1)
@@ -3144,12 +3121,10 @@ export const chatbaseEndpointInputSchemas = {
 			.describe(
 				'Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true.',
 			),
-		startDate: z.string().describe('First day to return (YYYY-MM-DD).'),
-		endDate: z
-			.string()
-			.describe(
-				'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
-			),
+		startDate: when.describe('First day to return (YYYY-MM-DD).'),
+		endDate: when.describe(
+			'Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both.',
+		),
 		agentId: z
 			.string()
 			.min(1)
@@ -3172,12 +3147,10 @@ export const chatbaseEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe('Number of items per page (1 to 100, default 20)'),
-		startDate: z
-			.string()
+		startDate: when
 			.optional()
 			.describe('From this day or time on, as YYYY-MM-DD or ISO 8601'),
-		endDate: z
-			.string()
+		endDate: when
 			.optional()
 			.describe('Up to this day or time, as YYYY-MM-DD or ISO 8601'),
 		entityType: z
