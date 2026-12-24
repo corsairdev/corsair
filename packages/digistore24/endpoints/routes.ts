@@ -9,8 +9,8 @@ export type Route = {
 	raw?: string;
 	contentType?: 'application/json' | 'application/x-www-form-urlencoded';
 	/** Values this operation always sends. */
-	fixed?: Readonly<Record<string, unknown>>;
-	/** The vendor documents an empty reply for this call. */
+	fixed?: Readonly<Record<string, string | number | boolean>>;
+	/** The vendor documents no data in the reply to this change. */
 	empty?: boolean;
 };
 

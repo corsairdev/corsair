@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Values Digistore24's reference shows without a shape, or whose shape the customer decides.
+// Nothing stricter than unknown would be true for them.
+const open = z.unknown();
 const identifier = z.union([z.string().min(1), z.number().int()]);
 // One path segment: refuse only what could change the route.
 const segment = z
@@ -13,13 +16,13 @@ const value = z.union([z.string(), z.number()]);
 const numeric = z.union([z.number(), z.string()]);
 const text = z.union([z.string(), z.number(), z.boolean()]);
 // An empty object arrives as an empty list.
-const none = z.array(z.unknown()).max(0);
+const none = z.array(open).max(0);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // What Digistore24 answers a change with. It documents no fixed fields for most of them.
 const Done = z
 	.union([
 		z.looseObject({ modified: text.nullish(), note: text.nullish() }),
-		z.array(z.unknown()),
+		z.array(open),
 		text,
 	])
 	.nullable();
@@ -121,9 +124,7 @@ const Purchase = z.looseObject({
 			}),
 		)
 		.nullish(),
-	placeholders: z
-		.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-		.nullish(),
+	placeholders: z.union([z.record(z.string(), text), z.array(open)]).nullish(),
 	license_key: text.nullish(),
 	refund_policy: z
 		.union([
@@ -1699,7 +1700,7 @@ export const digistore24EndpointInputSchemas = {
 			)
 			.optional(),
 		quantities: z
-			.record(z.string(), z.unknown())
+			.record(z.string(), z.number().int().min(1))
 			.describe(
 				'Quantities for main product and addons. Keys can be either: - Item positions (starting with 1) - Product IDs',
 			)
@@ -2959,11 +2960,11 @@ export const digistore24EndpointInputSchemas = {
 			.describe('Custom HTML for the order form')
 			.optional(),
 		custom_fields: z
-			.array(z.record(z.string(), z.unknown()))
+			.array(z.record(z.string(), open))
 			.describe('Custom fields configuration')
 			.optional(),
 		upsell_settings: z
-			.record(z.string(), z.unknown())
+			.record(z.string(), open)
 			.describe('Settings for upsells')
 			.optional(),
 	}),
@@ -3849,14 +3850,11 @@ export const digistore24EndpointOutputSchemas = {
 				old_balance: numeric.nullish(),
 				new_balance: numeric.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'products.copy': z
-		.union([
-			z.looseObject({ product_id: value.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ product_id: value.nullish() }), z.array(open)])
 		.nullable(),
 	'purchases.logAccess': Done,
 	'purchases.bill': z
@@ -3868,11 +3866,11 @@ export const digistore24EndpointOutputSchemas = {
 				billing_status: text.nullish(),
 				billing_status_msg: text.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'addons.create': z
-		.union([z.looseObject({ addon_id: value.nullish() }), z.array(z.unknown())])
+		.union([z.looseObject({ addon_id: value.nullish() }), z.array(open)])
 		.nullable(),
 	'purchases.changeAddons': z
 		.union([
@@ -3884,7 +3882,7 @@ export const digistore24EndpointOutputSchemas = {
 				billing_status_msg: text.nullish(),
 				pay_url: text.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'buyUrls.create': z
@@ -3895,19 +3893,19 @@ export const digistore24EndpointOutputSchemas = {
 				valid_until: text.nullish(),
 				upgrade_status: text.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'images.create': z
 		.union([
 			z.looseObject({ image_id: value.nullish(), image_url: text.nullish() }),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'jointVentures.create': z
 		.union([
 			z.looseObject({ joint_venture_id: value.nullish() }),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'etickets.create': z
@@ -3923,13 +3921,13 @@ export const digistore24EndpointOutputSchemas = {
 					)
 					.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'account.requestFeature': z
 		.union([
 			z.looseObject({ feature_request_id: value.nullish() }),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'paymentPlans.create': z
@@ -3946,47 +3944,33 @@ export const digistore24EndpointOutputSchemas = {
 						none,
 					])
 					.nullish(),
-				plan: z
-					.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-					.nullish(),
+				plan: z.union([z.record(z.string(), open), z.array(open)]).nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'products.create': z
-		.union([
-			z.looseObject({ product_id: value.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ product_id: value.nullish() }), z.array(open)])
 		.nullable(),
 	'productGroups.create': z
 		.union([
 			z.looseObject({ product_group_id: value.nullish() }),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'shipping.create': z
-		.union([
-			z.looseObject({ policy_id: value.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ policy_id: value.nullish() }), z.array(open)])
 		.nullable(),
 	'conversionTools.createSocialProof': z
-		.union([
-			z.looseObject({ social_proof_id: value.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ social_proof_id: value.nullish() }), z.array(open)])
 		.nullable(),
 	'upgrades.create': z
-		.union([
-			z.looseObject({ upgrade_id: value.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ upgrade_id: value.nullish() }), z.array(open)])
 		.nullable(),
 	'upsells.createButton': z
 		.union([
 			z.looseObject({ upsell_buy_button_id: value.nullish() }),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'purchases.upgrade': z
@@ -4017,7 +4001,7 @@ export const digistore24EndpointOutputSchemas = {
 					])
 					.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'vouchers.create': z
@@ -4026,7 +4010,7 @@ export const digistore24EndpointOutputSchemas = {
 				discount_code_id: value.nullish(),
 				code: text.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'marketplace.create': z
@@ -4075,7 +4059,7 @@ export const digistore24EndpointOutputSchemas = {
 				stats_conversion_rate: numeric.nullish(),
 				stats_count_orders: numeric.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'buyUrls.delete': Done,
@@ -4087,14 +4071,11 @@ export const digistore24EndpointOutputSchemas = {
 	'shipping.delete': Done,
 	'upgrades.delete': Done,
 	'upsells.deleteAll': z
-		.union([
-			z.looseObject({ is_modified: text.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ is_modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'vouchers.delete': Done,
 	'marketplace.delete': z
-		.union([z.looseObject({ modified: text.nullish() }), z.array(z.unknown())])
+		.union([z.looseObject({ modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'affiliates.getCommission': z.looseObject({
 		commissions: z
@@ -4306,24 +4287,24 @@ export const digistore24EndpointOutputSchemas = {
 	}),
 	'etickets.getSettings': z.looseObject({
 		eticket_owners: z
-			.union([z.record(z.string(), text), z.array(z.unknown())])
+			.union([z.record(z.string(), text), z.array(open)])
 			.nullish(),
 		eticket_templates: z
 			.union([
 				z.record(
 					z.string(),
-					z.union([z.record(z.string(), text), z.array(z.unknown())]),
+					z.union([z.record(z.string(), text), z.array(open)]),
 				),
-				z.array(z.unknown()),
+				z.array(open),
 			])
 			.nullish(),
 		eticket_locations: z
 			.union([
 				z.record(
 					z.string(),
-					z.union([z.record(z.string(), text), z.array(z.unknown())]),
+					z.union([z.record(z.string(), text), z.array(open)]),
 				),
-				z.array(z.unknown()),
+				z.array(open),
 			])
 			.nullish(),
 	}),
@@ -4349,16 +4330,16 @@ export const digistore24EndpointOutputSchemas = {
 						limits_msg: text.nullish(),
 					}),
 				),
-				z.array(z.unknown()),
+				z.array(open),
 			])
 			.nullish(),
 		types: z
 			.union([
 				z.record(
 					z.string(),
-					z.union([z.record(z.string(), text), z.array(z.unknown())]),
+					z.union([z.record(z.string(), text), z.array(open)]),
 				),
-				z.array(z.unknown()),
+				z.array(open),
 			])
 			.nullish(),
 	}),
@@ -4370,7 +4351,7 @@ export const digistore24EndpointOutputSchemas = {
 					url: text.nullish(),
 					type: text.nullish(),
 					properties: z
-						.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
+						.union([z.record(z.string(), open), z.array(open)])
 						.nullish(),
 				}),
 				none,
@@ -4424,20 +4405,16 @@ export const digistore24EndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'orderForms.get': z.looseObject({
-		orderform: z
-			.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-			.nullish(),
+		orderform: z.union([z.record(z.string(), open), z.array(open)]).nullish(),
 	}),
 	'orderForms.getOptions': z.looseObject({
 		placeholders: z
 			.union([
 				z.looseObject({
 					images: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
+						.union([z.record(z.string(), text), z.array(open)])
 						.nullish(),
-					other: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
-						.nullish(),
+					other: z.union([z.record(z.string(), text), z.array(open)]).nullish(),
 				}),
 				none,
 			])
@@ -4449,54 +4426,138 @@ export const digistore24EndpointOutputSchemas = {
 						.union([
 							z.looseObject({
 								orderform_header: z
-									.union([z.record(z.string(), text), z.array(z.unknown())])
+									.union([z.record(z.string(), text), z.array(open)])
 									.nullish(),
 								orderform_favicon: z
-									.union([z.record(z.string(), text), z.array(z.unknown())])
+									.union([z.record(z.string(), text), z.array(open)])
 									.nullish(),
 								orderform_widget_tab: z
-									.union([z.record(z.string(), text), z.array(z.unknown())])
+									.union([z.record(z.string(), text), z.array(open)])
 									.nullish(),
 							}),
 							none,
 						])
 						.nullish(),
 					background_style: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
+						.union([z.record(z.string(), text), z.array(open)])
 						.nullish(),
 					step_count: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
+						.union([z.record(z.string(), text), z.array(open)])
 						.nullish(),
 					tab_style: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
+						.union([z.record(z.string(), text), z.array(open)])
 						.nullish(),
 					shipping_position: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
+						.union([z.record(z.string(), text), z.array(open)])
 						.nullish(),
 					summary_positions: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
+						.union([z.record(z.string(), text), z.array(open)])
 						.nullish(),
 					refund_waiver_position: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
+						.union([z.record(z.string(), text), z.array(open)])
 						.nullish(),
 					flex_elements_order: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
+						.union([z.record(z.string(), text), z.array(open)])
 						.nullish(),
 					orderbump_position: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
+						.union([z.record(z.string(), text), z.array(open)])
 						.nullish(),
 					product: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
+						.union([z.record(z.string(), text), z.array(open)])
 						.nullish(),
 				}),
 				none,
 			])
 			.nullish(),
-		form_metas: z
-			.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-			.nullish(),
+		form_metas: z.union([z.record(z.string(), open), z.array(open)]).nullish(),
 	}),
 	'products.get': z.looseObject({
+		name_intern: text.nullish(),
+		name_de: text.nullish(),
+		name_en: text.nullish(),
+		name_es: text.nullish(),
+		description_de: text.nullish(),
+		description_en: text.nullish(),
+		description_es: text.nullish(),
+		description_thankyou_page_de: text.nullish(),
+		description_thankyou_page_en: text.nullish(),
+		description_thankyou_page_es: text.nullish(),
+		access_instructions_de: text.nullish(),
+		access_instructions_en: text.nullish(),
+		access_instructions_es: text.nullish(),
+		optin_text_de: text.nullish(),
+		optin_text_en: text.nullish(),
+		optin_text_es: text.nullish(),
+		currency: text.nullish(),
+		salespage_url: text.nullish(),
+		upsell_salespage_url: text.nullish(),
+		thankyou_url: text.nullish(),
+		upsell_thankyou_page_url: text.nullish(),
+		upsell_freeflow_thankyou_url: text.nullish(),
+		image_id: value.nullish(),
+		file_vault_id: value.nullish(),
+		image_url: text.nullish(),
+		product_type_id: value.nullish(),
+		product_group_id: value.nullish(),
+		orderform_id: value.nullish(),
+		social_proof_id: value.nullish(),
+		approval_status: text.nullish(),
+		language: text.nullish(),
+		country: text.nullish(),
+		buyer_type: text.nullish(),
+		note: text.nullish(),
+		tag: text.nullish(),
+		stop_sales_at: text.nullish(),
+		support_note_html: text.nullish(),
+		use_community: text.nullish(),
+		community_share: numeric.nullish(),
+		affiliate_commission: numeric.nullish(),
+		affiliate_commission_fix: numeric.nullish(),
+		affiliate_commission_cur: text.nullish(),
+		is_affiliation_auto_accepted: text.nullish(),
+		is_address_input_mandatory: text.nullish(),
+		has_addr_salutation: text.nullish(),
+		is_vat_shown: text.nullish(),
+		add_order_data_to_thankyou_page_url: text.nullish(),
+		add_order_data_to_upsell_sales_page_url: text.nullish(),
+		add_order_data_to_upsell_thankyou_page_url: text.nullish(),
+		redirect_to_custom_upsell_thankyou_page: text.nullish(),
+		encrypt_order_data_of_thankyou_page_url: text.nullish(),
+		encrypt_order_data_of_upsell_thankyou_page_url: text.nullish(),
+		is_addon_thankyou_url_enabled: text.nullish(),
+		is_free_upsell_started: text.nullish(),
+		is_free_upsell_enabled: text.nullish(),
+		is_free_upsell_stopped: text.nullish(),
+		is_upsell_double_purchase_prevented: text.nullish(),
+		is_optin_checkbox_shown: text.nullish(),
+		max_quantity: numeric.nullish(),
+		default_quantity: numeric.nullish(),
+		is_phone_no_input_shown: text.nullish(),
+		is_phone_no_mandatory: text.nullish(),
+		is_title_input_shown: text.nullish(),
+		is_name_shown_on_bank_statement: text.nullish(),
+		is_search_engine_allowed: text.nullish(),
+		do_ask_for_company_by_default: text.nullish(),
+		is_voucher_input_hidden: text.nullish(),
+		pay_methods: text.nullish(),
+		notify_payment_emails: text.nullish(),
+		notify_refund_emails: text.nullish(),
+		notify_chargeback_emails: text.nullish(),
+		notify_missed_payment_emails: text.nullish(),
+		notify_rebilling_start_stop_emails: text.nullish(),
+		notify_rebilling_payment_emails: text.nullish(),
+		notify_affiliate_emails: text.nullish(),
+		notify_addons_for: text.nullish(),
+		service_interval: text.nullish(),
+		service_date: text.nullish(),
+		is_active: text.nullish(),
+		id: value.nullish(),
+		name: text.nullish(),
+		product_group_name: text.nullish(),
+		units_left: text.nullish(),
+		is_deleted: text.nullish(),
+		created_at: text.nullish(),
+		modified_at: text.nullish(),
 		is_upgrade: text.nullish(),
 		fallback_url_if_is_upgrade: text.nullish(),
 		image_name: text.nullish(),
@@ -4556,13 +4617,11 @@ export const digistore24EndpointOutputSchemas = {
 	}),
 	'productGroups.get': z.looseObject({
 		product_group: z
-			.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
+			.union([z.record(z.string(), open), z.array(open)])
 			.nullish(),
 	}),
 	'shipping.get': z.looseObject({
-		policy: z
-			.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-			.nullish(),
+		policy: z.union([z.record(z.string(), open), z.array(open)]).nullish(),
 	}),
 	'purchases.get': Purchase,
 	'purchases.getAffiliateInvite': GetAffiliateInvite,
@@ -4591,10 +4650,10 @@ export const digistore24EndpointOutputSchemas = {
 								}),
 							),
 						),
-						z.array(z.unknown()),
+						z.array(open),
 					]),
 				),
-				z.array(z.unknown()),
+				z.array(open),
 			])
 			.nullish(),
 	}),
@@ -4607,10 +4666,7 @@ export const digistore24EndpointOutputSchemas = {
 		created_at: text.nullish(),
 		created_by: numeric.nullish(),
 	}),
-	'upgrades.getSmart': z.union([
-		z.record(z.string(), z.unknown()),
-		z.array(z.unknown()),
-	]),
+	'upgrades.getSmart': z.union([z.record(z.string(), open), z.array(open)]),
 	'upgrades.get': z.looseObject({
 		item: z
 			.union([
@@ -4625,7 +4681,7 @@ export const digistore24EndpointOutputSchemas = {
 					fallback_product_id: value.nullish(),
 					buyer_readonly_keys: text.nullish(),
 					upgrade_types: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
+						.union([z.record(z.string(), text), z.array(open)])
 						.nullish(),
 				}),
 				none,
@@ -4644,11 +4700,9 @@ export const digistore24EndpointOutputSchemas = {
 	}),
 	'upsells.get': z.looseObject({
 		product_id: value.nullish(),
-		upsells: z
-			.union([z.record(z.string(), numeric), z.array(z.unknown())])
-			.nullish(),
+		upsells: z.union([z.record(z.string(), numeric), z.array(open)]).nullish(),
 		product_options: z
-			.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
+			.union([z.record(z.string(), open), z.array(open)])
 			.nullish(),
 	}),
 	'account.me': z.looseObject({
@@ -4680,10 +4734,7 @@ export const digistore24EndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'webhooks.delete': Done,
-	'webhooks.get': z.union([
-		z.record(z.string(), z.unknown()),
-		z.array(z.unknown()),
-	]),
+	'webhooks.get': z.union([z.record(z.string(), open), z.array(open)]),
 	'webhooks.create': Done,
 	'account.listAccess': z.looseObject({
 		by_me: z
@@ -4817,7 +4868,7 @@ export const digistore24EndpointOutputSchemas = {
 	}),
 	'reference.listCountries': z.union([
 		z.record(z.string(), text),
-		z.array(z.unknown()),
+		z.array(open),
 	]),
 	'reference.listCurrencies': z.union([
 		z.array(
@@ -4853,11 +4904,9 @@ export const digistore24EndpointOutputSchemas = {
 					product_id: value.nullish(),
 					form_no: numeric.nullish(),
 					form_count: numeric.nullish(),
-					data: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
-						.nullish(),
+					data: z.union([z.record(z.string(), text), z.array(open)]).nullish(),
 					address: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
+						.union([z.record(z.string(), text), z.array(open)])
 						.nullish(),
 				}),
 			)
@@ -5108,9 +5157,7 @@ export const digistore24EndpointOutputSchemas = {
 				created_at: text.nullish(),
 				modified_at: text.nullish(),
 				rules: z
-					.array(
-						z.union([z.record(z.string(), z.unknown()), z.array(z.unknown())]),
-					)
+					.array(z.union([z.record(z.string(), open), z.array(open)]))
 					.nullish(),
 			}),
 		),
@@ -5155,8 +5202,8 @@ export const digistore24EndpointOutputSchemas = {
 					country_select_label: text.nullish(),
 					country_options: z
 						.union([
-							z.union([z.record(z.string(), text), z.array(z.unknown())]),
-							z.array(z.unknown()),
+							z.union([z.record(z.string(), text), z.array(open)]),
+							z.array(open),
 						])
 						.nullish(),
 					checkbox_text: text.nullish(),
@@ -5187,12 +5234,134 @@ export const digistore24EndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'purchases.list': z.looseObject({
+		from: text.nullish(),
+		to: text.nullish(),
+		page_size: numeric.nullish(),
+		page_no: numeric.nullish(),
+		page_count: numeric.nullish(),
+		item_count: numeric.nullish(),
 		purchase_list: z
 			.array(
 				z.looseObject({
+					other_amounts: numeric.nullish(),
+					other_vat_amounts: numeric.nullish(),
+					id: value.nullish(),
+					amount: numeric.nullish(),
+					currency: text.nullish(),
+					number_of_installments: numeric.nullish(),
+					vat_country: text.nullish(),
+					vat_amount: numeric.nullish(),
+					vat_rate: numeric.nullish(),
+					created_at: text.nullish(),
 					created_by_id: value.nullish(),
 					created_by_name: text.nullish(),
 					payplan_id: value.nullish(),
+					billing_type: text.nullish(),
+					billing_type_msg: text.nullish(),
+					billing_status: text.nullish(),
+					billing_status_msg: text.nullish(),
+					renew_url: text.nullish(),
+					receipt_url: text.nullish(),
+					invoice_url: text.nullish(),
+					has_custom_forms: text.nullish(),
+					has_etickets: text.nullish(),
+					transaction_list: z
+						.array(
+							z.looseObject({
+								id: value.nullish(),
+								amount: numeric.nullish(),
+								currency: text.nullish(),
+								purchase_id: value.nullish(),
+								pay_method: text.nullish(),
+								pay_method_msg: text.nullish(),
+								created_at: text.nullish(),
+								type: text.nullish(),
+								type_msg: text.nullish(),
+								invoice_url: text.nullish(),
+							}),
+						)
+						.nullish(),
+					buyer: z
+						.union([
+							z.looseObject({
+								id: value.nullish(),
+								created_at: text.nullish(),
+								email: text.nullish(),
+								first_name: text.nullish(),
+								last_name: text.nullish(),
+								salutation: text.nullish(),
+								title: text.nullish(),
+								company: text.nullish(),
+								street: text.nullish(),
+								street2: text.nullish(),
+								zipcode: text.nullish(),
+								city: text.nullish(),
+								state: text.nullish(),
+								country: text.nullish(),
+								phone_no: text.nullish(),
+							}),
+							none,
+						])
+						.nullish(),
+					billing_address: z
+						.union([
+							z.looseObject({
+								id: value.nullish(),
+								created_at: text.nullish(),
+								email: text.nullish(),
+								first_name: text.nullish(),
+								last_name: text.nullish(),
+								salutation: text.nullish(),
+								title: text.nullish(),
+								company: text.nullish(),
+								street: text.nullish(),
+								street2: text.nullish(),
+								zipcode: text.nullish(),
+								city: text.nullish(),
+								state: text.nullish(),
+								country: text.nullish(),
+								phone_no: text.nullish(),
+							}),
+							none,
+						])
+						.nullish(),
+					items: z
+						.array(
+							z.looseObject({
+								product_name: text.nullish(),
+								product_id: value.nullish(),
+								quantity: numeric.nullish(),
+								variant_key: text.nullish(),
+								variant_name: text.nullish(),
+								false: numeric.nullish(),
+								count: numeric.nullish(),
+								id: value.nullish(),
+							}),
+						)
+						.nullish(),
+					placeholders: z
+						.union([z.record(z.string(), text), z.array(open)])
+						.nullish(),
+					license_key: text.nullish(),
+					refund_policy: z
+						.union([
+							z.looseObject({
+								purchase_id: value.nullish(),
+								reason_code: text.nullish(),
+								refund_days: numeric.nullish(),
+								is_reminder_allowed: text.nullish(),
+								policy_id: value.nullish(),
+								product_type_id: value.nullish(),
+								delivery_type: text.nullish(),
+								checkbox_text: text.nullish(),
+							}),
+							none,
+						])
+						.nullish(),
+					cancel_policy: text.nullish(),
+					can_cancel_before: text.nullish(),
+					upsell_no: numeric.nullish(),
+					upsell_position: text.nullish(),
 					click_id: value.nullish(),
 					sub_ids: z
 						.union([
@@ -5266,7 +5435,7 @@ export const digistore24EndpointOutputSchemas = {
 									earned_amount: numeric.nullish(),
 								}),
 							),
-							z.array(z.unknown()),
+							z.array(open),
 						])
 						.nullish(),
 					count: numeric.nullish(),
@@ -5315,7 +5484,7 @@ export const digistore24EndpointOutputSchemas = {
 					fallback_product_id: value.nullish(),
 					buyer_readonly_keys: text.nullish(),
 					upgrade_types: z
-						.union([z.record(z.string(), text), z.array(z.unknown())])
+						.union([z.record(z.string(), text), z.array(open)])
 						.nullish(),
 				}),
 			)
@@ -5361,7 +5530,7 @@ export const digistore24EndpointOutputSchemas = {
 				billing_status: text.nullish(),
 				payment_data_update_url: text.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'account.ping': z.looseObject({ server_time: text.nullish() }),
@@ -5380,7 +5549,7 @@ export const digistore24EndpointOutputSchemas = {
 				error_reason: text.nullish(),
 				processed_at: text.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'affiliates.getTrackingScript': z.looseObject({
@@ -5397,7 +5566,7 @@ export const digistore24EndpointOutputSchemas = {
 				affiliate_message: text.nullish(),
 				affiliate_code: text.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'marketplace.requestApproval': z
@@ -5446,19 +5615,19 @@ export const digistore24EndpointOutputSchemas = {
 				stats_conversion_rate: numeric.nullish(),
 				stats_count_orders: numeric.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'invoices.resend': z
 		.union([
 			z.looseObject({ status: text.nullish(), note: text.nullish() }),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'purchases.resendConfirmation': z
 		.union([
 			z.looseObject({ modified: text.nullish(), note: text.nullish() }),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'affiliates.setForEmail': Done,
@@ -5474,7 +5643,7 @@ export const digistore24EndpointOutputSchemas = {
 				created_at: text.nullish(),
 				created_by: text.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'purchases.startRebilling': z
@@ -5488,7 +5657,7 @@ export const digistore24EndpointOutputSchemas = {
 				rebilling_active: text.nullish(),
 				rebilling_start_url: text.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'affiliates.getTopList': z.looseObject({
@@ -5537,10 +5706,10 @@ export const digistore24EndpointOutputSchemas = {
 								earnings: numeric.nullish(),
 							}),
 						),
-						z.array(z.unknown()),
+						z.array(open),
 					]),
 				),
-				z.array(z.unknown()),
+				z.array(open),
 			])
 			.nullish(),
 	}),
@@ -5568,16 +5737,16 @@ export const digistore24EndpointOutputSchemas = {
 	}),
 	'payouts.getExpected': z.looseObject({
 		total_earnings: z
-			.union([z.record(z.string(), numeric), z.array(z.unknown())])
+			.union([z.record(z.string(), numeric), z.array(open)])
 			.nullish(),
 		paidout_amount: z
-			.union([z.record(z.string(), numeric), z.array(z.unknown())])
+			.union([z.record(z.string(), numeric), z.array(open)])
 			.nullish(),
 		pending_amount: z
-			.union([z.record(z.string(), numeric), z.array(z.unknown())])
+			.union([z.record(z.string(), numeric), z.array(open)])
 			.nullish(),
 		pending_payout_amount: z
-			.union([z.record(z.string(), numeric), z.array(z.unknown())])
+			.union([z.record(z.string(), numeric), z.array(open)])
 			.nullish(),
 		future_amounts: z
 			.union([
@@ -5593,10 +5762,10 @@ export const digistore24EndpointOutputSchemas = {
 								note: text.nullish(),
 							}),
 						),
-						z.array(z.unknown()),
+						z.array(open),
 					]),
 				),
-				z.array(z.unknown()),
+				z.array(open),
 			])
 			.nullish(),
 		by_reseller: z
@@ -5605,16 +5774,16 @@ export const digistore24EndpointOutputSchemas = {
 					reseller_id: value.nullish(),
 					reseller_name: text.nullish(),
 					total_earnings: z
-						.union([z.record(z.string(), numeric), z.array(z.unknown())])
+						.union([z.record(z.string(), numeric), z.array(open)])
 						.nullish(),
 					paidout_amount: z
-						.union([z.record(z.string(), numeric), z.array(z.unknown())])
+						.union([z.record(z.string(), numeric), z.array(open)])
 						.nullish(),
 					pending_amount: z
-						.union([z.record(z.string(), numeric), z.array(z.unknown())])
+						.union([z.record(z.string(), numeric), z.array(open)])
 						.nullish(),
 					pending_payout_amount: z
-						.union([z.record(z.string(), numeric), z.array(z.unknown())])
+						.union([z.record(z.string(), numeric), z.array(open)])
 						.nullish(),
 					future_amounts: z
 						.union([
@@ -5630,10 +5799,10 @@ export const digistore24EndpointOutputSchemas = {
 											note: text.nullish(),
 										}),
 									),
-									z.array(z.unknown()),
+									z.array(open),
 								]),
 							),
-							z.array(z.unknown()),
+							z.array(open),
 						])
 						.nullish(),
 				}),
@@ -5657,13 +5826,10 @@ export const digistore24EndpointOutputSchemas = {
 			])
 			.nullish(),
 		call_duration_ms: z
-			.union([z.record(z.string(), numeric), z.array(z.unknown())])
+			.union([z.record(z.string(), numeric), z.array(open)])
 			.nullish(),
 	}),
-	'marketplace.getStats': z.union([
-		z.record(z.string(), z.unknown()),
-		z.array(z.unknown()),
-	]),
+	'marketplace.getStats': z.union([z.record(z.string(), open), z.array(open)]),
 	'stats.getSales': z.looseObject({
 		amounts: z
 			.union([
@@ -5688,7 +5854,7 @@ export const digistore24EndpointOutputSchemas = {
 						}),
 					),
 				),
-				z.array(z.unknown()),
+				z.array(open),
 			])
 			.nullish(),
 		from: text.nullish(),
@@ -5723,40 +5889,26 @@ export const digistore24EndpointOutputSchemas = {
 												total_netto_amount: numeric.nullish(),
 											}),
 										),
-										z.array(z.unknown()),
+										z.array(open),
 									])
 									.nullish(),
 								precentages: z
-									.union([
-										z.record(z.string(), z.unknown()),
-										z.array(z.unknown()),
-									])
+									.union([z.record(z.string(), open), z.array(open)])
 									.nullish(),
 								references: z
-									.union([
-										z.record(z.string(), z.unknown()),
-										z.array(z.unknown()),
-									])
+									.union([z.record(z.string(), open), z.array(open)])
 									.nullish(),
 							}),
 							none,
 						])
 						.nullish(),
-					year: z
-						.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-						.nullish(),
+					year: z.union([z.record(z.string(), open), z.array(open)]).nullish(),
 					quarter: z
-						.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
+						.union([z.record(z.string(), open), z.array(open)])
 						.nullish(),
-					month: z
-						.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-						.nullish(),
-					week: z
-						.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-						.nullish(),
-					day: z
-						.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-						.nullish(),
+					month: z.union([z.record(z.string(), open), z.array(open)]).nullish(),
+					week: z.union([z.record(z.string(), open), z.array(open)]).nullish(),
+					day: z.union([z.record(z.string(), open), z.array(open)]).nullish(),
 				}),
 				none,
 			])
@@ -5791,11 +5943,11 @@ export const digistore24EndpointOutputSchemas = {
 				is_cancelled_later: text.nullish(),
 				can_cancel_before: text.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'addons.update': z
-		.union([z.looseObject({ modified: text.nullish() }), z.array(z.unknown())])
+		.union([z.looseObject({ modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'affiliates.setCommission': z
 		.union([
@@ -5804,36 +5956,27 @@ export const digistore24EndpointOutputSchemas = {
 				affiliate_id: value.nullish(),
 				created_product_ids: z.array(value).nullish(),
 				not_create_reasons: z
-					.union([z.record(z.string(), text), z.array(z.unknown())])
+					.union([z.record(z.string(), text), z.array(open)])
 					.nullish(),
 				modified_product_ids: z.array(value).nullish(),
 				unmodified_product_ids: z.array(value).nullish(),
 				readonly_product_ids: z.array(value).nullish(),
 				hint: text.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'buyers.update': z
-		.union([
-			z.looseObject({ is_modified: text.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ is_modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'deliveries.update': z
-		.union([
-			z.looseObject({ is_modified: text.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ is_modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'jointVentures.update': z
-		.union([z.looseObject({ modified: text.nullish() }), z.array(z.unknown())])
+		.union([z.looseObject({ modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'orderForms.update': z
-		.union([
-			z.looseObject({ is_modified: text.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ is_modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'paymentPlans.update': z
 		.union([
@@ -5849,51 +5992,34 @@ export const digistore24EndpointOutputSchemas = {
 						none,
 					])
 					.nullish(),
-				plan: z
-					.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-					.nullish(),
+				plan: z.union([z.record(z.string(), open), z.array(open)]).nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'products.update': z
-		.union([z.looseObject({ modified: text.nullish() }), z.array(z.unknown())])
+		.union([z.looseObject({ modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'productGroups.update': z
-		.union([
-			z.looseObject({ is_modified: text.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ is_modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'purchases.update': z
-		.union([
-			z.looseObject({ is_modified: text.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ is_modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'serviceProofs.answer': z
-		.union([
-			z.looseObject({ is_modified: text.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ is_modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'shipping.update': z
-		.union([
-			z.looseObject({ is_modified: text.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ is_modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'conversionTools.updateSocialProof': z
-		.union([z.looseObject({ modified: text.nullish() }), z.array(z.unknown())])
+		.union([z.looseObject({ modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'upsells.replace': z
-		.union([
-			z.looseObject({ is_modified: text.nullish() }),
-			z.array(z.unknown()),
-		])
+		.union([z.looseObject({ is_modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'upsells.updateButton': z
-		.union([z.looseObject({ modified: text.nullish() }), z.array(z.unknown())])
+		.union([z.looseObject({ modified: text.nullish() }), z.array(open)])
 		.nullable(),
 	'vouchers.update': z
 		.union([
@@ -5902,7 +6028,7 @@ export const digistore24EndpointOutputSchemas = {
 				code: text.nullish(),
 				modified: text.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'products.setLegalDetails': z
@@ -5918,7 +6044,7 @@ export const digistore24EndpointOutputSchemas = {
 				manufacturer_email: text.nullish(),
 				safety_information: text.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'products.listDeliverableTypes': z.union([
@@ -5964,7 +6090,7 @@ export const digistore24EndpointOutputSchemas = {
 				valid_ticket_count: numeric.nullish(),
 				used_ticket_count: numeric.nullish(),
 			}),
-			z.array(z.unknown()),
+			z.array(open),
 		])
 		.nullable(),
 	'licenses.validate': z.looseObject({

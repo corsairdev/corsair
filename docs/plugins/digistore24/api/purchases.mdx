@@ -319,7 +319,7 @@ await corsair.digistore24.api.purchases.get({ purchase_id: 'X26QE8GN' });
 | `buyer` | `object \| any[] \| null` | No | — |
 | `billing_address` | `object \| any[] \| null` | No | — |
 | `items` | `object[] \| null` | No | — |
-| `placeholders` | `Record<string, any> \| any[] \| null` | No | — |
+| `placeholders` | `Record<string, string \| number \| boolean> \| any[] \| null` | No | — |
 | `license_key` | `string \| number \| boolean \| null` | No | — |
 | `refund_policy` | `object \| any[] \| null` | No | — |
 | `cancel_policy` | `string \| number \| boolean \| null` | No | — |
@@ -570,6 +570,12 @@ await corsair.digistore24.api.purchases.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `from` | `string \| number \| boolean \| null` | No | — |
+| `to` | `string \| number \| boolean \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+| `page_no` | `number \| string \| null` | No | — |
+| `page_count` | `number \| string \| null` | No | — |
+| `item_count` | `number \| string \| null` | No | — |
 | `purchase_list` | `object[] \| null` | No | — |
 
 <AccordionGroup>
@@ -577,9 +583,100 @@ await corsair.digistore24.api.purchases.list({
 
 ```text
 {
+  other_amounts?: number | string | null,
+  other_vat_amounts?: number | string | null,
+  id?: string | number | null,
+  amount?: number | string | null,
+  currency?: string | number | boolean | null,
+  number_of_installments?: number | string | null,
+  vat_country?: string | number | boolean | null,
+  vat_amount?: number | string | null,
+  vat_rate?: number | string | null,
+  created_at?: string | number | boolean | null,
   created_by_id?: string | number | null,
   created_by_name?: string | number | boolean | null,
   payplan_id?: string | number | null,
+  billing_type?: string | number | boolean | null,
+  billing_type_msg?: string | number | boolean | null,
+  billing_status?: string | number | boolean | null,
+  billing_status_msg?: string | number | boolean | null,
+  renew_url?: string | number | boolean | null,
+  receipt_url?: string | number | boolean | null,
+  invoice_url?: string | number | boolean | null,
+  has_custom_forms?: string | number | boolean | null,
+  has_etickets?: string | number | boolean | null,
+  transaction_list?: {
+    id?: string | number | null,
+    amount?: number | string | null,
+    currency?: string | number | boolean | null,
+    purchase_id?: string | number | null,
+    pay_method?: string | number | boolean | null,
+    pay_method_msg?: string | number | boolean | null,
+    created_at?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    type_msg?: string | number | boolean | null,
+    invoice_url?: string | number | boolean | null
+  }[] | null,
+  buyer?: {
+    id?: string | number | null,
+    created_at?: string | number | boolean | null,
+    email?: string | number | boolean | null,
+    first_name?: string | number | boolean | null,
+    last_name?: string | number | boolean | null,
+    salutation?: string | number | boolean | null,
+    title?: string | number | boolean | null,
+    company?: string | number | boolean | null,
+    street?: string | number | boolean | null,
+    street2?: string | number | boolean | null,
+    zipcode?: string | number | boolean | null,
+    city?: string | number | boolean | null,
+    state?: string | number | boolean | null,
+    country?: string | number | boolean | null,
+    phone_no?: string | number | boolean | null
+  } | any[] | null,
+  billing_address?: {
+    id?: string | number | null,
+    created_at?: string | number | boolean | null,
+    email?: string | number | boolean | null,
+    first_name?: string | number | boolean | null,
+    last_name?: string | number | boolean | null,
+    salutation?: string | number | boolean | null,
+    title?: string | number | boolean | null,
+    company?: string | number | boolean | null,
+    street?: string | number | boolean | null,
+    street2?: string | number | boolean | null,
+    zipcode?: string | number | boolean | null,
+    city?: string | number | boolean | null,
+    state?: string | number | boolean | null,
+    country?: string | number | boolean | null,
+    phone_no?: string | number | boolean | null
+  } | any[] | null,
+  items?: {
+    product_name?: string | number | boolean | null,
+    product_id?: string | number | null,
+    quantity?: number | string | null,
+    variant_key?: string | number | boolean | null,
+    variant_name?: string | number | boolean | null,
+    false?: number | string | null,
+    count?: number | string | null,
+    id?: string | number | null
+  }[] | null,
+  placeholders?: Record<string, string | number | boolean> | any[] | null,
+  license_key?: string | number | boolean | null,
+  refund_policy?: {
+    purchase_id?: string | number | null,
+    reason_code?: string | number | boolean | null,
+    refund_days?: number | string | null,
+    is_reminder_allowed?: string | number | boolean | null,
+    policy_id?: string | number | null,
+    product_type_id?: string | number | null,
+    delivery_type?: string | number | boolean | null,
+    checkbox_text?: string | number | boolean | null
+  } | any[] | null,
+  cancel_policy?: string | number | boolean | null,
+  can_cancel_before?: string | number | boolean | null,
+  upsell_no?: number | string | null,
+  upsell_position?: string | number | boolean | null,
   click_id?: string | number | null,
   sub_ids?: {
     sid1?: string | number | boolean | null,
@@ -1007,7 +1104,7 @@ await corsair.digistore24.api.purchases.upgrade({
 | `purchase_ids` | `string \| number` | Yes | Comma-separated list of purchase IDs. One matching purchase will be selected for upgrade. |
 | `upgrade_id` | `string \| number` | Yes | ID of the upgrade to apply. Can be numeric ID (NNN) or ID with authkey (NNN-XXXXXXX). |
 | `payment_plan_id` | `string \| number` | No | ID or index (starting with 1) of the payment plan to apply to the new purchase |
-| `quantities` | `Record<string, any>` | No | Quantities for main product and addons. Keys can be either: - Item positions (starting with 1) - Product IDs |
+| `quantities` | `Record<string, number>` | No | Quantities for main product and addons. Keys can be either: - Item positions (starting with 1) - Product IDs |
 
 
 

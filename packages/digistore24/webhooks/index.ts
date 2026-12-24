@@ -51,7 +51,7 @@ const descriptions: Record<Event, string> = {
 const id = z.union([z.string(), z.number()]);
 const text = z.string().nullish();
 
-/** The posted form, from its raw text or from a body a server already parsed. */
+/** The posted form, from its raw text or from a body a server already parsed. Zod checks it, whatever it is. */
 function fields(body: unknown): Record<string, string> | undefined {
 	try {
 		const form =
@@ -108,6 +108,7 @@ function header(headers: RawWebhookRequest['headers'], name: string) {
 }
 
 // A direct delivery supplies the raw text, while Hub can supply a parsed body.
+// The body is whatever was sent. The schemas read it field by field.
 function parse(body: unknown, headers: RawWebhookRequest['headers']) {
 	try {
 		const form = fields(body);

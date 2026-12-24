@@ -38,7 +38,7 @@ function call(id: string, args: Json) {
 	return api[group]![verb]!(args);
 }
 // Every reply arrives inside this envelope.
-const vendorReply = (data: unknown, status = 200) =>
+const vendorReply = (data: Json, status = 200) =>
 	Response.json(
 		{
 			api_version: '1.2',
@@ -48,7 +48,7 @@ const vendorReply = (data: unknown, status = 200) =>
 		},
 		{ status },
 	);
-const sentBody = (type: string | undefined, body: unknown) => {
+const sentBody = (type: string | undefined, body: RequestInit['body']) => {
 	if (body === undefined) return null;
 	return type === 'application/json'
 		? JSON.parse(String(body))
@@ -184,7 +184,8 @@ describe('errors', () => {
 		for (const c of wire) {
 			const route: Route = routes[c.id];
 			if (!route.empty) continue;
-			for (const body of ['', '{}', 'true', '{"note":"x"}']) {
+			expect(c.risk).not.toBe('read');
+			for (const body of ['', '{}', 'true', '{"note":"x"}', '{"errors":{}}']) {
 				reads(c);
 				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
 				await call(c.id, c.args);
@@ -192,15 +193,23 @@ describe('errors', () => {
 			for (const body of ['<html>ok</html>', '{"note":']) {
 				reads(c);
 				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
-				await expect(call(c.id, c.args)).rejects.toThrow(
-					c.risk === 'read' ? 'unreadable' : 'accepted the change',
-				);
+				await expect(call(c.id, c.args)).rejects.toThrow('accepted the change');
+			}
+			// Not a success, whatever the status says.
+			for (const body of [
+				'{"error":"x"}',
+				'{"errors":["x"]}',
+				'{"errors":{"name":["x"]}}',
+			]) {
+				reads(c);
+				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+				await expect(call(c.id, c.args)).rejects.toMatchObject({ status: 422 });
 			}
 		}
 	});
 
 	it('never reports an accepted change as a plain failure', async () => {
-		for (const c of wire.filter((row) => row.risk !== 'read').slice(0, 12)) {
+		for (const c of wire.filter((row) => row.risk !== 'read')) {
 			reads(c);
 			mock.mockResolvedValueOnce(new Response('{"cut', { status: 200 }));
 			await expect(call(c.id, c.args)).rejects.toThrow(
@@ -305,5 +314,35 @@ describe('Digistore24 behaviour', () => {
 			expect(refund.safeParse({ purchase_id: 'A', amount }).success).toBe(
 				false,
 			);
+	});
+
+	it('types the fields of a product, an order and its page', () => {
+		const product = endpointSchemas['products.get'].output;
+		expect(Object.keys(product.shape)).toEqual(
+			expect.arrayContaining(['id', 'name_en', 'currency', 'is_active', 'tag']),
+		);
+		const list = endpointSchemas['purchases.list'].output;
+		const page = { page_no: 1, page_count: 3, item_count: 121 };
+		const order = { id: 'X26QE8GN', amount: '49.00', billing_status: 'paying' };
+		expect(list.parse({ ...page, purchase_list: [order] })).toEqual({
+			...page,
+			purchase_list: [order],
+		});
+		for (const wrong of [
+			{ page_count: {} },
+			{ purchase_list: [{ id: ['X26QE8GN'] }] },
+		])
+			expect(list.safeParse(wrong).success).toBe(false);
+	});
+
+	it('takes quantities as whole numbers', () => {
+		const upgrade = (quantity: Json) =>
+			endpointSchemas['purchases.upgrade'].input.safeParse({
+				...row('purchases.upgrade').args,
+				quantities: { '1': quantity },
+			}).success;
+		expect(upgrade(2)).toBe(true);
+		expect(upgrade('two')).toBe(false);
+		expect(upgrade(0)).toBe(false);
 	});
 });

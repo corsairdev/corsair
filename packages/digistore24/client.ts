@@ -15,7 +15,7 @@ const STATUS: Record<number, number> = {
 };
 
 /** Nested values are written the way PHP reads them: buyer[email], addons[0][product_id]. */
-function append(target: URLSearchParams, name: string, value: unknown) {
+function append(target: URLSearchParams, name: string, value: Args[string]) {
 	if (value == null) return;
 	if (typeof value === 'object')
 		for (const [key, item] of Object.entries(value))
@@ -24,6 +24,11 @@ function append(target: URLSearchParams, name: string, value: unknown) {
 }
 
 const BASE_URL = 'https://www.digistore24.com/api/call';
+/** The checked input of any operation. The keys differ per operation, so no stricter type fits this shared code. */
+export type Args = Record<string, unknown>;
+/** What the service sent. It has no type until the output schema of the operation has read it. */
+export type Reply = unknown;
+
 const MAX_BYTES = 25 * 1024 * 1024;
 
 class ReplyTooLarge extends Error {}
@@ -75,12 +80,11 @@ function errorCode(body: string) {
 }
 
 /** Whether a reply that should say nothing names an error after all. */
-function holdsError(reply: unknown) {
+function holdsError(reply: Reply) {
 	if (!reply || typeof reply !== 'object') return false;
-	const { error, errors, errorCode } = reply as Record<string, unknown>;
-	return Boolean(
-		error || errorCode || (Array.isArray(errors) ? errors.length : errors),
-	);
+	const { error, errors, errorCode } = reply as Record<string, Reply>;
+	// A list or a map of errors can come back empty.
+	return Boolean(error || errorCode || Object.keys(Object(errors)).length);
 }
 
 function reason(status: number) {
@@ -107,9 +111,8 @@ function reason(status: number) {
 export async function send(
 	key: string,
 	id: keyof typeof routes,
-	// The operation's own input schema has already checked these values.
-	args: Record<string, unknown>,
-): Promise<unknown> {
+	args: Args,
+): Promise<Reply> {
 	const route: Route = routes[id];
 	const rest = { ...args };
 
