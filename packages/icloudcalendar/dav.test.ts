@@ -220,6 +220,14 @@ describe('limits and failures', () => {
 	});
 });
 
+it('drops character codes XML forbids, but not text that only looks like one', () => {
+	const root = parseXml(
+		'<a>x&#0;y&#xB;z<b><![CDATA[note &#0; stays]]></b></a>',
+	);
+	expect(root.children[0]?.text).toBe('xyz');
+	expect(root.children[0]?.children[0]?.text).toBe('note &#0; stays');
+});
+
 it('reads text in and out of CDATA the way XML means it', () => {
 	const root = parseXml(
 		'<a xmlns="DAV:"><b>1 &amp; 2 &#x2F;</b><c><![CDATA[x &amp; <y>]]></c></a>',

@@ -338,7 +338,18 @@ export const schemas = {
 		}),
 		output: z.object({
 			imported: z.array(z.object({ eventId: z.string(), title: z.string() })),
-			failed: z.array(z.object({ title: z.string(), reason: z.string() })),
+			failed: z.array(
+				z.object({
+					title: z.string(),
+					reason: z.string(),
+					eventId: z
+						.string()
+						.nullable()
+						.describe(
+							'Set when iCloud gave no clear answer and may have saved it. Importing the file again is safe: it never makes a second one.',
+						),
+				}),
+			),
 		}),
 	},
 	availabilityGet: {

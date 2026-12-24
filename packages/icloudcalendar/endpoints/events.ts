@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import type { z } from 'zod';
-import { account, ICloudCalendarError } from '../dav';
+import { account, ICloudCalendarError, mayHaveLanded } from '../dav';
 import type { CalendarEvent, File, Occurrence } from '../ics';
 import {
 	addGuests,
@@ -93,6 +93,7 @@ export async function search(
 		? [...new Set(range.calendarIds)]
 		: all.map((calendar) => calendar.id);
 	const problems: Problem[] = [];
+	let failure: Error | undefined;
 	const found: Found[] = [];
 	await inBatches(wanted, async (calendarId) => {
 		const calendar = all.find(({ id }) => id === calendarId);
@@ -157,13 +158,15 @@ export async function search(
 				(error instanceof ApiError && [401, 429].includes(error.status))
 			)
 				throw error;
+			failure ??= error;
 			problems.push({ calendarId, eventId: null, reason: error.message });
 		}
 	});
 	if (wanted.length && !found.length && problems.length === wanted.length) {
 		const [first] = problems;
 		if (first && problems.every((problem) => problem.eventId === null))
-			throw new ICloudCalendarError(first.reason, 'not_found');
+			// As it came, so a status and a retry time reach whoever handles it.
+			throw failure ?? new ICloudCalendarError(first.reason, 'not_found');
 	}
 	found.sort((a, b) => a.begins - b.begins);
 	return { found, problems, zone };
@@ -459,7 +462,12 @@ export const events = {
 			);
 			if (!parts.length) throw invalid('The file has no events in it.');
 			const imported: { eventId: string; title: string }[] = [];
-			const failed: { title: string; reason: string }[] = [];
+			const failed: {
+				title: string;
+				reason: string;
+				eventId: string | null;
+			}[] = [];
+			let refusal: unknown;
 			await inBatches(parts, async (part) => {
 				const title = String(
 					whole(part.file).part.getFirstPropertyValue('summary') ?? '',
@@ -484,14 +492,21 @@ export const events = {
 						!(error instanceof ICloudCalendarError)
 					)
 						throw error;
-					failed.push({ title, reason: error.message });
+					refusal ??= error;
+					failed.push({
+						title,
+						reason: error.message,
+						eventId: mayHaveLanded(error) ? eventId : null,
+					});
 				}
 			});
-			if (!imported.length && failed[0])
-				throw new ICloudCalendarError(
-					`Nothing was imported. ${failed[0].reason}`,
-					'refused',
-				);
+			// Nothing saved and nothing in doubt: the first refusal as it came, with its status.
+			if (
+				!imported.length &&
+				refusal &&
+				failed.every(({ eventId }) => eventId === null)
+			)
+				throw refusal;
 			return { imported, failed };
 		},
 	}),

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { account } from '../dav';
+import { account, mayHaveLanded } from '../dav';
 import {
 	calendarUrl,
 	changeCalendar,
@@ -61,7 +61,13 @@ export const calendars = {
 		description: 'Add a new, empty calendar',
 		run: async (key, look) => {
 			const id = randomUUID().toUpperCase();
-			await makeCalendar(key, id, look);
+			await makeCalendar(key, id, look).catch(async (error) => {
+				// No clear answer: the id is new, so a calendar that is there now is this one.
+				if (!mayHaveLanded(error)) throw error;
+				await getCalendar(key, 'calendars.create', id).catch(() => {
+					throw error;
+				});
+			});
 			const calendar = await getCalendar(key, 'calendars.create', id).catch(
 				// It exists by now, so a failed second look is not a failed create.
 				() => ({

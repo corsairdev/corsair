@@ -523,6 +523,7 @@ describe('writing events', () => {
 			{
 				title: 'one',
 				reason: expect.stringMatching(/already in the calendar/),
+				eventId: null,
 			},
 		]);
 		expect(icloud.ics('home', imported[0]?.eventId ?? '')).not.toContain(
@@ -827,6 +828,93 @@ describe('what a review found', () => {
 			}),
 		).rejects.toThrow(/one link/);
 		expect(icloud.sent).toEqual([]);
+	});
+});
+
+describe('answers that got lost', () => {
+	const lost =
+		(landed: boolean) =>
+		(sent: { method: string; url: string; body: string }) => {
+			if (sent.method !== 'PUT') return null;
+			const [folder = '', id = ''] = sent.url
+				.slice(HOME.length)
+				.split('/')
+				.map(decodeURIComponent);
+			if (landed) icloud.put(folder, id, sent.body);
+			return new Response(null, { status: 502 });
+		};
+	const file = { base64: Buffer.from(lunch).toString('base64') };
+
+	it('a new event is looked up, not made twice', async () => {
+		icloud.queue.push(lost(true));
+		const { event: made } = await api.events.create({
+			title: 'Call',
+			start: '2026-01-15',
+		});
+		expect(made.etag).toBe('"v1"');
+		icloud.put('home', 'older-0001.ics', lunch);
+		icloud.queue.push(lost(false));
+		await expect(
+			api.events.create({
+				title: 'Newer',
+				start: '2026-01-15',
+				uid: 'older-0001',
+			}),
+		).rejects.toThrow(/502.*check before you try again/);
+	});
+
+	it('a new calendar too', async () => {
+		icloud.queue.push(({ method, url }) => {
+			if (method !== 'MKCALENDAR') return null;
+			icloud.calendars.set(url.slice(HOME.length, -1), {
+				name: 'Trips',
+				events: new Map(),
+			});
+			return new Response(null, { status: 504 });
+		});
+		expect((await api.calendars.create({ name: 'Trips' })).calendar.name).toBe(
+			'Trips',
+		);
+		icloud.queue.push(({ method }) =>
+			method === 'MKCALENDAR' ? new Response(null, { status: 504 }) : null,
+		);
+		await expect(api.calendars.create({ name: 'Trips' })).rejects.toThrow(
+			/504/,
+		);
+	});
+
+	it('an import says which event is in doubt, and keeps a refusal as it came', async () => {
+		icloud.queue.push(lost(false));
+		expect(await api.events.import({ calendarId: 'home', file })).toEqual({
+			imported: [],
+			failed: [
+				{
+					title: 'Lunch & learn &amp; café',
+					reason: expect.stringMatching(/may have gone through/),
+					eventId: 'lunch.ics',
+				},
+			],
+		});
+		icloud.queue.push(({ method }) =>
+			method === 'PUT'
+				? new Response(null, {
+						status: 429,
+						headers: { 'retry-after': '3600' },
+					})
+				: null,
+		);
+		await expect(
+			api.events.import({ calendarId: 'home', file }),
+		).rejects.toMatchObject({ status: 429, retryAfter: 3_600_000 });
+	});
+
+	it('a list that failed everywhere keeps the status too', async () => {
+		const down = ({ method }: { method: string }) =>
+			method === 'REPORT' ? new Response(null, { status: 500 }) : null;
+		icloud.queue.push(down, down);
+		await expect(api.events.list(january)).rejects.toMatchObject({
+			status: 500,
+		});
 	});
 });
 

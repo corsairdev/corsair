@@ -8,6 +8,7 @@ import {
 	escapeXml,
 	ICloudCalendarError,
 	idFromHref,
+	mayHaveLanded,
 	multistatus,
 	segment,
 } from './dav';
@@ -215,6 +216,9 @@ export async function readEvent(
 	return { calendarId, id, etag: reply.etag, ics: reply.text };
 }
 
+const writtenAt = (ics: string) =>
+	/^DTSTAMP[^:\r\n]*:(.*)$/m.exec(ics)?.[1]?.trim();
+
 /** Saves the file and returns its new etag. `etag` null means it must not exist yet. */
 export async function saveEvent(
 	key: string,
@@ -224,18 +228,30 @@ export async function saveEvent(
 	file: File,
 	etag: string | null,
 ): Promise<string | null> {
-	const reply = await dav(key, {
-		op,
-		method: 'PUT',
-		url: await eventUrl(key, calendarId, id),
-		write: true,
-		headers: {
-			'Content-Type': 'text/calendar; charset=utf-8',
-			...(etag === null ? { 'If-None-Match': '*' } : { 'If-Match': etag }),
-		},
-		body: writeFile(file),
-	});
-	return reply.etag;
+	const body = writeFile(file);
+	try {
+		const reply = await dav(key, {
+			op,
+			method: 'PUT',
+			url: await eventUrl(key, calendarId, id),
+			write: true,
+			headers: {
+				'Content-Type': 'text/calendar; charset=utf-8',
+				...(etag === null ? { 'If-None-Match': '*' } : { 'If-Match': etag }),
+			},
+			body,
+		});
+		return reply.etag;
+	} catch (error) {
+		// Without an answer to a new event, look whether it is there before anyone tries
+		// again and makes a second one. The time it was written tells it from an older
+		// event under the same uid.
+		if (etag === null && mayHaveLanded(error)) {
+			const there = await readEvent(key, op, calendarId, id).catch(() => null);
+			if (there && writtenAt(there.ics) === writtenAt(body)) return there.etag;
+		}
+		throw error;
+	}
 }
 
 /**
