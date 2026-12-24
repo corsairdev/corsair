@@ -50,6 +50,8 @@ const fields = {
 	location: z.string().nullish().describe('Address or room. null clears it.'),
 	url: z
 		.string()
+		.max(2000)
+		.regex(/^[!-~\u00a1-\ufffd]+$/, 'must be one link, without spaces')
 		.nullish()
 		.describe('A link, such as the call. null clears it.'),
 	recurrenceRule: z
@@ -153,19 +155,23 @@ const Problem = z.object({
 });
 
 const email = z.email().max(254);
-const oneEvent = z.object({ calendarId, eventId });
+const oneEvent = z.strictObject({ calendarId, eventId });
 const changes = oneEvent.extend({
 	occurrence: occurrence.optional(),
 	etag,
 	...fields,
 	title: fields.title.optional(),
-	start: fields.start.optional(),
+	start: fields.start
+		.optional()
+		.describe(
+			'New start, in the forms events.create takes. For a whole series it is the start of its first date.',
+		),
 });
 const saved = z.object({ event: Event });
 
 export const schemas = {
 	accountGet: {
-		input: z.object({}),
+		input: z.strictObject({}),
 		output: z.object({
 			name: z.string().nullable(),
 			emails: z
@@ -175,7 +181,7 @@ export const schemas = {
 		}),
 	},
 	calendarsList: {
-		input: z.object({}),
+		input: z.strictObject({}),
 		output: z.object({
 			calendars: z.array(
 				Calendar.extend({
@@ -185,7 +191,7 @@ export const schemas = {
 		}),
 	},
 	calendarsCreate: {
-		input: z.object({
+		input: z.strictObject({
 			name: z.string().min(1).max(255),
 			color: color.optional(),
 			description: z.string().optional(),
@@ -194,7 +200,7 @@ export const schemas = {
 	},
 	calendarsUpdate: {
 		input: z
-			.object({
+			.strictObject({
 				calendarId,
 				name: z.string().min(1).max(255).optional(),
 				color: color.optional(),
@@ -208,11 +214,11 @@ export const schemas = {
 		output: z.object({ calendar: Calendar }),
 	},
 	calendarsDelete: {
-		input: z.object({ calendarId }),
+		input: z.strictObject({ calendarId }),
 		output: z.object({ deleted: z.literal(true), calendarId: z.string() }),
 	},
 	eventsList: {
-		input: z.object({
+		input: z.strictObject({
 			...range,
 			calendarIds,
 			query: z
@@ -251,7 +257,7 @@ export const schemas = {
 		output: saved,
 	},
 	eventsCreate: {
-		input: z.object({
+		input: z.strictObject({
 			calendarId: calendarId
 				.optional()
 				.describe(
@@ -324,7 +330,7 @@ export const schemas = {
 		output: FileOutputSchema,
 	},
 	eventsImport: {
-		input: z.object({
+		input: z.strictObject({
 			calendarId,
 			file: FileInputSchema.describe(
 				'An .ics file: a public URL to it, or {base64, filename}.',
@@ -336,7 +342,7 @@ export const schemas = {
 		}),
 	},
 	availabilityGet: {
-		input: z.object({ ...range, calendarIds }),
+		input: z.strictObject({ ...range, calendarIds }),
 		output: z.object({
 			busy: z
 				.array(z.object({ start: z.string(), end: z.string() }))

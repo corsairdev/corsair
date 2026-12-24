@@ -1,6 +1,4 @@
-import { account } from '../dav';
-import { describeEvent } from '../ics';
-import { format, instant } from '../time';
+import { formatInstant } from '../time';
 import { search } from './events';
 import { operation } from './operation';
 import { schemas } from './types';
@@ -17,28 +15,23 @@ export const availability = {
 				'availability.get',
 				range,
 			);
-			const { addresses } = await account(key);
 			const busy: { start: number; end: number }[] = [];
-			for (const { occurrence, place, file, begins } of found) {
-				const event = describeEvent(occurrence, place, file, addresses);
+			for (const { event, begins, ends } of found) {
 				if (
 					event.showAs === 'free' ||
 					event.status === 'cancelled' ||
-					event.myResponse === 'declined'
+					event.myResponse === 'declined' ||
+					ends <= begins
 				)
 					continue;
-				const end = instant(occurrence.end, zone);
-				if (end <= begins) continue;
 				const last = busy.at(-1);
-				if (last && begins <= last.end) last.end = Math.max(last.end, end);
-				else busy.push({ start: begins, end });
+				if (last && begins <= last.end) last.end = Math.max(last.end, ends);
+				else busy.push({ start: begins, end: ends });
 			}
-			const show = (utc: number) =>
-				format({ allDay: false, wall: zone.toWall(utc), zone });
 			return {
 				busy: busy.map(({ start, end }) => ({
-					start: show(start),
-					end: show(end),
+					start: formatInstant(start, zone),
+					end: formatInstant(end, zone),
 				})),
 				problems,
 			};

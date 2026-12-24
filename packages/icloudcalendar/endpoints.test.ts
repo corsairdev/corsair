@@ -218,7 +218,7 @@ describe('reading events', () => {
 		]);
 		expect(reports[0]?.headers.depth).toBe('1');
 		expect(reports[0]?.body).toContain(
-			'<c:time-range start="20260101T000000Z" end="20260201T000000Z"/>',
+			'<c:time-range start="20251231T000000Z" end="20260202T000000Z"/>',
 		);
 	});
 
@@ -232,7 +232,7 @@ describe('reading events', () => {
 			start: '2026-01-15T22:30:00+05:30',
 			timeZone: 'America/New_York',
 		});
-		expect(icloud.calls.at(-1)?.body).toContain('start="20251231T183000Z"');
+		expect(icloud.calls.at(-1)?.body).toContain('start="20251230T183000Z"');
 	});
 
 	it('events.list searches without minding accents or case, and says when there is more', async () => {
@@ -629,6 +629,204 @@ describe('guests', () => {
 		await expect(
 			api.events.respond({ ...where, response: 'accepted' }),
 		).rejects.toThrow(/your own event/);
+	});
+});
+
+describe('what a review found', () => {
+	it('events.update refuses a series when any of its dates has guests', async () => {
+		icloud.put(
+			'home',
+			's.ics',
+			calendar(
+				'BEGIN:VEVENT',
+				'UID:s',
+				'DTSTART:20260105T090000Z',
+				'DTEND:20260105T093000Z',
+				'RRULE:FREQ=DAILY;COUNT=5',
+				'SUMMARY:S',
+				'END:VEVENT',
+				'BEGIN:VEVENT',
+				'UID:s',
+				'RECURRENCE-ID:20260107T090000Z',
+				'DTSTART:20260107T090000Z',
+				'DTEND:20260107T093000Z',
+				'SUMMARY:S',
+				`ORGANIZER:${ORGANIZER}`,
+				'ATTENDEE:mailto:bo@example.org',
+				'END:VEVENT',
+			),
+		);
+		const where = { calendarId: 'home', eventId: 's.ics' };
+		await expect(api.events.update({ ...where, title: 'x' })).rejects.toThrow(
+			/updateAndNotify/,
+		);
+		await expect(
+			api.events.update({ ...where, occurrence: '2026-01-06', title: 'x' }),
+		).rejects.toThrow(/updateAndNotify/);
+	});
+
+	it('events.invite corrects an organizer iCloud would not send for', async () => {
+		icloud.put(
+			'home',
+			'm.ics',
+			event(
+				'm',
+				'DTSTART:20260105T090000Z',
+				'SUMMARY:M',
+				'ORGANIZER;CN=Ana:mailto:ana@example.com',
+			),
+		);
+		await api.events.invite({
+			calendarId: 'home',
+			eventId: 'm.ics',
+			guests: [{ email: 'bo@example.org' }],
+		});
+		expect(icloud.ics('home', 'm.ics').replaceAll('\r\n ', '')).toContain(
+			`ORGANIZER;CN=Ana Silva:${ORGANIZER}`,
+		);
+	});
+
+	it('one unreadable event is a problem of its own, not of the whole list', async () => {
+		icloud.put('home', 'lunch.ics', lunch);
+		icloud.put(
+			'home',
+			'odd.ics',
+			event('odd', 'DTSTART:20260115T100000Z', 'RRULE:FREQ=MINUTELY'),
+		);
+		icloud.put(
+			'home',
+			'note.ics',
+			event('note', 'DTSTART:20260116T100000Z', 'SUMMARY:Tab\u000bbed'),
+		);
+		const { events, problems } = await api.events.list(january);
+		expect(events.map(({ title }) => title)).toEqual([
+			'Lunch & learn &amp; café',
+			'Tabbed',
+		]);
+		expect(problems).toEqual([
+			{
+				calendarId: 'home',
+				eventId: 'odd.ics',
+				reason: expect.stringMatching(/minutely/),
+			},
+		]);
+		expect((await api.availability.get(january)).problems).toHaveLength(1);
+	});
+
+	it('an evening range still finds the whole-day event of that day', async () => {
+		icloud.put(
+			'home',
+			'day.ics',
+			event(
+				'day',
+				'DTSTART;VALUE=DATE:20260115',
+				'DTEND;VALUE=DATE:20260116',
+				'SUMMARY:Off',
+				'TRANSP:OPAQUE',
+			),
+		);
+		const evening = {
+			from: '2026-01-15T17:00:00',
+			to: '2026-01-15T20:00:00',
+			timeZone: 'America/Los_Angeles',
+		};
+		expect((await api.events.list(evening)).events).toHaveLength(1);
+		// 01:00 to 04:00 UTC on the 16th, asked for a day wider each way.
+		expect(icloud.calls.at(-1)?.body).toContain(
+			'start="20260115T010000Z" end="20260117T040000Z"',
+		);
+		expect((await api.availability.get(evening)).busy).toHaveLength(1);
+		expect(
+			(
+				await api.events.list({
+					...evening,
+					from: '2026-01-16T00:00:00',
+					to: '2026-01-16T09:00:00',
+				})
+			).events,
+		).toEqual([]);
+	});
+
+	it('stops before a range with too much in it holds everyone up', async () => {
+		for (let i = 0; i < 8; i++)
+			icloud.put(
+				'home',
+				`d${i}.ics`,
+				event(
+					`d${i}`,
+					'DTSTART;TZID=Europe/Berlin:20200101T090000',
+					'RRULE:FREQ=DAILY',
+				),
+			);
+		const begin = Date.now();
+		await expect(
+			api.events.list({ from: '2026-01-01', to: '2035-12-01' }),
+		).rejects.toThrow(/more than 20,000 events/);
+		expect(
+			(
+				await api.events.list({
+					from: '2026-01-01',
+					to: '2027-01-01',
+					limit: 1,
+				})
+			).truncated,
+		).toBe(true);
+		expect(Date.now() - begin).toBeLessThan(5000);
+	});
+
+	it('shows both of the hours that happen twice', async () => {
+		icloud.put(
+			'home',
+			'late.ics',
+			event('late', 'DTSTART:20261101T063000Z', 'DTEND:20261101T070000Z'),
+		);
+		expect(
+			(
+				await api.availability.get({
+					from: '2026-11-01',
+					to: '2026-11-02',
+					timeZone: 'America/New_York',
+				})
+			).busy,
+		).toEqual([
+			{ start: '2026-11-01T01:30:00-05:00', end: '2026-11-01T02:00:00-05:00' },
+		]);
+	});
+
+	it('tells a revoked password from a change iCloud does not allow', async () => {
+		icloud.put('home', 'lunch.ics', lunch);
+		await api.account.get({});
+		icloud.queue.push(({ method }) =>
+			method === 'GET' ? new Response(null, { status: 403 }) : null,
+		);
+		icloud.queue.push(() => new Response(null, { status: 403 }));
+		await expect(
+			api.events.get({ calendarId: 'home', eventId: 'lunch.ics' }),
+		).rejects.toThrow(/refused the sign-in/);
+		icloud.queue.push(({ method }) =>
+			method === 'GET' ? new Response(null, { status: 403 }) : null,
+		);
+		await expect(
+			api.events.get({ calendarId: 'home', eventId: 'lunch.ics' }),
+		).rejects.toThrow(/does not allow this/);
+	});
+
+	it('refuses fields it does not have, instead of dropping them in silence', async () => {
+		// As from JavaScript: guests on create would otherwise vanish and look invited.
+		const input = {
+			title: 'x',
+			start: '2026-01-01',
+			attendees: ['bo@example.org'],
+		};
+		await expect(api.events.create(input)).rejects.toThrow(/attendees/);
+		await expect(
+			api.events.create({
+				title: 'x',
+				start: '2026-01-01',
+				url: 'https://x.test/a\r\nATTENDEE:mailto:v@example.org',
+			}),
+		).rejects.toThrow(/one link/);
+		expect(icloud.sent).toEqual([]);
 	});
 });
 

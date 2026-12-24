@@ -6,13 +6,14 @@ import type { CalendarEvent, File, Occurrence } from '../ics';
 import {
 	addGuests,
 	answer,
+	anyGuests,
 	createFile,
 	describeEvent,
 	findOccurrence,
-	hasGuests,
 	isOrganizer,
 	occurrences,
 	parseFile,
+	parseFiles,
 	removeGuests,
 	removeOccurrence,
 	splitForImport,
@@ -20,7 +21,6 @@ import {
 	updateSeries,
 	whole,
 } from '../ics';
-import type { Calendar } from '../store';
 import {
 	defaultCalendarId,
 	deleteEvent,
@@ -42,8 +42,11 @@ export type Range = { from: string; to: string; timeZone?: string };
 /** iCloud slows an account down when it asks for everything at once. */
 const AT_ONCE = 4;
 const LONGEST = 10 * 366 * DAY;
-const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 const MAX_IMPORT_EVENTS = 200;
+
+/** Sorting and describing more holds up everyone else the process serves. */
+const MAX_FOUND = 20_000;
 
 const invalid = (message: string) =>
 	new ICloudCalendarError(message, 'invalid');
@@ -66,12 +69,15 @@ export function readRange({ from, to, timeZone }: Range) {
 	return { start, end, zone, show };
 }
 
-export type Found = {
-	occurrence: Occurrence;
-	file: File;
-	place: { id: string; calendarId: string; etag: string | null };
-	calendar: Calendar | undefined;
+const tooMany = invalid(
+	'There are more than 20,000 events in this range. Ask for a shorter one, or for fewer calendars.',
+);
+
+type Found = {
+	event: CalendarEvent;
+	calendarName: string;
 	begins: number;
+	ends: number;
 };
 
 /** Every event in the range, soonest first, with what could not be read beside it. */
@@ -82,6 +88,7 @@ export async function search(
 ) {
 	const { start, end, zone, show } = readRange(range);
 	const all = await listCalendars(key, op);
+	const { addresses } = await account(key);
 	const wanted = range.calendarIds
 		? [...new Set(range.calendarIds)]
 		: all.map((calendar) => calendar.id);
@@ -98,18 +105,39 @@ export async function search(
 			return;
 		}
 		try {
-			for (const stored of await findEvents(key, op, calendarId, start, end)) {
+			// iCloud reads whole days in UTC, so an evening in Los Angeles would miss the
+			// day's own events. Ask for a day more each way; occurrences() sorts it out.
+			for (const stored of await findEvents(
+				key,
+				op,
+				calendarId,
+				start - DAY,
+				end + DAY,
+			)) {
 				try {
 					const file = parseFile(stored.ics);
-					for (const occurrence of occurrences(file, start, end, zone))
-						found.push({
-							occurrence,
-							file,
-							calendar,
-							place: { id: stored.id, calendarId, etag: stored.etag },
+					const place = { id: stored.id, calendarId, etag: stored.etag };
+					// All of an event's dates or none: one that can't be described is a problem to report.
+					const read = new Map<Occurrence['part'], CalendarEvent>();
+					const events = occurrences(file, start, end, zone).map(
+						(occurrence) => ({
+							event: describeEvent(
+								occurrence,
+								place,
+								file,
+								addresses,
+								show,
+								read,
+							),
+							calendarName: calendar.name,
 							begins: instant(occurrence.start, zone),
-						});
+							ends: instant(occurrence.end, zone),
+						}),
+					);
+					found.push(...events);
+					if (found.length > MAX_FOUND) throw tooMany;
 				} catch (error) {
+					if (error === tooMany) throw error;
 					problems.push({
 						calendarId,
 						eventId: stored.id,
@@ -123,6 +151,7 @@ export async function search(
 		} catch (error) {
 			// One calendar that fails leaves the rest useful. A refused login or a limit stops everything.
 			if (
+				error === tooMany ||
 				wanted.length === 1 ||
 				!(error instanceof ApiError || error instanceof ICloudCalendarError) ||
 				(error instanceof ApiError && [401, 429].includes(error.status))
@@ -137,7 +166,7 @@ export async function search(
 			throw new ICloudCalendarError(first.reason, 'not_found');
 	}
 	found.sort((a, b) => a.begins - b.begins);
-	return { found, problems, show, zone };
+	return { found, problems, zone };
 }
 
 const fold = (value: string) =>
@@ -192,17 +221,14 @@ async function change(key: string, op: string, input: ChangeInput) {
 		op,
 		{ calendarId, eventId, etag },
 		(file, me) => {
-			const { part } = occurrence
-				? findOccurrence(file, occurrence)
-				: whole(file);
-			if (!isOrganizer(part, me.addresses)) {
+			if (!isOrganizer(file, me.addresses)) {
 				const { alerts, showAs, ...theirs } = fields;
 				if (Object.values(theirs).some((value) => value !== undefined))
 					throw new ICloudCalendarError(
 						'Someone else organizes this event, so only your own alerts and showAs can change. To answer the invitation, use events.respond.',
 						'not_organizer',
 					);
-			} else if (op === 'events.update' && hasGuests(part, me.addresses))
+			} else if (op === 'events.update' && anyGuests(file, me.addresses))
 				throw new ICloudCalendarError(
 					'This event has guests, and iCloud emails them about changes. Use events.updateAndNotify.',
 					'has_guests',
@@ -221,21 +247,16 @@ export const events = {
 		description:
 			'List or search the events in a date range, in all calendars or some. A repeating event appears once for each date',
 		run: async (key, { query, limit, ...range }) => {
-			const { found, problems, show } = await search(key, 'events.list', range);
-			const { addresses } = await account(key);
+			const { found, problems } = await search(key, 'events.list', range);
 			const words = query ? fold(query).split(/\s+/).filter(Boolean) : [];
-			const listed = [];
-			let truncated = false;
-			for (const { occurrence, place, file, calendar } of found) {
-				const event = describeEvent(occurrence, place, file, addresses, show);
-				if (words.length && !matches(event, words)) continue;
-				if (listed.length === limit) {
-					truncated = true;
-					break;
-				}
-				listed.push({ ...event, calendarName: calendar?.name ?? null });
-			}
-			return { events: listed, truncated, problems };
+			const matching = found.filter(({ event }) => matches(event, words));
+			return {
+				events: matching
+					.slice(0, limit)
+					.map(({ event, calendarName }) => ({ ...event, calendarName })),
+				truncated: matching.length > limit,
+				problems,
+			};
 		},
 	}),
 	get: operation({
@@ -283,7 +304,7 @@ export const events = {
 		...schemas.eventsUpdate,
 		riskLevel: 'write',
 		description:
-			'Change an event, its whole series, or one date of it. Only the fields you send change. Refuses an event with guests: use events.updateAndNotify for those',
+			'Change an event, its whole series, or one date of it. Only the fields you send change. Dates of a series that were changed on their own keep their own values. Refuses an event with guests: use events.updateAndNotify for those',
 		run: (key, input) => change(key, 'events.update', input),
 	}),
 	updateAndNotify: operation({
@@ -336,7 +357,7 @@ export const events = {
 				'events.invite',
 				{ calendarId, eventId, etag },
 				(file, me) => {
-					if (!isOrganizer(whole(file).part, me.addresses))
+					if (!isOrganizer(file, me.addresses))
 						throw new ICloudCalendarError(
 							'Someone else organizes this event, so only they can invite people.',
 							'not_organizer',
@@ -364,7 +385,7 @@ export const events = {
 				'events.uninvite',
 				{ calendarId, eventId, etag },
 				(file, me) => {
-					if (!isOrganizer(whole(file).part, me.addresses))
+					if (!isOrganizer(file, me.addresses))
 						throw new ICloudCalendarError(
 							'Someone else organizes this event, so only they can change the guests.',
 							'not_organizer',
@@ -391,7 +412,7 @@ export const events = {
 				'events.respond',
 				{ calendarId, eventId, etag },
 				(file, me) => {
-					if (isOrganizer(whole(file).part, me.addresses))
+					if (isOrganizer(file, me.addresses))
 						throw new ICloudCalendarError(
 							'This is your own event, not an invitation.',
 							'own_event',
@@ -422,24 +443,21 @@ export const events = {
 		...schemas.eventsImport,
 		riskLevel: 'write',
 		description:
-			'Add the events of an .ics file to a calendar. Guest lists are left out, so nobody is emailed',
+			'Add the events of an .ics file to a calendar. Guest lists and email alerts are left out, so nobody is emailed',
 		run: async (key, { calendarId, file }) => {
 			const { bytes } = await resolveFileInput(file, {
 				maxBytes: MAX_IMPORT_BYTES,
 				fallbackName: 'events.ics',
 			});
 			const parts = splitForImport(
-				parseFile(
+				parseFiles(
 					Buffer.from(bytes)
 						.toString('utf8')
 						.replace(/^\uFEFF/, ''),
 				),
+				MAX_IMPORT_EVENTS,
 			);
 			if (!parts.length) throw invalid('The file has no events in it.');
-			if (parts.length > MAX_IMPORT_EVENTS)
-				throw invalid(
-					`The file has ${parts.length} events. Import ${MAX_IMPORT_EVENTS} at most in one call.`,
-				);
 			const imported: { eventId: string; title: string }[] = [];
 			const failed: { title: string; reason: string }[] = [];
 			await inBatches(parts, async (part) => {

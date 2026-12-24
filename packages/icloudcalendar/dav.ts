@@ -121,7 +121,7 @@ function failure(
 	else if (status === 404 || status === 410)
 		message = `${SERVICE.name} has nothing with that id (${status}). List the calendar again: ids change when an event is moved or replaced.`;
 	else if (status === 412)
-		message = `${SERVICE.name} did not save this (412): ${detail.reason || (request.headers?.['If-None-Match'] ? 'an event with this id or uid is already in the calendar' : 'it changed since it was read. Read it again and repeat the change')}.`;
+		message = `${SERVICE.name} did not save this (412): ${detail.reason || (request.headers?.['If-None-Match'] || method === 'MOVE' ? 'an event with this id or uid is already in the calendar' : 'it changed since it was read. Read it again and repeat the change')}.`;
 	else if (status === 429)
 		message = `${SERVICE.name} is limiting requests (429). Wait before trying again.`;
 	else if (write && (status >= 500 || status < 400)) message += CHECK_FIRST;
@@ -215,12 +215,22 @@ export async function dav(key: string, request: DavRequest): Promise<DavReply> {
 			await wait(pause);
 			continue;
 		}
-		throw failure(request, status, response.statusText, {
-			reason: reasonIn(text),
-			retryAfter,
-		});
+		const revoked =
+			status === 403 && !request.signIn && !(await stillSignedIn(key));
+		throw failure(
+			revoked ? { ...request, signIn: true } : request,
+			status,
+			response.statusText,
+			{ reason: reasonIn(text), retryAfter },
+		);
 	}
 }
+
+/** Text as a calendar can hold it: one kind of line break, no other control characters. */
+export const cleanText = (value: string) =>
+	value
+		.replace(/\r\n?/g, '\n')
+		.replace(/[\u0000-\u0008\u000b-\u001f\u007f\ufffe\uffff]/g, '');
 
 // ── XML ─────────────────────────────────────────────────────────────────────
 
@@ -230,6 +240,21 @@ export type XmlNode = {
 	text: string;
 	children: XmlNode[];
 };
+
+/** One control character in someone's note makes a whole reply bad XML, so they go first. */
+const readableXml = (xml: string) =>
+	xml
+		.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+		.replace(/&#(x[\da-f]+|\d+);/gi, (reference, code: string) => {
+			const point = /^x/i.test(code)
+				? Number.parseInt(code.slice(1), 16)
+				: Number(code);
+			return [9, 10, 13].includes(point) ||
+				(point >= 32 && point < 0xfffe) ||
+				(point >= 0x10000 && point <= 0x10ffff)
+				? reference
+				: '';
+		});
 
 /** Element names without their namespace: none of the ones read here clash. */
 export function parseXml(xml: string): XmlNode {
@@ -262,7 +287,7 @@ export function parseXml(xml: string): XmlNode {
 	parser.on('text', addText);
 	// iCloud wraps events and contacts in CDATA, where &amp; means itself.
 	parser.on('cdata', addText);
-	parser.write(xml).close();
+	parser.write(readableXml(xml)).close();
 	return root;
 }
 
@@ -464,6 +489,17 @@ export function account(key: string): Promise<Account> {
 		if (accounts.get(id)?.found === found) accounts.delete(id);
 	});
 	return found;
+}
+
+/** iCloud can answer 403 both to a revoked password and to a change it doesn't allow. Asking again who this is tells them apart. */
+async function stillSignedIn(key: string): Promise<boolean> {
+	accounts.delete(createHash('sha256').update(key).digest('hex'));
+	try {
+		await account(key);
+		return true;
+	} catch (error) {
+		return !(error instanceof ApiError && [401, 403].includes(error.status));
+	}
 }
 
 /** Tests start from an account nobody has looked up yet. */

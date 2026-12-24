@@ -12,7 +12,7 @@ import {
 	segment,
 } from './dav';
 import type { File } from './ics';
-import { parseFile } from './ics';
+import { parseFile, writeFile } from './ics';
 
 const CALDAV = 'xmlns:c="urn:ietf:params:xml:ns:caldav"';
 const APPLE = 'xmlns:a="http://apple.com/ns/ical/"';
@@ -233,7 +233,7 @@ export async function saveEvent(
 			'Content-Type': 'text/calendar; charset=utf-8',
 			...(etag === null ? { 'If-None-Match': '*' } : { 'If-Match': etag }),
 		},
-		body: `${file.toString()}\r\n`,
+		body: writeFile(file),
 	});
 	return reply.etag;
 }

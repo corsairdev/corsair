@@ -1,13 +1,16 @@
 import {
+	addGuests,
 	createFile,
 	describeEvent,
 	occurrences,
 	parseFile,
+	parseFiles,
 	removeOccurrence,
 	splitForImport,
 	updateOccurrence,
 	updateSeries,
 	whole,
+	writeFile,
 } from './ics';
 import {
 	format,
@@ -297,6 +300,11 @@ describe('repeating events', () => {
 
 	it.each([
 		['FREQ=HOURLY', /DAILY, WEEKLY/],
+		['FREQ=WEEKLY;COUNT=0', /not a repeat rule/],
+		['FREQ=WEEKLY;INTERVAL=0', /not a repeat rule/],
+		['FREQ=WEEKLY;UNTIL=20261340', /not a repeat rule/],
+		['FREQ=WEEKLY;RSCALE=CHINESE', /not a repeat rule/],
+		['FREQ=WEEKLY;BYDAY=MO;BYDAY=TU', /not a repeat rule/],
 		['every monday', /DAILY, WEEKLY|not a repeat rule/],
 		['FREQ=DAILY;COUNT=2;UNTIL=20270101', /COUNT or UNTIL|not a repeat rule/],
 	])('refuses the rule %s', (recurrenceRule, message) => {
@@ -437,33 +445,347 @@ describe('editing', () => {
 	});
 });
 
-it('splits a file by event for import and takes the guests off', () => {
-	const parts = splitForImport(
-		parseFile(
+const zoneLines = (id: string, rule = 'FREQ=YEARLY;BYDAY=1SU;BYMONTH=11') => [
+	'BEGIN:VTIMEZONE',
+	`TZID:${id}`,
+	'BEGIN:STANDARD',
+	'DTSTART:16010101T020000',
+	'TZOFFSETFROM:-0400',
+	'TZOFFSETTO:-0500',
+	`RRULE:${rule}`,
+	'END:STANDARD',
+	'END:VTIMEZONE',
+];
+
+describe('importing', () => {
+	it('splits files by event and takes off what would mail someone', () => {
+		const one = calendar(
+			'METHOD:REQUEST',
+			'BEGIN:VEVENT',
+			'UID:one',
+			'DTSTART:20260101T100000Z',
+			'SUMMARY:One',
+			'ORGANIZER:mailto:boss@example.com',
+			'ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:ana@example.com',
+			'BEGIN:VALARM',
+			'ACTION:EMAIL',
+			'ATTENDEE:mailto:victim@example.com',
+			'TRIGGER:-PT5M',
+			'END:VALARM',
+			'END:VEVENT',
+		);
+		const two = calendar(
+			...zoneLines('Used Zone'),
+			...zoneLines('Unused Zone'),
+			'BEGIN:VEVENT',
+			'UID:two',
+			'DTSTART;TZID=Used Zone:20260101T100000',
+			'SUMMARY:Two',
+			'END:VEVENT',
+			'BEGIN:VEVENT',
+			'UID:three',
+			'DTSTART;TZID=Asia/Tokyo:20260101T100000',
+			'END:VEVENT',
+		);
+		const parts = splitForImport(parseFiles(`${one}\r\n${two}`), 10);
+		expect(parts.map(({ uid }) => uid)).toEqual(['one', 'two', 'three']);
+		const [a, b, c] = parts.map(({ file }) => file.toString());
+		expect(a).not.toMatch(/METHOD|ORGANIZER|ATTENDEE|VALARM/);
+		expect(a).toContain('DTSTAMP');
+		expect(b).toContain('TZID:Used Zone');
+		expect(b).not.toContain('Unused Zone');
+		expect(c).toContain('BEGIN:VTIMEZONE\r\nTZID:Asia/Tokyo');
+		expect(() => splitForImport(parseFiles(two), 1)).toThrow(/has 2 events/);
+	});
+
+	it('refuses what is not a calendar', () => {
+		expect(() => parseFiles('hello')).toThrow(/can read/);
+		expect(() =>
+			parseFiles('BEGIN:VCARD\r\nVERSION:3.0\r\nFN:x\r\nEND:VCARD'),
+		).toThrow(/calendar file/);
+	});
+});
+
+describe('hostile and broken events', () => {
+	it.each([
+		'FREQ=DAILY;BYMONTH=2;BYMONTHDAY=30',
+		'FREQ=DAILY;BYDAY=2MO;BYMONTHDAY=20',
+		'FREQ=DAILY;INTERVAL=999999999',
+		'FREQ=WEEKLY;INTERVAL=999999999',
+		'FREQ=WEEKLY;BYWEEKNO=53;BYMONTH=6',
+		'FREQ=DAILY;COUNT=999999999;BYMONTH=2;BYMONTHDAY=30',
+		'FREQ=SECONDLY',
+		'FREQ=YEARLY;RSCALE=CHINESE',
+	])('%s takes no time', (rule) => {
+		const file = parseFile(
 			calendar(
-				'METHOD:REQUEST',
 				'BEGIN:VEVENT',
-				'UID:one',
-				'DTSTART:20260101T100000Z',
-				'SUMMARY:One',
-				'ORGANIZER:mailto:boss@example.com',
-				'ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:ana@example.com',
-				'END:VEVENT',
-				'BEGIN:VEVENT',
-				'UID:two',
-				'DTSTART;TZID=Asia/Tokyo:20260101T100000',
-				'SUMMARY:Two',
+				'UID:x',
+				'DTSTART:20200101T100000Z',
+				`RRULE:${rule}`,
 				'END:VEVENT',
 			),
+		);
+		const begin = Date.now();
+		try {
+			list(file, '2026-01-01T00:00:00Z', '2036-01-01T00:00:00Z');
+		} catch (error) {
+			expect(String(error)).toMatch(/does not work out/);
+		}
+		expect(Date.now() - begin).toBeLessThan(500);
+	});
+
+	it('refuses a zone that changes by the second, and reads one from 1601 fast', () => {
+		const at = (rule: string) =>
+			parseFile(
+				calendar(
+					...zoneLines('Odd', rule),
+					'BEGIN:VEVENT',
+					'UID:x',
+					'DTSTART;TZID=Odd:20260715T100000',
+					'END:VEVENT',
+				),
+			);
+		expect(() => describeFirst(at('FREQ=SECONDLY'))).toThrow(
+			/time zone that cannot be read/,
+		);
+		const begin = Date.now();
+		for (let i = 0; i < 300; i++)
+			describeFirst(at('FREQ=YEARLY;BYDAY=1SU;BYMONTH=11'));
+		expect(Date.now() - begin).toBeLessThan(1500);
+	});
+
+	it('leaves out a stamp or alert it cannot read, and keeps the event', () => {
+		const file = parseFile(
+			calendar(
+				'BEGIN:VEVENT',
+				'UID:x',
+				'DTSTART:20260101T100000Z',
+				'CREATED:',
+				'LAST-MODIFIED:20260101',
+				'SUMMARY:Fine',
+				'BEGIN:VALARM',
+				'ACTION:DISPLAY',
+				'TRIGGER:soon',
+				'END:VALARM',
+				'END:VEVENT',
+			),
+		);
+		expect(describeFirst(file)).toMatchObject({
+			title: 'Fine',
+			createdAt: null,
+			alerts: [],
+		});
+	});
+
+	it('never lets a field start a new line of its own', () => {
+		const evil =
+			'x\r\nATTENDEE:mailto:victim@example.org\rATTENDEE:mailto:v2@example.org\u000bend';
+		const file = createFile(
+			{
+				title: evil,
+				start: '2026-01-01',
+				description: evil,
+				location: evil,
+				url: evil,
+			},
+			'evil-00001',
+		);
+		addGuests(
+			file,
+			[
+				{
+					email: 'bo@example.org',
+					name: 'Bo "B"\r\nATTENDEE:mailto:victim@example.org',
+				},
+			],
+			{
+				addresses: ['/me/principal'],
+				organizer: '/me/principal/',
+				name: 'Me\nORGANIZER:x',
+			},
+		);
+		const again = parseFile(writeFile(file));
+		const lines = writeFile(file)
+			.replaceAll('\r\n ', '')
+			.split(/\r\n|\r|\n/);
+		expect(lines.filter((l) => /^(ATTENDEE|ORGANIZER)/.test(l))).toHaveLength(
+			3,
+		);
+		expect(lines.join('')).not.toMatch(/[\u0000-\u0008\u000b-\u001f]/);
+		expect(describeFirst(again).attendees.map(({ email }) => email)).toEqual([
+			null,
+			'bo@example.org',
+		]);
+		expect(() =>
+			createFile(
+				{
+					title: 'x',
+					start: '2026-01-01',
+					recurrenceRule: 'FREQ=DAILY\r\nATTENDEE:mailto:v@example.org',
+				},
+				'evil-00002',
+			),
+		).toThrow(/not a repeat rule/);
+	});
+});
+
+describe('changing times and zones', () => {
+	const one = (start: string, end: string, timeZone?: string) =>
+		createFile({ title: 'x', start, end, timeZone }, 'zones-00001');
+	it.each([
+		[
+			'America/New_York',
+			'Europe/London',
+			'2026-06-01T09:00:00+01:00',
+			'2026-06-01T10:00:00+01:00',
+		],
+		[
+			'America/Los_Angeles',
+			'Asia/Tokyo',
+			'2026-06-01T09:00:00+09:00',
+			'2026-06-01T10:00:00+09:00',
+		],
+		[
+			'Asia/Tokyo',
+			'America/Los_Angeles',
+			'2026-06-01T09:00:00-07:00',
+			'2026-06-01T10:00:00-07:00',
+		],
+	])('moves 09:00 to 10:00 from %s to %s', (from, to, start, end) => {
+		const file = one('2026-06-01T09:00:00', '2026-06-01T10:00:00', from);
+		updateSeries(file, { start: '2026-06-01T09:00:00', timeZone: to });
+		expect(describeFirst(file)).toMatchObject({ start, end, timeZone: to });
+	});
+
+	it('gives a zone to an event created with only an offset', () => {
+		const file = one('2026-06-01T09:30:00+05:30', '2026-06-01T10:30:00+05:30');
+		expect(() => updateSeries(file, { recurrenceRule: 'FREQ=WEEKLY' })).toThrow(
+			/needs timeZone/,
+		);
+		updateSeries(file, {
+			start: '2026-06-01T09:30:00',
+			timeZone: 'Asia/Kolkata',
+			recurrenceRule: 'FREQ=WEEKLY',
+		});
+		expect(describeFirst(file)).toMatchObject({
+			start: '2026-06-01T09:30:00+05:30',
+			end: '2026-06-01T10:30:00+05:30',
+		});
+	});
+
+	it('keeps both zones of a flight', () => {
+		const file = parseFile(
+			calendar(
+				'BEGIN:VEVENT',
+				'UID:f',
+				'DTSTART;TZID=America/New_York:20260601T180000',
+				'DTEND;TZID=Europe/London:20260602T060000',
+				'END:VEVENT',
+			),
+		);
+		updateSeries(file, { start: '2026-06-01T19:00:00' });
+		expect(describeFirst(file)).toMatchObject({
+			start: '2026-06-01T19:00:00-04:00',
+			end: '2026-06-02T07:00:00+01:00',
+		});
+		updateSeries(file, { end: '2026-06-02T07:30:00' });
+		expect(describeFirst(file).end).toBe('2026-06-02T07:30:00+01:00');
+	});
+
+	it.each([
+		[
+			'Europe/Berlin',
+			'2026-12-01T09:00:00',
+			'UNTIL=20261231T080000Z',
+			{ timeZone: 'America/New_York' },
+		],
+		[
+			'Asia/Tokyo',
+			'2026-12-01T09:00:00',
+			'UNTIL=20261231',
+			{ timeZone: 'America/Los_Angeles' },
+		],
+		[
+			'America/Los_Angeles',
+			'2026-12-01T09:00:00',
+			'UNTIL=20261231',
+			{ timeZone: 'Asia/Tokyo' },
+		],
+		[
+			'Pacific/Auckland',
+			'2026-12-01T20:00:00',
+			'UNTIL=20261231',
+			{ start: '2026-12-01' },
+		],
+		[
+			'America/New_York',
+			'2026-12-01T03:00:00',
+			'UNTIL=20261231',
+			{ start: '2026-12-01' },
+		],
+	])(
+		'a daily series in %s still ends on 31 December',
+		(timeZone, start, until, change) => {
+			const file = createFile(
+				{ title: 'x', start, timeZone, recurrenceRule: `FREQ=DAILY;${until}` },
+				'until-00001',
+			);
+			updateSeries(file, { start, ...change });
+			const again = parseFile(writeFile(file));
+			expect(
+				list(again, '2026-12-29T00:00:00Z', '2027-02-01T00:00:00Z')
+					.map((d) => d.slice(0, 10))
+					.at(-1),
+			).toBe('2026-12-31');
+			expect(
+				list(again, '2026-11-01T00:00:00Z', '2027-02-01T00:00:00Z'),
+			).toHaveLength(31);
+		},
+	);
+
+	it('refuses a later date of the series as its new start', () => {
+		const file = createFile(
+			{
+				title: 'x',
+				start: '2026-01-05T09:00:00',
+				timeZone: 'Europe/Berlin',
+				recurrenceRule: 'FREQ=DAILY;UNTIL=20260330',
+			},
+			'later-00001',
+		);
+		expect(() => updateSeries(file, { start: '2026-02-10T10:00:00' })).toThrow(
+			/first date of the whole series, now 2026-01-05T09:00:00\+01:00/,
+		);
+		updateSeries(file, { start: '2026-01-05T10:00:00' });
+		expect(
+			list(file, '2026-01-01T00:00:00Z', '2026-05-01T00:00:00Z'),
+		).toHaveLength(85);
+		const weekly = createFile(
+			{ title: 'x', start: '2026-01-05', recurrenceRule: 'FREQ=WEEKLY' },
+			'later-00002',
+		);
+		updateSeries(weekly, { start: '2026-01-06' });
+		expect(
+			list(weekly, '2026-01-01T00:00:00Z', '2026-01-20T00:00:00Z'),
+		).toEqual(['2026-01-06', '2026-01-13']);
+	});
+});
+
+it("keeps the line break in Apple's map address", () => {
+	const line =
+		'X-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-ADDRESS="Street 1\\nNew York":geo:1,2';
+	const file = parseFile(
+		calendar(
+			'BEGIN:VEVENT',
+			'UID:x',
+			'DTSTART:20260101T100000Z',
+			line,
+			'END:VEVENT',
 		),
 	);
-	expect(parts.map(({ uid }) => uid)).toEqual(['one', 'two']);
-	const [one, two] = parts.map(({ file }) => file.toString());
-	expect(one).not.toMatch(/METHOD|ORGANIZER|ATTENDEE/);
-	expect(one).toContain('DTSTAMP');
-	expect(two).toContain('BEGIN:VTIMEZONE\r\nTZID:Asia/Tokyo');
-	expect(() => parseFile('hello')).toThrow(/can read/);
-	expect(() =>
-		parseFile('BEGIN:VCARD\r\nVERSION:3.0\r\nFN:x\r\nEND:VCARD'),
-	).toThrow(/calendar file/);
+	updateSeries(file, { title: 'New' });
+	const text = writeFile(file).replaceAll('\r\n ', '');
+	expect(text).toContain('Street 1\\nNew York');
+	expect(text).not.toContain('^n');
 });

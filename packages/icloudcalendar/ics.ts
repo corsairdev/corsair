@@ -3,13 +3,16 @@
 // Every property the plugin doesn't know stays exactly as Apple wrote it.
 import { randomUUID } from 'node:crypto';
 import ICAL from 'ical.js';
-import { ICloudCalendarError, sameAddress } from './dav';
+import { cleanText, ICloudCalendarError, sameAddress } from './dav';
+import type { RawRule } from './recur';
+import { ruleDates } from './recur';
 import type { When, Zone } from './time';
 import {
 	DAY,
 	format,
 	icalTime,
 	instant,
+	namedZone,
 	readWhen,
 	UTC,
 	vtimezone,
@@ -65,13 +68,23 @@ const text = (part: Part, name: string): string | null => {
 	return value === null || value === undefined ? null : String(value) || null;
 };
 
-export function parseFile(ics: string): File {
-	let file: File;
+/** For what is nice to know about an event: a value nobody can read is left out, not the event. */
+function optional<T>(read: () => T): T | null {
+	try {
+		return read();
+	} catch {
+		return null;
+	}
+}
+
+/** Every calendar in a text: one for an event in iCloud, maybe more in a file from elsewhere. */
+export function parseFiles(ics: string): File[] {
+	let files: File[];
 	try {
 		// ICAL.parse returns one calendar as an array that starts with its name, and several as a list of those.
 		const parsed = ICAL.parse(ics) as unknown[];
-		file = new ICAL.Component(
-			(typeof parsed[0] === 'string' ? parsed : parsed[0]) as string[],
+		files = (typeof parsed[0] === 'string' ? [parsed] : parsed).map(
+			(one) => new ICAL.Component(one as string[]),
 		);
 	} catch {
 		throw new ICloudCalendarError(
@@ -79,12 +92,39 @@ export function parseFile(ics: string): File {
 			'bad_file',
 		);
 	}
-	if (file.name !== 'vcalendar')
+	if (!files.length || files.some(({ name }) => name !== 'vcalendar'))
 		throw new ICloudCalendarError(
 			'This is not a calendar file (.ics).',
 			'bad_file',
 		);
+	return files;
+}
+
+export function parseFile(ics: string): File {
+	const [file] = parseFiles(ics);
+	if (!file)
+		throw new ICloudCalendarError('The calendar file is empty.', 'bad_file');
 	return file;
+}
+
+/**
+ * The file as text. Apple writes a line break inside a parameter as \n and
+ * ical.js as ^n, which would change the address behind a map pin.
+ */
+export function writeFile(file: File): string {
+	for (const event of events(file))
+		for (const property of event.getAllProperties()) {
+			if (!property.name.startsWith('x-apple-')) continue;
+			// unknown: the parameters as ical.js stores them, one text or a list each.
+			const parameters = (property.toJSON() as unknown[])[1] as Record<
+				string,
+				unknown
+			>;
+			for (const [name, value] of Object.entries(parameters))
+				if (typeof value === 'string' && value.includes('\n'))
+					property.setParameter(name, value.replaceAll('\n', '\\n'));
+		}
+	return `${file.toString()}\r\n`;
 }
 
 const events = (file: File) => file.getAllSubcomponents('vevent');
@@ -212,9 +252,6 @@ export type Occurrence = {
 	planned: When | null;
 };
 
-/** Enough for thirty years of a daily event. */
-const MAX_STEPS = 12_000;
-
 const keyOf = (when: When, fallback: Zone) =>
 	when.allDay ? `date ${when.wall}` : `time ${instant(when, fallback)}`;
 
@@ -231,24 +268,26 @@ function listed(part: Part, name: string, file: File): When[] {
 	);
 }
 
-function ruleFor(property: ICAL.Property, start: When): ICAL.Recur {
-	const rule = property.getFirstValue();
-	if (!(rule instanceof ICAL.Recur))
+/** A rule as ical.js holds it, and the last reading of the event's clock it allows. */
+function ruleOf(property: ICAL.Property, start: When) {
+	const parsed = property.getFirstValue();
+	if (!(parsed instanceof ICAL.Recur))
 		throw new ICloudCalendarError(
 			'The event has an unreadable repeat rule.',
 			'bad_file',
 		);
-	const copy = rule.clone();
-	if (copy.until) {
-		// Count in the event's own clock: an UNTIL in UTC is moved onto it first.
-		let last = wallOf(copy.until);
-		if (start.allDay) last = Math.floor(last / DAY) * DAY;
-		else if (copy.until.isDate) last += DAY - 1000;
-		else if (copy.until.zone === ICAL.Timezone.utcTimezone && start.zone)
-			last = start.zone.toWall(last);
-		copy.until = icalTime(last, start.allDay);
-	}
-	return copy;
+	// unknown: ruleDates checks every value it uses.
+	const rule = (property.toJSON() as unknown[])[3] as RawRule;
+	return { rule, until: parsed.until ? lastWall(parsed.until, start) : null };
+}
+
+/** UNTIL on the event's own clock. A bare date takes in the whole of that day. */
+function lastWall(until: ICAL.Time, start: When): number {
+	const wall = wallOf(until);
+	if (until.isDate) return wall + DAY - 1000;
+	if (until.zone === ICAL.Timezone.utcTimezone && !start.allDay && start.zone)
+		return start.zone.toWall(wall);
+	return wall;
 }
 
 /** Planned starts of a series that could touch [from, to). */
@@ -266,31 +305,18 @@ function plannedStarts(
 		if (instant(when, fallback) < to) found.set(keyOf(when, fallback), when);
 	};
 	add(start);
+	// The range on the event's clock, a day wider than any zone can move it.
+	const length = Math.max(0, end.wall - start.wall);
 	for (const property of part.getAllProperties('rrule')) {
-		const rule = ruleFor(property, start);
-		let first = start.wall;
-		const step =
-			rule.freq === 'DAILY' ? DAY : rule.freq === 'WEEKLY' ? 7 * DAY : 0;
-		if (step && !rule.count) {
-			// Skip the years before the range in whole steps, so an old daily event stays quick.
-			const length = Math.max(0, end.wall - start.wall);
-			const behind = from - length - 2 * DAY - first;
-			const period = step * (rule.interval || 1);
-			if (behind > period) first += Math.floor(behind / period) * period;
-		}
-		const iterator = rule.iterator(icalTime(first, start.allDay));
-		for (let steps = 0; ; steps++) {
-			if (steps > MAX_STEPS)
-				throw new ICloudCalendarError(
-					'The event repeats too often to list in full.',
-					'bad_file',
-				);
-			const next = iterator.next();
-			if (!next) break;
-			const when = { ...start, wall: wallOf(next) };
-			if (instant(when, fallback) >= to) break;
-			add(when);
-		}
+		const { rule, until } = ruleOf(property, start);
+		for (const wall of ruleDates(
+			rule,
+			start.wall,
+			from - length - 2 * DAY,
+			to + 2 * DAY,
+			until,
+		))
+			add({ ...start, wall });
 	}
 	for (const extra of listed(part, 'rdate', file)) add(extra);
 	for (const skipped of listed(part, 'exdate', file)) {
@@ -378,20 +404,25 @@ function isMe(property: ICAL.Property, me: string[]): boolean {
 }
 
 /** Someone other than the account's owner is on the event, so iCloud mails them about changes. */
-export const hasGuests = (part: Part, me: string[]) =>
+const hasGuests = (part: Part, me: string[]) =>
 	guests(part).some((guest) => !isMe(guest, me));
+/** The same for any date of a series: one of them can have guests of its own. */
+export const anyGuests = (file: File, me: string[]) =>
+	events(file).some((part) => hasGuests(part, me));
 
 /** The event belongs to the account's owner, not to someone who invited them. */
-export function isOrganizer(part: Part, me: string[]): boolean {
-	const organizer = part.getFirstProperty('organizer');
-	return !organizer || isMe(organizer, me);
+export function isOrganizer(file: File, me: string[]): boolean {
+	return events(file).every((part) => {
+		const organizer = part.getFirstProperty('organizer');
+		return !organizer || isMe(organizer, me);
+	});
 }
 
 function alertsOf(part: Part, start: When): number[] {
 	const minutes = part.getAllSubcomponents('valarm').flatMap((alarm) => {
 		// ACTION:NONE is how Apple writes "no default alert here".
 		if (/^none$/i.test(text(alarm, 'action') ?? '')) return [];
-		const trigger = alarm.getFirstPropertyValue('trigger');
+		const trigger = optional(() => alarm.getFirstPropertyValue('trigger'));
 		if (trigger instanceof ICAL.Duration)
 			return [Math.round(-trigger.toSeconds() / 60)];
 		if (trigger instanceof ICAL.Time)
@@ -407,7 +438,17 @@ export function describeEvent(
 	file: File,
 	me: string[],
 	show?: Zone,
+	/** Pass the same map for every date of a file: a daily event is then read once, not a thousand times. */
+	read: Map<Part, CalendarEvent> = new Map(),
 ): CalendarEvent {
+	const times = {
+		start: format(start, show),
+		end: format(end, show),
+		// In UTC, so the value from any list finds the same one again.
+		occurrence: planned ? format(planned, UTC) : null,
+	};
+	const known = read.get(part);
+	if (known) return { ...known, ...times };
 	const attendees = guests(part).map(
 		(guest): Attendee => ({
 			...person(guest),
@@ -422,18 +463,17 @@ export function describeEvent(
 	);
 	const organizer = part.getFirstProperty('organizer');
 	const status = text(part, 'status')?.toLowerCase();
-	const created = timeOf(part, 'created', file);
-	const updated =
-		timeOf(part, 'last-modified', file) ?? timeOf(part, 'dtstamp', file);
+	const stamp = (name: string) => optional(() => timeOf(part, name, file));
+	const created = stamp('created');
+	const updated = stamp('last-modified') ?? stamp('dtstamp');
 	const series = mainEvent(file)?.getFirstPropertyValue('rrule');
-	return {
+	const event: CalendarEvent = {
 		id: place.id,
 		calendarId: place.calendarId,
 		uid: text(part, 'uid'),
 		etag: place.etag,
 		title: text(part, 'summary') ?? '',
-		start: format(start, show),
-		end: format(end, show),
+		...times,
 		allDay: start.allDay,
 		timeZone: start.allDay ? null : (start.zone?.id ?? null),
 		description: text(part, 'description'),
@@ -444,8 +484,6 @@ export function describeEvent(
 		showAs:
 			text(part, 'transp')?.toUpperCase() === 'TRANSPARENT' ? 'free' : 'busy',
 		recurrenceRule: series ? String(series) : null,
-		// In UTC, so the value from any list finds the same one again.
-		occurrence: planned ? format(planned, UTC) : null,
 		alerts: alertsOf(part, start),
 		organizer: organizer ? person(organizer) : null,
 		attendees,
@@ -453,6 +491,8 @@ export function describeEvent(
 		createdAt: created ? format(created, UTC) : null,
 		updatedAt: updated ? format(updated, UTC) : null,
 	};
+	read.set(part, event);
+	return event;
 }
 
 /** The event itself, or the first of a series, for when no date range picks one. */
@@ -523,19 +563,50 @@ const invalid = (message: string) =>
 function setText(part: Part, name: string, value: string | null | undefined) {
 	if (value === undefined) return;
 	part.removeAllProperties(name);
-	if (value) part.addPropertyWithValue(name, value);
+	const clean = value && cleanText(value);
+	if (clean) part.addPropertyWithValue(name, clean);
 }
 
+const dayOf = (wall: number) => Math.floor(wall / DAY) * DAY;
+
+const RULE_PARTS = new Set(
+	'FREQ INTERVAL COUNT UNTIL WKST BYMONTH BYMONTHDAY BYYEARDAY BYWEEKNO BYDAY BYSETPOS BYHOUR BYMINUTE BYSECOND'.split(
+		' ',
+	),
+);
+const realDate = (text: string) => {
+	const [, year, month, day] =
+		/^(\d{4})-?(\d{2})-?(\d{2})(T\d{6}Z?)?$/.exec(text) ?? [];
+	const at = new Date(`${year}-${month}-${day}T00:00:00Z`);
+	return at.getUTCDate() === Number(day);
+};
+
 /** An RRULE a person or an agent wrote, checked and put in the form the RFC asks for. */
-function readRule(input: string, start: When): ICAL.Recur {
-	const value = input.trim().replace(/^RRULE:/i, '');
+function readRule(input: string, start: When, fields: EventFields): ICAL.Recur {
+	const value = input
+		.trim()
+		.toUpperCase()
+		.replace(/^RRULE:/, '');
+	const parts = value.split(';').map((part) => part.split('='));
+	const names = parts.map(([name = '']) => name);
+	const until = parts.find(([name]) => name === 'UNTIL')?.[1];
+	const wrong = invalid(
+		'recurrenceRule is not a repeat rule. Examples: FREQ=DAILY;COUNT=5 or FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20261231.',
+	);
+	if (
+		!/^[A-Z\d=;,+-]+$/.test(value) ||
+		// ical.js drops what it doesn't know, COUNT=0 included, and the event would repeat for ever.
+		names.some((name) => !RULE_PARTS.has(name)) ||
+		new Set(names).size < names.length ||
+		/(COUNT|INTERVAL)=0*(;|$)/.test(value) ||
+		(until !== undefined && !realDate(until))
+	)
+		throw wrong;
 	let rule: ICAL.Recur;
 	try {
-		rule = ICAL.Recur.fromString(value.toUpperCase());
+		rule = ICAL.Recur.fromString(value);
 	} catch {
-		throw invalid(
-			'recurrenceRule is not a repeat rule. Examples: FREQ=DAILY;COUNT=5 or FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20261231.',
-		);
+		throw wrong;
 	}
 	if (!['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'].includes(rule.freq))
 		throw invalid(
@@ -543,17 +614,29 @@ function readRule(input: string, start: When): ICAL.Recur {
 		);
 	if (rule.count && rule.until)
 		throw invalid('recurrenceRule can have COUNT or UNTIL, not both.');
+	if (!start.allDay && start.zone?.id === 'UTC' && !fields.timeZone)
+		throw invalid(
+			'A repeating event needs timeZone, such as America/New_York, so it stays at the same hour when the clocks change. Send start with it.',
+		);
 	if (rule.until) {
-		const wall = wallOf(rule.until);
-		if (start.allDay) rule.until = icalTime(Math.floor(wall / DAY) * DAY, true);
-		else if (rule.until.zone !== ICAL.Timezone.utcTimezone) {
-			// The RFC wants UTC here. A bare date means the whole of that day.
-			const last = rule.until.isDate ? wall + DAY - 1000 : wall;
-			const until = icalTime(start.zone ? start.zone.toUtc(last) : last, false);
-			if (start.zone) until.zone = ICAL.Timezone.utcTimezone;
-			rule.until = until;
+		const { until } = rule;
+		if (start.allDay || until.isDate)
+			rule.until = untilDay(dayOf(wallOf(until)), start);
+		else if (until.zone !== ICAL.Timezone.utcTimezone && start.zone) {
+			rule.until = icalTime(start.zone.toUtc(wallOf(until)), false);
+			rule.until.zone = ICAL.Timezone.utcTimezone;
 		}
 	}
+	const property = new ICAL.Property('rrule');
+	property.setValue(rule);
+	// Refuses what the plugin could not list afterwards.
+	ruleDates(
+		ruleOf(property, start).rule,
+		start.wall,
+		start.wall,
+		start.wall + 1,
+		null,
+	);
 	return rule;
 }
 
@@ -590,19 +673,17 @@ function readTimes(
 	if (!start) throw invalid('start is needed.');
 	let end: When;
 	if (fields.end !== undefined) {
-		const endZone = zone ?? (old && !old.end.allDay ? old.end.zone : null);
-		end = readWhen(fields.end, 'end', endZone);
+		// A flight ends in another zone than it starts in, unless the caller names one.
+		const own = old && !old.end.allDay ? old.end.zone : null;
+		end = readWhen(fields.end, 'end', fields.timeZone ? zone : (own ?? zone));
 	} else if (old && old.start.allDay === start.allDay)
-		end = moveEnd(old.start, old.end, start);
+		end =
+			old.start.allDay || sameZone(old.start, old.end)
+				? // As long on the clock as before, in the zone the start is now in.
+					{ ...start, wall: start.wall + (old.end.wall - old.start.wall) }
+				: moveEnd(old.start, old.end, start);
 	else
 		end = { ...start, wall: start.wall + (start.allDay ? DAY : 60 * 60_000) };
-	// Moving an event keeps it in one zone. Only a flight has two, and it says so with offsets in both.
-	if (!end.allDay && !start.allDay && fields.timeZone && start.zone)
-		end = {
-			...end,
-			wall: start.zone.toWall(instant(end, start.zone)),
-			zone: start.zone,
-		};
 	if (start.allDay !== end.allDay)
 		throw invalid('start and end must both be dates or both be times.');
 	if (start.allDay && end.wall === start.wall)
@@ -630,7 +711,8 @@ function applyFields(part: Part, fields: EventFields, file: File) {
 		])
 			part.removeAllProperties(name);
 	}
-	setText(part, 'url', fields.url);
+	// ical.js writes a URL as it is, so a line break in one would start a new property.
+	setText(part, 'url', fields.url && cleanText(fields.url).replace(/\s/g, ''));
 	if (fields.showAs)
 		part.updatePropertyWithValue(
 			'transp',
@@ -673,16 +755,10 @@ export function createFile(
 	setTime(part, 'dtstart', times.start);
 	setTime(part, 'dtend', times.end);
 	if (fields.recurrenceRule) {
-		const rule = readRule(fields.recurrenceRule, times.start);
-		if (
-			!times.start.allDay &&
-			times.start.zone?.id === 'UTC' &&
-			!fields.timeZone
-		)
-			throw invalid(
-				'A repeating event needs timeZone, such as America/New_York, so it stays at the same hour when the clocks change.',
-			);
-		part.addPropertyWithValue('rrule', rule);
+		part.addPropertyWithValue(
+			'rrule',
+			readRule(fields.recurrenceRule, times.start, fields),
+		);
 	}
 	part.addPropertyWithValue('sequence', 0);
 	applyFields(
@@ -703,30 +779,21 @@ const pinsDays = (rule: ICAL.Recur) =>
 		(name) => rule.getComponent(name).length > 0,
 	);
 
-const dayOf = (wall: number) => Math.floor(wall / DAY) * DAY;
+/** The last day a series can fall on, on the event's own clock. */
+function lastDay(until: ICAL.Time, start: When): number {
+	const last = lastWall(until, start);
+	const day = dayOf(last);
+	// Ending at 08:00 leaves out a 09:00 event that day.
+	return last - day >= start.wall - dayOf(start.wall) ? day : day - DAY;
+}
 
-/**
- * The last moment of a series after it moves to another hour. The day it ends
- * on stays in or out of the series as it was.
- */
-function movedUntil(until: ICAL.Time, from: When, to: When): ICAL.Time {
-	const zone =
-		!to.allDay && to.zone && until.zone === ICAL.Timezone.utcTimezone
-			? to.zone
-			: UTC;
-	const last = zone.toWall(wallOf(until));
-	const day = dayOf(last) + dayOf(to.wall) - dayOf(from.wall);
-	const time = last - dayOf(last);
-	const next = to.wall - dayOf(to.wall);
-	const kept = until.isDate || time >= from.wall - dayOf(from.wall);
-	const moved = icalTime(
-		zone.toUtc(
-			day + (kept ? Math.max(time, next) : Math.min(time, next - 1000)),
-		),
-		until.isDate,
-	);
-	moved.zone = until.zone;
-	return moved;
+/** An UNTIL that ends a series with this day, in the form the RFC wants for its start. */
+function untilDay(day: number, start: When): ICAL.Time {
+	if (start.allDay) return icalTime(day, true);
+	const last = day + DAY - 1000;
+	const until = icalTime(start.zone ? start.zone.toUtc(last) : last, false);
+	if (start.zone) until.zone = ICAL.Timezone.utcTimezone;
+	return until;
 }
 
 /** Changes the event, or the whole series. */
@@ -737,7 +804,7 @@ export function updateSeries(file: File, fields: EventFields) {
 	const rrule = part.getFirstPropertyValue('rrule');
 	const oldRule = rrule instanceof ICAL.Recur ? rrule : null;
 	const newRule = fields.recurrenceRule
-		? readRule(fields.recurrenceRule, start)
+		? readRule(fields.recurrenceRule, start, fields)
 		: null;
 	const exceptions =
 		events(file).filter((event) => event.hasProperty('recurrence-id')).length +
@@ -752,11 +819,25 @@ export function updateSeries(file: File, fields: EventFields) {
 		throw invalid(
 			`This series has ${exceptions} changed or skipped date(s) that would no longer match. Change single dates with occurrence, or create a new series and delete this one.`,
 		);
-	if (times && moved && oldRule && fields.recurrenceRule === undefined) {
-		const otherDay = dayOf(times.start.wall) !== dayOf(oldStart.wall);
-		if (otherDay && pinsDays(oldRule))
+	if (oldRule && fields.recurrenceRule === undefined) {
+		const day = dayOf(start.wall);
+		const property = part.getFirstProperty('rrule');
+		if (
+			day !== dayOf(oldStart.wall) &&
+			property &&
+			// Days the rule names can't follow, and a later date of the series was
+			// most likely meant as "that one", not as a new beginning for all.
+			(pinsDays(oldRule) ||
+				ruleDates(
+					ruleOf(property, oldStart).rule,
+					oldStart.wall,
+					day,
+					day + DAY,
+					null,
+				).length)
+		)
 			throw invalid(
-				`The series repeats by ${String(oldRule)}. To move it to another day, send recurrenceRule for the new days too.`,
+				`Without occurrence, start is the first date of the whole series, now ${format(oldStart)}. To change the hour of every date, send start on that first day. To change one date, send its occurrence. To move the series to other days, send recurrenceRule with start.`,
 			);
 	}
 	if (times) {
@@ -769,8 +850,13 @@ export function updateSeries(file: File, fields: EventFields) {
 	if (fields.recurrenceRule !== undefined) {
 		part.removeAllProperties('rrule');
 		if (newRule) part.addPropertyWithValue('rrule', newRule);
-	} else if (times && oldRule?.until && moved) {
-		oldRule.until = movedUntil(oldRule.until, oldStart, times.start);
+	} else if (times && oldRule?.until && (moved || rezoned)) {
+		oldRule.until = untilDay(
+			lastDay(oldRule.until, oldStart) +
+				dayOf(start.wall) -
+				dayOf(oldStart.wall),
+			start,
+		);
 		part.updatePropertyWithValue('rrule', oldRule);
 	}
 	if (times || fields.recurrenceRule !== undefined) bumpSequence(part);
@@ -847,6 +933,9 @@ export function removeOccurrence(file: File, wanted: string) {
 	setTime(main, 'last-modified', stamp);
 }
 
+/** A name as a parameter: one line, and no quote marks, which iCalendar cannot hold there. */
+const parameter = (value: string) =>
+	cleanText(value).replace(/\s+/g, ' ').replaceAll('"', "'").trim();
 const mailto = (email: string) => `mailto:${email}`;
 
 /** Adds guests to the event and every changed date of it. Returns how many are new. */
@@ -863,12 +952,12 @@ export function addGuests(
 		);
 	const added = new Set<string>();
 	for (const part of events(file)) {
-		if (!part.hasProperty('organizer')) {
-			const organizer = new ICAL.Property('organizer');
-			organizer.setValue(own);
-			if (me.name) organizer.setParameter('cn', me.name);
-			part.addProperty(organizer);
-		}
+		// Also when it names the owner by email: iCloud then saves the guests and tells nobody.
+		const organizer =
+			part.getFirstProperty('organizer') ??
+			part.addProperty(new ICAL.Property('organizer'));
+		organizer.setValue(own);
+		if (me.name) organizer.setParameter('cn', parameter(me.name));
 		const known = new Set(guests(part).map((guest) => person(guest).email));
 		const add = (
 			address: string,
@@ -877,7 +966,7 @@ export function addGuests(
 			const guest = new ICAL.Property('attendee');
 			guest.setValue(address);
 			for (const [name, value] of Object.entries(parameters))
-				if (value) guest.setParameter(name, value);
+				if (value) guest.setParameter(name, parameter(value));
 			part.addProperty(guest);
 		};
 		if (!guests(part).some((guest) => isMe(guest, me.addresses)))
@@ -949,23 +1038,50 @@ export function answer(
 		);
 }
 
-/** One file per event, as CalDAV stores them, with the guest list taken off. */
-export function splitForImport(file: File): { uid: string; file: File }[] {
-	const byUid = new Map<string, Part[]>();
-	for (const event of events(file)) {
-		const uid = text(event, 'uid') ?? randomUUID().toUpperCase();
-		byUid.set(uid, [...(byUid.get(uid) ?? []), event]);
+/**
+ * One file per event, as CalDAV stores them. What would make iCloud mail
+ * someone is taken off: guests, the organizer and email alerts.
+ */
+export function splitForImport(
+	files: File[],
+	most: number,
+): { uid: string; file: File }[] {
+	const all = files.flatMap((file) =>
+		events(file).map((event) => ({ event, source: file })),
+	);
+	const byUid = new Map<string, typeof all>();
+	for (const one of all) {
+		const uid = text(one.event, 'uid') ?? randomUUID().toUpperCase();
+		byUid.set(uid, [...(byUid.get(uid) ?? []), one]);
 	}
+	if (byUid.size > most)
+		throw invalid(
+			`The file has ${byUid.size} events. Import ${most} at most in one call.`,
+		);
 	return [...byUid].map(([uid, parts]) => {
 		const one = newFile();
-		for (const zone of file.getAllSubcomponents('vtimezone'))
-			one.addSubcomponent(new ICAL.Component(structuredClone(zone.toJSON())));
-		for (const part of parts) {
-			const copy = new ICAL.Component(structuredClone(part.toJSON()));
-			// Kept, these would make iCloud answer or invite people on the owner's behalf.
+		const zones = new Set<string>();
+		for (const { event, source } of parts) {
+			const copy = new ICAL.Component(structuredClone(event.toJSON()));
 			copy.removeAllProperties('attendee');
 			copy.removeAllProperties('organizer');
+			for (const alarm of copy.getAllSubcomponents('valarm'))
+				if (/^email$/i.test(text(alarm, 'action') ?? ''))
+					copy.removeSubcomponent(alarm);
 			copy.updatePropertyWithValue('uid', uid);
+			for (const property of copy.getAllProperties()) {
+				const tzid = property.getFirstParameter('tzid');
+				if (!tzid || zones.has(tzid) || namedZone(tzid)) continue;
+				zones.add(tzid);
+				// Only the zones this event uses, and only those defineZones can't write itself.
+				const own = source
+					.getAllSubcomponents('vtimezone')
+					.find((zone) => text(zone, 'tzid') === tzid);
+				if (own)
+					one.addSubcomponent(
+						new ICAL.Component(structuredClone(own.toJSON())),
+					);
+			}
 			one.addSubcomponent(copy);
 			if (!copy.hasProperty('dtstamp')) setTime(copy, 'dtstamp', now());
 		}

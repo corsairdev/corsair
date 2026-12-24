@@ -3,6 +3,8 @@
 // the zone rules built into Node (Intl), which follow every law change.
 import ICAL from 'ical.js';
 import { ICloudCalendarError } from './dav';
+import type { RawRule } from './recur';
+import { ruleDates } from './recur';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -126,11 +128,85 @@ export const wallOf = (time: ICAL.Time) =>
 		time.isDate ? 0 : time.second,
 	);
 
+/** Rules a file may give one zone. Real ones have two to a few dozen. */
+const MAX_OBSERVANCES = 300;
+const definedZones = new Map<string, Zone>();
+
 /** A zone a calendar file defines for itself, such as Outlook's "Eastern Standard Time". */
 function definedZone(component: ICAL.Component, id: string): Zone {
-	const rules = new ICAL.Timezone({ component, tzid: id });
+	const parts = [
+		...component.getAllSubcomponents('standard'),
+		...component.getAllSubcomponents('daylight'),
+	];
+	if (!parts.length || parts.length > MAX_OBSERVANCES)
+		throw new ICloudCalendarError(
+			'The event has a time zone that cannot be read.',
+			'bad_file',
+		);
+	const offsetOf = (part: ICAL.Component, name: string) => {
+		const offset = part.getFirstPropertyValue(name);
+		if (!(offset instanceof ICAL.UtcOffset))
+			throw new ICloudCalendarError(
+				'The event has a time zone that cannot be read.',
+				'bad_file',
+			);
+		return offset.toSeconds() * SECOND;
+	};
+	const rules = parts.map((part) => {
+		const start = part.getFirstPropertyValue('dtstart');
+		const rrule = part.getFirstProperty('rrule');
+		// unknown: the rule's own parser checks each value it uses.
+		const rule = rrule
+			? ((rrule.toJSON() as unknown[])[3] as RawRule)
+			: undefined;
+		if (!(start instanceof ICAL.Time) || (rule && rule.freq !== 'YEARLY'))
+			throw new ICloudCalendarError(
+				'The event has a time zone that cannot be read.',
+				'bad_file',
+			);
+		const from = offsetOf(part, 'tzoffsetfrom');
+		const until = rrule?.getFirstValue();
+		return {
+			from,
+			to: offsetOf(part, 'tzoffsetto'),
+			start: wallOf(start),
+			rule,
+			until:
+				until instanceof ICAL.Recur && until.until
+					? wallOf(until.until) + from
+					: null,
+			dates: part
+				.getAllProperties('rdate')
+				.flatMap((property) => property.getValues())
+				.flatMap((value) =>
+					value instanceof ICAL.Time ? [wallOf(value)] : [],
+				),
+		};
+	});
+	const years = new Map<number, { at: number; to: number }[]>();
+	/** Changes in the year of `wall` and the one before, in order. */
+	const near = (wall: number) => {
+		const year = new Date(wall).getUTCFullYear();
+		let found = years.get(year);
+		if (!found) {
+			const begin = Date.UTC(year - 1, 0, 1);
+			const end = Date.UTC(year + 1, 0, 1);
+			found = rules
+				.flatMap(({ rule, start, until, to, dates }) =>
+					[
+						start,
+						...dates,
+						...(rule ? ruleDates(rule, start, begin, end, until) : []),
+					].map((at) => ({ at, to })),
+				)
+				.sort((x, y) => x.at - y.at);
+			years.set(year, found);
+		}
+		return found;
+	};
+	const [earliest] = [...rules].sort((x, y) => x.start - y.start);
 	const offset = (wall: number) =>
-		rules.utcOffset(icalTime(wall, false)) * SECOND;
+		near(wall).findLast(({ at }) => at <= wall)?.to ?? earliest?.from ?? 0;
 	return {
 		id,
 		toUtc: (wall) => wall - offset(wall),
@@ -152,7 +228,16 @@ export function zoneFor(tzid: string, file: ICAL.Component): Zone | null {
 	const own = file
 		.getAllSubcomponents('vtimezone')
 		.find((zone) => zone.getFirstPropertyValue('tzid') === tzid);
-	return own ? definedZone(own, tzid) : null;
+	if (!own) return null;
+	// A calendar full of Outlook events repeats the same definition in each.
+	const text = own.toString();
+	let zone = definedZones.get(text);
+	if (!zone) {
+		zone = definedZone(own, tzid);
+		if (definedZones.size >= 200) definedZones.clear();
+		definedZones.set(text, zone);
+	}
+	return zone;
 }
 
 /** When something happens as a real instant. Dates and floating times are read in `fallback`. */
@@ -169,8 +254,11 @@ const isoDate = (wall: number) => new Date(wall).toISOString().slice(0, 10);
 export function format(when: When, show?: Zone): string {
 	if (when.allDay) return isoDate(when.wall);
 	if (!when.zone) return new Date(when.wall).toISOString().slice(0, 19);
-	const zone = show ?? when.zone;
-	const utc = when.zone.toUtc(when.wall);
+	return formatInstant(when.zone.toUtc(when.wall), show ?? when.zone);
+}
+
+/** An instant on the clock of a zone. Right also in the hour that happens twice. */
+export function formatInstant(utc: number, zone: Zone): string {
 	const wall = zone.toWall(utc);
 	const text = new Date(wall).toISOString().slice(0, 19);
 	if (zone.id === 'UTC') return `${text}Z`;
