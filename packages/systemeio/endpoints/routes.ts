@@ -1749,7 +1749,7 @@ export const routes = {
 	'courses.activate': {
 		method: 'POST',
 		path: '/api/school/courses/{id}/activate',
-		description: 'Create a course.',
+		description: 'Activate a course.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: '',
@@ -1759,7 +1759,7 @@ export const routes = {
 	'courses.deactivate': {
 		method: 'POST',
 		path: '/api/school/courses/{id}/deactivate',
-		description: 'Create a course.',
+		description: 'Deactivate a course.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: '',
@@ -1809,7 +1809,7 @@ export const routes = {
 	'lectures.activate': {
 		method: 'POST',
 		path: '/api/school/lectures/{lectureId}/activate',
-		description: 'Create a lecture.',
+		description: 'Activate a lecture.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: '',
@@ -1819,7 +1819,7 @@ export const routes = {
 	'lectures.deactivate': {
 		method: 'POST',
 		path: '/api/school/lectures/{lectureId}/deactivate',
-		description: 'Create a lecture.',
+		description: 'Deactivate a lecture.',
 		riskLevel: 'destructive',
 		accept: 'application/json',
 		contentType: '',

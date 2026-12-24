@@ -12,6 +12,10 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+// The keys of a free-form record can be personal, so only names that look like fields are repeated.
+const nameOf = (path: PropertyKey[] = []) =>
+	path.filter((part) => /^\w+$/.test(String(part))).join('.');
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<SystemeioContext, Input<K>, Output<K>> {
@@ -23,7 +27,7 @@ function operation<K extends Id>(
 				'Invalid Systemeio ' +
 					id +
 					' input at ' +
-					(input.error.issues[0]?.path.join('.') || 'request'),
+					(nameOf(input.error.issues[0]?.path) || 'request'),
 			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);

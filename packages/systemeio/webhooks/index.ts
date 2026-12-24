@@ -178,7 +178,8 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([name, path]) => [
 		path,
 		{
-			payload: incoming,
+			// What a before hook receives. The vendor's own shape is `incoming`.
+			payload: normalized,
 			response: normalized,
 			description: 'Signed systeme.io ' + name + ' notification.',
 		},
@@ -208,11 +209,11 @@ function marker(url: string) {
 		'Corsair ' + createHash('sha256').update(url).digest('hex').slice(0, 24)
 	);
 }
-async function owned(key: string) {
+async function all(key: string) {
 	const page = z
 		.object({ items: z.array(hook) })
 		.parse(await send(key, 'webhooks.list', {}));
-	return page.items.filter((h) => h.name === marker(h.url));
+	return page.items;
 }
 async function remove(key: string, id: string | number) {
 	try {
@@ -238,49 +239,41 @@ export const webhookContract: PluginWebhookContract = {
 	},
 	async subscribe({ key }: { key: string }, { target, secret, current }) {
 		return admin(async () => {
-			const records = await owned(key);
-			const same = records.filter((h) => h.url === target);
+			const records = (await all(key)).filter((h) => h.url === target);
+			const same = records.filter((h) => h.name === marker(target));
+			// The ID Hub stored is ours, even if someone renamed the webhook.
 			const have =
-				same.find((h) => String(h.id) === current?.vendorId) ?? same[0];
-			const body = { secret, active: true, subscriptions };
+				records.find((h) => String(h.id) === current?.vendorId) ?? same[0];
+			const body = {
+				secret,
+				active: true,
+				subscriptions,
+				name: marker(target),
+			};
 			let vendorId: string;
 			if (have) {
 				vendorId = String(have.id);
-				// The server omits secrets on reads. Reapply Hub's secret after an interrupted registration.
-				if (
-					vendorId !== current?.vendorId ||
-					!have.active ||
-					have.subscriptions?.length !== subscriptions.length ||
-					!subscriptions.every((s) =>
-						have.subscriptions?.some(
-							(x) =>
-								s.event === x.event && x.schemaVersion === 1 && !x.disabledAt,
-						),
-					)
-				)
-					await send(key, 'webhooks.update', { id: vendorId, body });
+				// Reads leave the secret out, so it is always sent again.
+				await send(key, 'webhooks.update', { id: vendorId, body });
 			} else {
 				const made = z.object({ id }).parse(
 					await send(key, 'webhooks.create', {
-						body: { ...body, url: target, name: marker(target) },
+						body: { ...body, url: target },
 					}),
 				);
 				vendorId = String(made.id);
 			}
-			for (const h of records)
-				if (
-					String(h.id) !== vendorId &&
-					(h.url === target || String(h.id) === current?.vendorId)
-				)
-					await remove(key, h.id);
+			// Systeme.io can't change an address, so the old webhook goes once the new one works.
+			const old = new Set(same.map((h) => String(h.id)));
+			if (current?.vendorId) old.add(current.vendorId);
+			old.delete(vendorId);
+			for (const h of old) await remove(key, h);
 			return { vendorId };
 		});
 	},
 	async unsubscribe({ key }: { key: string }, { vendorId }) {
-		return admin(async () => {
-			if ((await owned(key)).some((h) => String(h.id) === vendorId))
-				await remove(key, vendorId);
-		});
+		// The ID Hub stored for the webhook that subscribe made, whatever it is called now.
+		return admin(() => remove(key, vendorId));
 	},
 };
 type Result = BeforeHookResult<SystemeioContext, WebhookRequest<Payload>>;

@@ -5,6 +5,9 @@ const identifier = z.union([z.number().int(), z.string().min(1)]);
 const segment = identifier.refine(
 	(v) => !/^(?:\.|\.\.)$|[\\/\x00-\x1f\x7f]/.test(String(v)),
 );
+// The reference calls the body of a visual email a list on reads and an object on writes,
+// and says to send back what a read returned. Both are accepted.
+const visualBody = z.union([z.record(z.string(), z.json()), z.array(z.json())]);
 export const systemeioEndpointInputSchemas = {
 	'rules.list': z.strictObject({
 		triggerType: z
@@ -1780,7 +1783,7 @@ export const systemeioEndpointInputSchemas = {
 				previewText: z.string().max(140).nullable().optional(),
 				editorType: z.enum(['classic', 'visual']).optional(),
 				bodyHtml: z.string().nullable().optional(),
-				bodyJson: z.array(z.string()).nullable().optional(),
+				bodyJson: visualBody.nullable().optional(),
 				senderEmail: z.string().nullable().optional(),
 				senderName: z.string().nullable().optional(),
 			}),
@@ -1795,7 +1798,7 @@ export const systemeioEndpointInputSchemas = {
 				previewText: z.string().max(140).nullable().optional(),
 				editorType: z.enum(['classic', 'visual']).optional(),
 				bodyHtml: z.string().nullable().optional(),
-				bodyJson: z.array(z.string()).nullable().optional(),
+				bodyJson: visualBody.nullable().optional(),
 				senderEmail: z.string().optional(),
 				senderName: z.string().optional(),
 			}),
@@ -1814,7 +1817,7 @@ export const systemeioEndpointInputSchemas = {
 					previewText: z.string().max(140).nullable().optional(),
 					editorType: z.enum(['classic', 'visual']).optional(),
 					bodyHtml: z.string().nullable().optional(),
-					bodyJson: z.record(z.string(), z.json()).nullable().optional(),
+					bodyJson: visualBody.nullable().optional(),
 					senderEmail: z.string().optional(),
 					senderName: z.string().optional(),
 				})
@@ -1881,7 +1884,7 @@ export const systemeioEndpointInputSchemas = {
 				previewText: z.string().max(140).nullable().optional(),
 				editorType: z.enum(['classic', 'visual']).optional(),
 				bodyHtml: z.string().nullable().optional(),
-				bodyJson: z.record(z.string(), z.json()).nullable().optional(),
+				bodyJson: visualBody.nullable().optional(),
 				senderEmail: z.string().nullable().optional(),
 				senderName: z.string().nullable().optional(),
 			}),
@@ -1975,7 +1978,7 @@ export const systemeioEndpointInputSchemas = {
 				previewText: z.string().max(140).nullable().optional(),
 				editorType: z.enum(['classic', 'visual']).optional(),
 				bodyHtml: z.string().nullable().optional(),
-				bodyJson: z.record(z.string(), z.json()).nullable().optional(),
+				bodyJson: visualBody.nullable().optional(),
 				senderEmail: z.string().nullable().optional(),
 				senderName: z.string().nullable().optional(),
 			}),
@@ -1995,7 +1998,7 @@ export const systemeioEndpointInputSchemas = {
 				previewText: z.string().max(140).nullable().optional(),
 				editorType: z.enum(['classic', 'visual']).optional(),
 				bodyHtml: z.string().nullable().optional(),
-				bodyJson: z.record(z.string(), z.json()).nullable().optional(),
+				bodyJson: visualBody.nullable().optional(),
 				senderEmail: z.string().nullable().optional(),
 				senderName: z.string().nullable().optional(),
 			}),
@@ -2012,7 +2015,7 @@ export const systemeioEndpointInputSchemas = {
 					previewText: z.string().max(140).nullable().optional(),
 					editorType: z.enum(['classic', 'visual']).optional(),
 					bodyHtml: z.string().nullable().optional(),
-					bodyJson: z.record(z.string(), z.json()).nullable().optional(),
+					bodyJson: visualBody.nullable().optional(),
 					senderEmail: z.string().optional(),
 					senderName: z.string().optional(),
 				})
@@ -2029,7 +2032,7 @@ export const systemeioEndpointInputSchemas = {
 					previewText: z.string().max(140).nullable().optional(),
 					editorType: z.enum(['classic', 'visual']).optional(),
 					bodyHtml: z.string().nullable().optional(),
-					bodyJson: z.record(z.string(), z.json()).nullable().optional(),
+					bodyJson: visualBody.nullable().optional(),
 					senderEmail: z.string().optional(),
 					senderName: z.string().optional(),
 				})
@@ -5729,7 +5732,7 @@ export const systemeioEndpointOutputSchemas = {
 				previewText: z.string().nullish(),
 				editorType: z.string().nullish(),
 				bodyHtml: z.string().nullish(),
-				bodyJson: z.array(z.string()).nullish(),
+				bodyJson: visualBody.nullish(),
 				senderEmail: z.string().nullish(),
 				senderName: z.string().nullish(),
 			})
@@ -5746,7 +5749,7 @@ export const systemeioEndpointOutputSchemas = {
 				previewText: z.string().nullish(),
 				editorType: z.string().nullish(),
 				bodyHtml: z.string().nullish(),
-				bodyJson: z.array(z.string()).nullish(),
+				bodyJson: visualBody.nullish(),
 				senderEmail: z.string().nullish(),
 				senderName: z.string().nullish(),
 			})
@@ -5763,7 +5766,7 @@ export const systemeioEndpointOutputSchemas = {
 				previewText: z.string().nullish(),
 				editorType: z.string().nullish(),
 				bodyHtml: z.string().nullish(),
-				bodyJson: z.array(z.string()).nullish(),
+				bodyJson: visualBody.nullish(),
 				senderEmail: z.string().nullish(),
 				senderName: z.string().nullish(),
 			})
@@ -5782,7 +5785,7 @@ export const systemeioEndpointOutputSchemas = {
 				previewText: z.string().nullish(),
 				editorType: z.string().nullish(),
 				bodyHtml: z.string().nullish(),
-				bodyJson: z.array(z.string()).nullish(),
+				bodyJson: visualBody.nullish(),
 				senderEmail: z.string().nullish(),
 				senderName: z.string().nullish(),
 			})
@@ -5824,7 +5827,7 @@ export const systemeioEndpointOutputSchemas = {
 				previewText: z.string().nullish(),
 				editorType: z.string().nullish(),
 				bodyHtml: z.string().nullish(),
-				bodyJson: z.array(z.string()).nullish(),
+				bodyJson: visualBody.nullish(),
 				senderEmail: z.string().nullish(),
 				senderName: z.string().nullish(),
 			})
@@ -5865,7 +5868,7 @@ export const systemeioEndpointOutputSchemas = {
 				previewText: z.string().nullish(),
 				editorType: z.string().nullish(),
 				bodyHtml: z.string().nullish(),
-				bodyJson: z.array(z.string()).nullish(),
+				bodyJson: visualBody.nullish(),
 				senderEmail: z.string().nullish(),
 				senderName: z.string().nullish(),
 			})
@@ -5947,7 +5950,7 @@ export const systemeioEndpointOutputSchemas = {
 				previewText: z.string().nullish(),
 				editorType: z.string().nullish(),
 				bodyHtml: z.string().nullish(),
-				bodyJson: z.array(z.string()).nullish(),
+				bodyJson: visualBody.nullish(),
 				senderEmail: z.string().nullish(),
 				senderName: z.string().nullish(),
 			})
@@ -6047,7 +6050,7 @@ export const systemeioEndpointOutputSchemas = {
 				previewText: z.string().nullish(),
 				editorType: z.string().nullish(),
 				bodyHtml: z.string().nullish(),
-				bodyJson: z.record(z.string(), z.json()).nullish(),
+				bodyJson: visualBody.nullish(),
 				senderEmail: z.string().nullish(),
 				senderName: z.string().nullish(),
 			})
@@ -6080,7 +6083,7 @@ export const systemeioEndpointOutputSchemas = {
 				previewText: z.string().nullish(),
 				editorType: z.string().nullish(),
 				bodyHtml: z.string().nullish(),
-				bodyJson: z.record(z.string(), z.json()).nullish(),
+				bodyJson: visualBody.nullish(),
 				senderEmail: z.string().nullish(),
 				senderName: z.string().nullish(),
 			})
@@ -6095,7 +6098,7 @@ export const systemeioEndpointOutputSchemas = {
 				previewText: z.string().nullish(),
 				editorType: z.string().nullish(),
 				bodyHtml: z.string().nullish(),
-				bodyJson: z.record(z.string(), z.json()).nullish(),
+				bodyJson: visualBody.nullish(),
 				senderEmail: z.string().nullish(),
 				senderName: z.string().nullish(),
 			})
@@ -6110,7 +6113,7 @@ export const systemeioEndpointOutputSchemas = {
 				previewText: z.string().nullish(),
 				editorType: z.string().nullish(),
 				bodyHtml: z.string().nullish(),
-				bodyJson: z.record(z.string(), z.json()).nullish(),
+				bodyJson: visualBody.nullish(),
 				senderEmail: z.string().nullish(),
 				senderName: z.string().nullish(),
 			})
@@ -6124,7 +6127,7 @@ export const systemeioEndpointOutputSchemas = {
 				previewText: z.string().nullish(),
 				editorType: z.string().nullish(),
 				bodyHtml: z.string().nullish(),
-				bodyJson: z.record(z.string(), z.json()).nullish(),
+				bodyJson: visualBody.nullish(),
 				senderEmail: z.string().nullish(),
 				senderName: z.string().nullish(),
 			})
@@ -6138,7 +6141,7 @@ export const systemeioEndpointOutputSchemas = {
 				previewText: z.string().nullish(),
 				editorType: z.string().nullish(),
 				bodyHtml: z.string().nullish(),
-				bodyJson: z.record(z.string(), z.json()).nullish(),
+				bodyJson: visualBody.nullish(),
 				senderEmail: z.string().nullish(),
 				senderName: z.string().nullish(),
 			})

@@ -39,35 +39,53 @@ it('checks the raw message HMAC and gives hooks only IDs', async () => {
 	expect(JSON.stringify(result.response)).not.toContain('email');
 	expect(after).toHaveBeenCalledTimes(1);
 });
-it('reuses a healthy receiver and never removes another integration', async () => {
+it('keeps one webhook per address, repairs it, and leaves others alone', async () => {
 	const target = 'https://example.org/inbox';
 	const ctx = { key: JSON.stringify({ key: secret }) };
-	const req = { target, secret, resource: '' };
+	const req = { target, secret: 'first', resource: '' };
+	type Hook = { id: string; name: string; url: string; secret?: string };
+	// A small stand-in for the vendor's webhooks.
+	let hooks: Hook[] = [{ id: 'other', name: 'Other', url: target }];
+	let next = 1;
 	const mock = jest
 		.spyOn(globalThis, 'fetch')
-		.mockRejectedValue(new Error('unexpected call'));
+		.mockImplementation(async (input, init) => {
+			const id = new URL(String(input)).pathname.split('/')[3];
+			const body = init?.body ? JSON.parse(String(init.body)) : {};
+			if (init?.method === 'GET') return Response.json({ items: hooks });
+			if (init?.method === 'POST') {
+				hooks.push({ id: `h${next++}`, ...body });
+				return Response.json({ id: hooks.at(-1)?.id });
+			}
+			const known = hooks.find((h) => h.id === id);
+			if (!known) return new Response('', { status: 404 });
+			if (init?.method === 'DELETE') {
+				hooks = hooks.filter((h) => h.id !== id);
+				return new Response(null, { status: 204 });
+			}
+			return Response.json(Object.assign(known, body));
+		});
 	try {
-		const other = { name: 'Other', id: 'other', url: target };
-		mock
-			.mockResolvedValueOnce(Response.json({ items: [other] }))
-			.mockResolvedValueOnce(Response.json({ id: 'ours' }));
 		const current = await contract.subscribe!(ctx, req);
-		expect(current.vendorId).toBe('ours');
-		const body = JSON.parse(String(mock.mock.calls[1]?.[1]?.body));
-		expect(body.subscriptions).toHaveLength(8);
-		const items = [other, { ...body, id: 'ours' }];
-		mock.mockResolvedValueOnce(Response.json({ items }));
-		expect(await contract.subscribe!(ctx, { ...req, current })).toEqual(
+		expect(current.vendorId).toBe('h1');
+		expect(hooks[1]).toMatchObject({ url: target, secret: 'first' });
+		// A new secret is applied, even when nothing else looks different.
+		hooks[1]!.name = 'Renamed';
+		expect(
+			await contract.subscribe!(ctx, { ...req, secret: 'second', current }),
+		).toEqual(current);
+		expect(hooks).toHaveLength(2);
+		expect(hooks[1]?.secret).toBe('second');
+		const moved = await contract.subscribe!(ctx, {
+			...req,
+			target: target + '/new',
 			current,
-		);
-		mock.mockResolvedValueOnce(Response.json({ items }));
-		await contract.unsubscribe!(ctx, { vendorId: 'other', resource: '' });
-		expect(mock).toHaveBeenCalledTimes(4);
-		mock
-			.mockResolvedValueOnce(Response.json({ items }))
-			.mockResolvedValueOnce(new Response(null, { status: 204 }));
-		await contract.unsubscribe!(ctx, { ...current, resource: '' });
-		expect(mock.mock.calls.at(-1)?.[1]?.method).toBe('DELETE');
+		});
+		expect(hooks.map((h) => h.id)).toEqual(['other', moved.vendorId]);
+		hooks[1]!.name = 'Renamed';
+		await contract.unsubscribe!(ctx, { ...moved, resource: '' });
+		await contract.unsubscribe!(ctx, { ...moved, resource: '' });
+		expect(hooks.map((h) => h.id)).toEqual(['other']);
 	} finally {
 		mock.mockRestore();
 	}
