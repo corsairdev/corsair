@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { fourthwall } from './index';
-import { webhookContract } from './webhooks';
+import { webhookContract, webhookSchemas } from './webhooks';
 
 // The example event in Fourthwall's "Webhook event structure" page, with the key format its
 // signature page shows. The signature was made outside this package with Python's hmac module.
@@ -91,6 +91,10 @@ it('gives a hook the IDs and no customer details', async () => {
 		createdAt: '2026-01-15T15:05:11.078Z',
 		resourceId: 'don_4444444444444444444444',
 	});
+	const { payload } = before.mock.calls[0]![1];
+	expect(payload).toEqual(JSON.parse(rawBody));
+	const published = webhookSchemas['donations.received'].payload;
+	expect(published.parse(payload)).toEqual(payload);
 	await processWebhook(client, headers, rawBody + ' ');
 	expect(before).toHaveBeenCalledTimes(1);
 	expect(after).toHaveBeenCalledTimes(1);
