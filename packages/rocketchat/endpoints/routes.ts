@@ -2483,7 +2483,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/omnichannel/contacts.conflicts',
 		description:
-			'Choose the right values where a contact has two. The other values are dropped.',
+			'Choose the right values where a contact has two. The other values of the fields you give are dropped, or those of all fields with wipeConflicts.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
