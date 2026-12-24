@@ -19,7 +19,7 @@ pnpm add @corsair-dev/memberpress
 | `coupons.update` | `memberpress.api.coupons.update` | `destructive` | Change a coupon. valid_memberships replaces the whole list. |
 | `events.get` | `memberpress.api.events.get` | `read` | Get one event with the record behind it. |
 | `events.list` | `memberpress.api.events.list` | `read` | List what happened: sign-ins, signups, payments and more, with the record behind each. search matches the event name. |
-| `groups.create` | `memberpress.api.groups.create` | `write` | Create an empty group. Its pricing page shows nothing until a membership has this group. |
+| `groups.create` | `memberpress.api.groups.create` | `write` | Create an empty group. Its pricing page shows nothing until a membership has this group. Use groups.update to let members switch between its memberships. |
 | `groups.get` | `memberpress.api.groups.get` | `read` | Get one group. |
 | `groups.list` | `memberpress.api.groups.list` | `read` | List membership groups. |
 | `groups.remove` | `memberpress.api.groups.remove` | `destructive` | Delete a group. Its memberships stay. |
@@ -47,7 +47,7 @@ pnpm add @corsair-dev/memberpress
 | `rules.get` | `memberpress.api.rules.get` | `read` | Get one access rule. |
 | `rules.list` | `memberpress.api.rules.list` | `read` | List access rules, which decide who can see protected content. |
 | `rules.remove` | `memberpress.api.rules.remove` | `destructive` | Delete an access rule. The content it protected opens to everyone unless another rule covers it. |
-| `rules.update` | `memberpress.api.rules.update` | `destructive` | Change an access rule. Sending any authorized_ list replaces all four, so include everyone who should keep access. |
+| `rules.update` | `memberpress.api.rules.update` | `destructive` | Change an access rule. Sending any authorized_ list with something in it replaces all four, so include everyone who should keep access. Empty lists change nothing, so use rules.remove to drop a rule. |
 | `subscriptions.cancel` | `memberpress.api.subscriptions.cancel` | `destructive` | Cancel an active subscription at the payment provider. Access lasts until the paid time runs out. |
 | `subscriptions.create` | `memberpress.api.subscriptions.create` | `destructive` | Record a recurring subscription for a member. It charges nobody and gives no access by itself, so add a transaction too. |
 | `subscriptions.expire` | `memberpress.api.subscriptions.expire` | `destructive` | End the access a subscription gave, now. It does not stop later payments, so cancel it as well. |
@@ -59,7 +59,7 @@ pnpm add @corsair-dev/memberpress
 | `transactions.get` | `memberpress.api.transactions.get` | `read` | Get one transaction with its member and membership. |
 | `transactions.list` | `memberpress.api.transactions.list` | `read` | List payments and granted access. Filter by member, membership, subscription, coupon or status. |
 | `transactions.refund` | `memberpress.api.transactions.refund` | `destructive` | Refund a completed payment through its gateway. The member loses the access it gave. |
-| `transactions.refundAndCancel` | `memberpress.api.transactions.refundAndCancel` | `destructive` | Refund a completed payment and cancel the subscription behind it. |
+| `transactions.refundAndCancel` | `memberpress.api.transactions.refundAndCancel` | `destructive` | Refund a completed payment and cancel the subscription behind it. The cancellation happens first, so it stands even if the refund then fails. |
 | `transactions.remove` | `memberpress.api.transactions.remove` | `destructive` | Delete a transaction. The access it gave ends, and no money goes back. |
 | `transactions.update` | `memberpress.api.transactions.update` | `destructive` | Change a transaction. A new status or expires_at gives or ends access. |
 | `webhooks.create` | `memberpress.api.webhooks.create` | `destructive` | Send an event, or all of them, to an address of yours. Payloads hold member details. Keep the ID, because MemberPress has no call that lists webhooks. |
