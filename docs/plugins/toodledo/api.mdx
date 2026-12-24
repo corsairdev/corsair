@@ -1,0 +1,2617 @@
+---
+title: "Toodledo API reference"
+sidebarTitle: "API"
+description: "API reference for the Toodledo plugin in Corsair: every `toodledo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read your account, with the time each section last changed. Check these times before you read a section again.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userid` | `number \| string` | Yes | — |
+| `alias` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `pro` | `number \| string \| null` | No | — |
+| `timezone` | `number \| string \| null` | No | — |
+| `lastedit_task` | `number \| string \| null` | No | — |
+| `lastdelete_task` | `number \| string \| null` | No | — |
+| `lastedit_note` | `number \| string \| null` | No | — |
+| `lastedit_folder` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Contexts
+
+### create
+
+`contexts.create`
+
+Add a context. Its name must be new.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.contexts.create({ name: 'MyContext' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `private` | `boolean \| 0 \| 1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `private` | `boolean \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`contexts.delete`
+
+Delete a context for good. What was in it stays, without a context.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.contexts.delete({ id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `number \| string` | Yes | — |
+
+
+
+---
+
+### list
+
+`contexts.list`
+
+List contexts.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.contexts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  private?: boolean | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setPrivate
+
+`contexts.setPrivate`
+
+Choose whether a context stays private. When it is not, the people you share with can see it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.contexts.setPrivate({ id: 12345, private: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `private` | `boolean \| 0 \| 1` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `private` | `boolean \| number \| null` | No | — |
+
+
+
+---
+
+### update
+
+`contexts.update`
+
+Edit a context. Fields left out keep their values. Sending the values it already has is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.contexts.update({ id: 12345, name: 'MyContext' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `private` | `boolean \| number \| null` | No | — |
+
+
+
+---
+
+## Folders
+
+### create
+
+`folders.create`
+
+Add a folder. Its name must be new.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.folders.create({ name: 'MyFolder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `private` | `boolean \| 0 \| 1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `private` | `boolean \| number \| null` | No | — |
+| `archived` | `boolean \| number \| null` | No | — |
+| `ord` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`folders.delete`
+
+Delete a folder for good. What was in it stays, without a folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.folders.delete({ id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `number \| string` | Yes | — |
+
+
+
+---
+
+### list
+
+`folders.list`
+
+List folders.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.folders.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  private?: boolean | number | null,
+  archived?: boolean | number | null,
+  ord?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setPrivate
+
+`folders.setPrivate`
+
+Choose whether a folder stays private. When it is not, the people you share with can see it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.folders.setPrivate({ id: 12345, private: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `private` | `boolean \| 0 \| 1` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `private` | `boolean \| number \| null` | No | — |
+| `archived` | `boolean \| number \| null` | No | — |
+| `ord` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`folders.update`
+
+Edit a folder. Fields left out keep their values. Sending the values it already has is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.folders.update({ id: 12345, name: 'MyFolder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | No | — |
+| `archived` | `boolean \| 0 \| 1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `private` | `boolean \| number \| null` | No | — |
+| `archived` | `boolean \| number \| null` | No | — |
+| `ord` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Goals
+
+### create
+
+`goals.create`
+
+Add a goal. Its name must be new.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.goals.create({ name: 'MyGoal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `level` | `number` | No | — |
+| `contributes` | `number \| string` | No | — |
+| `note` | `string` | No | — |
+| `private` | `boolean \| 0 \| 1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `level` | `number \| string \| null` | No | — |
+| `archived` | `boolean \| number \| null` | No | — |
+| `contributes` | `number \| string \| null` | No | — |
+| `private` | `boolean \| number \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`goals.delete`
+
+Delete a goal for good. What was in it stays, without a goal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.goals.delete({ id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `number \| string` | Yes | — |
+
+
+
+---
+
+### list
+
+`goals.list`
+
+List goals.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.goals.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  level?: number | string | null,
+  archived?: boolean | number | null,
+  contributes?: number | string | null,
+  private?: boolean | number | null,
+  note?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setPrivate
+
+`goals.setPrivate`
+
+Choose whether a goal stays private. When it is not, the people you share with can see it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.goals.setPrivate({ id: 12345, private: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `private` | `boolean \| 0 \| 1` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `level` | `number \| string \| null` | No | — |
+| `archived` | `boolean \| number \| null` | No | — |
+| `contributes` | `number \| string \| null` | No | — |
+| `private` | `boolean \| number \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`goals.update`
+
+Edit a goal. Fields left out keep their values. Sending the values it already has is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.goals.update({ id: 12345, name: 'MyGoal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | No | — |
+| `level` | `number` | No | — |
+| `contributes` | `number \| string` | No | — |
+| `note` | `string` | No | — |
+| `archived` | `boolean \| 0 \| 1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `level` | `number \| string \| null` | No | — |
+| `archived` | `boolean \| number \| null` | No | — |
+| `contributes` | `number \| string \| null` | No | — |
+| `private` | `boolean \| number \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+
+
+---
+
+## Lists
+
+### create
+
+`lists.create`
+
+Add custom lists with their columns. Column type 19 is short text, 1 a checkbox, 3 a date, 13 a whole number and 21 a web address. Give each list a ref of your own, so it is not added twice. You can send 50 at once. The reply lists what was saved and what was not.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.lists.create({
+	lists: [{ title: 'New List', ref: '123456' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  title: string,
+  keywords?: string,
+  note?: string,
+  ref: string,
+  cols?: {
+    id?: number | string,
+    title: string,
+    type: number,
+    sort?: number,
+    width?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  cols?: {
+    id?: number | string,
+    title?: string | null,
+    type?: number | string | null,
+    sort?: number | string | null,
+    width?: number | string | null
+  }[] | null,
+  version?: number | string | null,
+  added?: number | string | null,
+  modified?: number | string | null,
+  note?: string | null,
+  keywords?: string | null,
+  rows?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`lists.delete`
+
+Delete lists for good. You can send 50 at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.lists.delete({
+	lists: ['1234abc', '1235def'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`lists.list`
+
+List lists. Set after to a time for what changed since. You get up to 1,000 at a time. Raise start by num to read more.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.lists.list({ after: 1234567890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `number` | No | — |
+| `after` | `number` | No | — |
+| `id` | `number \| string` | No | — |
+| `start` | `number` | No | — |
+| `num` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  cols?: {
+    id?: number | string,
+    title?: string | null,
+    type?: number | string | null,
+    sort?: number | string | null,
+    width?: number | string | null
+  }[] | null,
+  version?: number | string | null,
+  added?: number | string | null,
+  modified?: number | string | null,
+  note?: string | null,
+  keywords?: string | null,
+  rows?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDeleted
+
+`lists.listDeleted`
+
+List the IDs of lists deleted since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.lists.listDeleted({ after: 1234567890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number | string,
+  deleted?: number | string,
+  stamp?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setColumns
+
+`lists.setColumns`
+
+Replace the columns of lists. Leaving a column out deletes what the rows hold in it, so send the id of each one you keep. Read it first and send its version, so you do not write over a newer one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.lists.setColumns({
+	lists: [{
+		id: '52ab70f7f143149317ef5d38',
+		version: 2,
+		cols: [{ id: 1, title: 'Title', type: 19 }, { title: 'Done', type: 1 }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  id: number | string,
+  version: number | string,
+  cols: {
+    id?: number | string,
+    title: string,
+    type: number,
+    sort?: number,
+    width?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  cols?: {
+    id?: number | string,
+    title?: string | null,
+    type?: number | string | null,
+    sort?: number | string | null,
+    width?: number | string | null
+  }[] | null,
+  version?: number | string | null,
+  added?: number | string | null,
+  modified?: number | string | null,
+  note?: string | null,
+  keywords?: string | null,
+  rows?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`lists.update`
+
+Edit the title, note or keywords of lists. Read it first and send its version, so you do not write over a newer one. Use lists.setColumns for the columns.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.lists.update({
+	lists: [{ id: '52ab70f7f143149317ef5d38', title: 'Edited List', version: '2' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  id: number | string,
+  version: number | string,
+  title?: string,
+  keywords?: string,
+  note?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  cols?: {
+    id?: number | string,
+    title?: string | null,
+    type?: number | string | null,
+    sort?: number | string | null,
+    width?: number | string | null
+  }[] | null,
+  version?: number | string | null,
+  added?: number | string | null,
+  modified?: number | string | null,
+  note?: string | null,
+  keywords?: string | null,
+  rows?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Locations
+
+### create
+
+`locations.create`
+
+Add a location. Its name must be new.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.locations.create({ name: 'MyLocation', lat: 45.678, lon: -123.456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `lat` | `number` | No | — |
+| `lon` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `lat` | `number \| string \| null` | No | — |
+| `lon` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`locations.delete`
+
+Delete a location for good. What was in it stays, without a location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.locations.delete({ id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `number \| string` | Yes | — |
+
+
+
+---
+
+### list
+
+`locations.list`
+
+List locations.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.locations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  description?: string | null,
+  lat?: number | string | null,
+  lon?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`locations.update`
+
+Edit a location. Fields left out keep their values. Sending the values it already has is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.locations.update({ id: 12345, name: 'MyLocation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `lat` | `number` | No | — |
+| `lon` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `lat` | `number \| string \| null` | No | — |
+| `lon` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Notes
+
+### create
+
+`notes.create`
+
+Add notes. You can send 50 at once. The reply lists what was saved and what was not.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.notes.create({
+	notes: [{ title: 'My Ideas' }, {
+		title: 'Favorite Movies',
+		folder: 123,
+		text: 'Star Wars',
+		ref: '98765',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  title: string,
+  text?: string,
+  folder?: number | string,
+  private?: boolean | 0 | 1,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  modified?: number | string | null,
+  added?: number | string | null,
+  folder?: number | string | null,
+  private?: boolean | number | null,
+  text?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`notes.delete`
+
+Delete notes for good. You can send 50 at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.notes.delete({
+	notes: [1234, 1235],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`notes.list`
+
+List notes. Set after to a time for what changed since. You get up to 1,000 at a time. Raise start by num to read more.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.notes.list({ after: 1234567890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `number` | No | — |
+| `after` | `number` | No | — |
+| `id` | `number \| string` | No | — |
+| `start` | `number` | No | — |
+| `num` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  modified?: number | string | null,
+  added?: number | string | null,
+  folder?: number | string | null,
+  private?: boolean | number | null,
+  text?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDeleted
+
+`notes.listDeleted`
+
+List the IDs of notes deleted since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.notes.listDeleted({ after: 1234567890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number | string,
+  deleted?: number | string,
+  stamp?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`notes.update`
+
+Edit notes. Fields left out keep their values, and text replaces the whole text. You can send 50 at once. The reply lists what was saved and what was not.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.notes.update({
+	notes: [{ id: 1234, title: 'My Note' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id: number | string,
+  title?: string,
+  text?: string,
+  folder?: number | string,
+  private?: boolean | 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  modified?: number | string | null,
+  added?: number | string | null,
+  folder?: number | string | null,
+  private?: boolean | number | null,
+  text?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Outlines
+
+### create
+
+`outlines.create`
+
+Add outlines. Give each one a ref of your own, so it is not added twice. You can send 50 at once. The reply lists what was saved and what was not.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.outlines.create({
+	outlines: [{ title: 'New Outline', ref: '123456' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outlines` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="outlines full type">
+
+```text
+{
+  title: string,
+  keywords?: string,
+  note?: string,
+  ref: string,
+  hidden?: boolean | 0 | 1,
+  outline?: {
+    children: JsonValue[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  outline?: {
+    children?: JsonValue[],
+    count?: number | string | null
+  } | null,
+  version?: number | string | null,
+  added?: number | string | null,
+  modified?: number | string | null,
+  hidden?: boolean | number | null,
+  note?: string | null,
+  keywords?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`outlines.delete`
+
+Delete outlines for good. You can send 50 at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.outlines.delete({
+	outlines: ['1234abc', '1235def'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outlines` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`outlines.list`
+
+List outlines. Set after to a time for what changed since. You get up to 1,000 at a time. Raise start by num to read more.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.outlines.list({ after: 1234567890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `number` | No | — |
+| `after` | `number` | No | — |
+| `id` | `number \| string` | No | — |
+| `start` | `number` | No | — |
+| `num` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  outline?: {
+    children?: JsonValue[],
+    count?: number | string | null
+  } | null,
+  version?: number | string | null,
+  added?: number | string | null,
+  modified?: number | string | null,
+  hidden?: boolean | number | null,
+  note?: string | null,
+  keywords?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDeleted
+
+`outlines.listDeleted`
+
+List the IDs of outlines deleted since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.outlines.listDeleted({ after: 1234567890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number | string,
+  deleted?: number | string,
+  stamp?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replaceNodes
+
+`outlines.replaceNodes`
+
+Replace all the lines of outlines. Lines you leave out are deleted. Read it first and send its version, so you do not write over a newer one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.outlines.replaceNodes({
+	outlines: [{
+		id: '52ab6aa8c725c1ac008b46c4',
+		version: 2,
+		outline: {
+			children: [{
+				content: 'Node #1',
+				position: 1,
+				checked: true,
+				children: [],
+			}],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outlines` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="outlines full type">
+
+```text
+{
+  id: number | string,
+  version: number | string,
+  outline: {
+    children: JsonValue[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  outline?: {
+    children?: JsonValue[],
+    count?: number | string | null
+  } | null,
+  version?: number | string | null,
+  added?: number | string | null,
+  modified?: number | string | null,
+  hidden?: boolean | number | null,
+  note?: string | null,
+  keywords?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`outlines.update`
+
+Edit the title, note or keywords of outlines. Read it first and send its version, so you do not write over a newer one. Use outlines.replaceNodes for the lines.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.outlines.update({
+	outlines: [{ id: '52ab70f7f143149317ef5d38', title: 'Edited Outline', version: '2' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outlines` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="outlines full type">
+
+```text
+{
+  id: number | string,
+  version: number | string,
+  title?: string,
+  keywords?: string,
+  note?: string,
+  hidden?: boolean | 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  outline?: {
+    children?: JsonValue[],
+    count?: number | string | null
+  } | null,
+  version?: number | string | null,
+  added?: number | string | null,
+  modified?: number | string | null,
+  hidden?: boolean | number | null,
+  note?: string | null,
+  keywords?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Rows
+
+### create
+
+`rows.create`
+
+Add rows to custom lists. A cell key is c and the column ID, such as c1. Give each row a ref of your own, so it is not added twice. You can send 50 at once. The reply lists what was saved and what was not.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.rows.create({
+	rows: [{
+		list: 'abcdef1234567890',
+		cells: { c1: 'MyText' },
+		ref: '123456',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  list: number | string,
+  cells: Record<string, JsonValue>,
+  ref: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string,
+  list?: number | string | null,
+  version?: number | string | null,
+  added?: number | string | null,
+  modified?: number | string | null,
+  cells?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`rows.delete`
+
+Delete rows of custom lists for good. You can send 50 at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.rows.delete({
+	rows: [{ list: '1234abc', row: 'abcde123' }, { list: '1234abc', row: '1235def' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  list: number | string,
+  row: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`rows.list`
+
+List rows. Set after to a time for what changed since. You get up to 1,000 at a time. Raise start by num to read more.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.rows.list({ list: 'abcdef1234567890', after: 1234567890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `number` | No | — |
+| `after` | `number` | No | — |
+| `id` | `number \| string` | No | — |
+| `start` | `number` | No | — |
+| `num` | `number` | No | — |
+| `list` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number | string,
+  list?: number | string | null,
+  version?: number | string | null,
+  added?: number | string | null,
+  modified?: number | string | null,
+  cells?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDeleted
+
+`rows.listDeleted`
+
+List the IDs of rows deleted since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.rows.listDeleted({ list: 'abcdef123', after: 1234567890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `number \| string` | Yes | — |
+| `after` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number | string,
+  deleted?: number | string,
+  stamp?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`rows.update`
+
+Replace the cells of rows. Toodledo does not say what happens to cells you leave out, so read the row first and send them all with its version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.rows.update({
+	rows: [{
+		id: '52ab70f7f143149317ef5d38',
+		list: 'abcdef1234567890',
+		version: '2',
+		cells: { c1: 'mydata', c2: 100 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id: number | string,
+  list: number | string,
+  version: number | string,
+  cells: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string,
+  list?: number | string | null,
+  version?: number | string | null,
+  added?: number | string | null,
+  modified?: number | string | null,
+  cells?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tasks
+
+### create
+
+`tasks.create`
+
+Add tasks. You can send 50 at once. The reply lists what was saved and what was not.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.tasks.create({
+	tasks: [{ title: 'My Task' }, { title: 'Another', star: 1, ref: '98765' }],
+	fields: ['folder', 'star'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[]` | Yes | — |
+| `fields` | `(folder \| context \| goal \| location \| tag \| startdate \| duedate \| duedatemod \| starttime \| duetime \| remind \| repeat \| status \| star \| priority \| length \| timer \| added \| note \| parent \| children \| order \| previous \| attachment \| shared \| addedby \| via)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  title: string,
+  folder?: number | string,
+  context?: number | string,
+  goal?: number | string,
+  location?: number | string,
+  tag?: string,
+  startdate?: string | number,
+  duedate?: string | number,
+  duedatemod?: number,
+  starttime?: number,
+  duetime?: number,
+  remind?: number,
+  repeat?: string,
+  status?: number,
+  star?: boolean | 0 | 1,
+  priority?: number,
+  length?: number,
+  note?: string,
+  parent?: number | string,
+  completed?: string | number,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  modified?: number | string | null,
+  completed?: number | string | null,
+  folder?: number | string | null,
+  context?: number | string | null,
+  goal?: number | string | null,
+  location?: number | string | null,
+  tag?: string | null,
+  startdate?: number | string | null,
+  duedate?: number | string | null,
+  starttime?: number | string | null,
+  duetime?: number | string | null,
+  repeat?: string | null,
+  status?: number | string | null,
+  star?: number | string | null,
+  priority?: number | string | null,
+  length?: number | string | null,
+  note?: string | null,
+  parent?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`tasks.delete`
+
+Delete tasks for good. You can send 50 at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.toodledo.api.tasks.delete({
+	tasks: [1234, 1235],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`tasks.list`
+
+List tasks. Set comp to 0 for open ones or 1 for finished ones, and after to a time for what changed since. You get up to 1,000 at a time. Raise start by num to read more.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.tasks.list({
+	after: 1234567890,
+	comp: 0,
+	fields: ['folder', 'star', 'priority'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `number` | No | — |
+| `after` | `number` | No | — |
+| `id` | `number \| string` | No | — |
+| `start` | `number` | No | — |
+| `num` | `number` | No | — |
+| `comp` | `-1 \| 0 \| 1` | No | — |
+| `fields` | `(folder \| context \| goal \| location \| tag \| startdate \| duedate \| duedatemod \| starttime \| duetime \| remind \| repeat \| status \| star \| priority \| length \| timer \| added \| note \| parent \| children \| order \| previous \| attachment \| shared \| addedby \| via)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  modified?: number | string | null,
+  completed?: number | string | null,
+  folder?: number | string | null,
+  context?: number | string | null,
+  goal?: number | string | null,
+  location?: number | string | null,
+  tag?: string | null,
+  startdate?: number | string | null,
+  duedate?: number | string | null,
+  starttime?: number | string | null,
+  duetime?: number | string | null,
+  repeat?: string | null,
+  status?: number | string | null,
+  star?: number | string | null,
+  priority?: number | string | null,
+  length?: number | string | null,
+  note?: string | null,
+  parent?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDeleted
+
+`tasks.listDeleted`
+
+List the IDs of tasks deleted since a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.tasks.listDeleted({ after: 1234567890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number | string,
+  deleted?: number | string,
+  stamp?: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listSavedSearches
+
+`tasks.listSavedSearches`
+
+List the searches you saved in Toodledo, with their rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.toodledo.api.tasks.listSavedSearches({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  bool?: string | null,
+  search?: Record<string, JsonValue[]> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`tasks.update`
+
+Edit tasks. Fields left out keep their values. To finish one, set completed, and set reschedule so that a repeating task moves to its next date. You can send 50 at once. The reply lists what was saved and what was not.
+
+**Risk:** `write`
+
+```ts
+await corsair.toodledo.api.tasks.update({
+	tasks: [{ id: 1234, title: 'My Task' }, { id: 1235, title: 'Another Task', star: 1 }],
+	fields: ['folder', 'star'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[]` | Yes | — |
+| `fields` | `(folder \| context \| goal \| location \| tag \| startdate \| duedate \| duedatemod \| starttime \| duetime \| remind \| repeat \| status \| star \| priority \| length \| timer \| added \| note \| parent \| children \| order \| previous \| attachment \| shared \| addedby \| via)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id: number | string,
+  title?: string,
+  folder?: number | string,
+  context?: number | string,
+  goal?: number | string,
+  location?: number | string,
+  tag?: string,
+  startdate?: string | number,
+  duedate?: string | number,
+  duedatemod?: number,
+  starttime?: number,
+  duetime?: number,
+  remind?: number,
+  repeat?: string,
+  status?: number,
+  star?: boolean | 0 | 1,
+  priority?: number,
+  length?: number,
+  note?: string,
+  parent?: number | string,
+  completed?: string | number,
+  reschedule?: boolean | 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `object[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="done full type">
+
+```text
+{
+  id: number | string,
+  title?: string | null,
+  modified?: number | string | null,
+  completed?: number | string | null,
+  folder?: number | string | null,
+  context?: number | string | null,
+  goal?: number | string | null,
+  location?: number | string | null,
+  tag?: string | null,
+  startdate?: number | string | null,
+  duedate?: number | string | null,
+  starttime?: number | string | null,
+  duetime?: number | string | null,
+  repeat?: string | null,
+  status?: number | string | null,
+  star?: number | string | null,
+  priority?: number | string | null,
+  length?: number | string | null,
+  note?: string | null,
+  parent?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  code: number,
+  reason: string,
+  ref?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,262 @@
+displayName: Toodledo
+domain: toodledo.com
+description: Manage tasks, notes, outlines, custom lists, folders, contexts, goals and locations in Toodledo.
+category: projects
+docsUrl: https://api.toodledo.com/3/index.php
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: Register an app for free at api.toodledo.com/3/account/doc_register.php with the redirect URL shown here. Copy its client ID and secret.
+  managed: One-click sign-in needs a Corsair app registered with Toodledo. Use your own app until Hub offers it.
+overviewNote: 'Register an app for free on [Toodledo''s API page](https://api.toodledo.com/3/account/doc_register.php), with the redirect URL Corsair shows you. Save the client
+  ID and secret, then sign in. Corsair renews the sign-in by itself. If nobody uses it for 30 days, Toodledo ends it and you sign in again.
+
+
+  `tasks.list` returns the common fields of a task. Name others in `fields`. Folder, context, goal and location are IDs from `folders.list`, `contexts.list`, `goals.list` and
+  `locations.list`.
+
+
+  Give due and start dates as `YYYY-MM-DD`. The other times are Unix seconds, and `after` finds what changed since one of them. Toodledo stores times of day without a time
+  zone.
+
+
+  You can add, edit or delete 50 records in one call. The answer has `done` with what was saved and `failed` with the reason for each one that wasn''t.
+
+
+  Outlines, lists and rows have a `version`. Read the record first and send its version with your edit. Toodledo refuses an edit of an older version.
+
+
+  Toodledo allows 100 calls with one token and 10 new tokens an hour. When a token is used up, Corsair gets a new one and sends the call again. Subtasks need a paid Toodledo
+  plan.
+
+
+  Sharing tasks and reading collaborators are left out, because Toodledo''s terms don''t let an app pass on other people''s contact details. Toodledo has no webhooks.'
+examples:
+  read:
+    path: account.get
+    title: Read your account, with the time each section last changed
+    args: {}
+  write:
+    path: tasks.create
+    title: Add tasks
+    args:
+      tasks:
+      - title: My Task
+      - title: Another
+        star: 1
+        ref: '98765'
+      fields:
+      - folder
+      - star
+apiExamples:
+  tasks.list:
+    args:
+      after: 1234567890
+      comp: 0
+      fields:
+      - folder
+      - star
+      - priority
+  tasks.listDeleted:
+    args:
+      after: 1234567890
+  tasks.create:
+    args:
+      tasks:
+      - title: My Task
+      - title: Another
+        star: 1
+        ref: '98765'
+      fields:
+      - folder
+      - star
+  tasks.update:
+    args:
+      tasks:
+      - id: 1234
+        title: My Task
+      - id: 1235
+        title: Another Task
+        star: 1
+      fields:
+      - folder
+      - star
+  tasks.delete:
+    args:
+      tasks:
+      - 1234
+      - 1235
+  folders.create:
+    args:
+      name: MyFolder
+  folders.update:
+    args:
+      id: 12345
+      name: MyFolder
+  folders.setPrivate:
+    args:
+      id: 12345
+      private: true
+  folders.delete:
+    args:
+      id: 12345
+  contexts.create:
+    args:
+      name: MyContext
+  contexts.update:
+    args:
+      id: 12345
+      name: MyContext
+  contexts.setPrivate:
+    args:
+      id: 12345
+      private: true
+  contexts.delete:
+    args:
+      id: 12345
+  goals.create:
+    args:
+      name: MyGoal
+  goals.update:
+    args:
+      id: 12345
+      name: MyGoal
+  goals.setPrivate:
+    args:
+      id: 12345
+      private: true
+  goals.delete:
+    args:
+      id: 12345
+  locations.create:
+    args:
+      name: MyLocation
+      lat: 45.678
+      lon: -123.456
+  locations.update:
+    args:
+      id: 12345
+      name: MyLocation
+  locations.delete:
+    args:
+      id: 12345
+  notes.list:
+    args:
+      after: 1234567890
+  notes.listDeleted:
+    args:
+      after: 1234567890
+  notes.create:
+    args:
+      notes:
+      - title: My Ideas
+      - title: Favorite Movies
+        folder: 123
+        text: Star Wars
+        ref: '98765'
+  notes.update:
+    args:
+      notes:
+      - id: 1234
+        title: My Note
+  notes.delete:
+    args:
+      notes:
+      - 1234
+      - 1235
+  outlines.list:
+    args:
+      after: 1234567890
+  outlines.listDeleted:
+    args:
+      after: 1234567890
+  outlines.create:
+    args:
+      outlines:
+      - title: New Outline
+        ref: '123456'
+  outlines.update:
+    args:
+      outlines:
+      - id: 52ab70f7f143149317ef5d38
+        title: Edited Outline
+        version: '2'
+  outlines.replaceNodes:
+    args:
+      outlines:
+      - id: 52ab6aa8c725c1ac008b46c4
+        version: 2
+        outline:
+          children:
+          - content: 'Node #1'
+            position: 1
+            checked: true
+            children: []
+  outlines.delete:
+    args:
+      outlines:
+      - 1234abc
+      - 1235def
+  lists.list:
+    args:
+      after: 1234567890
+  lists.listDeleted:
+    args:
+      after: 1234567890
+  lists.create:
+    args:
+      lists:
+      - title: New List
+        ref: '123456'
+  lists.update:
+    args:
+      lists:
+      - id: 52ab70f7f143149317ef5d38
+        title: Edited List
+        version: '2'
+  lists.setColumns:
+    args:
+      lists:
+      - id: 52ab70f7f143149317ef5d38
+        version: 2
+        cols:
+        - id: 1
+          title: Title
+          type: 19
+        - title: Done
+          type: 1
+  lists.delete:
+    args:
+      lists:
+      - 1234abc
+      - 1235def
+  rows.list:
+    args:
+      list: abcdef1234567890
+      after: 1234567890
+  rows.listDeleted:
+    args:
+      list: abcdef123
+      after: 1234567890
+  rows.create:
+    args:
+      rows:
+      - list: abcdef1234567890
+        cells:
+          c1: MyText
+        ref: '123456'
+  rows.update:
+    args:
+      rows:
+      - id: 52ab70f7f143149317ef5d38
+        list: abcdef1234567890
+        version: '2'
+        cells:
+          c1: mydata
+          c2: 100
+  rows.delete:
+    args:
+      rows:
+      - list: 1234abc
+        row: abcde123
+      - list: 1234abc
+        row: 1235def
