@@ -480,6 +480,7 @@ export const BaseProviders = [
 	'dropboxsign',
 	'dropcontact',
 	'dropleads',
+	'drupal',
 	'dub',
 	'duffel',
 	'dungeonfighteronline',
@@ -691,6 +692,7 @@ export const BaseProviders = [
 	'gorgias',
 	'gosquared',
 	'gotomeeting',
+	'govee',
 	'gradium',
 	'grafana',
 	'grain',
@@ -734,8 +736,10 @@ export const BaseProviders = [
 	'here',
 	'heroku',
 	'hetzner',
+	'aiven',
 	'bitrise',
 	'ovhcloud',
+	'strapi',
 	'unifi',
 	'hevy',
 	'heypocket',
@@ -2250,6 +2254,7 @@ export const ProviderDisplayNames = {
 	dropboxsign: 'Dropbox Sign',
 	dropcontact: 'Dropcontact',
 	dropleads: 'DropLeads',
+	drupal: 'Drupal',
 	dub: 'Dub',
 	duffel: 'Duffel',
 	dungeonfighteronline: 'Dungeon Fighter Online',
@@ -2461,6 +2466,7 @@ export const ProviderDisplayNames = {
 	gorgias: 'Gorgias',
 	gosquared: 'GoSquared',
 	gotomeeting: 'GoTo Meeting',
+	govee: 'Govee',
 	gradium: 'Gradium',
 	grafana: 'Grafana',
 	grain: 'Grain',
@@ -2504,8 +2510,10 @@ export const ProviderDisplayNames = {
 	here: 'HERE',
 	heroku: 'Heroku',
 	hetzner: 'Hetzner Cloud',
+	aiven: 'Aiven',
 	bitrise: 'Bitrise',
 	ovhcloud: 'OVHcloud',
+	strapi: 'Strapi',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -4027,6 +4035,7 @@ export type AllProviders =
 	| 'dropboxsign'
 	| 'dropcontact'
 	| 'dropleads'
+	| 'drupal'
 	| 'dub'
 	| 'duffel'
 	| 'dungeonfighteronline'
@@ -4238,6 +4247,7 @@ export type AllProviders =
 	| 'gorgias'
 	| 'gosquared'
 	| 'gotomeeting'
+	| 'govee'
 	| 'gradium'
 	| 'grafana'
 	| 'grain'
@@ -4281,8 +4291,10 @@ export type AllProviders =
 	| 'here'
 	| 'heroku'
 	| 'hetzner'
+	| 'aiven'
 	| 'bitrise'
 	| 'ovhcloud'
+	| 'strapi'
 	| 'unifi'
 	| 'hevy'
 	| 'hex'

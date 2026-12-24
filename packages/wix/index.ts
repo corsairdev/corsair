@@ -35,10 +35,15 @@ export type WixPluginOptions = {
 
 export type WixContext = CorsairPluginContext<
 	typeof WixSchema,
-	WixPluginOptions
+	WixPluginOptions,
+	undefined,
+	typeof wixAuthConfig
 >;
 
-export type WixKeyBuilderContext = KeyBuilderContext<WixPluginOptions>;
+export type WixKeyBuilderContext = KeyBuilderContext<
+	WixPluginOptions,
+	typeof wixAuthConfig
+>;
 
 export type WixBoundEndpoints = BindEndpoints<typeof wixEndpointsNested>;
 
@@ -46,7 +51,8 @@ const defaultAuthType: AuthTypes = 'oauth_2' as const;
 
 export const wixAuthConfig = {
 	api_key: {
-		account: ['tenant_external_id'] as const,
+		// Wix takes an API key only with the site it is for, on every call.
+		account: ['tenant_external_id', 'site_id'] as const,
 	},
 	oauth_2: {
 		account: ['tenant_external_id'] as const,
