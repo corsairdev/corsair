@@ -182,6 +182,36 @@ describe('videos.waitForVideo', () => {
 		expect(Date.now() - started).toBeLessThan(2_000);
 	});
 
+	it('gives up in time when a reply starts and then stalls', async () => {
+		const stalled = (signal?: AbortSignal | null) =>
+			new Response(
+				new ReadableStream({
+					start(controller) {
+						controller.enqueue(new TextEncoder().encode('{"state":'));
+						signal?.addEventListener('abort', () =>
+							controller.error(signal.reason),
+						);
+					},
+				}),
+				{ headers: { 'content-type': 'application/json' } },
+			);
+		for (const stallsOn of ['/interactions/', '/files/']) {
+			jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+			jest
+				.spyOn(globalThis, 'fetch')
+				.mockImplementation(async (url, init) =>
+					String(url).includes(stallsOn)
+						? stalled(init?.signal)
+						: Response.json(withVideo({ uri: 'files/f-1:download' })),
+				);
+			const { api } = createCorsair({ plugins: [gemini({ key: 'k' })] }).gemini;
+			expect(
+				await api.videos.waitForVideo({ ...input, timeoutMs: 80 }),
+			).toEqual({ interactionId: ID, done: false });
+			jest.restoreAllMocks();
+		}
+	});
+
 	it('gives up with done false, and says why a generation failed', async () => {
 		const slow = geminiWith(() => running);
 		expect(

@@ -96,6 +96,8 @@ export async function makeGeminiRequest<T>(
 			body: hasBody ? body : undefined,
 			mediaType: 'application/json; charset=utf-8',
 			query,
+			// Without it, core answers undefined for a reply cut off halfway.
+			requireJsonResponse: true,
 		},
 		options.timeoutMs ?? (hasBody ? GENERATE_TIMEOUT_MS : READ_TIMEOUT_MS),
 	);

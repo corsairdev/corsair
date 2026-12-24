@@ -155,9 +155,6 @@ export const getVideosOperation: GeminiEndpoints['getVideosOperation'] = async (
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const timedOut = (error: unknown): boolean =>
-	error instanceof GeminiAPIError && error.code === 'TimeoutError';
-
 /**
  * The video's bytes, from the interaction or from the file its uri points at,
  * which is ready once ACTIVE. Undefined when the time ran out first.
@@ -251,8 +248,11 @@ export const waitForVideo: GeminiEndpoints['waitForVideo'] = async (
 	try {
 		result = await waitOnce(interactionId, ctx.key, pollIntervalMs, left);
 	} catch (error) {
-		// The render goes on at Google: the same id can be waited for again.
-		if (!timedOut(error)) throw error;
+		// Out of time: the render goes on at Google, and the same id can be waited
+		// for again. Told by the clock, because a reply cut off halfway fails as
+		// bad JSON, not as a timeout.
+		if (!(error instanceof GeminiAPIError) || Date.now() < deadline)
+			throw error;
 		result = { interactionId, done: false };
 	}
 
