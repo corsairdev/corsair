@@ -1108,6 +1108,12 @@ export const hotmartEndpointInputSchemas = {
 			})
 			.describe('Makes the link sell a subscription')
 			.optional(),
+		is_future_billing_allowed: z
+			.boolean()
+			.describe(
+				'true sends a payment token after the purchase, so you can charge this buyer again later. Default: false',
+			)
+			.optional(),
 	}),
 	'paymentLinks.addOffer': z.strictObject({
 		payment_link_ucode: segment.describe(

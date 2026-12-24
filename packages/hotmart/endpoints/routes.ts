@@ -313,7 +313,7 @@ export const routes = {
 		path: '/products/api/v1/product/{product_id}/coupon',
 		riskLevel: 'destructive',
 		description:
-			'Create a coupon buyers can use. discount is a share, so 0.2 takes 20% off. Add offer_ids to limit it, or affiliate to share it with one affiliate.',
+			"Create a coupon buyers can use. It doesn't work for subscription products. discount is a share, so 0.2 takes 20% off. Add offer_ids to limit it, or affiliate to share it with one affiliate.",
 		query: [],
 		empty: true,
 	},
@@ -369,7 +369,7 @@ export const routes = {
 		path: '/payments/api/v1/link',
 		riskLevel: 'destructive',
 		description:
-			"Create a payment link: a live checkout anyone with the address can pay on, once or as a subscription. By default Hotmart doesn't email these buyers.",
+			"Create a payment link: a live checkout anyone with the address can pay on, once or as a subscription. By default Hotmart doesn't email these buyers. For later charges with paymentLinks.chargeOffer or chargeAmount, set is_future_billing_allowed and link_callback_url: Hotmart sends the token there.",
 		query: [],
 	},
 	'paymentLinks.addOffer': {

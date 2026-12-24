@@ -71,7 +71,7 @@ await corsair.hotmart.api.account.me({});
 
 `coupons.create`
 
-Create a coupon buyers can use. discount is a share, so 0.2 takes 20% off. Add offer_ids to limit it, or affiliate to share it with one affiliate.
+Create a coupon buyers can use. It doesn't work for subscription products. discount is a share, so 0.2 takes 20% off. Add offer_ids to limit it, or affiliate to share it with one affiliate.
 
 **Risk:** `destructive`
 
@@ -560,7 +560,7 @@ await corsair.hotmart.api.paymentLinks.chargeOffer({ token: 'f9ff1f36-ce3f-40e5-
 
 `paymentLinks.create`
 
-Create a payment link: a live checkout anyone with the address can pay on, once or as a subscription. By default Hotmart doesn't email these buyers.
+Create a payment link: a live checkout anyone with the address can pay on, once or as a subscription. By default Hotmart doesn't email these buyers. For later charges with paymentLinks.chargeOffer or chargeAmount, set is_future_billing_allowed and link_callback_url: Hotmart sends the token there.
 
 **Risk:** `destructive`
 
@@ -583,6 +583,7 @@ await corsair.hotmart.api.paymentLinks.create({
 | `checkout_configuration` | `object` | No | Where you define various checkout settings, such as available payment methods, thank you page redirect (coming soon), form fields (coming soon) etc. |
 | `link_configuration` | `object` | No | Where you define the callback URLs to receive payment link notifications. |
 | `subscription` | `object` | No | Makes the link sell a subscription |
+| `is_future_billing_allowed` | `boolean` | No | true sends a payment token after the purchase, so you can charge this buyer again later. Default: false |
 
 <AccordionGroup>
 <Accordion title="checkout_configuration full type">

@@ -13,7 +13,7 @@ pnpm add @corsair-dev/hotmart
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `account.me` | `hotmart.api.account.me` | `read` | Get your own Hotmart profile: name, email, phone, address, time zone and commission currency. |
-| `coupons.create` | `hotmart.api.coupons.create` | `destructive` | Create a coupon buyers can use. discount is a share, so 0.2 takes 20% off. Add offer_ids to limit it, or affiliate to share it with one affiliate. |
+| `coupons.create` | `hotmart.api.coupons.create` | `destructive` | Create a coupon buyers can use. It doesn't work for subscription products. discount is a share, so 0.2 takes 20% off. Add offer_ids to limit it, or affiliate to share it with one affiliate. |
 | `coupons.delete` | `hotmart.api.coupons.delete` | `destructive` | Delete a coupon, so its code stops working. Find its ID with coupons.list. |
 | `coupons.list` | `hotmart.api.coupons.list` | `read` | List a product's coupons, or find one by its code. |
 | `installments.negotiate` | `hotmart.api.installments.negotiate` | `destructive` | Create a Pix or bank slip a buyer can use to pay overdue instalments, with an optional discount. Hotmart returns the payment code; it doesn't say it contacts the buyer. Hotmart Club subscriptions allow only the latest instalment, others up to five. |
@@ -23,7 +23,7 @@ pnpm add @corsair-dev/hotmart
 | `paymentLinks.addPlan` | `hotmart.api.paymentLinks.addPlan` | `destructive` | Add another subscription plan to a payment link, with an optional trial. |
 | `paymentLinks.chargeAmount` | `hotmart.api.paymentLinks.chargeAmount` | `destructive` | Charge a customer's saved payment details for an amount. The payment runs in the background, so check it with sales.list or a webhook. |
 | `paymentLinks.chargeOffer` | `hotmart.api.paymentLinks.chargeOffer` | `destructive` | Charge a customer's saved payment details for an offer. The payment runs in the background, so check it with sales.list or a webhook. |
-| `paymentLinks.create` | `hotmart.api.paymentLinks.create` | `destructive` | Create a payment link: a live checkout anyone with the address can pay on, once or as a subscription. By default Hotmart doesn't email these buyers. |
+| `paymentLinks.create` | `hotmart.api.paymentLinks.create` | `destructive` | Create a payment link: a live checkout anyone with the address can pay on, once or as a subscription. By default Hotmart doesn't email these buyers. For later charges with paymentLinks.chargeOffer or chargeAmount, set is_future_billing_allowed and link_callback_url: Hotmart sends the token there. |
 | `paymentLinks.list` | `hotmart.api.paymentLinks.list` | `read` | List your payment links and their addresses. |
 | `products.list` | `hotmart.api.products.list` | `read` | List your products with their ID, ucode, status and format. |
 | `products.listOffers` | `hotmart.api.products.listOffers` | `read` | List a product's offers with price, code and checkout link. |
