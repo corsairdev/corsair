@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { parse } from './client';
 import { endpointMeta } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import type { workizEndpointSchemas } from './index';
@@ -118,29 +119,42 @@ it('refuses credentials for other accounts, tenants and older SDKs', async () =>
 		),
 	).rejects.toThrow();
 });
-it('uploads a file as multipart without a JSON content type', async () => {
-	mock.mockResolvedValueOnce(
-		Response.json(
-			[{ id: 'FLE-1', name: 'a.txt', fileUrl: 'https://example.com/a.txt' }],
-			{ status: 201 },
-		),
-	);
-	expect(
-		await call('jobs.attachFile', {
-			id: 'JOB-1',
-			file: { url: 'data:text/plain;base64,aGVsbG8=', filename: 'a.txt' },
-		}),
-	).toEqual([
-		{ id: 'FLE-1', name: 'a.txt', fileUrl: 'https://example.com/a.txt' },
-	]);
-	const [url, init] = mock.mock.calls[0]!;
-	expect(String(url)).toBe(
-		'https://api.workiz.com/crm/api/v2/jobs/JOB-1/attachments',
-	);
-	expect(new Headers(init!.headers).get('content-type')).toBeNull();
-	const file = (init!.body as FormData).get('files') as File;
-	expect([file.name, await file.text()]).toEqual(['a.txt', 'hello']);
-});
+it.each([
+	['jobs', 'JOB-1'],
+	['leads', 'LD-1'],
+	['invoices', 'INV-1'],
+	['estimates', 'EST-1'],
+])(
+	'uploads a file to %s as multipart without a JSON content type',
+	async (group, id) => {
+		mock.mockResolvedValueOnce(
+			Response.json(
+				[{ id: 'FLE-1', name: 'a.txt', fileUrl: 'https://example.com/a.txt' }],
+				{ status: 201 },
+			),
+		);
+		expect(
+			await call(group + '.attachFile', {
+				id,
+				file: { url: 'data:text/plain;base64,aGVsbG8=', filename: 'a.txt' },
+			}),
+		).toEqual([
+			{ id: 'FLE-1', name: 'a.txt', fileUrl: 'https://example.com/a.txt' },
+		]);
+		const [url, init] = mock.mock.calls[0]!;
+		expect(String(url)).toBe(
+			'https://api.workiz.com/crm/api/v2/' + group + '/' + id + '/attachments',
+		);
+		expect(init!.method).toBe('POST');
+		expect(
+			endpointMeta[(group + '.attachFile') as keyof typeof endpointMeta]
+				.riskLevel,
+		).toBe('write');
+		expect(new Headers(init!.headers).get('content-type')).toBeNull();
+		const file = (init!.body as FormData).get('files') as File;
+		expect([file.name, await file.text()]).toEqual(['a.txt', 'hello']);
+	},
+);
 it('keeps the risky choices out of the plain updates', async () => {
 	for (const [id, args] of [
 		['jobs.update', { id: 'JOB-1', body: { tags: [] } }],
@@ -161,4 +175,34 @@ it('says what a refused token means and hides the reply', async () => {
 	expect(e).toMatchObject({ status: 403 });
 	expect(String(e)).toMatch(/add-on/);
 	expect(String(e)).not.toContain('private words');
+});
+it('takes a lead status of your own', async () => {
+	const c = wire.find((w) => w.id === 'leads.update')!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call('leads.update', { ...c.args, body: { status: 'Submitted' } });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]!.body))).toEqual({
+		status: 'Submitted',
+	});
+});
+it('reads long decimals and long ids in one reply', () => {
+	const note = 'a "9007199254740993" \\ 1';
+	expect(
+		parse(
+			'{"lat":0.123456789012345678,"far":-1.5e300,"id":9007199254740993,"note":' +
+				JSON.stringify(note) +
+				'}',
+		),
+	).toEqual({
+		lat: 0.123456789012345678,
+		far: -1.5e300,
+		id: '9007199254740993',
+		note,
+	});
+});
+it('does not turn a finished change into an error when no reply is documented', async () => {
+	const c = wire.find((w) => w.id === 'jobTypes.disable')!;
+	for (const body of ['{"status":0,"message":"OK"}', 'OK', '']) {
+		mock.mockResolvedValueOnce(new Response(body));
+		expect(await call(c.id, c.args)).toBeNull();
+	}
 });

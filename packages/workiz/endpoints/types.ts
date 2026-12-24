@@ -2637,13 +2637,9 @@ export const workizEndpointInputSchemas = {
 		order: z.enum(['ASC', 'DESC']).optional().describe('The sort direction.'),
 	}),
 	'tasks.create': z.strictObject({ body: createTaskV2DtoInput }),
-	'tasks.get': z.strictObject({
-		id: id,
-		taskId: id.describe('The task ID (prefix TSK-).'),
-	}),
+	'tasks.get': z.strictObject({ id: id }),
 	'tasks.update': z.strictObject({
 		id: id,
-		taskId: id.describe('The task ID (prefix TSK-).'),
 		body: z.strictObject({
 			status: z
 				.enum(['Done', 'Open'])
@@ -2672,10 +2668,7 @@ export const workizEndpointInputSchemas = {
 				.describe('Array of tech IDs assigned to the task (prefix USR-).'),
 		}),
 	}),
-	'tasks.delete': z.strictObject({
-		id: id,
-		taskId: id.describe('The task ID (prefix TSK-).'),
-	}),
+	'tasks.delete': z.strictObject({ id: id }),
 	'tasks.addTag': z.strictObject({
 		taskId: id.describe('The task ID (prefix TSK-).'),
 		body: addTaskTagV2DtoInput,
@@ -3209,16 +3202,11 @@ export const workizEndpointInputSchemas = {
 		id: id.describe('The lead ID (prefix LD-).'),
 		body: z.strictObject({
 			status: z
-				.enum([
-					'new',
-					'scheduled',
-					'in progress',
-					'estimated',
-					'approved',
-					'and any user-defined status',
-				])
+				.string()
 				.optional()
-				.describe('The status of the lead.'),
+				.describe(
+					'new, scheduled, in progress, estimated, approved, or a status of your own from leadStatuses.list.',
+				),
 			date: z
 				.string()
 				.optional()

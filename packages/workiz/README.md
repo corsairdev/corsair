@@ -194,7 +194,7 @@ pnpm add @corsair-dev/workiz
 
 ## Auth
 
-In Workiz, add the Developer API from the Feature Center, open its settings and copy the API token. API access comes with the Standard plan and above.
+In Workiz, turn on the Developer API in the Feature Center. Then choose your profile icon, Settings, Integrations and Developer, open the v2 tab and copy the API token. API access comes with the Standard plan and above.
 
 ## Webhooks
 
