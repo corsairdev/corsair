@@ -13,6 +13,7 @@ export const routes = {
 	'recordings.getImportStatus': {
 		method: 'GET',
 		path: '/import/{import_id}/status',
+		mixed: true,
 		riskLevel: 'read',
 		description:
 			'See how an import is going: uploading, processing, ready or failed. When it is ready, meeting_id opens it with meetings.get.',

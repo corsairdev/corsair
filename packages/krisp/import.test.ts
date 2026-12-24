@@ -78,7 +78,7 @@ it('says to check the import when the upload got no clear answer', async () => {
 it('downloads a recording over HTTPS only', async () => {
 	await expect(
 		app.krisp.api.recordings.import({ file: 'http://example.org/call.mp3' }),
-	).rejects.toThrow();
+	).rejects.toThrow(/https/i);
 	expect(mock).not.toHaveBeenCalled();
 });
 
