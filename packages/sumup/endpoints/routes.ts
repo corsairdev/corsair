@@ -406,7 +406,7 @@ export const routes = {
 		path: '/v0.1/merchants/{merchant_code}/readers/{reader_id}/terminate',
 		query: [],
 		description:
-			'Request cancellation of the current reader checkout. Check readers.getCheckout for the final payment outcome. OAuth requires readers.write.',
+			'Request cancellation of whatever checkout is on the reader when this runs. SumUp takes no checkout ID, so after a delay it can be a later customer\u2019s payment. Check readers.status first. Check readers.getCheckout for the final payment outcome. OAuth requires readers.write.',
 		riskLevel: 'destructive',
 	},
 	'readers.getCheckout': {
