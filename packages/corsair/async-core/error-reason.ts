@@ -74,33 +74,49 @@ export function cleanReason(
 	return line.length > max ? `${line.slice(0, max - 1)}…` : line;
 }
 
-// Rails-style field errors: `{"errors": {"title": ["is too long"]}}` reads
-// "title is too long". A plain list of strings is joined. At most five fields.
-const fieldErrors = (errors: unknown): string | undefined => {
-	if (Array.isArray(errors)) return asText(errors);
-	if (!isFields(errors)) return undefined;
-	const parts: string[] = [];
-	for (const [field, value] of Object.entries(errors).slice(0, 5)) {
-		const text = asText(value);
-		if (text) parts.push(`${field} ${text.replace(/; /g, ', ')}`);
-	}
-	return parts.length > 0 ? parts.join('; ') : undefined;
+// One entry of a provider's error list: its own words, or a field with a code
+// the way GitHub sends it, "title missing_field". The entry is unknown because
+// it comes straight from a provider's error body, as do the values below.
+const entryText = (entry: unknown): string | undefined => {
+	if (!isFields(entry)) return asText(entry);
+	const own =
+		asText(entry.message) ?? asText(entry.detail) ?? asText(entry.title);
+	if (own) return own;
+	const field = asText(entry.field);
+	const code = asCode(entry.code);
+	return field && code ? `${field} ${code}` : undefined;
 };
 
-// PagerDuty's message only names the kind of problem ("Arguments Caused
-// Error"); what is wrong is in the list of strings next to it. Both are
-// unknown because they come straight from a provider's error body.
+// The entries of an `errors` list, or of field errors: Rails'
+// `{"title": ["is too long"]}` reads "title is too long". A text that already
+// names its field ("The email field is required") is kept as it is.
+const errorEntries = (errors: unknown): string[] => {
+	if (Array.isArray(errors)) {
+		return errors.slice(0, 20).flatMap((entry) => entryText(entry) ?? []);
+	}
+	if (!isFields(errors)) return [];
+	return Object.entries(errors)
+		.slice(0, 5)
+		.flatMap(([field, value]) => {
+			const text = entryText(value)?.replace(/; /g, ', ');
+			if (!text) return [];
+			const name = field.replace(/_/g, ' ').toLowerCase();
+			return text.toLowerCase().includes(name) ? text : `${field} ${text}`;
+		});
+};
+
+// A message often names only the kind of problem ("Arguments Caused Error",
+// "Validation Failed"); what is wrong is in the list next to it.
 const withDetails = (message: unknown, errors: unknown): string | undefined => {
 	const text = asText(message);
-	if (!text || !Array.isArray(errors)) return text;
-	const details = asText([
-		...new Set(
-			errors.filter((item) => typeof item === 'string' && item.trim() !== text),
-		),
-	]);
+	if (!text) return undefined;
+	const details = [...new Set(errorEntries(errors))].filter(
+		(entry) => entry !== text,
+	);
+	if (details.length === 0) return text;
 	// Not a colon: redaction would read "Invalid API key: token: abc" as a key
 	// whose value is "token:", and leave abc.
-	return details ? `${text}; ${details}` : text;
+	return `${text}${/[.!?]$/.test(text) ? ' ' : '; '}${details.join('; ')}`;
 };
 
 /**
@@ -108,15 +124,16 @@ const withDetails = (message: unknown, errors: unknown): string | undefined => {
  * body: what a status word can never say ("insufficient balance", "Resource
  * not accessible by integration", "Gmail API has not been used in project …").
  *
- * Reads, in order: `error.message` (Google, Microsoft Graph, Stripe, Kalshi)
- * with the strings in `error.errors` after it (PagerDuty), `message`,
- * `error_description` (OAuth), a string `error`, `error.detail` and `detail`
- * (Brave, RFC 7807), `errors[0].message` (GraphQL, GitHub), `title`,
- * Rails-style `errors` (`{"title": ["is too long"]}` or a list of strings),
- * then a plain-text body. When the object the reason came from also has a
- * string `code`, or an OAuth body has a code-shaped `error` next to its
- * description, the code follows in brackets: `insufficient balance
- * (insufficient_balance)`.
+ * Reads, in order: `error.message` (Google, Microsoft Graph, Stripe, Kalshi,
+ * PagerDuty), `message` (GitHub, Laravel), `error_description` (OAuth), a
+ * string `error`, `error.detail` and `detail` (Brave, RFC 7807),
+ * `errors[0].message` (GraphQL), `title` (ASP.NET), then `errors` alone, as a
+ * list or as Rails-style fields (`{"title": ["is too long"]}`), then a
+ * plain-text body. The entries of an `errors` next to a message, detail or
+ * title follow it, without the ones that repeat it. When the object the reason
+ * came from also has a string `code`, or an OAuth body has a code-shaped
+ * `error` next to its description, the code follows in brackets: `insufficient
+ * balance (insufficient_balance)`.
  *
  * The result is one line, at most MAX_REASON_LENGTH characters, with email
  * addresses, key-like values and `knownSecrets` (the call's own key or token,
@@ -142,14 +159,14 @@ export function providerReason(
 
 	const candidates: Array<[unknown, Fields | undefined]> = [
 		[withDetails(nested?.message, nested?.errors), nested],
-		[body.message, body],
+		[withDetails(body.message, body.errors), body],
 		[body.error_description, body],
 		[body.error, body],
 		[nested?.detail, nested],
-		[body.detail, body],
+		[withDetails(body.detail, body.errors), body],
 		[firstError?.message, firstError],
-		[body.title, body],
-		[fieldErrors(body.errors), undefined],
+		[withDetails(body.title, body.errors), body],
+		[errorEntries(body.errors), undefined],
 	];
 
 	for (const [value, holder] of candidates) {

@@ -414,6 +414,77 @@ describe('providerReason', () => {
 			'Invalid API key; Expired in May',
 		],
 		[{ error: { message: 'Not Found', errors: [] } }, 'Not Found'],
+		// GitHub: a field with a code, or the entry's own message.
+		[
+			{
+				message: 'Validation Failed',
+				errors: [{ resource: 'Issue', field: 'title', code: 'missing_field' }],
+			},
+			'Validation Failed; title missing_field',
+		],
+		[
+			{
+				message: 'Validation Failed',
+				errors: [
+					{
+						resource: 'PullRequest',
+						code: 'custom',
+						message: 'A pull request already exists for acme:fix.',
+					},
+				],
+			},
+			'Validation Failed; A pull request already exists for acme:fix.',
+		],
+		// Laravel: the text already names its field.
+		[
+			{
+				message: 'The given data was invalid.',
+				errors: { email: ['The email field is required.'] },
+			},
+			'The given data was invalid. The email field is required.',
+		],
+		// ASP.NET problem details.
+		[
+			{
+				title: 'One or more validation errors occurred.',
+				status: 400,
+				errors: { Name: ['must not be empty'] },
+			},
+			'One or more validation errors occurred. Name must not be empty',
+		],
+		[
+			{ message: 'Validation error', errors: ['name is required'] },
+			'Validation error; name is required',
+		],
+		// JSON:API, with no message above the list.
+		[
+			{
+				errors: [{ status: '422', title: 'Invalid', detail: 'Name is taken' }],
+			},
+			'Name is taken',
+		],
+		// Mongoose keeps an object per field.
+		[
+			{ message: 'Validation failed', errors: { age: { message: 'too low' } } },
+			'Validation failed; age too low',
+		],
+		// Google repeats its message in the list.
+		[
+			{
+				error: {
+					message: 'Invalid value',
+					errors: [{ message: 'Invalid value', reason: 'invalid' }],
+				},
+			},
+			'Invalid value',
+		],
+		[
+			{
+				message: 'Invalid API key:',
+				errors: { token: ['token: opaque-value'] },
+			},
+			'Invalid API key [redacted] token [redacted]',
+		],
 		[
 			{ error: { message: 'Not Found', errors: ['Not Found', 'Not Found'] } },
 			'Not Found',
