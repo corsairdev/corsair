@@ -257,8 +257,12 @@ export const matrixEndpointInputSchemas = {
 				z.strictObject({
 					type: z
 						.string()
-						.regex(/^(?!m\.room\.(?:member|third_party_invite)$)/)
-						.describe('Name of the setting. For people use rooms.invite.'),
+						.regex(
+							/^(?!m\.room\.(?:member|third_party_invite|join_rules|history_visibility|guest_access)$)/,
+						)
+						.describe(
+							'Name of the setting. For people use rooms.invite. Who can join or read is set with rooms.setState.',
+						),
 					state_key: z
 						.string()
 						.optional()
@@ -269,10 +273,10 @@ export const matrixEndpointInputSchemas = {
 			.optional()
 			.describe('Settings to start with, such as m.room.join_rules'),
 		preset: z
-			.enum(['private_chat', 'public_chat', 'trusted_private_chat'])
+			.enum(['private_chat', 'trusted_private_chat'])
 			.optional()
 			.describe(
-				'private_chat for invited people, public_chat for anyone, trusted_private_chat gives everyone your rights',
+				'private_chat, or trusted_private_chat to give everyone you invite your rights',
 			),
 		power_level_content_override: map
 			.optional()

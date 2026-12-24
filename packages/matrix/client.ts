@@ -16,8 +16,6 @@ export type Route = {
 	type?: string;
 	/** Response format when it isn't JSON. */
 	accept?: string;
-	/** The API can answer with an empty body. */
-	empty?: true;
 	/** The whole request body is the input field "body". */
 	whole?: true;
 	/** Body values this operation always sends. */
@@ -204,6 +202,10 @@ function addQuery(url: URL, name: string, value: unknown) {
 				url.searchParams.append(name, String(item));
 }
 
+// Room settings are never encrypted. Any other scheduled event could hold a message.
+const setting =
+	/^m\.(?:room\.(?:name|topic|avatar|canonical_alias|join_rules|history_visibility|guest_access|power_levels|pinned_events|server_acl|tombstone)|space\.(?:child|parent))$/;
+
 /** A server takes plain text for an encrypted room and shows it to everyone, so that is stopped here. */
 async function refuseEncrypted(auth: Auth, room: unknown) {
 	const url = new URL(
@@ -223,7 +225,7 @@ async function refuseEncrypted(auth: Auth, room: unknown) {
 		if (
 			error instanceof ApiError &&
 			error.status === 404 &&
-			error.message.includes('M_NOT_FOUND')
+			error.message.includes('(404, M_NOT_FOUND)')
 		)
 			return;
 		throw error;
@@ -254,8 +256,10 @@ export async function send(
 		addQuery(url, route.names?.[name] ?? name, take(name));
 	for (const [name, value] of Object.entries(route.always ?? {}))
 		url.searchParams.set(name, value);
-	// State such as a topic is never encrypted.
-	if (route.text && args.state_key === undefined)
+	if (
+		route.text &&
+		!(args.state_key !== undefined && setting.test(String(args.eventType)))
+	)
 		await refuseEncrypted(auth, args.roomId);
 	const headers: Record<string, string> = {
 		Accept: route.accept ?? 'application/json',
@@ -361,8 +365,14 @@ export async function deliver(
 	const data = parse(text);
 	if (!response.ok)
 		throw refuse(response.status, errorCode(data), retryAfter(response, data));
-	if (!text.trim() && route.empty) return null;
 	if (data === undefined)
-		throw new Error(label + ': the answer was not valid JSON.' + doubt);
+		throw new Error(
+			route.riskLevel === 'read'
+				? label + ': the answer was not valid JSON.'
+				: 'Matrix accepted ' +
+						id +
+						', but its reply could not be read.' +
+						doubt,
+		);
 	return data;
 }

@@ -81,7 +81,7 @@ export const routes = {
 		method: 'POST',
 		path: '/_matrix/client/v3/createRoom',
 		description:
-			'Create a room or space with you as the only member. Invite people with rooms.invite. With the preset public_chat anyone who knows its address can join.',
+			'Create a room or space with you as the only member. Invite people with rooms.invite. People can only join with an invitation. rooms.setState opens it to others.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -563,7 +563,7 @@ export const routes = {
 		method: 'GET',
 		path: '/_matrix/client/v3/sync',
 		description:
-			'Get everything new since your last sync: messages, invitations, read receipts and room changes. With since, the server drops the encryption messages waiting for this session.',
+			"Get everything new since your last sync: messages, invitations, read receipts and room changes. With since, the server drops the encryption messages waiting for this session, so don't use the token of a session that an app still uses.",
 		riskLevel: 'write',
 		query: ['filter', 'since', 'full_state', 'timeout', 'use_state_after'],
 		hide: [

@@ -90,6 +90,15 @@ it('never writes plain text into an encrypted room', async () => {
 				delay_ms: 1000,
 				content: { body: 'private' },
 			}),
+		// A state key does not make a message a setting.
+		() =>
+			api.delayedEvents.schedule({
+				roomId,
+				eventType: 'm.room.message',
+				state_key: '',
+				delay_ms: 1000,
+				content: { body: 'private' },
+			}),
 	];
 	for (const call of calls) {
 		mock.mockReset();
@@ -103,6 +112,10 @@ it('never writes plain text into an encrypted room', async () => {
 		expect(mock).toHaveBeenCalledTimes(1);
 		mock.mockReset();
 		reply({ message: 'No such route' }, 404);
+		await expect(call()).rejects.toThrow('404');
+		expect(mock).toHaveBeenCalledTimes(1);
+		mock.mockReset();
+		reply({ errcode: 'M_NOT_FOUND_OTHER' }, 404);
 		await expect(call()).rejects.toThrow('404');
 		expect(mock).toHaveBeenCalledTimes(1);
 		mock.mockReset();
@@ -228,12 +241,17 @@ it('downloads a file, also from another server, without giving away the token', 
 });
 
 it('creates rooms without members and shows only error codes of the known form', async () => {
-	const type = 'm.room.member';
-	await expect(
-		api.rooms.create({
-			initial_state: [{ type, state_key: '@kim:example.com', content: {} }],
-		}),
-	).rejects.toThrow('initial_state');
+	// Neither people nor open doors can come in through the starting settings.
+	for (const type of [
+		'm.room.member',
+		'm.room.join_rules',
+		'm.room.history_visibility',
+	])
+		await expect(
+			api.rooms.create({
+				initial_state: [{ type, state_key: '', content: {} }],
+			}),
+		).rejects.toThrow('initial_state');
 	expect(mock).not.toHaveBeenCalled();
 	reply({ errcode: 'token_abc123', error: 'private' }, 400);
 	const refused = api.me.get({});
