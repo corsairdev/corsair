@@ -1,0 +1,567 @@
+---
+title: "Outseta API: Articles"
+sidebarTitle: "Articles"
+description: "Outseta API reference for Articles: 9 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTags
+
+`articles.addTags`
+
+Add tags to an article. The tags already there stay, and a Uid that names no tag is skipped.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.articles.addTags({
+	entityUid: 'wQXAbcmQ',
+	body: {
+		TagUids: ['wQXAbcmQ', 'dQGN1EmE'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TagUids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## createDraft
+
+`articles.createDraft`
+
+Write a knowledge base article as a draft. Outseta has no call to edit or publish it later, so that happens in the app.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.articles.createDraft({
+	body: {
+		Title: 'Reset your password',
+		Body: '<p>Open the link.</p>',
+		Category: { Uid: 'dQGN1EmE' },
+		SupportArticleStatus: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Title: string,
+  Body: string,
+  Category?: {
+    Uid: string
+  } | null,
+  Keywords?: string | null,
+  Weight?: number | null,
+  SupportArticleStatus: 1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Weight` | `number \| string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `SupportArticleStatus` | `number \| string \| null` | No | — |
+| `Category` | `object \| null` | No | — |
+| `Keywords` | `string \| null` | No | — |
+| `Tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Category full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`articles.get`
+
+Get one article with its text.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.articles.get({ articleUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articleUid` | `string \| number` | Yes | — |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Weight` | `number \| string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `SupportArticleStatus` | `number \| string \| null` | No | — |
+| `Category` | `object \| null` | No | — |
+| `Keywords` | `string \| null` | No | — |
+| `Tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Category full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`articles.list`
+
+List knowledge base articles. SupportArticleStatus is 1 draft, 2 waiting for review, 3 published.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.articles.list({ q: 'password', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Matches on title or body of the article |
+| `tagUid` | `string` | No | Keep only the records that carry one of these tags. Separate several tag uids with commas. The value none keeps the records that carry no tag at all. |
+| `withoutTagUid` | `string` | No | Keep only the records that carry none of these tags. Separate several tag uids with commas. Combined with tagUid, the two widen the result instead of narrowing it: a record is kept when it matches either one. |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  Weight?: number | string | null,
+  Title?: string | null,
+  Body?: string | null,
+  SupportArticleStatus?: number | string | null,
+  Category?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  Keywords?: string | null,
+  Tags?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`articles.listCategories`
+
+List knowledge base categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.articles.listCategories({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  Name?: string | null,
+  Description?: string | null,
+  Weight?: number | string | null,
+  Articles?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`articles.listTags`
+
+List the tags on an article.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.articles.listTags({ entityUid: 'wQXAbcmQ', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  Name?: string | null,
+  SystemName?: string | null,
+  SystemDescription?: string | null,
+  TagColor?: number | string | null,
+  EntityType?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`articles.publish`
+
+Write a knowledge base article and publish it right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.articles.publish({
+	body: {
+		Title: 'Reset your password',
+		Body: '<p>Open the link.</p>',
+		Category: { Uid: 'dQGN1EmE' },
+		SupportArticleStatus: 3,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Title: string,
+  Body: string,
+  Category?: {
+    Uid: string
+  } | null,
+  Keywords?: string | null,
+  Weight?: number | null,
+  SupportArticleStatus: 3
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Weight` | `number \| string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `SupportArticleStatus` | `number \| string \| null` | No | — |
+| `Category` | `object \| null` | No | — |
+| `Keywords` | `string \| null` | No | — |
+| `Tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Category full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTag
+
+`articles.removeTag`
+
+Take one tag off an article. The tag itself stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.articles.removeTag({ entityUid: 'wQXAbcmQ', tagUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `tagUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## replaceTags
+
+`articles.replaceTags`
+
+Set the full list of tags on an article. Any tag you leave out comes off, and an empty list removes them all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.articles.replaceTags({
+	entityUid: 'wQXAbcmQ',
+	body: {
+		TagUids: ['wQXAbcmQ'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TagUids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+

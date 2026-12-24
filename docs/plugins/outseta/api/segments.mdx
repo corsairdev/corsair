@@ -1,0 +1,187 @@
+---
+title: "Outseta API: Segments"
+sidebarTitle: "Segments"
+description: "Outseta API reference for Segments: 4 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTags
+
+`segments.addTags`
+
+Add tags to a segment. The tags already there stay, and a Uid that names no tag is skipped.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.segments.addTags({
+	entityUid: 'wQXAbcmQ',
+	body: {
+		TagUids: ['wQXAbcmQ', 'dQGN1EmE'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TagUids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## listTags
+
+`segments.listTags`
+
+List the tags on a segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.segments.listTags({ entityUid: 'wQXAbcmQ', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  Name?: string | null,
+  SystemName?: string | null,
+  SystemDescription?: string | null,
+  TagColor?: number | string | null,
+  EntityType?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTag
+
+`segments.removeTag`
+
+Take one tag off a segment. The tag itself stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.segments.removeTag({ entityUid: 'wQXAbcmQ', tagUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `tagUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## replaceTags
+
+`segments.replaceTags`
+
+Set the full list of tags on a segment. Any tag you leave out comes off, and an empty list removes them all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.segments.replaceTags({
+	entityUid: 'wQXAbcmQ',
+	body: {
+		TagUids: ['wQXAbcmQ'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TagUids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+

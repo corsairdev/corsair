@@ -1,0 +1,796 @@
+---
+title: "Outseta API: Stripe Invoices"
+sidebarTitle: "Stripe Invoices"
+description: "Outseta API reference for Stripe Invoices: 10 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeStatus
+
+`stripeInvoices.changeStatus`
+
+Mark an invoice as paid outside Stripe, uncollectible or void. Stripe gets the change too. Stripe Billing only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.stripeInvoices.changeStatus({
+	invoiceUid: 'wQXAbcmQ',
+	body: { NewStatus: 'paid' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  NewStatus: paid | uncollectible | void
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## create
+
+`stripeInvoices.create`
+
+Create a Stripe invoice for an account. Stripe Billing only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.stripeInvoices.create({
+	body: {
+		Account: { Uid: 'wQXAbcmQ' },
+		Currency: 'usd',
+		StripeInvoiceLineItems: [{ Description: 'Setup', CurrencyAmount: 250 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Account: {
+    Uid: string
+  },
+  StripeInvoiceLineItems: {
+    Description?: string,
+    CurrencyAmount?: number,
+    Quantity?: number,
+    StripePrice?: {
+      Uid: string
+    } | {
+      StripeId: string
+    }
+  }[],
+  Currency?: string | null,
+  Description?: string | null,
+  DaysUntilDue?: number | null,
+  StripeDiscounts?: (
+    {
+      StripeCoupon: {
+        Uid: string
+      }
+    } | {
+      StripePromotionCode: {
+        Uid: string
+      }
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `StripeId` | `string \| null` | No | — |
+| `IsLivemode` | `boolean \| null` | No | — |
+| `AmountDue` | `number \| string \| null` | No | — |
+| `AmountPaid` | `number \| string \| null` | No | — |
+| `AmountShipping` | `number \| string \| null` | No | — |
+| `AttemptCount` | `number \| string \| null` | No | — |
+| `Attempted` | `boolean \| null` | No | — |
+| `Currency` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `FinalizedAt` | `string \| null` | No | — |
+| `HostedInvoiceUrl` | `string \| null` | No | — |
+| `InvoicePdf` | `string \| null` | No | — |
+| `NextPaymentAttempt` | `string \| null` | No | — |
+| `Number` | `string \| null` | No | — |
+| `PeriodEnd` | `string \| null` | No | — |
+| `PeriodStart` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `StripeDiscounts` | `object[] \| null` | No | — |
+| `StripeInvoiceDiscountAmounts` | `object[] \| null` | No | — |
+| `StripeInvoiceLineItems` | `object[] \| null` | No | — |
+| `StripeInvoicePayments` | `object[] \| null` | No | — |
+| `SubTotal` | `number \| string \| null` | No | — |
+| `SubTotalExcludingTax` | `number \| string \| null` | No | — |
+| `SubscriptionId` | `string \| null` | No | — |
+| `Tax` | `number \| string \| null` | No | — |
+| `Total` | `number \| string \| null` | No | — |
+| `TotalExcludingTax` | `number \| string \| null` | No | — |
+| `Account` | `object \| null` | No | — |
+| `IsImported` | `boolean \| null` | No | — |
+| `IsRefunded` | `boolean \| null` | No | — |
+| `CurrencyAmountCreditedPostPayment` | `number \| string \| null` | No | — |
+| `CurrencyAmountCreditedPrePayment` | `number \| string \| null` | No | — |
+| `CurrencyAmountDue` | `number \| string \| null` | No | — |
+| `CurrencyAmountPaid` | `number \| string \| null` | No | — |
+| `CurrencySymbol` | `string \| null` | No | — |
+| `CurrencyTotal` | `number \| string \| null` | No | — |
+| `CurrencyTotalExcludingTax` | `number \| string \| null` | No | — |
+| `CurrencySubTotal` | `number \| string \| null` | No | — |
+| `CurrencySubTotalExcludingTax` | `number \| string \| null` | No | — |
+| `CurrencyTax` | `number \| string \| null` | No | — |
+| `DaysUntilDue` | `number \| string \| null` | No | — |
+| `CustomerId` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `PaymentStatus` | `string \| null` | No | — |
+| `StripeCreditNotes` | `object[] \| null` | No | — |
+| `StripePaymentMethodId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="StripeDiscounts full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="StripeInvoiceDiscountAmounts full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="StripeInvoiceLineItems full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="StripeInvoicePayments full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Account full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="StripeCreditNotes full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## endLineItemAccess
+
+`stripeInvoices.endLineItemAccess`
+
+End the product access that a line item gives, now. The invoice does not change. Stripe Billing only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.stripeInvoices.endLineItemAccess({ lineItemUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineItemUid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `StripeId` | `string \| null` | No | — |
+| `IsLivemode` | `boolean \| null` | No | — |
+| `StripeInvoice` | `object \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `Currency` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `PeriodStart` | `string \| null` | No | — |
+| `PeriodEnd` | `string \| null` | No | — |
+| `Quantity` | `number \| string \| null` | No | — |
+| `StripeDiscounts` | `object[] \| null` | No | — |
+| `StripePrice` | `object \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `LineType` | `string \| null` | No | — |
+| `CurrencyAmount` | `number \| string \| null` | No | — |
+| `PriceId` | `string \| null` | No | — |
+| `Proration` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="StripeInvoice full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="StripeDiscounts full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="StripePrice full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`stripeInvoices.get`
+
+Get one Stripe invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.stripeInvoices.get({ invoiceUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceUid` | `string \| number` | Yes | — |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `StripeId` | `string \| null` | No | — |
+| `IsLivemode` | `boolean \| null` | No | — |
+| `AmountDue` | `number \| string \| null` | No | — |
+| `AmountPaid` | `number \| string \| null` | No | — |
+| `AmountShipping` | `number \| string \| null` | No | — |
+| `AttemptCount` | `number \| string \| null` | No | — |
+| `Attempted` | `boolean \| null` | No | — |
+| `Currency` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `FinalizedAt` | `string \| null` | No | — |
+| `HostedInvoiceUrl` | `string \| null` | No | — |
+| `InvoicePdf` | `string \| null` | No | — |
+| `NextPaymentAttempt` | `string \| null` | No | — |
+| `Number` | `string \| null` | No | — |
+| `PeriodEnd` | `string \| null` | No | — |
+| `PeriodStart` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `StripeDiscounts` | `object[] \| null` | No | — |
+| `StripeInvoiceDiscountAmounts` | `object[] \| null` | No | — |
+| `StripeInvoiceLineItems` | `object[] \| null` | No | — |
+| `StripeInvoicePayments` | `object[] \| null` | No | — |
+| `SubTotal` | `number \| string \| null` | No | — |
+| `SubTotalExcludingTax` | `number \| string \| null` | No | — |
+| `SubscriptionId` | `string \| null` | No | — |
+| `Tax` | `number \| string \| null` | No | — |
+| `Total` | `number \| string \| null` | No | — |
+| `TotalExcludingTax` | `number \| string \| null` | No | — |
+| `Account` | `object \| null` | No | — |
+| `IsImported` | `boolean \| null` | No | — |
+| `IsRefunded` | `boolean \| null` | No | — |
+| `CurrencyAmountCreditedPostPayment` | `number \| string \| null` | No | — |
+| `CurrencyAmountCreditedPrePayment` | `number \| string \| null` | No | — |
+| `CurrencyAmountDue` | `number \| string \| null` | No | — |
+| `CurrencyAmountPaid` | `number \| string \| null` | No | — |
+| `CurrencySymbol` | `string \| null` | No | — |
+| `CurrencyTotal` | `number \| string \| null` | No | — |
+| `CurrencyTotalExcludingTax` | `number \| string \| null` | No | — |
+| `CurrencySubTotal` | `number \| string \| null` | No | — |
+| `CurrencySubTotalExcludingTax` | `number \| string \| null` | No | — |
+| `CurrencyTax` | `number \| string \| null` | No | — |
+| `DaysUntilDue` | `number \| string \| null` | No | — |
+| `CustomerId` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `PaymentStatus` | `string \| null` | No | — |
+| `StripeCreditNotes` | `object[] \| null` | No | — |
+| `StripePaymentMethodId` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="StripeDiscounts full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="StripeInvoiceDiscountAmounts full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="StripeInvoiceLineItems full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="StripeInvoicePayments full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Account full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="StripeCreditNotes full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPdfLink
+
+`stripeInvoices.getPdfLink`
+
+Get a link to Stripe's PDF of an invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.stripeInvoices.getPdfLink({ invoiceUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceUid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+## issueCredit
+
+`stripeInvoices.issueCredit`
+
+Credit an invoice. CreditType payment_method refunds the card, account_balance keeps it for later, and out_of_band records a refund made elsewhere. Stripe Billing only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.stripeInvoices.issueCredit({
+	invoiceUid: 'wQXAbcmQ',
+	body: { CreditAmount: 20, CreditType: 'account_balance' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  CreditAmount: number,
+  CreditType: account_balance | payment_method | out_of_band,
+  CreditReason?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## list
+
+`stripeInvoices.list`
+
+List invoices from Stripe Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.stripeInvoices.list({
+	limit: 25,
+	filter: { Status: 'open' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  StripeId?: string | null,
+  IsLivemode?: boolean | null,
+  AmountDue?: number | string | null,
+  AmountPaid?: number | string | null,
+  AmountShipping?: number | string | null,
+  AttemptCount?: number | string | null,
+  Attempted?: boolean | null,
+  Currency?: string | null,
+  Description?: string | null,
+  FinalizedAt?: string | null,
+  HostedInvoiceUrl?: string | null,
+  InvoicePdf?: string | null,
+  NextPaymentAttempt?: string | null,
+  Number?: string | null,
+  PeriodEnd?: string | null,
+  PeriodStart?: string | null,
+  Status?: string | null,
+  StripeDiscounts?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  StripeInvoiceDiscountAmounts?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  StripeInvoiceLineItems?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  StripeInvoicePayments?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  SubTotal?: number | string | null,
+  SubTotalExcludingTax?: number | string | null,
+  SubscriptionId?: string | null,
+  Tax?: number | string | null,
+  Total?: number | string | null,
+  TotalExcludingTax?: number | string | null,
+  Account?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  IsImported?: boolean | null,
+  IsRefunded?: boolean | null,
+  CurrencyAmountCreditedPostPayment?: number | string | null,
+  CurrencyAmountCreditedPrePayment?: number | string | null,
+  CurrencyAmountDue?: number | string | null,
+  CurrencyAmountPaid?: number | string | null,
+  CurrencySymbol?: string | null,
+  CurrencyTotal?: number | string | null,
+  CurrencyTotalExcludingTax?: number | string | null,
+  CurrencySubTotal?: number | string | null,
+  CurrencySubTotalExcludingTax?: number | string | null,
+  CurrencyTax?: number | string | null,
+  DaysUntilDue?: number | string | null,
+  CustomerId?: string | null,
+  EffectiveDate?: string | null,
+  PaymentStatus?: string | null,
+  StripeCreditNotes?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  StripePaymentMethodId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLineItems
+
+`stripeInvoices.listLineItems`
+
+List invoice line items. Set accountUid for one account.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.stripeInvoices.listLineItems({ accountUid: 'wQXAbcmQ', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUid` | `string` | No | — |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  StripeId?: string | null,
+  IsLivemode?: boolean | null,
+  StripeInvoice?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  Amount?: number | string | null,
+  Currency?: string | null,
+  Description?: string | null,
+  PeriodStart?: string | null,
+  PeriodEnd?: string | null,
+  Quantity?: number | string | null,
+  StripeDiscounts?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  StripePrice?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  EndDate?: string | null,
+  LineType?: string | null,
+  CurrencyAmount?: number | string | null,
+  PriceId?: string | null,
+  Proration?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`stripeInvoices.send`
+
+Email a Stripe invoice to the account. Stripe Billing only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.stripeInvoices.send({ invoiceUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## sync
+
+`stripeInvoices.sync`
+
+Import invoices from Stripe into Outseta. Stripe Billing only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.stripeInvoices.sync({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CountImported` | `number \| string \| null` | No | — |
+| `CountError` | `number \| string \| null` | No | — |
+| `CountTotal` | `number \| string \| null` | No | — |
+| `ErrorMessages` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

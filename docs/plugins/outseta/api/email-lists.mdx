@@ -1,0 +1,544 @@
+---
+title: "Outseta API: Email Lists"
+sidebarTitle: "Email Lists"
+description: "Outseta API reference for Email Lists: 8 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSubscriber
+
+`emailLists.addSubscriber`
+
+Put a person on an email list, by Uid or Email. A double opt-in list emails them to confirm, and SendWelcomeEmail sends the welcome email. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.emailLists.addSubscriber({
+	emailListUid: 'wQXAbcmQ',
+	body: {
+		Person: { Email: 'sam@example.org', FirstName: 'Sam' },
+		SendWelcomeEmail: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Person: {
+    Uid: string
+  } | {
+    Email: string,
+    FirstName?: string,
+    LastName?: string
+  },
+  SendWelcomeEmail?: boolean | null,
+  Source?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `EmailList` | `object \| null` | No | — |
+| `Person` | `object \| null` | No | — |
+| `EmailListSubscriberStatus` | `number \| string \| null` | No | — |
+| `SubscribedDate` | `string \| null` | No | — |
+| `ConfirmedDate` | `string \| null` | No | — |
+| `ConfirmationNotes` | `string \| null` | No | — |
+| `UnsubscribedDate` | `string \| null` | No | — |
+| `CleanedDate` | `string \| null` | No | — |
+| `WelcomeEmailDeliverDateTime` | `string \| null` | No | — |
+| `WelcomeEmailOpenDateTime` | `string \| null` | No | — |
+| `UnsubscribeReason` | `string \| null` | No | — |
+| `UnsubscribeReasonOther` | `string \| null` | No | — |
+| `SendWelcomeEmail` | `boolean \| null` | No | — |
+| `Source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EmailList full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Person full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`emailLists.create`
+
+Create an email list. RequiresDoubleOptIn asks new subscribers to confirm.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.emailLists.create({
+	body: { Name: 'Product updates', Description: 'Product news and announcements', RequiresDoubleOptIn: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Description?: string | null,
+  RequiresDoubleOptIn?: boolean | null,
+  IsInternal?: boolean | null,
+  WelcomeSubject?: string | null,
+  WelcomeBody?: string | null,
+  WelcomeFromName?: string | null,
+  WelcomeFromEmail?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `WelcomeSubject` | `string \| null` | No | — |
+| `WelcomeBody` | `string \| null` | No | — |
+| `WelcomeFromName` | `string \| null` | No | — |
+| `WelcomeFromEmail` | `string \| null` | No | — |
+| `RequiresDoubleOptIn` | `boolean \| null` | No | — |
+| `IsInternal` | `boolean \| null` | No | — |
+| `EmailListPerson` | `object[] \| null` | No | — |
+| `FieldConfigurationDataJSON` | `string \| null` | No | — |
+| `CountSubscriptionsActive` | `number \| string \| null` | No | — |
+| `CountSubscriptionsBounce` | `number \| string \| null` | No | — |
+| `CountSubscriptionsIssues` | `number \| string \| null` | No | — |
+| `CountSubscriptionsNotConfirmed` | `number \| string \| null` | No | — |
+| `CountSubscriptionsSpam` | `number \| string \| null` | No | — |
+| `CountSubscriptionsUnsubscribed` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EmailListPerson full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`emailLists.get`
+
+Get one email list.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.emailLists.get({ emailListUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUid` | `string \| number` | Yes | — |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `WelcomeSubject` | `string \| null` | No | — |
+| `WelcomeBody` | `string \| null` | No | — |
+| `WelcomeFromName` | `string \| null` | No | — |
+| `WelcomeFromEmail` | `string \| null` | No | — |
+| `RequiresDoubleOptIn` | `boolean \| null` | No | — |
+| `IsInternal` | `boolean \| null` | No | — |
+| `EmailListPerson` | `object[] \| null` | No | — |
+| `FieldConfigurationDataJSON` | `string \| null` | No | — |
+| `CountSubscriptionsActive` | `number \| string \| null` | No | — |
+| `CountSubscriptionsBounce` | `number \| string \| null` | No | — |
+| `CountSubscriptionsIssues` | `number \| string \| null` | No | — |
+| `CountSubscriptionsNotConfirmed` | `number \| string \| null` | No | — |
+| `CountSubscriptionsSpam` | `number \| string \| null` | No | — |
+| `CountSubscriptionsUnsubscribed` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EmailListPerson full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emailLists.list`
+
+List email lists with their subscriber counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.emailLists.list({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  Name?: string | null,
+  Description?: string | null,
+  WelcomeSubject?: string | null,
+  WelcomeBody?: string | null,
+  WelcomeFromName?: string | null,
+  WelcomeFromEmail?: string | null,
+  RequiresDoubleOptIn?: boolean | null,
+  IsInternal?: boolean | null,
+  EmailListPerson?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  FieldConfigurationDataJSON?: string | null,
+  CountSubscriptionsActive?: number | string | null,
+  CountSubscriptionsBounce?: number | string | null,
+  CountSubscriptionsIssues?: number | string | null,
+  CountSubscriptionsNotConfirmed?: number | string | null,
+  CountSubscriptionsSpam?: number | string | null,
+  CountSubscriptionsUnsubscribed?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscribers
+
+`emailLists.listSubscribers`
+
+List the people on an email list. Search with q by name or email.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.emailLists.listSubscribers({ emailListUid: 'wQXAbcmQ', q: 'sam', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUid` | `string \| number` | Yes | — |
+| `q` | `string` | No | Matches person's first name or last name or email address. |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  EmailList?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  Person?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  EmailListSubscriberStatus?: number | string | null,
+  SubscribedDate?: string | null,
+  ConfirmedDate?: string | null,
+  ConfirmationNotes?: string | null,
+  UnsubscribedDate?: string | null,
+  CleanedDate?: string | null,
+  WelcomeEmailDeliverDateTime?: string | null,
+  WelcomeEmailOpenDateTime?: string | null,
+  UnsubscribeReason?: string | null,
+  UnsubscribeReasonOther?: string | null,
+  SendWelcomeEmail?: boolean | null,
+  Source?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`emailLists.remove`
+
+Delete an email list and all its subscriptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.emailLists.remove({ emailListUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## removeSubscriber
+
+`emailLists.removeSubscriber`
+
+Take a person off an email list. subscriptionUid is the Uid of the entry from emailLists.listSubscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.emailLists.removeSubscriber({ emailListUid: 'wQXAbcmQ', subscriptionUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUid` | `string \| number` | Yes | — |
+| `subscriptionUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## update
+
+`emailLists.update`
+
+Change an email list, including its double opt-in and welcome email. Outseta doesn't say whether fields you leave out are kept, so read it first and send everything back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.emailLists.update({
+	emailListUid: 'wQXAbcmQ',
+	body: { Name: 'Product updates', Description: 'Monthly product news and announcements', RequiresDoubleOptIn: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailListUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Description?: string | null,
+  RequiresDoubleOptIn?: boolean | null,
+  IsInternal?: boolean | null,
+  WelcomeSubject?: string | null,
+  WelcomeBody?: string | null,
+  WelcomeFromName?: string | null,
+  WelcomeFromEmail?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `WelcomeSubject` | `string \| null` | No | — |
+| `WelcomeBody` | `string \| null` | No | — |
+| `WelcomeFromName` | `string \| null` | No | — |
+| `WelcomeFromEmail` | `string \| null` | No | — |
+| `RequiresDoubleOptIn` | `boolean \| null` | No | — |
+| `IsInternal` | `boolean \| null` | No | — |
+| `EmailListPerson` | `object[] \| null` | No | — |
+| `FieldConfigurationDataJSON` | `string \| null` | No | — |
+| `CountSubscriptionsActive` | `number \| string \| null` | No | — |
+| `CountSubscriptionsBounce` | `number \| string \| null` | No | — |
+| `CountSubscriptionsIssues` | `number \| string \| null` | No | — |
+| `CountSubscriptionsNotConfirmed` | `number \| string \| null` | No | — |
+| `CountSubscriptionsSpam` | `number \| string \| null` | No | — |
+| `CountSubscriptionsUnsubscribed` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EmailListPerson full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

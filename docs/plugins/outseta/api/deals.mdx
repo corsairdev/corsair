@@ -1,0 +1,453 @@
+---
+title: "Outseta API: Deals"
+sidebarTitle: "Deals"
+description: "Outseta API reference for Deals: 5 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deals.create`
+
+Add a deal to a pipeline stage. Copy the stage Uid from an existing deal. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.deals.create({
+	body: {
+		Name: 'Acme renewal',
+		Amount: 1200.5,
+		DealPipelineStage: { Uid: 'dQGN1EmE' },
+		Account: { Uid: 'wQXAbcmQ' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `custom` | `Record<string, JsonValue>` | No | Your own custom properties, by system name. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Amount?: number | null,
+  DueDate?: string | null,
+  AssignedToPersonClientIdentifier?: string | null,
+  Weight?: number | null,
+  DealPipelineStage?: {
+    Uid: string
+  } | null,
+  Account?: {
+    Uid: string
+  } | null,
+  DealPeople?: {
+    Person: {
+      Uid: string
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `DueDate` | `string \| null` | No | — |
+| `AssignedToPersonClientIdentifier` | `string \| null` | No | — |
+| `Weight` | `number \| string \| null` | No | — |
+| `DealPipelineStage` | `object \| null` | No | — |
+| `Account` | `object \| null` | No | — |
+| `DealPeople` | `object[] \| null` | No | — |
+| `Contacts` | `string \| null` | No | — |
+| `AccountId` | `number \| string \| null` | No | — |
+| `Owner` | `object \| null` | No | — |
+| `PipelineUid` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DealPipelineStage full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Account full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DealPeople full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Owner full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`deals.get`
+
+Get one deal.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.deals.get({ dealUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealUid` | `string \| number` | Yes | — |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `DueDate` | `string \| null` | No | — |
+| `AssignedToPersonClientIdentifier` | `string \| null` | No | — |
+| `Weight` | `number \| string \| null` | No | — |
+| `DealPipelineStage` | `object \| null` | No | — |
+| `Account` | `object \| null` | No | — |
+| `DealPeople` | `object[] \| null` | No | — |
+| `Contacts` | `string \| null` | No | — |
+| `AccountId` | `number \| string \| null` | No | — |
+| `Owner` | `object \| null` | No | — |
+| `PipelineUid` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DealPipelineStage full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Account full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DealPeople full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Owner full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deals.list`
+
+List deals. Search with q, or set ownerUid, where -1 means unassigned.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.deals.list({ ownerUid: '-1', q: 'acme', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerUid` | `string` | No | Uid of the owner of the deal, or -1 for unassigned deals and -2 for all assigned deals. |
+| `q` | `string` | No | Match on the deal name, the pipeline stage name, or the account name. |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  Name?: string | null,
+  Amount?: number | string | null,
+  DueDate?: string | null,
+  AssignedToPersonClientIdentifier?: string | null,
+  Weight?: number | string | null,
+  DealPipelineStage?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  Account?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  DealPeople?: {
+    Uid?: string | null,
+    Name?: string | null
+  }[] | null,
+  Contacts?: string | null,
+  AccountId?: number | string | null,
+  Owner?: {
+    Uid?: string | null,
+    Name?: string | null
+  } | null,
+  PipelineUid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`deals.remove`
+
+Delete a deal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.deals.remove({ dealUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## update
+
+`deals.update`
+
+Edit a deal or move it to another stage. Outseta doesn't say whether fields you leave out are kept, so read it first and send back what should stay. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.deals.update({
+	dealUid: 'wQXAbcmQ',
+	body: {
+		Name: 'Acme renewal',
+		Amount: 1500,
+		DealPipelineStage: { Uid: 'dQGN1EmE' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+| `custom` | `Record<string, JsonValue>` | No | Your own custom properties, by system name. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Amount?: number | null,
+  DueDate?: string | null,
+  AssignedToPersonClientIdentifier?: string | null,
+  Weight?: number | null,
+  DealPipelineStage?: {
+    Uid: string
+  } | null,
+  Account?: {
+    Uid: string
+  } | null,
+  DealPeople?: {
+    Person: {
+      Uid: string
+    }
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `DueDate` | `string \| null` | No | — |
+| `AssignedToPersonClientIdentifier` | `string \| null` | No | — |
+| `Weight` | `number \| string \| null` | No | — |
+| `DealPipelineStage` | `object \| null` | No | — |
+| `Account` | `object \| null` | No | — |
+| `DealPeople` | `object[] \| null` | No | — |
+| `Contacts` | `string \| null` | No | — |
+| `AccountId` | `number \| string \| null` | No | — |
+| `Owner` | `object \| null` | No | — |
+| `PipelineUid` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DealPipelineStage full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Account full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DealPeople full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Owner full type">
+
+```text
+{
+  Uid?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

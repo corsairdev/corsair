@@ -1,0 +1,248 @@
+---
+title: "Outseta API: Tags"
+sidebarTitle: "Tags"
+description: "Outseta API reference for Tags: 5 `outseta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Outseta API reference](/plugins/outseta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Create a tag for one kind of record. If the name is already there, Outseta returns that tag and only updates its color.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.tags.create({
+	body: { Name: 'Billing', TagColor: 6, EntityType: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  EntityType: 4 | 11 | 12 | 13 | 14,
+  TagColor?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `SystemName` | `string \| null` | No | — |
+| `SystemDescription` | `string \| null` | No | — |
+| `TagColor` | `number \| string \| null` | No | — |
+| `EntityType` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Get one tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.tags.get({ tagUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagUid` | `string \| number` | Yes | — |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `SystemName` | `string \| null` | No | — |
+| `SystemDescription` | `string \| null` | No | — |
+| `TagColor` | `number \| string \| null` | No | — |
+| `EntityType` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List tags. Set entityType to Case, Segment, Broadcast, Article or Template for one kind.
+
+**Risk:** `read`
+
+```ts
+await corsair.outseta.api.tags.list({ entityType: 'Case', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `string` | No | The entity type whose tags to retrieve, as the name or the numeric value (for example Case or 4) |
+| `limit` | `number` | No | Records on a page. 25 unless you say otherwise. |
+| `offset` | `number` | No | Page number, counted from 0. |
+| `orderBy` | `string` | No | A property and ASC or DESC, such as Created DESC. |
+| `filter` | `Record<string, string \| number \| boolean>` | No | Property names and values. Add __gt, __gte, __lt, __lte, __ne or __isnull to a name, and * to a text value for a partial match. |
+| `fields` | `string` | No | Comma-separated paths to return, such as *,PersonAccount.Account.Name. Leave out for the record and its direct links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  Uid?: string | null,
+  _objectType?: string | null,
+  Created?: string | null,
+  Updated?: string | null,
+  Name?: string | null,
+  SystemName?: string | null,
+  SystemDescription?: string | null,
+  TagColor?: number | string | null,
+  EntityType?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`tags.remove`
+
+Delete a tag and take it off every record that has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outseta.api.tags.remove({ tagUid: 'wQXAbcmQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagUid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## update
+
+`tags.update`
+
+Rename a tag or change its color.
+
+**Risk:** `write`
+
+```ts
+await corsair.outseta.api.tags.update({
+	tagUid: 'wQXAbcmQ',
+	body: { Name: 'Billing and payments', TagColor: 8 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagUid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  TagColor?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Uid` | `string \| null` | No | — |
+| `_objectType` | `string \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Updated` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `SystemName` | `string \| null` | No | — |
+| `SystemDescription` | `string \| null` | No | — |
+| `TagColor` | `number \| string \| null` | No | — |
+| `EntityType` | `number \| string \| null` | No | — |
+
+
+
+---
+
