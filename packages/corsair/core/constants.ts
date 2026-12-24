@@ -1158,6 +1158,7 @@ export const BaseProviders = [
 	'paylocity',
 	'paypal',
 	'paystack',
+	'pcloud',
 	'pdf4me',
 	'pdfapi',
 	'pdfblocks',
@@ -2912,6 +2913,7 @@ export const ProviderDisplayNames = {
 	paylocity: 'Paylocity',
 	paypal: 'PayPal',
 	paystack: 'Paystack',
+	pcloud: 'pCloud',
 	pdf4me: 'PDF4me',
 	pdfapi: 'PDF-API.io',
 	pdfblocks: 'PDFBlocks',
@@ -4673,6 +4675,7 @@ export type AllProviders =
 	| 'paylocity'
 	| 'paypal'
 	| 'paystack'
+	| 'pcloud'
 	| 'pdf4me'
 	| 'pdfapi'
 	| 'pdfblocks'
