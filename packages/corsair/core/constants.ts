@@ -692,6 +692,7 @@ export const BaseProviders = [
 	'gorgias',
 	'gosquared',
 	'gotomeeting',
+	'govee',
 	'gradium',
 	'grafana',
 	'grain',
@@ -735,8 +736,10 @@ export const BaseProviders = [
 	'here',
 	'heroku',
 	'hetzner',
+	'aiven',
 	'ovhcloud',
 	'signoz',
+	'strapi',
 	'unifi',
 	'hevy',
 	'heypocket',
@@ -2463,6 +2466,7 @@ export const ProviderDisplayNames = {
 	gorgias: 'Gorgias',
 	gosquared: 'GoSquared',
 	gotomeeting: 'GoTo Meeting',
+	govee: 'Govee',
 	gradium: 'Gradium',
 	grafana: 'Grafana',
 	grain: 'Grain',
@@ -2506,8 +2510,10 @@ export const ProviderDisplayNames = {
 	here: 'HERE',
 	heroku: 'Heroku',
 	hetzner: 'Hetzner Cloud',
+	aiven: 'Aiven',
 	ovhcloud: 'OVHcloud',
 	signoz: 'SigNoz',
+	strapi: 'Strapi',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -4241,6 +4247,7 @@ export type AllProviders =
 	| 'gorgias'
 	| 'gosquared'
 	| 'gotomeeting'
+	| 'govee'
 	| 'gradium'
 	| 'grafana'
 	| 'grain'
@@ -4284,8 +4291,10 @@ export type AllProviders =
 	| 'here'
 	| 'heroku'
 	| 'hetzner'
+	| 'aiven'
 	| 'ovhcloud'
 	| 'signoz'
+	| 'strapi'
 	| 'unifi'
 	| 'hevy'
 	| 'hex'
