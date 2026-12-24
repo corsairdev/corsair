@@ -953,6 +953,7 @@ export const BaseProviders = [
 	'loyaltylion',
 	'loyverse',
 	'lucid',
+	'lulu',
 	'luma',
 	'lumos',
 	'lusha',
@@ -2734,6 +2735,7 @@ export const ProviderDisplayNames = {
 	loyaltylion: 'LoyaltyLion',
 	loyverse: 'Loyverse',
 	lucid: 'Lucid',
+	lulu: 'Lulu',
 	luma: 'Luma',
 	lumos: 'Lumos',
 	magichour: 'Magic Hour',
@@ -4522,6 +4524,7 @@ export type AllProviders =
 	| 'loyaltylion'
 	| 'loyverse'
 	| 'lucid'
+	| 'lulu'
 	| 'luma'
 	| 'lumos'
 	| 'magichour'
