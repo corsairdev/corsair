@@ -975,6 +975,7 @@ export const BaseProviders = [
 	'marketo',
 	'marketstack',
 	'mastodon',
+	'mathpix',
 	'mattermost',
 	'matterport',
 	'maximizer',
@@ -2738,6 +2739,7 @@ export const ProviderDisplayNames = {
 	marketo: 'Marketo',
 	marketstack: 'Marketstack',
 	mastodon: 'Mastodon',
+	mathpix: 'Mathpix',
 	mattermost: 'Mattermost',
 	matterport: 'Matterport',
 	maximizer: 'Maximizer',
@@ -4508,6 +4510,7 @@ export type AllProviders =
 	| 'marketo'
 	| 'marketstack'
 	| 'mastodon'
+	| 'mathpix'
 	| 'mattermost'
 	| 'matterport'
 	| 'maximizer'
