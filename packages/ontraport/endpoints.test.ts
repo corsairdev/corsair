@@ -38,12 +38,12 @@ function call(id: string, args: Json) {
 	return api[group]![verb]!(args);
 }
 // Every reply arrives inside this envelope.
-const vendorReply = (data: unknown, status = 200) =>
+const vendorReply = (data: Json, status = 200) =>
 	Response.json(
 		{ code: 0, ...(data === null ? {} : { data }), account_id: '12345' },
 		{ status },
 	);
-const sentBody = (type: string | undefined, body: unknown) => {
+const sentBody = (type: string | undefined, body: RequestInit['body']) => {
 	if (body === undefined) return null;
 	return type === 'application/json'
 		? JSON.parse(String(body))
@@ -182,6 +182,7 @@ describe('errors', () => {
 		for (const c of wire) {
 			const route: Route = routes[c.id];
 			if (!route.empty) continue;
+			expect(c.risk).not.toBe('read');
 			for (const body of ['', '{}', 'true', '{"note":"x"}']) {
 				reads(c);
 				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
@@ -190,15 +191,13 @@ describe('errors', () => {
 			for (const body of ['<html>ok</html>', '{"note":']) {
 				reads(c);
 				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
-				await expect(call(c.id, c.args)).rejects.toThrow(
-					c.risk === 'read' ? 'unreadable' : 'accepted the change',
-				);
+				await expect(call(c.id, c.args)).rejects.toThrow('accepted the change');
 			}
 		}
 	});
 
 	it('never reports an accepted change as a plain failure', async () => {
-		for (const c of wire.filter((row) => row.risk !== 'read').slice(0, 12)) {
+		for (const c of wire.filter((row) => row.risk !== 'read')) {
 			reads(c);
 			mock.mockResolvedValueOnce(new Response('{"cut', { status: 200 }));
 			await expect(call(c.id, c.args)).rejects.toThrow(
@@ -345,6 +344,70 @@ describe('Ontraport behaviour', () => {
 			invoice_id: 1,
 			payer: { ccnumber: '4111111111111111' },
 		});
+	});
+
+	it('keeps consent and the owner out of the fields a finished task writes', () => {
+		const done = (data: object) => ({ object_type_id: 0, ids: [3], data });
+		accepts(
+			'tasks.complete',
+			done({ outcome: ':=signed', task_form_title: 'CEO', task_form_f1500: 2 }),
+		);
+		for (const name of [
+			'task_form_bulk_mail',
+			'task_form_bulk_sms',
+			'task_form_BULK_SMS',
+			'task_form_updateSequence',
+			'task_form_updateCampaign',
+			'task_form_owner',
+			'task_form_id',
+			'task_form_owner//email',
+			'task_form_',
+			'bulk_mail',
+			'owner',
+			'performAll',
+		])
+			refuses('tasks.complete', done({ [name]: 0 }));
+		refuses('tasks.complete', done({ task_form_title: { bulk_mail: 0 } }));
+	});
+
+	it('changes the owner of a record only where that asks for approval', () => {
+		for (const id of [
+			'contacts.update',
+			'contacts.saveOrUpdate',
+			'products.update',
+		] as const)
+			refuses(id, { ...row(id).args, custom_fields: { owner: 2 } });
+		for (const id of [
+			'customObjects.create',
+			'customObjects.update',
+			'customObjects.saveOrUpdate',
+		] as const) {
+			refuses(id, { ...row(id).args, fields: { Owner: 2 } });
+			refuses(id, { ...row(id).args, fields: { Bulk_Mail: 0 } });
+			refuses(id, { ...row(id).args, fields: { 'owner//email': 'a' } });
+		}
+		accepts('contacts.create', { firstname: 'Angie', owner: 2 });
+		expect(endpointMeta['objects.update'].riskLevel).toBe('destructive');
+		accepts('objects.update', { objectID: 0, id: 7, fields: { owner: 2 } });
+		refuses('objects.update', { objectID: 0, id: 7, fields: { bulk_mail: 0 } });
+	});
+
+	it('marks a message as transactional only with approval, since that reaches unsubscribed people', () => {
+		const flag = { transactional_email: 1 };
+		refuses('messages.create', { type: 'e-mail', ...flag });
+		accepts('messages.update', { id: 4, ...flag });
+		expect(endpointMeta['messages.update'].riskLevel).toBe('destructive');
+	});
+
+	it('fails a read whose reply has the wrong shape or no data', async () => {
+		for (const id of ['forms.getHtml', 'landingPages.getHostedUrl'] as const) {
+			mock.mockResolvedValueOnce(vendorReply({}));
+			await expect(call(id, { id: 4 })).rejects.toThrow('does not recognise');
+			mock.mockResolvedValueOnce(vendorReply(null));
+			await expect(call(id, { id: 4 })).rejects.toThrow('unreadable');
+			mock.mockResolvedValueOnce(new Response(''));
+			await expect(call(id, { id: 4 })).rejects.toThrow('unreadable');
+		}
 	});
 
 	it('only takes consent away, and refuses the ID that means every record', () => {

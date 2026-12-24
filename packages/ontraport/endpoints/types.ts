@@ -1,20 +1,23 @@
 import { z } from 'zod';
 
+// Values Ontraport's reference shows without a shape, or whose shape the customer decides.
+// Nothing stricter than unknown would be true for them.
+const open = z.unknown();
 const identifier = z.union([z.string().min(1), z.number().int()]);
 const value = z.union([z.string(), z.number()]);
 // Ontraport can send amounts as numbers or as text.
 const numeric = z.union([z.number(), z.string()]);
 const text = z.union([z.string(), z.number(), z.boolean()]);
 // An empty object arrives as an empty list.
-const none = z.array(z.unknown()).max(0);
+const none = z.array(open).max(0);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // What Ontraport confirms a change with: a word, a number, the changed fields, or nothing.
 const Done = z
-	.union([z.looseObject({ id: value.nullish() }), z.array(z.unknown()), text])
+	.union([z.looseObject({ id: value.nullish() }), z.array(open), text])
 	.nullable();
 // Conditions nest AND, OR and comparisons, so only the outer list is checked.
 const condition = z
-	.union([z.string().min(1), z.array(z.unknown()).min(1)])
+	.union([z.string().min(1), z.array(open).min(1)])
 	.describe(
 		'Conditions, as a list or JSON text, such as [{"field":{"field":"email"},"op":"=","value":{"value":"alex@example.org"}}]',
 	);
@@ -44,23 +47,41 @@ const reserved = [
 	'updateSequence',
 	'updateCampaign',
 ];
+/** Whether a name is one plain field of the record, and none of those kept out. */
+const allowed = (name: string, kept: string[]) =>
+	/^\w+$/.test(name) &&
+	!kept.some((other) => other.toLowerCase() === name.toLowerCase());
 // Field names are the customer's own, and values follow each field's type.
-const fieldValues = z
-	.record(
-		z.string().min(1),
-		z.union([z.string(), z.number(), z.boolean(), z.null()]),
-	)
-	.refine((fields) => !reserved.some((name) => name in fields), {
-		message: `Not here: ${reserved.join(', ')}`,
-	});
+const plainValue = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+const valuesWithout = (kept: string[]) =>
+	z
+		.record(z.string().min(1), plainValue)
+		.refine((fields) => Object.keys(fields).every((n) => allowed(n, kept)), {
+			message: `Plain field names only, and not ${kept.join(', ')}`,
+		});
+// For calls that ask for approval, which is where a record changes owner.
+const anyFieldValues = valuesWithout(reserved);
+const fieldValues = valuesWithout([...reserved, 'owner']);
+/** The reference names the fields a finished task writes to its record task_form_<field>. */
+const taskFields = (data: object) =>
+	Object.entries(data).every(
+		([name, value]) =>
+			name === 'outcome' ||
+			name === 'followup' ||
+			(name.startsWith('task_form_') &&
+				allowed(name.slice('task_form_'.length), [...reserved, 'owner']) &&
+				plainValue.safeParse(value).success),
+	);
 /** Bulk calls take exactly one target. Ontraport reads a group_id of 0 as everyone, and never says which of two targets wins. */
-const targeted = (input: {
-	ids?: unknown;
-	performAll?: unknown;
-	group_id?: unknown;
-	condition?: unknown;
-	search?: unknown;
-}) =>
+const targeted = (
+	input: Partial<
+		Record<
+			'ids' | 'performAll' | 'group_id' | 'condition' | 'search',
+			// Only whether each one was sent counts here. The schema checks what it holds.
+			unknown
+		>
+	>,
+) =>
 	input.ids !== undefined
 		? [input.performAll, input.group_id, input.condition, input.search].every(
 				(other) => other === undefined,
@@ -209,7 +230,7 @@ export const ontraportEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.describe('Object type: 0 is contacts, custom objects start at 10000'),
-		fields: fieldValues.describe('Field values by field name'),
+		fields: anyFieldValues.describe('Field values by field name'),
 	}),
 	'objects.update': z
 		.strictObject({
@@ -220,7 +241,7 @@ export const ontraportEndpointInputSchemas = {
 				.describe('Object type: 0 is contacts, custom objects start at 10000'),
 			id: recordId.optional(),
 			unique_id: identifier.optional(),
-			fields: fieldValues.describe('New values by field name'),
+			fields: anyFieldValues.describe('New values by field name'),
 		})
 		.refine((v) => v.id !== undefined || v.unique_id !== undefined, {
 			message: 'Send id or unique_id',
@@ -239,7 +260,9 @@ export const ontraportEndpointInputSchemas = {
 				'true keeps existing values where you send an empty text. By default empty text overwrites them',
 			)
 			.optional(),
-		fields: fieldValues.describe('Values by field name, with the unique field'),
+		fields: anyFieldValues.describe(
+			'Values by field name, with the unique field',
+		),
 	}),
 	'customObjects.create': z.strictObject({
 		objectID: z
@@ -247,6 +270,9 @@ export const ontraportEndpointInputSchemas = {
 			.int()
 			.min(10000)
 			.describe('Object type of a custom object, 10000 or higher'),
+		owner: recordId
+			.describe('User ID of the owner. objects.update can change it later')
+			.optional(),
 		fields: fieldValues.describe('Field values by field name'),
 	}),
 	'customObjects.update': z
@@ -340,10 +366,8 @@ export const ontraportEndpointInputSchemas = {
 						required: z.number().int().min(0).max(1).optional(),
 						unique: z.number().int().min(0).max(1).optional(),
 						options: z
-							.record(z.string(), z.unknown())
-							.describe(
-								'For drop and list fields: { "add": ["first", "second"] }',
-							)
+							.strictObject({ add: z.array(z.string()).optional() })
+							.describe('For drop and list fields: the options to start with')
 							.optional(),
 					}),
 				),
@@ -379,9 +403,13 @@ export const ontraportEndpointInputSchemas = {
 							.describe('Only to turn text into longtext')
 							.optional(),
 						options: z
-							.record(z.string(), z.unknown())
+							.strictObject({
+								add: z.array(z.string()).optional(),
+								remove: z.array(z.string()).optional(),
+								replace: z.array(z.string()).optional(),
+							})
 							.describe(
-								'For drop and list fields: add, remove or replace, each a list of names',
+								'For drop and list fields: options to add, to remove, or to replace all of them with',
 							)
 							.optional(),
 					}),
@@ -1756,6 +1784,9 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Affiliate email address for Paypal payments.')
 			.optional(),
 		timezone: z.string().describe("The contact's timezone.").optional(),
+		owner: recordId
+			.describe('User ID of the owner. objects.update can change it later')
+			.optional(),
 		custom_fields: fieldValues
 			.describe('Other fields by name, such as f1500. See objects.getFields')
 			.optional(),
@@ -2343,14 +2374,37 @@ export const ontraportEndpointInputSchemas = {
 			.describe('The calendar ID (synced or local) for this event.')
 			.optional(),
 		notifications: z
-			.union([z.string(), z.record(z.string(), z.unknown())])
+			.union([z.string(), z.record(z.string(), open)])
 			.describe(
 				'Reminder rules, as an object or JSON text with event_notification',
 			)
 			.optional(),
 		guestInfo: z
-			.record(z.string(), z.unknown())
-			.describe('guestList and removedList, as the reference describes them')
+			.strictObject({
+				guestList: z
+					.array(
+						z.strictObject({
+							id: identifier.describe('Guest ID, such as 0_1'),
+							fieldUpdates: z
+								.strictObject({
+									status: z
+										.number()
+										.int()
+										.min(0)
+										.max(3)
+										.describe('0 unconfirmed, 1 no, 2 maybe, 3 yes')
+										.optional(),
+								})
+								.optional(),
+						}),
+					)
+					.optional(),
+				removedList: z
+					.array(z.string().min(1))
+					.describe('IDs of guests to remove')
+					.optional(),
+			})
+			.describe('Guests to add, update or remove')
 			.optional(),
 		edit_scope: z
 			.number()
@@ -2436,7 +2490,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('The event type ID for this event.')
 			.optional(),
 		notifications: z
-			.union([z.string(), z.record(z.string(), z.unknown())])
+			.union([z.string(), z.record(z.string(), open)])
 			.describe(
 				'Reminder rules, as an object or JSON text with event_notification',
 			)
@@ -2455,7 +2509,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('The event type ID for this event.')
 			.optional(),
 		notifications: z
-			.union([z.string(), z.record(z.string(), z.unknown())])
+			.union([z.string(), z.record(z.string(), open)])
 			.describe(
 				'Reminder rules, as an object or JSON text with event_notification',
 			)
@@ -2583,13 +2637,6 @@ export const ontraportEndpointInputSchemas = {
 			.describe(
 				'The message type. Types names map as follows: e-mail => legacy email template => ONTRAmail sms => text message task => task messages Postcard messages can be retrieved but not created through the API.',
 			),
-		transactional_email: z
-			.number()
-			.int()
-			.describe(
-				'A binary integer flag indicating whether or not this message is transactional email. Values are mapped as follows: 0 => false 1 => true Transactional email is NOT marketing email. When you set this flag to 1, the email will be sent even if a contact has already unsubscribed.',
-			)
-			.optional(),
 		subject: z.string().describe('The email subject line.').optional(),
 		object_type_id: identifier
 			.describe(
@@ -2679,13 +2726,6 @@ export const ontraportEndpointInputSchemas = {
 				'The message type. Types names map as follows: e-mail => legacy email template => ONTRAmail sms => text message task => task messages Postcard messages can be retrieved but not created through the API.',
 			)
 			.optional(),
-		transactional_email: z
-			.number()
-			.int()
-			.describe(
-				'A binary integer flag indicating whether or not this message is transactional email. Values are mapped as follows: 0 => false 1 => true Transactional email is NOT marketing email. When you set this flag to 1, the email will be sent even if a contact has already unsubscribed.',
-			)
-			.optional(),
 		subject: z.string().describe('The email subject line.').optional(),
 		object_type_id: identifier
 			.describe(
@@ -2765,6 +2805,13 @@ export const ontraportEndpointInputSchemas = {
 				'A binary flag indicating whether or not the message contains UTM tracking information.',
 			)
 			.optional(),
+		transactional_email: z
+			.number()
+			.int()
+			.describe(
+				'A binary integer flag indicating whether or not this message is transactional email. Values are mapped as follows: 0 => false 1 => true Transactional email is NOT marketing email. When you set this flag to 1, the email will be sent even if a contact has already unsubscribed.',
+			)
+			.optional(),
 	}),
 	'messages.send': z
 		.strictObject({
@@ -2828,7 +2875,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('1 lets your team use it for manual transactions')
 			.optional(),
 		data: z
-			.union([z.string(), z.record(z.string(), z.unknown())])
+			.union([z.string(), z.record(z.string(), open)])
 			.describe(
 				'Products, taxes and shipping of the offer, as an object or JSON text',
 			),
@@ -2844,7 +2891,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('1 lets your team use it for manual transactions')
 			.optional(),
 		data: z
-			.union([z.string(), z.record(z.string(), z.unknown())])
+			.union([z.string(), z.record(z.string(), open)])
 			.describe(
 				'Products, taxes and shipping of the offer, as an object or JSON text',
 			)
@@ -3085,6 +3132,11 @@ export const ontraportEndpointInputSchemas = {
 				.describe('Outcome and follow-up')
 				.optional(),
 		})
+		.refine((v) => taskFields(v.data ?? {}), {
+			message:
+				'Besides outcome and followup, data takes task_form_<field>, and none of the fields that decide consent or the owner',
+			path: ['data'],
+		})
 		.refine(
 			(v) =>
 				!JSON.stringify(v.data ?? {}).includes('task_notification_checkbox'),
@@ -3098,7 +3150,7 @@ export const ontraportEndpointInputSchemas = {
 		url: z.string().min(1),
 		event: z.string().min(1),
 		data: z
-			.union([z.string(), z.record(z.string(), z.unknown())])
+			.union([z.string(), z.record(z.string(), open)])
 			.describe('Payload format, such as {"format":"notify"}')
 			.optional(),
 	}),
@@ -3146,8 +3198,8 @@ export const ontraportEndpointInputSchemas = {
 						}),
 					)
 					.min(1),
-				taxes: z.array(z.record(z.string(), z.unknown())).optional(),
-				shipping: z.array(z.record(z.string(), z.unknown())).optional(),
+				taxes: z.array(z.record(z.string(), open)).optional(),
+				shipping: z.array(z.record(z.string(), open)).optional(),
 				coupon: z.strictObject({ code: z.string() }).optional(),
 				delay: z
 					.number()
@@ -3235,8 +3287,8 @@ export const ontraportEndpointInputSchemas = {
 						}),
 					)
 					.min(1),
-				taxes: z.array(z.record(z.string(), z.unknown())).optional(),
-				shipping: z.array(z.record(z.string(), z.unknown())).optional(),
+				taxes: z.array(z.record(z.string(), open)).optional(),
+				shipping: z.array(z.record(z.string(), open)).optional(),
 				coupon: z.strictObject({ code: z.string() }).optional(),
 				delay: z
 					.number()
@@ -3311,8 +3363,8 @@ export const ontraportEndpointInputSchemas = {
 						}),
 					)
 					.min(1),
-				taxes: z.array(z.record(z.string(), z.unknown())).optional(),
-				shipping: z.array(z.record(z.string(), z.unknown())).optional(),
+				taxes: z.array(z.record(z.string(), open)).optional(),
+				shipping: z.array(z.record(z.string(), open)).optional(),
 				coupon: z.strictObject({ code: z.string() }).optional(),
 				delay: z
 					.number()
@@ -3337,7 +3389,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Time of the transaction, in milliseconds since 1970')
 			.optional(),
 		to_field: z.string().describe('Email field of the contact').optional(),
-		from_fields: z.record(z.string(), z.unknown()).optional(),
+		from_fields: z.record(z.string(), open).optional(),
 		customer_note: z.string().describe('Shown to the customer').optional(),
 		internal_note: z.string().optional(),
 	}),
@@ -3441,7 +3493,7 @@ export const ontraportEndpointOutputSchemas = {
 	),
 	'objects.findByEmail': z.union([
 		z.looseObject({ id: value.nullish(), ids: z.array(value).nullish() }),
-		z.array(z.unknown()),
+		z.array(open),
 	]),
 	'objects.getByUniqueId': z.looseObject({
 		id: value.nullish(),
@@ -3449,23 +3501,23 @@ export const ontraportEndpointOutputSchemas = {
 		firstname: text.nullish(),
 		lastname: text.nullish(),
 		email: text.nullish(),
-		address: z.unknown().nullish(),
+		address: open.nullish(),
 		city: text.nullish(),
 		state: text.nullish(),
 		zip: text.nullish(),
-		birthday: z.unknown().nullish(),
+		birthday: open.nullish(),
 		date: text.nullish(),
 	}),
 	'objects.getFields': z.record(
 		z.string(),
 		z.looseObject({
 			name: z.string().nullish(),
-			fields: z.record(z.string(), z.unknown()).nullish(),
+			fields: z.record(z.string(), open).nullish(),
 		}),
 	),
 	'objects.count': z.looseObject({
 		listFields: z.array(text).nullish(),
-		listFieldSettings: z.array(z.unknown()).nullish(),
+		listFieldSettings: z.array(open).nullish(),
 		count: text.nullish(),
 	}),
 	'objects.listSections': z.union([
@@ -3473,9 +3525,9 @@ export const ontraportEndpointOutputSchemas = {
 			id: value.nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
-			fields: z.unknown().optional(),
+			fields: open.optional(),
 		}),
-		z.array(z.unknown()),
+		z.array(open),
 	]),
 	'objects.create': z.union([
 		z.looseObject({
@@ -3484,32 +3536,32 @@ export const ontraportEndpointOutputSchemas = {
 			email: text.nullish(),
 			id: value.nullish(),
 			owner: text.nullish(),
-			address: z.unknown().nullish(),
-			city: z.unknown().nullish(),
-			state: z.unknown().nullish(),
-			zip: z.unknown().nullish(),
-			birthday: z.unknown().nullish(),
+			address: open.nullish(),
+			city: open.nullish(),
+			state: open.nullish(),
+			zip: open.nullish(),
+			birthday: open.nullish(),
 			date: text.nullish(),
-			cell_phone: z.unknown().nullish(),
-			home_phone: z.unknown().nullish(),
-			sms_number: z.unknown().nullish(),
+			cell_phone: open.nullish(),
+			home_phone: open.nullish(),
+			sms_number: open.nullish(),
 			dla: text.nullish(),
 			contact_cat: text.nullish(),
 			bulk_mail: text.nullish(),
 			bulk_sms: text.nullish(),
-			office_phone: z.unknown().nullish(),
-			fax: z.unknown().nullish(),
+			office_phone: open.nullish(),
+			fax: open.nullish(),
 			dlm: text.nullish(),
-			company: z.unknown().nullish(),
-			address2: z.unknown().nullish(),
-			title: z.unknown().nullish(),
-			website: z.unknown().nullish(),
-			country: z.unknown().nullish(),
+			company: open.nullish(),
+			address2: open.nullish(),
+			title: open.nullish(),
+			website: open.nullish(),
+			country: open.nullish(),
 			system_source: text.nullish(),
-			source_location: z.unknown().nullish(),
+			source_location: open.nullish(),
 			import_id: value.nullish(),
-			ip_addy: z.unknown().nullish(),
-			ip_addy_display: z.unknown().nullish(),
+			ip_addy: open.nullish(),
+			ip_addy_display: open.nullish(),
 			visits: text.nullish(),
 			freferrer: text.nullish(),
 			lreferrer: text.nullish(),
@@ -3519,18 +3571,18 @@ export const ontraportEndpointOutputSchemas = {
 			n_media: text.nullish(),
 			n_medium: text.nullish(),
 			n_campaign: text.nullish(),
-			referral_page: z.unknown().nullish(),
+			referral_page: open.nullish(),
 			aff_sales: text.nullish(),
 			aff_amount: text.nullish(),
 			program_id: value.nullish(),
-			aff_paypal: z.unknown().nullish(),
+			aff_paypal: open.nullish(),
 			fb_birthday: text.nullish(),
-			fb_gender: z.unknown().nullish(),
-			fb_likes: z.unknown().nullish(),
-			fb_groups: z.unknown().nullish(),
-			fb_website: z.unknown().nullish(),
-			fb_hometown: z.unknown().nullish(),
-			fb_location: z.unknown().nullish(),
+			fb_gender: open.nullish(),
+			fb_likes: open.nullish(),
+			fb_groups: open.nullish(),
+			fb_website: open.nullish(),
+			fb_hometown: open.nullish(),
+			fb_location: open.nullish(),
 			mrcAmount: text.nullish(),
 			mrcUnpaid: text.nullish(),
 			mriInvoiceNum: text.nullish(),
@@ -3539,11 +3591,11 @@ export const ontraportEndpointOutputSchemas = {
 			ccExpirationMonth: text.nullish(),
 			ccExpirationYear: text.nullish(),
 			ccExpirationDate: text.nullish(),
-			ccNumber: z.unknown().nullish(),
+			ccNumber: open.nullish(),
 			mrcResult: text.nullish(),
-			last_inbound_sms: z.unknown().nullish(),
-			spent: z.unknown().nullish(),
-			num_purchased: z.unknown().nullish(),
+			last_inbound_sms: open.nullish(),
+			spent: open.nullish(),
+			num_purchased: open.nullish(),
 			updateSequence: text.nullish(),
 			updateCampaign: text.nullish(),
 			grade: text.nullish(),
@@ -3565,32 +3617,32 @@ export const ontraportEndpointOutputSchemas = {
 			email: text.nullish(),
 			id: value.nullish(),
 			owner: text.nullish(),
-			address: z.unknown().nullish(),
-			city: z.unknown().nullish(),
-			state: z.unknown().nullish(),
-			zip: z.unknown().nullish(),
-			birthday: z.unknown().nullish(),
+			address: open.nullish(),
+			city: open.nullish(),
+			state: open.nullish(),
+			zip: open.nullish(),
+			birthday: open.nullish(),
 			date: text.nullish(),
-			cell_phone: z.unknown().nullish(),
-			home_phone: z.unknown().nullish(),
-			sms_number: z.unknown().nullish(),
+			cell_phone: open.nullish(),
+			home_phone: open.nullish(),
+			sms_number: open.nullish(),
 			dla: text.nullish(),
 			contact_cat: text.nullish(),
 			bulk_mail: text.nullish(),
 			bulk_sms: text.nullish(),
-			office_phone: z.unknown().nullish(),
-			fax: z.unknown().nullish(),
+			office_phone: open.nullish(),
+			fax: open.nullish(),
 			dlm: text.nullish(),
-			company: z.unknown().nullish(),
-			address2: z.unknown().nullish(),
-			title: z.unknown().nullish(),
-			website: z.unknown().nullish(),
-			country: z.unknown().nullish(),
+			company: open.nullish(),
+			address2: open.nullish(),
+			title: open.nullish(),
+			website: open.nullish(),
+			country: open.nullish(),
 			system_source: text.nullish(),
-			source_location: z.unknown().nullish(),
+			source_location: open.nullish(),
 			import_id: value.nullish(),
-			ip_addy: z.unknown().nullish(),
-			ip_addy_display: z.unknown().nullish(),
+			ip_addy: open.nullish(),
+			ip_addy_display: open.nullish(),
 			visits: text.nullish(),
 			freferrer: text.nullish(),
 			lreferrer: text.nullish(),
@@ -3600,18 +3652,18 @@ export const ontraportEndpointOutputSchemas = {
 			n_media: text.nullish(),
 			n_medium: text.nullish(),
 			n_campaign: text.nullish(),
-			referral_page: z.unknown().nullish(),
+			referral_page: open.nullish(),
 			aff_sales: text.nullish(),
 			aff_amount: text.nullish(),
 			program_id: value.nullish(),
-			aff_paypal: z.unknown().nullish(),
+			aff_paypal: open.nullish(),
 			fb_birthday: text.nullish(),
-			fb_gender: z.unknown().nullish(),
-			fb_likes: z.unknown().nullish(),
-			fb_groups: z.unknown().nullish(),
-			fb_website: z.unknown().nullish(),
-			fb_hometown: z.unknown().nullish(),
-			fb_location: z.unknown().nullish(),
+			fb_gender: open.nullish(),
+			fb_likes: open.nullish(),
+			fb_groups: open.nullish(),
+			fb_website: open.nullish(),
+			fb_hometown: open.nullish(),
+			fb_location: open.nullish(),
 			mrcAmount: text.nullish(),
 			mrcUnpaid: text.nullish(),
 			mriInvoiceNum: text.nullish(),
@@ -3620,11 +3672,11 @@ export const ontraportEndpointOutputSchemas = {
 			ccExpirationMonth: text.nullish(),
 			ccExpirationYear: text.nullish(),
 			ccExpirationDate: text.nullish(),
-			ccNumber: z.unknown().nullish(),
+			ccNumber: open.nullish(),
 			mrcResult: text.nullish(),
-			last_inbound_sms: z.unknown().nullish(),
-			spent: z.unknown().nullish(),
-			num_purchased: z.unknown().nullish(),
+			last_inbound_sms: open.nullish(),
+			spent: open.nullish(),
+			num_purchased: open.nullish(),
 			updateSequence: text.nullish(),
 			updateCampaign: text.nullish(),
 			grade: text.nullish(),
@@ -3646,7 +3698,7 @@ export const ontraportEndpointOutputSchemas = {
 			success: z
 				.array(z.looseObject({ f1558: text.nullish(), f1559: text.nullish() }))
 				.nullish(),
-			error: z.array(z.unknown()).nullish(),
+			error: z.array(open).nullish(),
 		}),
 		Done,
 	]),
@@ -3694,8 +3746,8 @@ export const ontraportEndpointOutputSchemas = {
 			status: text.nullish(),
 			repeat_end_date: text.nullish(),
 			owner: text.nullish(),
-			guest_status: z.unknown().nullish(),
-			guests: z.unknown().nullish(),
+			guest_status: open.nullish(),
+			guests: open.nullish(),
 			calendar_id: value.nullish(),
 			remote_start_timezone: text.nullish(),
 			remote_end_timezone: text.nullish(),
@@ -3814,16 +3866,16 @@ export const ontraportEndpointOutputSchemas = {
 		birthday: text.nullish(),
 		date: text.nullish(),
 		priority: text.nullish(),
-		status: z.unknown().nullish(),
-		cell_phone: z.unknown().nullish(),
-		home_phone: z.unknown().nullish(),
+		status: open.nullish(),
+		cell_phone: open.nullish(),
+		home_phone: open.nullish(),
 		sms_number: text.nullish(),
 		dla: text.nullish(),
 		contact_cat: text.nullish(),
 		bulk_mail: text.nullish(),
 		bulk_sms: text.nullish(),
 		office_phone: text.nullish(),
-		fax: z.unknown().nullish(),
+		fax: open.nullish(),
 		dlm: text.nullish(),
 		company: text.nullish(),
 		address2: text.nullish(),
@@ -3831,10 +3883,10 @@ export const ontraportEndpointOutputSchemas = {
 		website: text.nullish(),
 		country: text.nullish(),
 		system_source: text.nullish(),
-		source_location: z.unknown().nullish(),
+		source_location: open.nullish(),
 		import_id: value.nullish(),
-		ip_addy: z.unknown().nullish(),
-		ip_addy_display: z.unknown().nullish(),
+		ip_addy: open.nullish(),
+		ip_addy_display: open.nullish(),
 		freferrer: text.nullish(),
 		lreferrer: text.nullish(),
 		n_lead_source: text.nullish(),
@@ -3843,12 +3895,12 @@ export const ontraportEndpointOutputSchemas = {
 		n_media: text.nullish(),
 		n_medium: text.nullish(),
 		n_campaign: text.nullish(),
-		referral_page: z.unknown().nullish(),
+		referral_page: open.nullish(),
 		aff_sales: text.nullish(),
 		aff_amount: text.nullish(),
 		program_id: value.nullish(),
-		aff_paypal: z.unknown().nullish(),
-		fb_gender: z.unknown().nullish(),
+		aff_paypal: open.nullish(),
+		fb_gender: open.nullish(),
 		mrcAmount: text.nullish(),
 		mrcUnpaid: text.nullish(),
 		mriInvoiceNum: text.nullish(),
@@ -3857,12 +3909,12 @@ export const ontraportEndpointOutputSchemas = {
 		ccExpirationMonth: text.nullish(),
 		ccExpirationYear: text.nullish(),
 		ccExpirationDate: text.nullish(),
-		ccNumber: z.unknown().nullish(),
+		ccNumber: open.nullish(),
 		mrcResult: text.nullish(),
-		last_inbound_sms: z.unknown().nullish(),
+		last_inbound_sms: open.nullish(),
 		time_since_dla: text.nullish(),
-		spent: z.unknown().nullish(),
-		num_purchased: z.unknown().nullish(),
+		spent: open.nullish(),
+		num_purchased: open.nullish(),
 		updateSequence: text.nullish(),
 		grade: text.nullish(),
 		unique_id: value.nullish(),
@@ -3944,13 +3996,13 @@ export const ontraportEndpointOutputSchemas = {
 		form_id: value.nullish(),
 		formname: text.nullish(),
 		type: text.nullish(),
-		tags: z.unknown().nullish(),
-		sequences: z.unknown().nullish(),
-		campaigns: z.unknown().nullish(),
-		redirect: z.unknown().nullish(),
+		tags: open.nullish(),
+		sequences: open.nullish(),
+		campaigns: open.nullish(),
+		redirect: open.nullish(),
 		owner: text.nullish(),
 		captcha: text.nullish(),
-		notif: z.unknown().nullish(),
+		notif: open.nullish(),
 		fillouts: text.nullish(),
 		json_raw_object: text.nullish(),
 		deleted: text.nullish(),
@@ -4028,15 +4080,15 @@ export const ontraportEndpointOutputSchemas = {
 			dla: text.nullish(),
 			dlm: text.nullish(),
 			system_source: text.nullish(),
-			source_location: z.unknown().nullish(),
-			ip_addy: z.unknown().nullish(),
-			ip_addy_display: z.unknown().nullish(),
+			source_location: open.nullish(),
+			ip_addy: open.nullish(),
+			ip_addy_display: open.nullish(),
 			import_id: value.nullish(),
 			contact_cat: text.nullish(),
 			bulk_mail: text.nullish(),
 			bulk_sms: text.nullish(),
 			bindex: text.nullish(),
-			profile_image: z.unknown().nullish(),
+			profile_image: open.nullish(),
 			title: text.nullish(),
 			inbox_id: value.nullish(),
 			send_field: text.nullish(),
@@ -4051,7 +4103,7 @@ export const ontraportEndpointOutputSchemas = {
 			contact_id: value.nullish(),
 			time_since_last_inbound: text.nullish(),
 			time_since_last_outbound: text.nullish(),
-			channel_type: z.unknown().nullish(),
+			channel_type: open.nullish(),
 			last_inbound_message: text.nullish(),
 			last_outbound_message: text.nullish(),
 			last_inbound_date: text.nullish(),
@@ -4074,15 +4126,15 @@ export const ontraportEndpointOutputSchemas = {
 		dla: text.nullish(),
 		dlm: text.nullish(),
 		system_source: text.nullish(),
-		source_location: z.unknown().nullish(),
-		ip_addy: z.unknown().nullish(),
-		ip_addy_display: z.unknown().nullish(),
+		source_location: open.nullish(),
+		ip_addy: open.nullish(),
+		ip_addy_display: open.nullish(),
 		import_id: value.nullish(),
 		contact_cat: text.nullish(),
 		bulk_mail: text.nullish(),
 		bulk_sms: text.nullish(),
 		bindex: text.nullish(),
-		profile_image: z.unknown().nullish(),
+		profile_image: open.nullish(),
 		title: text.nullish(),
 		inbox_id: value.nullish(),
 		send_field: text.nullish(),
@@ -4097,7 +4149,7 @@ export const ontraportEndpointOutputSchemas = {
 		contact_id: value.nullish(),
 		time_since_last_inbound: text.nullish(),
 		time_since_last_outbound: text.nullish(),
-		channel_type: z.unknown().nullish(),
+		channel_type: open.nullish(),
 		last_inbound_message: text.nullish(),
 		last_outbound_message: text.nullish(),
 		last_inbound_date: text.nullish(),
@@ -4131,7 +4183,7 @@ export const ontraportEndpointOutputSchemas = {
 	),
 	'landingPages.get': z.looseObject({
 		id: value.nullish(),
-		uri_id: z.unknown().nullish(),
+		uri_id: open.nullish(),
 		resource: text.nullish(),
 		design_type: text.nullish(),
 		name: text.nullish(),
@@ -4157,7 +4209,7 @@ export const ontraportEndpointOutputSchemas = {
 		unique_convert_2: text.nullish(),
 		unique_convert_3: text.nullish(),
 		platform: text.nullish(),
-		domain: z.unknown().nullish(),
+		domain: open.nullish(),
 		ssl_enabled: text.nullish(),
 		date: text.nullish(),
 		dlm: text.nullish(),
@@ -4227,7 +4279,7 @@ export const ontraportEndpointOutputSchemas = {
 			date: text.nullish(),
 			payment_next_date: text.nullish(),
 			orig_month_date: text.nullish(),
-			payment_due_amount: z.unknown().nullish(),
+			payment_due_amount: open.nullish(),
 			payment_amount: text.nullish(),
 			trial_amount: text.nullish(),
 			payment_made: text.nullish(),
@@ -4258,7 +4310,7 @@ export const ontraportEndpointOutputSchemas = {
 		date: text.nullish(),
 		payment_next_date: text.nullish(),
 		orig_month_date: text.nullish(),
-		payment_due_amount: z.unknown().nullish(),
+		payment_due_amount: open.nullish(),
 		payment_amount: text.nullish(),
 		trial_amount: text.nullish(),
 		payment_made: text.nullish(),
@@ -4291,7 +4343,7 @@ export const ontraportEndpointOutputSchemas = {
 			shipping_zip: text.nullish(),
 			shipping_country: text.nullish(),
 			shipping_last_charge: text.nullish(),
-			shipping_service: z.unknown().nullish(),
+			shipping_service: open.nullish(),
 			status: text.nullish(),
 			hidden: text.nullish(),
 			dlm: text.nullish(),
@@ -4324,7 +4376,7 @@ export const ontraportEndpointOutputSchemas = {
 		shipping_zip: text.nullish(),
 		shipping_country: text.nullish(),
 		shipping_last_charge: text.nullish(),
-		shipping_service: z.unknown().nullish(),
+		shipping_service: open.nullish(),
 		status: text.nullish(),
 		hidden: text.nullish(),
 		dlm: text.nullish(),
@@ -4346,10 +4398,10 @@ export const ontraportEndpointOutputSchemas = {
 			description: text.nullish(),
 			date: text.nullish(),
 			dlm: text.nullish(),
-			external_id: z.unknown().nullish(),
-			product_group: z.unknown().nullish(),
-			sku: z.unknown().nullish(),
-			taxable: z.unknown().nullish(),
+			external_id: open.nullish(),
+			product_group: open.nullish(),
+			sku: open.nullish(),
+			taxable: open.nullish(),
 			deleted: text.nullish(),
 			total_income: text.nullish(),
 			total_purchases: text.nullish(),
@@ -4362,13 +4414,13 @@ export const ontraportEndpointOutputSchemas = {
 		description: text.nullish(),
 		date: text.nullish(),
 		dlm: text.nullish(),
-		external_id: z.unknown().nullish(),
-		product_group: z.unknown().nullish(),
-		sku: z.unknown().nullish(),
-		taxable: z.unknown().nullish(),
+		external_id: open.nullish(),
+		product_group: open.nullish(),
+		sku: open.nullish(),
+		taxable: open.nullish(),
 		deleted: text.nullish(),
-		total_income: z.unknown().nullish(),
-		total_purchases: z.unknown().nullish(),
+		total_income: open.nullish(),
+		total_purchases: open.nullish(),
 	}),
 	'purchaseLogs.list': z.array(
 		z.looseObject({
@@ -4400,7 +4452,7 @@ export const ontraportEndpointOutputSchemas = {
 			subscription_id: value.nullish(),
 			order_id: value.nullish(),
 			oprid: text.nullish(),
-			sku: z.unknown().nullish(),
+			sku: open.nullish(),
 			description: text.nullish(),
 			history: text.nullish(),
 			date: text.nullish(),
@@ -4416,9 +4468,9 @@ export const ontraportEndpointOutputSchemas = {
 			level1: text.nullish(),
 			level2: text.nullish(),
 			total_price: text.nullish(),
-			affiliate: z.unknown().nullish(),
-			coupon_name: z.unknown().nullish(),
-			coupon_code: z.unknown().nullish(),
+			affiliate: open.nullish(),
+			coupon_name: open.nullish(),
+			coupon_code: open.nullish(),
 		}),
 	),
 	'purchases.get': z.looseObject({
@@ -4432,7 +4484,7 @@ export const ontraportEndpointOutputSchemas = {
 		subscription_id: value.nullish(),
 		order_id: value.nullish(),
 		oprid: text.nullish(),
-		sku: z.unknown().nullish(),
+		sku: open.nullish(),
 		description: text.nullish(),
 		history: text.nullish(),
 		date: text.nullish(),
@@ -4448,9 +4500,9 @@ export const ontraportEndpointOutputSchemas = {
 		level1: text.nullish(),
 		level2: text.nullish(),
 		total_price: text.nullish(),
-		affiliate: z.unknown().nullish(),
-		coupon_name: z.unknown().nullish(),
-		coupon_code: z.unknown().nullish(),
+		affiliate: open.nullish(),
+		coupon_name: open.nullish(),
+		coupon_code: open.nullish(),
 	}),
 	'rules.list': z.array(
 		z.looseObject({
@@ -4462,7 +4514,7 @@ export const ontraportEndpointOutputSchemas = {
 	),
 	'rules.get': z.looseObject({
 		id: value.nullish(),
-		drip_id: z.unknown().nullish(),
+		drip_id: open.nullish(),
 		events: text.nullish(),
 		conditions: text.nullish(),
 		actions: text.nullish(),
@@ -4535,7 +4587,7 @@ export const ontraportEndpointOutputSchemas = {
 		contact_id: value.nullish(),
 		order_id: value.nullish(),
 		form_id: value.nullish(),
-		lp_id: z.unknown().nullish(),
+		lp_id: open.nullish(),
 		cc_id: value.nullish(),
 		gateway_id: value.nullish(),
 		date: text.nullish(),
@@ -4545,9 +4597,9 @@ export const ontraportEndpointOutputSchemas = {
 		shipping: text.nullish(),
 		total: text.nullish(),
 		zip: text.nullish(),
-		city: z.unknown().nullish(),
-		state: z.unknown().nullish(),
-		county: z.unknown().nullish(),
+		city: open.nullish(),
+		state: open.nullish(),
+		county: open.nullish(),
 		tax_city: text.nullish(),
 		tax_state: text.nullish(),
 		tax_county: text.nullish(),
@@ -4556,7 +4608,7 @@ export const ontraportEndpointOutputSchemas = {
 		offer_data: text.nullish(),
 		last_recharge_date: text.nullish(),
 		recharge_attempts: text.nullish(),
-		recharge: z.unknown().nullish(),
+		recharge: open.nullish(),
 		contact_name: text.nullish(),
 	}),
 	'tags.list': z.array(
@@ -4600,7 +4652,7 @@ export const ontraportEndpointOutputSchemas = {
 		subject: text.nullish(),
 		date_assigned: text.nullish(),
 		date_due: text.nullish(),
-		date_complete: z.unknown().nullish(),
+		date_complete: open.nullish(),
 		status: text.nullish(),
 		type: text.nullish(),
 		details: text.nullish(),
@@ -4608,7 +4660,7 @@ export const ontraportEndpointOutputSchemas = {
 		call_outcome_id: value.nullish(),
 		item_id: value.nullish(),
 		notifications: text.nullish(),
-		rules: z.unknown().nullish(),
+		rules: open.nullish(),
 		object_type_id: value.nullish(),
 		object_name: text.nullish(),
 	}),
@@ -4638,7 +4690,7 @@ export const ontraportEndpointOutputSchemas = {
 			name: text.nullish(),
 			origin_object: text.nullish(),
 			webhook_type: text.nullish(),
-			webhook_id: z.unknown().nullish(),
+			webhook_id: open.nullish(),
 		}),
 	),
 	'webhookLogs.get': z.looseObject({
@@ -4650,7 +4702,7 @@ export const ontraportEndpointOutputSchemas = {
 		name: text.nullish(),
 		origin_object: text.nullish(),
 		webhook_type: text.nullish(),
-		webhook_id: z.unknown().nullish(),
+		webhook_id: open.nullish(),
 	}),
 	'contacts.create': z.union([
 		z.looseObject({
@@ -4659,33 +4711,33 @@ export const ontraportEndpointOutputSchemas = {
 			email: text.nullish(),
 			id: value.nullish(),
 			owner: text.nullish(),
-			address: z.unknown().nullish(),
-			city: z.unknown().nullish(),
-			state: z.unknown().nullish(),
-			zip: z.unknown().nullish(),
-			birthday: z.unknown().nullish(),
+			address: open.nullish(),
+			city: open.nullish(),
+			state: open.nullish(),
+			zip: open.nullish(),
+			birthday: open.nullish(),
 			date: text.nullish(),
-			status: z.unknown().nullish(),
+			status: open.nullish(),
 			priority: text.nullish(),
-			home_phone: z.unknown().nullish(),
-			sms_number: z.unknown().nullish(),
+			home_phone: open.nullish(),
+			sms_number: open.nullish(),
 			dla: text.nullish(),
 			contact_cat: text.nullish(),
 			bulk_mail: text.nullish(),
 			bulk_sms: text.nullish(),
-			office_phone: z.unknown().nullish(),
-			fax: z.unknown().nullish(),
+			office_phone: open.nullish(),
+			fax: open.nullish(),
 			dlm: text.nullish(),
-			company: z.unknown().nullish(),
-			address2: z.unknown().nullish(),
-			title: z.unknown().nullish(),
-			website: z.unknown().nullish(),
-			country: z.unknown().nullish(),
+			company: open.nullish(),
+			address2: open.nullish(),
+			title: open.nullish(),
+			website: open.nullish(),
+			country: open.nullish(),
 			system_source: text.nullish(),
-			source_location: z.unknown().nullish(),
+			source_location: open.nullish(),
 			import_id: value.nullish(),
-			ip_addy: z.unknown().nullish(),
-			ip_addy_display: z.unknown().nullish(),
+			ip_addy: open.nullish(),
+			ip_addy_display: open.nullish(),
 			freferrer: text.nullish(),
 			lreferrer: text.nullish(),
 			n_lead_source: text.nullish(),
@@ -4699,12 +4751,12 @@ export const ontraportEndpointOutputSchemas = {
 			l_term: text.nullish(),
 			l_medium: text.nullish(),
 			l_campaign: text.nullish(),
-			referral_page: z.unknown().nullish(),
+			referral_page: open.nullish(),
 			aff_sales: text.nullish(),
 			aff_amount: text.nullish(),
 			program_id: value.nullish(),
-			aff_paypal: z.unknown().nullish(),
-			fb_gender: z.unknown().nullish(),
+			aff_paypal: open.nullish(),
+			fb_gender: open.nullish(),
 			mrcAmount: text.nullish(),
 			mrcUnpaid: text.nullish(),
 			mriInvoiceNum: text.nullish(),
@@ -4713,13 +4765,13 @@ export const ontraportEndpointOutputSchemas = {
 			ccExpirationMonth: text.nullish(),
 			ccExpirationYear: text.nullish(),
 			ccExpirationDate: text.nullish(),
-			ccNumber: z.unknown().nullish(),
+			ccNumber: open.nullish(),
 			mrcResult: text.nullish(),
-			last_inbound_sms: z.unknown().nullish(),
-			timezone: z.unknown().nullish(),
+			last_inbound_sms: open.nullish(),
+			timezone: open.nullish(),
 			time_since_dla: text.nullish(),
-			spent: z.unknown().nullish(),
-			num_purchased: z.unknown().nullish(),
+			spent: open.nullish(),
+			num_purchased: open.nullish(),
 			updateSequence: text.nullish(),
 			grade: text.nullish(),
 			unique_id: value.nullish(),
@@ -4737,33 +4789,33 @@ export const ontraportEndpointOutputSchemas = {
 			owner: text.nullish(),
 			lastname: text.nullish(),
 			email: text.nullish(),
-			address: z.unknown().nullish(),
-			city: z.unknown().nullish(),
-			state: z.unknown().nullish(),
-			zip: z.unknown().nullish(),
-			birthday: z.unknown().nullish(),
+			address: open.nullish(),
+			city: open.nullish(),
+			state: open.nullish(),
+			zip: open.nullish(),
+			birthday: open.nullish(),
 			date: text.nullish(),
 			priority: text.nullish(),
-			status: z.unknown().nullish(),
-			home_phone: z.unknown().nullish(),
-			sms_number: z.unknown().nullish(),
+			status: open.nullish(),
+			home_phone: open.nullish(),
+			sms_number: open.nullish(),
 			dla: text.nullish(),
 			contact_cat: text.nullish(),
 			bulk_mail: text.nullish(),
 			bulk_sms: text.nullish(),
-			office_phone: z.unknown().nullish(),
-			fax: z.unknown().nullish(),
+			office_phone: open.nullish(),
+			fax: open.nullish(),
 			dlm: text.nullish(),
-			company: z.unknown().nullish(),
-			address2: z.unknown().nullish(),
-			title: z.unknown().nullish(),
-			website: z.unknown().nullish(),
-			country: z.unknown().nullish(),
+			company: open.nullish(),
+			address2: open.nullish(),
+			title: open.nullish(),
+			website: open.nullish(),
+			country: open.nullish(),
 			system_source: text.nullish(),
-			source_location: z.unknown().nullish(),
+			source_location: open.nullish(),
 			import_id: value.nullish(),
-			ip_addy: z.unknown().nullish(),
-			ip_addy_display: z.unknown().nullish(),
+			ip_addy: open.nullish(),
+			ip_addy_display: open.nullish(),
 			freferrer: text.nullish(),
 			lreferrer: text.nullish(),
 			n_lead_source: text.nullish(),
@@ -4777,12 +4829,12 @@ export const ontraportEndpointOutputSchemas = {
 			l_term: text.nullish(),
 			l_medium: text.nullish(),
 			l_campaign: text.nullish(),
-			referral_page: z.unknown().nullish(),
+			referral_page: open.nullish(),
 			aff_sales: text.nullish(),
 			aff_amount: text.nullish(),
 			program_id: value.nullish(),
-			aff_paypal: z.unknown().nullish(),
-			fb_gender: z.unknown().nullish(),
+			aff_paypal: open.nullish(),
+			fb_gender: open.nullish(),
 			mrcAmount: text.nullish(),
 			mrcUnpaid: text.nullish(),
 			mriInvoiceNum: text.nullish(),
@@ -4791,13 +4843,13 @@ export const ontraportEndpointOutputSchemas = {
 			ccExpirationMonth: text.nullish(),
 			ccExpirationYear: text.nullish(),
 			ccExpirationDate: text.nullish(),
-			ccNumber: z.unknown().nullish(),
+			ccNumber: open.nullish(),
 			mrcResult: text.nullish(),
-			last_inbound_sms: z.unknown().nullish(),
-			timezone: z.unknown().nullish(),
+			last_inbound_sms: open.nullish(),
+			timezone: open.nullish(),
 			time_since_dla: text.nullish(),
-			spent: z.unknown().nullish(),
-			num_purchased: z.unknown().nullish(),
+			spent: open.nullish(),
+			num_purchased: open.nullish(),
 			updateSequence: text.nullish(),
 			grade: text.nullish(),
 			unique_id: value.nullish(),
@@ -4903,7 +4955,7 @@ export const ontraportEndpointOutputSchemas = {
 						remove: z
 							.union([z.looseObject({ '0_1': text.nullish() }), none])
 							.nullish(),
-						all: z.array(z.unknown()).nullish(),
+						all: z.array(open).nullish(),
 					}),
 					none,
 				])
@@ -4945,7 +4997,7 @@ export const ontraportEndpointOutputSchemas = {
 			firstname: text.nullish(),
 			lastname: text.nullish(),
 			email: text.nullish(),
-			sms_number: z.unknown().nullish(),
+			sms_number: open.nullish(),
 			bulk_mail: text.nullish(),
 			bulk_sms: text.nullish(),
 			object_type_id: value.nullish(),
@@ -5005,10 +5057,7 @@ export const ontraportEndpointOutputSchemas = {
 		Done,
 	]),
 	'forms.getHtml': z.string(),
-	'forms.listBlocks': z.union([
-		z.record(z.string(), z.unknown()),
-		z.array(z.unknown()),
-	]),
+	'forms.listBlocks': z.union([z.record(z.string(), open), z.array(open)]),
 	'forms.listBlocksByName': z.looseObject({
 		block_ids: z.array(value).nullish(),
 	}),
@@ -5080,15 +5129,15 @@ export const ontraportEndpointOutputSchemas = {
 			dla: text.nullish(),
 			dlm: text.nullish(),
 			system_source: text.nullish(),
-			source_location: z.unknown().nullish(),
-			ip_addy: z.unknown().nullish(),
-			ip_addy_display: z.unknown().nullish(),
+			source_location: open.nullish(),
+			ip_addy: open.nullish(),
+			ip_addy_display: open.nullish(),
 			import_id: value.nullish(),
 			contact_cat: text.nullish(),
 			bulk_mail: text.nullish(),
 			bulk_sms: text.nullish(),
 			bindex: text.nullish(),
-			profile_image: z.unknown().nullish(),
+			profile_image: open.nullish(),
 			title: text.nullish(),
 			status: text.nullish(),
 			conversation_last_message_id: value.nullish(),
@@ -5097,17 +5146,17 @@ export const ontraportEndpointOutputSchemas = {
 			time_closed_log: text.nullish(),
 			sla_warning: text.nullish(),
 			is_spam: text.nullish(),
-			conversation_id: z.unknown().nullish(),
-			last_inbound_message: z.unknown().nullish(),
-			last_outbound_message: z.unknown().nullish(),
-			last_inbound_date: z.unknown().nullish(),
-			last_outbound_date: z.unknown().nullish(),
-			last_message_direction: z.unknown().nullish(),
-			last_outbound_user: z.unknown().nullish(),
-			last_message: z.unknown().nullish(),
-			is_read: z.unknown().nullish(),
-			last_read: z.unknown().nullish(),
-			draft: z.unknown().nullish(),
+			conversation_id: open.nullish(),
+			last_inbound_message: open.nullish(),
+			last_outbound_message: open.nullish(),
+			last_inbound_date: open.nullish(),
+			last_outbound_date: open.nullish(),
+			last_message_direction: open.nullish(),
+			last_outbound_user: open.nullish(),
+			last_message: open.nullish(),
+			is_read: open.nullish(),
+			last_read: open.nullish(),
+			draft: open.nullish(),
 			updateSequence: text.nullish(),
 			updateCampaign: text.nullish(),
 			unique_id: value.nullish(),
@@ -5199,7 +5248,7 @@ export const ontraportEndpointOutputSchemas = {
 			review_token: text.nullish(),
 			subject: text.nullish(),
 			body: text.nullish(),
-			cc: z.array(z.unknown()).nullish(),
+			cc: z.array(open).nullish(),
 			attachment_count: numeric.nullish(),
 		}),
 		Done,
@@ -5222,7 +5271,7 @@ export const ontraportEndpointOutputSchemas = {
 				.nullish(),
 			subject: text.nullish(),
 			body: text.nullish(),
-			cc: z.array(z.unknown()).nullish(),
+			cc: z.array(open).nullish(),
 			attachment_count: numeric.nullish(),
 		}),
 		Done,
@@ -5258,13 +5307,13 @@ export const ontraportEndpointOutputSchemas = {
 			description: text.nullish(),
 			date: text.nullish(),
 			dlm: text.nullish(),
-			external_id: z.unknown().nullish(),
-			product_group: z.unknown().nullish(),
-			sku: z.unknown().nullish(),
-			taxable: z.unknown().nullish(),
+			external_id: open.nullish(),
+			product_group: open.nullish(),
+			sku: open.nullish(),
+			taxable: open.nullish(),
 			deleted: text.nullish(),
-			total_income: z.unknown().nullish(),
-			total_purchases: z.unknown().nullish(),
+			total_income: open.nullish(),
+			total_purchases: open.nullish(),
 		}),
 		Done,
 	]),
@@ -5283,7 +5332,7 @@ export const ontraportEndpointOutputSchemas = {
 			actions: text.nullish(),
 			object_type_id: value.nullish(),
 			id: value.nullish(),
-			drip_id: z.unknown().nullish(),
+			drip_id: open.nullish(),
 			conditions: text.nullish(),
 			pause: text.nullish(),
 			last_action: text.nullish(),
@@ -5378,7 +5427,7 @@ export const ontraportEndpointOutputSchemas = {
 		}),
 	),
 	'openOrders.getDetails': z.looseObject({
-		products: z.array(z.unknown()).nullish(),
+		products: z.array(open).nullish(),
 		shipping: text.nullish(),
 		delay: text.nullish(),
 		invoice_template: text.nullish(),
@@ -5416,17 +5465,17 @@ export const ontraportEndpointOutputSchemas = {
 			unit: text.nullish(),
 			count: text.nullish(),
 			gateway_id: value.nullish(),
-			shipping_address: z.unknown().nullish(),
-			shipping_city: z.unknown().nullish(),
-			shipping_state: z.unknown().nullish(),
-			shipping_zip: z.unknown().nullish(),
-			shipping_country: z.unknown().nullish(),
+			shipping_address: open.nullish(),
+			shipping_city: open.nullish(),
+			shipping_state: open.nullish(),
+			shipping_zip: open.nullish(),
+			shipping_country: open.nullish(),
 			shipping_last_charge: text.nullish(),
-			shipping_service: z.unknown().nullish(),
+			shipping_service: open.nullish(),
 			status: text.nullish(),
 			hidden: text.nullish(),
 			dlm: text.nullish(),
-			order_form_json: z.unknown().nullish(),
+			order_form_json: open.nullish(),
 			cancellation_date: text.nullish(),
 			next_sub: text.nullish(),
 			tax: text.nullish(),

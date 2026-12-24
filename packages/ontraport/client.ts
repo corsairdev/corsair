@@ -3,18 +3,18 @@ import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
 
 /** Lists go out as one comma-separated value, the way the reference shows them. */
-function append(target: URLSearchParams, name: string, value: unknown) {
+function append(target: URLSearchParams, name: string, value: Args[string]) {
 	if (value == null) return;
 	target.append(name, Array.isArray(value) ? value.join(',') : String(value));
 }
 
 // Webhook settings and their log can hold headers the customer added, API keys included.
-function hideHeaders(text: unknown) {
+function hideHeaders(text: Reply) {
 	if (typeof text !== 'string' || !text.includes('headers')) return text;
 	try {
 		const settings = JSON.parse(text);
 		if (Array.isArray(settings.headers))
-			settings.headers = settings.headers.map((line: unknown) =>
+			settings.headers = settings.headers.map((line: Reply) =>
 				String(line).replace(/:.*$/s, ': ***'),
 			);
 		else if (settings.headers && typeof settings.headers === 'object')
@@ -27,7 +27,7 @@ function hideHeaders(text: unknown) {
 }
 
 // Rows arrive as parsed JSON, so each field is checked before it is changed.
-function clean(id: string, args: { objectID?: unknown }, data: any) {
+function clean(id: string, args: Args, data: Reply) {
 	// The generic calls reach the same records by type: 187 is a webhook log, 145 a webhook.
 	const type = Number(args.objectID);
 	const field =
@@ -38,12 +38,19 @@ function clean(id: string, args: { objectID?: unknown }, data: any) {
 				: undefined;
 	if (field)
 		for (const row of Array.isArray(data) ? data : [data])
-			if (row && typeof row === 'object' && field in row)
-				row[field] = hideHeaders(row[field]);
+			if (row && typeof row === 'object' && field in row) {
+				const known = row as Record<string, Reply>;
+				known[field] = hideHeaders(known[field]);
+			}
 	return data;
 }
 
 const BASE_URL = 'https://api.ontraport.com/1';
+/** The checked input of any operation. The keys differ per operation, so no stricter type fits this shared code. */
+export type Args = Record<string, unknown>;
+/** What the service sent. It has no type until the output schema of the operation has read it. */
+export type Reply = unknown;
+
 const MAX_BYTES = 25 * 1024 * 1024;
 
 class ReplyTooLarge extends Error {}
@@ -114,9 +121,8 @@ function reason(status: number) {
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
-	// The operation's own input schema has already checked these values.
-	args: Record<string, unknown>,
-): Promise<unknown> {
+	args: Args,
+): Promise<Reply> {
 	const route: Route = routes[id];
 	const rest = { ...args };
 	const { key, appId }: { key: string; appId: string } = JSON.parse(resolved);

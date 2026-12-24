@@ -91,7 +91,7 @@ pnpm add @corsair-dev/ontraport
 | `messages.get` | `ontraport.api.messages.get` | `read` | Get a message template. |
 | `messages.list` | `ontraport.api.messages.list` | `read` | List message templates. |
 | `messages.send` | `ontraport.api.messages.send` | `destructive` | Send a saved message or your own text by email or SMS to these records. It goes out right away. Ontraport reads a group_id of 0 as every record, so that is refused. |
-| `messages.update` | `ontraport.api.messages.update` | `destructive` | Change a message template. Automations that use it send the new version. |
+| `messages.update` | `ontraport.api.messages.update` | `destructive` | Change a message template. Automations that use it send the new version. transactional_email 1 also reaches people who have unsubscribed. |
 | `objects.addFields` | `ontraport.api.objects.addFields` | `write` | Add fields to a record type, in an existing section or a new one with this name. |
 | `objects.addTags` | `ontraport.api.objects.addTags` | `write` | Add tags to the records with these IDs. Tags can start automations that send messages. |
 | `objects.addTagsByName` | `ontraport.api.objects.addTagsByName` | `write` | Add tags by name to the records with these IDs. A tag that doesn't exist is created. Tags can start automations that send messages. |

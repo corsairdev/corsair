@@ -11,8 +11,8 @@ export type Route = {
 	/** Inputs written as JSON text. */
 	jsonText?: readonly string[];
 	/** Values this operation always sends. */
-	fixed?: Readonly<Record<string, unknown>>;
-	/** The vendor documents an empty reply for this call. */
+	fixed?: Readonly<Record<string, string | number | boolean>>;
+	/** The vendor documents no data in the reply to this change. */
 	empty?: boolean;
 };
 
@@ -1341,7 +1341,6 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'Get the HTML of a form.',
 		query: ['id'],
-		empty: true,
 	},
 	'forms.listBlocks': {
 		method: 'GET',
@@ -1372,7 +1371,6 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'Get the public address of a landing page.',
 		query: ['id'],
-		empty: true,
 	},
 	'groups.delete': {
 		method: 'DELETE',
@@ -1584,7 +1582,7 @@ export const routes = {
 		path: '/message',
 		riskLevel: 'destructive',
 		description:
-			'Change a message template. Automations that use it send the new version.',
+			'Change a message template. Automations that use it send the new version. transactional_email 1 also reaches people who have unsubscribed.',
 		query: [],
 		contentType: 'application/x-www-form-urlencoded',
 	},
