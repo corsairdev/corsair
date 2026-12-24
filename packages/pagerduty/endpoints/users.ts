@@ -21,3 +21,44 @@ export const get: PagerdutyEndpoints['usersGet'] = async (ctx, input) => {
 	);
 	return result;
 };
+
+export const getCurrent: PagerdutyEndpoints['usersGetCurrent'] = async (
+	ctx,
+	input,
+) => {
+	const result = await makePagerdutyRequest<
+		PagerdutyEndpointOutputs['usersGetCurrent']
+	>('users/me', ctx.key, {
+		authType: ctx.options.authType,
+		query: {
+			...(input.include && { 'include[]': input.include }),
+		},
+	});
+
+	await logEventFromContext(ctx, 'pagerduty.users.getCurrent', {}, 'completed');
+	return result;
+};
+
+export const list: PagerdutyEndpoints['usersList'] = async (ctx, input) => {
+	const result = await makePagerdutyRequest<
+		PagerdutyEndpointOutputs['usersList']
+	>('users', ctx.key, {
+		authType: ctx.options.authType,
+		query: {
+			query: input.query,
+			limit: input.limit,
+			offset: input.offset,
+			total: input.total,
+			...(input.team_ids && { 'team_ids[]': input.team_ids }),
+			...(input.include && { 'include[]': input.include }),
+		},
+	});
+
+	await logEventFromContext(
+		ctx,
+		'pagerduty.users.list',
+		{ limit: input.limit, offset: input.offset },
+		'completed',
+	);
+	return result;
+};

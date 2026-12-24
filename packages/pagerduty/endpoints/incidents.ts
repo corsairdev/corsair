@@ -96,12 +96,13 @@ export const update: PagerdutyEndpoints['incidentsUpdate'] = async (
 	ctx,
 	input,
 ) => {
-	const { id, ...fields } = input;
+	const { id, from, ...fields } = input;
 	const result = await makePagerdutyRequest<
 		PagerdutyEndpointOutputs['incidentsUpdate']
 	>(`incidents/${id}`, ctx.key, {
 		authType: ctx.options.authType,
 		method: 'PUT',
+		from,
 		body: {
 			incident: {
 				type: 'incident',

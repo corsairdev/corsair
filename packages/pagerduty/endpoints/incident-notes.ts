@@ -12,6 +12,7 @@ export const create: PagerdutyEndpoints['incidentNotesCreate'] = async (
 	>(`incidents/${input.incident_id}/notes`, ctx.key, {
 		authType: ctx.options.authType,
 		method: 'POST',
+		from: input.from,
 		body: {
 			note: {
 				content: input.content,

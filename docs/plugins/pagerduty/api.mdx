@@ -8,6 +8,160 @@ description: "API reference for the PagerDuty plugin in Corsair: every `pagerdut
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Escalation Policies
+
+### get
+
+`escalationPolicies.get`
+
+Get an escalation policy and who it notifies by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.pagerduty.api.escalationPolicies.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `(services \| teams \| targets \| escalation_rule_assignment_strategies)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalation_policy` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="escalation_policy full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name?: string,
+  summary?: string | null,
+  description?: string | null,
+  html_url?: string | null,
+  num_loops?: number,
+  on_call_handoff_notifications?: string | null,
+  escalation_rules?: {
+    id?: string,
+    escalation_delay_in_minutes?: number,
+    targets?: {
+      id: string,
+      type: string,
+      summary?: string | null,
+      html_url?: string | null
+    }[]
+  }[],
+  services?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  teams?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`escalationPolicies.list`
+
+List escalation policies, or find one by name
+
+**Risk:** `read`
+
+```ts
+await corsair.pagerduty.api.escalationPolicies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Text to find in policy names |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `total` | `boolean` | No | Set to true to have `total` counted; it is null otherwise |
+| `sort_by` | `name \| name:asc \| name:desc` | No | — |
+| `user_ids` | `string[]` | No | Only policies that notify any of these users |
+| `team_ids` | `string[]` | No | Only records of these teams |
+| `include` | `(services \| teams \| targets \| escalation_rule_assignment_strategies)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalation_policies` | `object[]` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `more` | `boolean` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="escalation_policies full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name?: string,
+  summary?: string | null,
+  description?: string | null,
+  html_url?: string | null,
+  num_loops?: number,
+  on_call_handoff_notifications?: string | null,
+  escalation_rules?: {
+    id?: string,
+    escalation_delay_in_minutes?: number,
+    targets?: {
+      id: string,
+      type: string,
+      summary?: string | null,
+      html_url?: string | null
+    }[]
+  }[],
+  services?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  teams?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Incident Notes
 
 ### create
@@ -28,6 +182,7 @@ await corsair.pagerduty.api.incidentNotes.create({});
 |------|------|----------|-------------|
 | `incident_id` | `string` | Yes | — |
 | `content` | `string` | Yes | — |
+| `from` | `string` | No | Email of the PagerDuty user to act as. Needed with an account API key; a user's own key or sign-in already says who it is |
 
 
 
@@ -440,6 +595,7 @@ await corsair.pagerduty.api.incidents.update({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
+| `from` | `string` | No | Email of the PagerDuty user to act as. Needed with an account API key; a user's own key or sign-in already says who it is |
 | `status` | `acknowledged \| resolved` | No | — |
 | `urgency` | `high \| low` | No | — |
 | `title` | `string` | No | — |
@@ -691,6 +847,573 @@ await corsair.pagerduty.api.logEntries.list({});
 
 ---
 
+## On Calls
+
+### list
+
+`onCalls.list`
+
+List who is on call now, or in a time range
+
+**Risk:** `read`
+
+```ts
+await corsair.pagerduty.api.onCalls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `total` | `boolean` | No | Set to true to have `total` counted; it is null otherwise |
+| `time_zone` | `string` | No | Time zone for the dates in the answer, like America/New_York |
+| `since` | `string` | No | Start of the range, ISO 8601. Defaults to now |
+| `until` | `string` | No | End of the range, ISO 8601. Defaults to now |
+| `earliest` | `boolean` | No | Set to true for only the next shift of each user, policy and level |
+| `user_ids` | `string[]` | No | — |
+| `escalation_policy_ids` | `string[]` | No | — |
+| `schedule_ids` | `string[]` | No | — |
+| `include` | `(escalation_policies \| users \| schedules)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oncalls` | `object[]` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `more` | `boolean` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="oncalls full type">
+
+```text
+{
+  user?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  },
+  schedule?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  } | null,
+  escalation_policy?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  },
+  escalation_level?: number,
+  start?: string | null,
+  end?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Schedules
+
+### get
+
+`schedules.get`
+
+Get an on-call schedule and its shifts by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.pagerduty.api.schedules.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `time_zone` | `string` | No | Time zone for the dates in the answer, like America/New_York |
+| `since` | `string` | No | Start of the shifts to show, ISO 8601. Give `until` too |
+| `until` | `string` | No | End of the shifts to show, ISO 8601 |
+| `overflow` | `boolean` | No | Set to true to keep shifts whole at the edges of the range |
+| `include_next_oncall_for_user` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name?: string,
+  summary?: string | null,
+  description?: string | null,
+  time_zone?: string,
+  html_url?: string | null,
+  users?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  teams?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  escalation_policies?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  schedule_layers?: {
+    name?: string,
+    rendered_schedule_entries?: {
+      start: string,
+      end: string,
+      user?: {
+        id: string,
+        type: string,
+        summary?: string | null,
+        html_url?: string | null
+      } | null
+    }[],
+    rendered_coverage_percentage?: number | null,
+    id?: string | null,
+    start?: string | null,
+    end?: string | null,
+    rotation_virtual_start?: string | null,
+    rotation_turn_length_seconds?: number | null
+  }[] | null,
+  overrides_subschedule?: {
+    name?: string,
+    rendered_schedule_entries?: {
+      start: string,
+      end: string,
+      user?: {
+        id: string,
+        type: string,
+        summary?: string | null,
+        html_url?: string | null
+      } | null
+    }[],
+    rendered_coverage_percentage?: number | null
+  } | null,
+  final_schedule?: {
+    name?: string,
+    rendered_schedule_entries?: {
+      start: string,
+      end: string,
+      user?: {
+        id: string,
+        type: string,
+        summary?: string | null,
+        html_url?: string | null
+      } | null
+    }[],
+    rendered_coverage_percentage?: number | null
+  } | null,
+  next_oncall_for_user?: {
+    start: string,
+    end: string,
+    user?: {
+      id: string,
+      type: string,
+      summary?: string | null,
+      html_url?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`schedules.list`
+
+List on-call schedules, or find one by name
+
+**Risk:** `read`
+
+```ts
+await corsair.pagerduty.api.schedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Text to find in schedule names |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `total` | `boolean` | No | Set to true to have `total` counted; it is null otherwise |
+| `time_zone` | `string` | No | Time zone for the dates in the answer, like America/New_York |
+| `since` | `string` | No | Start of the range, ISO 8601 |
+| `until` | `string` | No | End of the range, ISO 8601 |
+| `include_next_oncall_for_user` | `string` | No | User ID; adds that user's next on-call shift to each schedule |
+| `team_ids` | `string[]` | No | Only records of these teams |
+| `include` | `(schedule_layers \| overrides_subschedule \| final_schedule)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedules` | `object[]` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `more` | `boolean` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedules full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name?: string,
+  summary?: string | null,
+  description?: string | null,
+  time_zone?: string,
+  html_url?: string | null,
+  users?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  teams?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  escalation_policies?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  schedule_layers?: {
+    name?: string,
+    rendered_schedule_entries?: {
+      start: string,
+      end: string,
+      user?: {
+        id: string,
+        type: string,
+        summary?: string | null,
+        html_url?: string | null
+      } | null
+    }[],
+    rendered_coverage_percentage?: number | null,
+    id?: string | null,
+    start?: string | null,
+    end?: string | null,
+    rotation_virtual_start?: string | null,
+    rotation_turn_length_seconds?: number | null
+  }[] | null,
+  overrides_subschedule?: {
+    name?: string,
+    rendered_schedule_entries?: {
+      start: string,
+      end: string,
+      user?: {
+        id: string,
+        type: string,
+        summary?: string | null,
+        html_url?: string | null
+      } | null
+    }[],
+    rendered_coverage_percentage?: number | null
+  } | null,
+  final_schedule?: {
+    name?: string,
+    rendered_schedule_entries?: {
+      start: string,
+      end: string,
+      user?: {
+        id: string,
+        type: string,
+        summary?: string | null,
+        html_url?: string | null
+      } | null
+    }[],
+    rendered_coverage_percentage?: number | null
+  } | null,
+  next_oncall_for_user?: {
+    start: string,
+    end: string,
+    user?: {
+      id: string,
+      type: string,
+      summary?: string | null,
+      html_url?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listUsers
+
+`schedules.listUsers`
+
+List the users on call on a schedule in a time range
+
+**Risk:** `read`
+
+```ts
+await corsair.pagerduty.api.schedules.listUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `since` | `string` | No | Start of the range, ISO 8601 |
+| `until` | `string` | No | End of the range, ISO 8601 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name?: string,
+  email?: string,
+  summary?: string | null,
+  role?: string,
+  job_title?: string | null,
+  description?: string | null,
+  time_zone?: string,
+  html_url?: string | null,
+  avatar_url?: string | null,
+  teams?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  contact_methods?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  notification_rules?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Services
+
+### get
+
+`services.get`
+
+Get a service by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.pagerduty.api.services.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `(escalation_policies \| teams \| integrations \| auto_pause_notifications_parameters)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="service full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name?: string,
+  summary?: string | null,
+  description?: string | null,
+  status?: string,
+  html_url?: string | null,
+  created_at?: string,
+  last_incident_timestamp?: string | null,
+  auto_resolve_timeout?: number | null,
+  acknowledgement_timeout?: number | null,
+  alert_creation?: string,
+  escalation_policy?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  },
+  teams?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  integrations?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`services.list`
+
+List services, or find one by name. An incident is created on a service
+
+**Risk:** `read`
+
+```ts
+await corsair.pagerduty.api.services.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Text to find in service names |
+| `name` | `string` | No | Exact service name |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `total` | `boolean` | No | Set to true to have `total` counted; it is null otherwise |
+| `time_zone` | `string` | No | Time zone for the dates in the answer, like America/New_York |
+| `sort_by` | `name \| name:asc \| name:desc` | No | — |
+| `team_ids` | `string[]` | No | Only records of these teams |
+| `include` | `(escalation_policies \| teams \| integrations \| auto_pause_notifications_parameters)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `object[]` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `more` | `boolean` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name?: string,
+  summary?: string | null,
+  description?: string | null,
+  status?: string,
+  html_url?: string | null,
+  created_at?: string,
+  last_incident_timestamp?: string | null,
+  auto_resolve_timeout?: number | null,
+  acknowledgement_timeout?: number | null,
+  alert_creation?: string,
+  escalation_policy?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  },
+  teams?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  integrations?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Users
 
 ### get
@@ -753,6 +1476,153 @@ await corsair.pagerduty.api.users.get({});
     html_url?: string | null
   }[]
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getCurrent
+
+`users.getCurrent`
+
+Get the user who connected PagerDuty. Fails with an account API key
+
+**Risk:** `read`
+
+```ts
+await corsair.pagerduty.api.users.getCurrent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(contact_methods \| notification_rules \| teams)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name?: string,
+  email?: string,
+  summary?: string | null,
+  role?: string,
+  job_title?: string | null,
+  description?: string | null,
+  time_zone?: string,
+  html_url?: string | null,
+  avatar_url?: string | null,
+  teams?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  contact_methods?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  notification_rules?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`users.list`
+
+List users, or find one by name
+
+**Risk:** `read`
+
+```ts
+await corsair.pagerduty.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Text to find in user names |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `total` | `boolean` | No | Set to true to have `total` counted; it is null otherwise |
+| `team_ids` | `string[]` | No | Only records of these teams |
+| `include` | `(contact_methods \| notification_rules \| teams)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `more` | `boolean` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  name?: string,
+  email?: string,
+  summary?: string | null,
+  role?: string,
+  job_title?: string | null,
+  description?: string | null,
+  time_zone?: string,
+  html_url?: string | null,
+  avatar_url?: string | null,
+  teams?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  contact_methods?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[],
+  notification_rules?: {
+    id: string,
+    type: string,
+    summary?: string | null,
+    html_url?: string | null
+  }[]
+}[]
 ```
 </Accordion>
 </AccordionGroup>
