@@ -11,6 +11,18 @@ function retryAfter(r: Response) {
 	const ms = /^\d+$/.test(h) ? Number(h) * 1000 : Date.parse(h) - Date.now();
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
+// {"error":"'lead_limiter' rate limit exceeded for 86400 second(s) period for key 'lead@…'",
+// "remaining_time":43067}. The text holds a contact's email, so only the period leaves here.
+function quota(failure: unknown) {
+	if (!failure || typeof failure !== 'object' || !('error' in failure)) return;
+	const seconds = Number(
+		/exceeded for (\d+) second/.exec(String(failure.error))?.[1],
+	);
+	if (!(seconds > 60)) return;
+	const left =
+		'remaining_time' in failure ? Number(failure.remaining_time) : Number.NaN;
+	return { hours: Math.ceil(seconds / 3600), wait: (left || seconds) * 1000 };
+}
 export async function send(
 	key: string,
 	id: Id,
@@ -99,6 +111,7 @@ export async function send(
 			422: 'Check the supplied values',
 			429: 'Rate limit reached',
 		};
+		const spent = status === 429 ? quota(failure) : undefined;
 		const reason =
 			' ' +
 			(label[status] ??
@@ -117,8 +130,9 @@ export async function send(
 				status +
 				')' +
 				reason +
+				(spent ? '. This limit covers ' + spent.hours + ' hours.' : '') +
 				(status >= 500 || status === 408 ? warning : ''),
-			{ retryAfter: retryAfter(response) },
+			{ retryAfter: retryAfter(response) ?? spent?.wait },
 		);
 	}
 
@@ -137,6 +151,9 @@ export async function send(
 		if ('auth_key' in record) Reflect.deleteProperty(record, 'auth_key');
 		if ('auth_header' in record) Reflect.deleteProperty(record, 'auth_header');
 		if ('password' in record) Reflect.deleteProperty(record, 'password');
+		// The reference doesn't say what a feed's credentials hold.
+		if ('credentials' in record && record.credentials)
+			record.credentials = '***';
 		if ('url' in record && typeof record.url === 'string') {
 			try {
 				const url = new URL(record.url);

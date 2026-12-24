@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
+import { errorHandlers } from './error-handlers';
+import { rdstation } from './index';
 
 type Case = {
 	id: string;
@@ -121,6 +125,51 @@ it('removes only destination credentials', async () => {
 	expect(out.webhooks).toEqual([
 		{ uuid: '1', url: 'https://service:***@example.org/' },
 	]);
+});
+it('hides the sign-in of a product feed', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			id: 1,
+			credentials: { user: 'shop', password: 'hidden' },
+		}),
+	);
+	const out = await endpoints.catalogs.get({ key } as never, { feedId: '1' });
+	expect(out).toEqual({ id: 1, credentials: '***' });
+});
+it('does not retry a limit that covers a day', async () => {
+	// The 429 example in RD Station's rate limit page.
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error:
+					"'lead_limiter' rate limit exceeded for 86400 second(s) period for key 'lead@example.org'",
+				max: 24,
+				usage: 25,
+				remaining_time: 43067,
+			},
+			{ status: 429 },
+		),
+	);
+	const error = await endpoints.fields
+		.list({ key } as never, {})
+		.catch((e: ApiError) => e);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(String(error)).toContain('This limit covers 24 hours');
+	expect(String(error)).not.toContain('lead@');
+	expect(await errorHandlers.RATE_LIMIT.handler(error as ApiError)).toEqual({
+		maxRetries: 0,
+	});
+});
+it('takes a conversion key without a database', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ event_uuid: 'e1' }));
+	const c = cases.find((x) => x.id === 'conversions.submitWithKey')!;
+	const app = createCorsair({
+		plugins: [rdstation({ authType: 'api_key', key: 'conversion-key' })],
+	});
+	await app.rdstation.api.conversions.submitWithKey(c.args as never);
+	expect(String(spy.mock.calls[0]![0])).toContain('api_key=conversion-key');
 });
 it('rejects unsafe credentials, mixed auth, invalid segments and missing lists', async () => {
 	const spy = jest.spyOn(globalThis, 'fetch');

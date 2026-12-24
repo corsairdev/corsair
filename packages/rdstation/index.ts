@@ -111,7 +111,8 @@ export function rdstation<const T extends RdstationPluginOptions>(
 					tokenAuthMethod: 'body',
 				});
 			}
-			if (ctx.authType !== 'api_key' || options.authType !== 'api_key')
+			// Without a database there is no stored auth type, only the options.
+			if (options.authType !== 'api_key')
 				throw new AuthMissingError('rdstation', 'api_key');
 			let saved: string | null | undefined;
 			try {

@@ -28,8 +28,9 @@ pnpm add @corsair-dev/rdstation
 | `contacts.create` | `rdstation.api.contacts.create` | `write` | Create a contact with email or phone. Tags and contact changes can start automations. |
 | `contacts.delete` | `rdstation.api.contacts.delete` | `destructive` | Delete the contact and its history. |
 | `contacts.get` | `rdstation.api.contacts.get` | `read` | Find a contact by email, phone or UUID. |
-| `contacts.listEvents` | `rdstation.api.contacts.listEvents` | `read` | List conversion or opportunity events for a contact UUID. |
-| `contacts.update` | `rdstation.api.contacts.update` | `destructive` | Create or update a contact. Supplying tags replaces all existing tags and can start automations. Omit email when addressing by email. |
+| `contacts.listEvents` | `rdstation.api.contacts.listEvents` | `read` | List conversion or opportunity events for a contact UUID, 10 on each page. |
+| `contacts.replaceTags` | `rdstation.api.contacts.replaceTags` | `destructive` | Replace every tag on a contact with the supplied list. Tags left out are removed, and changes can start automations. |
+| `contacts.update` | `rdstation.api.contacts.update` | `write` | Edit a contact, or create it when the email, phone or UUID is new. Fields left out keep their values, and changes can start automations. Omit email when addressing by email. Use contacts.addTags or contacts.replaceTags for tags. |
 | `conversions.submitWithKey` | `rdstation.api.conversions.submitWithKey` | `destructive` | Submit a conversion with a conversion API key only. This creates or updates the contact and can trigger automations. |
 | `emails.get` | `rdstation.api.emails.get` | `read` | Get an email and its delivery details. |
 | `emails.list` | `rdstation.api.emails.list` | `read` | List email campaigns by page, type or search term. |

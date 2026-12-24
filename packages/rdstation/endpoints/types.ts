@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 // Vendors assign both string and numeric identifiers. Each path value occupies one segment.
 const identifier = z.union([z.number(), z.string().min(1)]);
+// The same in replies, where an empty text means that there is none.
+const reference = z.union([z.number(), z.string()]);
 const segment = identifier.refine(
 	(v) =>
 		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
@@ -188,6 +190,8 @@ export const rdstationEndpointInputSchemas = {
 	'contacts.listEvents': z.strictObject({
 		uuid: segment,
 		event_type: z.enum(['CONVERSION', 'OPPORTUNITY']),
+		order: z.enum(['created_at:asc', 'created_at:desc']).optional(),
+		page: z.number().int().positive().optional(),
 	}),
 	'funnels.get': z.strictObject({ identifier: contactRef, value: segment }),
 	'funnels.update': z.strictObject({
@@ -196,7 +200,11 @@ export const rdstationEndpointInputSchemas = {
 		body: z.strictObject({
 			lifecycle_stage: z.string().optional(),
 			opportunity: z.boolean().optional(),
-			contact_owner_email: z.string().optional(),
+			contact_owner_email: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Null removes the owner.'),
 		}),
 	}),
 	'segments.listContacts': z.strictObject({
@@ -1725,11 +1733,11 @@ export const rdstationEndpointOutputSchemas = {
 		entity_type: z.string().nullish(),
 		http_method: z.string().nullish(),
 		include_relations: z.array(z.string()).nullish(),
-		platform_account_id: identifier.nullish(),
+		platform_account_id: reference.nullish(),
 		source: z.string().nullish(),
 		status: z.string().nullish(),
 		url: z.string().nullish(),
-		uuid: identifier.nullish(),
+		uuid: reference.nullish(),
 	}),
 	'subscriptions.list': z.looseObject({
 		webhooks: z.array(
@@ -1740,12 +1748,12 @@ export const rdstationEndpointOutputSchemas = {
 				event_type: z.string().nullish(),
 				http_method: z.string().nullish(),
 				include_relations: z.array(z.string()).nullish(),
-				platform_account_id: identifier.nullish(),
+				platform_account_id: reference.nullish(),
 				source: z.string().nullish(),
 				status: z.string().nullish(),
 				url: z.string().nullish(),
 				entity_type: z.string().nullish(),
-				uuid: identifier.nullish(),
+				uuid: reference.nullish(),
 			}),
 		),
 	}),
@@ -1756,12 +1764,12 @@ export const rdstationEndpointOutputSchemas = {
 		event_type: z.string().nullish(),
 		http_method: z.string().nullish(),
 		include_relations: z.array(z.string()).nullish(),
-		platform_account_id: identifier.nullish(),
+		platform_account_id: reference.nullish(),
 		source: z.string().nullish(),
 		status: z.string().nullish(),
 		url: z.string().nullish(),
 		entity_type: z.string().nullish(),
-		uuid: identifier.nullish(),
+		uuid: reference.nullish(),
 	}),
 	'subscriptions.replace': z.looseObject({
 		created_at: z.string().nullish(),
@@ -1771,11 +1779,11 @@ export const rdstationEndpointOutputSchemas = {
 		entity_type: z.string().nullish(),
 		http_method: z.string().nullish(),
 		include_relations: z.array(z.string()).nullish(),
-		platform_account_id: identifier.nullish(),
+		platform_account_id: reference.nullish(),
 		source: z.string().nullish(),
 		status: z.string().nullish(),
 		url: z.string().nullish(),
-		uuid: identifier.nullish(),
+		uuid: reference.nullish(),
 	}),
 	'subscriptions.delete': z.null(),
 	'contacts.get': z.looseObject({
@@ -1818,7 +1826,7 @@ export const rdstationEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'contacts.create': z.looseObject({
-		uuid: identifier.nullish(),
+		uuid: reference.nullish(),
 		name: z.string().nullish(),
 		email: z.string().nullish(),
 		phone: z.string().nullish(),
@@ -1857,7 +1865,7 @@ export const rdstationEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'contacts.update': z.looseObject({
-		uuid: identifier.nullish(),
+		uuid: reference.nullish(),
 		name: z.string().nullish(),
 		email: z.string().nullish(),
 		phone: z.string().nullish(),
@@ -1896,7 +1904,7 @@ export const rdstationEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'contacts.replaceTags': z.looseObject({
-		uuid: identifier.nullish(),
+		uuid: reference.nullish(),
 		name: z.string().nullish(),
 		email: z.string().nullish(),
 		phone: z.string().nullish(),
@@ -1936,7 +1944,7 @@ export const rdstationEndpointOutputSchemas = {
 	}),
 	'contacts.delete': z.null(),
 	'contacts.addTags': z.looseObject({
-		uuid: identifier.nullish(),
+		uuid: reference.nullish(),
 		name: z.string().nullish(),
 		email: z.string().nullish(),
 		phone: z.string().nullish(),
@@ -1989,20 +1997,20 @@ export const rdstationEndpointOutputSchemas = {
 		lifecycle_stage: z.string().nullish(),
 		opportunity: z.boolean().nullish(),
 		contact_owner_email: z.string().nullish(),
-		fit: identifier.nullish(),
-		interest: identifier.nullish(),
+		fit: reference.nullish(),
+		interest: reference.nullish(),
 	}),
 	'funnels.update': z.looseObject({
 		lifecycle_stage: z.string().nullish(),
 		opportunity: z.boolean().nullish(),
 		contact_owner_email: z.string().nullish(),
-		fit: identifier.nullish(),
-		interest: identifier.nullish(),
+		fit: reference.nullish(),
+		interest: reference.nullish(),
 	}),
 	'segments.listContacts': z.looseObject({
 		contacts: z.array(
 			z.looseObject({
-				uuid: identifier.nullish(),
+				uuid: reference.nullish(),
 				name: z.string().nullish(),
 				email: z.string().nullish(),
 				phone: z.string().nullish(),
@@ -2028,7 +2036,7 @@ export const rdstationEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'analytics.emails': z.looseObject({
-		account_id: identifier.nullish(),
+		account_id: reference.nullish(),
 		query_date: z
 			.looseObject({
 				start_date: z.string().nullish(),
@@ -2037,26 +2045,26 @@ export const rdstationEndpointOutputSchemas = {
 			.nullish(),
 		emails: z.array(
 			z.looseObject({
-				campaign_id: identifier.nullish(),
+				campaign_id: reference.nullish(),
 				campaign_name: z.string().nullish(),
 				send_at: z.string().nullish(),
-				contacts_count: identifier.nullish(),
-				email_dropped_count: identifier.nullish(),
-				email_delivered_count: identifier.nullish(),
-				email_bounced_count: identifier.nullish(),
-				email_opened_count: identifier.nullish(),
-				email_clicked_count: identifier.nullish(),
-				email_unsubscribed_count: identifier.nullish(),
-				email_spam_reported_count: identifier.nullish(),
-				email_delivered_rate: identifier.nullish(),
-				email_opened_rate: identifier.nullish(),
-				email_clicked_rate: identifier.nullish(),
-				email_spam_reported_rate: identifier.nullish(),
+				contacts_count: reference.nullish(),
+				email_dropped_count: reference.nullish(),
+				email_delivered_count: reference.nullish(),
+				email_bounced_count: reference.nullish(),
+				email_opened_count: reference.nullish(),
+				email_clicked_count: reference.nullish(),
+				email_unsubscribed_count: reference.nullish(),
+				email_spam_reported_count: reference.nullish(),
+				email_delivered_rate: reference.nullish(),
+				email_opened_rate: reference.nullish(),
+				email_clicked_rate: reference.nullish(),
+				email_spam_reported_rate: reference.nullish(),
 			}),
 		),
 	}),
 	'analytics.workflowEmails': z.looseObject({
-		account_id: identifier.nullish(),
+		account_id: reference.nullish(),
 		query_date: z
 			.looseObject({
 				start_date: z.string().nullish(),
@@ -2065,28 +2073,28 @@ export const rdstationEndpointOutputSchemas = {
 			.nullish(),
 		workflow_email_statistics: z.array(
 			z.looseObject({
-				workflow_id: identifier.nullish(),
+				workflow_id: reference.nullish(),
 				workflow_name: z.string().nullish(),
-				workflow_action_id: identifier.nullish(),
+				workflow_action_id: reference.nullish(),
 				workflow_created_at: z.string().nullish(),
 				workflow_updated_at: z.string().nullish(),
 				email_name: z.string().nullish(),
-				email_dropped_count: identifier.nullish(),
-				email_delivered_count: identifier.nullish(),
-				email_bounced_unique_count: identifier.nullish(),
-				email_opened_unique_count: identifier.nullish(),
-				email_clicked_unique_count: identifier.nullish(),
-				email_unsubscribed_count: identifier.nullish(),
-				email_spam_reported_count: identifier.nullish(),
-				email_delivered_rate: identifier.nullish(),
-				email_opened_rate: identifier.nullish(),
-				email_clicked_rate: identifier.nullish(),
-				email_spam_reported_rate: identifier.nullish(),
+				email_dropped_count: reference.nullish(),
+				email_delivered_count: reference.nullish(),
+				email_bounced_unique_count: reference.nullish(),
+				email_opened_unique_count: reference.nullish(),
+				email_clicked_unique_count: reference.nullish(),
+				email_unsubscribed_count: reference.nullish(),
+				email_spam_reported_count: reference.nullish(),
+				email_delivered_rate: reference.nullish(),
+				email_opened_rate: reference.nullish(),
+				email_clicked_rate: reference.nullish(),
+				email_spam_reported_rate: reference.nullish(),
 			}),
 		),
 	}),
 	'analytics.funnel': z.looseObject({
-		account_id: identifier.nullish(),
+		account_id: reference.nullish(),
 		query_date: z
 			.looseObject({
 				start_date: z.string().nullish(),
@@ -2097,16 +2105,16 @@ export const rdstationEndpointOutputSchemas = {
 		funnel: z.array(
 			z.looseObject({
 				reference_day: z.string().nullish(),
-				visitors_count: identifier.nullish(),
-				contacts_count: identifier.nullish(),
-				qualified_contacts_count: identifier.nullish(),
-				opportunities_count: identifier.nullish(),
-				sales_count: identifier.nullish(),
+				visitors_count: reference.nullish(),
+				contacts_count: reference.nullish(),
+				qualified_contacts_count: reference.nullish(),
+				opportunities_count: reference.nullish(),
+				sales_count: reference.nullish(),
 			}),
 		),
 	}),
 	'analytics.conversions': z.looseObject({
-		account_id: identifier.nullish(),
+		account_id: reference.nullish(),
 		query_date: z
 			.looseObject({
 				start_date: z.string().nullish(),
@@ -2116,14 +2124,14 @@ export const rdstationEndpointOutputSchemas = {
 		assets_type: z.union([z.string(), z.array(z.string())]).nullish(),
 		conversions: z.array(
 			z.looseObject({
-				asset_id: identifier.nullish(),
+				asset_id: reference.nullish(),
 				asset_identifier: z.string().nullish(),
 				asset_type: z.string().nullish(),
 				asset_created_at: z.string().nullish(),
 				asset_updated_at: z.string().nullish(),
-				visits_count: identifier.nullish(),
-				conversions_count: identifier.nullish(),
-				conversion_rate: identifier.nullish(),
+				visits_count: reference.nullish(),
+				conversions_count: reference.nullish(),
+				conversion_rate: reference.nullish(),
 			}),
 		),
 	}),
@@ -2146,7 +2154,7 @@ export const rdstationEndpointOutputSchemas = {
 	}),
 	'catalogs.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			name: z.string().nullish(),
 			url: z.string().nullish(),
 			status: z.string().nullish(),
@@ -2157,7 +2165,7 @@ export const rdstationEndpointOutputSchemas = {
 		}),
 	),
 	'catalogs.get': z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		name: z.string().nullish(),
 		url: z.string().nullish(),
 		status: z.string().nullish(),
@@ -2167,7 +2175,7 @@ export const rdstationEndpointOutputSchemas = {
 		credentials: z.json().nullish(),
 	}),
 	'catalogs.create': z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		name: z.string().nullish(),
 		url: z.string().nullish(),
 		status: z.string().nullish(),
@@ -2177,7 +2185,7 @@ export const rdstationEndpointOutputSchemas = {
 		credentials: z.json().nullish(),
 	}),
 	'catalogs.update': z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		name: z.string().nullish(),
 		url: z.string().nullish(),
 		status: z.string().nullish(),
@@ -2190,7 +2198,7 @@ export const rdstationEndpointOutputSchemas = {
 	'fields.list': z.looseObject({
 		fields: z.array(
 			z.looseObject({
-				uuid: identifier.nullish(),
+				uuid: reference.nullish(),
 				api_identifier: z.string().nullish(),
 				custom_field: z.boolean().nullish(),
 				data_type: z.string().nullish(),
@@ -2225,7 +2233,7 @@ export const rdstationEndpointOutputSchemas = {
 		),
 	}),
 	'fields.create': z.looseObject({
-		uuid: identifier.nullish(),
+		uuid: reference.nullish(),
 		api_identifier: z.string().nullish(),
 		custom_field: z.boolean().nullish(),
 		data_type: z.string().nullish(),
@@ -2256,7 +2264,7 @@ export const rdstationEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'fields.update': z.looseObject({
-		uuid: identifier.nullish(),
+		uuid: reference.nullish(),
 		api_identifier: z.string().nullish(),
 		custom_field: z.boolean().nullish(),
 		data_type: z.string().nullish(),
@@ -2290,7 +2298,7 @@ export const rdstationEndpointOutputSchemas = {
 	'segments.list': z.looseObject({
 		segmentations: z.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				name: z.string().nullish(),
 				standard: z.boolean().nullish(),
 				created_at: z.string().nullish(),
@@ -2313,7 +2321,7 @@ export const rdstationEndpointOutputSchemas = {
 		z.looseObject({
 			wokflows: z.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					name: z.string().nullish(),
 					user_email_created: z.string().nullish(),
 					created_at: z.string().nullish(),
@@ -2325,7 +2333,7 @@ export const rdstationEndpointOutputSchemas = {
 		z.looseObject({
 			workflows: z.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: reference.nullish(),
 					name: z.string().nullish(),
 					user_email_created: z.string().nullish(),
 					created_at: z.string().nullish(),
@@ -2337,7 +2345,7 @@ export const rdstationEndpointOutputSchemas = {
 	]),
 	'workflows.get': z.looseObject({
 		workflow_info: z.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			name: z.string().nullish(),
 			status: z.string().nullish(),
 			created_at: z.string().nullish(),
@@ -2345,7 +2353,7 @@ export const rdstationEndpointOutputSchemas = {
 			actions: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: reference.nullish(),
 						type: z.string().nullish(),
 					}),
 				)
@@ -2355,12 +2363,12 @@ export const rdstationEndpointOutputSchemas = {
 	'emails.list': z.looseObject({
 		items: z.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				name: z.string().nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				send_at: z.string().nullish(),
-				leads_count: identifier.nullish(),
+				leads_count: reference.nullish(),
 				status: z.string().nullish(),
 				type: z.string().nullish(),
 				is_predictive_sending: z.boolean().nullish(),
@@ -2372,19 +2380,19 @@ export const rdstationEndpointOutputSchemas = {
 						indeterminate: z.boolean().nullish(),
 					})
 					.nullish(),
-				campaign_id: identifier.nullish(),
-				component_template_id: identifier.nullish(),
+				campaign_id: reference.nullish(),
+				component_template_id: reference.nullish(),
 			}),
 		),
-		total: identifier.nullish(),
+		total: reference.nullish(),
 	}),
 	'emails.get': z.looseObject({
-		id: identifier.nullish(),
+		id: reference.nullish(),
 		name: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		send_at: z.string().nullish(),
-		leads_count: identifier.nullish(),
+		leads_count: reference.nullish(),
 		status: z.string().nullish(),
 		type: z.string().nullish(),
 		is_predictive_sending: z.boolean().nullish(),
@@ -2396,12 +2404,12 @@ export const rdstationEndpointOutputSchemas = {
 				indeterminate: z.boolean().nullish(),
 			})
 			.nullish(),
-		campaign_id: identifier.nullish(),
-		component_template_id: identifier.nullish(),
+		campaign_id: reference.nullish(),
+		component_template_id: reference.nullish(),
 	}),
 	'landingPages.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			title: z.string().nullish(),
 			created_at: z.string().nullish(),
 			upated_at: z.string().nullish(),
@@ -2413,7 +2421,7 @@ export const rdstationEndpointOutputSchemas = {
 	),
 	'popups.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			title: z.string().nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -2424,7 +2432,7 @@ export const rdstationEndpointOutputSchemas = {
 	),
 	'forms.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			title: z.string().nullish(),
 			created_at: z.string().nullish(),
 			upated_at: z.string().nullish(),
@@ -2435,12 +2443,12 @@ export const rdstationEndpointOutputSchemas = {
 	'campaigns.list': z.looseObject({
 		campaigns: z.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: reference.nullish(),
 				name: z.string().nullish(),
 				status: z.string().nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
-				total_items: identifier.nullish(),
+				total_items: reference.nullish(),
 				user: z.looseObject({ email: z.string().nullish() }).nullish(),
 				links: z
 					.array(
@@ -2458,7 +2466,7 @@ export const rdstationEndpointOutputSchemas = {
 	'campaigns.get': z.looseObject({
 		campaign: z.looseObject({
 			created_at: z.string().nullish(),
-			id: identifier.nullish(),
+			id: reference.nullish(),
 			links: z
 				.array(
 					z.looseObject({
@@ -2471,7 +2479,7 @@ export const rdstationEndpointOutputSchemas = {
 				.nullish(),
 			name: z.string().nullish(),
 			status: z.string().nullish(),
-			total_items: identifier.nullish(),
+			total_items: reference.nullish(),
 			updated_at: z.string().nullish(),
 			user: z.looseObject({ email: z.string().nullish() }).nullish(),
 		}),
@@ -2480,7 +2488,7 @@ export const rdstationEndpointOutputSchemas = {
 		items: z.array(
 			z.looseObject({
 				added_at: z.string().nullish(),
-				campaign_item_id: identifier.nullish(),
+				campaign_item_id: reference.nullish(),
 				item_type: z.string().nullish(),
 				links: z
 					.array(
@@ -2492,7 +2500,7 @@ export const rdstationEndpointOutputSchemas = {
 						}),
 					)
 					.nullish(),
-				platform_item_id: identifier.nullish(),
+				platform_item_id: reference.nullish(),
 			}),
 		),
 	}),

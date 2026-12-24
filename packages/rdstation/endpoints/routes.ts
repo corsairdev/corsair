@@ -98,10 +98,11 @@ export const routes = {
 	'contacts.listEvents': {
 		method: 'GET',
 		path: '/platform/contacts/{uuid}/events',
-		query: ['event_type'],
+		query: ['event_type', 'order', 'page'],
 		csv: [],
 		riskLevel: 'read',
-		description: 'List conversion or opportunity events for a contact UUID.',
+		description:
+			'List conversion or opportunity events for a contact UUID, 10 on each page.',
 	},
 	'funnels.get': {
 		method: 'GET',

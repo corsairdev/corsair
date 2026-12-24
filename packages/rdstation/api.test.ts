@@ -6,7 +6,7 @@ import { rdstation } from './index';
 const key = process.env.RDSTATION_ACCESS_TOKEN;
 if (!key)
 	process.stderr.write(
-		'Skipping live Rdstation check. Set RDSTATION_ACCESS_TOKEN to enable it.\n',
+		'Skipping live RD Station check. Set RDSTATION_ACCESS_TOKEN to enable it.\n',
 	);
 (key ? it : it.skip)('checks a stored token on a free read', async () => {
 	const db = createTestDatabase();
@@ -17,6 +17,11 @@ if (!key)
 			database: db.db,
 			kek: randomBytes(32).toString('base64'),
 		});
+		// Core reads the app's client ID and secret first. A fresh token needs neither.
+		const app = client.keys.rdstation;
+		await app.issue_new_dek();
+		await app.set_client_id('unused');
+		await app.set_client_secret('unused');
 		const account = client.rdstation;
 		await account.keys.issue_new_dek();
 		await account.keys.set_access_token(key!);
