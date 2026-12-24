@@ -34,6 +34,7 @@ export async function runCredentialCheck<P extends CorsairPlugin>(
 		// Each catalog read has a different input schema, selected by op at runtime.
 		args?: Record<string, unknown>;
 	},
+	// Each catalog read has its own reply too. The caller picks the fields it knows.
 ): Promise<unknown> {
 	const authType = getPluginAuthType(plugin);
 	if (
