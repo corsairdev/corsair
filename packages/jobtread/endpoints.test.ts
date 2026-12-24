@@ -240,3 +240,86 @@ it('says a missing file is missing', async () => {
 		/No file has that id/,
 	);
 });
+it('takes any text as the value of a filter, and still refuses it as a field', async () => {
+	const reply = {
+		organization: { id: '1', accounts: { nodes: [], nextPage: null } },
+	};
+	for (const where of [
+		['name', '=', 'createJob'],
+		['name', 'in', ['createJob', 'signQuery']],
+		{ and: [['name', 'like', 'grantKey']] },
+		['name', '=', { value: 'createJob' }],
+	]) {
+		mock.mockResolvedValueOnce(Response.json(reply));
+		await call('accounts.list', { organizationId: '1', where });
+	}
+	expect(mock).toHaveBeenCalledTimes(4);
+	for (const where of [
+		['grantKey', '=', 'x'],
+		[['a', 'grantKey'], '=', 'x'],
+		['name', '=', { field: 'grantKey' }],
+		['name', '=', { value: { _: 'grantKey' } }],
+		['name', 'is', 'grantKey'],
+	])
+		await expect(
+			call('accounts.list', { organizationId: '1', where }),
+		).rejects.toThrow(/may not use/);
+	expect(mock).toHaveBeenCalledTimes(4);
+});
+it('does not let fields pick another record', async () => {
+	await expect(
+		call('jobs.update', {
+			id: 'A',
+			name: 'Updated',
+			fields: { $: { id: 'B' } },
+		}),
+	).rejects.toThrow(/Invalid/);
+	await expect(
+		call('jobs.get', { id: 'A', fields: { $: { id: 'B' } } }),
+	).rejects.toThrow(/Invalid/);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('sends each web form as its own type', async () => {
+	for (const [id, type] of [
+		['webForms.createForVendors', 'createVendor'],
+		['webForms.createForCustomers', 'createCustomer'],
+	] as const) {
+		const args = wire.find((c) => c.id === id)!.args as { type?: string };
+		expect(args.type).toBe(type);
+		await expect(
+			call(id, {
+				...args,
+				type: type === 'createVendor' ? 'createCustomer' : 'createVendor',
+			}),
+		).rejects.toThrow(/Invalid/);
+	}
+});
+it('says how to finish when a stored file is not attached', async () => {
+	const slot = {
+		createUploadRequest: {
+			createdUploadRequest: {
+				id: 'u1',
+				url: 'https://storage.example.com/put',
+				method: 'PUT',
+				headers: {},
+			},
+		},
+	};
+	for (const last of [
+		new Response('private words', { status: 500 }),
+		new Response('not json'),
+	]) {
+		mock
+			.mockResolvedValueOnce(Response.json(slot))
+			.mockResolvedValueOnce(new Response(null))
+			.mockResolvedValueOnce(last);
+		const e = await call('files.upload', {
+			organizationId: 'o',
+			targetId: 'j',
+			targetType: 'job',
+			file: { url: 'data:text/plain;base64,aGVsbG8=', filename: 'a.txt' },
+		}).catch((x: Error) => x);
+		expect(String(e)).toMatch(/files\.create with uploadRequestId u1/);
+		expect(String(e)).not.toContain('private words');
+	}
+});

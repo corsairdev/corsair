@@ -701,15 +701,27 @@ const blocked = new Set<string>([
 	'onEphemeralEventCreated',
 ]);
 
+// In ["name","=","Smith"] and {"value":"Smith"} the last part is what to compare with, never a field.
+const literal = (v: unknown) =>
+	typeof v === 'string' ||
+	(Array.isArray(v) && v.every((x) => typeof x === 'string'));
+const compares = /^(?:=|!=|<|<=|>|>=|like|in|not in)$/;
 export function checkRead(value: unknown): void {
 	if (typeof value === 'string') {
 		if (blocked.has(value))
 			throw new Error('JobTread read queries may not use ' + value + '.');
-	} else if (Array.isArray(value)) value.forEach(checkRead);
+	} else if (Array.isArray(value))
+		(value.length === 3 &&
+		typeof value[1] === 'string' &&
+		compares.test(value[1]) &&
+		literal(value[2])
+			? value.slice(0, 1)
+			: value
+		).forEach(checkRead);
 	else if (value && typeof value === 'object')
 		for (const [k, v] of Object.entries(value)) {
 			checkRead(k);
-			checkRead(v);
+			if (k !== 'value' || !literal(v)) checkRead(v);
 		}
 }
 
@@ -863,6 +875,7 @@ export async function send(
 			});
 			const name = at(record, 'name');
 			return toFileOutput(got.bytes, got.contentType, {
+				maxBytes: LIMIT,
 				filename: typeof name === 'string' ? name : undefined,
 			});
 		}
@@ -959,16 +972,42 @@ async function upload(key: string, id: keyof typeof routes, args: Json) {
 		signal: AbortSignal.timeout(180000),
 	});
 	if (!put.ok) throw new Error('The file storage refused the upload');
-	return at(
-		at(
-			await call(key, id, {
-				createFile: {
-					$: { ...target, name: filename, uploadRequestId: at(slot, 'id') },
-					createdFile: selections.file,
+	const uploadRequestId = at(slot, 'id');
+	try {
+		return at(
+			at(
+				await call(key, id, {
+					createFile: {
+						$: { ...target, name: filename, uploadRequestId },
+						createdFile: selections.file,
+					},
+				}),
+				'createFile',
+			),
+			'createdFile',
+		);
+	} catch (e) {
+		// The bytes are stored, so say how to finish without sending them again.
+		const next =
+			'The file is stored, but JobTread did not confirm that it is attached. Look for it with files.list. If it is missing, call files.create with uploadRequestId ' +
+			(typeof uploadRequestId === 'string' &&
+			/^[\w-]{1,64}$/.test(uploadRequestId)
+				? uploadRequestId
+				: 'from a new upload') +
+			'.';
+		if (e instanceof ApiError)
+			throw new ApiError(
+				{ method: 'POST', url: id },
+				{
+					status: e.status,
+					ok: false,
+					statusText: 'Request failed',
+					url: id,
+					body: undefined,
 				},
-			}),
-			'createFile',
-		),
-		'createdFile',
-	);
+				'JobTread ' + id + ' (' + e.status + '). ' + next,
+				{ retryAfter: e.retryAfter },
+			);
+		throw new Error(next);
+	}
 }
