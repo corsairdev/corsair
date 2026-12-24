@@ -1,4 +1,5 @@
 import type { EndpointJob } from 'corsair/core';
+import { createCorsair } from 'corsair/core';
 import type { z } from 'zod';
 import {
 	GeminiEndpointInputSchemas,
@@ -160,6 +161,25 @@ describe('videos.waitForVideo', () => {
 		expect(Buffer.from(file?.contentBase64 ?? '', 'base64').equals(big)).toBe(
 			true,
 		);
+	});
+
+	it('gives up in time when a request hangs, so the wait can go on later', async () => {
+		jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+		jest.spyOn(globalThis, 'fetch').mockImplementation(
+			(_url, init) =>
+				new Promise((_resolve, reject) => {
+					init?.signal?.addEventListener('abort', () =>
+						reject(init.signal?.reason),
+					);
+				}),
+		);
+		const { api } = createCorsair({ plugins: [gemini({ key: 'k' })] }).gemini;
+		const started = Date.now();
+		expect(await api.videos.waitForVideo({ ...input, timeoutMs: 50 })).toEqual({
+			interactionId: ID,
+			done: false,
+		});
+		expect(Date.now() - started).toBeLessThan(2_000);
 	});
 
 	it('gives up with done false, and says why a generation failed', async () => {

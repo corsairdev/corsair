@@ -1,14 +1,25 @@
 import { logEventFromContext } from 'corsair/core';
 import type { GeminiEndpoints } from '..';
 import { makeGeminiRequest } from '../client';
+import { ownKeyOnly } from '../managed';
 import type { Interaction } from '../schema/interactions';
 import { interactionText } from './text-utils';
-import { GeminiEndpointInputSchemas } from './types';
+import {
+	GeminiEndpointInputSchemas,
+	GeminiEndpointOutputSchemas,
+} from './types';
+
+const withText = (interaction: Interaction) =>
+	GeminiEndpointOutputSchemas.createInteraction.parse({
+		...interaction,
+		text: interactionText(interaction),
+	});
 
 export const create: GeminiEndpoints['createInteraction'] = async (
 	ctx,
 	args,
 ) => {
+	ownKeyOnly(ctx, 'interactions.create');
 	const input = GeminiEndpointInputSchemas.createInteraction.parse(args);
 	const response = await makeGeminiRequest<Interaction>(
 		'/interactions',
@@ -22,10 +33,11 @@ export const create: GeminiEndpoints['createInteraction'] = async (
 		{ model: input.model, agent: input.agent, background: input.background },
 		'completed',
 	);
-	return { ...response, text: interactionText(response) };
+	return withText(response);
 };
 
 export const get: GeminiEndpoints['getInteraction'] = async (ctx, args) => {
+	ownKeyOnly(ctx, 'interactions.get');
 	const input = GeminiEndpointInputSchemas.getInteraction.parse(args);
 	const response = await makeGeminiRequest<Interaction>(
 		`/interactions/${input.id}`,
@@ -38,9 +50,10 @@ export const get: GeminiEndpoints['getInteraction'] = async (ctx, args) => {
 		{ ...input },
 		'completed',
 	);
-	return { ...response, text: interactionText(response) };
+	return withText(response);
 };
 
+// Open on Corsair's key too: Hub lets a customer stop only a video of theirs.
 export const cancel: GeminiEndpoints['cancelInteraction'] = async (
 	ctx,
 	args,
@@ -58,14 +71,16 @@ export const cancel: GeminiEndpoints['cancelInteraction'] = async (
 		{ ...input },
 		'completed',
 	);
-	return { ...response, text: interactionText(response) };
+	return withText(response);
 };
 
 export const deleteInteraction: GeminiEndpoints['deleteInteraction'] = async (
 	ctx,
 	args,
 ) => {
+	ownKeyOnly(ctx, 'interactions.delete');
 	const input = GeminiEndpointInputSchemas.deleteInteraction.parse(args);
+	// unknown: Google answers a delete with an empty object.
 	await makeGeminiRequest<unknown>(`/interactions/${input.id}`, ctx.key, {
 		method: 'DELETE',
 	});

@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { resolveFileInput, toFileOutput } from 'corsair/http';
+import { toFileOutput } from 'corsair/http';
 import type { GeminiEndpoints } from '..';
 import {
 	downloadGeminiFile,
@@ -7,12 +7,16 @@ import {
 	GeminiAPIError,
 	makeGeminiRequest,
 } from '../client';
+import { isManaged, ownKeyOnly } from '../managed';
 import type { GeminiFile } from '../schema/files';
 import type { Interaction } from '../schema/interactions';
-import { INLINE_IMAGE_MAX_BYTES } from './images';
+import { resolveImage } from './image-input';
 import { interactionOutput, interactionText } from './text-utils';
 import type { GetVideosOperationResponse, WaitForVideoResponse } from './types';
-import { GeminiEndpointInputSchemas } from './types';
+import {
+	GeminiEndpointInputSchemas,
+	GeminiEndpointOutputSchemas,
+} from './types';
 
 /** Reading a finished video back carries its bytes, so it gets longer than a lookup. */
 const READ_VIDEO_TIMEOUT_MS = 120_000;
@@ -49,7 +53,7 @@ function summary(
 	interactionId: string,
 ): GetVideosOperationResponse {
 	const { status, model, errors, usage, created, updated } = interaction;
-	return {
+	return GeminiEndpointOutputSchemas.getVideosOperation.parse({
 		interactionId,
 		state: videoState(interaction),
 		status,
@@ -59,32 +63,28 @@ function summary(
 		usage,
 		created,
 		updated,
-	};
+	});
 }
 
-const readInteraction = (id: string, key: string) =>
-	makeGeminiRequest<Interaction>(`/interactions/${id}`, key, {
-		timeoutMs: READ_VIDEO_TIMEOUT_MS,
-	});
+const readInteraction = (
+	id: string,
+	key: string,
+	timeoutMs = READ_VIDEO_TIMEOUT_MS,
+) => makeGeminiRequest<Interaction>(`/interactions/${id}`, key, { timeoutMs });
 
 export const generateVideos: GeminiEndpoints['generateVideos'] = async (
 	ctx,
 	args,
 ) => {
 	const input = GeminiEndpointInputSchemas.generateVideos.parse(args);
-	const images = await Promise.all(
-		(input.images ?? []).map(async (image) => {
-			const file = await resolveFileInput(image, {
-				maxBytes: INLINE_IMAGE_MAX_BYTES,
-				fallbackName: 'image',
-			});
-			return {
-				type: 'image',
-				mime_type: file.contentType,
-				data: Buffer.from(file.bytes).toString('base64'),
-			};
-		}),
-	);
+	if (input.previousInteractionId || input.videoUri) {
+		ownKeyOnly(ctx, 'editing or extending a video');
+	}
+	if (input.resolution === '4k') ownKeyOnly(ctx, 'a 4K video');
+	const images = await Promise.all((input.images ?? []).map(resolveImage));
+	// Hub holds credits for the seconds asked for, or for Google's own 10. Say 10
+	// ourselves on Corsair's key, so a change at Google can't outgrow the hold.
+	const seconds = input.durationSeconds ?? (isManaged(ctx) ? 10 : undefined);
 
 	const response = await makeGeminiRequest<Interaction>(
 		'/interactions',
@@ -95,7 +95,11 @@ export const generateVideos: GeminiEndpoints['generateVideos'] = async (
 				model: input.model.replace(/^models\//, ''),
 				input: [
 					...(input.videoUri ? [{ type: 'video', uri: input.videoUri }] : []),
-					...images,
+					...images.map(({ mimeType, data }) => ({
+						type: 'image',
+						mime_type: mimeType,
+						data,
+					})),
 					{ type: 'text', text: input.prompt },
 				],
 				previous_interaction_id: input.previousInteractionId,
@@ -108,9 +112,7 @@ export const generateVideos: GeminiEndpoints['generateVideos'] = async (
 					delivery: 'uri',
 					aspect_ratio: input.aspectRatio,
 					resolution: input.resolution,
-					duration: input.durationSeconds
-						? `${input.durationSeconds}s`
-						: undefined,
+					duration: seconds ? `${seconds}s` : undefined,
 				},
 				generation_config: input.task
 					? { video_config: { task: input.task } }
@@ -153,16 +155,18 @@ export const getVideosOperation: GeminiEndpoints['getVideosOperation'] = async (
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const timedOut = (error: unknown): boolean =>
+	error instanceof GeminiAPIError && error.code === 'TimeoutError';
+
 /**
- * The video's bytes. Reading an interaction back gives them inline today, even
- * for `delivery: uri`; a uri points at a file that is ready once ACTIVE.
- * Undefined when the time ran out first.
+ * The video's bytes, from the interaction or from the file its uri points at,
+ * which is ready once ACTIVE. Undefined when the time ran out first.
  */
 async function readVideo(
 	video: NonNullable<ReturnType<typeof videoOf>>,
 	key: string,
 	pollIntervalMs: number,
-	deadline: number,
+	left: () => number,
 ): Promise<{ bytes: Uint8Array; mimeType: string } | undefined> {
 	const mimeType = video.mime_type ?? 'video/mp4';
 	if (video.data) {
@@ -173,59 +177,38 @@ async function readVideo(
 	}
 	const id = fileIdOf(video.uri ?? '');
 	for (;;) {
-		const file = await makeGeminiRequest<GeminiFile>(`/files/${id}`, key);
+		const file = await makeGeminiRequest<GeminiFile>(`/files/${id}`, key, {
+			timeoutMs: left(),
+		});
 		if (file.state === 'ACTIVE') break;
 		if (file.state === 'FAILED') {
 			throw new GeminiAPIError('Gemini could not finish the video file');
 		}
-		if (Date.now() + pollIntervalMs > deadline) return undefined;
+		if (pollIntervalMs > left()) return undefined;
 		await sleep(pollIntervalMs);
 	}
-	const file = await downloadGeminiFile(id, key);
+	const file = await downloadGeminiFile(id, key, left());
 	return { bytes: file.bytes, mimeType: file.contentType ?? mimeType };
 }
 
-export const waitForVideo: GeminiEndpoints['waitForVideo'] = async (
-	ctx,
-	args,
-) => {
-	const input = GeminiEndpointInputSchemas.waitForVideo.parse(args);
-	const { interactionId, pollIntervalMs } = input;
-	const deadline = Date.now() + input.timeoutMs;
-
-	let interaction = await readInteraction(interactionId, ctx.key);
-	while (
-		videoState(interaction) === 'RUNNING' &&
-		Date.now() + pollIntervalMs <= deadline
-	) {
+/** One wait, up to `left()` milliseconds. Throws a timeout when a request ran into it. */
+async function waitOnce(
+	interactionId: string,
+	key: string,
+	pollIntervalMs: number,
+	left: () => number,
+): Promise<WaitForVideoResponse> {
+	let interaction = await readInteraction(interactionId, key, left());
+	while (videoState(interaction) === 'RUNNING' && pollIntervalMs <= left()) {
 		await sleep(pollIntervalMs);
-		interaction = await readInteraction(interactionId, ctx.key);
+		interaction = await readInteraction(interactionId, key, left());
 	}
 
 	const state = videoState(interaction);
-	let result: WaitForVideoResponse;
-	if (state === 'SUCCEEDED') {
-		const video = videoOf(interaction);
-		const read =
-			video && (await readVideo(video, ctx.key, pollIntervalMs, deadline));
-		result = read
-			? {
-					interactionId,
-					done: true,
-					data: {
-						video_file: {
-							mimeType: read.mimeType,
-							...toFileOutput(read.bytes, read.mimeType, {
-								filename: 'video.mp4',
-								maxBytes: VIDEO_MAX_BYTES,
-							}),
-						},
-					},
-				}
-			: { interactionId, done: false };
-	} else if (state === 'FAILED') {
+	if (state === 'RUNNING') return { interactionId, done: false };
+	if (state === 'FAILED') {
 		const failure = interaction.errors?.[0];
-		result = {
+		return {
 			interactionId,
 			done: true,
 			error: {
@@ -236,7 +219,40 @@ export const waitForVideo: GeminiEndpoints['waitForVideo'] = async (
 					`Gemini ended without a video (${interaction.status})`,
 			},
 		};
-	} else {
+	}
+	const video = videoOf(interaction);
+	const read = video && (await readVideo(video, key, pollIntervalMs, left));
+	if (!read) return { interactionId, done: false };
+	return {
+		interactionId,
+		done: true,
+		data: {
+			video_file: {
+				mimeType: read.mimeType,
+				...toFileOutput(read.bytes, read.mimeType, {
+					filename: 'video.mp4',
+					maxBytes: VIDEO_MAX_BYTES,
+				}),
+			},
+		},
+	};
+}
+
+export const waitForVideo: GeminiEndpoints['waitForVideo'] = async (
+	ctx,
+	args,
+) => {
+	const input = GeminiEndpointInputSchemas.waitForVideo.parse(args);
+	const { interactionId, pollIntervalMs } = input;
+	const deadline = Date.now() + input.timeoutMs;
+	const left = () => Math.max(1, deadline - Date.now());
+
+	let result: WaitForVideoResponse;
+	try {
+		result = await waitOnce(interactionId, ctx.key, pollIntervalMs, left);
+	} catch (error) {
+		// The render goes on at Google: the same id can be waited for again.
+		if (!timedOut(error)) throw error;
 		result = { interactionId, done: false };
 	}
 
@@ -246,5 +262,5 @@ export const waitForVideo: GeminiEndpoints['waitForVideo'] = async (
 		{ ...input },
 		result.error ? 'failed' : result.done ? 'completed' : 'pending',
 	);
-	return result;
+	return GeminiEndpointOutputSchemas.waitForVideo.parse(result);
 };

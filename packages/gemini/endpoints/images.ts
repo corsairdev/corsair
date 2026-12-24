@@ -1,22 +1,22 @@
 import { logEventFromContext } from 'corsair/core';
-import { resolveFileInput } from 'corsair/http';
 import type { GeminiEndpoints } from '..';
 import { makeGeminiRequest, modelPath } from '../client';
 import type { Candidate } from '../schema/content';
+import { resolveImage } from './image-input';
 import {
 	buildImageGenerationConfig,
 	extractImagesFromCandidates,
 } from './image-utils';
 import type { GenerateImageResponse } from './types';
-import { GeminiEndpointInputSchemas } from './types';
+import {
+	GeminiEndpointInputSchemas,
+	GeminiEndpointOutputSchemas,
+} from './types';
 
 export {
 	buildImageGenerationConfig,
 	extractImagesFromCandidates,
 } from './image-utils';
-
-/** Gemini takes at most 20 MB of inline data in one request. */
-export const INLINE_IMAGE_MAX_BYTES = 20 * 1024 * 1024;
 
 export const generateImage: GeminiEndpoints['generateImage'] = async (
 	ctx,
@@ -24,17 +24,11 @@ export const generateImage: GeminiEndpoints['generateImage'] = async (
 ) => {
 	const input = GeminiEndpointInputSchemas.generateImage.parse(args);
 	const references = await Promise.all(
-		(input.referenceImages ?? []).map(async (image) => {
-			if (typeof image === 'object' && 'data' in image) return image;
-			const file = await resolveFileInput(image, {
-				maxBytes: INLINE_IMAGE_MAX_BYTES,
-				fallbackName: 'image',
-			});
-			return {
-				mimeType: file.contentType,
-				data: Buffer.from(file.bytes).toString('base64'),
-			};
-		}),
+		(input.referenceImages ?? []).map((image) =>
+			typeof image === 'object' && 'data' in image
+				? image
+				: resolveImage(image),
+		),
 	);
 
 	const response = await makeGeminiRequest<{
@@ -66,9 +60,9 @@ export const generateImage: GeminiEndpoints['generateImage'] = async (
 		{ model: input.model, prompt: input.prompt },
 		'completed',
 	);
-	return {
+	return GeminiEndpointOutputSchemas.generateImage.parse({
 		images,
 		candidates: response.candidates,
 		usageMetadata: response.usageMetadata,
-	};
+	});
 };

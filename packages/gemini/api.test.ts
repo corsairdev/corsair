@@ -145,6 +145,31 @@ beforeEach(() => {
 		await expect(api.interactions.get({ id })).rejects.toThrow();
 	}, 120_000);
 
+	it('decisions of all three kinds', async () => {
+		const { answers, usage } = Out.createDecision.parse(
+			await api.decisions.create({
+				input: 'The blue mug I ordered arrived cracked.',
+				questions: {
+					damaged: { type: 'noul', instructions: 'Did it arrive damaged?' },
+					team: {
+						type: 'choice',
+						instructions: 'Which team handles it?',
+						criteria: { returns: 'Broken items', billing: 'Payments' },
+					},
+					anger: {
+						type: 'score',
+						instructions: 'How angry is the writer?',
+						criteria: ['calm', 'annoyed', 'furious'],
+					},
+				},
+			}),
+		);
+		expect(answers.damaged?.noul).toBeGreaterThan(0.8);
+		expect(answers.team?.choice).toBe('returns');
+		expect(answers.anger?.score).toBeLessThan(1.5);
+		expect(usage?.total_input_tokens).toBeGreaterThan(0);
+	}, 60_000);
+
 	it('an image', async () => {
 		const out = Out.generateImage.parse(
 			await api.images.generateImage({ prompt: 'A plain blue square' }),
@@ -164,9 +189,9 @@ beforeEach(() => {
 		const file = Out.uploadFile.parse(
 			await api.files.upload({
 				file: {
-					base64: Buffer.from('The code word is heron.').toString('base64'),
-					filename: 'note.txt',
-					contentType: 'text/plain',
+					base64: Buffer.from('{"code word":"heron"}').toString('base64'),
+					filename: 'note.json',
+					contentType: 'application/json',
 				},
 			}),
 		);
@@ -175,7 +200,7 @@ beforeEach(() => {
 				{
 					role: 'user',
 					parts: [
-						{ fileData: { fileUri: file.uri!, mimeType: 'text/plain' } },
+						{ fileData: { fileUri: file.uri!, mimeType: 'application/json' } },
 						{ text: 'What is the code word?' },
 					],
 				},

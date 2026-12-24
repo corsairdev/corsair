@@ -12,6 +12,11 @@ export const GEMINI_TEXT_MODELS = [
 	'gemini-4-carbon',
 ] as const;
 
+export const GEMINI_DECISION_MODELS = [
+	'gemini-decision-2',
+	'gemini-decision-1',
+] as const;
+
 export const GEMINI_EMBEDDING_MODELS = [
 	// Stays the default: vectors from gemini-embedding-2 can't be compared with
 	// ones already stored from this model.

@@ -5,6 +5,7 @@ import {
 	embedContent,
 	generateContent,
 } from './content';
+import { create as createDecision } from './decisions';
 import * as files from './files';
 import { generateImage } from './images';
 import * as interactions from './interactions';
@@ -17,6 +18,7 @@ export const Content = {
 	batchEmbedContents,
 	generateContent,
 };
+export const Decisions = { create: createDecision };
 export const Interactions = {
 	create: interactions.create,
 	get: interactions.get,

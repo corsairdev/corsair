@@ -467,7 +467,7 @@ await corsair.gemini.api.content.generateContent({});
 | `toolConfig` | `Record<string, any>` | No | — |
 | `cachedContent` | `string` | No | Name of a cached content, cachedContents/… |
 | `serviceTier` | `standard \| flex \| priority` | No | — |
-| `store` | `boolean` | No | Whether Google keeps the request in the project logs. Paid projects made since October 2026 keep it unless this is false |
+| `store` | `false` | No | false keeps the request out of the project logs. Paid projects made since October 2026 log it otherwise |
 | `labels` | `Record<string, string>` | No | — |
 
 <AccordionGroup>
@@ -672,6 +672,118 @@ await corsair.gemini.api.content.generateContent({});
     modality?: string,
     tokenCount?: number
   }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Decisions
+
+### create
+
+`decisions.create`
+
+Judge text, an image, audio, video or a PDF against yes/no, multiple-choice or rating questions, many at once. Returns a probability for each answer instead of written text, to route, filter, check or rank
+
+**Risk:** `read`
+
+```ts
+await corsair.gemini.api.decisions.create({
+	input: 'The blue mug I ordered arrived cracked.',
+	questions: {
+		damaged: { type: 'noul', instructions: 'Did the item arrive damaged?' },
+		team: {
+			type: 'choice',
+			instructions: 'Which team handles it?',
+			criteria: { returns: 'Broken or wrong items', billing: 'Payments and refunds' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | Decision model: gemini-decision-2, gemini-decision-1. Defaults to "gemini-decision-2". |
+| `input` | `string \| object[]` | Yes | What to judge: text, or a list with images, audio, video or PDFs |
+| `questions` | `object` | Yes | Up to 1,000 questions by a name of your own; the answers come back under the same names |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | {
+  type: text | image | audio | video | document,
+  text?: string,
+  uri?: string,
+  data?: string,
+  mime_type?: string,
+  resolution?: low | medium | high | ultra_high
+}[]
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+Record<string, {
+  type: noul,
+  instructions: string,
+  criteria?: {
+    true_description?: string,
+    false_description?: string
+  }
+} | {
+  type: choice,
+  instructions: string,
+  criteria: Record<string, string>
+} | {
+  type: score,
+  instructions: string,
+  criteria: string[]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answers` | `object` | Yes | — |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+Record<string, {
+  type: string,
+  confidence: number,
+  noul?: number,
+  choice?: string,
+  score?: number,
+  probabilities?: Record<string, number>
+}>
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  total_input_tokens?: number,
+  total_output_tokens?: number,
+  total_thought_tokens?: number,
+  total_cached_tokens?: number,
+  total_tokens?: number
 }
 ```
 </Accordion>
@@ -1134,6 +1246,7 @@ await corsair.gemini.api.interactions.create({
 | `response_format` | `Record<string, any> \| Record<string, any>[]` | No | For JSON: &#123;type: "text", mime_type: "application/json", schema&#125;. Use videos.generateVideos for video and audio.generateSpeech for speech |
 | `generation_config` | `object` | No | — |
 | `agent_config` | `Record<string, any>` | No | — |
+| `continuation_token` | `string` | No | From an interaction that ended with status requires_continuation: send the same request again with it to go on |
 | `background` | `boolean` | No | Return at once with an id and read the result with interactions.get. For long work, agents above all. Needs store |
 | `store` | `boolean` | No | Default true: Google keeps the interaction (1 day on the free tier, 55 days on paid) so it can be read back or continued |
 | `service_tier` | `standard \| flex \| priority` | No | — |

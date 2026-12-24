@@ -8,7 +8,10 @@ import type {
 	EmbedContentResponse,
 	GenerateContentResponse,
 } from './types';
-import { GeminiEndpointInputSchemas } from './types';
+import {
+	GeminiEndpointInputSchemas,
+	GeminiEndpointOutputSchemas,
+} from './types';
 
 export { stripMarkdownFences } from './text-utils';
 
@@ -61,7 +64,7 @@ export const countTokens: GeminiEndpoints['countTokens'] = async (
 		{ ...input },
 		'completed',
 	);
-	return response;
+	return GeminiEndpointOutputSchemas.countTokens.parse(response);
 };
 
 export const embedContent: GeminiEndpoints['embedContent'] = async (
@@ -84,7 +87,7 @@ export const embedContent: GeminiEndpoints['embedContent'] = async (
 		{ ...input },
 		'completed',
 	);
-	return response;
+	return GeminiEndpointOutputSchemas.embedContent.parse(response);
 };
 
 export const batchEmbedContents: GeminiEndpoints['batchEmbedContents'] = async (
@@ -113,7 +116,7 @@ export const batchEmbedContents: GeminiEndpoints['batchEmbedContents'] = async (
 		{ model: input.model, count: input.contents.length },
 		'completed',
 	);
-	return response;
+	return GeminiEndpointOutputSchemas.batchEmbedContents.parse(response);
 };
 
 export const generateContent: GeminiEndpoints['generateContent'] = async (
@@ -136,8 +139,8 @@ export const generateContent: GeminiEndpoints['generateContent'] = async (
 		{ ...input },
 		'completed',
 	);
-	return {
+	return GeminiEndpointOutputSchemas.generateContent.parse({
 		...response,
 		text,
-	};
+	});
 };

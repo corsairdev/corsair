@@ -17,6 +17,7 @@ import {
 	InteractionUsageSchema,
 } from '../schema/interactions';
 import {
+	GEMINI_DECISION_MODELS,
 	GEMINI_EMBEDDING_MODELS,
 	GEMINI_IMAGE_MODELS,
 	GEMINI_SPEECH_MODELS,
@@ -122,17 +123,19 @@ const GenerateContentInputSchema = z.object({
 	safetySettings: z.array(SafetySettingSchema).optional(),
 	systemInstruction: ContentSchema.optional(),
 	tools: z.array(ToolSchema).optional(),
+	// unknown: Google's own object, passed on as it is.
 	toolConfig: z.record(z.string(), z.unknown()).optional(),
 	cachedContent: z
 		.string()
 		.optional()
 		.describe('Name of a cached content, cachedContents/…'),
 	serviceTier: z.enum(['standard', 'flex', 'priority']).optional(),
+	// Only false: this is a read, and true would ask Google to keep a copy.
 	store: z
-		.boolean()
+		.literal(false)
 		.optional()
 		.describe(
-			'Whether Google keeps the request in the project logs. Paid projects made since October 2026 keep it unless this is false',
+			'false keeps the request out of the project logs. Paid projects made since October 2026 log it otherwise',
 		),
 	labels: z.record(z.string(), z.string()).optional(),
 });
@@ -211,6 +214,12 @@ const CreateInteractionInputSchema = z
 			.catchall(z.unknown())
 			.optional(),
 		agent_config: z.record(z.string(), z.unknown()).optional(),
+		continuation_token: z
+			.string()
+			.optional()
+			.describe(
+				'From an interaction that ended with status requires_continuation: send the same request again with it to go on',
+			),
 		background: z
 			.boolean()
 			.optional()
@@ -250,6 +259,99 @@ const DeleteInteractionResponseSchema = z.object({
 	id: z.string(),
 	deleted: z.boolean(),
 });
+
+// ── decisions ────────────────────────────────────────────────────────────────
+
+const QuestionText = z.string().min(1).describe('The full question to answer');
+
+const DecisionQuestionSchema = z.discriminatedUnion('type', [
+	z.object({
+		type: z.literal('noul').describe('Yes or no'),
+		instructions: QuestionText,
+		criteria: z
+			.object({
+				true_description: z.string().optional(),
+				false_description: z.string().optional(),
+			})
+			.optional()
+			.describe('What counts as yes and as no, when the question leaves doubt'),
+	}),
+	z.object({
+		type: z.literal('choice').describe('One of a fixed set'),
+		instructions: QuestionText,
+		criteria: z
+			.record(z.string(), z.string())
+			.describe(
+				'Each option and when it applies, for example {"billing": "Payments and refunds", "other": ""}',
+			),
+	}),
+	z.object({
+		type: z.literal('score').describe('A place on a scale'),
+		instructions: QuestionText,
+		criteria: z
+			.array(z.string().min(1))
+			.min(2)
+			.describe(
+				'The levels, lowest first, for example ["calm", "annoyed", "furious"]. The score is the position, from 0',
+			),
+	}),
+]);
+
+const CreateDecisionInputSchema = z.object({
+	model: model(GEMINI_DECISION_MODELS, 'Decision model'),
+	input: z
+		.union([
+			z.string().min(1),
+			z
+				.array(
+					z.object({
+						type: z.enum(['text', 'image', 'audio', 'video', 'document']),
+						text: z.string().optional(),
+						uri: z
+							.string()
+							.optional()
+							.describe(
+								'A public https link, or the uri files.upload returned',
+							),
+						data: z.string().optional().describe('Base64'),
+						mime_type: z.string().optional(),
+						resolution: z
+							.enum(['low', 'medium', 'high', 'ultra_high'])
+							.optional(),
+					}),
+				)
+				.min(1),
+		])
+		.describe(
+			'What to judge: text, or a list with images, audio, video or PDFs',
+		),
+	questions: z
+		.record(z.string().regex(/^[\w-]{1,64}$/), DecisionQuestionSchema)
+		.describe(
+			'Up to 1,000 questions by a name of your own; the answers come back under the same names',
+		),
+});
+
+const DecisionAnswerSchema = z
+	.object({
+		type: z.string(),
+		confidence: z.number().describe('0 to 1'),
+		noul: z.number().optional().describe('How likely yes is, 0 to 1'),
+		choice: z.string().optional(),
+		score: z.number().optional(),
+		probabilities: z.record(z.string(), z.number()).optional(),
+	})
+	.catchall(z.unknown());
+
+const CreateDecisionResponseSchema = z
+	.object({
+		answers: z.record(z.string(), DecisionAnswerSchema),
+		usage: InteractionUsageSchema.optional(),
+	})
+	.catchall(z.unknown());
+export type CreateDecisionResponse = z.infer<
+	typeof CreateDecisionResponseSchema
+>;
 
 // ── images ───────────────────────────────────────────────────────────────────
 
@@ -541,6 +643,7 @@ export const GeminiEndpointInputSchemas = {
 	embedContent: EmbedContentInputSchema,
 	batchEmbedContents: BatchEmbedContentsInputSchema,
 	generateContent: GenerateContentInputSchema,
+	createDecision: CreateDecisionInputSchema,
 	createInteraction: CreateInteractionInputSchema,
 	getInteraction: InteractionByIdInputSchema,
 	cancelInteraction: InteractionByIdInputSchema,
@@ -564,6 +667,7 @@ export const GeminiEndpointOutputSchemas = {
 	embedContent: EmbedContentResponseSchema,
 	batchEmbedContents: BatchEmbedContentsResponseSchema,
 	generateContent: GenerateContentResponseSchema,
+	createDecision: CreateDecisionResponseSchema,
 	createInteraction: InteractionResponseSchema,
 	getInteraction: InteractionResponseSchema,
 	cancelInteraction: InteractionResponseSchema,

@@ -35,6 +35,7 @@ export function fileIdOf(file: string): string {
 
 type GeminiRequestOptions = {
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
+	// unknown: each endpoint sends its own shape, already checked by its schema.
 	body?: Record<string, unknown>;
 	query?: Record<string, string | number | boolean | string[] | undefined>;
 	headers?: Record<string, string>;
@@ -65,10 +66,10 @@ async function send<T>(
 		if (error instanceof ApiError) {
 			throw error;
 		}
-		if (error instanceof Error) {
-			throw new GeminiAPIError(error.message, error.name);
-		}
-		throw new GeminiAPIError('Unknown error');
+		// Read by shape: a timeout is a DOMException, which is not always this
+		// realm's Error, and waitForVideo looks for its name.
+		const { message, name } = Object(error) as Partial<Error>;
+		throw new GeminiAPIError(message ?? 'Unknown error', name);
 	}
 }
 
@@ -107,6 +108,7 @@ export async function makeGeminiRequest<T>(
 export async function downloadGeminiFile(
 	file: string,
 	apiKey: string,
+	timeoutMs = GENERATE_TIMEOUT_MS,
 ): Promise<{ bytes: Uint8Array; contentType: string | null }> {
 	return send(
 		GEMINI_API_BASE,
@@ -117,7 +119,7 @@ export async function downloadGeminiFile(
 			query: { alt: 'media' },
 			responseType: 'binary',
 		},
-		GENERATE_TIMEOUT_MS,
+		timeoutMs,
 	);
 }
 
@@ -127,6 +129,7 @@ export async function uploadGeminiFile<T>(
 	displayName: string,
 	apiKey: string,
 ): Promise<T> {
+	// unknown: a header's value, checked just below.
 	const uploadUrl = await send<unknown>(
 		GEMINI_API_ROOT,
 		apiKey,
@@ -163,7 +166,9 @@ export async function uploadGeminiFile<T>(
 				'X-Goog-Upload-Command': 'upload, finalize',
 			},
 			body: file.file,
-			mediaType: file.contentType,
+			// The file's own type went with the first call. Core turns a body sent
+			// as JSON into text, and a .json file would arrive as `{}`.
+			mediaType: 'application/octet-stream',
 		},
 		GENERATE_TIMEOUT_MS,
 	);

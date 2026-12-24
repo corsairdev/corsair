@@ -5,7 +5,10 @@ import { GeminiAPIError, makeGeminiRequest } from '../client';
 import type { Interaction } from '../schema/interactions';
 import { interactionOutput } from './text-utils';
 import type { ListVoicesResponse } from './types';
-import { GeminiEndpointInputSchemas } from './types';
+import {
+	GeminiEndpointInputSchemas,
+	GeminiEndpointOutputSchemas,
+} from './types';
 
 /** Most bytes of audio returned inline to a caller without a host that keeps files. */
 const AUDIO_MAX_BYTES = 100_000_000;
@@ -75,7 +78,7 @@ export const generateSpeech: GeminiEndpoints['generateSpeech'] = async (
 		{ model: input.model, voice: input.voice, turns: turns.length },
 		'completed',
 	);
-	return {
+	return GeminiEndpointOutputSchemas.generateSpeech.parse({
 		...toFileOutput(
 			new Uint8Array(Buffer.from(audio.data, 'base64')),
 			mimeType,
@@ -86,7 +89,7 @@ export const generateSpeech: GeminiEndpoints['generateSpeech'] = async (
 		),
 		model: response.model,
 		usage: response.usage,
-	};
+	});
 };
 
 export const listVoices: GeminiEndpoints['listVoices'] = async (ctx, args) => {
@@ -104,5 +107,8 @@ export const listVoices: GeminiEndpoints['listVoices'] = async (ctx, args) => {
 		'completed',
 	);
 	// Google answers {} when no voice matches.
-	return { ...response, voices: response.voices ?? [] };
+	return GeminiEndpointOutputSchemas.listVoices.parse({
+		...response,
+		voices: response.voices ?? [],
+	});
 };

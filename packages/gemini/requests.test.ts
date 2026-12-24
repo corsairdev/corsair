@@ -8,7 +8,10 @@ afterEach(() => jest.restoreAllMocks());
 
 describe('content', () => {
 	it('uses the default model when none is given', async () => {
-		const { api, sent } = geminiWith(() => ({ totalTokens: 1 }));
+		const { api, sent } = geminiWith(() => ({
+			totalTokens: 1,
+			embedding: { values: [1] },
+		}));
 		await api.content.generateContent({ contents });
 		await api.content.countTokens({ contents });
 		await api.content.embedContent({ content: contents[0]! });
@@ -64,7 +67,7 @@ describe('content', () => {
 			],
 			tools: [{ googleSearch: {} }, { functionDeclarations: [{ name: 'f' }] }],
 			generationConfig: { thinkingConfig: { thinkingLevel: 'LOW' as const } },
-			store: false,
+			store: false as const,
 		};
 		const out = await api.content.generateContent({
 			...request,
@@ -72,6 +75,18 @@ describe('content', () => {
 		});
 		expect(sent[0]?.body).toEqual(request);
 		expect(out.text).toBe('const value = 1;');
+	});
+
+	it('will not ask Google to keep a copy', async () => {
+		const { api, sent } = geminiWith(() => ({}));
+		await expect(
+			// unknown: the type refuses it too; an agent's JSON has no types.
+			api.content.generateContent({
+				contents,
+				store: true as unknown as false,
+			}),
+		).rejects.toThrow();
+		expect(sent).toHaveLength(0);
 	});
 
 	it('refuses tools that act on other systems', async () => {
@@ -184,6 +199,75 @@ describe('images', () => {
 	});
 });
 
+describe('decisions', () => {
+	const answers = {
+		broken: { type: 'noul', noul: 0.99, confidence: 0.99 },
+		team: {
+			type: 'choice',
+			choice: 'returns',
+			confidence: 0.9,
+			probabilities: { returns: 0.9, billing: 0.1 },
+		},
+	};
+	const questions = {
+		broken: { type: 'noul' as const, instructions: 'Is it broken?' },
+		team: {
+			type: 'choice' as const,
+			instructions: 'Which team?',
+			criteria: { returns: 'Broken items', billing: '' },
+		},
+	};
+
+	it('asks several questions at once', async () => {
+		const usage = { total_input_tokens: 178 };
+		const { api, sent } = geminiWith(() => ({ answers, usage }));
+		const out = await api.decisions.create({ input: 'It cracked.', questions });
+		expect(sent[0]).toMatchObject({
+			method: 'POST',
+			path: '/v1beta/decisions',
+			body: { model: 'gemini-decision-2', input: 'It cracked.', questions },
+		});
+		expect(out).toEqual({ answers, usage });
+	});
+
+	it('refuses a question Google would', async () => {
+		const { api, sent } = geminiWith(() => ({ answers }));
+		await expect(
+			api.decisions.create({
+				input: 'x',
+				questions: { 'two words': questions.broken },
+			}),
+		).rejects.toThrow();
+		await expect(
+			api.decisions.create({
+				input: 'x',
+				questions: {
+					a: { type: 'score', instructions: 'How bad?', criteria: ['one'] },
+				},
+			}),
+		).rejects.toThrow();
+		expect(sent).toHaveLength(0);
+	});
+});
+
+describe('an image given without a type', () => {
+	it('gets the type its bytes say', async () => {
+		const { api, sent } = geminiWith(() => ({ candidates: [] }));
+		await api.images.generateImage({
+			prompt: 'x',
+			referenceImages: [{ base64: PNG }],
+		});
+		expect(JSON.stringify(sent[0]?.body)).toContain('"mimeType":"image/png"');
+		await expect(
+			api.images.generateImage({
+				prompt: 'x',
+				referenceImages: [{ base64: Buffer.from('hello').toString('base64') }],
+			}),
+		).rejects.toThrow('not an image Gemini can read');
+		expect(sent).toHaveLength(1);
+	});
+});
+
 describe('interactions', () => {
 	const answer = {
 		id: 'v1_abc',
@@ -229,6 +313,18 @@ describe('interactions', () => {
 			'POST /v1beta/interactions/v1_abc/cancel',
 			'DELETE /v1beta/interactions/v1_abc',
 		]);
+	});
+
+	it('sends the token that goes on with an unfinished one', async () => {
+		const { api, sent } = geminiWith(() => answer);
+		const input = { model: 'm', input: 'x', continuation_token: 'tok' };
+		await api.interactions.create(input);
+		expect(sent[0]?.body).toEqual(input);
+	});
+
+	it('refuses an answer that is not an interaction', async () => {
+		const { api } = geminiWith(() => ({ status: 123 }));
+		await expect(api.interactions.get({ id: 'v1_abc' })).rejects.toThrow();
 	});
 
 	it('needs a model or an agent, and not both', async () => {
@@ -364,8 +460,34 @@ describe('files', () => {
 		expect(sent[1]?.path).toBe(
 			'/upload/v1beta/files?upload_id=1&upload_protocol=resumable',
 		);
-		expect(sent[1]?.headers.get('content-type')).toBe('image/png');
+		expect(sent[0]?.headers.get('x-goog-upload-header-content-type')).toBe(
+			'image/png',
+		);
 		expect((sent[1]?.body as Blob).size).toBe(4);
+	});
+
+	it('sends a JSON file as it is', async () => {
+		const json = '{"code":"heron"}';
+		const { api, sent } = geminiWith((_s, count) =>
+			count === 1
+				? new Response('', {
+						headers: {
+							'x-goog-upload-url':
+								'https://generativelanguage.googleapis.com/upload/x',
+						},
+					})
+				: { file },
+		);
+		await api.files.upload({
+			file: {
+				base64: Buffer.from(json).toString('base64'),
+				contentType: 'application/json',
+			},
+		});
+		expect(await (sent[1]?.body as Blob).text()).toBe(json);
+		expect(sent[0]?.headers.get('x-goog-upload-header-content-type')).toBe(
+			'application/json',
+		);
 	});
 
 	it('never sends the file or the key to an address outside Google', async () => {

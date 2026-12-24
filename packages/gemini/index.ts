@@ -14,8 +14,13 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
+import {
 	Audio,
 	Content,
+	Decisions,
 	Files,
 	Images,
 	Interactions,
@@ -34,8 +39,11 @@ import { errorHandlers } from './error-handlers';
 import { GeminiSchema } from './schema';
 
 export type GeminiPluginOptions = {
-	/** Authentication method. Gemini is API-key only. */
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key` (the default) runs on your own Gemini key. `managed_pricing` runs
+	 * decisions, images and new videos on Corsair's key, billed in Corsair credits.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	/** Optional: pass the API key directly (bypasses key manager) */
 	key?: string;
 	/** Optional: lifecycle hooks for endpoints */
@@ -67,6 +75,7 @@ export type GeminiEndpoints = {
 
 const geminiEndpointsNested = {
 	content: Content,
+	decisions: Decisions,
 	interactions: Interactions,
 	images: Images,
 	audio: Audio,
@@ -94,6 +103,10 @@ export const geminiEndpointSchemas = {
 	'content.generateContent': {
 		input: GeminiEndpointInputSchemas.generateContent,
 		output: GeminiEndpointOutputSchemas.generateContent,
+	},
+	'decisions.create': {
+		input: GeminiEndpointInputSchemas.createDecision,
+		output: GeminiEndpointOutputSchemas.createDecision,
 	},
 	'interactions.create': {
 		input: GeminiEndpointInputSchemas.createInteraction,
@@ -163,6 +176,8 @@ export const geminiEndpointSchemas = {
 	typeof geminiEndpointsNested
 >;
 
+const geminiManagedPricingCache = createManagedPricingCredentialCache();
+
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
 // A video renders after generateVideos returns. Its read answers a derived
@@ -198,6 +213,11 @@ const geminiEndpointMeta = {
 		riskLevel: 'read',
 		description:
 			'Generate text, JSON or a function call from a prompt, images, audio, video or PDFs, with Google Search, URL reading or code execution when asked',
+	},
+	'decisions.create': {
+		riskLevel: 'read',
+		description:
+			'Judge text, an image, audio, video or a PDF against yes/no, multiple-choice or rating questions, many at once. Returns a probability for each answer instead of written text, to route, filter, check or rank',
 	},
 	'interactions.create': {
 		riskLevel: 'write',
@@ -306,6 +326,11 @@ export function gemini<const T extends GeminiPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"gemini: `key` can't be used with authType 'managed_pricing', which runs on Corsair's Gemini key. Drop `key`, or use authType 'api_key' to call Gemini with your own key.",
+		);
+	}
 	return {
 		id: 'gemini',
 		authConfig: geminiAuthConfig,
@@ -330,6 +355,14 @@ export function gemini<const T extends GeminiPluginOptions>(
 		keyBuilder: async (ctx: GeminiKeyBuilderContext, source) => {
 			if (source === 'endpoint' && options.key) {
 				return options.key;
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'gemini',
+					cache: geminiManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
 			}
 
 			if (source === 'endpoint' && ctx.authType === 'api_key') {
