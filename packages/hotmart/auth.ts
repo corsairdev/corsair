@@ -38,17 +38,25 @@ async function exchange(credentials: Credentials): Promise<Token> {
 		throw new Error('Hotmart sign-in failed: the service did not answer.');
 	}
 	if (!response.ok) {
-		await response.body?.cancel();
+		const refusal = (await response.json().catch(() => null)) as {
+			error?: unknown;
+		} | null;
+		// Some servers answer 400 to a wrong key. That is still a failed sign-in.
+		const status = /^(invalid_client|invalid_grant|unauthorized_client)$/.test(
+			String(refusal?.error),
+		)
+			? 401
+			: response.status;
 		throw new ApiError(
 			{ method: 'POST', url: 'sign-in' },
 			{
 				url: 'sign-in',
 				ok: false,
-				status: response.status,
+				status,
 				statusText: 'Request failed',
 				body: undefined,
 			},
-			`Hotmart sign-in failed (${response.status}). Check the Client ID and Client Secret, and that the credential type matches the environment.`,
+			`Hotmart sign-in failed (${status}). Check the Client ID and Client Secret, and that the credential type matches the environment.`,
 			{ retryAfter: retryAfter(response) },
 		);
 	}

@@ -136,3 +136,24 @@ it('reports a refused sign-in without the secret', async () => {
 	expect(String(failure)).toContain('sign-in failed');
 	expect(String(failure)).not.toContain('fixture');
 });
+
+it('counts a wrong key as a failed sign-in, whatever the status, and nothing else', async () => {
+	const fresh = (key: string) =>
+		createCorsair({
+			plugins: [
+				hotmart({
+					...{ key: 'fixture', clientId: 'client' },
+					key,
+					permissions: { mode: 'open' },
+				}),
+			],
+		}).hotmart.api.account.me({});
+	mock.mockResolvedValueOnce(
+		Response.json({ error: 'invalid_client' }, { status: 400 }),
+	);
+	await expect(fresh('wrong')).rejects.toMatchObject({ status: 401 });
+	mock.mockResolvedValueOnce(
+		Response.json({ error: 'invalid_request' }, { status: 400 }),
+	);
+	await expect(fresh('odd')).rejects.toMatchObject({ status: 400 });
+});
