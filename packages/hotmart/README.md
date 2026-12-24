@@ -45,8 +45,8 @@ pnpm add @corsair-dev/hotmart
 | `subscriptions.listPlanOptions` | `hotmart.api.subscriptions.listPlanOptions` | `read` | List the plans subscribers can be moved to. Pass subscriber codes, a product, or offer codes. |
 | `subscriptions.listPurchases` | `hotmart.api.subscriptions.listPurchases` | `read` | List every payment one subscriber has made. |
 | `subscriptions.listTransactions` | `hotmart.api.subscriptions.listTransactions` | `read` | List the recurring payments of your subscriptions, paid and unpaid, with offer, subscriber and next retry. |
-| `subscriptions.reactivate` | `hotmart.api.subscriptions.reactivate` | `destructive` | Email the buyer a request to reactivate a canceled or overdue subscription. It resumes once they accept, and with charge true they are charged then. |
-| `subscriptions.reactivateMany` | `hotmart.api.subscriptions.reactivateMany` | `destructive` | Email several buyers a request to reactivate their subscription. Each resumes once the buyer accepts, and with charge true they are charged then. Read fail_subscriptions for any that weren't reactivated. |
+| `subscriptions.reactivate` | `hotmart.api.subscriptions.reactivate` | `destructive` | Email the subscriber a request to reactivate a canceled or overdue subscription. It resumes once they accept, and with charge true they are charged then. |
+| `subscriptions.reactivateMany` | `hotmart.api.subscriptions.reactivateMany` | `destructive` | Email several subscribers a request to reactivate. Each subscription resumes once they accept, and with charge true they are charged then. Read fail_subscriptions for any that weren't reactivated. |
 | `subscriptions.summarize` | `hotmart.api.subscriptions.summarize` | `read` | List each subscription's lifetime, plan and latest recurring payment. |
 | `subscriptions.switchPlan` | `hotmart.api.subscriptions.switchPlan` | `destructive` | Move a subscriber to another plan of the product, by its offer code from subscriptions.listPlanOptions. Check status in the reply: SUCCESS or ERROR. |
 | `tickets.getEvent` | `hotmart.api.tickets.getEvent` | `read` | Get an event's name, dates and ticket batches. |

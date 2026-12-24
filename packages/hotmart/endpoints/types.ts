@@ -566,7 +566,7 @@ export const hotmartEndpointInputSchemas = {
 		subscription_status: z
 			.string()
 			.describe(
-				'Related to the subscription type. It indicates the current status of the Subscription. The status can be: STARTED: the student has been charged for the first recurring payment of the subscription, but payment has not If a previous installment was missed but the subscriber paid a later one, access is restored, and the missed payment is typically "forgiven" and not charged by the creator. The installments charged during this period may all have been paid or some may be overdue. The status can be: STARTED : the student has been charged for the first recurring payment of the subscription, but payment has not yet been confirmed.',
+				'Related to the subscription type. It indicates the current status of the Subscription. The status can be: STARTED: the student has been charged for the first recurring payment of the subscription, but payment has not yet been confirmed. If a previous installment was missed but the subscriber paid a later one, access is restored, and the missed payment is typically "forgiven" and not charged by the creator. The installments charged during this period may all have been paid or some may be overdue. The status can be: STARTED : the student has been charged for the first recurring payment of the subscription, but payment has not yet been',
 			)
 			.optional(),
 		recurrency_status: z

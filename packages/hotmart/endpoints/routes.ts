@@ -227,7 +227,7 @@ export const routes = {
 		path: '/payments/api/v1/subscriptions/{subscriber_code}/reactivate',
 		riskLevel: 'destructive',
 		description:
-			'Email the buyer a request to reactivate a canceled or overdue subscription. It resumes once they accept, and with charge true they are charged then.',
+			'Email the subscriber a request to reactivate a canceled or overdue subscription. It resumes once they accept, and with charge true they are charged then.',
 		query: [],
 	},
 	'subscriptions.reactivateMany': {
@@ -235,7 +235,7 @@ export const routes = {
 		path: '/payments/api/v1/subscriptions/reactivate',
 		riskLevel: 'destructive',
 		description:
-			"Email several buyers a request to reactivate their subscription. Each resumes once the buyer accepts, and with charge true they are charged then. Read fail_subscriptions for any that weren't reactivated.",
+			"Email several subscribers a request to reactivate. Each subscription resumes once they accept, and with charge true they are charged then. Read fail_subscriptions for any that weren't reactivated.",
 		query: [],
 	},
 	'subscriptions.changeBillingDay': {
