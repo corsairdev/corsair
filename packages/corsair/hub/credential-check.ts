@@ -23,7 +23,8 @@ type CheckCredentials<P extends CorsairPlugin> = CorsairPlugin extends P
 
 /**
  * Run one catalog read with the submitted fields. The caller supplies a fresh
- * plugin with its auth type and no inline credentials. Only failures escape.
+ * plugin with its auth type and no inline credentials. Resolves to the app's
+ * reply, so the caller can read who the key belongs to; nothing here keeps it.
  */
 export async function runCredentialCheck<P extends CorsairPlugin>(
 	plugin: P,
@@ -33,7 +34,7 @@ export async function runCredentialCheck<P extends CorsairPlugin>(
 		// Each catalog read has a different input schema, selected by op at runtime.
 		args?: Record<string, unknown>;
 	},
-): Promise<void> {
+): Promise<unknown> {
 	const authType = getPluginAuthType(plugin);
 	if (
 		(authType !== 'api_key' && authType !== 'bot_token') ||
@@ -69,5 +70,5 @@ export async function runCredentialCheck<P extends CorsairPlugin>(
 	});
 	const read = walkToBoundFn(client[plugin.id]?.api, input.op);
 	if (!read) throw new Error('Unknown credential check operation');
-	await withoutRequestRetries(() => runReadonly(() => read(input.args ?? {})));
+	return withoutRequestRetries(() => runReadonly(() => read(input.args ?? {})));
 }
