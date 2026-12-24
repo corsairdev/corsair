@@ -255,7 +255,10 @@ export const matrixEndpointInputSchemas = {
 		initial_state: z
 			.array(
 				z.strictObject({
-					type: z.string().describe('Name of the setting'),
+					type: z
+						.string()
+						.regex(/^(?!m\.room\.(?:member|third_party_invite)$)/)
+						.describe('Name of the setting. For people use rooms.invite.'),
 					state_key: z
 						.string()
 						.optional()
@@ -1006,7 +1009,10 @@ export const matrixEndpointInputSchemas = {
 		presence: z
 			.enum(['online', 'offline', 'unavailable'])
 			.describe('Whether you are online'),
-		status_msg: z.string().optional().describe('Status text'),
+		status_msg: z
+			.string()
+			.optional()
+			.describe('Status text. Leaving it out clears it.'),
 	}),
 	'profile.get': z.strictObject({
 		userId: z.string().min(1).describe('User ID, such as @kim:example.com'),

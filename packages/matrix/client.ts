@@ -129,8 +129,15 @@ const word = (value: unknown) =>
 		? String(value)
 		: undefined;
 
+// Only codes in the form the specification sets, never other text from a server.
 const errorCode = (data: unknown) =>
-	isRecord(data) ? word(data.errcode) : undefined;
+	isRecord(data) &&
+	typeof data.errcode === 'string' &&
+	/^(?:M|(?:ORG\.MATRIX|org\.matrix)\.(?:MSC|msc)\d{1,5})[._][A-Za-z_]{1,60}$/.test(
+		data.errcode,
+	)
+		? data.errcode
+		: undefined;
 
 // Servers older than version 1.10 of the API give the wait in the body.
 const waitInBody = (data: unknown) =>
@@ -211,8 +218,8 @@ async function refuseEncrypted(auth: Auth, room: unknown) {
 			headers: { Accept: 'application/json', ...authHeaders(auth) },
 		});
 	} catch (error) {
-		// 404 means the room has no encryption. After 403 the send itself says what is wrong.
-		if (error instanceof ApiError && [403, 404].includes(error.status)) return;
+		// Only 404 says that the room has no encryption. Any other answer stops the message.
+		if (error instanceof ApiError && error.status === 404) return;
 		throw error;
 	}
 	throw new Error(
@@ -335,7 +342,7 @@ export async function deliver(
 		try {
 			const moved = await resolveFileInput(
 				{ url: new URL(response.headers.get('Location') ?? '', url).href },
-				{ maxBytes: limit },
+				{ maxBytes: limit, httpsOnly: url.protocol === 'https:' },
 			);
 			return toFileOutput(moved.bytes, moved.contentType, {
 				filename: moved.filename,

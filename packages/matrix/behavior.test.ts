@@ -101,6 +101,10 @@ it('never writes plain text into an encrypted room', async () => {
 		reply({}, 502);
 		await expect(call()).rejects.toThrow('502');
 		expect(mock).toHaveBeenCalledTimes(1);
+		mock.mockReset();
+		reply({ errcode: 'M_FORBIDDEN' }, 403);
+		await expect(call()).rejects.toThrow('403, M_FORBIDDEN');
+		expect(mock).toHaveBeenCalledTimes(1);
 	}
 });
 
@@ -206,12 +210,31 @@ it('downloads a file, also from another server, without giving away the token', 
 		api.media.getThumbnail({ ...file, width: 32, height: 32, method: 'crop' }),
 	).resolves.toMatchObject({ contentType: 'image/png', byteLength: 8 });
 	expect(sent(1).url.search).toBe('?width=32&height=32&method=crop');
+	moved('http://files.example.org/secret');
+	await expect(api.media.download(file)).rejects.toThrow(
+		'could not be fetched',
+	);
+	expect(mock).toHaveBeenCalledTimes(3);
 	// A homeserver cannot point at an address inside the network.
 	moved('http://127.0.0.1/secret');
 	await expect(api.media.download(file)).rejects.toThrow(
 		'could not be fetched',
 	);
-	expect(mock).toHaveBeenCalledTimes(3);
+	expect(mock).toHaveBeenCalledTimes(4);
+});
+
+it('creates rooms without members and shows only error codes of the known form', async () => {
+	const type = 'm.room.member';
+	await expect(
+		api.rooms.create({
+			initial_state: [{ type, state_key: '@kim:example.com', content: {} }],
+		}),
+	).rejects.toThrow('initial_state');
+	expect(mock).not.toHaveBeenCalled();
+	reply({ errcode: 'token_abc123', error: 'private' }, 400);
+	const refused = api.me.get({});
+	await expect(refused).rejects.toThrow('(400)');
+	await expect(refused).rejects.not.toThrow('token_abc123');
 });
 
 it('keeps encryption secrets out of settings and syncs', async () => {

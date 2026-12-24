@@ -100,14 +100,22 @@ export function matrix<const T extends MatrixPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			// Stored credentials are used together or not at all. Half of them is never completed from the options.
+			const stored = {
+				key: await storedValue(() => ctx.keys?.get_api_key?.()),
+				baseUrl: await storedValue(() => ctx.keys?.get_base_url?.()),
+			};
+			const given: Partial<Record<keyof typeof stored, string>> = Object.values(
+				stored,
+			).some(Boolean)
+				? stored
+				: fallback
+					? options
+					: {};
+			const { key } = given;
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('matrix', 'api_key');
-			const baseUrl =
-				(await storedValue(() => ctx.keys?.get_base_url?.())) ??
-				(fallback ? options.baseUrl : undefined);
+			const { baseUrl } = given;
 			if (!baseUrl || /[^!-~]/.test(baseUrl))
 				throw new AuthMissingError('matrix', 'base_url');
 			return JSON.stringify({ key, baseUrl });

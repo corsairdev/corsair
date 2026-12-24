@@ -81,7 +81,7 @@ export const routes = {
 		method: 'POST',
 		path: '/_matrix/client/v3/createRoom',
 		description:
-			'Create a room or space with you as the only member. Invite people with rooms.invite.',
+			'Create a room or space with you as the only member. Invite people with rooms.invite. With the preset public_chat anyone who knows its address can join.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -123,7 +123,7 @@ export const routes = {
 		method: 'POST',
 		path: '/_matrix/client/v3/rooms/{roomId}/forget',
 		description:
-			'Forget a room you have left. You can no longer read its history.',
+			'Forget a room you have left. You can no longer read its history. When nobody on your homeserver still has the room, the server can delete it.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -188,7 +188,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/_matrix/client/v3/rooms/{roomId}/state/{eventType}/{stateKey}',
 		description:
-			'Replace one setting of a room, such as its permissions or join rule. Everything you leave out is lost. Encryption cannot be turned off again.',
+			'Replace one setting of a room, such as its permissions or join rule. Everything you leave out is lost. Encryption cannot be turned off again. With m.room.member it invites, removes or bans the person in stateKey.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 		whole: true,
@@ -211,7 +211,7 @@ export const routes = {
 		method: 'POST',
 		path: '/_matrix/client/v3/rooms/{roomId}/upgrade',
 		description:
-			'Replace a room with a new one of another version. The old room is closed and everyone has to join the new one.',
+			'Replace a room with a new one of another version. The old room is closed and everyone has to join the new one. Its addresses move to the new room.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -245,7 +245,8 @@ export const routes = {
 	'aliases.remove': {
 		method: 'DELETE',
 		path: '/_matrix/client/v3/directory/room/{roomAlias}',
-		description: 'Remove an address of a room. Links to it stop working.',
+		description:
+			'Remove an address of a room. Links to it stop working. If it was the main address, the room loses that too.',
 		riskLevel: 'destructive',
 	},
 	'directory.list': {
@@ -307,7 +308,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/_matrix/client/v3/rooms/{roomId}/redact/{eventId}/{txnId}',
 		description:
-			'Delete the content of a message or other event for everyone. It cannot be brought back.',
+			'Delete the content of a message or other event for everyone. It cannot be brought back. Some servers accept an unknown event ID without an error.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -393,7 +394,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/_matrix/client/v3/rooms/{roomId}/delayed_event/{eventType}/{txnId}',
 		description:
-			'Schedule a message or other event for later. Encrypted rooms are refused. Newer servers only.',
+			'Schedule a message or other event for later. Encrypted rooms are refused. Newer servers only. If the room turns on encryption in the meantime, the event still goes out unencrypted.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 		text: true,
@@ -457,7 +458,8 @@ export const routes = {
 	'presence.set': {
 		method: 'PUT',
 		path: '/_matrix/client/v3/presence/{userId}/status',
-		description: 'Set whether you are online, and your status text.',
+		description:
+			'Set whether you are online, and your status text. On servers with presence turned off, nothing changes and no error comes back.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -499,7 +501,8 @@ export const routes = {
 	'profile.removeField': {
 		method: 'DELETE',
 		path: '/_matrix/client/v3/profile/{userId}/{keyName}',
-		description: 'Remove one field from your profile.',
+		description:
+			'Remove one field from your profile. Removing displayname or avatar_url leaves it empty.',
 		riskLevel: 'destructive',
 	},
 	'users.search': {
@@ -614,7 +617,8 @@ export const routes = {
 	'pushRules.remove': {
 		method: 'DELETE',
 		path: '/_matrix/client/v3/pushrules/global/{kind}/{ruleId}',
-		description: 'Delete a notification rule.',
+		description:
+			'Delete a notification rule. Built-in rules cannot be deleted, only turned off.',
 		riskLevel: 'destructive',
 	},
 	'pushRules.getEnabled': {
@@ -780,7 +784,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/_matrix/client/v1/admin/suspend/{userId}',
 		description:
-			'Suspend an account, so it can only read, or lift the suspension. Server admins only.',
+			'Suspend an account, so it can only read, or lift the suspension. Server admins only. Newer servers only.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -794,7 +798,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/_matrix/client/v1/admin/lock/{userId}',
 		description:
-			'Lock an account, so it cannot be used, or unlock it. Server admins only.',
+			'Lock an account, so it cannot be used, or unlock it. Server admins only. Newer servers only.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
