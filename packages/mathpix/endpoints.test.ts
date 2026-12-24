@@ -1,4 +1,6 @@
+import { randomBytes } from 'node:crypto';
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { mathpix, mathpixEndpointSchemas } from './index';
 
 const plugin = mathpix({ appId: 'my-app', key: 'test-key' });
@@ -29,6 +31,38 @@ type Wire = {
 	raw?: string;
 };
 const cases = require('./wire.json') as Record<Operation, Wire>;
+
+// Both operations persist the signing secret. Exercise the SDK's account
+// context and read it back from an isolated encrypted store.
+async function invokeSigningKeyOperation(
+	name: 'notifications.configure' | 'notifications.rotate',
+	args: object,
+) {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'mathpix');
+		const { mathpix: account } = createCorsair({
+			plugins: [plugin],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await account.keys.issue_new_dek();
+		if (name === 'notifications.rotate')
+			await account.keys.set_webhook_signature('previous');
+		const result =
+			name === 'notifications.configure'
+				? await account.api.notifications.configure(
+						mathpixEndpointSchemas[name].input.parse(args),
+					)
+				: await account.api.notifications.rotate(
+						mathpixEndpointSchemas[name].input.parse(args),
+					);
+		expect(await account.keys.get_webhook_signature()).toBe('whsec_REDACTED');
+		return result;
+	} finally {
+		cleanup();
+	}
+}
 
 // Keep the wire fixtures independent of the plugin route builder.
 // Fixtures include deliberately malformed inputs. Resolve the public operation
@@ -85,24 +119,10 @@ for (const [
 			}),
 		);
 		expect(docs.apiExamples[name]?.args).toEqual(args);
-		const save = jest.fn();
 		const result =
 			name === 'notifications.configure' || name === 'notifications.rotate'
-				? await plugin.endpoints!.notifications[
-						name === 'notifications.configure' ? 'configure' : 'rotate'
-					](
-						{
-							key: JSON.stringify({ appId: 'my-app', appKey: 'test-key' }),
-							keys: {
-								set_webhook_signature: save,
-								get_webhook_signature: async () => null,
-							},
-						} as never,
-						args as never,
-					)
+				? await invokeSigningKeyOperation(name, args)
 				: await invoke(name as Operation, args);
-		if (name === 'notifications.configure' || name === 'notifications.rotate')
-			expect(save).toHaveBeenCalledWith('whsec_REDACTED');
 
 		if (raw) {
 			expect(result).toMatchObject({ byteLength: Buffer.byteLength(raw) });
