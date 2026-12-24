@@ -240,6 +240,7 @@ describe('Dotdigital behaviour', () => {
 			['R3', 'r3'],
 			['https://r2-api.dotdigital.com/v2', 'r2'],
 			['r1-app.dotdigital.com', 'r1'],
+			['https://r1-api.dotmailer.com', 'r1'],
 		] as const)
 			expect(JSON.parse(await build(region))).toEqual({
 				username: 'apiuser-1@apiconnector.com',
@@ -264,7 +265,8 @@ describe('Dotdigital behaviour', () => {
 			{ preferences: [{ id: 1, isOptedIn: true }] },
 		]) {
 			refuses('contacts.create', { identifiers, ...extra });
-			refuses('contacts.update', { ...path, identifiers, ...extra });
+			refuses('contacts.update', { ...path, identifiers });
+			refuses('contacts.update', { ...path, ...extra });
 			expect(
 				endpointSchemas['contacts.updateSubscriptions'].input.safeParse({
 					...path,

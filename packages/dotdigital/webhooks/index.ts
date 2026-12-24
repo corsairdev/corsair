@@ -375,9 +375,9 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([name, path]) => [
 		path,
 		{
-			// What a before hook receives. The vendor's own shape is `incoming`.
-			payload: delivery,
-			response: delivery,
+			// What the hooks receive. The vendor's own shape is `incoming`.
+			payload: delivery.extend({ event: z.literal(name) }),
+			response: delivery.extend({ event: z.literal(name) }),
 			description: descriptions[name as Event],
 		},
 	]),

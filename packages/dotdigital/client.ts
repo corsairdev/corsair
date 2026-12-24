@@ -6,7 +6,7 @@ export type Connection = { username: string; password: string; region: string };
 
 /** Takes a region, or an address that names one, such as r1-api.dotdigital.com. */
 export function regionOf(text: string | undefined) {
-	return /^(?:https:\/\/)?(r\d{1,2})(?:-(?:api|app)\.dotdigital\.com(?:\/.*)?)?$/i
+	return /^(?:https:\/\/)?(r\d{1,2})(?:-(?:api|app)\.dot(?:digital|mailer)\.com(?:\/.*)?)?$/i
 		.exec(text?.trim() ?? '')?.[1]
 		?.toLowerCase();
 }

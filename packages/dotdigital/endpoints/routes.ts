@@ -92,7 +92,7 @@ export const routes = {
 		path: '/contacts/v3',
 		riskLevel: 'write',
 		description:
-			"Create a contact. Email starts as subscribed, and your account's opt-in settings apply.",
+			"Create a contact. Email starts as subscribed, and your account's opt-in settings apply. The account's automations may message the customer.",
 		query: [],
 	},
 	'contacts.createWithSubscriptions': {
@@ -100,7 +100,7 @@ export const routes = {
 		path: '/contacts/v3',
 		riskLevel: 'destructive',
 		description:
-			'Create a contact and set its channel subscriptions and preferences.',
+			"Create a contact and set its channel subscriptions and preferences. The account's automations may message the customer.",
 		query: [],
 	},
 	'contacts.update': {
@@ -108,7 +108,7 @@ export const routes = {
 		path: '/contacts/v3/{identifier}/{value}',
 		riskLevel: 'write',
 		description:
-			'Change the values you pass for a contact, or create it if it is new.',
+			"Change the values you pass for a contact. An email address is changed with contacts.updateSubscriptions, since that can subscribe the new address. The account's automations may message the customer.",
 		query: ['mergeOption'],
 		names: { mergeOption: 'merge-option' },
 	},
@@ -117,7 +117,7 @@ export const routes = {
 		path: '/contacts/v3/{identifier}/{value}',
 		riskLevel: 'destructive',
 		description:
-			'Change a contact with its channel subscriptions and preferences. It can resubscribe someone.',
+			"Change a contact with its channel subscriptions and preferences. It can resubscribe someone. The account's automations may message the customer.",
 		query: ['mergeOption'],
 		names: { mergeOption: 'merge-option' },
 	},
@@ -126,7 +126,7 @@ export const routes = {
 		path: '/contacts/v3/{identifier}/{value}',
 		riskLevel: 'destructive',
 		description:
-			'Replace a contact. Identifiers, data fields, lists and preferences you leave out are removed.',
+			"Replace a contact. Identifiers, data fields, lists and preferences you leave out are removed. The account's automations may message the customer.",
 		query: [],
 	},
 	'contacts.delete': {
@@ -156,7 +156,7 @@ export const routes = {
 		path: '/contacts/v3/import',
 		riskLevel: 'destructive',
 		description:
-			'Create or update many contacts in one job, including their subscriptions.',
+			"Create or update many contacts in one job, including their subscriptions. The account's automations may message the customer.",
 		query: [],
 	},
 	'contacts.getImport': {
@@ -195,7 +195,7 @@ export const routes = {
 		path: '/v2/contacts/resubscribe',
 		riskLevel: 'destructive',
 		description:
-			'Resubscribe an unsubscribed contact. Dotdigital emails them to confirm.',
+			"Resubscribe an unsubscribed contact. Dotdigital emails them to confirm. The account's automations may message the customer.",
 		query: [],
 	},
 	'contacts.resubscribeWithoutConfirmation': {
@@ -203,7 +203,7 @@ export const routes = {
 		path: '/v2/contacts/resubscribe-with-no-challenge',
 		riskLevel: 'destructive',
 		description:
-			'Resubscribe an unsubscribed contact without asking them to confirm. Only use it with proof of consent.',
+			"Resubscribe an unsubscribed contact without asking them to confirm. Only use it with proof of consent. The account's automations may message the customer.",
 		query: [],
 	},
 	'contacts.listSuppressed': {
@@ -238,7 +238,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/v2/contacts/{contactIdentifier}/preferences',
 		riskLevel: 'destructive',
-		description: 'Opt a contact in to or out of preferences.',
+		description:
+			"Opt a contact in to or out of preferences. The account's automations may message the customer.",
 		query: [],
 		raw: 'preferences',
 	},
@@ -397,7 +398,7 @@ export const routes = {
 		path: '/v2/address-books/{id}/contacts/resubscribe',
 		riskLevel: 'destructive',
 		description:
-			'Resubscribe a contact to a list. Dotdigital emails them to confirm.',
+			"Resubscribe a contact to a list. Dotdigital emails them to confirm. The account's automations may message the customer.",
 		query: [],
 	},
 	'lists.resubscribeContactWithoutConfirmation': {
@@ -405,7 +406,7 @@ export const routes = {
 		path: '/v2/address-books/{id}/contacts/resubscribe-with-no-challenge',
 		riskLevel: 'destructive',
 		description:
-			'Resubscribe a contact to a list without asking them to confirm. Only use it with proof of consent.',
+			"Resubscribe a contact to a list without asking them to confirm. Only use it with proof of consent. The account's automations may message the customer.",
 		query: [],
 	},
 	'lists.removeContact': {
@@ -565,7 +566,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/insightData/v3/import',
 		riskLevel: 'write',
-		description: 'Add or replace many records in one job.',
+		description:
+			"Add or replace many records in one job. The account's automations may message the customer.",
 		query: [],
 	},
 	'insightData.getImport': {
@@ -602,7 +604,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/insightData/v3/account/{collectionName}/{recordId}',
 		riskLevel: 'write',
-		description: 'Create or replace a record in an account collection.',
+		description:
+			"Create or replace a record in an account collection. The account's automations may message the customer.",
 		query: [],
 		raw: 'data',
 		empty: true,
@@ -651,7 +654,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/insightData/v3/contacts/{identifier}/{value}/{collectionName}/{recordId}',
 		riskLevel: 'write',
-		description: "Create or replace one of a contact's records.",
+		description:
+			"Create or replace one of a contact's records. The account's automations may message the customer.",
 		query: [],
 		raw: 'data',
 		empty: true,
@@ -682,7 +686,8 @@ export const routes = {
 		method: 'POST',
 		path: '/events/v3/import',
 		riskLevel: 'write',
-		description: 'Add custom events to the timelines of contacts.',
+		description:
+			"Add custom events to the timelines of contacts. The account's automations may message the customer.",
 		query: [],
 		raw: 'events',
 		empty: true,

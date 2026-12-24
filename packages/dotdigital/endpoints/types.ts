@@ -1459,13 +1459,13 @@ export const dotdigitalEndpointInputSchemas = {
 							optInType: z
 								.enum(['unknown', 'single', 'double', 'verifiedDouble'])
 								.describe(
-									'Email opt-in type for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown.',
+									'Email opt-in type for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown. Note: If you set this to verifiedDouble, or the account setting *Enforce double opt-in for all signups, including bulk uploads* is on, the contact is sent an email to confirm their subscription.',
 								)
 								.optional(),
 							status: z
 								.enum(['subscribed', 'unsubscribed', 'suppressed'])
 								.describe(
-									'The subscription status for the email channel. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to subscribed.',
+									'The subscription status for the email channel. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to subscribed. Note: If you change the email address of an existing contact and the current email channel status is subscribed, binned or deleted, the status is set to subscribed.',
 								)
 								.optional(),
 							openTracking: z
@@ -1597,19 +1597,13 @@ export const dotdigitalEndpointInputSchemas = {
 			)
 			.optional(),
 		identifiers: z
-			.looseObject({
-				email: z
-					.string()
-					.nullable()
-					.describe('Contact email address')
-					.optional(),
-				mobileNumber: z
-					.string()
-					.nullable()
-					.describe('Contact phone number in E.164 format')
-					.optional(),
+			.looseObject({ mobileNumber: z.string().nullable().optional() })
+			.refine((v) => !('email' in v), {
+				message: 'Change an email address with contacts.updateSubscriptions',
 			})
-			.describe('Identifiers this contact can be referenced by')
+			.describe(
+				'New mobile number or custom identifiers. null removes the mobile number',
+			)
 			.optional(),
 		dataFields: settings
 			.describe('Additional data fields for the contact')
@@ -1706,13 +1700,13 @@ export const dotdigitalEndpointInputSchemas = {
 						optInType: z
 							.enum(['unknown', 'single', 'double', 'verifiedDouble'])
 							.describe(
-								'Email opt-in type for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown.',
+								'Email opt-in type for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown. Note: If you set this to verifiedDouble, or the account setting *Enforce double opt-in for all signups, including bulk uploads* is on, the contact is sent an email to confirm their subscription.',
 							)
 							.optional(),
 						status: z
 							.enum(['subscribed', 'unsubscribed', 'suppressed'])
 							.describe(
-								'The subscription status for the email channel. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to subscribed.',
+								'The subscription status for the email channel. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to subscribed. Note: If you change the email address of an existing contact and the current email channel status is subscribed, binned or deleted, the status is set to subscribed.',
 							)
 							.optional(),
 						openTracking: z
@@ -1910,13 +1904,13 @@ export const dotdigitalEndpointInputSchemas = {
 						optInType: z
 							.enum(['unknown', 'single', 'double', 'verifiedDouble'])
 							.describe(
-								'Email opt-in type for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown.',
+								'Email opt-in type for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown. Note: If you set this to verifiedDouble, or the account setting *Enforce double opt-in for all signups, including bulk uploads* is on, the contact is sent an email to confirm their subscription.',
 							)
 							.optional(),
 						status: z
 							.enum(['subscribed', 'unsubscribed', 'suppressed'])
 							.describe(
-								'The subscription status for the email channel. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to subscribed.',
+								'The subscription status for the email channel. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to subscribed. Note: If you change the email address of an existing contact and the current email channel status is subscribed, binned or deleted, the status is set to subscribed.',
 							)
 							.optional(),
 						openTracking: z
@@ -2121,13 +2115,13 @@ export const dotdigitalEndpointInputSchemas = {
 										optInType: z
 											.enum(['unknown', 'single', 'double', 'verifiedDouble'])
 											.describe(
-												'Email opt-in type for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown.',
+												'Email opt-in type for the contact. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to unknown. Note: If you set this to verifiedDouble, or the account setting *Enforce double opt-in for all signups, including bulk uploads* is on, the contact is sent an email to confirm their subscription.',
 											)
 											.optional(),
 										status: z
 											.enum(['subscribed', 'unsubscribed', 'suppressed'])
 											.describe(
-												'The subscription status for the email channel. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to subscribed.',
+												'The subscription status for the email channel. * New contacts, or contacts that do not have an email channel yet: If not specified, this is set to subscribed. Note: If you change the email address of an existing contact and the current email channel status is subscribed, binned or deleted, the status is set to subscribed.',
 											)
 											.optional(),
 										openTracking: z
