@@ -159,6 +159,19 @@ describe('errors', () => {
 		expect(String(failure)).not.toContain('alex@example.org');
 	});
 
+	it('keeps the status when the text of an error breaks off', async () => {
+		const broken = new ReadableStream({
+			start: (stream) => stream.error(new Error('cut off')),
+		});
+		mock.mockResolvedValueOnce(
+			new Response(broken, { status: 429, headers: { 'Retry-After': '75' } }),
+		);
+		await expect(call(read.id, read.args)).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 75_000,
+		});
+	});
+
 	it('retries a throttled read, not a change', async () => {
 		mock
 			.mockResolvedValueOnce(
@@ -296,5 +309,28 @@ describe('Mautic behaviour', () => {
 			.catch((error: Error) => error);
 		expect(failure).toMatchObject({ status: 422 });
 		expect(String(failure)).not.toContain('private');
+	});
+
+	it('reads field groups, form fields and custom fields that are filled in', async () => {
+		const { contact } = row('contacts.get').response as {
+			contact: { fields: object };
+		};
+		const fields = {
+			...contact.fields,
+			personal: { hobby: { id: 90, alias: 'hobby', value: 'Chess' } },
+			professional: { role: { id: 91, alias: 'role', value: 'Buyer' } },
+		};
+		const reply = { contact: { ...contact, fields } };
+		mock.mockResolvedValueOnce(vendorReply(reply));
+		expect(await call('contacts.get', { id: 47 })).toEqual(reply);
+		const { field } = row('customFields.get').response as { field: object };
+		for (const properties of [[], {}, { list: [{ label: 'A', value: 'a' }] }]) {
+			mock.mockResolvedValueOnce(
+				vendorReply({ field: { ...field, properties } }),
+			);
+			expect(
+				await call('customFields.get', { object: 'contact', id: 1 }),
+			).toMatchObject({ field: { properties } });
+		}
 	});
 });

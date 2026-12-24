@@ -40,6 +40,10 @@ async function exchange(credentials: Credentials): Promise<Token> {
 				body: undefined,
 			},
 			`Mautic sign-in failed (${response.status}). Check the public and secret key, and that they were created for OAuth 2.`,
+			{
+				retryAfter:
+					Number(response.headers.get('Retry-After')) * 1000 || undefined,
+			},
 		);
 	}
 	// Both fields are checked below, whatever the service sent.

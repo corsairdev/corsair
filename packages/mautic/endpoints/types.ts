@@ -38,6 +38,11 @@ const fieldValues = z
 	});
 const settings = z.record(z.string(), z.unknown());
 
+// PHP writes an empty record as [], and a filled one as an object.
+const entries = z.union([
+	z.array(z.unknown()),
+	z.record(z.string(), z.unknown()),
+]);
 const Contact = z.looseObject({
 	id: value.nullish(),
 	isPublished: flag.nullish(),
@@ -154,8 +159,8 @@ const Contact = z.looseObject({
 						none,
 					])
 					.nullish(),
-				personal: z.array(z.unknown()).nullish(),
-				professional: z.array(z.unknown()).nullish(),
+				personal: entries.nullish(),
+				professional: entries.nullish(),
 				all: z
 					.union([
 						z.looseObject({
@@ -495,7 +500,7 @@ const Company = z.looseObject({
 						none,
 					])
 					.nullish(),
-				other: z.array(z.unknown()).nullish(),
+				other: entries.nullish(),
 				all: z
 					.union([
 						z.looseObject({
@@ -588,7 +593,7 @@ const Campaign = z.looseObject({
 							triggerInterval: numeric.nullish(),
 							triggerIntervalUnit: text.nullish(),
 							triggerMode: text.nullish(),
-							children: z.array(z.unknown()).nullish(),
+							children: entries.nullish(),
 							parent: z.unknown().nullish(),
 							decisionPath: z.unknown().nullish(),
 						}),
@@ -668,14 +673,14 @@ const Email = z.looseObject({
 	readCount: numeric.nullish(),
 	sentCount: numeric.nullish(),
 	revision: numeric.nullish(),
-	assetAttachments: z.array(z.unknown()).nullish(),
+	assetAttachments: entries.nullish(),
 	variantStartDate: z.unknown().nullish(),
 	variantSentCount: numeric.nullish(),
 	variantReadCount: numeric.nullish(),
 	variantParent: z.unknown().nullish(),
-	variantChildren: z.array(z.unknown()).nullish(),
+	variantChildren: entries.nullish(),
 	translationParent: z.unknown().nullish(),
-	translationChildren: z.array(z.unknown()).nullish(),
+	translationChildren: entries.nullish(),
 	unsubscribeForm: z.unknown().nullish(),
 	dynamicContent: z
 		.array(
@@ -686,15 +691,15 @@ const Email = z.looseObject({
 					.array(
 						z.looseObject({
 							content: z.unknown().nullish(),
-							filters: z.array(z.unknown()).nullish(),
+							filters: entries.nullish(),
 						}),
 					)
 					.nullish(),
 			}),
 		)
 		.nullish(),
-	lists: z.array(z.unknown()).nullish(),
-	headers: z.array(z.unknown()).nullish(),
+	lists: entries.nullish(),
+	headers: entries.nullish(),
 	settings: z
 		.union([z.looseObject({ pauseFrom: text.nullish() }), none])
 		.nullish(),
@@ -795,7 +800,7 @@ const DynamicContent = z.looseObject({
 	slotName: text.nullish(),
 	content: text.nullish(),
 	isPublished: flag.nullish(),
-	filters: z.array(z.unknown()).nullish(),
+	filters: entries.nullish(),
 	isCampaignBased: flag.nullish(),
 });
 const Page = z.looseObject({
@@ -818,9 +823,7 @@ const Focus = z.looseObject({
 	website: text.nullish(),
 	style: text.nullish(),
 	htmlMode: text.nullish(),
-	properties: z
-		.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-		.nullish(),
+	properties: entries.nullish(),
 	cache: z.unknown().nullish(),
 });
 const Form = z.looseObject({
@@ -866,10 +869,10 @@ const Form = z.looseObject({
 				validationMessage: z.unknown().nullish(),
 				helpMessage: text.nullish(),
 				order: numeric.nullish(),
-				properties: z.array(z.unknown()).nullish(),
-				validation: z.array(z.unknown()).nullish(),
+				properties: entries.nullish(),
+				validation: entries.nullish(),
 				parent: z.unknown().nullish(),
-				conditions: z.array(z.unknown()).nullish(),
+				conditions: entries.nullish(),
 				labelAttributes: z.unknown().nullish(),
 				inputAttributes: text.nullish(),
 				containerAttributes: z.unknown().nullish(),
@@ -919,9 +922,7 @@ const FormSubmission = z.looseObject({
 				id: value.nullish(),
 				name: text.nullish(),
 				alias: text.nullish(),
-				category: z
-					.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-					.nullish(),
+				category: entries.nullish(),
 			}),
 			none,
 		])
@@ -1048,9 +1049,7 @@ const Category = z.looseObject({
 const Device = z.looseObject({
 	id: value.nullish(),
 	lead: z.union([z.looseObject({ id: value.nullish() }), none]).nullish(),
-	clientInfo: z
-		.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-		.nullish(),
+	clientInfo: entries.nullish(),
 	device: text.nullish(),
 	deviceOsName: text.nullish(),
 	deviceOsShortName: text.nullish(),
@@ -1075,7 +1074,7 @@ const Field = z.looseObject({
 	isRequired: flag.nullish(),
 	isPubliclyUpdatable: flag.nullish(),
 	isUniqueIdentifier: numeric.nullish(),
-	properties: z.array(z.unknown()).nullish(),
+	properties: entries.nullish(),
 });
 const Point = z.looseObject({
 	id: value.nullish(),
@@ -1084,9 +1083,7 @@ const Point = z.looseObject({
 	type: text.nullish(),
 	isPublished: flag.nullish(),
 	delta: numeric.nullish(),
-	properties: z
-		.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-		.nullish(),
+	properties: entries.nullish(),
 	repeatable: flag.nullish(),
 });
 const Trigger = z.looseObject({
@@ -1104,9 +1101,7 @@ const Trigger = z.looseObject({
 				name: text.nullish(),
 				type: text.nullish(),
 				order: numeric.nullish(),
-				properties: z
-					.union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-					.nullish(),
+				properties: entries.nullish(),
 			}),
 		)
 		.nullish(),
@@ -1134,12 +1129,12 @@ const Report = z.looseObject({
 	isScheduled: flag.nullish(),
 	source: text.nullish(),
 	columns: z.array(text).nullish(),
-	filters: z.array(z.unknown()).nullish(),
+	filters: entries.nullish(),
 	tableOrder: z
 		.array(z.looseObject({ column: text.nullish(), direction: text.nullish() }))
 		.nullish(),
 	graphs: z.array(text).nullish(),
-	groupBy: z.array(z.unknown()).nullish(),
+	groupBy: entries.nullish(),
 	settings: z
 		.union([
 			z.looseObject({
@@ -1150,7 +1145,7 @@ const Report = z.looseObject({
 			none,
 		])
 		.nullish(),
-	aggregators: z.array(z.unknown()).nullish(),
+	aggregators: entries.nullish(),
 	scheduleUnit: text.nullish(),
 	toAddress: text.nullish(),
 	scheduleDay: z.unknown().nullish(),
@@ -1648,13 +1643,13 @@ export const mauticEndpointInputSchemas = {
 		isGlobal: z
 			.boolean()
 			.describe(
-				'Global visibility status - set to 1 or true to share the Segment with all Users. When not set, it defaults to restricted access',
+				'Global visibility status - set to true to share the Segment with all Users. When not set, it defaults to restricted access',
 			)
 			.optional(),
 		isPreferenceCenter: z
 			.boolean()
 			.describe(
-				'Preference center status - set to 1 or true to include the Segment in preference centers. When not set, it defaults to hidden',
+				'Preference center status - set to true to include the Segment in preference centers. When not set, it defaults to hidden',
 			)
 			.optional(),
 	}),
@@ -1681,13 +1676,13 @@ export const mauticEndpointInputSchemas = {
 		isGlobal: z
 			.boolean()
 			.describe(
-				'Global visibility status - set to 1 or true to share the Segment with all Users. When not set, it defaults to restricted access',
+				'Global visibility status - set to true to share the Segment with all Users. When not set, it defaults to restricted access',
 			)
 			.optional(),
 		isPreferenceCenter: z
 			.boolean()
 			.describe(
-				'Preference center status - set to 1 or true to include the Segment in preference centers. When not set, it defaults to hidden',
+				'Preference center status - set to true to include the Segment in preference centers. When not set, it defaults to hidden',
 			)
 			.optional(),
 	}),
@@ -1731,7 +1726,9 @@ export const mauticEndpointInputSchemas = {
 			.optional(),
 		events: z
 			.array(settings)
-			.describe('Steps, as campaigns.get returns them')
+			.describe(
+				'Steps as a list. campaigns.get returns them keyed by ID, so pass Object.values() of its events',
+			)
 			.optional(),
 		forms: z
 			.array(settings)
@@ -1768,7 +1765,9 @@ export const mauticEndpointInputSchemas = {
 			.optional(),
 		events: z
 			.array(settings)
-			.describe('Steps, as campaigns.get returns them')
+			.describe(
+				'Steps as a list. campaigns.get returns them keyed by ID, so pass Object.values() of its events',
+			)
 			.optional(),
 		forms: z
 			.array(settings)
@@ -1898,7 +1897,7 @@ export const mauticEndpointInputSchemas = {
 		useOwnerAsMailer: z
 			.boolean()
 			.describe(
-				'Contact owner mailer status - set to 1 or true to use the Contact owner as the mailer',
+				'Contact owner mailer status - set to true to use the Contact owner as the mailer',
 			)
 			.optional(),
 		utmTags: settings
@@ -1980,7 +1979,7 @@ export const mauticEndpointInputSchemas = {
 		useOwnerAsMailer: z
 			.boolean()
 			.describe(
-				'Contact owner mailer status - set to 1 or true to use the Contact owner as the mailer',
+				'Contact owner mailer status - set to true to use the Contact owner as the mailer',
 			)
 			.optional(),
 		utmTags: settings
@@ -2335,7 +2334,7 @@ export const mauticEndpointInputSchemas = {
 		description: z.string().optional(),
 		channels: settings
 			.describe(
-				'Email, text or notification per channel, as marketingMessages.get returns them',
+				'By channel name, such as {"email":{"channelId":7,"isEnabled":true}}. The email, text or notification to send on each channel',
 			)
 			.optional(),
 		category: identifier.describe('Category ID').optional(),
@@ -2346,7 +2345,7 @@ export const mauticEndpointInputSchemas = {
 		description: z.string().optional(),
 		channels: settings
 			.describe(
-				'Email, text or notification per channel, as marketingMessages.get returns them',
+				'By channel name, such as {"email":{"channelId":7,"isEnabled":true}}. The email, text or notification to send on each channel',
 			)
 			.optional(),
 		category: identifier.describe('Category ID').optional(),
@@ -2856,7 +2855,7 @@ export const mauticEndpointInputSchemas = {
 		isPublished: z
 			.boolean()
 			.describe(
-				'Stage publication status - set to 0 or false to inactive. When not set, it defaults to active.',
+				'Stage publication status - set to false to turn it off. When not set, it defaults to active.',
 			)
 			.optional(),
 		category: identifier.describe('Category ID').optional(),
@@ -2883,7 +2882,7 @@ export const mauticEndpointInputSchemas = {
 		isPublished: z
 			.boolean()
 			.describe(
-				'Stage publication status - set to 0 or false to inactive. When not set, it defaults to active.',
+				'Stage publication status - set to false to turn it off. When not set, it defaults to active.',
 			)
 			.optional(),
 		category: identifier.describe('Category ID').optional(),
@@ -3500,7 +3499,7 @@ export const mauticEndpointInputSchemas = {
 		isPublished: z
 			.boolean()
 			.describe(
-				'User publication status. Set to 0 or false to turn off the User account - defaults to 1',
+				'User publication status. Set to false to turn off the User account - true by default',
 			)
 			.optional(),
 		position: z.string().describe('Job position or title').optional(),
@@ -3531,7 +3530,7 @@ export const mauticEndpointInputSchemas = {
 		isPublished: z
 			.boolean()
 			.describe(
-				'User publication status. Set to 0 or false to turn off the User account - defaults to 1',
+				'User publication status. Set to false to turn off the User account - true by default',
 			)
 			.optional(),
 		position: z.string().describe('Job position or title').optional(),
@@ -3810,8 +3809,8 @@ export const mauticEndpointOutputSchemas = {
 		devices: listOf(
 			z.looseObject({
 				id: value.nullish(),
-				lead: z.array(z.unknown()).nullish(),
-				clientInfo: z.array(z.unknown()).nullish(),
+				lead: entries.nullish(),
+				clientInfo: entries.nullish(),
 				device: text.nullish(),
 				deviceOsName: text.nullish(),
 				deviceOsShortName: text.nullish(),

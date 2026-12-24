@@ -167,6 +167,12 @@ function parse(body: unknown, headers: RawWebhookRequest['headers']) {
 	}
 }
 
+/** Compares bytes, since an odd character can make equal texts differ in length. */
+function sameText(sent: string, expected: string) {
+	const [a, b] = [Buffer.from(sent), Buffer.from(expected)];
+	return a.length === b.length && timingSafeEqual(a, b);
+}
+
 function verify(
 	request: { headers: RawWebhookRequest['headers']; rawBody?: string },
 	secret: string,
@@ -176,10 +182,7 @@ function verify(
 	const expected = createHmac('sha256', secret)
 		.update(request.rawBody)
 		.digest('base64');
-	return (
-		sent.length === expected.length &&
-		timingSafeEqual(Buffer.from(sent), Buffer.from(expected))
-	);
+	return sameText(sent, expected);
 }
 
 export function match(request: RawWebhookRequest) {
@@ -247,7 +250,8 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([name, path]) => [
 		path,
 		{
-			payload: incoming,
+			// What a before hook receives. The vendor's own shape is `incoming`.
+			payload: delivery,
 			response: delivery,
 			description: descriptions[name as Event],
 		},
@@ -271,14 +275,14 @@ const hookList = z.object({
 const markOf = (target: string) =>
 	`Corsair ${createHash('sha256').update(target).digest('hex').slice(0, 24)}`;
 
-async function ownWebhooks(key: string) {
+async function allWebhooks(key: string) {
 	const found: z.output<typeof hook>[] = [];
 	for (let start = 0; ; start += 100) {
 		const reply = hookList.parse(
 			await send(key, 'webhooks.list', { start, limit: 100 }),
 		);
 		const rows = Object.values(reply.hooks);
-		found.push(...rows.filter((row) => row.name?.startsWith('Corsair ')));
+		found.push(...rows);
 		if (rows.length < 100) return found;
 	}
 }
@@ -310,10 +314,11 @@ export const webhookContract: PluginWebhookContract = {
 	async subscribe({ key }: { key: string }, { target, secret, current }) {
 		return needsAccess(async () => {
 			const mark = markOf(target);
-			const ours = await ownWebhooks(key);
-			const same = ours.filter((row) => row.name === mark);
+			const all = await allWebhooks(key);
+			const same = all.filter((row) => row.name === mark);
+			// The webhook Hub knows moves to a new address in place, so nothing queued is lost.
 			const have =
-				same.find((row) => String(row.id) === current?.vendorId) ?? same[0];
+				all.find((row) => String(row.id) === current?.vendorId) ?? same[0];
 			const settings = {
 				name: mark,
 				webhookUrl: target,
@@ -330,21 +335,14 @@ export const webhookContract: PluginWebhookContract = {
 						: await send(key, 'webhooks.create', settings),
 				);
 			const vendorId = String(saved.hook.id);
-			for (const row of ours)
-				if (
-					String(row.id) !== vendorId &&
-					(row.name === mark || String(row.id) === current?.vendorId)
-				)
-					await remove(key, row.id);
+			for (const row of same)
+				if (String(row.id) !== vendorId) await remove(key, row.id);
 			return { vendorId };
 		});
 	},
 	async unsubscribe({ key }: { key: string }, { vendorId }) {
-		await needsAccess(async () => {
-			const ours = await ownWebhooks(key);
-			if (ours.some((row) => String(row.id) === vendorId))
-				await remove(key, vendorId);
-		});
+		// The ID Hub stored for the webhook that subscribe made, whatever it is called now.
+		await needsAccess(() => remove(key, vendorId));
 	},
 };
 

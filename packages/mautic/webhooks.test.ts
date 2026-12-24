@@ -195,18 +195,18 @@ describe('setting itself up', () => {
 			target: target + '/new',
 			current,
 		});
-		expect(moved.vendorId).toBe('3');
-		expect(Object.keys(hooks)).toEqual(['1', '3']);
+		expect(moved).toEqual(current);
+		expect(Object.keys(hooks)).toEqual(['1', '2']);
+		expect(hooks[2]).toMatchObject({ webhookUrl: target + '/new' });
 	});
 
-	it('removes only its own webhook', async () => {
+	it('removes the stored webhook, even after someone renamed it', async () => {
 		const current = await webhookContract.subscribe!(ctx, {
 			target,
 			secret: 'first',
 			resource: '',
 		});
-		await webhookContract.unsubscribe!(ctx, { vendorId: '1', resource: '' });
-		expect(Object.keys(hooks)).toEqual(['1', '2']);
+		hooks[2]!.name = 'Renamed';
 		await webhookContract.unsubscribe!(ctx, { ...current, resource: '' });
 		await webhookContract.unsubscribe!(ctx, { ...current, resource: '' });
 		expect(Object.keys(hooks)).toEqual(['1']);
