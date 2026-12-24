@@ -1,0 +1,2948 @@
+---
+title: "Mautic API: Contacts"
+sidebarTitle: "Contacts"
+description: "Mautic API reference for Contacts: 26 `mautic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mautic API reference](/plugins/mautic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUtmTags
+
+`contacts.addUtmTags`
+
+Record campaign tracking tags for a contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.contacts.addUtmTags({ id: 47, utm_campaign: 'autumn', utm_source: 'newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `utm_campaign` | `string` | No | The UTM Campaign parameter |
+| `utm_source` | `string` | No | The UTM Source parameter |
+| `utm_medium` | `string` | No | The UTM Medium parameter |
+| `utm_content` | `string` | No | The UTM Content parameter |
+| `utm_term` | `string` | No | The UTM Term parameter |
+| `url` | `string` | No | The page URL |
+| `referer` | `string` | No | The URL of the referrer, |
+| `query` | `string \| Record<string, any>` | No | More query parameters |
+| `remotehost` | `string` | No | The Host name |
+| `lastActive` | `string` | No | The date that the action occured. Contact’s lastActive date gets updated if included. Date format required 2017-01-17T00:30:08+00:00 . |
+| `useragent` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | null,
+    professional?: any[] | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## allowMessages
+
+`contacts.allowMessages`
+
+Take a contact off the do-not-contact list of a channel, so messages go out again. Only with their consent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.contacts.allowMessages({ id: 47, channel: 'email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `channel` | `email \| sms \| notification` | Yes | Channel |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `recordFound` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | null,
+    professional?: any[] | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changeGroupPoints
+
+`contacts.changeGroupPoints`
+
+Change a contact's points in one point group. It can start campaigns or point triggers.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.contacts.changeGroupPoints({
+	id: 47,
+	groupId: 6,
+	operator: 'set',
+	points: 21,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
+| `operator` | `plus \| minus \| times \| divide \| set` | Yes | — |
+| `points` | `number` | Yes | — |
+| `eventName` | `string` | No | Text for the point log |
+| `actionName` | `string` | No | Text for the point log |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupScore` | `object \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groupScore full type">
+
+```text
+{
+  score?: number | string | null,
+  group?: {
+    id?: string | number | null,
+    name?: string | number | boolean | null
+  } | any[] | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changePoints
+
+`contacts.changePoints`
+
+Add or subtract a contact's points. It can start campaigns or point triggers.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.contacts.changePoints({
+	id: 47,
+	operator: 'plus',
+	points: 10,
+	eventName: 'Score via API',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `operator` | `plus \| minus` | Yes | — |
+| `points` | `number` | Yes | — |
+| `eventName` | `string` | No | Text for the point log |
+| `actionName` | `string` | No | Text for the point log |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Create a contact. If a unique field such as email matches, Mautic updates that contact instead. It can start campaigns that send messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.contacts.create({
+	fields: { firstname: 'Alex', email: 'alex@example.org' },
+	tags: ['webinar'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, string \| number \| boolean \| null \| (string \| number)[]>` | Yes | Field values by alias, such as firstname or email |
+| `tags` | `string[]` | No | Tags to add. A minus in front removes one, such as -lead |
+| `owner` | `string \| number` | No | User ID of the owner |
+| `ipAddress` | `string` | No | — |
+| `lastActive` | `string` | No | Date and time in UTC |
+| `overwriteWithBlank` | `boolean` | No | true lets empty values clear fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | null,
+    professional?: any[] | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`contacts.createMany`
+
+Create up to 200 contacts at once. Matching ones are updated instead. Check statusCodes: 201 created, 200 updated, anything else failed.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.contacts.createMany({
+	contacts: [{
+		fields: { firstname: 'Alex', email: 'alex@example.org' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | Up to 200 records |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  fields: Record<string, string | number | boolean | null | (string | number)[]>,
+  tags?: string[],
+  owner?: string | number,
+  overwriteWithBlank?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object \| object[]` | Yes | — |
+| `statusCodes` | `Record<string, number \| string> \| (number \| string)[] \| null` | No | — |
+| `errors` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | null,
+    professional?: any[] | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+} | null> | (
+  {
+    id?: string | number | null,
+    isPublished?: boolean | number | string | null,
+    dateAdded?: string | number | boolean | null,
+    createdBy?: number | string | null,
+    createdByUser?: string | number | boolean | null,
+    dateModified?: string | number | boolean | null,
+    modifiedBy?: number | string | null,
+    modifiedByUser?: string | number | boolean | null,
+    owner?: {
+      id?: string | number | null,
+      Username?: string | number | boolean | null,
+      firstName?: string | number | boolean | null,
+      lastName?: string | number | boolean | null
+    } | any[] | null,
+    points?: number | string | null,
+    lastActive?: string | number | boolean | null,
+    dateIdentified?: string | number | boolean | null,
+    color?: string | number | boolean | null,
+    ipAddresses?: {
+      111.111.111.111?: {
+        ipAddress?: string | number | boolean | null,
+        ipDetails?: {
+          city?: string | number | boolean | null,
+          region?: string | number | boolean | null,
+          country?: string | number | boolean | null,
+          latitude?: string | number | boolean | null,
+          longitude?: string | number | boolean | null,
+          isp?: string | number | boolean | null,
+          organization?: string | number | boolean | null,
+          timezone?: string | number | boolean | null
+        } | any[] | null
+      } | any[] | null
+    } | any[] | null,
+    fields?: {
+      core?: {
+        title?: {
+          id?: string | number | null,
+          label?: string | number | boolean | null,
+          alias?: string | number | boolean | null,
+          type?: string | number | boolean | null,
+          group?: string | number | boolean | null,
+          value?: string | number | boolean | null
+        } | any[] | null,
+        firstname?: {
+          id?: string | number | null,
+          label?: string | number | boolean | null,
+          alias?: string | number | boolean | null,
+          type?: string | number | boolean | null,
+          group?: string | number | boolean | null,
+          value?: string | number | boolean | null
+        } | any[] | null,
+        ...?: {
+          ...?: string | number | boolean | null
+        } | any[] | null
+      } | any[] | null,
+      social?: {
+        twitter?: {
+          id?: string | number | null,
+          label?: string | number | boolean | null,
+          alias?: string | number | boolean | null,
+          type?: string | number | boolean | null,
+          group?: string | number | boolean | null,
+          value?: string | number | boolean | null
+        } | any[] | null,
+        ...?: {
+          ...?: string | number | boolean | null
+        } | any[] | null
+      } | any[] | null,
+      personal?: any[] | null,
+      professional?: any[] | null,
+      all?: {
+        title?: string | number | boolean | null,
+        firstname?: string | number | boolean | null,
+        twitter?: string | number | boolean | null,
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    tags?: {
+      tag?: string | number | boolean | null
+    }[] | null,
+    utmtags?: {
+      id?: string | number | null,
+      query?: {
+        page?: string | number | boolean | null,
+        cid?: string | number | boolean | null
+      } | any[] | null,
+      referer?: string | number | boolean | null,
+      remoteHost?: string | number | boolean | null,
+      UserAgent?: string | number | boolean | null,
+      utmCampaign?: string | number | boolean | null,
+      utmContent?: string | number | boolean | null,
+      utmMedium?: string | number | boolean | null,
+      utmSource?: string | number | boolean | null,
+      utmTerm?: string | number | boolean | null
+    }[] | null,
+    doNotContact?: {
+      id?: string | number | null,
+      reason?: number | string | null,
+      comments?: string | number | boolean | null,
+      channel?: string | number | boolean | null,
+      channelId?: any | null
+    }[] | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.contacts.delete({ id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | null,
+    professional?: any[] | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`contacts.deleteMany`
+
+Delete up to 200 contacts for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.contacts.deleteMany({
+	ids: [47, 48],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 200 IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object \| object[]` | Yes | — |
+| `statusCodes` | `Record<string, number \| string> \| (number \| string)[] \| null` | No | — |
+| `errors` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | null,
+    professional?: any[] | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+} | null> | (
+  {
+    id?: string | number | null,
+    isPublished?: boolean | number | string | null,
+    dateAdded?: string | number | boolean | null,
+    createdBy?: number | string | null,
+    createdByUser?: string | number | boolean | null,
+    dateModified?: string | number | boolean | null,
+    modifiedBy?: number | string | null,
+    modifiedByUser?: string | number | boolean | null,
+    owner?: {
+      id?: string | number | null,
+      Username?: string | number | boolean | null,
+      firstName?: string | number | boolean | null,
+      lastName?: string | number | boolean | null
+    } | any[] | null,
+    points?: number | string | null,
+    lastActive?: string | number | boolean | null,
+    dateIdentified?: string | number | boolean | null,
+    color?: string | number | boolean | null,
+    ipAddresses?: {
+      111.111.111.111?: {
+        ipAddress?: string | number | boolean | null,
+        ipDetails?: {
+          city?: string | number | boolean | null,
+          region?: string | number | boolean | null,
+          country?: string | number | boolean | null,
+          latitude?: string | number | boolean | null,
+          longitude?: string | number | boolean | null,
+          isp?: string | number | boolean | null,
+          organization?: string | number | boolean | null,
+          timezone?: string | number | boolean | null
+        } | any[] | null
+      } | any[] | null
+    } | any[] | null,
+    fields?: {
+      core?: {
+        title?: {
+          id?: string | number | null,
+          label?: string | number | boolean | null,
+          alias?: string | number | boolean | null,
+          type?: string | number | boolean | null,
+          group?: string | number | boolean | null,
+          value?: string | number | boolean | null
+        } | any[] | null,
+        firstname?: {
+          id?: string | number | null,
+          label?: string | number | boolean | null,
+          alias?: string | number | boolean | null,
+          type?: string | number | boolean | null,
+          group?: string | number | boolean | null,
+          value?: string | number | boolean | null
+        } | any[] | null,
+        ...?: {
+          ...?: string | number | boolean | null
+        } | any[] | null
+      } | any[] | null,
+      social?: {
+        twitter?: {
+          id?: string | number | null,
+          label?: string | number | boolean | null,
+          alias?: string | number | boolean | null,
+          type?: string | number | boolean | null,
+          group?: string | number | boolean | null,
+          value?: string | number | boolean | null
+        } | any[] | null,
+        ...?: {
+          ...?: string | number | boolean | null
+        } | any[] | null
+      } | any[] | null,
+      personal?: any[] | null,
+      professional?: any[] | null,
+      all?: {
+        title?: string | number | boolean | null,
+        firstname?: string | number | boolean | null,
+        twitter?: string | number | boolean | null,
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    tags?: {
+      tag?: string | number | boolean | null
+    }[] | null,
+    utmtags?: {
+      id?: string | number | null,
+      query?: {
+        page?: string | number | boolean | null,
+        cid?: string | number | boolean | null
+      } | any[] | null,
+      referer?: string | number | boolean | null,
+      remoteHost?: string | number | boolean | null,
+      UserAgent?: string | number | boolean | null,
+      utmCampaign?: string | number | boolean | null,
+      utmContent?: string | number | boolean | null,
+      utmMedium?: string | number | boolean | null,
+      utmSource?: string | number | boolean | null,
+      utmTerm?: string | number | boolean | null
+    }[] | null,
+    doNotContact?: {
+      id?: string | number | null,
+      reason?: number | string | null,
+      comments?: string | number | boolean | null,
+      channel?: string | number | boolean | null,
+      channelId?: any | null
+    }[] | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get one contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.get({ id: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | null,
+    professional?: any[] | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroupPoints
+
+`contacts.getGroupPoints`
+
+Get a contact's points in one point group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.getGroupPoints({ id: 47, groupId: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupScore` | `object \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groupScore full type">
+
+```text
+{
+  score?: number | string | null,
+  group?: {
+    id?: string | number | null,
+    name?: string | number | boolean | null
+  } | any[] | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts, with search, filters and sorting.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Text or a Mautic search command, such as name:Sales |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+| `orderBy` | `string` | No | Column to sort by, such as date_added |
+| `orderByDir` | `asc \| desc` | No | — |
+| `published` | `boolean` | No | Only published items |
+| `minimal` | `boolean` | No | Leave out nested lists |
+| `where` | `Record<string, any>[]` | No | Filters, such as [&#123;"col":"dateAdded","expr":"gt","val":"2026-01-01"&#125;] |
+| `order` | `Record<string, any>[]` | No | Sorting, such as [&#123;"col":"dateAdded","dir":"desc"&#125;] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `contacts` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | null,
+    professional?: any[] | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+}> | {
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | null,
+    professional?: any[] | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivity
+
+`contacts.listActivity`
+
+Read a contact's timeline: emails, visits, forms, points and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.listActivity({
+	id: 47,
+	filters: {
+		includeEvents: ['email.read'],
+	},
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `filters` | `Record<string, any>` | No | search, includeEvents, excludeEvents, dateFrom and dateTo |
+| `orderBy` | `string` | No | Field to sort by, such as timestamp |
+| `orderByDir` | `asc \| desc` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | Rows to return, 30 by default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `events` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+Record<string, {
+  event?: string | number | boolean | null,
+  icon?: string | number | boolean | null,
+  eventType?: string | number | boolean | null,
+  eventPriority?: number | string | null,
+  timestamp?: string | number | boolean | null,
+  featured?: boolean | number | string | null
+}> | {
+  event?: string | number | boolean | null,
+  icon?: string | number | boolean | null,
+  eventType?: string | number | boolean | null,
+  eventPriority?: number | string | null,
+  timestamp?: string | number | boolean | null,
+  featured?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllActivity
+
+`contacts.listAllActivity`
+
+Read the timeline of all contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.listAllActivity({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `Record<string, any>` | No | search, includeEvents, excludeEvents, dateFrom and dateTo |
+| `orderBy` | `string` | No | Field to sort by, such as timestamp |
+| `orderByDir` | `asc \| desc` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | Rows to return, 30 by default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `events` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+Record<string, {
+  event?: string | number | boolean | null,
+  eventId?: string | number | null,
+  eventLabel?: any | null,
+  eventType?: string | number | boolean | null,
+  timestamp?: string | number | boolean | null,
+  contactId?: string | number | null,
+  details?: any | null
+}> | {
+  event?: string | number | boolean | null,
+  eventId?: string | number | null,
+  eventLabel?: any | null,
+  eventType?: string | number | boolean | null,
+  timestamp?: string | number | boolean | null,
+  contactId?: string | number | null,
+  details?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableSegments
+
+`contacts.listAvailableSegments`
+
+List the segments you can put contacts in.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.listAvailableSegments({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  alias?: string | number | boolean | null
+}> | {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  alias?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCampaigns
+
+`contacts.listCampaigns`
+
+List the campaigns a contact is in.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.listCampaigns({ id: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `campaigns` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  dateAdded?: string | number | boolean | null,
+  manuallyRemoved?: boolean | number | string | null,
+  manuallyAdded?: boolean | number | string | null,
+  list_membership?: (number | string)[] | null
+}> | {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  dateAdded?: string | number | boolean | null,
+  manuallyRemoved?: boolean | number | string | null,
+  manuallyAdded?: boolean | number | string | null,
+  list_membership?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanies
+
+`contacts.listCompanies`
+
+List a contact's companies.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.listCompanies({ id: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `companies` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+Record<string, {
+  company_id?: string | number | null,
+  date_associated?: string | number | boolean | null,
+  is_primary?: string | number | boolean | null,
+  companyname?: string | number | boolean | null,
+  companyemail?: string | number | boolean | null,
+  companycity?: string | number | boolean | null,
+  score?: string | number | boolean | null,
+  date_added?: string | number | boolean | null
+}> | {
+  company_id?: string | number | null,
+  date_associated?: string | number | boolean | null,
+  is_primary?: string | number | boolean | null,
+  companyname?: string | number | boolean | null,
+  companyemail?: string | number | boolean | null,
+  companycity?: string | number | boolean | null,
+  score?: string | number | boolean | null,
+  date_added?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDevices
+
+`contacts.listDevices`
+
+List the devices a contact has used.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.listDevices({ id: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `devices` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  lead?: any[] | null,
+  clientInfo?: any[] | null,
+  device?: string | number | boolean | null,
+  deviceOsName?: string | number | boolean | null,
+  deviceOsShortName?: string | number | boolean | null,
+  deviceOsPlatform?: string | number | boolean | null
+}> | {
+  id?: string | number | null,
+  lead?: any[] | null,
+  clientInfo?: any[] | null,
+  device?: string | number | boolean | null,
+  deviceOsName?: string | number | boolean | null,
+  deviceOsShortName?: string | number | boolean | null,
+  deviceOsPlatform?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFields
+
+`contacts.listFields`
+
+List contact fields with the alias to use in fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.listFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  label?: string | number | boolean | null,
+  alias?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  group?: string | number | boolean | null,
+  order?: number | string | null
+}> | {
+  id?: string | number | null,
+  label?: string | number | boolean | null,
+  alias?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  group?: string | number | boolean | null,
+  order?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGroupPoints
+
+`contacts.listGroupPoints`
+
+List a contact's points per point group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.listGroupPoints({ id: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `groupScores` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groupScores full type">
+
+```text
+Record<string, {
+  score?: number | string | null,
+  group?: {
+    id?: string | number | null,
+    name?: string | number | boolean | null
+  } | any[] | null
+}> | {
+  score?: number | string | null,
+  group?: {
+    id?: string | number | null,
+    name?: string | number | boolean | null
+  } | any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotes
+
+`contacts.listNotes`
+
+List a contact's notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.listNotes({ id: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `search` | `string` | No | Text or a Mautic search command, such as name:Sales |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+| `orderBy` | `string` | No | Column to sort by, such as date_added |
+| `orderByDir` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `notes` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  text?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  dateTime?: string | number | boolean | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null
+}> | {
+  id?: string | number | null,
+  text?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  dateTime?: string | number | boolean | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOwners
+
+`contacts.listOwners`
+
+List the users who can own contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.listOwners({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  firstName?: string | number | boolean | null,
+  lastName?: string | number | boolean | null
+}> | {
+  id?: string | number | null,
+  firstName?: string | number | boolean | null,
+  lastName?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSegments
+
+`contacts.listSegments`
+
+List the segments a contact is in.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.contacts.listSegments({ id: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `segments` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  alias?: string | number | boolean | null
+}> | {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  alias?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeUtmTags
+
+`contacts.removeUtmTags`
+
+Remove a set of tracking tags from a contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.contacts.removeUtmTags({ id: 47, utmId: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `utmId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | null,
+    professional?: any[] | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopMessages
+
+`contacts.stopMessages`
+
+Put a contact on the do-not-contact list of a channel, so Mautic stops sending there.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.contacts.stopMessages({
+	id: 47,
+	channel: 'email',
+	reason: 3,
+	comments: 'Asked by phone',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `channel` | `email \| sms \| notification` | Yes | Channel |
+| `reason` | `number` | No | 1 unsubscribed, 2 bounced, 3 by hand |
+| `channelId` | `string \| number` | No | The email or text that led to it |
+| `comments` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `channels` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | null,
+    professional?: any[] | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change a contact's fields, tags or owner. It can start campaigns that send messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.contacts.update({
+	id: 47,
+	fields: { city: 'Boston' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fields` | `Record<string, string \| number \| boolean \| null \| (string \| number)[]>` | No | Field values by alias, such as firstname or email |
+| `tags` | `string[]` | No | Tags to add. A minus in front removes one, such as -lead |
+| `owner` | `string \| number` | No | User ID of the owner |
+| `ipAddress` | `string` | No | — |
+| `lastActive` | `string` | No | Date and time in UTC |
+| `overwriteWithBlank` | `boolean` | No | true lets empty values clear fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | null,
+    professional?: any[] | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`contacts.updateMany`
+
+Change up to 200 contacts at once. Check statusCodes for the ones that failed.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.contacts.updateMany({
+	contacts: [{
+		id: 47,
+		fields: { city: 'Boston' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | Up to 200 records |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id: string | number,
+  fields?: Record<string, string | number | boolean | null | (string | number)[]>,
+  tags?: string[],
+  owner?: string | number,
+  overwriteWithBlank?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object \| object[]` | Yes | — |
+| `statusCodes` | `Record<string, number \| string> \| (number \| string)[] \| null` | No | — |
+| `errors` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  owner?: {
+    id?: string | number | null,
+    Username?: string | number | boolean | null,
+    firstName?: string | number | boolean | null,
+    lastName?: string | number | boolean | null
+  } | any[] | null,
+  points?: number | string | null,
+  lastActive?: string | number | boolean | null,
+  dateIdentified?: string | number | boolean | null,
+  color?: string | number | boolean | null,
+  ipAddresses?: {
+    111.111.111.111?: {
+      ipAddress?: string | number | boolean | null,
+      ipDetails?: {
+        city?: string | number | boolean | null,
+        region?: string | number | boolean | null,
+        country?: string | number | boolean | null,
+        latitude?: string | number | boolean | null,
+        longitude?: string | number | boolean | null,
+        isp?: string | number | boolean | null,
+        organization?: string | number | boolean | null,
+        timezone?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null
+  } | any[] | null,
+  fields?: {
+    core?: {
+      title?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      firstname?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    social?: {
+      twitter?: {
+        id?: string | number | null,
+        label?: string | number | boolean | null,
+        alias?: string | number | boolean | null,
+        type?: string | number | boolean | null,
+        group?: string | number | boolean | null,
+        value?: string | number | boolean | null
+      } | any[] | null,
+      ...?: {
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    personal?: any[] | null,
+    professional?: any[] | null,
+    all?: {
+      title?: string | number | boolean | null,
+      firstname?: string | number | boolean | null,
+      twitter?: string | number | boolean | null,
+      ...?: string | number | boolean | null
+    } | any[] | null
+  } | any[] | null,
+  tags?: {
+    tag?: string | number | boolean | null
+  }[] | null,
+  utmtags?: {
+    id?: string | number | null,
+    query?: {
+      page?: string | number | boolean | null,
+      cid?: string | number | boolean | null
+    } | any[] | null,
+    referer?: string | number | boolean | null,
+    remoteHost?: string | number | boolean | null,
+    UserAgent?: string | number | boolean | null,
+    utmCampaign?: string | number | boolean | null,
+    utmContent?: string | number | boolean | null,
+    utmMedium?: string | number | boolean | null,
+    utmSource?: string | number | boolean | null,
+    utmTerm?: string | number | boolean | null
+  }[] | null,
+  doNotContact?: {
+    id?: string | number | null,
+    reason?: number | string | null,
+    comments?: string | number | boolean | null,
+    channel?: string | number | boolean | null,
+    channelId?: any | null
+  }[] | null
+} | null> | (
+  {
+    id?: string | number | null,
+    isPublished?: boolean | number | string | null,
+    dateAdded?: string | number | boolean | null,
+    createdBy?: number | string | null,
+    createdByUser?: string | number | boolean | null,
+    dateModified?: string | number | boolean | null,
+    modifiedBy?: number | string | null,
+    modifiedByUser?: string | number | boolean | null,
+    owner?: {
+      id?: string | number | null,
+      Username?: string | number | boolean | null,
+      firstName?: string | number | boolean | null,
+      lastName?: string | number | boolean | null
+    } | any[] | null,
+    points?: number | string | null,
+    lastActive?: string | number | boolean | null,
+    dateIdentified?: string | number | boolean | null,
+    color?: string | number | boolean | null,
+    ipAddresses?: {
+      111.111.111.111?: {
+        ipAddress?: string | number | boolean | null,
+        ipDetails?: {
+          city?: string | number | boolean | null,
+          region?: string | number | boolean | null,
+          country?: string | number | boolean | null,
+          latitude?: string | number | boolean | null,
+          longitude?: string | number | boolean | null,
+          isp?: string | number | boolean | null,
+          organization?: string | number | boolean | null,
+          timezone?: string | number | boolean | null
+        } | any[] | null
+      } | any[] | null
+    } | any[] | null,
+    fields?: {
+      core?: {
+        title?: {
+          id?: string | number | null,
+          label?: string | number | boolean | null,
+          alias?: string | number | boolean | null,
+          type?: string | number | boolean | null,
+          group?: string | number | boolean | null,
+          value?: string | number | boolean | null
+        } | any[] | null,
+        firstname?: {
+          id?: string | number | null,
+          label?: string | number | boolean | null,
+          alias?: string | number | boolean | null,
+          type?: string | number | boolean | null,
+          group?: string | number | boolean | null,
+          value?: string | number | boolean | null
+        } | any[] | null,
+        ...?: {
+          ...?: string | number | boolean | null
+        } | any[] | null
+      } | any[] | null,
+      social?: {
+        twitter?: {
+          id?: string | number | null,
+          label?: string | number | boolean | null,
+          alias?: string | number | boolean | null,
+          type?: string | number | boolean | null,
+          group?: string | number | boolean | null,
+          value?: string | number | boolean | null
+        } | any[] | null,
+        ...?: {
+          ...?: string | number | boolean | null
+        } | any[] | null
+      } | any[] | null,
+      personal?: any[] | null,
+      professional?: any[] | null,
+      all?: {
+        title?: string | number | boolean | null,
+        firstname?: string | number | boolean | null,
+        twitter?: string | number | boolean | null,
+        ...?: string | number | boolean | null
+      } | any[] | null
+    } | any[] | null,
+    tags?: {
+      tag?: string | number | boolean | null
+    }[] | null,
+    utmtags?: {
+      id?: string | number | null,
+      query?: {
+        page?: string | number | boolean | null,
+        cid?: string | number | boolean | null
+      } | any[] | null,
+      referer?: string | number | boolean | null,
+      remoteHost?: string | number | boolean | null,
+      UserAgent?: string | number | boolean | null,
+      utmCampaign?: string | number | boolean | null,
+      utmContent?: string | number | boolean | null,
+      utmMedium?: string | number | boolean | null,
+      utmSource?: string | number | boolean | null,
+      utmTerm?: string | number | boolean | null
+    }[] | null,
+    doNotContact?: {
+      id?: string | number | null,
+      reason?: number | string | null,
+      comments?: string | number | boolean | null,
+      channel?: string | number | boolean | null,
+      channelId?: any | null
+    }[] | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

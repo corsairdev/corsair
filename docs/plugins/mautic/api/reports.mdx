@@ -1,0 +1,405 @@
+---
+title: "Mautic API: Reports"
+sidebarTitle: "Reports"
+description: "Mautic API reference for Reports: 5 `mautic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mautic API reference](/plugins/mautic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reports.create`
+
+Create a report. Set up scheduled emails of it with reports.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.reports.create({
+	name: 'Contacts',
+	source: 'leads',
+	columns: ['l.email'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The Report name |
+| `description` | `string` | No | The Report description |
+| `system` | `boolean` | No | If true then the Report is visible to all Users. If false then only creator can see this Report |
+| `source` | `string` | Yes | Report data source type |
+| `columns` | `any[]` | No | List of selected columns for this particular Report |
+| `filters` | `any[]` | No | Filters applied on this Report |
+| `tableOrder` | `any[]` | No | Ordering applied on this Report |
+| `graphs` | `any[]` | No | Graphs defined for this Report. API won’t return graphs |
+| `groupBy` | `any[]` | No | Group by rules applied for this Report |
+| `settings` | `Record<string, any>` | No | — |
+| `aggregators` | `any[]` | No | Aggregation rules applied on this Report |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  system?: boolean | number | string | null,
+  isScheduled?: boolean | number | string | null,
+  source?: string | number | boolean | null,
+  columns?: (string | number | boolean)[] | null,
+  filters?: any[] | null,
+  tableOrder?: {
+    column?: string | number | boolean | null,
+    direction?: string | number | boolean | null
+  }[] | null,
+  graphs?: (string | number | boolean)[] | null,
+  groupBy?: any[] | null,
+  settings?: {
+    showGraphsAboveTable?: any | null,
+    showDynamicFilters?: any | null,
+    hideDateRangeFilter?: any | null
+  } | any[] | null,
+  aggregators?: any[] | null,
+  scheduleUnit?: string | number | boolean | null,
+  toAddress?: string | number | boolean | null,
+  scheduleDay?: any | null,
+  scheduleMonthFrequency?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`reports.delete`
+
+Delete a report for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.reports.delete({ id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  system?: boolean | number | string | null,
+  isScheduled?: boolean | number | string | null,
+  source?: string | number | boolean | null,
+  columns?: (string | number | boolean)[] | null,
+  filters?: any[] | null,
+  tableOrder?: {
+    column?: string | number | boolean | null,
+    direction?: string | number | boolean | null
+  }[] | null,
+  graphs?: (string | number | boolean)[] | null,
+  groupBy?: any[] | null,
+  settings?: {
+    showGraphsAboveTable?: any | null,
+    showDynamicFilters?: any | null,
+    hideDateRangeFilter?: any | null
+  } | any[] | null,
+  aggregators?: any[] | null,
+  scheduleUnit?: string | number | boolean | null,
+  toAddress?: string | number | boolean | null,
+  scheduleDay?: any | null,
+  scheduleMonthFrequency?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+List reports.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.reports.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Text or a Mautic search command, such as name:Sales |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+| `orderBy` | `string` | No | Column to sort by, such as date_added |
+| `orderByDir` | `asc \| desc` | No | — |
+| `published` | `boolean` | No | Only published items |
+| `minimal` | `boolean` | No | Leave out nested lists |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `reports` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  system?: boolean | number | string | null,
+  isScheduled?: boolean | number | string | null,
+  source?: string | number | boolean | null,
+  columns?: (string | number | boolean)[] | null,
+  filters?: any[] | null,
+  tableOrder?: {
+    column?: string | number | boolean | null,
+    direction?: string | number | boolean | null
+  }[] | null,
+  graphs?: (string | number | boolean)[] | null,
+  groupBy?: any[] | null,
+  settings?: {
+    showGraphsAboveTable?: any | null,
+    showDynamicFilters?: any | null,
+    hideDateRangeFilter?: any | null
+  } | any[] | null,
+  aggregators?: any[] | null,
+  scheduleUnit?: string | number | boolean | null,
+  toAddress?: string | number | boolean | null,
+  scheduleDay?: any | null,
+  scheduleMonthFrequency?: any | null
+}> | {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  system?: boolean | number | string | null,
+  isScheduled?: boolean | number | string | null,
+  source?: string | number | boolean | null,
+  columns?: (string | number | boolean)[] | null,
+  filters?: any[] | null,
+  tableOrder?: {
+    column?: string | number | boolean | null,
+    direction?: string | number | boolean | null
+  }[] | null,
+  graphs?: (string | number | boolean)[] | null,
+  groupBy?: any[] | null,
+  settings?: {
+    showGraphsAboveTable?: any | null,
+    showDynamicFilters?: any | null,
+    hideDateRangeFilter?: any | null
+  } | any[] | null,
+  aggregators?: any[] | null,
+  scheduleUnit?: string | number | boolean | null,
+  toAddress?: string | number | boolean | null,
+  scheduleDay?: any | null,
+  scheduleMonthFrequency?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`reports.run`
+
+Run a report and get its rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.reports.run({
+	id: 3,
+	dateFrom: '2026-11-01',
+	dateTo: '2026-12-01',
+	limit: 5,
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `dateFrom` | `string` | No | Such as 2026-11-01 |
+| `dateTo` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | Rows to return, 30 by default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalResults` | `number \| string \| null` | No | — |
+| `data` | `Record<string, Record<string, any>> \| Record<string, any>[]` | Yes | — |
+| `report` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  system?: boolean | number | string | null,
+  isScheduled?: boolean | number | string | null,
+  source?: string | number | boolean | null,
+  columns?: (string | number | boolean)[] | null,
+  filters?: any[] | null,
+  tableOrder?: {
+    column?: string | number | boolean | null,
+    direction?: string | number | boolean | null
+  }[] | null,
+  graphs?: (string | number | boolean)[] | null,
+  groupBy?: any[] | null,
+  settings?: {
+    showGraphsAboveTable?: any | null,
+    showDynamicFilters?: any | null,
+    hideDateRangeFilter?: any | null
+  } | any[] | null,
+  aggregators?: any[] | null,
+  scheduleUnit?: string | number | boolean | null,
+  toAddress?: string | number | boolean | null,
+  scheduleDay?: any | null,
+  scheduleMonthFrequency?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`reports.update`
+
+Change a report. With isScheduled and toAddress Mautic emails it regularly.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.reports.update({ id: 13, description: 'All contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | The Report name |
+| `description` | `string` | No | The Report description |
+| `system` | `boolean` | No | If true then the Report is visible to all Users. If false then only creator can see this Report |
+| `isScheduled` | `boolean` | No | Scheduled Reports send Report Emails as the User defines |
+| `source` | `string` | No | Report data source type |
+| `columns` | `any[]` | No | List of selected columns for this particular Report |
+| `filters` | `any[]` | No | Filters applied on this Report |
+| `tableOrder` | `any[]` | No | Ordering applied on this Report |
+| `graphs` | `any[]` | No | Graphs defined for this Report. API won’t return graphs |
+| `groupBy` | `any[]` | No | Group by rules applied for this Report |
+| `settings` | `Record<string, any>` | No | — |
+| `aggregators` | `any[]` | No | Aggregation rules applied on this Report |
+| `scheduleUnit` | `string \| null` | No | Unit for the scheduler |
+| `toAddress` | `string \| null` | No | Email address for the scheduler |
+| `scheduleDay` | `string \| null` | No | Day for the scheduler |
+| `scheduleMonthFrequency` | `string \| null` | No | Frequency for the scheduler |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  system?: boolean | number | string | null,
+  isScheduled?: boolean | number | string | null,
+  source?: string | number | boolean | null,
+  columns?: (string | number | boolean)[] | null,
+  filters?: any[] | null,
+  tableOrder?: {
+    column?: string | number | boolean | null,
+    direction?: string | number | boolean | null
+  }[] | null,
+  graphs?: (string | number | boolean)[] | null,
+  groupBy?: any[] | null,
+  settings?: {
+    showGraphsAboveTable?: any | null,
+    showDynamicFilters?: any | null,
+    hideDateRangeFilter?: any | null
+  } | any[] | null,
+  aggregators?: any[] | null,
+  scheduleUnit?: string | number | boolean | null,
+  toAddress?: string | number | boolean | null,
+  scheduleDay?: any | null,
+  scheduleMonthFrequency?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,584 @@
+---
+title: "Mautic API: Users"
+sidebarTitle: "Users"
+description: "Mautic API reference for Users: 8 `mautic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mautic API reference](/plugins/mautic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkPermissions
+
+`users.checkPermissions`
+
+Check which permissions a user has. It changes nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.users.checkPermissions({
+	id: 1,
+	permissions: ['user:users:view', 'user:users:edit'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `permissions` | `string[]` | Yes | Such as user:users:view |
+
+
+
+**Output:** `Record<string, boolean \| number \| string>`
+
+
+---
+
+## create
+
+`users.create`
+
+Create a user who can sign in to Mautic with the rights of a role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.users.create({
+	username: 'sam',
+	firstName: 'Sam',
+	lastName: 'Lee',
+	email: 'sam@example.org',
+	plainPassword: { password: 'a-long-passphrase', confirm: 'a-long-passphrase' },
+	role: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | First name of the User |
+| `lastName` | `string` | Yes | Last name of the User |
+| `username` | `string` | Yes | Must be unique. Username for login |
+| `email` | `string` | Yes | Must be unique. Email address of the User |
+| `plainPassword` | `object` | Yes | The password, twice |
+| `role` | `string \| number` | Yes | Role ID |
+| `timezone` | `string` | No | Timezone preference of the User |
+| `locale` | `string` | No | Language or locale preference of the User |
+| `isPublished` | `boolean` | No | User publication status. Set to 0 or false to turn off the User account - defaults to 1 |
+| `position` | `string` | No | Job position or title |
+| `signature` | `string` | No | Email signature in HTML format |
+
+<AccordionGroup>
+<Accordion title="plainPassword full type">
+
+```text
+{
+  password: string,
+  confirm: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  username?: string | number | boolean | null,
+  firstName?: string | number | boolean | null,
+  lastName?: string | number | boolean | null,
+  email?: string | number | boolean | null,
+  position?: string | number | boolean | null,
+  role?: {
+    createdByUser?: string | number | boolean | null,
+    modifiedByUser?: any | null,
+    id?: string | number | null,
+    name?: string | number | boolean | null,
+    description?: any | null,
+    isAdmin?: boolean | number | string | null,
+    rawPermissions?: {
+      email:categories?: (string | number | boolean)[] | null,
+      email:emails?: (string | number | boolean)[] | null
+    } | any[] | null
+  } | any[] | null,
+  timezone?: string | number | boolean | null,
+  locale?: any | null,
+  lastLogin?: string | number | boolean | null,
+  lastActive?: string | number | boolean | null,
+  signature?: string | number | boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a user, who can no longer sign in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.users.delete({ id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  username?: string | number | boolean | null,
+  firstName?: string | number | boolean | null,
+  lastName?: string | number | boolean | null,
+  email?: string | number | boolean | null,
+  position?: string | number | boolean | null,
+  role?: {
+    createdByUser?: string | number | boolean | null,
+    modifiedByUser?: any | null,
+    id?: string | number | null,
+    name?: string | number | boolean | null,
+    description?: any | null,
+    isAdmin?: boolean | number | string | null,
+    rawPermissions?: {
+      email:categories?: (string | number | boolean)[] | null,
+      email:emails?: (string | number | boolean)[] | null
+    } | any[] | null
+  } | any[] | null,
+  timezone?: string | number | boolean | null,
+  locale?: any | null,
+  lastLogin?: string | number | boolean | null,
+  lastActive?: string | number | boolean | null,
+  signature?: string | number | boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get one user.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.users.get({ id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  username?: string | number | boolean | null,
+  firstName?: string | number | boolean | null,
+  lastName?: string | number | boolean | null,
+  email?: string | number | boolean | null,
+  position?: string | number | boolean | null,
+  role?: {
+    createdByUser?: string | number | boolean | null,
+    modifiedByUser?: any | null,
+    id?: string | number | null,
+    name?: string | number | boolean | null,
+    description?: any | null,
+    isAdmin?: boolean | number | string | null,
+    rawPermissions?: {
+      email:categories?: (string | number | boolean)[] | null,
+      email:emails?: (string | number | boolean)[] | null
+    } | any[] | null
+  } | any[] | null,
+  timezone?: string | number | boolean | null,
+  locale?: any | null,
+  lastLogin?: string | number | boolean | null,
+  lastActive?: string | number | boolean | null,
+  signature?: string | number | boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List users.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.users.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Text or a Mautic search command, such as name:Sales |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+| `orderBy` | `string` | No | Column to sort by, such as date_added |
+| `orderByDir` | `asc \| desc` | No | — |
+| `published` | `boolean` | No | Only published items |
+| `minimal` | `boolean` | No | Leave out nested lists |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `users` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+Record<string, {
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  username?: string | number | boolean | null,
+  firstName?: string | number | boolean | null,
+  lastName?: string | number | boolean | null,
+  email?: string | number | boolean | null,
+  position?: string | number | boolean | null,
+  role?: {
+    createdByUser?: string | number | boolean | null,
+    modifiedByUser?: any | null,
+    id?: string | number | null,
+    name?: string | number | boolean | null,
+    description?: any | null,
+    isAdmin?: boolean | number | string | null,
+    rawPermissions?: {
+      email:categories?: (string | number | boolean)[] | null,
+      email:emails?: (string | number | boolean)[] | null
+    } | any[] | null
+  } | any[] | null,
+  timezone?: string | number | boolean | null,
+  locale?: any | null,
+  lastLogin?: string | number | boolean | null,
+  lastActive?: string | number | boolean | null,
+  signature?: string | number | boolean | null
+}> | {
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  username?: string | number | boolean | null,
+  firstName?: string | number | boolean | null,
+  lastName?: string | number | boolean | null,
+  email?: string | number | boolean | null,
+  position?: string | number | boolean | null,
+  role?: {
+    createdByUser?: string | number | boolean | null,
+    modifiedByUser?: any | null,
+    id?: string | number | null,
+    name?: string | number | boolean | null,
+    description?: any | null,
+    isAdmin?: boolean | number | string | null,
+    rawPermissions?: {
+      email:categories?: (string | number | boolean)[] | null,
+      email:emails?: (string | number | boolean)[] | null
+    } | any[] | null
+  } | any[] | null,
+  timezone?: string | number | boolean | null,
+  locale?: any | null,
+  lastLogin?: string | number | boolean | null,
+  lastActive?: string | number | boolean | null,
+  signature?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoles
+
+`users.listRoles`
+
+List role names with their IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.users.listRoles({ filter: 'Admin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Text in the name |
+| `limit` | `number` | No | Rows to return, 30 by default |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  name?: string | null
+}> | {
+  id?: string | number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## me
+
+`users.me`
+
+Get the user this connection acts as.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.users.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isPublished` | `boolean \| number \| string \| null` | No | — |
+| `dateAdded` | `string \| number \| boolean \| null` | No | — |
+| `dateModified` | `string \| number \| boolean \| null` | No | — |
+| `createdBy` | `number \| string \| null` | No | — |
+| `createdByUser` | `string \| number \| boolean \| null` | No | — |
+| `modifiedBy` | `number \| string \| null` | No | — |
+| `modifiedByUser` | `string \| number \| boolean \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `username` | `string \| number \| boolean \| null` | No | — |
+| `firstName` | `string \| number \| boolean \| null` | No | — |
+| `lastName` | `string \| number \| boolean \| null` | No | — |
+| `email` | `string \| number \| boolean \| null` | No | — |
+| `position` | `string \| number \| boolean \| null` | No | — |
+| `role` | `object \| any[] \| null` | No | — |
+| `timezone` | `string \| number \| boolean \| null` | No | — |
+| `locale` | `any \| null` | No | — |
+| `lastLogin` | `string \| number \| boolean \| null` | No | — |
+| `lastActive` | `string \| number \| boolean \| null` | No | — |
+| `signature` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  createdByUser?: string | number | boolean | null,
+  modifiedByUser?: any | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: any | null,
+  isAdmin?: boolean | number | string | null,
+  rawPermissions?: {
+    email:categories?: (string | number | boolean)[] | null,
+    email:emails?: (string | number | boolean)[] | null
+  } | any[] | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Change a user, including role, password or whether they can sign in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.users.update({ id: 3, position: 'Marketing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstName` | `string` | No | First name of the User |
+| `lastName` | `string` | No | Last name of the User |
+| `username` | `string` | No | Must be unique. Username for login |
+| `email` | `string` | No | Must be unique. Email address of the User |
+| `plainPassword` | `object` | No | The password, twice |
+| `role` | `string \| number` | No | Role ID |
+| `timezone` | `string` | No | Timezone preference of the User |
+| `locale` | `string` | No | Language or locale preference of the User |
+| `isPublished` | `boolean` | No | User publication status. Set to 0 or false to turn off the User account - defaults to 1 |
+| `position` | `string` | No | Job position or title |
+| `signature` | `string` | No | Email signature in HTML format |
+
+<AccordionGroup>
+<Accordion title="plainPassword full type">
+
+```text
+{
+  password: string,
+  confirm: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  username?: string | number | boolean | null,
+  firstName?: string | number | boolean | null,
+  lastName?: string | number | boolean | null,
+  email?: string | number | boolean | null,
+  position?: string | number | boolean | null,
+  role?: {
+    createdByUser?: string | number | boolean | null,
+    modifiedByUser?: any | null,
+    id?: string | number | null,
+    name?: string | number | boolean | null,
+    description?: any | null,
+    isAdmin?: boolean | number | string | null,
+    rawPermissions?: {
+      email:categories?: (string | number | boolean)[] | null,
+      email:emails?: (string | number | boolean)[] | null
+    } | any[] | null
+  } | any[] | null,
+  timezone?: string | number | boolean | null,
+  locale?: any | null,
+  lastLogin?: string | number | boolean | null,
+  lastActive?: string | number | boolean | null,
+  signature?: string | number | boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

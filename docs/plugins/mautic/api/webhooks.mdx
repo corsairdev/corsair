@@ -1,0 +1,416 @@
+---
+title: "Mautic API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Mautic API reference for Webhooks: 6 `mautic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mautic API reference](/plugins/mautic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a webhook that sends contact data to an address from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.webhooks.create({
+	name: 'CRM',
+	webhookUrl: 'https://example.org/hook',
+	triggers: ['mautic.lead_post_save_new'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the Webhook |
+| `webhookUrl` | `string` | Yes | The URL that receives the Webhook payload |
+| `triggers` | `string[]` | Yes | Event names from webhooks.listTriggers |
+| `description` | `string` | No | Description of the Webhook |
+| `secret` | `string` | No | Secret used for Webhook authentication or verification |
+| `isPublished` | `boolean` | No | Webhook publication status |
+| `eventsOrderbyDir` | `string` | No | Order direction for events - asc or desc |
+| `category` | `string \| number` | No | Category ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  webhookUrl?: string | number | boolean | null,
+  eventsOrderbyDir?: any | null,
+  category?: {
+    createdByUser?: string | number | boolean | null,
+    modifiedByUser?: any | null,
+    id?: string | number | null,
+    title?: string | number | boolean | null,
+    alias?: string | number | boolean | null,
+    description?: any | null,
+    color?: any | null,
+    bundle?: string | number | boolean | null
+  } | any[] | null,
+  triggers?: (string | number | boolean)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.webhooks.delete({ id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  webhookUrl?: string | number | boolean | null,
+  eventsOrderbyDir?: any | null,
+  category?: {
+    createdByUser?: string | number | boolean | null,
+    modifiedByUser?: any | null,
+    id?: string | number | null,
+    title?: string | number | boolean | null,
+    alias?: string | number | boolean | null,
+    description?: any | null,
+    color?: any | null,
+    bundle?: string | number | boolean | null
+  } | any[] | null,
+  triggers?: (string | number | boolean)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook. Its secret is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.webhooks.get({ id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  webhookUrl?: string | number | boolean | null,
+  eventsOrderbyDir?: any | null,
+  category?: {
+    createdByUser?: string | number | boolean | null,
+    modifiedByUser?: any | null,
+    id?: string | number | null,
+    title?: string | number | boolean | null,
+    alias?: string | number | boolean | null,
+    description?: any | null,
+    color?: any | null,
+    bundle?: string | number | boolean | null
+  } | any[] | null,
+  triggers?: (string | number | boolean)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks. Their secrets are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.webhooks.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Text or a Mautic search command, such as name:Sales |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+| `orderBy` | `string` | No | Column to sort by, such as date_added |
+| `orderByDir` | `asc \| desc` | No | — |
+| `published` | `boolean` | No | Only published items |
+| `minimal` | `boolean` | No | Leave out nested lists |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `hooks` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hooks full type">
+
+```text
+Record<string, {
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  webhookUrl?: string | number | boolean | null,
+  eventsOrderbyDir?: any | null,
+  category?: {
+    createdByUser?: string | number | boolean | null,
+    modifiedByUser?: any | null,
+    id?: string | number | null,
+    title?: string | number | boolean | null,
+    alias?: string | number | boolean | null,
+    description?: any | null,
+    color?: any | null,
+    bundle?: string | number | boolean | null
+  } | any[] | null,
+  triggers?: (string | number | boolean)[] | null
+}> | {
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  webhookUrl?: string | number | boolean | null,
+  eventsOrderbyDir?: any | null,
+  category?: {
+    createdByUser?: string | number | boolean | null,
+    modifiedByUser?: any | null,
+    id?: string | number | null,
+    title?: string | number | boolean | null,
+    alias?: string | number | boolean | null,
+    description?: any | null,
+    color?: any | null,
+    bundle?: string | number | boolean | null
+  } | any[] | null,
+  triggers?: (string | number | boolean)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTriggers
+
+`webhooks.listTriggers`
+
+List the events a webhook can send.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.webhooks.listTriggers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggers` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+Record<string, {
+  label?: string | null,
+  description?: string | null
+}> | {
+  label?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook. Fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.webhooks.update({ id: 2, isPublished: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | Name of the Webhook |
+| `webhookUrl` | `string` | No | The URL that receives the Webhook payload |
+| `triggers` | `string[]` | No | Event names from webhooks.listTriggers |
+| `description` | `string` | No | Description of the Webhook |
+| `secret` | `string` | No | Secret used for Webhook authentication or verification |
+| `isPublished` | `boolean` | No | Webhook publication status |
+| `eventsOrderbyDir` | `string` | No | Order direction for events - asc or desc |
+| `category` | `string \| number` | No | Category ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  webhookUrl?: string | number | boolean | null,
+  eventsOrderbyDir?: any | null,
+  category?: {
+    createdByUser?: string | number | boolean | null,
+    modifiedByUser?: any | null,
+    id?: string | number | null,
+    title?: string | number | boolean | null,
+    alias?: string | number | boolean | null,
+    description?: any | null,
+    color?: any | null,
+    bundle?: string | number | boolean | null
+  } | any[] | null,
+  triggers?: (string | number | boolean)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

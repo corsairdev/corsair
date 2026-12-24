@@ -1,0 +1,300 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCorsair } from 'corsair/core';
+import type { OperationId } from './endpoints';
+import { endpointMeta, endpointSchemas } from './endpoints';
+import { mautic } from './index';
+
+// Sign-in has its own tests in auth.test.ts.
+jest.mock('./auth', () => ({
+	accessToken: async () => 'token-1',
+	forget: async () => undefined,
+}));
+// Requests and replies taken from the vendor's reference, kept apart from the route table.
+const wire: {
+	id: OperationId;
+	args: object;
+	method: string;
+	path: string;
+	query: string[][];
+	// Any JSON the vendor documents.
+	body: unknown;
+	response: unknown;
+	status: number;
+	risk: string;
+	contentType?: string;
+	accept?: string;
+}[] = JSON.parse(readFileSync(join(__dirname, 'wire.json'), 'utf8'));
+const options = {
+	key: 'fixture',
+	clientId: '1_3f8kq0examplepublickey0000000000000',
+	server: 'https://mautic.example.com',
+};
+const plugin = mautic({ ...options, permissions: { mode: 'open' } });
+const app = createCorsair({ plugins: [plugin] });
+// The table covers every operation, so calls are looked up by name.
+const api = app.mautic.api as unknown as Record<
+	string,
+	Record<string, (args: unknown) => Promise<unknown>>
+>;
+function call(id: string, args: unknown) {
+	const [group = '', verb = ''] = id.split('.');
+	return api[group]![verb]!(args);
+}
+// Any JSON the vendor documents. A file goes out as its bytes.
+const vendorReply = (data: unknown, status = 200) => {
+	const { contentBase64 } = (data ?? {}) as { contentBase64?: string };
+	return contentBase64
+		? new Response(Buffer.from(contentBase64, 'base64'), {
+				status,
+				headers: { 'Content-Type': 'application/zip' },
+			})
+		: Response.json(data, { status });
+};
+const mock = jest.spyOn(globalThis, 'fetch');
+beforeEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+const row = (id: OperationId) => wire.find((c) => c.id === id)!;
+const read = row('tags.list');
+const change = wire.find((c) => c.risk === 'destructive')!;
+
+describe('requests and replies', () => {
+	it.each(wire)('$id sends $method $path', async (c) => {
+		mock.mockResolvedValueOnce(vendorReply(c.response, c.status));
+		expect(await call(c.id, c.args)).toEqual(c.response);
+		expect(mock).toHaveBeenCalledTimes(1);
+		const [target, init] = mock.mock.calls[0]!;
+		const url = new URL(String(target));
+		expect(url.origin + url.pathname).toBe(
+			'https://mautic.example.com/api' + c.path,
+		);
+		expect([...url.searchParams].sort()).toEqual([...c.query].sort());
+		expect(init?.method).toBe(c.method);
+		expect(init?.redirect).toBe('error');
+		const headers = new Headers(init?.headers);
+		for (const [name, value] of Object.entries({
+			Authorization: 'Bearer token-1',
+		}))
+			expect(headers.get(name)).toBe(value);
+		expect(headers.get('Accept')).toBe(c.accept ?? 'application/json');
+		expect(headers.get('Content-Type')).toBe(
+			c.body === null ? null : (c.contentType ?? 'application/json'),
+		);
+		expect(
+			init?.body instanceof FormData
+				? null
+				: init?.body
+					? JSON.parse(String(init.body))
+					: null,
+		).toEqual(c.body);
+		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+	});
+
+	it('covers every operation', () => {
+		expect(wire.map((c) => c.id).sort()).toEqual(
+			Object.keys(endpointSchemas).sort(),
+		);
+	});
+});
+
+describe('credentials', () => {
+	const build = async (ctx: object) =>
+		plugin.keyBuilder!(
+			{ tenantId: 'default', authType: 'api_key', ...ctx } as never,
+			'endpoint',
+		);
+
+	it('prefers the saved key and keeps option values with the default account', async () => {
+		expect(
+			await build({
+				hasExplicitAccount: false,
+				keys: { get_api_key: async () => 'saved' },
+			}),
+		).toContain('saved');
+		for (const scope of [
+			{ hasExplicitAccount: true },
+			{ hasExplicitAccount: false, tenantId: 'another' },
+		])
+			await expect(build(scope)).rejects.toThrow();
+	});
+
+	it('refuses a key that could not be sent as a header, without repeating it', async () => {
+		const failure = await build({
+			hasExplicitAccount: false,
+			keys: { get_api_key: async () => 'pasted\nkey' },
+		}).catch((error: Error) => error);
+		expect(failure).toBeInstanceOf(Error);
+		expect(String(failure)).not.toContain('pasted');
+		expect(mock).not.toHaveBeenCalled();
+	});
+});
+
+describe('errors', () => {
+	it('keeps the status, the wait and the short code, never the vendor text', async () => {
+		mock.mockResolvedValueOnce(
+			Response.json(
+				{
+					errors: [
+						{
+							code: 429,
+							message: 'alex@example.org',
+							details: { role: ['alex@example.org'] },
+						},
+					],
+				},
+				{
+					status: 429,
+					headers: { 'Retry-After': '75' },
+				},
+			),
+		);
+		const failure = await call(read.id, read.args).catch((e: Error) => e);
+		expect(failure).toMatchObject({ status: 429, retryAfter: 75_000 });
+		expect(String(failure)).toContain('rate limit');
+		expect(String(failure)).toContain('check role');
+		expect(String(failure)).not.toContain('alex@example.org');
+	});
+
+	it('retries a throttled read, not a change', async () => {
+		mock
+			.mockResolvedValueOnce(
+				new Response('', { status: 429, headers: { 'Retry-After': '0' } }),
+			)
+			.mockResolvedValueOnce(vendorReply(read.response));
+		expect(await call(read.id, read.args)).toEqual(read.response);
+		mock
+			.mockReset()
+			.mockImplementation(async () => new Response('', { status: 429 }));
+		await expect(call(change.id, change.args)).rejects.toMatchObject({
+			status: 429,
+		});
+		expect(mock).toHaveBeenCalledTimes(1);
+	});
+
+	it('says to check the outcome when a change may have gone through', async () => {
+		mock.mockRejectedValueOnce(new Error('socket hang up'));
+		await expect(call(change.id, change.args)).rejects.toThrow(
+			'Check the outcome before retrying',
+		);
+		mock.mockResolvedValueOnce(new Response('', { status: 502 }));
+		await expect(call(change.id, change.args)).rejects.toThrow(
+			'Check the outcome before retrying',
+		);
+		mock.mockResolvedValueOnce(new Response('', { status: 404 }));
+		await expect(call(change.id, change.args)).rejects.not.toThrow(
+			'Check the outcome',
+		);
+	});
+
+	it('names a wrong input field without its value', async () => {
+		await expect(
+			call(read.id, { ...read.args, unexpected: 'private' }),
+		).rejects.toThrow('Invalid Mautic tags.list input at request');
+		expect(mock).not.toHaveBeenCalled();
+	});
+});
+
+describe('Mautic behaviour', () => {
+	const refuses = (id: OperationId, input: object) =>
+		expect(endpointSchemas[id].input.safeParse(input).success).toBe(false);
+
+	it('creates messages and campaigns unpublished, whatever is asked', async () => {
+		for (const id of [
+			'emails.create',
+			'campaigns.create',
+			'forms.create',
+			'textMessages.create',
+		] as const) {
+			refuses(id, { ...row(id).args, isPublished: true });
+			mock.mockResolvedValueOnce(vendorReply(row(id).response, 201));
+			await call(id, row(id).args);
+			const sent = JSON.parse(String(mock.mock.calls.at(-1)?.[1]?.body));
+			expect(sent.isPublished).toBe(false);
+		}
+	});
+
+	it('writes filters the way PHP reads them', async () => {
+		mock.mockResolvedValueOnce(vendorReply({ total: 0, contacts: [] }));
+		await app.mautic.api.contacts.list({
+			published: false,
+			where: [{ col: 'dateAdded', expr: 'gt', val: '2026-01-01' }],
+		});
+		const query = new URL(String(mock.mock.calls[0]?.[0])).searchParams;
+		expect(query.get('where[0][col]')).toBe('dateAdded');
+		expect(query.get('published')).toBe('0');
+	});
+
+	it('accepts an empty list and refuses a reply without one', async () => {
+		mock.mockResolvedValueOnce(vendorReply({ total: '0', contacts: [] }));
+		expect((await app.mautic.api.contacts.list({})).contacts).toEqual([]);
+		mock.mockResolvedValueOnce(vendorReply({}));
+		await expect(app.mautic.api.contacts.list({})).rejects.toThrow(
+			'does not recognise',
+		);
+	});
+
+	it('keeps consent and targets out of the field values', () => {
+		refuses('contacts.update', { id: 1, fields: { doNotContact: [] } });
+		refuses('contacts.update', { id: 1, fields: { id: 2 } });
+		refuses('contacts.createMany', { contacts: [] });
+		refuses('contacts.get', { id: '../users' });
+	});
+
+	it('uploads the bytes it was given', async () => {
+		const upload = row('files.upload');
+		mock.mockResolvedValueOnce(vendorReply(upload.response));
+		await call(upload.id, upload.args);
+		const body = mock.mock.calls[0]?.[1]?.body as FormData;
+		const file = body.get('file') as File;
+		expect(file.name).toBe('logo.png');
+		expect(Buffer.from(await file.arrayBuffer()).toString()).toBe('hello');
+	});
+
+	it('leaves the secret out of webhooks and keeps customer text as it is', async () => {
+		mock.mockResolvedValueOnce(
+			vendorReply({
+				total: 1,
+				hooks: { 2: { id: 2, name: 'CRM', secret: 'private' } },
+			}),
+		);
+		expect(
+			JSON.stringify(await app.mautic.api.webhooks.list({})),
+		).not.toContain('private');
+		const customHtml =
+			'<a href="https://example.com/reset-password/{token}?token=abc">verification code 123456</a>';
+		mock.mockResolvedValueOnce(
+			vendorReply({ email: { id: 7, customHtml, secret: 'kept' } }),
+		);
+		const { email } = await app.mautic.api.emails.get({ id: 7 });
+		expect(email).toMatchObject({ customHtml, secret: 'kept' });
+		mock.mockResolvedValueOnce(vendorReply({ email: { id: 7 } }));
+		await app.mautic.api.emails.update({
+			id: 7,
+			customHtml: String(email.customHtml),
+		});
+		expect(
+			JSON.parse(String(mock.mock.calls.at(-1)?.[1]?.body)).customHtml,
+		).toBe(customHtml);
+	});
+
+	it('returns a send that Mautic says failed', async () => {
+		mock.mockResolvedValueOnce(
+			vendorReply({ success: false, status: 'Not subscribed', errors: [{}] }),
+		);
+		expect(
+			await app.mautic.api.textMessages.send({ id: 2, contactId: 47 }),
+		).toMatchObject({ success: false });
+		mock.mockResolvedValueOnce(
+			vendorReply({ error: { message: 'private', code: 417 } }),
+		);
+		const failure = await app.mautic.api.textMessages
+			.send({ id: 2, contactId: 47 })
+			.catch((error: Error) => error);
+		expect(failure).toMatchObject({ status: 422 });
+		expect(String(failure)).not.toContain('private');
+	});
+});
