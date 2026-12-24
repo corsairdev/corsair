@@ -115,8 +115,17 @@ export const routes = {
 		method: 'PATCH',
 		path: '/tickets/{ticketId}',
 		description:
-			"Change a ticket's status, priority, assignee, tags or custom fields. tag_ids replaces all tags. custom_fields changes only the fields given. The account's automations may message the customer.",
+			"Change a ticket's status, priority, assignee or custom fields. Only the fields given change. For tags use tickets.setTags. The account's automations may message the customer.",
 		riskLevel: 'write',
+		type: 'application/json; version=1',
+		empty: true,
+	},
+	'tickets.setTags': {
+		method: 'PATCH',
+		path: '/tickets/{ticketId}',
+		description:
+			"Set all tags of a ticket. The tags you leave out come off it. The account's automations may message the customer.",
+		riskLevel: 'destructive',
 		type: 'application/json; version=1',
 		empty: true,
 	},
@@ -249,7 +258,7 @@ export const routes = {
 		path: '/help-center/articles/{articleId}',
 		description:
 			'Move an article to another category of its site. A null category_id takes it out of any category, which a published article does not allow. Visitors of a published site see the change.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/json; version=1',
 		empty: true,
 	},
@@ -309,7 +318,7 @@ export const routes = {
 		path: '/help-center/sites/{siteId}/categories',
 		description:
 			'Create a category in one language, at the top level or under a parent. Categories nest up to 3 levels. Visitors of a published site see it.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/json; version=1',
 	},
 	'categories.move': {
@@ -317,7 +326,7 @@ export const routes = {
 		path: '/help-center/categories/{categoryId}/parent',
 		description:
 			'Move a category, with its subcategories and articles, under another parent or to the top level. Visitors of a published site see the change.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/json; version=1',
 		empty: true,
 	},
@@ -326,7 +335,7 @@ export const routes = {
 		path: '/help-center/categories/{categoryId}/translations/{language}',
 		description:
 			'Set the name and description of a category in one language. Leaving out description clears it. Visitors of a published site see the change.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/json; version=1',
 		empty: true,
 	},

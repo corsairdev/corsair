@@ -1,7 +1,7 @@
 ---
 title: "Tidio API: Tickets"
 sidebarTitle: "Tickets"
-description: "Tidio API reference for Tickets: 9 `tidio.api.*` operations with input and output types."
+description: "Tidio API reference for Tickets: 10 `tidio.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -352,11 +352,40 @@ await corsair.tidio.api.tickets.reply({
 
 ---
 
+## setTags
+
+`tickets.setTags`
+
+Set all tags of a ticket. The tags you leave out come off it. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.tickets.setTags({
+	ticketId: 10000,
+	tag_ids: [101, 102],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Ticket ID |
+| `tag_ids` | `(string \| number)[]` | Yes | Replaces the ticket's full tag set with the supplied IDs. Empty array removes all tags. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
 ## update
 
 `tickets.update`
 
-Change a ticket's status, priority, assignee, tags or custom fields. tag_ids replaces all tags. custom_fields changes only the fields given. The account's automations may message the customer.
+Change a ticket's status, priority, assignee or custom fields. Only the fields given change. For tags use tickets.setTags. The account's automations may message the customer.
 
 **Risk:** `write`
 
@@ -366,7 +395,6 @@ await corsair.tidio.api.tickets.update({
 	status: 'open',
 	priority: 'normal',
 	assigned: { type: 'operator', id: '085c536d-1207-4dcd-b12a-bef31868c5c0' },
-	tag_ids: [101],
 	custom_fields: [{ id: '01HF8N4A2B3C4D5E6F7G8H9J0K', value: 'Priority reason text' }],
 });
 ```
@@ -379,7 +407,6 @@ await corsair.tidio.api.tickets.update({
 | `status` | `open \| pending \| solved` | No | Ticket status |
 | `priority` | `low \| normal \| urgent` | No | Ticket priority |
 | `assigned` | `object \| null` | No | — |
-| `tag_ids` | `(string \| number)[]` | No | Replaces the ticket's full tag set with the supplied IDs. Empty array removes all tags. |
 | `custom_fields` | `object[]` | No | Upserts the specified custom field values using merge semantics. Fields not in the payload are left unchanged. Send value: null to remove the stored value for a field. |
 
 <AccordionGroup>

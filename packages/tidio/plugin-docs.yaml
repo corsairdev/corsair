@@ -22,7 +22,7 @@ overviewNote: |
 
   Corsair checks 12 signed events. Add the webhook in Tidio under **Settings > Developer > Webhooks** and store its secret as `webhook_signature`. Tidio sends no events for changes made through the API. It can send one twice, so skip a `deliveryId` you have handled.
 
-  In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin.
+  In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin. Approvals are kept in the `database` of `createCorsair`. Without one, those calls are refused.
 
   [API reference](https://developers.tidio.com/reference)
 examples:
@@ -64,7 +64,9 @@ apiExamples:
   tickets.create:
     args: {"contact_email": "user@tidio.com", "subject": "Question about delivery", "message_content": "Is it possible to ship the product to the USA?", "assigned_department_id": "24f59f95-7c5e-434f-affe-b05a8772ef45", "custom_channel_id": "01K7PCM5YJHGH8G72MGFK36WKY", "tag_ids": [101], "custom_fields": [{"id": "01HF8N4A2B3C4D5E6F7G8H9J0K", "value": "Priority reason text"}]}
   tickets.update:
-    args: {"ticketId": 10000, "status": "open", "priority": "normal", "assigned": {"type": "operator", "id": "085c536d-1207-4dcd-b12a-bef31868c5c0"}, "tag_ids": [101], "custom_fields": [{"id": "01HF8N4A2B3C4D5E6F7G8H9J0K", "value": "Priority reason text"}]}
+    args: {"ticketId": 10000, "status": "open", "priority": "normal", "assigned": {"type": "operator", "id": "085c536d-1207-4dcd-b12a-bef31868c5c0"}, "custom_fields": [{"id": "01HF8N4A2B3C4D5E6F7G8H9J0K", "value": "Priority reason text"}]}
+  tickets.setTags:
+    args: {"ticketId": 10000, "tag_ids": [101, 102]}
   tickets.reply:
     args: {"ticketId": 10000, "author_type": "operator", "content": "Your order ships today.", "operator_id": "085c536d-1207-4dcd-b12a-bef31868c5c0"}
   tickets.addNote:

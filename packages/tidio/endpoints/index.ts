@@ -44,9 +44,11 @@ function operation<K extends Id>(
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(
-				'Tidio ' +
-					id +
-					' answered in an unexpected form at ' +
+				(riskLevel === 'read'
+					? 'Tidio ' + id + ' answered in an unexpected form at '
+					: 'Tidio accepted ' +
+						id +
+						', but its reply had an unexpected form at ') +
 					(where(output.error.issues[0]?.path) || 'the top level') +
 					'.' +
 					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
@@ -86,6 +88,7 @@ export const endpoints = {
 		get: operation('tickets.get'),
 		create: operation('tickets.create'),
 		update: operation('tickets.update'),
+		setTags: operation('tickets.setTags'),
 		reply: operation('tickets.reply'),
 		addNote: operation('tickets.addNote'),
 		remove: operation('tickets.remove'),

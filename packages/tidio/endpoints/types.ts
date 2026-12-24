@@ -328,12 +328,6 @@ export const tidioEndpointInputSchemas = {
 			})
 			.nullable()
 			.optional(),
-		tag_ids: z
-			.array(id)
-			.optional()
-			.describe(
-				"Replaces the ticket's full tag set with the supplied IDs. Empty array removes all tags.",
-			),
 		custom_fields: z
 			.array(
 				z.strictObject({
@@ -350,6 +344,14 @@ export const tidioEndpointInputSchemas = {
 			.optional()
 			.describe(
 				'Upserts the specified custom field values using merge semantics. Fields not in the payload are left unchanged. Send value: null to remove the stored value for a field.',
+			),
+	}),
+	'tickets.setTags': z.strictObject({
+		ticketId: id.describe('Ticket ID'),
+		tag_ids: z
+			.array(id)
+			.describe(
+				"Replaces the ticket's full tag set with the supplied IDs. Empty array removes all tags.",
 			),
 	}),
 	'tickets.reply': z.strictObject({
@@ -2792,6 +2794,7 @@ export const tidioEndpointOutputSchemas = {
 	}),
 	'tickets.create': z.looseObject({ id: z.number().nullish() }),
 	'tickets.update': z.null().nullable(),
+	'tickets.setTags': z.null().nullable(),
 	'tickets.reply': z.looseObject({ id: z.string().nullish() }),
 	'tickets.addNote': z.looseObject({ id: z.string().nullish() }),
 	'tickets.remove': z.null().nullable(),
