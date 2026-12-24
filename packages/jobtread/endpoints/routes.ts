@@ -734,6 +734,7 @@ export const routes = {
 		kind: 'create',
 		field: 'createJob',
 		type: 'job',
+		force: { scheduleIsPublished: false },
 		riskLevel: 'write',
 		description:
 			'Creates a job at a location. For a new customer, create the customer, then the location, then the job. Leave costs and tasks out, or copy them from another job. The schedule starts unpublished. jobs.setSchedulePublished shows it to customers and vendors. Automations set up in JobTread can run and may message the customer.',

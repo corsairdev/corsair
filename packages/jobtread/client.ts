@@ -41,7 +41,11 @@ async function read(response: Response) {
 // Every call is one POST of a Pave query: https://app.jobtread.com/docs
 const URL = 'https://api.jobtread.com/pave';
 const LIMIT = 25 * 1024 * 1024;
-type Json = Record<string, unknown>;
+// What JobTread sends has no type until an endpoint's output schema has read it. Every operation has a shape of its own,
+// so no stricter type fits the code they share.
+type Reply = unknown;
+// An object in such a reply, or the checked input of any operation. The keys differ per operation.
+type Json = Record<string, Reply>;
 const current = {
 	id: {},
 	name: {},
@@ -702,11 +706,11 @@ const blocked = new Set<string>([
 ]);
 
 // In ["name","=","Smith"] and {"value":"Smith"} the last part is what to compare with, never a field.
-const literal = (v: unknown) =>
+const literal = (v: Reply) =>
 	typeof v === 'string' ||
 	(Array.isArray(v) && v.every((x) => typeof x === 'string'));
 const compares = /^(?:=|!=|<|<=|>|>=|like|in|not in)$/;
-export function checkRead(value: unknown): void {
+export function checkRead(value: Reply): void {
 	if (typeof value === 'string') {
 		if (blocked.has(value))
 			throw new Error('JobTread read queries may not use ' + value + '.');
@@ -725,7 +729,7 @@ export function checkRead(value: unknown): void {
 		}
 }
 
-function selection(type: string, fields: unknown): Json {
+function selection(type: string, fields: Reply): Json {
 	return fields && typeof fields === 'object'
 		? { ...fields, id: {} }
 		: selections[type]!;
@@ -748,6 +752,7 @@ async function call(
 	id: keyof typeof routes,
 	query: Json,
 ): Promise<Json> {
+	const change = routes[id].riskLevel !== 'read';
 	const res = await fetch(URL, {
 		method: 'POST',
 		headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
@@ -779,12 +784,18 @@ async function call(
 			{ retryAfter: retryAfter(res) },
 		);
 	}
-	const data = JSON.parse((await read(res)).toString('utf8'));
+	let data;
+	try {
+		data = JSON.parse((await read(res)).toString('utf8'));
+	} catch (e) {
+		if (e instanceof Error && e.message === 'Response too large') throw e;
+		throw new Error(change ? 'Accepted' : 'Unreadable');
+	}
 	if (!data || typeof data !== 'object' || Array.isArray(data))
-		throw new Error('Unreadable');
+		throw new Error(change ? 'Accepted' : 'Unreadable');
 	return data;
 }
-const at = (value: unknown, key: string) =>
+const at = (value: Reply, key: string) =>
 	value && typeof value === 'object' ? (value as Json)[key] : undefined;
 
 // The endpoint schema validates each request before dispatch and each result on return.
@@ -792,7 +803,7 @@ export async function send(
 	resolved: string,
 	id: keyof typeof routes,
 	args: Json,
-): Promise<unknown> {
+): Promise<Reply> {
 	const { key } = JSON.parse(resolved);
 	// The generated table keeps literal types per operation. This is the shape they share.
 	const route = routes[id] as {
@@ -942,6 +953,12 @@ export async function send(
 	} catch (e) {
 		if (e instanceof ApiError) throw e;
 		const m = e instanceof Error ? e.message : '';
+		if (m === 'Accepted')
+			throw new Error(
+				'JobTread ' +
+					id +
+					": JobTread accepted the change, but its reply couldn't be read. Check the outcome before retrying.",
+			);
 		if (/^(JobTread read queries|No \w+ has that id|The file )/.test(m))
 			throw new Error(
 				m.startsWith('JobTread')
@@ -966,7 +983,10 @@ export async function send(
 async function upload(key: string, id: keyof typeof routes, args: Json) {
 	const { organizationId, file, name, ...target } = args;
 	// FileInputSchema checked the shape. Nothing reaches JobTread until the file is in hand.
-	const f = await resolveFileInput(file as FileInput, { maxBytes: LIMIT });
+	const f = await resolveFileInput(file as FileInput, {
+		maxBytes: LIMIT,
+		httpsOnly: true,
+	});
 	const filename = typeof name === 'string' ? name : f.filename;
 	const slot = at(
 		at(
@@ -997,7 +1017,7 @@ async function upload(key: string, id: keyof typeof routes, args: Json) {
 	if (!put.ok) throw new Error('The file storage refused the upload');
 	const uploadRequestId = at(slot, 'id');
 	try {
-		return at(
+		const created = at(
 			at(
 				await call(key, id, {
 					createFile: {
@@ -1009,6 +1029,8 @@ async function upload(key: string, id: keyof typeof routes, args: Json) {
 			),
 			'createdFile',
 		);
+		if (!created) throw new Error('Unreadable');
+		return created;
 	} catch (e) {
 		// The bytes are stored, so say how to finish without sending them again.
 		const type =
@@ -1017,13 +1039,17 @@ async function upload(key: string, id: keyof typeof routes, args: Json) {
 			[type]: {
 				$: { id: target.targetId },
 				id: {},
-				files: { $: { size: 100 }, nodes: { id: {}, name: {} } },
+				files: {
+					$: { size: 100 },
+					nextPage: {},
+					nodes: { id: {}, name: {}, size: {}, createdAt: {} },
+				},
 			},
 		});
 		const next =
 			'The file is stored, but JobTread did not confirm that it is attached. Look for it first with queries.read and the query ' +
 			look +
-			'. If it is missing, call files.create with uploadRequestId ' +
+			'. Compare the size and time too, since a name can repeat, and send nextPage back as page until there is none. If it is missing, call files.create with uploadRequestId ' +
 			(typeof uploadRequestId === 'string' &&
 			/^[\w-]{1,64}$/.test(uploadRequestId)
 				? uploadRequestId

@@ -19,6 +19,8 @@ type Case = {
 	// The request body depends on the operation.
 	body: unknown;
 	status?: number;
+	// What the caller gets, where it differs from the raw reply. Its shape depends on the operation too.
+	result?: unknown;
 };
 const wire: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -51,7 +53,9 @@ it.each(wire)('$id $method', async (c) => {
 			headers: { 'Content-Type': 'application/json' },
 		}),
 	);
-	expect(await call(c.id, c.args)).toBeDefined();
+	expect(await call(c.id, c.args)).toEqual(
+		Object.hasOwn(c, 'result') ? c.result : c.response,
+	);
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [url, init] = mock.mock.calls[0]!;
 	expect(String(url)).toBe(c.url);
@@ -77,6 +81,19 @@ it('rejects malformed replies and never replays an ambiguous change', async () =
 	);
 	expect(mock).toHaveBeenCalledTimes(2);
 });
+it.each(['<html>Gateway</html>', '{"id":'])(
+	'says that a change went through when only its reply %j is unreadable',
+	async (body) => {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(call(change.id, change.args)).rejects.toThrow(
+			/accepted the change, but its reply couldn't be read\. Check the outcome/,
+		);
+		mock.mockResolvedValueOnce(new Response(body));
+		const e = await call(readCase.id, readCase.args).catch((x: Error) => x);
+		expect(e).toBeInstanceOf(Error);
+		expect(String(e)).not.toContain('accepted the change');
+	},
+);
 it.each([readCase, change])(
 	'keeps status and Retry-After on $id without exposing request data',
 	async (c) => {
@@ -308,6 +325,7 @@ it('says how to finish when a stored file is not attached', async () => {
 	for (const last of [
 		new Response('private words', { status: 500 }),
 		new Response('not json'),
+		Response.json({ createFile: {} }),
 	]) {
 		mock
 			.mockResolvedValueOnce(Response.json(slot))
@@ -321,12 +339,18 @@ it('says how to finish when a stored file is not attached', async () => {
 		}).catch((x: Error) => x);
 		expect(String(e)).toMatch(/files\.create with uploadRequestId u1/);
 		// The query in the message works as it stands.
-		const query = JSON.parse(/the query (.*?)\. If it/.exec(String(e))![1]!);
+		const query = JSON.parse(
+			/the query (\{.*\})\. Compare/.exec(String(e))![1]!,
+		);
 		expect(query).toEqual({
 			job: {
 				$: { id: 'j' },
 				id: {},
-				files: { $: { size: 100 }, nodes: { id: {}, name: {} } },
+				files: {
+					$: { size: 100 },
+					nextPage: {},
+					nodes: { id: {}, name: {}, size: {}, createdAt: {} },
+				},
 			},
 		});
 		mock.mockResolvedValueOnce(
@@ -379,7 +403,7 @@ it('takes any type of custom field value, and asks a web form for its fields', a
 	await call(c.id, c.args);
 	const { fields: _, ...rest } = wire.find(
 		(w) => w.id === 'webForms.createForVendors',
-	)!.args as { fields: unknown };
+	)!.args as { fields: object[] };
 	await expect(call('webForms.createForVendors', rest)).rejects.toThrow(
 		/fields/,
 	);
@@ -389,4 +413,23 @@ it('takes any type of custom field value, and asks a web form for its fields', a
 			actions: [{ type: 'createTask', input: {} }],
 		}),
 	).rejects.toThrow(/Invalid/);
+});
+it('keeps the schedule of a new job unpublished, also when it is copied', async () => {
+	const c = wire.find((w) => w.id === 'jobs.create')!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call('jobs.create', c.args);
+	expect(
+		JSON.parse(String(mock.mock.calls[0]![1]!.body)).query.createJob.$,
+	).toMatchObject({ scheduleIsPublished: false });
+});
+it('takes a file link only over https', async () => {
+	await expect(
+		call('files.upload', {
+			organizationId: 'o',
+			targetId: 'j',
+			targetType: 'job',
+			file: 'http://example.com/a.txt',
+		}),
+	).rejects.toThrow(/https/);
+	expect(mock).not.toHaveBeenCalled();
 });
