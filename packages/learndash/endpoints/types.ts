@@ -464,6 +464,15 @@ const quizProgress = z.looseObject({
 	statistic: value,
 });
 const step = z.number().int().positive();
+// The site keys the outline by ID, so a repeated one would silently replace the first.
+const once =
+	<T>(id: (item: T) => number) =>
+	(items: T[]) =>
+		new Set(items.map(id)).size === items.length;
+const quizList = z.array(step).refine(
+	once((id: number) => id),
+	'Name each quiz once',
+);
 const outline = z.object({
 	lessons: z.array(
 		z.object({
@@ -4035,18 +4044,25 @@ export const learndashEndpointInputSchemas = {
 	'courses.setSteps': z.strictObject({
 		id: segment,
 		body: z.strictObject({
-			lessons: z.array(
-				z.strictObject({
-					id: step,
-					topics: z
-						.array(
-							z.strictObject({ id: step, quizzes: z.array(step).optional() }),
-						)
-						.optional(),
-					quizzes: z.array(step).optional(),
-				}),
-			),
-			quizzes: z.array(step).describe('Quizzes at the end of the course.'),
+			lessons: z
+				.array(
+					z.strictObject({
+						id: step,
+						topics: z
+							.array(z.strictObject({ id: step, quizzes: quizList.optional() }))
+							.refine(
+								once((t: { id: number }) => t.id),
+								'Name each topic once',
+							)
+							.optional(),
+						quizzes: quizList.optional(),
+					}),
+				)
+				.refine(
+					once((l: { id: number }) => l.id),
+					'Name each lesson once',
+				),
+			quizzes: quizList.describe('Quizzes at the end of the course.'),
 		}),
 	}),
 	'courses.listUsers': z.strictObject({

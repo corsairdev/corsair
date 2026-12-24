@@ -411,6 +411,57 @@ it('keeps the lesson order, which JavaScript would sort by ID', async () => {
 		'{"sfwd-lessons":{"20":{"sfwd-topic":{"9":{"sfwd-quiz":{"7":{},"5":{}}},"4":{"sfwd-quiz":{}}},"sfwd-quiz":{}},"10":{"sfwd-topic":{},"sfwd-quiz":{"8":{}}}},"sfwd-quiz":{"6":{},"3":{}}}',
 	);
 });
+it('never reads a broken outline as an empty course', async () => {
+	const mock = intercept();
+	for (const reply of [
+		{ 'sfwd-lessons': 'invalid', 'sfwd-quiz': [] },
+		{ 'sfwd-lessons': { '20': { 'sfwd-topic': 5 } }, 'sfwd-quiz': [] },
+		{ 'sfwd-lessons': [], 'sfwd-quiz': true },
+		{ message: 'x' },
+	]) {
+		mock.mockResolvedValueOnce(Response.json(reply));
+		await expect(
+			app.learndash.api.courses.getSteps({ id: 1 }),
+		).rejects.toThrow();
+	}
+	for (const reply of [
+		[],
+		{ 'sfwd-lessons': [], 'sfwd-quiz': [] },
+		{ 'sfwd-lessons': {} },
+	]) {
+		mock.mockResolvedValueOnce(Response.json(reply));
+		expect(await app.learndash.api.courses.getSteps({ id: 1 })).toEqual({
+			lessons: [],
+			quizzes: [],
+		});
+	}
+});
+it('refuses an outline that names a step twice in one place', () => {
+	const ok = (body: object) =>
+		schemas['courses.setSteps'].input.safeParse({ id: 1, body }).success;
+	expect(
+		ok({
+			lessons: [
+				{ id: 20, topics: [{ id: 9 }] },
+				{ id: 10, topics: [{ id: 9 }] },
+			],
+			quizzes: [],
+		}),
+	).toBe(true);
+	expect(
+		ok({
+			lessons: [
+				{ id: 20, topics: [{ id: 9 }] },
+				{ id: 20, topics: [{ id: 4 }] },
+			],
+			quizzes: [],
+		}),
+	).toBe(false);
+	expect(
+		ok({ lessons: [{ id: 20, topics: [{ id: 9 }, { id: 9 }] }], quizzes: [] }),
+	).toBe(false);
+	expect(ok({ lessons: [], quizzes: [3, 3] })).toBe(false);
+});
 it('saves back the raw text it read', async () => {
 	const raw = '<p>Your code is 123456</p>[learndash_login token="abc"]';
 	const mock = intercept();

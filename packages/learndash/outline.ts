@@ -18,7 +18,9 @@ export function keepOrder(json: string) {
 function children(value: unknown): [number, unknown][] {
 	if (Array.isArray(value))
 		return value.map((id) => [Number(id), undefined] as [number, unknown]);
-	if (!value || typeof value !== 'object') return [];
+	if (value === undefined || value === null) return [];
+	// Read as empty, a broken level would be saved back as one, and the course would lose its steps.
+	if (typeof value !== 'object') throw new Error('Unexpected outline');
 	return Object.entries(value).map(([key, child]) => [
 		Number(key.replace('#', '')),
 		child,
@@ -33,7 +35,11 @@ const quizIds = (value: unknown) =>
 	children(part(value, 'sfwd-quiz')).map(([id]) => id);
 
 export function readOutline(value: unknown): Outline {
-	if (!value || typeof value !== 'object')
+	const empty = Array.isArray(value) && value.length === 0;
+	if (
+		!empty &&
+		(!value || typeof value !== 'object' || !('sfwd-lessons' in value))
+	)
 		throw new Error('Unexpected outline');
 	return {
 		lessons: children(part(value, 'sfwd-lessons')).map(([id, lesson]) => ({
