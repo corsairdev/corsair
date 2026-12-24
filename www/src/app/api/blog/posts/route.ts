@@ -76,7 +76,7 @@ async function save(request: Request, action: 'publish' | 'update') {
 	}
 
 	const now = new Date();
-	const { slug, publishedAt, version: _, ...fields } = post;
+	const { slug, publishedAt, updatedAt, version: _, ...fields } = post;
 	// A draft has no publish date until the day it goes live.
 	const firstPublished = fields.status === 'published' ? now : null;
 	const row = {
@@ -87,7 +87,7 @@ async function save(request: Request, action: 'publish' | 'update') {
 		coverImage: fields.coverImage ?? null,
 		coverAlt: fields.coverAlt ?? null,
 		shareImage: fields.shareImage ?? null,
-		updatedAt: now,
+		updatedAt: updatedAt ?? now,
 	};
 	const result = await db.transaction(async (tx) => {
 		// Locked, so the check still holds when the row is written.
@@ -102,7 +102,9 @@ async function save(request: Request, action: 'publish' | 'update') {
 			// An edit keeps the first publish date unless the post names one.
 			publishedAt: publishedAt ?? current?.publishedAt ?? firstPublished,
 		};
-		if (current && isSaved(next, current)) return { saved: current };
+		if (current && isSaved(next, current, updatedAt)) {
+			return { saved: current };
+		}
 
 		const refused = refusal(action, post, current);
 		if (refused) return { refused, status: current ? 409 : 404 };
@@ -139,5 +141,6 @@ async function save(request: Request, action: 'publish' | 'update') {
 		slug: saved.slug,
 		status: saved.status,
 		version: versionOf(saved),
+		updatedAt: saved.updatedAt.toISOString(),
 	});
 }

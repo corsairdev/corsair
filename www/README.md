@@ -57,12 +57,14 @@ pnpm blog:update oura-mcp.md
 
 `blog:publish` never replaces a post, and `blog:update` only changes the one it was pulled from. The `version` field at the top of the file says which post and which edit that is; both commands keep it up to date. If someone else changed the post in the meantime, the update is refused: pull it again.
 
+`updatedAt` is the "Updated" date that readers and search engines see. A pulled post names its date, so a small fix leaves it as it is. After a real change to the text, delete that line, and the post is dated the moment you save it. A date can also be written there.
+
 A post can hold H2 and H3 headings, paragraphs, lists, quotes, links, code blocks (```` ```toml title="config.toml" ````), tables and images; anything else is refused with a message that names it.
 
 To undo a change, copy the old text back from `blog_post_version`. Another column, like `share_image` or `faqs`, goes in `SET` the same way:
 
 ```sql
-UPDATE blog_post p SET title = v.title, description = v.description, body = v.body, updated_at = now()
+UPDATE blog_post p SET title = v.title, description = v.description, body = v.body, updated_at = v.updated_at
 FROM (
   SELECT (jsonb_populate_record(NULL::blog_post, post)).*
   FROM blog_post_version WHERE id = 123
