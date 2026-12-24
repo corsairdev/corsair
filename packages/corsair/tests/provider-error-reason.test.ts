@@ -563,6 +563,17 @@ describe('providerReason', () => {
 		);
 	});
 
+	it('never cuts a key in two before redacting it', () => {
+		const key = 'Ab1'.repeat(12);
+		const long = 'x'.repeat(3978);
+		expect(providerReason({ message: `token: ${long}`, errors: [key] })).toBe(
+			'token [redacted]',
+		);
+		expect(
+			providerReason({ message: 'Refused', errors: [`token: ${long}`, key] }),
+		).toBe('Refused; token [redacted]');
+	});
+
 	it('leaves the details out when asked', () => {
 		const body = { message: 'Validation Failed', errors: ['name is required'] };
 		expect(providerReason(body, [], false)).toBe('Validation Failed');
@@ -619,7 +630,35 @@ describe('error handlers', () => {
 		const seen = handlers.DEFAULT.handler.mock.calls[0]![0] as ApiError;
 		expect(seen).toBeInstanceOf(ApiError);
 		expect(seen.message).toBe('Bad Request: Validation Failed');
+		expect(seen.stack).toContain('Bad Request: Validation Failed');
+		expect(seen.stack).not.toContain('connection is required');
 		expect(seen.status).toBe(400);
+	});
+
+	it.each([400, 418])(
+		'do not see a list of objects with no message above it (%i)',
+		async (status) => {
+			respondWith(status, { errors: [{ detail: 'connection x' }] }, 'Odd');
+			const error = await failure();
+			expect(error.message).toContain('connection x');
+
+			const strategy = await handleCorsairError(error, 'x', 'y', {}, handlers);
+
+			expect(strategy.maxRetries).toBe(0);
+			expect(handlers.DEFAULT.handler.mock.lastCall![0].message).toBe(
+				status === 400
+					? 'Bad Request'
+					: 'Generic Error: status: 418; status text: Odd',
+			);
+		},
+	);
+
+	it('see a list of strings, as they always did', async () => {
+		respondWith(400, { errors: ['connection lost'] }, 'Bad Request');
+		const error = await failure();
+		expect(error.shortMessage).toBeUndefined();
+		const strategy = await handleCorsairError(error, 'x', 'y', {}, handlers);
+		expect(strategy.maxRetries).toBe(3);
 	});
 
 	it('still see the words of the message itself', async () => {

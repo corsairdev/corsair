@@ -24,9 +24,12 @@ const defaultErrorHandler: ErrorHandler = async (error, context) => {
 // customer's included, so handlers get the error with its short message.
 const forHandlers = (error: Error): Error => {
 	const short = (error as { shortMessage?: unknown }).shortMessage;
-	return typeof short === 'string'
-		? Object.create(error, { message: { value: short } })
-		: error;
+	if (typeof short !== 'string') return error;
+	return Object.create(error, {
+		message: { value: short },
+		// The stack starts with the message.
+		stack: { value: error.stack?.replace(error.message, () => short) },
+	});
 };
 
 /**

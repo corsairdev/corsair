@@ -465,11 +465,15 @@ const catchErrorCodes = (
 
 	// Any other failing status. The body stays on `error.body`; it is not
 	// copied into the message, where it would reach logs and agents whole.
-	const errorMessage =
-		reason ??
-		`Generic Error: status: ${result.status ?? 'unknown'}; status text: ${result.statusText || 'unknown'}`;
+	const generic = `Generic Error: status: ${result.status ?? 'unknown'}; status text: ${result.statusText || 'unknown'}`;
 
-	throw new ApiError(options, result, errorMessage, rateLimitInfo, shortReason);
+	throw new ApiError(
+		options,
+		result,
+		reason ?? generic,
+		rateLimitInfo,
+		shortReason ?? generic,
+	);
 };
 
 export interface RequestOptions {

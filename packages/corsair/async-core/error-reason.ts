@@ -109,14 +109,27 @@ const errorEntries = (errors: unknown): string[] => {
 		});
 };
 
+// The part of `errors` that says something by itself: strings, alone or per
+// field. This is what error handlers saw before details were added.
+const plainErrors = (errors: unknown): unknown => {
+	if (!isFields(errors)) return errors;
+	const plain = Object.entries(errors).filter(([, value]) => asText(value));
+	return errorEntries(Object.fromEntries(plain));
+};
+
 // A message often names only the kind of problem ("Arguments Caused Error",
 // "Validation Failed"); what is wrong is in the list next to it.
 const withDetails = (message: unknown, errors: unknown): string | undefined => {
 	const text = asText(message);
 	if (!text) return undefined;
-	const details = [...new Set(errorEntries(errors))].filter(
-		(entry) => entry !== text,
-	);
+	// Whole entries only, up to what the redaction reads: a key cut in two
+	// there would no longer look like one.
+	let room = MAX_SCANNED - text.length;
+	const details = [...new Set(errorEntries(errors))].filter((entry) => {
+		if (entry === text) return false;
+		room -= entry.length + 2;
+		return room >= 0;
+	});
 	if (details.length === 0) return text;
 	// Not a colon: redaction would read "Invalid API key: token: abc" as a key
 	// whose value is "token:", and leave abc.
@@ -140,7 +153,7 @@ const withDetails = (message: unknown, errors: unknown): string | undefined => {
  * balance (insufficient_balance)`.
  *
  * With `details` false, the entries next to a message, detail or title are left
- * out.
+ * out, and so is a list of objects with nothing above it.
  *
  * The result is one line, at most MAX_REASON_LENGTH characters, with email
  * addresses, key-like values and `knownSecrets` (the call's own key or token,
@@ -176,7 +189,7 @@ export function providerReason(
 		[full(body.detail, body.errors), body],
 		[firstError?.message, firstError],
 		[full(body.title, body.errors), body],
-		[errorEntries(body.errors), undefined],
+		[details ? errorEntries(body.errors) : plainErrors(body.errors), undefined],
 	];
 
 	for (const [value, holder] of candidates) {
