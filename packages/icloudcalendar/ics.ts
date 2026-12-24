@@ -170,25 +170,35 @@ function endOf(part: Part, file: File, start: When): When {
 	const end = timeOf(part, 'dtend', file);
 	if (end) return end;
 	const duration = part.getFirstPropertyValue('duration');
-	if (duration instanceof ICAL.Duration) {
-		const sign = duration.isNegative ? -1 : 1;
-		const days = sign * (duration.weeks * 7 + duration.days) * DAY;
-		const rest =
-			sign *
-			(duration.hours * 3600 + duration.minutes * 60 + duration.seconds) *
-			1000;
-		// Days are counted on the calendar, hours on the clock: they differ when summer time starts.
-		if (start.allDay || !start.zone || !rest)
-			return { ...start, wall: start.wall + days + rest };
-		return {
-			...start,
-			wall: start.zone.toWall(start.zone.toUtc(start.wall + days) + rest),
-		};
-	}
+	if (duration instanceof ICAL.Duration) return addDuration(start, duration);
 	return { ...start, wall: start.wall + (start.allDay ? DAY : 0) };
 }
 
-/** The end that belongs to another start of the same event. */
+function addDuration(start: When, duration: ICAL.Duration): When {
+	const sign = duration.isNegative ? -1 : 1;
+	const days = sign * (duration.weeks * 7 + duration.days) * DAY;
+	const rest =
+		sign *
+		(duration.hours * 3600 + duration.minutes * 60 + duration.seconds) *
+		1000;
+	// Days are counted on the calendar, hours on the clock: they differ when summer time starts.
+	if (start.allDay || !start.zone || !rest)
+		return { ...start, wall: start.wall + days + rest };
+	return {
+		...start,
+		wall: start.zone.toWall(start.zone.toUtc(start.wall + days) + rest),
+	};
+}
+
+/** The end of another date of a series that first runs from `start` to `end`. */
+function endFor(part: Part, file: File, start: When, end: When, to: When) {
+	// A length in hours is worked out from each date: 24 hours from noon end at 13:00 when the clocks change.
+	return part.hasProperty('dtend')
+		? moveEnd(start, end, to)
+		: endOf(part, file, to);
+}
+
+/** An end moved along with its start. */
 function moveEnd(start: When, end: When, to: When): When {
 	if (start.allDay || sameZone(start, end) || !start.zone)
 		return { ...end, wall: end.wall + (to.wall - start.wall) };
@@ -257,15 +267,35 @@ const keyOf = (when: When, fallback: Zone) =>
 
 /** The values of EXDATE or RDATE, of which one property can hold several. */
 function listed(part: Part, name: string, file: File): When[] {
+	return dated(part, name, file).map(({ start }) => start);
+}
+
+/** The same, with the end an added date can bring along (RDATE;VALUE=PERIOD). */
+function dated(
+	part: Part,
+	name: string,
+	file: File,
+): { start: When; end?: When }[] {
 	return part.getAllProperties(name).flatMap((property) =>
 		// unknown: ical.js types these as any. Each kind is told apart right below.
 		property
 			.getValues()
 			.flatMap((value: unknown) => {
-				if (value instanceof ICAL.Time) return [whenOf(property, file, value)];
-				// RDATE can also give a period. Its start is what counts here.
-				if (value instanceof ICAL.Period)
-					return [whenOf(property, file, value.start)];
+				if (value instanceof ICAL.Time)
+					return [{ start: whenOf(property, file, value) }];
+				if (value instanceof ICAL.Period) {
+					const start = whenOf(property, file, value.start);
+					return [
+						{
+							start,
+							end: value.end
+								? whenOf(property, file, value.end)
+								: value.duration
+									? addDuration(start, value.duration)
+									: undefined,
+						},
+					];
+				}
 				return [];
 			}),
 	);
@@ -293,6 +323,9 @@ function lastWall(until: ICAL.Time, start: When): number {
 	return wall;
 }
 
+/** A date of a series, with its end when that is not the series' own length. */
+type Planned = { when: When; until?: When };
+
 /** Planned starts of a series that could touch [from, to). */
 function plannedStarts(
 	part: Part,
@@ -300,12 +333,13 @@ function plannedStarts(
 	from: number,
 	to: number,
 	fallback: Zone,
-): Map<string, When> {
+): Map<string, Planned> {
 	const start = startOf(part, file);
 	const end = endOf(part, file, start);
-	const found = new Map<string, When>();
-	const add = (when: When) => {
-		if (instant(when, fallback) < to) found.set(keyOf(when, fallback), when);
+	const found = new Map<string, Planned>();
+	const add = (when: When, until?: When) => {
+		if (instant(when, fallback) < to)
+			found.set(keyOf(when, fallback), { when, until });
 	};
 	add(start);
 	// The range on the event's clock, a day wider than any zone can move it.
@@ -321,12 +355,12 @@ function plannedStarts(
 		))
 			add({ ...start, wall });
 	}
-	for (const extra of listed(part, 'rdate', file)) add(extra);
+	for (const extra of dated(part, 'rdate', file)) add(extra.start, extra.end);
 	for (const skipped of listed(part, 'exdate', file)) {
 		found.delete(keyOf(skipped, fallback));
 		// Some apps skip a day of a timed event by its date alone.
 		if (skipped.allDay && !start.allDay)
-			for (const [key, when] of found)
+			for (const [key, { when }] of found)
 				if (Math.floor(when.wall / DAY) * DAY === skipped.wall)
 					found.delete(key);
 	}
@@ -363,9 +397,15 @@ export function occurrences(
 		if (touches(start, end)) found.push({ part, start, end, planned: null });
 		return found;
 	}
-	for (const [key, when] of plannedStarts(part, file, from, to, fallback)) {
+	for (const [key, { when, until: own }] of plannedStarts(
+		part,
+		file,
+		from,
+		to,
+		fallback,
+	)) {
 		if (changed.has(key)) continue;
-		const until = moveEnd(start, end, when);
+		const until = own ?? endFor(part, file, start, end, when);
 		if (touches(when, until))
 			found.push({ part, start: when, end: until, planned: when });
 	}
@@ -517,31 +557,48 @@ export function whole(file: File): Occurrence {
 
 /** One of a series, by the `occurrence` value a list gave. */
 export function findOccurrence(file: File, wanted: string): Occurrence {
-	const main = mainEvent(file);
-	const zone = main ? startOf(main, file) : null;
 	const when = readWhen(wanted, 'occurrence', UTC);
 	const at = instant(when, UTC);
-	const own = zone && !zone.allDay && zone.zone ? zone.zone : UTC;
-	const found = occurrences(file, at - 400 * DAY, at + 400 * DAY, UTC).find(
-		({ planned }) =>
-			planned !== null &&
-			(planned.allDay === when.allDay
-				? instant(planned, UTC) === at
-				: // A day is enough to name one of a timed series.
-					when.allDay &&
-					!planned.allDay &&
-					Math.floor(
-						(planned.zone ?? own).toWall(instant(planned, UTC)) / DAY,
-					) *
-						DAY ===
-						when.wall),
+	const main = mainEvent(file);
+	const first = main && startOf(main, file);
+	const own = first && !first.allDay && first.zone ? first.zone : UTC;
+	const isWanted = (planned: When) =>
+		planned.allDay === when.allDay
+			? instant(planned, UTC) === at
+			: // A day is enough to name one of a timed series.
+				when.allDay &&
+				!planned.allDay &&
+				dayOf((planned.zone ?? own).toWall(instant(planned, UTC))) ===
+					when.wall;
+	// A date that was changed on its own, however far it has moved since.
+	for (const part of events(file)) {
+		const planned = timeOf(part, 'recurrence-id', file);
+		if (!planned || !isWanted(planned)) continue;
+		const start = startOf(part, file);
+		return { part, start, end: endOf(part, file, start), planned };
+	}
+	if (main && first && (main.hasProperty('rrule') || main.hasProperty('rdate')))
+		// Only the days around it: a series can have thousands of dates a year.
+		for (const { when: planned, until } of plannedStarts(
+			main,
+			file,
+			at - 2 * DAY,
+			at + 2 * DAY,
+			UTC,
+		).values())
+			if (isWanted(planned))
+				return {
+					part: main,
+					start: planned,
+					end:
+						until ??
+						endFor(main, file, first, endOf(main, file, first), planned),
+					planned,
+				};
+	throw new ICloudCalendarError(
+		'The series has no such occurrence. Use the occurrence value from events.list.',
+		'not_found',
 	);
-	if (!found)
-		throw new ICloudCalendarError(
-			'The series has no such occurrence. Use the occurrence value from events.list.',
-			'not_found',
-		);
-	return found;
 }
 
 // ── Writing ─────────────────────────────────────────────────────────────────
@@ -821,6 +878,10 @@ export function updateSeries(file: File, fields: EventFields) {
 	if (exceptions && (fields.recurrenceRule !== undefined || rezoned))
 		throw invalid(
 			`This series has ${exceptions} changed or skipped date(s) that would no longer match. Change single dates with occurrence, or create a new series and delete this one.`,
+		);
+	if (moved && dated(part, 'rdate', file).some(({ end }) => end))
+		throw invalid(
+			'This series has added dates with a length of their own, which the plugin cannot move. Change single dates with occurrence.',
 		);
 	if (oldRule && fields.recurrenceRule === undefined) {
 		const day = dayOf(start.wall);

@@ -2,8 +2,10 @@ import ICAL from 'ical.js';
 import type { RawRule } from './recur';
 import { ruleDates } from './recur';
 
-// Checked once against Python's dateutil on 5,306 random rules. These are the
-// examples of RFC 5545 and the cases where libraries go wrong.
+// Compared with Python's dateutil on 11,795 random rules (2026-12-24). 70 differ, all
+// where the RFC reads otherwise: 69 have a week number and no weekday, and one picks
+// "the second of the week" in the week it starts. Below are the RFC's own examples and
+// the cases where libraries go wrong.
 const dates = (rule: string, start: string, from: string, to: string) => {
 	const event = ICAL.parse(`BEGIN:VEVENT\r\nRRULE:${rule}\r\nEND:VEVENT`) as [
 		string,
@@ -89,6 +91,48 @@ it.each([
 	],
 ])('%s', (_name, rule, start, expected) => {
 	expect(year(rule, start)).toEqual(expected);
+});
+
+it.each([
+	[
+		'only the first Monday, not every listed Monday',
+		'FREQ=MONTHLY;BYDAY=1MO;BYMONTHDAY=1,8,15,22,29',
+		'2026-06-01',
+		['2026-06-01'],
+	],
+	[
+		'the first Monday of the year among given days',
+		'FREQ=YEARLY;BYDAY=1MO;BYMONTHDAY=1,2,3,4,5,6,7',
+		'2026-01-05',
+		['2026-01-05'],
+	],
+	[
+		'the first Monday of March among given days',
+		'FREQ=YEARLY;BYMONTH=3;BYDAY=1MO;BYMONTHDAY=2,9',
+		'2026-03-02',
+		['2026-03-02'],
+	],
+])('%s', (_name, rule, start, expected) => {
+	expect(year(rule, start)).toEqual(expected);
+});
+
+it('finds the days of a week that crosses New Year', () => {
+	expect(
+		dates(
+			'FREQ=YEARLY;BYWEEKNO=1;BYDAY=MO',
+			'2024-01-01T09:00',
+			'2024-01-01T00:00',
+			'2027-02-01T00:00',
+		),
+	).toEqual(['2024-01-01', '2024-12-30', '2025-12-29', '2027-01-04']);
+	expect(
+		dates(
+			'FREQ=YEARLY;BYWEEKNO=53;BYDAY=FR',
+			'2026-12-28T09:00',
+			'2026-12-01T00:00',
+			'2028-01-01T00:00',
+		),
+	).toEqual(['2027-01-01']);
 });
 
 it('29 February comes only in leap years', () => {

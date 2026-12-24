@@ -2,6 +2,7 @@ import {
 	addGuests,
 	createFile,
 	describeEvent,
+	findOccurrence,
 	occurrences,
 	parseFile,
 	parseFiles,
@@ -458,6 +459,106 @@ const zoneLines = (id: string, rule = 'FREQ=YEARLY;BYDAY=1SU;BYMONTH=11') => [
 	'END:STANDARD',
 	'END:VTIMEZONE',
 ];
+
+describe('lengths and lookups', () => {
+	const ends = (file: ReturnType<typeof parseFile>, from: string, to: string) =>
+		occurrences(file, Date.parse(from), Date.parse(to), UTC)
+			.sort((a, b) => a.start.wall - b.start.wall)
+			.map(({ start, end }) => [format(start), format(end)]);
+
+	it('works a length in hours out from each date', () => {
+		const daily = (length: string) =>
+			parseFile(
+				calendar(
+					'BEGIN:VEVENT',
+					'UID:x',
+					'DTSTART;TZID=America/New_York:20260306T120000',
+					length,
+					'RRULE:FREQ=DAILY;COUNT=2',
+					'END:VEVENT',
+				),
+			);
+		expect(
+			ends(
+				daily('DURATION:PT24H'),
+				'2026-03-07T06:00:00Z',
+				'2026-03-10T00:00:00Z',
+			).at(-1),
+		).toEqual(['2026-03-07T12:00:00-05:00', '2026-03-08T13:00:00-04:00']);
+		expect(
+			ends(
+				daily('DURATION:P1D'),
+				'2026-03-07T06:00:00Z',
+				'2026-03-10T00:00:00Z',
+			).at(-1),
+		).toEqual(['2026-03-07T12:00:00-05:00', '2026-03-08T12:00:00-04:00']);
+	});
+
+	const periods = () =>
+		parseFile(
+			calendar(
+				'BEGIN:VEVENT',
+				'UID:x',
+				'DTSTART:20260105T090000Z',
+				'DTEND:20260105T100000Z',
+				'RRULE:FREQ=WEEKLY;COUNT=1',
+				'RDATE;VALUE=PERIOD:20260120T090000Z/20260120T120000Z,20260121T090000Z/PT90M',
+				'END:VEVENT',
+			),
+		);
+	it('keeps the length an added date brings along', () => {
+		const file = periods();
+		expect(ends(file, '2026-01-01T00:00:00Z', '2026-02-01T00:00:00Z')).toEqual([
+			['2026-01-05T09:00:00Z', '2026-01-05T10:00:00Z'],
+			['2026-01-20T09:00:00Z', '2026-01-20T12:00:00Z'],
+			['2026-01-21T09:00:00Z', '2026-01-21T10:30:00Z'],
+		]);
+		expect(format(findOccurrence(file, '2026-01-20T09:00:00Z').end)).toBe(
+			'2026-01-20T12:00:00Z',
+		);
+		expect(() => updateSeries(file, { start: '2026-01-05T10:00:00Z' })).toThrow(
+			/length of their own/,
+		);
+	});
+
+	it('finds any date a list gave, in a crowded series or moved far away', () => {
+		const crowded = parseFile(
+			calendar(
+				'BEGIN:VEVENT',
+				'UID:x',
+				'DTSTART:20200101T000000Z',
+				'DTEND:20200101T001000Z',
+				'RRULE:FREQ=DAILY;BYHOUR=0,2,4,6,8,10,12,14,16',
+				'END:VEVENT',
+			),
+		);
+		expect(format(findOccurrence(crowded, '2026-05-05T14:00:00Z').start)).toBe(
+			'2026-05-05T14:00:00Z',
+		);
+		expect(() => findOccurrence(crowded, '2026-05-05T15:00:00Z')).toThrow(
+			/no such occurrence/,
+		);
+		const series = createFile(
+			{
+				title: 'x',
+				start: '2026-01-05T09:00:00',
+				timeZone: 'Europe/Berlin',
+				recurrenceRule: 'FREQ=DAILY;COUNT=5',
+			},
+			'moved-00001',
+		);
+		updateOccurrence(series, '2026-01-07T08:00:00Z', {
+			start: '2028-06-01T09:00:00',
+		});
+		expect(format(findOccurrence(series, '2026-01-07T08:00:00Z').start)).toBe(
+			'2028-06-01T09:00:00+02:00',
+		);
+		updateOccurrence(series, '2026-01-07', { title: 'Again' });
+		expect(
+			list(series, '2026-01-01T00:00:00Z', '2029-01-01T00:00:00Z'),
+		).toHaveLength(5);
+	});
+});
 
 describe('importing', () => {
 	it('splits files by event and takes off what would mail someone', () => {

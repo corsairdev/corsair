@@ -148,6 +148,9 @@ export function ruleDates(
 	};
 	const onWeekday = (day: number) =>
 		!days || days.some((d) => d.day === weekday(day));
+	/** The same, minding "the first Monday of [begin, end)" where a rule says which. */
+	const onNthWeekday = (begin: number, end: number) => (day: number) =>
+		!days || byWeekday(begin, end, days).includes(day);
 
 	const ofMonth = (year: number, month: number): number[] => {
 		const length = daysIn(year, month);
@@ -157,7 +160,12 @@ export function ruleDates(
 				.map((n) => (n < 0 ? length + n + 1 : n))
 				.filter((n) => n >= 1 && n <= length)
 				.map((n) => begin + (n - 1) * DAY)
-				.filter(onWeekday);
+				.filter(
+					// In a yearly rule without BYMONTH, "first Monday" means of the year.
+					freq === 'YEARLY' && !months
+						? onNthWeekday(date(year, 0, 1), date(year + 1, 0, 1))
+						: onNthWeekday(begin, begin + length * DAY),
+				);
 		if (days) return byWeekday(begin, begin + length * DAY, days);
 		// A month without this day has none: the 31st is not moved to the 30th.
 		return startDate <= length ? [begin + (startDate - 1) * DAY] : [];
@@ -170,22 +178,26 @@ export function ruleDates(
 			return yearDays
 				.map((n) => begin + (n < 0 ? length + n : n - 1) * DAY)
 				.filter(
-					(day) =>
-						day >= begin &&
-						day < end &&
-						inMonth(day) &&
-						onMonthDay(day) &&
-						onWeekday(day),
-				);
-		if (weeks) {
-			const week1 = firstWeek(year, weekStart);
-			const total = (firstWeek(year + 1, weekStart) - week1) / (7 * DAY);
-			return weeks
-				.map((n) => (n < 0 ? total + n + 1 : n))
-				.filter((n) => n >= 1 && n <= total)
-				.flatMap((n) =>
-					Array.from({ length: 7 }, (_, i) => week1 + ((n - 1) * 7 + i) * DAY),
+					(day) => day >= begin && day < end && inMonth(day) && onMonthDay(day),
 				)
+				.filter(onNthWeekday(begin, end));
+		if (weeks)
+			// Days of this calendar year. Around New Year they can be in a week of the
+			// year before or after: 30 December 2024 is in week 1 of 2025.
+			return [year - 1, year, year + 1]
+				.flatMap((owner) => {
+					const week1 = firstWeek(owner, weekStart);
+					const total = (firstWeek(owner + 1, weekStart) - week1) / (7 * DAY);
+					return weeks
+						.map((n) => (n < 0 ? total + n + 1 : n))
+						.filter((n) => n >= 1 && n <= total)
+						.flatMap((n) =>
+							Array.from(
+								{ length: 7 },
+								(_, i) => week1 + ((n - 1) * 7 + i) * DAY,
+							),
+						);
+				})
 				.filter(
 					(day) =>
 						day >= begin &&
@@ -194,7 +206,6 @@ export function ruleDates(
 						onMonthDay(day) &&
 						(days ? onWeekday(day) : weekday(day) === weekday(startDay)),
 				);
-		}
 		if (days && !months && !monthDays) return byWeekday(begin, end, days);
 		const wanted =
 			months ??

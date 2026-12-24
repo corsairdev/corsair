@@ -178,7 +178,7 @@ export async function findEvents(
 	calendarId: string,
 	from: number,
 	to: number,
-): Promise<StoredEvent[]> {
+): Promise<(Omit<StoredEvent, 'ics'> & { ics: string | null })[]> {
 	const request: DavRequest = {
 		op,
 		method: 'REPORT',
@@ -186,19 +186,15 @@ export async function findEvents(
 		headers: { Depth: '1' },
 		body: `<c:calendar-query xmlns:d="DAV:" ${CALDAV}><d:prop><d:getetag/><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT"><c:time-range start="${utcStamp(from)}" end="${utcStamp(to)}"/></c:comp-filter></c:comp-filter></c:filter></c:calendar-query>`,
 	};
-	return multistatus(request, await dav(key, request)).flatMap((item) => {
-		const ics = childText(item.props, 'calendar-data');
-		return ics
-			? [
-					{
-						calendarId,
-						id: item.id,
-						etag: childText(item.props, 'getetag') ?? null,
-						ics,
-					},
-				]
-			: [];
-	});
+	return multistatus(request, await dav(key, request))
+		.filter((item) => item.id !== calendarId)
+		.map((item) => ({
+			calendarId,
+			id: item.id,
+			etag: childText(item.props, 'getetag') ?? null,
+			// null when iCloud names the event but fails to send it. The caller has to say so.
+			ics: childText(item.props, 'calendar-data') ?? null,
+		}));
 }
 
 export async function readEvent(

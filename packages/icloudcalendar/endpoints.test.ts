@@ -714,6 +714,30 @@ describe('what a review found', () => {
 		expect((await api.availability.get(january)).problems).toHaveLength(1);
 	});
 
+	it('an event iCloud names but does not send is a problem, not a gap', async () => {
+		icloud.put('home', 'lunch.ics', lunch);
+		icloud.queue.push(({ method, url }) =>
+			method === 'REPORT' && url.endsWith('/work/')
+				? new Response(
+						'<multistatus xmlns="DAV:"><response><href>/1234567/calendars/work/lost.ics</href><propstat><prop><calendar-data xmlns="urn:ietf:params:xml:ns:caldav"/></prop><status>HTTP/1.1 500 Internal Server Error</status></propstat></response></multistatus>',
+						{ status: 207 },
+					)
+				: null,
+		);
+		const { events, problems } = await api.events.list({
+			...january,
+			calendarIds: ['work', 'home'],
+		});
+		expect(events).toHaveLength(1);
+		expect(problems).toEqual([
+			{
+				calendarId: 'work',
+				eventId: 'lost.ics',
+				reason: 'iCloud did not send this event.',
+			},
+		]);
+	});
+
 	it('an evening range still finds the whole-day event of that day', async () => {
 		icloud.put(
 			'home',

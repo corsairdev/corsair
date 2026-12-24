@@ -116,6 +116,11 @@ export async function search(
 				end + DAY,
 			)) {
 				try {
+					if (stored.ics === null)
+						throw new ICloudCalendarError(
+							'iCloud did not send this event.',
+							'bad_reply',
+						);
 					const file = parseFile(stored.ics);
 					const place = { id: stored.id, calendarId, etag: stored.etag };
 					// All of an event's dates or none: one that can't be described is a problem to report.
