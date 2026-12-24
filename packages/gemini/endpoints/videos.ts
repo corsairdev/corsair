@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { toFileOutput } from 'corsair/http';
+import { ApiError, toFileOutput } from 'corsair/http';
 import type { GeminiEndpoints } from '..';
 import {
 	downloadGeminiFile,
@@ -157,14 +157,17 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * The video's bytes, from the interaction or from the file its uri points at,
- * which is ready once ACTIVE. Undefined when the time ran out first.
+ * which is ready once ACTIVE. Undefined when the time ran out first, and the
+ * reason when the file can never be had: waiting again would not help.
  */
 async function readVideo(
 	video: NonNullable<ReturnType<typeof videoOf>>,
 	key: string,
 	pollIntervalMs: number,
 	left: () => number,
-): Promise<{ bytes: Uint8Array; mimeType: string } | undefined> {
+): Promise<
+	{ bytes: Uint8Array; mimeType: string } | { gone: string } | undefined
+> {
 	const mimeType = video.mime_type ?? 'video/mp4';
 	if (video.data) {
 		return {
@@ -179,7 +182,7 @@ async function readVideo(
 		});
 		if (file.state === 'ACTIVE') break;
 		if (file.state === 'FAILED') {
-			throw new GeminiAPIError('Gemini could not finish the video file');
+			return { gone: 'Gemini could not finish the video file' };
 		}
 		if (pollIntervalMs > left()) return undefined;
 		await sleep(pollIntervalMs);
@@ -218,8 +221,25 @@ async function waitOnce(
 		};
 	}
 	const video = videoOf(interaction);
-	const read = video && (await readVideo(video, key, pollIntervalMs, left));
+	const read =
+		video &&
+		(await readVideo(video, key, pollIntervalMs, left).catch((error) => {
+			// Google answers 403, not 404, for a file that isn't there.
+			if (error instanceof ApiError && [403, 404].includes(error.status)) {
+				return {
+					gone: 'The video file is no longer at Google, which keeps it for 48 hours. Generate it again',
+				};
+			}
+			throw error;
+		}));
 	if (!read) return { interactionId, done: false };
+	if ('gone' in read) {
+		return {
+			interactionId,
+			done: true,
+			error: { code: 'FILE_UNAVAILABLE', message: read.gone },
+		};
+	}
 	return {
 		interactionId,
 		done: true,

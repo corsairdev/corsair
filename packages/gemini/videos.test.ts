@@ -151,6 +151,25 @@ describe('videos.waitForVideo', () => {
 		expect(out.data?.video_file?.contentBase64).toBe(video.toString('base64'));
 	});
 
+	it('ends with an error when the video file failed or is gone', async () => {
+		for (const file of [
+			{ name: 'files/f-1', state: 'FAILED' },
+			Response.json({ error: { message: 'no such file' } }, { status: 403 }),
+		]) {
+			const { api } = geminiWith((s) =>
+				s.path.includes('interactions')
+					? withVideo({ uri: 'files/f-1:download' })
+					: file,
+			);
+			expect(await api.videos.waitForVideo(input)).toMatchObject({
+				interactionId: ID,
+				done: true,
+				error: { code: 'FILE_UNAVAILABLE' },
+			});
+			jest.restoreAllMocks();
+		}
+	});
+
 	it('keeps a video over 700 KB inline for a caller without a host', async () => {
 		const big = Buffer.alloc(1_000_000, 9);
 		const { api } = geminiWith(() =>
