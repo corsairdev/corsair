@@ -236,4 +236,13 @@ describe('SamCart behaviour', () => {
 		});
 		refuses('orders.get', { id: '../refunds' });
 	});
+
+	it('never repeats the key of a free-form record in an error', async () => {
+		const failure = await call('orders.updateCustomFields', {
+			id: '1',
+			custom_fields: { '15551234567': {} },
+		}).catch((error: Error) => error);
+		expect(String(failure)).toContain('input at custom_fields');
+		expect(String(failure)).not.toContain('15551234567');
+	});
 });
