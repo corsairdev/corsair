@@ -3,6 +3,11 @@ import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
 
 const BASE_URL = 'https://api.samcart.com/v2';
+/** The checked input of any operation. The keys differ per operation, so no stricter type fits this shared code. */
+export type Args = Record<string, unknown>;
+/** What the service sent. It has no type until the output schema of the operation has read it. */
+export type Reply = unknown;
+
 const MAX_BYTES = 25 * 1024 * 1024;
 
 class ReplyTooLarge extends Error {}
@@ -72,9 +77,8 @@ function reason(status: number) {
 export async function send(
 	key: string,
 	id: keyof typeof routes,
-	// The operation's own input schema has already checked these values.
-	args: Record<string, unknown>,
-): Promise<unknown> {
+	args: Args,
+): Promise<Reply> {
 	const route: Route = routes[id];
 	const rest = { ...args };
 
@@ -130,7 +134,6 @@ export async function send(
 				`SamCart ${id}: the service ${reason(response.status)} (${response.status}${errorCode(text)}).${response.status >= 500 ? unsure : ''}`,
 				{ retryAfter: retryAfter(response) },
 			);
-		if (!text.trim() && route.empty) return null;
 		return JSON.parse(text);
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
