@@ -66,84 +66,73 @@ A call placed from the dashboard ended.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `string \| null` | Yes | — |
-| `event_id` | `string \| null` | Yes | — |
-| `is_outbound` | `boolean \| null` | Yes | — |
-| `is_typing` | `boolean \| null` | Yes | — |
-| `message_handle` | `string \| null` | Yes | — |
-| `message_type` | `string \| null` | Yes | — |
-| `content` | `string \| null` | Yes | — |
-| `media_url` | `string \| null` | Yes | — |
-| `status` | `string \| null` | Yes | — |
-| `service` | `string \| null` | Yes | — |
+| `kind` | `call_log` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
 | `number` | `string \| null` | Yes | — |
-| `from_number` | `string \| null` | Yes | — |
-| `to_number` | `string \| null` | Yes | — |
-| `sendblue_number` | `string \| null` | Yes | — |
-| `group_id` | `string \| null` | Yes | — |
-| `group_display_name` | `string \| null` | Yes | — |
-| `participants` | `string[] \| null` | Yes | — |
-| `reply_to` | `object \| null` | Yes | — |
-| `is_reaction` | `boolean \| null` | Yes | — |
-| `reaction_type` | `string \| null` | Yes | — |
-| `reaction_removed` | `boolean \| null` | Yes | — |
-| `reaction_target_message_handle` | `string \| null` | Yes | — |
-| `location` | `object \| null` | Yes | — |
-| `opted_out` | `boolean \| null` | Yes | — |
-| `error_code` | `string \| number \| null` | Yes | — |
-| `error_key` | `string \| null` | Yes | — |
-| `date_sent` | `string \| null` | Yes | — |
-| `date_updated` | `string \| null` | Yes | — |
-| `timestamp` | `string \| null` | Yes | — |
-| `call_id` | `string \| null` | Yes | — |
-| `direction` | `string \| null` | Yes | — |
-| `duration` | `number \| null` | Yes | — |
-| `answered` | `boolean \| null` | Yes | — |
-| `disposition` | `string \| null` | Yes | — |
-| `forwarded_to` | `string \| null` | Yes | — |
-| `recording_url` | `string \| null` | Yes | — |
-| `transcript` | `string \| null` | Yes | — |
-| `created_at` | `string \| null` | Yes | — |
-| `ended_at` | `string \| null` | Yes | — |
-| `voicemail` | `object \| null` | Yes | — |
-| `request_id` | `string \| null` | Yes | — |
-| `profile` | `object \| null` | Yes | — |
-| `requested_at` | `string \| null` | Yes | — |
-| `observed_at` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="reply_to full type">
+<Accordion title="message full type">
 
 ```text
 {
-  message_handle: string | null,
-  part_index: number | null
-} | null
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
 ```
 </Accordion>
 
-<Accordion title="location full type">
+<Accordion title="call full type">
 
 ```text
 {
-  latitude: number | null,
-  longitude: number | null,
-  accuracy: number | null,
-  altitude: number | null,
-  timestamp: string | null,
-  duration: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="voicemail full type">
-
-```text
-{
-  recording_url: string | null,
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
   duration: number | null,
-  transcript: string | null
-} | null
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
 ```
 </Accordion>
 
@@ -151,12 +140,15 @@ A call placed from the dashboard ended.
 
 ```text
 {
+  requestId: string | null,
   firstName: string | null,
   lastName: string | null,
   displayName: string | null,
   hasPhoto: boolean | null,
-  sharingEnabled: boolean | null
-} | null
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -168,7 +160,7 @@ A call placed from the dashboard ended.
 
 ```text
 {
-  kind: receive | outbound | typing_indicator | call_log | inbound_call | contact_profile.completed | contact_profile.failed,
+  kind: call_log,
   deliveryId: string | null,
   number: string | null,
   sendblueNumber: string | null,
@@ -266,84 +258,73 @@ A call to one of your lines ended, answered or missed.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `string \| null` | Yes | — |
-| `event_id` | `string \| null` | Yes | — |
-| `is_outbound` | `boolean \| null` | Yes | — |
-| `is_typing` | `boolean \| null` | Yes | — |
-| `message_handle` | `string \| null` | Yes | — |
-| `message_type` | `string \| null` | Yes | — |
-| `content` | `string \| null` | Yes | — |
-| `media_url` | `string \| null` | Yes | — |
-| `status` | `string \| null` | Yes | — |
-| `service` | `string \| null` | Yes | — |
+| `kind` | `inbound_call` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
 | `number` | `string \| null` | Yes | — |
-| `from_number` | `string \| null` | Yes | — |
-| `to_number` | `string \| null` | Yes | — |
-| `sendblue_number` | `string \| null` | Yes | — |
-| `group_id` | `string \| null` | Yes | — |
-| `group_display_name` | `string \| null` | Yes | — |
-| `participants` | `string[] \| null` | Yes | — |
-| `reply_to` | `object \| null` | Yes | — |
-| `is_reaction` | `boolean \| null` | Yes | — |
-| `reaction_type` | `string \| null` | Yes | — |
-| `reaction_removed` | `boolean \| null` | Yes | — |
-| `reaction_target_message_handle` | `string \| null` | Yes | — |
-| `location` | `object \| null` | Yes | — |
-| `opted_out` | `boolean \| null` | Yes | — |
-| `error_code` | `string \| number \| null` | Yes | — |
-| `error_key` | `string \| null` | Yes | — |
-| `date_sent` | `string \| null` | Yes | — |
-| `date_updated` | `string \| null` | Yes | — |
-| `timestamp` | `string \| null` | Yes | — |
-| `call_id` | `string \| null` | Yes | — |
-| `direction` | `string \| null` | Yes | — |
-| `duration` | `number \| null` | Yes | — |
-| `answered` | `boolean \| null` | Yes | — |
-| `disposition` | `string \| null` | Yes | — |
-| `forwarded_to` | `string \| null` | Yes | — |
-| `recording_url` | `string \| null` | Yes | — |
-| `transcript` | `string \| null` | Yes | — |
-| `created_at` | `string \| null` | Yes | — |
-| `ended_at` | `string \| null` | Yes | — |
-| `voicemail` | `object \| null` | Yes | — |
-| `request_id` | `string \| null` | Yes | — |
-| `profile` | `object \| null` | Yes | — |
-| `requested_at` | `string \| null` | Yes | — |
-| `observed_at` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="reply_to full type">
+<Accordion title="message full type">
 
 ```text
 {
-  message_handle: string | null,
-  part_index: number | null
-} | null
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
 ```
 </Accordion>
 
-<Accordion title="location full type">
+<Accordion title="call full type">
 
 ```text
 {
-  latitude: number | null,
-  longitude: number | null,
-  accuracy: number | null,
-  altitude: number | null,
-  timestamp: string | null,
-  duration: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="voicemail full type">
-
-```text
-{
-  recording_url: string | null,
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
   duration: number | null,
-  transcript: string | null
-} | null
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
 ```
 </Accordion>
 
@@ -351,12 +332,15 @@ A call to one of your lines ended, answered or missed.
 
 ```text
 {
+  requestId: string | null,
   firstName: string | null,
   lastName: string | null,
   displayName: string | null,
   hasPhoto: boolean | null,
-  sharingEnabled: boolean | null
-} | null
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -368,7 +352,7 @@ A call to one of your lines ended, answered or missed.
 
 ```text
 {
-  kind: receive | outbound | typing_indicator | call_log | inbound_call | contact_profile.completed | contact_profile.failed,
+  kind: inbound_call,
   deliveryId: string | null,
   number: string | null,
   sendblueNumber: string | null,
@@ -468,84 +452,73 @@ Someone sent you a message, a reaction or a location.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `string \| null` | Yes | — |
-| `event_id` | `string \| null` | Yes | — |
-| `is_outbound` | `boolean \| null` | Yes | — |
-| `is_typing` | `boolean \| null` | Yes | — |
-| `message_handle` | `string \| null` | Yes | — |
-| `message_type` | `string \| null` | Yes | — |
-| `content` | `string \| null` | Yes | — |
-| `media_url` | `string \| null` | Yes | — |
-| `status` | `string \| null` | Yes | — |
-| `service` | `string \| null` | Yes | — |
+| `kind` | `receive` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
 | `number` | `string \| null` | Yes | — |
-| `from_number` | `string \| null` | Yes | — |
-| `to_number` | `string \| null` | Yes | — |
-| `sendblue_number` | `string \| null` | Yes | — |
-| `group_id` | `string \| null` | Yes | — |
-| `group_display_name` | `string \| null` | Yes | — |
-| `participants` | `string[] \| null` | Yes | — |
-| `reply_to` | `object \| null` | Yes | — |
-| `is_reaction` | `boolean \| null` | Yes | — |
-| `reaction_type` | `string \| null` | Yes | — |
-| `reaction_removed` | `boolean \| null` | Yes | — |
-| `reaction_target_message_handle` | `string \| null` | Yes | — |
-| `location` | `object \| null` | Yes | — |
-| `opted_out` | `boolean \| null` | Yes | — |
-| `error_code` | `string \| number \| null` | Yes | — |
-| `error_key` | `string \| null` | Yes | — |
-| `date_sent` | `string \| null` | Yes | — |
-| `date_updated` | `string \| null` | Yes | — |
-| `timestamp` | `string \| null` | Yes | — |
-| `call_id` | `string \| null` | Yes | — |
-| `direction` | `string \| null` | Yes | — |
-| `duration` | `number \| null` | Yes | — |
-| `answered` | `boolean \| null` | Yes | — |
-| `disposition` | `string \| null` | Yes | — |
-| `forwarded_to` | `string \| null` | Yes | — |
-| `recording_url` | `string \| null` | Yes | — |
-| `transcript` | `string \| null` | Yes | — |
-| `created_at` | `string \| null` | Yes | — |
-| `ended_at` | `string \| null` | Yes | — |
-| `voicemail` | `object \| null` | Yes | — |
-| `request_id` | `string \| null` | Yes | — |
-| `profile` | `object \| null` | Yes | — |
-| `requested_at` | `string \| null` | Yes | — |
-| `observed_at` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="reply_to full type">
+<Accordion title="message full type">
 
 ```text
 {
-  message_handle: string | null,
-  part_index: number | null
-} | null
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
 ```
 </Accordion>
 
-<Accordion title="location full type">
+<Accordion title="call full type">
 
 ```text
 {
-  latitude: number | null,
-  longitude: number | null,
-  accuracy: number | null,
-  altitude: number | null,
-  timestamp: string | null,
-  duration: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="voicemail full type">
-
-```text
-{
-  recording_url: string | null,
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
   duration: number | null,
-  transcript: string | null
-} | null
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
 ```
 </Accordion>
 
@@ -553,12 +526,15 @@ Someone sent you a message, a reaction or a location.
 
 ```text
 {
+  requestId: string | null,
   firstName: string | null,
   lastName: string | null,
   displayName: string | null,
   hasPhoto: boolean | null,
-  sharingEnabled: boolean | null
-} | null
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -570,7 +546,7 @@ Someone sent you a message, a reaction or a location.
 
 ```text
 {
-  kind: receive | outbound | typing_indicator | call_log | inbound_call | contact_profile.completed | contact_profile.failed,
+  kind: receive,
   deliveryId: string | null,
   number: string | null,
   sendblueNumber: string | null,
@@ -668,84 +644,73 @@ A message you sent changed status, such as delivered or failed.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `string \| null` | Yes | — |
-| `event_id` | `string \| null` | Yes | — |
-| `is_outbound` | `boolean \| null` | Yes | — |
-| `is_typing` | `boolean \| null` | Yes | — |
-| `message_handle` | `string \| null` | Yes | — |
-| `message_type` | `string \| null` | Yes | — |
-| `content` | `string \| null` | Yes | — |
-| `media_url` | `string \| null` | Yes | — |
-| `status` | `string \| null` | Yes | — |
-| `service` | `string \| null` | Yes | — |
+| `kind` | `outbound` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
 | `number` | `string \| null` | Yes | — |
-| `from_number` | `string \| null` | Yes | — |
-| `to_number` | `string \| null` | Yes | — |
-| `sendblue_number` | `string \| null` | Yes | — |
-| `group_id` | `string \| null` | Yes | — |
-| `group_display_name` | `string \| null` | Yes | — |
-| `participants` | `string[] \| null` | Yes | — |
-| `reply_to` | `object \| null` | Yes | — |
-| `is_reaction` | `boolean \| null` | Yes | — |
-| `reaction_type` | `string \| null` | Yes | — |
-| `reaction_removed` | `boolean \| null` | Yes | — |
-| `reaction_target_message_handle` | `string \| null` | Yes | — |
-| `location` | `object \| null` | Yes | — |
-| `opted_out` | `boolean \| null` | Yes | — |
-| `error_code` | `string \| number \| null` | Yes | — |
-| `error_key` | `string \| null` | Yes | — |
-| `date_sent` | `string \| null` | Yes | — |
-| `date_updated` | `string \| null` | Yes | — |
-| `timestamp` | `string \| null` | Yes | — |
-| `call_id` | `string \| null` | Yes | — |
-| `direction` | `string \| null` | Yes | — |
-| `duration` | `number \| null` | Yes | — |
-| `answered` | `boolean \| null` | Yes | — |
-| `disposition` | `string \| null` | Yes | — |
-| `forwarded_to` | `string \| null` | Yes | — |
-| `recording_url` | `string \| null` | Yes | — |
-| `transcript` | `string \| null` | Yes | — |
-| `created_at` | `string \| null` | Yes | — |
-| `ended_at` | `string \| null` | Yes | — |
-| `voicemail` | `object \| null` | Yes | — |
-| `request_id` | `string \| null` | Yes | — |
-| `profile` | `object \| null` | Yes | — |
-| `requested_at` | `string \| null` | Yes | — |
-| `observed_at` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="reply_to full type">
+<Accordion title="message full type">
 
 ```text
 {
-  message_handle: string | null,
-  part_index: number | null
-} | null
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
 ```
 </Accordion>
 
-<Accordion title="location full type">
+<Accordion title="call full type">
 
 ```text
 {
-  latitude: number | null,
-  longitude: number | null,
-  accuracy: number | null,
-  altitude: number | null,
-  timestamp: string | null,
-  duration: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="voicemail full type">
-
-```text
-{
-  recording_url: string | null,
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
   duration: number | null,
-  transcript: string | null
-} | null
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
 ```
 </Accordion>
 
@@ -753,12 +718,15 @@ A message you sent changed status, such as delivered or failed.
 
 ```text
 {
+  requestId: string | null,
   firstName: string | null,
   lastName: string | null,
   displayName: string | null,
   hasPhoto: boolean | null,
-  sharingEnabled: boolean | null
-} | null
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -770,7 +738,7 @@ A message you sent changed status, such as delivered or failed.
 
 ```text
 {
-  kind: receive | outbound | typing_indicator | call_log | inbound_call | contact_profile.completed | contact_profile.failed,
+  kind: outbound,
   deliveryId: string | null,
   number: string | null,
   sendblueNumber: string | null,
@@ -870,84 +838,73 @@ A new name and photo of a line is in place.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `string \| null` | Yes | — |
-| `event_id` | `string \| null` | Yes | — |
-| `is_outbound` | `boolean \| null` | Yes | — |
-| `is_typing` | `boolean \| null` | Yes | — |
-| `message_handle` | `string \| null` | Yes | — |
-| `message_type` | `string \| null` | Yes | — |
-| `content` | `string \| null` | Yes | — |
-| `media_url` | `string \| null` | Yes | — |
-| `status` | `string \| null` | Yes | — |
-| `service` | `string \| null` | Yes | — |
+| `kind` | `contact_profile.completed` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
 | `number` | `string \| null` | Yes | — |
-| `from_number` | `string \| null` | Yes | — |
-| `to_number` | `string \| null` | Yes | — |
-| `sendblue_number` | `string \| null` | Yes | — |
-| `group_id` | `string \| null` | Yes | — |
-| `group_display_name` | `string \| null` | Yes | — |
-| `participants` | `string[] \| null` | Yes | — |
-| `reply_to` | `object \| null` | Yes | — |
-| `is_reaction` | `boolean \| null` | Yes | — |
-| `reaction_type` | `string \| null` | Yes | — |
-| `reaction_removed` | `boolean \| null` | Yes | — |
-| `reaction_target_message_handle` | `string \| null` | Yes | — |
-| `location` | `object \| null` | Yes | — |
-| `opted_out` | `boolean \| null` | Yes | — |
-| `error_code` | `string \| number \| null` | Yes | — |
-| `error_key` | `string \| null` | Yes | — |
-| `date_sent` | `string \| null` | Yes | — |
-| `date_updated` | `string \| null` | Yes | — |
-| `timestamp` | `string \| null` | Yes | — |
-| `call_id` | `string \| null` | Yes | — |
-| `direction` | `string \| null` | Yes | — |
-| `duration` | `number \| null` | Yes | — |
-| `answered` | `boolean \| null` | Yes | — |
-| `disposition` | `string \| null` | Yes | — |
-| `forwarded_to` | `string \| null` | Yes | — |
-| `recording_url` | `string \| null` | Yes | — |
-| `transcript` | `string \| null` | Yes | — |
-| `created_at` | `string \| null` | Yes | — |
-| `ended_at` | `string \| null` | Yes | — |
-| `voicemail` | `object \| null` | Yes | — |
-| `request_id` | `string \| null` | Yes | — |
-| `profile` | `object \| null` | Yes | — |
-| `requested_at` | `string \| null` | Yes | — |
-| `observed_at` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="reply_to full type">
+<Accordion title="message full type">
 
 ```text
 {
-  message_handle: string | null,
-  part_index: number | null
-} | null
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
 ```
 </Accordion>
 
-<Accordion title="location full type">
+<Accordion title="call full type">
 
 ```text
 {
-  latitude: number | null,
-  longitude: number | null,
-  accuracy: number | null,
-  altitude: number | null,
-  timestamp: string | null,
-  duration: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="voicemail full type">
-
-```text
-{
-  recording_url: string | null,
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
   duration: number | null,
-  transcript: string | null
-} | null
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
 ```
 </Accordion>
 
@@ -955,12 +912,15 @@ A new name and photo of a line is in place.
 
 ```text
 {
+  requestId: string | null,
   firstName: string | null,
   lastName: string | null,
   displayName: string | null,
   hasPhoto: boolean | null,
-  sharingEnabled: boolean | null
-} | null
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -972,7 +932,7 @@ A new name and photo of a line is in place.
 
 ```text
 {
-  kind: receive | outbound | typing_indicator | call_log | inbound_call | contact_profile.completed | contact_profile.failed,
+  kind: contact_profile.completed,
   deliveryId: string | null,
   number: string | null,
   sendblueNumber: string | null,
@@ -1070,84 +1030,73 @@ A change to the name and photo of a line failed.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `string \| null` | Yes | — |
-| `event_id` | `string \| null` | Yes | — |
-| `is_outbound` | `boolean \| null` | Yes | — |
-| `is_typing` | `boolean \| null` | Yes | — |
-| `message_handle` | `string \| null` | Yes | — |
-| `message_type` | `string \| null` | Yes | — |
-| `content` | `string \| null` | Yes | — |
-| `media_url` | `string \| null` | Yes | — |
-| `status` | `string \| null` | Yes | — |
-| `service` | `string \| null` | Yes | — |
+| `kind` | `contact_profile.failed` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
 | `number` | `string \| null` | Yes | — |
-| `from_number` | `string \| null` | Yes | — |
-| `to_number` | `string \| null` | Yes | — |
-| `sendblue_number` | `string \| null` | Yes | — |
-| `group_id` | `string \| null` | Yes | — |
-| `group_display_name` | `string \| null` | Yes | — |
-| `participants` | `string[] \| null` | Yes | — |
-| `reply_to` | `object \| null` | Yes | — |
-| `is_reaction` | `boolean \| null` | Yes | — |
-| `reaction_type` | `string \| null` | Yes | — |
-| `reaction_removed` | `boolean \| null` | Yes | — |
-| `reaction_target_message_handle` | `string \| null` | Yes | — |
-| `location` | `object \| null` | Yes | — |
-| `opted_out` | `boolean \| null` | Yes | — |
-| `error_code` | `string \| number \| null` | Yes | — |
-| `error_key` | `string \| null` | Yes | — |
-| `date_sent` | `string \| null` | Yes | — |
-| `date_updated` | `string \| null` | Yes | — |
-| `timestamp` | `string \| null` | Yes | — |
-| `call_id` | `string \| null` | Yes | — |
-| `direction` | `string \| null` | Yes | — |
-| `duration` | `number \| null` | Yes | — |
-| `answered` | `boolean \| null` | Yes | — |
-| `disposition` | `string \| null` | Yes | — |
-| `forwarded_to` | `string \| null` | Yes | — |
-| `recording_url` | `string \| null` | Yes | — |
-| `transcript` | `string \| null` | Yes | — |
-| `created_at` | `string \| null` | Yes | — |
-| `ended_at` | `string \| null` | Yes | — |
-| `voicemail` | `object \| null` | Yes | — |
-| `request_id` | `string \| null` | Yes | — |
-| `profile` | `object \| null` | Yes | — |
-| `requested_at` | `string \| null` | Yes | — |
-| `observed_at` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="reply_to full type">
+<Accordion title="message full type">
 
 ```text
 {
-  message_handle: string | null,
-  part_index: number | null
-} | null
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
 ```
 </Accordion>
 
-<Accordion title="location full type">
+<Accordion title="call full type">
 
 ```text
 {
-  latitude: number | null,
-  longitude: number | null,
-  accuracy: number | null,
-  altitude: number | null,
-  timestamp: string | null,
-  duration: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="voicemail full type">
-
-```text
-{
-  recording_url: string | null,
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
   duration: number | null,
-  transcript: string | null
-} | null
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
 ```
 </Accordion>
 
@@ -1155,12 +1104,15 @@ A change to the name and photo of a line failed.
 
 ```text
 {
+  requestId: string | null,
   firstName: string | null,
   lastName: string | null,
   displayName: string | null,
   hasPhoto: boolean | null,
-  sharingEnabled: boolean | null
-} | null
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1172,7 +1124,7 @@ A change to the name and photo of a line failed.
 
 ```text
 {
-  kind: receive | outbound | typing_indicator | call_log | inbound_call | contact_profile.completed | contact_profile.failed,
+  kind: contact_profile.failed,
   deliveryId: string | null,
   number: string | null,
   sendblueNumber: string | null,
@@ -1272,84 +1224,73 @@ Someone started or stopped typing.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `string \| null` | Yes | — |
-| `event_id` | `string \| null` | Yes | — |
-| `is_outbound` | `boolean \| null` | Yes | — |
-| `is_typing` | `boolean \| null` | Yes | — |
-| `message_handle` | `string \| null` | Yes | — |
-| `message_type` | `string \| null` | Yes | — |
-| `content` | `string \| null` | Yes | — |
-| `media_url` | `string \| null` | Yes | — |
-| `status` | `string \| null` | Yes | — |
-| `service` | `string \| null` | Yes | — |
+| `kind` | `typing_indicator` | Yes | — |
+| `deliveryId` | `string \| null` | Yes | — |
 | `number` | `string \| null` | Yes | — |
-| `from_number` | `string \| null` | Yes | — |
-| `to_number` | `string \| null` | Yes | — |
-| `sendblue_number` | `string \| null` | Yes | — |
-| `group_id` | `string \| null` | Yes | — |
-| `group_display_name` | `string \| null` | Yes | — |
-| `participants` | `string[] \| null` | Yes | — |
-| `reply_to` | `object \| null` | Yes | — |
-| `is_reaction` | `boolean \| null` | Yes | — |
-| `reaction_type` | `string \| null` | Yes | — |
-| `reaction_removed` | `boolean \| null` | Yes | — |
-| `reaction_target_message_handle` | `string \| null` | Yes | — |
-| `location` | `object \| null` | Yes | — |
-| `opted_out` | `boolean \| null` | Yes | — |
-| `error_code` | `string \| number \| null` | Yes | — |
-| `error_key` | `string \| null` | Yes | — |
-| `date_sent` | `string \| null` | Yes | — |
-| `date_updated` | `string \| null` | Yes | — |
-| `timestamp` | `string \| null` | Yes | — |
-| `call_id` | `string \| null` | Yes | — |
-| `direction` | `string \| null` | Yes | — |
-| `duration` | `number \| null` | Yes | — |
-| `answered` | `boolean \| null` | Yes | — |
-| `disposition` | `string \| null` | Yes | — |
-| `forwarded_to` | `string \| null` | Yes | — |
-| `recording_url` | `string \| null` | Yes | — |
-| `transcript` | `string \| null` | Yes | — |
-| `created_at` | `string \| null` | Yes | — |
-| `ended_at` | `string \| null` | Yes | — |
-| `voicemail` | `object \| null` | Yes | — |
-| `request_id` | `string \| null` | Yes | — |
-| `profile` | `object \| null` | Yes | — |
-| `requested_at` | `string \| null` | Yes | — |
-| `observed_at` | `string \| null` | Yes | — |
+| `sendblueNumber` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `message` | `object` | No | — |
+| `typing` | `boolean` | No | — |
+| `call` | `object` | No | — |
+| `profile` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="reply_to full type">
+<Accordion title="message full type">
 
 ```text
 {
-  message_handle: string | null,
-  part_index: number | null
-} | null
+  handle: string | null,
+  type: string | null,
+  text: string | null,
+  mediaUrl: string | null,
+  service: string | null,
+  from: string | null,
+  to: string | null,
+  groupId: string | null,
+  groupName: string | null,
+  participants?: string[] | null,
+  replyToHandle: string | null,
+  reaction?: {
+    type: string | null,
+    removed: boolean | null,
+    messageHandle: string | null
+  },
+  location?: {
+    latitude: number | null,
+    longitude: number | null,
+    accuracy: number | null,
+    altitude: number | null,
+    timestamp: string | null,
+    duration: string | null
+  } | null,
+  optedOut: boolean | null,
+  sentAt: string | null,
+  updatedAt: string | null
+}
 ```
 </Accordion>
 
-<Accordion title="location full type">
+<Accordion title="call full type">
 
 ```text
 {
-  latitude: number | null,
-  longitude: number | null,
-  accuracy: number | null,
-  altitude: number | null,
-  timestamp: string | null,
-  duration: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="voicemail full type">
-
-```text
-{
-  recording_url: string | null,
+  id: string | null,
+  direction: string | null,
+  answered: boolean | null,
+  disposition: string | null,
   duration: number | null,
-  transcript: string | null
-} | null
+  forwardedTo: string | null,
+  recordingUrl: string | null,
+  transcript: string | null,
+  voicemail?: {
+    recordingUrl: string | null,
+    duration: number | null,
+    transcript: string | null
+  },
+  startedAt: string | null,
+  endedAt: string | null
+}
 ```
 </Accordion>
 
@@ -1357,12 +1298,15 @@ Someone started or stopped typing.
 
 ```text
 {
+  requestId: string | null,
   firstName: string | null,
   lastName: string | null,
   displayName: string | null,
   hasPhoto: boolean | null,
-  sharingEnabled: boolean | null
-} | null
+  sharingEnabled: boolean | null,
+  requestedAt: string | null,
+  observedAt: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1374,7 +1318,7 @@ Someone started or stopped typing.
 
 ```text
 {
-  kind: receive | outbound | typing_indicator | call_log | inbound_call | contact_profile.completed | contact_profile.failed,
+  kind: typing_indicator,
   deliveryId: string | null,
   number: string | null,
   sendblueNumber: string | null,

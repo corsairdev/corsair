@@ -397,12 +397,13 @@ export const webhooks = {
 	},
 };
 
+// A before hook receives the event as this plugin reads it, not the raw delivery.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: incoming,
-			response: normalized,
+			payload: normalized.extend({ kind: z.literal(event as Event) }),
+			response: normalized.extend({ kind: z.literal(event as Event) }),
 			description: descriptions[event as Event],
 		},
 	]),
@@ -417,8 +418,16 @@ const wanted = [
 	'contact_profile',
 ] as const;
 const entry = z.union([
-	z.string().transform((url) => ({ url, secret: undefined })),
-	z.object({ url: z.string(), secret: z.string().nullish() }),
+	z.string().transform((url) => ({
+		url,
+		secret: undefined,
+		sendblue_numbers: undefined,
+	})),
+	z.object({
+		url: z.string(),
+		secret: z.string().nullish(),
+		sendblue_numbers: z.array(z.string()).nullish(),
+	}),
 ]);
 const listed = z.object({
 	webhooks: z.object(
@@ -436,7 +445,10 @@ async function at(key: string, url: string) {
 	const { webhooks: all } = listed.parse(await readWebhooks(key));
 	return wanted.flatMap((type) => {
 		const found = all[type]?.find((item) => item.url === url);
-		return found ? [{ type, secret: found.secret }] : [];
+		if (!found) return [];
+		return [
+			{ type, secret: found.secret, some: !!found.sendblue_numbers?.length },
+		];
 	});
 }
 
@@ -456,21 +468,20 @@ export const webhookContract: PluginWebhookContract = {
 	},
 	async subscribe(ctx: { key: string }, { target, secret, current }) {
 		const mine = await at(ctx.key, target);
-		// Keep the secret already in use, so events on their way still pass.
-		const used = mine.find((item) => item.secret)?.secret ?? secret;
 		for (const type of wanted) {
 			const now = mine.find((item) => item.type === type);
-			if (now?.secret === used) continue;
+			if (now?.secret === secret && !now.some) continue;
+			// Signed with another secret or limited to some lines. An address can't be there twice.
 			if (now) await drop(ctx.key, target, type);
 			await send(ctx.key, 'webhooks.create', {
-				webhooks: [{ url: target, secret: used }],
+				webhooks: [{ url: target, secret }],
 				type,
 			});
 		}
 		if (current?.vendorId && current.vendorId !== target)
 			for (const { type } of await at(ctx.key, current.vendorId))
 				await drop(ctx.key, current.vendorId, type);
-		return { vendorId: target, secret: used };
+		return { vendorId: target };
 	},
 	async unsubscribe(ctx: { key: string }, { vendorId }) {
 		for (const { type } of await at(ctx.key, vendorId))

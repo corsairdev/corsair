@@ -192,7 +192,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v2/contacts',
 		description:
-			'Add a contact. With update_if_exists an existing one is changed instead. New custom variables are created on the way.',
+			"Add a contact. With update_if_exists an existing one is changed instead. New custom variables are created on the way. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -200,7 +200,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v2/contacts/bulk',
 		description:
-			'Add several contacts. The call can succeed while some fail, so read failures.',
+			"Add several contacts. The call can succeed while some fail, so read failures. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -208,7 +208,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/v2/contacts/{phone_number}',
 		description:
-			'Change a contact. Only the fields given change, and custom variables are merged.',
+			"Change a contact. Only the fields given change, and custom variables are merged. The account's automations may message the customer.",
 		riskLevel: 'write',
 		type: 'application/json',
 	},
@@ -221,7 +221,7 @@ export const routes = {
 	'contacts.removeMany': {
 		method: 'DELETE',
 		path: '/api/v2/contacts',
-		description: 'Delete several contacts by ID.',
+		description: 'Delete several contacts by phone number.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},

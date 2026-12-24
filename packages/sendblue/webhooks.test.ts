@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { sendblue } from './index';
-import { webhookContract as contract } from './webhooks';
+import { webhookContract as contract, webhookSchemas } from './webhooks';
 
 const secret = 'fixture-secret';
 // Deliveries printed in https://docs.sendblue.com/getting-started/webhooks/ and its sister pages.
@@ -93,12 +93,13 @@ const headersFor = (rawBody: string, time = now()) => ({
 
 it.each(deliveries)('verifies and reads %s', async (example, name, data) => {
 	const [group, action] = name.split('.');
+	const before = jest.fn((ctx, args) => ({ ctx, args, continue: true }));
 	const after = jest.fn();
 	const app = createCorsair({
 		plugins: [
 			sendblue({
 				webhookSecret: secret,
-				webhookHooks: { [group!]: { [action!]: { after } } },
+				webhookHooks: { [group!]: { [action!]: { before, after } } },
 			}),
 		],
 	});
@@ -116,6 +117,9 @@ it.each(deliveries)('verifies and reads %s', async (example, name, data) => {
 		false,
 	);
 	const result = await processWebhook(app, headers, rawBody);
+	// The published schema describes exactly what a before hook gets.
+	const { payload: got } = before.mock.calls[0]![1];
+	expect(webhookSchemas[name!]!.payload.strict().parse(got)).toEqual(got);
 	expect(result.response).toMatchObject({ success: true });
 	expect(after.mock.calls[0]?.[1]).toMatchObject({ data });
 });
@@ -146,7 +150,10 @@ describe('webhook setup', () => {
 	const request = { target, secret: 'proposed', resource: '' };
 	const mock = jest.spyOn(globalThis, 'fetch');
 	// A small copy of the account's webhook settings.
-	let stored: Record<string, (string | { url: string; secret?: string })[]>;
+	let stored: Record<
+		string,
+		(string | { url: string; secret?: string; sendblue_numbers?: string[] })[]
+	>;
 	const urlOf = (item: string | { url: string }) =>
 		typeof item === 'string' ? item : item.url;
 	beforeEach(() => {
@@ -176,7 +183,6 @@ describe('webhook setup', () => {
 		stored.receive = ['https://crm.example/hook'];
 		expect(await contract.subscribe!({ key }, request)).toEqual({
 			vendorId: target,
-			secret: 'proposed',
 		});
 		expect(stored.receive).toEqual([
 			'https://crm.example/hook',
@@ -185,15 +191,22 @@ describe('webhook setup', () => {
 		expect(Object.keys(stored).sort()).toEqual([...types].sort());
 	});
 
-	it('finishes a setup that stopped halfway, with the secret already in use', async () => {
-		stored.receive = [{ url: target, secret: 'first' }];
+	it('finishes a setup that stopped halfway without touching what already works', async () => {
+		stored.receive = [{ url: target, secret: 'proposed' }];
 		stored.outbound = [target];
+		stored.call_log = [{ url: target, secret: 'old' }];
+		stored.inbound_call = [
+			{ url: target, secret: 'proposed', sendblue_numbers: ['+14155550100'] },
+		];
 		expect(await contract.subscribe!({ key }, request)).toEqual({
 			vendorId: target,
-			secret: 'first',
 		});
 		for (const type of types)
-			expect(stored[type]).toEqual([{ url: target, secret: 'first' }]);
+			expect(stored[type]).toEqual([{ url: target, secret: 'proposed' }]);
+		const removed = mock.mock.calls.flatMap(([, init]) =>
+			init?.method === 'DELETE' ? [JSON.parse(String(init.body)).type] : [],
+		);
+		expect(removed).toEqual(['outbound', 'call_log', 'inbound_call']);
 		const before = changes();
 		await contract.subscribe!({ key }, request);
 		expect(changes()).toBe(before);

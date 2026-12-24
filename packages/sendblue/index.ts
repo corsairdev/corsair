@@ -122,14 +122,22 @@ export function sendblue<const T extends SendbluePluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
-			const keyId =
-				(await storedValue(() => ctx.keys?.get_key_id?.())) ??
-				(fallback ? options.keyId : undefined);
+			// Stored credentials are used together or not at all. Half of them is never completed from the options.
+			const stored = {
+				keyId: await storedValue(() => ctx.keys?.get_key_id?.()),
+				key: await storedValue(() => ctx.keys?.get_api_key?.()),
+			};
+			const given: Partial<Record<keyof typeof stored, string>> = Object.values(
+				stored,
+			).some(Boolean)
+				? stored
+				: fallback
+					? options
+					: {};
+			const { keyId } = given;
 			if (!keyId || /[^!-~]/.test(keyId))
 				throw new AuthMissingError('sendblue', 'key_id');
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			const { key } = given;
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('sendblue', 'api_key');
 			return JSON.stringify({ keyId, key });
