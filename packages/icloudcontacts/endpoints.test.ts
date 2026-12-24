@@ -377,7 +377,7 @@ describe('writing', () => {
 				groupId: crew.id,
 				contactIds: ['a.vcf', 'g.vcf'],
 			}),
-		).rejects.toThrow(/1 of these ids are not contacts/);
+		).rejects.toThrow(/1 of contactIds are not contacts/);
 		await expect(
 			api.groups.update({ groupId: 'a.vcf', name: 'x' }),
 		).rejects.toThrow(/not a group/);
@@ -550,7 +550,7 @@ describe('what CodeRabbit found', () => {
 				groupId: 'g.vcf',
 				contactIds: ['nobody.vcf'],
 			}),
-		).rejects.toThrow(/not a contact/);
+		).rejects.toThrow(/not contacts/);
 		icloud.queue.push(({ body }) =>
 			body.includes('KIND') ? new Response(null, { status: 500 }) : null,
 		);
@@ -592,10 +592,13 @@ describe('what CodeRabbit found', () => {
 		icloud.put('member-1.vcf', 'garbage');
 		await expect(left('member-1.vcf')).rejects.toThrow(/Nothing was changed/);
 		icloud.cards.delete('member-1.vcf');
-		await expect(left('member-1.vcf')).rejects.toThrow(/send its uid/);
+		await expect(left('member-1.vcf')).rejects.toThrow(/takes its uid/);
+		// Not even a UUID says whose file it was, and a group is not a contact.
+		await expect(left(`${gone}.vcf`)).rejects.toThrow(/takes its uid/);
+		await expect(left('g.vcf')).rejects.toThrow(/not contacts/);
 		// Another spelling is another uid, unless it is a UUID.
 		await expect(left('ANA-01', 'uids')).rejects.toThrow(/not in the group/);
-		await expect(left('ana-01')).rejects.toThrow(/not a contact/);
+		await expect(left('ana-01')).rejects.toThrow(/not contacts/);
 		// A uid can look like the file of somebody else, who is in the group too.
 		icloud.put('person.vcf', vcf('member-1', 'Not Person'));
 		expect(await left('person.vcf', 'uids')).toEqual([
@@ -604,7 +607,7 @@ describe('what CodeRabbit found', () => {
 			gone,
 		]);
 		expect(await left('person.vcf')).toEqual(['ana-01', gone]);
-		expect(await left(`${gone.toLowerCase()}.vcf`)).toEqual(['ana-01']);
+		expect(await left(gone.toLowerCase(), 'uids')).toEqual(['ana-01']);
 		expect(await left('ana-01', 'uids')).toBeUndefined();
 		await expect(
 			api.groups.removeContacts({ groupId: 'g.vcf' }),

@@ -330,7 +330,7 @@ export const schemas = {
 					.max(200)
 					.optional()
 					.describe(
-						'People to take out by the uid on their card, for a contact that was deleted: contacts.delete returns it.',
+						'People to take out by the uid on their card, for a contact that was deleted. contacts.delete returns it, and it is often the id without .vcf.',
 					),
 			})
 			.refine(

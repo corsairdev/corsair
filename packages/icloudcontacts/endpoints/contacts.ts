@@ -170,7 +170,7 @@ export const contacts = {
 		...schemas.contactsSearch,
 		riskLevel: 'read',
 		description:
-			'Find contacts by name, email, phone number, company, place or note. Accents, case and phone formats do not matter. A full email finds only who has it. A full phone number also finds one that differs only by a missing country or area code. Check the name before you write to or call someone',
+			'Find contacts by name, email, phone number, company, place or note. Accents, case and phone formats do not matter. A full email finds only who has it. A full phone number also finds one that differs only by a missing country or area code, and up to seven digits match anywhere in a number. Check the name before you write to or call someone',
 		run: async (key, { query, limit }) => {
 			const unreadable: string[] = [];
 			const found = (await readAll(key, 'contacts.search', unreadable))

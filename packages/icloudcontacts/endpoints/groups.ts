@@ -7,7 +7,6 @@ import {
 	changeMembers,
 	createGroup,
 	isGroup,
-	isUuid,
 	membersOf,
 	nameOf,
 	renameGroup,
@@ -41,7 +40,7 @@ async function uidsOf(key: string, op: string, contactIds: string[]) {
 	);
 	if (uids.length < ids.length)
 		throw new ICloudContactsError(
-			`Nothing was changed: ${ids.length - uids.length} of these ids are not contacts. Search again for current ids.`,
+			`Nothing was changed: ${ids.length - uids.length} of contactIds are not contacts the plugin can read. Search again for current ids. For a deleted contact, groups.removeContacts takes its uid.`,
 			'not_found',
 		);
 	return uids;
@@ -122,20 +121,9 @@ export const groups = {
 		riskLevel: 'write',
 		description:
 			'Take contacts out of a group. The contacts themselves stay. For someone who was deleted, send the uid that contacts.delete returned, in uids',
-		run: async (key, { groupId, contactIds = [], uids: given = [] }) => {
-			const ids = [...new Set(contactIds)];
-			const unreadable: string[] = [];
-			const known = new Map(
-				(await readMany(key, 'groups.removeContacts', ids, unreadable)).map(
-					({ id, card }) => [id, uidOf(card)],
-				),
-			);
-			// Still there, so not someone who was deleted, and nobody can say who it is.
-			if (unreadable.length)
-				throw new ICloudContactsError(
-					'Nothing was changed: iCloud did not send one of these contacts in a form the plugin can read.',
-					'bad_reply',
-				);
+		run: async (key, { groupId, contactIds = [], uids = [] }) => {
+			// Never a guess at who an id stood for: that could be someone else in the group.
+			const leaving = await uidsOf(key, 'groups.removeContacts', contactIds);
 			return {
 				group: read(
 					await edit(
@@ -145,24 +133,12 @@ export const groups = {
 						undefined,
 						(card) => {
 							const members = new Set(membersOf(group(card)).map(sameUid));
-							const uids = ids.map((id) => {
-								const uid = known.get(id);
-								if (uid) return uid;
-								// The card is gone. Its file was named by its uid when that is a UUID.
-								const name = id.replace(/\.vcf$/i, '');
-								if (isUuid(name) && members.has(sameUid(name))) return name;
-								throw new ICloudContactsError(
-									'Nothing was changed: one of contactIds is not a contact. For a deleted contact, send its uid in uids.',
-									'not_found',
-								);
-							});
-							// Never looked up as an id: somebody else's card can have that name.
-							if (!given.every((uid) => members.has(sameUid(uid))))
+							if (!uids.every((uid) => members.has(sameUid(uid))))
 								throw new ICloudContactsError(
 									'Nothing was changed: one of uids is not in the group.',
 									'not_found',
 								);
-							return changeMembers(card, [], [...uids, ...given]);
+							return changeMembers(card, [], [...leaving, ...uids]);
 						},
 					),
 				),

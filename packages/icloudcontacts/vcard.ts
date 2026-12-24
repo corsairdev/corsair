@@ -1085,12 +1085,12 @@ const MEMBER = 'X-ADDRESSBOOKSERVER-MEMBER';
 const memberUid = (value: string) => value.trim().replace(/^urn:uuid:/i, '');
 
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
-export const isUuid = (uid: string) => UUID.test(uid);
 /**
  * One spelling per uid, so two can be compared. A UUID is the same in either
  * case. Any other uid is only itself: "Ana-1" and "ana-1" can be two people.
  */
-export const sameUid = (uid: string) => (isUuid(uid) ? uid.toUpperCase() : uid);
+export const sameUid = (uid: string) =>
+	UUID.test(uid) ? uid.toUpperCase() : uid;
 
 export const membersOf = (card: Card) =>
 	all(card, MEMBER).map(({ value }) => memberUid(value));
