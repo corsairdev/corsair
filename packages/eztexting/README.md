@@ -35,6 +35,6 @@ Pages start at 0. EZ Texting allows 200 calls a minute.
 
 Three signed events are checked: a text someone sent you, a keyword opt-in and a new contact. Delivery results have no event. Corsair Cloud adds the webhooks itself. In your own code, add your address with `webhooks.create` for each event, always with the same secret, and store that secret as `webhook_signature`.
 
-In your own code, nothing waits for approval until you pass `permissions: { mode: 'cautious' }` to the plugin. Approvals are kept in the `database` of `createCorsair`. Without one, those calls are refused.
+In your own code, nothing waits for approval by default. With `permissions: { mode: 'cautious' }` on the plugin, destructive calls do. The mode `strict` asks before every write and refuses destructive calls. Approvals are kept in the `database` of `createCorsair`. Without one, a call that needs approval is refused.
 
 [API reference](https://developers.eztexting.com/reference)

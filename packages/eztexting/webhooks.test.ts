@@ -180,6 +180,23 @@ describe('webhook setup', () => {
 		expect(stored).toEqual([theirs]);
 	});
 
+	it('changes nothing when the old address cannot be read', async () => {
+		const answer = mock.getMockImplementation()!;
+		let reads = 0;
+		mock.mockImplementation(async (input, init) =>
+			init?.method === 'GET' && ++reads > 2
+				? Response.json({}, { status: 500 })
+				: answer(input, init),
+		);
+		await expect(
+			contract.subscribe!(
+				{ key },
+				{ ...request, current: { vendorId: 'https://example.org/old' } },
+			),
+		).rejects.toThrow();
+		expect(calls).toEqual([]);
+	});
+
 	it('says which scope the key needs', async () => {
 		mock.mockResolvedValue(Response.json({}, { status: 403 }));
 		await expect(contract.subscribe!({ key }, request)).rejects.toMatchObject({

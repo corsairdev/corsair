@@ -285,6 +285,11 @@ export const webhookContract: PluginWebhookContract = {
 	},
 	async subscribe(ctx: { key: string }, { target, secret, current }) {
 		const mine = await at(ctx.key, target);
+		// Both lists are read first, so a failed read changes nothing.
+		const old =
+			current?.vendorId && current.vendorId !== target
+				? await at(ctx.key, current.vendorId)
+				: [];
 		const kept = new Set<string>();
 		for (const type of Object.keys(events)) {
 			const same = mine.find(
@@ -301,9 +306,7 @@ export const webhookContract: PluginWebhookContract = {
 				);
 		}
 		for (const { id } of mine) if (!kept.has(id)) await drop(ctx.key, id);
-		if (current?.vendorId && current.vendorId !== target)
-			for (const { id } of await at(ctx.key, current.vendorId))
-				await drop(ctx.key, id);
+		for (const { id } of old) await drop(ctx.key, id);
 		return { vendorId: target };
 	},
 	async unsubscribe(ctx: { key: string }, { vendorId }) {
