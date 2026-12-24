@@ -219,6 +219,8 @@ export const edit: WordEndpoints['filesEdit'] = async (_ctx, input) => {
 		const { doc, bytes, filename } = await openFile(input.file);
 		const results = applyEdits(doc, input.edits);
 		const changed = results.some((r) => r.changed);
+		// Read before the file is handed over: a failure here must not leave one behind.
+		const unfilled = doc.placeholders();
 		return {
 			file: fileOutput(
 				changed ? doc.save() : bytes,
@@ -226,7 +228,7 @@ export const edit: WordEndpoints['filesEdit'] = async (_ctx, input) => {
 			),
 			changed,
 			results,
-			unfilled: doc.placeholders(),
+			unfilled,
 		};
 	} catch (error) {
 		throw asPluginError(error);
