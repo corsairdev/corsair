@@ -948,24 +948,110 @@ describe('importing', () => {
 		expect(made(from('19700101T000000', '+0000', '+0000'))).toContain(
 			'DTSTART;TZID=UTC:',
 		);
-		// Outlook's own names stay when only their history differs: iCloud has the real one.
-		const kept = made(
-			[
-				...from('16010101T020000', '-0400', '-0500').slice(0, -1),
-				'RRULE:FREQ=YEARLY;BYDAY=1SU;BYMONTH=11',
-				'END:STANDARD',
-				'BEGIN:DAYLIGHT',
-				'DTSTART:16010101T020000',
-				'TZOFFSETFROM:-0500',
-				'TZOFFSETTO:-0400',
-				'RRULE:FREQ=YEARLY;BYDAY=2SU;BYMONTH=3',
-				'END:DAYLIGHT',
-			],
-			'Eastern Standard Time',
-			'20050320T100000',
+	});
+
+	it("goes by Outlook's own names, but not by what only looks like one", () => {
+		const imported = (
+			tzid: string,
+			[winter, summer]: [string, string],
+			start: string,
+			...body: string[]
+		) => {
+			const [part] = splitForImport(
+				parseFiles(
+					calendar(
+						...(winter
+							? [
+									'BEGIN:VTIMEZONE',
+									`TZID:${tzid}`,
+									'BEGIN:STANDARD',
+									'DTSTART:16010101T020000',
+									`TZOFFSETFROM:${summer}`,
+									`TZOFFSETTO:${winter}`,
+									'RRULE:FREQ=YEARLY;BYDAY=1SU;BYMONTH=11',
+									'END:STANDARD',
+									'BEGIN:DAYLIGHT',
+									'DTSTART:16010101T020000',
+									`TZOFFSETFROM:${winter}`,
+									`TZOFFSETTO:${summer}`,
+									'RRULE:FREQ=YEARLY;BYDAY=2SU;BYMONTH=3',
+									'END:DAYLIGHT',
+									'END:VTIMEZONE',
+								]
+							: []),
+						'BEGIN:VEVENT',
+						'UID:x',
+						`DTSTART;TZID=${tzid}:${start}`,
+						...body,
+						'END:VEVENT',
+					),
+				),
+				10,
+			);
+			return part?.make().toString() ?? '';
+		};
+		const yearly = 'RRULE:FREQ=YEARLY';
+		// The rules in the file are not those of 2005, and iCloud goes by the name too.
+		expect(
+			imported(
+				'Eastern Standard Time',
+				['-0500', '-0400'],
+				'20050320T100000',
+				yearly,
+			),
+		).toContain('DTSTART;TZID=America/New_York:20050320T100000');
+		// Some files leave the definition out.
+		expect(
+			imported('India Standard Time', ['', ''], '20260110T100000', yearly),
+		).toContain('DTSTART;TZID=Asia/Kolkata:20260110T100000');
+		for (const name of ['Custom Standard Time', 'Eastern Standard Time']) {
+			expect(() =>
+				imported(name, ['+0713', '+0813'], '20260110T100000', yearly),
+			).toThrow(/time zone iCloud does not know/);
+			expect(imported(name, ['+0713', '+0813'], '20260110T100000')).toContain(
+				'DTSTART:20260110T024700Z',
+			);
+		}
+	});
+
+	it('looks again when a zone it knows changes later on', () => {
+		// One hour ahead until 2000 and two after that, in two events of one file.
+		const parts = splitForImport(
+			parseFiles(
+				calendar(
+					'BEGIN:VTIMEZONE',
+					'TZID:Mine',
+					'BEGIN:STANDARD',
+					'DTSTART:19500101T000000',
+					'TZOFFSETFROM:+0100',
+					'TZOFFSETTO:+0100',
+					'END:STANDARD',
+					'BEGIN:STANDARD',
+					'DTSTART:20000101T000000',
+					'TZOFFSETFROM:+0100',
+					'TZOFFSETTO:+0200',
+					'END:STANDARD',
+					'END:VTIMEZONE',
+					...['19710110', '19711110', '19730110', '20260110'].flatMap((day) => [
+						'BEGIN:VEVENT',
+						`UID:${day}`,
+						`DTSTART;TZID=Mine:${day}T100000`,
+						'END:VEVENT',
+					]),
+				),
+			),
+			10,
+		).map(
+			({ make }) =>
+				/BEGIN:VEVENT[\s\S]*(DTSTART[^\r]*)/.exec(make().toString())?.[1],
 		);
-		expect(kept).toContain('DTSTART;TZID=Eastern Standard Time:');
-		expect(kept.match(/TZID:Eastern Standard Time/g)).toHaveLength(1);
+		expect(parts).toEqual([
+			'DTSTART;TZID=Africa/Lagos:19710110T100000',
+			'DTSTART;TZID=Africa/Lagos:19711110T100000',
+			// Within 28 years of the change, no zone has this clock.
+			'DTSTART:19730110T090000Z',
+			'DTSTART;TZID=Africa/Johannesburg:20260110T100000',
+		]);
 	});
 
 	it('gives an event without a uid the same one every time', () => {

@@ -15,6 +15,7 @@ import {
 	keptZone,
 	namedZone,
 	onClock,
+	outlookZone,
 	readWhen,
 	savedAs,
 	UTC,
@@ -23,6 +24,8 @@ import {
 	zoneFor,
 	zoneOrThrow,
 } from './time';
+
+const HOUR = 60 * 60_000;
 
 export type File = ICAL.Component;
 type Part = ICAL.Component;
@@ -830,7 +833,7 @@ function readTimes(
 	} else if (old && old.start.allDay === start.allDay)
 		end = moveEnd(old.start, old.end, start);
 	else if (start.allDay) end = { ...start, wall: start.wall + DAY };
-	else end = onClock(instant(start, UTC) + 60 * 60_000, start.zone ?? UTC);
+	else end = onClock(instant(start, UTC) + HOUR, start.zone ?? UTC);
 	if (start.allDay !== end.allDay)
 		throw invalid('start and end must both be dates or both be times.');
 	if (start.allDay && end.wall === start.wall)
@@ -1280,31 +1283,28 @@ export function splitForImport(files: File[], most: number): ToImport[] {
 	});
 }
 
-/** Outlook's own names. iCloud knows these (134 of 138, measured 2026-12-24), history and all. */
-const OUTLOOK_ZONE =
-	/^(?!Volgograd|Qyzylorda|South Sudan|Yukon)(.+ Standard Time( \(Mexico\))?|Russia Time Zone \d+|UTC[+-]\d\d)$/;
-
 /**
  * iCloud throws away the definition of a zone it has no name for, and the event
  * would lose its real time. So a zone the file made up becomes one with a name and
  * the same clock, or UTC when there is none and the event is on a single date.
  */
-function nameZones(event: Part, file: File, repeats: boolean, into: File) {
+function nameZones(event: Part, file: File, repeats: boolean) {
 	const from = instant(startOf(event, file), UTC);
 	// A copy of the list: setTime takes the property out and puts a new one at the end.
 	for (const property of [...event.getAllProperties()]) {
 		const tzid = property.getFirstParameter('tzid');
 		const zone = tzid ? zoneFor(tzid, file) : null;
 		if (!tzid || !zone || zone === UTC) continue;
-		const named = keptZone(zone, from);
+		// Outlook writes only one year's rules beside its own names, so for other years
+		// the name is right. The hour is what those rules can be off by: more, and the
+		// file means something else by that name.
+		const outlook = outlookZone(tzid);
+		const named =
+			outlook && Math.abs(outlook.toWall(from) - zone.toWall(from)) <= HOUR
+				? outlook
+				: keptZone(zone, from);
 		if (named) property.setParameter('tzid', named.id);
-		else if (OUTLOOK_ZONE.test(tzid)) {
-			// Outlook writes only today's rules beside the name. For an old event the name
-			// is right, and iCloud puts the zone's real history in place of the rules.
-			const own = definitionOf(tzid, file);
-			if (own && !definitionOf(tzid, into))
-				into.addSubcomponent(new ICAL.Component(structuredClone(own.toJSON())));
-		} else if (repeats)
+		else if (repeats)
 			throw new ICloudCalendarError(
 				'This event repeats in a time zone iCloud does not know, and no other one has the same clock on all its dates. Give it one like America/New_York.',
 				'bad_file',
@@ -1315,10 +1315,6 @@ function nameZones(event: Part, file: File, repeats: boolean, into: File) {
 		}
 	}
 }
-const definitionOf = (tzid: string, file: File) =>
-	file
-		.getAllSubcomponents('vtimezone')
-		.find((zone) => text(zone, 'tzid') === tzid);
 
 /** What would make iCloud mail someone is taken off: guests, the organizer and email alerts. */
 function fileFor(uid: string, sources: Source[]): File {
@@ -1335,7 +1331,7 @@ function fileFor(uid: string, sources: Source[]): File {
 				copy.removeSubcomponent(alarm);
 		copy.updatePropertyWithValue('uid', uid);
 		// Also says so when there is no start, where iCloud would refuse it without a word.
-		nameZones(copy, file, repeats, one);
+		nameZones(copy, file, repeats);
 		one.addSubcomponent(copy);
 		if (!copy.hasProperty('dtstamp')) setTime(copy, 'dtstamp', now());
 	}

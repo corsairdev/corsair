@@ -3,6 +3,7 @@
 // the zone rules built into Node (Intl), which follow every law change.
 import ICAL from 'ical.js';
 import { ICloudCalendarError } from './dav';
+import { OUTLOOK_ZONES } from './outlook';
 import type { RawRule } from './recur';
 import { ruleDates } from './recur';
 
@@ -170,28 +171,38 @@ const COMMON =
 
 /** After 28 years the days of the week fall on the same dates again, and so do yearly rules. */
 const AGREE = 28 * 366 * DAY;
-/** What a zone was found to be, and from when on. A calendar file asks for each of its events. */
-const agreed = new WeakMap<Zone, { from: number; named: Zone }>();
+/** What a zone was found to be, and between when. A calendar file asks for each of its events. */
+const agreed = new WeakMap<Zone, { from: number; to: number; named: Zone }>();
+
+const sameClock = (a: Zone, b: Zone, from: number, to: number) =>
+	a.toWall(from) === b.toWall(from) &&
+	JSON.stringify(changes(a, from, to)) === JSON.stringify(changes(b, from, to));
 
 /** This zone by a name iCloud keeps, or one whose clock reads the same from an instant on. */
 export function keptZone(zone: Zone, from: number): Zone | null {
 	const standIn = STAND_INS[zone.id];
 	const named = standIn ? null : namedZone(zone.id);
 	if (named) return named;
+	const to = from + AGREE;
 	const before = agreed.get(zone);
-	if (before && from >= before.from) return before.named;
-	const clockOf = (one: Zone) =>
-		JSON.stringify(changes(one, from, from + AGREE));
+	// Only the days that were not compared yet.
+	if (
+		before &&
+		from >= before.from &&
+		from <= before.to &&
+		(to <= before.to || sameClock(zone, before.named, before.to, to))
+	) {
+		before.to = Math.max(before.to, to);
+		return before.named;
+	}
 	/** Four looks a year for two years leave one or two zones to compare in full. */
 	const looks = Array.from({ length: 9 }, (_, i) => from + i * 91 * DAY);
-	let wanted: string | undefined;
 	for (const id of standIn ? [standIn, ...COMMON] : COMMON) {
 		const known = namedZone(id);
 		if (!known || looks.some((at) => known.toWall(at) !== zone.toWall(at)))
 			continue;
-		wanted ??= clockOf(zone);
-		if (clockOf(known) !== wanted) continue;
-		agreed.set(zone, { from, named: known });
+		if (!sameClock(zone, known, from, to)) continue;
+		agreed.set(zone, { from, to, named: known });
 		return known;
 	}
 	return null;
@@ -349,6 +360,12 @@ function definedZone(component: ICAL.Component, id: string): Zone {
 	);
 }
 
+/** The zone behind one of Outlook's own names, such as "Eastern Standard Time". */
+export function outlookZone(name: string): Zone | null {
+	const id = Object.hasOwn(OUTLOOK_ZONES, name) ? OUTLOOK_ZONES[name] : null;
+	return id ? namedZone(id) : null;
+}
+
 /** The zone a TZID stands for: a real name first, then the file's own definition. */
 export function zoneFor(tzid: string, file: ICAL.Component): Zone | null {
 	const direct = namedZone(tzid);
@@ -360,7 +377,7 @@ export function zoneFor(tzid: string, file: ICAL.Component): Zone | null {
 	const own = file
 		.getAllSubcomponents('vtimezone')
 		.find((zone) => zone.getFirstPropertyValue('tzid') === tzid);
-	if (!own) return null;
+	if (!own) return outlookZone(tzid);
 	// A calendar full of Outlook events repeats the same definition in each.
 	const text = own.toString();
 	let zone = definedZones.get(text);
