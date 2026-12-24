@@ -15,7 +15,7 @@ export type Route = {
 	type?: string;
 	/** Response format when it isn't JSON. */
 	accept?: string;
-	/** The API can answer with an empty body. */
+	/** The reply carries nothing useful. */
 	empty?: true;
 	/** The whole request body is the input field "body". */
 	whole?: true;
@@ -133,6 +133,16 @@ function hideSecrets(id: string, data: unknown) {
 	);
 	return { ...data, webhooks };
 }
+
+/** A change without a result can still name an error next to HTTP 200. */
+const failed = (data: unknown) =>
+	isRecord(data) &&
+	(data.success === false ||
+		[data.error, data.errors].some((value) =>
+			typeof value === 'object' && value !== null
+				? Object.keys(value).length > 0
+				: Boolean(value),
+		));
 
 function segment(name: string, value: unknown) {
 	const text =
@@ -263,9 +273,17 @@ export async function deliver(
 				: 400,
 			errorCode(data),
 		);
-	if (!text.trim() && route.empty) return null;
+	if (route.empty && failed(data)) throw refuse(400, errorCode(data));
+	if (route.empty && (!text.trim() || data !== undefined)) return null;
 	if (data === undefined)
-		throw new Error(label + ': the answer was not valid JSON.' + doubt);
+		throw new Error(
+			route.riskLevel === 'read'
+				? label + ': the answer was not valid JSON.'
+				: 'Sendblue accepted ' +
+						id +
+						', but its reply could not be read.' +
+						doubt,
+		);
 	return data;
 }
 
