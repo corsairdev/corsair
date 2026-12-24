@@ -264,23 +264,16 @@ export const routes = {
 	'donations.list': {
 		method: 'GET',
 		path: '/v1/donations',
-		query: [
-			'livemode',
-			'starting_after',
-			'ending_before',
-			'limit',
-			'created',
-			'include',
-		],
+		query: ['livemode', 'starting_after', 'ending_before', 'limit', 'created'],
 		description:
-			'List donations with their supporter, campaign, designation, payment, fees and answers. Set include to upgrade_link for the link that turns a one-time gift into a plan. Pass the last ID as starting_after for the next page.',
+			'List donations with their supporter, campaign, designation, payment, fees and answers. Pass the last ID as starting_after for the next page.',
 		riskLevel: 'read',
 		empty: false,
 	},
 	'donations.get': {
 		method: 'GET',
 		path: '/v1/donations/{id}',
-		query: ['livemode', 'include'],
+		query: ['livemode'],
 		description: 'Get one donation in full.',
 		riskLevel: 'read',
 		empty: false,

@@ -31,6 +31,7 @@ const events = {
 	'tribute.updated': 'tributes.updated',
 	'supporter.created': 'supporters.created',
 	'supporter.updated': 'supporters.updated',
+	ping: 'connection.pinged',
 } as const;
 type Event = keyof typeof events;
 const aliases: Record<string, Event> = {
@@ -58,6 +59,7 @@ const about: Record<Event, string> = {
 	'tribute.updated': 'A tribute changed.',
 	'supporter.created': 'A supporter was created.',
 	'supporter.updated': "A supporter's details changed.",
+	ping: 'Someone pressed Ping in the dashboard to test the address.',
 };
 const ref = z.union([z.number(), z.string()]);
 const maybeId = ref.nullish().catch(undefined);
@@ -112,8 +114,13 @@ function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
 		const v = incoming.parse(
 			typeof body === 'string' ? JSON.parse(body) : body,
 		);
+		// Only the ID of a ping is documented, so its prefix marks one.
 		const kind = (
-			Object.hasOwn(aliases, v.type) ? aliases[v.type] : v.type
+			v.id.startsWith('evt_ping_')
+				? 'ping'
+				: Object.hasOwn(aliases, v.type)
+					? aliases[v.type]
+					: v.type
 		) as Event;
 		if (!Object.hasOwn(events, kind)) return;
 		const o = v.data?.object;
@@ -179,6 +186,7 @@ function verify(
 export function match(req: RawWebhookRequest) {
 	return Boolean(header(req.headers, 'fundraise-signature') && parse(req.body));
 }
+// Requests protectHooks already verified. A slow before hook must not make them look stale.
 const transformed = new WeakMap<WebhookRequest, Payload>();
 function receive(
 	event: Event,
@@ -186,7 +194,11 @@ function receive(
 	return {
 		match: (req) => match(req) && parse(req.body)?.kind === event,
 		handler: async (ctx, request) => {
-			if (request.hubVerified !== true && !verify(request, ctx.key))
+			if (
+				request.hubVerified !== true &&
+				!transformed.has(request) &&
+				!verify(request, ctx.key)
+			)
 				return {
 					success: false,
 					statusCode: 401,
@@ -228,6 +240,7 @@ export const webhooks = {
 		created: receive('supporter.created'),
 		updated: receive('supporter.updated'),
 	},
+	connection: { pinged: receive('ping') },
 };
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [

@@ -42,7 +42,9 @@ export const fundraiseupEndpointInputSchemas = {
 					),
 			})
 			.optional()
-			.describe('Date range. Send at least one bound.'),
+			.describe(
+				'A range with gt, gte, lt or lte, such as {"gte":"2026-12-01T00:00:00Z"}.',
+			),
 		starting_after: z
 			.string()
 			.optional()
@@ -7765,7 +7767,7 @@ export const fundraiseupEndpointInputSchemas = {
 			})
 			.optional()
 			.describe(
-				'Filters results by the record creation date. Accepts a single date or a date range in RFC 3339 format.',
+				'A range with gt, gte, lt or lte, such as {"gte":"2026-12-01T00:00:00Z"}.',
 			),
 		campaign: z
 			.string()
@@ -7942,7 +7944,7 @@ export const fundraiseupEndpointInputSchemas = {
 			})
 			.optional()
 			.describe(
-				'Filters results by the record creation date. Accepts a single date or a date range in RFC 3339 format.',
+				'A range with gt, gte, lt or lte, such as {"gte":"2026-12-01T00:00:00Z"}.',
 			),
 		designation: z
 			.string()
@@ -8437,12 +8439,8 @@ export const fundraiseupEndpointInputSchemas = {
 					),
 			})
 			.optional()
-			.describe('Date range. Send at least one bound.'),
-		include: z
-			.enum(['upgrade_link'])
-			.optional()
 			.describe(
-				'Comma-separated list of additional fields to include in the response. Supported values: upgrade_link.',
+				'A range with gt, gte, lt or lte, such as {"gte":"2026-12-01T00:00:00Z"}.',
 			),
 	}),
 	'donations.get': z.strictObject({
@@ -8453,12 +8451,6 @@ export const fundraiseupEndpointInputSchemas = {
 			.boolean()
 			.default(true)
 			.describe('false reads or changes test data. Defaults to live.'),
-		include: z
-			.enum(['upgrade_link'])
-			.optional()
-			.describe(
-				'Comma-separated list of additional fields to include in the response. Supported values: upgrade_link.',
-			),
 	}),
 	'donations.update': z.strictObject({
 		id: segment.describe(
@@ -8830,7 +8822,9 @@ export const fundraiseupEndpointInputSchemas = {
 					),
 			})
 			.optional()
-			.describe('Date range. Send at least one bound.'),
+			.describe(
+				'A range with gt, gte, lt or lte, such as {"gte":"2026-12-01T00:00:00Z"}.',
+			),
 		starting_after: z
 			.string()
 			.optional()
@@ -9142,7 +9136,9 @@ export const fundraiseupEndpointInputSchemas = {
 					),
 			})
 			.optional()
-			.describe('Date range. Send at least one bound.'),
+			.describe(
+				'A range with gt, gte, lt or lte, such as {"gte":"2026-12-01T00:00:00Z"}.',
+			),
 		updated: z
 			.strictObject({
 				gt: z
@@ -9171,7 +9167,9 @@ export const fundraiseupEndpointInputSchemas = {
 					),
 			})
 			.optional()
-			.describe('Date range. Send at least one bound.'),
+			.describe(
+				'A range with gt, gte, lt or lte, such as {"gte":"2026-12-01T00:00:00Z"}.',
+			),
 		starting_after: z
 			.string()
 			.optional()
@@ -9343,7 +9341,9 @@ export const fundraiseupEndpointInputSchemas = {
 					),
 			})
 			.optional()
-			.describe('Date range. Send at least one bound.'),
+			.describe(
+				'A range with gt, gte, lt or lte, such as {"gte":"2026-12-01T00:00:00Z"}.',
+			),
 	}),
 	'recurringPlans.get': z.strictObject({
 		id: segment.describe(
@@ -9494,7 +9494,9 @@ export const fundraiseupEndpointInputSchemas = {
 					),
 			})
 			.optional()
-			.describe('Date range. Send at least one bound.'),
+			.describe(
+				'A range with gt, gte, lt or lte, such as {"gte":"2026-12-01T00:00:00Z"}.',
+			),
 		starting_after: z
 			.string()
 			.optional()
@@ -9747,7 +9749,7 @@ export const fundraiseupEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		media: z
 			.looseObject({
 				ask: z
@@ -10070,7 +10072,7 @@ export const fundraiseupEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		media: z
 			.looseObject({
 				ask: z
@@ -10393,7 +10395,7 @@ export const fundraiseupEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		media: z
 			.looseObject({
 				ask: z
@@ -10716,7 +10718,7 @@ export const fundraiseupEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		media: z
 			.looseObject({
 				ask: z
@@ -11039,7 +11041,7 @@ export const fundraiseupEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		media: z
 			.looseObject({
 				ask: z
@@ -11362,7 +11364,7 @@ export const fundraiseupEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		media: z
 			.looseObject({
 				ask: z
@@ -11685,7 +11687,7 @@ export const fundraiseupEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		media: z
 			.looseObject({
 				ask: z
@@ -12008,7 +12010,7 @@ export const fundraiseupEndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		media: z
 			.looseObject({
 				ask: z
@@ -12292,7 +12294,7 @@ export const fundraiseupEndpointOutputSchemas = {
 				name: z.string().nullish(),
 			})
 			.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		repeat: z.string().nullish(),
 	}),
 	'designations.list': z.looseObject({
@@ -12325,7 +12327,7 @@ export const fundraiseupEndpointOutputSchemas = {
 			.nullish(),
 		code: z.string().nullish(),
 		created_at: z.string().nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		is_default: z.boolean().nullish(),
 		name: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -12340,7 +12342,7 @@ export const fundraiseupEndpointOutputSchemas = {
 			.nullish(),
 		code: z.string().nullish(),
 		created_at: z.string().nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		is_default: z.boolean().nullish(),
 		name: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -12355,12 +12357,12 @@ export const fundraiseupEndpointOutputSchemas = {
 			.nullish(),
 		code: z.string().nullish(),
 		created_at: z.string().nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		is_default: z.boolean().nullish(),
 		name: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'designations.remove': z.looseObject({ id: identifier.nullish() }),
+	'designations.remove': z.looseObject({ id: identifier }),
 	'designations.createMany': z.looseObject({
 		results: z.array(
 			z.looseObject({
@@ -12493,7 +12495,7 @@ export const fundraiseupEndpointOutputSchemas = {
 				]),
 			)
 			.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		name: z.string().nullish(),
 	}),
 	'designationGroups.assignDesignations': z.looseObject({
@@ -12647,7 +12649,7 @@ export const fundraiseupEndpointOutputSchemas = {
 			})
 			.nullish(),
 		grouped_donation_id: identifier.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		installment: z.string().nullish(),
 		livemode: z.boolean().nullish(),
 		on_behalf_of: z.string().nullish(),
@@ -13192,7 +13194,7 @@ export const fundraiseupEndpointOutputSchemas = {
 			})
 			.nullish(),
 		grouped_donation_id: identifier.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		installment: z.string().nullish(),
 		livemode: z.boolean().nullish(),
 		on_behalf_of: z.string().nullish(),
@@ -13461,7 +13463,7 @@ export const fundraiseupEndpointOutputSchemas = {
 			})
 			.nullish(),
 		grouped_donation_id: identifier.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		installment: z.string().nullish(),
 		livemode: z.boolean().nullish(),
 		on_behalf_of: z.string().nullish(),
@@ -13665,7 +13667,7 @@ export const fundraiseupEndpointOutputSchemas = {
 				end_date: z.string().nullish(),
 			})
 			.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		image: z.looseObject({ preview_url: z.string().nullish() }).nullish(),
 		name: z.string().nullish(),
 		slug: z.string().nullish(),
@@ -13876,7 +13878,7 @@ export const fundraiseupEndpointOutputSchemas = {
 				end_date: z.string().nullish(),
 			})
 			.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		image: z.looseObject({ preview_url: z.string().nullish() }).nullish(),
 		name: z.string().nullish(),
 		slug: z.string().nullish(),
@@ -14248,7 +14250,7 @@ export const fundraiseupEndpointOutputSchemas = {
 			})
 			.nullish(),
 		grouped_donation_id: identifier.nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		livemode: z.boolean().nullish(),
 		next_installment_at: z.string().nullish(),
 		on_behalf_of: z.string().nullish(),
@@ -14375,7 +14377,7 @@ export const fundraiseupEndpointOutputSchemas = {
 		country: z.string().nullish(),
 		created_at: z.string().nullish(),
 		default_currency: z.string().nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		name: z.string().nullish(),
 		use_parent_email_settings: z.boolean().nullish(),
 		use_parent_payment_methods: z.boolean().nullish(),
@@ -14385,7 +14387,7 @@ export const fundraiseupEndpointOutputSchemas = {
 		country: z.string().nullish(),
 		created_at: z.string().nullish(),
 		default_currency: z.string().nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		name: z.string().nullish(),
 		use_parent_email_settings: z.boolean().nullish(),
 		use_parent_payment_methods: z.boolean().nullish(),
@@ -14395,7 +14397,7 @@ export const fundraiseupEndpointOutputSchemas = {
 		country: z.string().nullish(),
 		created_at: z.string().nullish(),
 		default_currency: z.string().nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		name: z.string().nullish(),
 		use_parent_email_settings: z.boolean().nullish(),
 		use_parent_payment_methods: z.boolean().nullish(),
@@ -14405,7 +14407,7 @@ export const fundraiseupEndpointOutputSchemas = {
 		country: z.string().nullish(),
 		created_at: z.string().nullish(),
 		default_currency: z.string().nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		name: z.string().nullish(),
 		use_parent_email_settings: z.boolean().nullish(),
 		use_parent_payment_methods: z.boolean().nullish(),
@@ -14470,7 +14472,7 @@ export const fundraiseupEndpointOutputSchemas = {
 		employer: z.looseObject({ name: z.string().nullish() }).nullish(),
 		employment_status: z.string().nullish(),
 		first_name: z.string().nullish(),
-		id: identifier.nullish(),
+		id: identifier,
 		language: z.string().nullish(),
 		last_name: z.string().nullish(),
 		livemode: z.boolean().nullish(),

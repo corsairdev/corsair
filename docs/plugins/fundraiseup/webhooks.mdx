@@ -13,6 +13,8 @@ The Fundraise Up plugin handles incoming webhooks. Point your provider’s subsc
 
 ## Webhook map
 
+- `connection`
+  - `pinged` (`connection.pinged`)
 - `donations`
   - `created` (`donations.created`)
   - `refunded` (`donations.refunded`)
@@ -60,6 +62,100 @@ export async function POST(request: Request) {
 ```
 
 ## Events
+
+## Connection
+
+### Pinged
+
+`connection.pinged`
+
+Someone pressed Ping in the dashboard to test the address.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `ping` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: {
+    id: number | string | null,
+    livemode: boolean | null,
+    account: {
+      id: number | string | null
+    } | number | string | null,
+    supporter: {
+      id: number | string | null
+    } | number | string | null,
+    donation: {
+      id: number | string | null
+    } | number | string | null,
+    recurring_plan: {
+      id: number | string | null
+    } | number | string | null,
+    campaign: {
+      id: number | string | null
+    } | number | string | null,
+    designation: {
+      id: number | string | null
+    } | number | string | null
+  } | null,
+  previous: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId: number | string | null,
+  donationId: number | string | null,
+  recurringPlanId: number | string | null,
+  supporterId: number | string | null,
+  tributeId: number | string | null,
+  campaignId: number | string | null,
+  designationId: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        connection: {
+            pinged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
 
 ## Donations
 
@@ -118,7 +214,7 @@ A donation was created.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,
@@ -210,7 +306,7 @@ A donation was refunded.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,
@@ -302,7 +398,7 @@ A donation was scheduled for later.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,
@@ -394,7 +490,7 @@ A donation was paid.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,
@@ -486,7 +582,7 @@ A donation changed. changedFields names what.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,
@@ -580,7 +676,7 @@ A recurring plan started.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,
@@ -672,7 +768,7 @@ A recurring plan was canceled.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,
@@ -764,7 +860,7 @@ A supporter changed the preferences on their recurring plan.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,
@@ -856,7 +952,7 @@ A recurring plan was scheduled to start later.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,
@@ -948,7 +1044,7 @@ A recurring plan's amount, frequency or date changed.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,
@@ -1042,7 +1138,7 @@ A supporter was created.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,
@@ -1134,7 +1230,7 @@ A supporter's details changed.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,
@@ -1228,7 +1324,7 @@ A tribute was added to a donation.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,
@@ -1320,7 +1416,7 @@ A tribute changed.
 
 ```text
 {
-  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated,
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
   eventId: string,
   occurredAt?: string | null,
   livemode?: boolean | null,

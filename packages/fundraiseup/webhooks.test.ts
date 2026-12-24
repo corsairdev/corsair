@@ -65,6 +65,51 @@ it('checks the documented signature before running hooks', async () => {
 	);
 });
 
+it('does not time out a delivery while a before hook runs', async () => {
+	const after = jest.fn();
+	const now = Date.now();
+	const t = Math.floor(now / 1000) - 299;
+	const clock = jest.spyOn(Date, 'now').mockReturnValue(now);
+	const app = createCorsair({
+		plugins: [
+			fundraiseup({
+				webhookSecret: secret,
+				webhookHooks: {
+					donations: {
+						created: {
+							before: async (ctx, args) => {
+								clock.mockReturnValue(now + 5000);
+								return { ctx, args };
+							},
+							after,
+						},
+					},
+				},
+			}),
+		],
+	});
+	const rawBody = JSON.stringify({
+		id: 'evt_2',
+		type: 'donation.created',
+		data: { object: { id: 'D1' } },
+	});
+	const { response } = await processWebhook(
+		app,
+		{
+			'fundraise-signature':
+				't=' +
+				t +
+				',v1=' +
+				createHmac('sha256', secret)
+					.update(t + '.' + rawBody)
+					.digest('hex'),
+		},
+		rawBody,
+	);
+	expect(response).toMatchObject({ success: true });
+	expect(after).toHaveBeenCalledTimes(1);
+});
+
 const at = () => Math.floor(Date.now() / 1000);
 const mac = (body: string, t: number, key: string) =>
 	createHmac('sha256', key)
@@ -104,7 +149,7 @@ it('accepts either signature while a secret is being rotated, and nothing old or
 		),
 	).toBe(false);
 });
-it('verifies a dashboard ping, which has no data', async () => {
+it('answers a dashboard ping, which has no data', async () => {
 	const body = JSON.stringify({
 		id: 'evt_ping_1',
 		type: 'ping',
@@ -113,7 +158,13 @@ it('verifies a dashboard ping, which has no data', async () => {
 	const t = at();
 	const req = request(body, 't=' + t + ',v1=' + mac(body, t, secret));
 	expect(await contract.verify(req, secret)).toBe(true);
-	expect(contract.eventName(req)).toBe(null);
+	expect(contract.eventName(req)).toBe('connection.pinged');
+	const { response } = await processWebhook(
+		createCorsair({ plugins: [fundraiseup({ webhookSecret: secret })] }),
+		req.headers,
+		body,
+	);
+	expect(response).toMatchObject({ success: true });
 });
 it('routes all fourteen events, by the Audit Log name or the dashboard label', () => {
 	const names = {
