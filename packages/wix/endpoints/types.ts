@@ -706,233 +706,371 @@ const BulkUpdateProductsByFilterInputSchema = z.looseObject({
 						.string()
 						.optional()
 						.describe('GUID of the delivery profile the product uses'),
-					name: z.string().optional().describe('Product name. Translatable'),
-					slug: z.string().optional().describe('Product slug'),
-					description: z
-						.looseObject({ nodes: z.array(z.looseObject({})).optional() })
-						.optional()
-						.describe(
-							'A Wix rich content document (Ricos): its nodes hold the paragraphs, images and so on',
-						),
-					plainDescription: z
-						.string()
-						.optional()
-						.describe('Product description in HTML'),
-					visible: z
-						.boolean()
-						.optional()
-						.describe(
-							"Whether the product is visible to site visitors. Default: 'true'",
-						),
-					visibleInPos: z
-						.boolean()
-						.optional()
-						.describe(
-							"Whether the product is visible in POS (point of sale). Default: 'true'",
-						),
-					media: z
-						.looseObject({
-							itemsInfo: z
-								.looseObject({})
-								.optional()
-								.describe('All media items'),
-						})
-						.optional()
-						.describe(
-							'Product media items. For a detailed explanation of product media, see About Product Media',
-						),
-					seoData: z
-						.looseObject({
-							tags: z
-								.array(z.looseObject({}))
-								.optional()
-								.describe(
-									'The tags rendered into <head>, in no particular order',
-								),
-							settings: z
-								.looseObject({})
-								.optional()
-								.describe(
-									'Page-level SEO settings that are not themselves tags',
-								),
-						})
-						.optional()
-						.describe('Product SEO data'),
-					taxGroupId: z
-						.string()
-						.optional()
-						.describe(
-							'Tax group GUID. Used to apply specific tax rates to products',
-						),
-					options: z
-						.array(
-							z.looseObject({
-								choicesSettings: z
-									.looseObject({})
-									.optional()
-									.describe('Choices settings'),
-								id: z
-									.string()
-									.optional()
-									.describe(
-										"GUID of a customization with 'customizationType: PRODUCT_OPTION'",
-									),
-								name: z.string().optional().describe('Option name'),
-								optionRenderType: z
-									.string()
-									.optional()
-									.describe(
-										'Option render type. One of: TEXT_CHOICES, SWATCH_CHOICES',
-									),
-							}),
-						)
-						.optional()
-						.describe('Product options, such as "Size" or "Color"'),
-					modifiers: z
-						.array(
-							z.looseObject({
-								freeTextSettings: z
-									.looseObject({})
-									.optional()
-									.describe('Free text modifier settings'),
-								choicesSettings: z
-									.looseObject({})
-									.optional()
-									.describe('Choice settings'),
-								id: z
-									.string()
-									.optional()
-									.describe(
-										"GUID of a customization with 'customizationType: MODIFIER'",
-									),
-								name: z.string().optional().describe('Modifier title'),
-								modifierRenderType: z
-									.string()
-									.optional()
-									.describe(
-										'Modifier render type. One of: FREE_TEXT, TEXT_CHOICES, SWATCH_CHOICES',
-									),
-								mandatory: z
-									.boolean()
-									.optional()
-									.describe(
-										'Whether customer input is required for this modifier',
-									),
-							}),
-						)
-						.optional()
-						.describe('Product modifiers'),
-					brand: z
-						.looseObject({
-							id: z.string().optional().describe('Brand GUID'),
-							name: z.string().optional().describe('Brand name'),
-						})
-						.optional()
-						.describe('Product brand'),
-					infoSections: z
-						.array(
-							z.looseObject({
-								id: z.string().optional().describe('Info section GUID'),
-								uniqueName: z
-									.string()
-									.optional()
-									.describe('Info section unique name'),
-								plainDescription: z
-									.string()
-									.optional()
-									.describe('Info section description in HTML'),
-							}),
-						)
-						.optional()
-						.describe('Product info section'),
-					ribbon: z
-						.looseObject({
-							id: z.string().optional().describe('Ribbon GUID'),
-							name: z.string().optional().describe('Ribbon name'),
-						})
-						.optional()
-						.describe('Primary ribbon displayed on the product'),
-					mainCategoryId: z
-						.string()
-						.optional()
-						.describe(
-							"The GUID of the product's primary direct category, which defines the product's breadcrumbs path",
-						),
-					productType: z
-						.string()
-						.optional()
-						.describe(
-							"Product type: 'PHYSICAL' for tangible goods that require shipping, 'DIGITAL' for downloadable content, or 'FIXED_BUNDLE' for a bundle whose products t. One of: PHYSICAL, DIGITAL",
-						),
-					variantsInfo: z
-						.looseObject({
-							variants: z
-								.array(z.looseObject({}))
-								.optional()
-								.describe('List of related variants'),
-						})
-						.optional()
-						.describe('Product variants'),
-					purchaseEligibility: z
-						.looseObject({
-							userCriteria: z
-								.string()
-								.optional()
-								.describe(
-									'Criteria a buyer must meet to purchase the product. One of: MEMBERS_ONLY',
-								),
-						})
-						.optional()
-						.describe('Purchase eligibility settings for the product'),
-					additionalRibbons: z
-						.array(WixJsonValueSchema)
-						.optional()
-						.describe(
-							"Additional ribbons displayed on the product, beyond the primary 'ribbon'",
-						),
-					extendedFields: z
-						.looseObject({
-							namespaces: z
-								.looseObject({})
-								.optional()
-								.describe('Extended field data'),
-						})
-						.optional()
-						.describe('Custom extended fields for the product object'),
-					tags: z
-						.looseObject({
-							privateTags: z
-								.looseObject({})
-								.optional()
-								.describe(
-									'Tags that require an additional permission in order to access them, normally not given to site members or visitors',
-								),
-							publicTags: WixJsonValueSchema.optional().describe(
-								'Tags that are exposed to anyone who has access to the labeled entity itself, including site members and visitors',
-							),
-						})
-						.optional()
-						.describe(
-							'Tags assigned to the product, organized into public and private tags',
-						),
-					subscriptionDetails: z
-						.looseObject({
-							subscriptions: z
-								.array(z.looseObject({}))
-								.optional()
-								.describe('Subscriptions'),
-							allowOneTimePurchases: z
-								.boolean()
-								.optional()
-								.describe(
-									"Whether to allow one-time purchases in addition to subscription-based purchases. Default: 'false'",
-								),
-						})
-						.optional()
-						.describe('Product subscriptions'),
 				})
 				.optional()
 				.describe('Physical properties'),
+			name: z.string().optional().describe('Product name. Translatable'),
+			slug: z.string().optional().describe('Product slug'),
+			description: z
+				.looseObject({ nodes: z.array(z.looseObject({})).optional() })
+				.optional()
+				.describe(
+					'A Wix rich content document (Ricos): its nodes hold the paragraphs, images and so on',
+				),
+			plainDescription: z
+				.string()
+				.optional()
+				.describe('Product description in HTML'),
+			visible: z
+				.boolean()
+				.optional()
+				.describe(
+					"Whether the product is visible to site visitors. Default: 'true'",
+				),
+			visibleInPos: z
+				.boolean()
+				.optional()
+				.describe(
+					"Whether the product is visible in POS (point of sale). Default: 'true'",
+				),
+			media: z
+				.looseObject({
+					itemsInfo: z
+						.looseObject({
+							items: z
+								.array(z.looseObject({}))
+								.optional()
+								.describe('All media items associated with this product'),
+						})
+						.optional()
+						.describe('All media items'),
+				})
+				.optional()
+				.describe(
+					'Product media items. For a detailed explanation of product media, see About Product Media',
+				),
+			seoData: z
+				.looseObject({
+					tags: z
+						.array(
+							z.looseObject({
+								type: z.string().optional().describe('Legacy'),
+								props: z.looseObject({}).optional().describe('Legacy'),
+								meta: z.looseObject({}).optional().describe('Legacy'),
+								children: z.string().optional().describe('Legacy'),
+								custom: z
+									.boolean()
+									.optional()
+									.describe('Whether the tag is a custom tag — i.e'),
+								disabled: z
+									.boolean()
+									.optional()
+									.describe(
+										'Whether the tag is excluded from the rendered <head>',
+									),
+							}),
+						)
+						.optional()
+						.describe('The tags rendered into <head>, in no particular order'),
+					settings: z
+						.looseObject({
+							preventAutoRedirect: z
+								.boolean()
+								.optional()
+								.describe(
+									"Whether to suppress the automatic redirect from this page's previous URL to its current one after a slug change",
+								),
+							keywords: z
+								.array(z.looseObject({}))
+								.optional()
+								.describe('Keyword terms the user is targeting for this page'),
+						})
+						.optional()
+						.describe('Page-level SEO settings that are not themselves tags'),
+				})
+				.optional()
+				.describe('Product SEO data'),
+			taxGroupId: z
+				.string()
+				.optional()
+				.describe(
+					'Tax group GUID. Used to apply specific tax rates to products',
+				),
+			options: z
+				.array(
+					z.looseObject({
+						choicesSettings: z
+							.looseObject({
+								choices: z
+									.array(z.looseObject({}))
+									.optional()
+									.describe('List of available choices for the option'),
+							})
+							.optional()
+							.describe('Choices settings'),
+						id: z
+							.string()
+							.optional()
+							.describe(
+								"GUID of a customization with 'customizationType: PRODUCT_OPTION'",
+							),
+						name: z.string().optional().describe('Option name'),
+						optionRenderType: z
+							.string()
+							.optional()
+							.describe(
+								'Option render type. One of: TEXT_CHOICES, SWATCH_CHOICES',
+							),
+					}),
+				)
+				.optional()
+				.describe('Product options, such as "Size" or "Color"'),
+			modifiers: z
+				.array(
+					z.looseObject({
+						freeTextSettings: z
+							.looseObject({
+								minCharCount: z
+									.number()
+									.optional()
+									.describe('Minimum number of characters'),
+								maxCharCount: z
+									.number()
+									.optional()
+									.describe('Maximum number of characters'),
+								defaultAddedPrice: z
+									.string()
+									.optional()
+									.describe(
+										"Default amount to be added to the product's price",
+									),
+								title: z
+									.string()
+									.optional()
+									.describe('Title of the text to be input by the customer'),
+							})
+							.optional()
+							.describe('Free text modifier settings'),
+						choicesSettings: z
+							.looseObject({
+								choices: z
+									.array(z.looseObject({}))
+									.optional()
+									.describe('List of modifier choices'),
+							})
+							.optional()
+							.describe('Choice settings'),
+						id: z
+							.string()
+							.optional()
+							.describe(
+								"GUID of a customization with 'customizationType: MODIFIER'",
+							),
+						name: z.string().optional().describe('Modifier title'),
+						modifierRenderType: z
+							.string()
+							.optional()
+							.describe(
+								'Modifier render type. One of: FREE_TEXT, TEXT_CHOICES, SWATCH_CHOICES',
+							),
+						mandatory: z
+							.boolean()
+							.optional()
+							.describe('Whether customer input is required for this modifier'),
+					}),
+				)
+				.optional()
+				.describe('Product modifiers'),
+			brand: z
+				.looseObject({
+					id: z.string().optional().describe('Brand GUID'),
+					name: z.string().optional().describe('Brand name'),
+				})
+				.optional()
+				.describe('Product brand'),
+			infoSections: z
+				.array(
+					z.looseObject({
+						id: z.string().optional().describe('Info section GUID'),
+						uniqueName: z
+							.string()
+							.optional()
+							.describe('Info section unique name'),
+						plainDescription: z
+							.string()
+							.optional()
+							.describe('Info section description in HTML'),
+					}),
+				)
+				.optional()
+				.describe('Product info section'),
+			ribbon: z
+				.looseObject({
+					id: z.string().optional().describe('Ribbon GUID'),
+					name: z.string().optional().describe('Ribbon name'),
+				})
+				.optional()
+				.describe('Primary ribbon displayed on the product'),
+			mainCategoryId: z
+				.string()
+				.optional()
+				.describe(
+					"The GUID of the product's primary direct category, which defines the product's breadcrumbs path",
+				),
+			productType: z
+				.string()
+				.optional()
+				.describe(
+					"Product type: 'PHYSICAL' for tangible goods that require shipping, 'DIGITAL' for downloadable content, or 'FIXED_BUNDLE' for a bundle whose products t. One of: PHYSICAL, DIGITAL",
+				),
+			variantsInfo: z
+				.looseObject({
+					variants: z
+						.array(
+							z.looseObject({
+								physicalProperties: z
+									.looseObject({})
+									.optional()
+									.describe(
+										"Physical properties. Must be passed when 'productType: PHYSICAL'",
+									),
+								digitalProperties: z
+									.looseObject({})
+									.optional()
+									.describe('Digital properties'),
+								id: z.string().optional().describe('Variant GUID'),
+								visible: z
+									.boolean()
+									.optional()
+									.describe(
+										"Whether the variant is visible to site visitors. Default: 'true'",
+									),
+								sku: z
+									.string()
+									.optional()
+									.describe('Variant SKU (stock keeping unit)'),
+								barcode: z.string().optional().describe('Variant barcode'),
+								choices: z
+									.array(z.looseObject({}))
+									.optional()
+									.describe('List of choices that define this variant'),
+								price: z.looseObject({}).optional().describe('Variant price'),
+								revenueDetails: z
+									.looseObject({})
+									.optional()
+									.describe('Variant revenue details'),
+							}),
+						)
+						.optional()
+						.describe('List of related variants'),
+				})
+				.optional()
+				.describe('Product variants'),
+			purchaseEligibility: z
+				.looseObject({
+					userCriteria: z
+						.string()
+						.optional()
+						.describe(
+							'Criteria a buyer must meet to purchase the product. One of: MEMBERS_ONLY',
+						),
+				})
+				.optional()
+				.describe('Purchase eligibility settings for the product'),
+			additionalRibbons: z
+				.array(WixJsonValueSchema)
+				.optional()
+				.describe(
+					"Additional ribbons displayed on the product, beyond the primary 'ribbon'",
+				),
+			extendedFields: z
+				.looseObject({
+					namespaces: z
+						.looseObject({})
+						.optional()
+						.describe('Extended field data'),
+				})
+				.optional()
+				.describe('Custom extended fields for the product object'),
+			tags: z
+				.looseObject({
+					privateTags: z
+						.looseObject({
+							tagIds: z
+								.array(z.string())
+								.optional()
+								.describe('List of tag GUIDs'),
+						})
+						.optional()
+						.describe(
+							'Tags that require an additional permission in order to access them, normally not given to site members or visitors',
+						),
+					publicTags: WixJsonValueSchema.optional().describe(
+						'Tags that are exposed to anyone who has access to the labeled entity itself, including site members and visitors',
+					),
+				})
+				.optional()
+				.describe(
+					'Tags assigned to the product, organized into public and private tags',
+				),
+			subscriptionDetails: z
+				.looseObject({
+					subscriptions: z
+						.array(
+							z.looseObject({
+								autoRenewal: z
+									.boolean()
+									.optional()
+									.describe(
+										'Whether subscription is renewed automatically at the end of each period',
+									),
+								billingCycles: z
+									.number()
+									.optional()
+									.describe(
+										'Number of billing cycles before subscription ends',
+									),
+								id: z.string().optional().describe('Subscription GUID'),
+								title: z.string().optional().describe('Subscription title'),
+								description: z
+									.string()
+									.optional()
+									.describe('Subscription description'),
+								visible: z
+									.boolean()
+									.optional()
+									.describe(
+										"Whether the subscription is visible to site visitors. Default: 'true'",
+									),
+								frequency: z
+									.string()
+									.optional()
+									.describe(
+										'Frequency of recurring payment. One of: UNDEFINED, DAY, WEEK, MONTH, YEAR',
+									),
+								interval: z
+									.number()
+									.optional()
+									.describe('Interval of recurring payment'),
+								discount: z
+									.looseObject({})
+									.optional()
+									.describe(
+										"Discount info (optional). For example, a $20 discount would be 'amount: 20', 'type: AMOUNT'",
+									),
+							}),
+						)
+						.optional()
+						.describe('Subscriptions'),
+					allowOneTimePurchases: z
+						.boolean()
+						.optional()
+						.describe(
+							"Whether to allow one-time purchases in addition to subscription-based purchases. Default: 'false'",
+						),
+				})
+				.optional()
+				.describe('Product subscriptions'),
 		})
 		.describe('A product in a Wix Stores catalog'),
 	search: z
@@ -3501,12 +3639,23 @@ export type BulkDeleteFormSchemasResponse = z.infer<
 	typeof BulkDeleteFormSchemasResponseSchema
 >;
 
-const QueryDeletedFormsInputSchema = z.looseObject({
-	...SiteScopeFields,
-	...QueryOptionFields,
-	// Wix requires a namespace filter for deleted-form queries.
-	filter: NonEmptyWixFilterSchema,
-});
+// Wix refuses these queries without a namespace in the filter. A next page is
+// asked for with its cursor alone, which already holds the filter.
+const namespacedQuery = () =>
+	z
+		.looseObject({
+			...SiteScopeFields,
+			...QueryOptionFields,
+			filter: NonEmptyWixFilterSchema.optional().describe(
+				'Needs a `namespace`. Leave it out only with a `cursor`',
+			),
+		})
+		.refine((input) => input.filter || input.cursorPaging?.cursor, {
+			path: ['filter'],
+			message: 'Wix needs a filter with a namespace for the first page',
+		});
+
+const QueryDeletedFormsInputSchema = namespacedQuery();
 export type QueryDeletedFormsInput = z.infer<
 	typeof QueryDeletedFormsInputSchema
 >;
@@ -3518,12 +3667,7 @@ export type QueryDeletedFormsResponse = z.infer<
 	typeof QueryDeletedFormsResponseSchema
 >;
 
-const QueryFormSubmissionsByNamespaceInputSchema = z.looseObject({
-	...SiteScopeFields,
-	...QueryOptionFields,
-	// Wix requires a namespace filter (`$eq`) for submissions-by-namespace.
-	filter: NonEmptyWixFilterSchema,
-});
+const QueryFormSubmissionsByNamespaceInputSchema = namespacedQuery();
 export type QueryFormSubmissionsByNamespaceInput = z.infer<
 	typeof QueryFormSubmissionsByNamespaceInputSchema
 >;
@@ -3535,12 +3679,7 @@ export type QueryFormSubmissionsByNamespaceResponse = z.infer<
 	typeof QueryFormSubmissionsByNamespaceResponseSchema
 >;
 
-const QueryFormsFormSubmissionsInputSchema = z.looseObject({
-	...SiteScopeFields,
-	...QueryOptionFields,
-	// Wix requires a namespace filter for form-submissions queries.
-	filter: NonEmptyWixFilterSchema,
-});
+const QueryFormsFormSubmissionsInputSchema = namespacedQuery();
 export type QueryFormsFormSubmissionsInput = z.infer<
 	typeof QueryFormsFormSubmissionsInputSchema
 >;
@@ -6195,39 +6334,44 @@ const BulkUpdateTranslationContentByKeyInputSchema = z.looseObject({
 							),
 						locale: z.string().describe('Translation content locale'),
 						fields: z
-							.looseObject({
-								textValue: z.string().optional().describe('Plain text'),
-								richContent: z
-									.looseObject({ nodes: z.array(z.looseObject({})).optional() })
-									.optional()
-									.describe(
-										'A Wix rich content document (Ricos): its nodes hold the paragraphs, images and so on',
-									),
-								image: z
-									.looseObject({})
-									.optional()
-									.describe('Wix Media Manager image'),
-								video: z
-									.looseObject({})
-									.optional()
-									.describe('Wix Media Manager video'),
-								document: z
-									.looseObject({})
-									.optional()
-									.describe('Wix Media Manager document'),
-								published: z
-									.boolean()
-									.optional()
-									.describe(
-										'Whether to publish the translation content to the live site, making it visible to site visitors',
-									),
-								updatedBy: z
-									.string()
-									.optional()
-									.describe(
-										'Required. The source that updated the translation content. One of: UNKNOWN_UPDATER_IDENTITY, USER, EXTERNAL_APP, MACHINE',
-									),
-							})
+							.record(
+								z.string(),
+								z.looseObject({
+									textValue: z.string().optional().describe('Plain text'),
+									richContent: z
+										.looseObject({
+											nodes: z.array(z.looseObject({})).optional(),
+										})
+										.optional()
+										.describe(
+											'A Wix rich content document (Ricos): its nodes hold the paragraphs, images and so on',
+										),
+									image: z
+										.looseObject({})
+										.optional()
+										.describe('Wix Media Manager image'),
+									video: z
+										.looseObject({})
+										.optional()
+										.describe('Wix Media Manager video'),
+									document: z
+										.looseObject({})
+										.optional()
+										.describe('Wix Media Manager document'),
+									published: z
+										.boolean()
+										.optional()
+										.describe(
+											'Whether to publish the translation content to the live site, making it visible to site visitors',
+										),
+									updatedBy: z
+										.string()
+										.optional()
+										.describe(
+											'Required. The source that updated the translation content. One of: UNKNOWN_UPDATER_IDENTITY, USER, EXTERNAL_APP, MACHINE',
+										),
+								}),
+							)
 							.optional()
 							.describe('List of fields for the translation content'),
 						parentEntityId: z
@@ -6273,7 +6417,7 @@ const BulkUpdateTranslationContentByKeyResponseSchema = z.looseObject({
 						schemaId: WixReplyTextSchema.nullish(),
 						entityId: WixReplyTextSchema.nullish(),
 						locale: WixReplyTextSchema.nullish(),
-						fields: WixJsonValueSchema.nullish(),
+						fields: z.record(z.string(), WixJsonValueSchema).nullish(),
 						parentEntityId: WixReplyTextSchema.nullish(),
 						publishStatus: WixReplyTextSchema.nullish(),
 						previewField: WixReplyTextSchema.nullish(),

@@ -312,6 +312,17 @@ describe('Wix endpoints', () => {
 			expect(sent().body).toEqual({ search: { cursorPaging } });
 		});
 
+		it.each(['queryDeletedForms', 'queryFormsSubmissions'])(
+			'forms.%s takes a next page with the cursor alone',
+			async (name) => {
+				const forms = endpointFn('forms', name);
+				const cursorPaging = { cursor: 'next-page' };
+				await forms(mockCtx, { cursorPaging });
+				expect(sent().body).toEqual({ query: { cursorPaging } });
+				await expect(forms(mockCtx, { limit: 5 })).rejects.toThrow('namespace');
+			},
+		);
+
 		it('sends the facets filter and paging outside a query', async () => {
 			const input = { filter: { facetType: 'EMAIL' }, paging: { limit: 2 } };
 			await endpointFn('contacts', 'queryFacets')(mockCtx, input);
@@ -747,6 +758,38 @@ describe('Wix endpoints', () => {
 			orders?: { status?: string }[];
 		};
 		expect(result.orders?.[0]?.status).toBe('INITIALIZED');
+	});
+
+	it('changes the fields of a product, not of its physical properties', async () => {
+		const input = {
+			filter: { id: 'p1' },
+			product: { visible: false, name: 'Mug', brand: { id: 'b1' } },
+		};
+		await endpointFn('stores', 'bulkUpdateProductsByFilter')(mockCtx, input);
+		const [, , options] = mockMakeWixRequest.mock.calls[0] as [
+			string,
+			string,
+			{ body?: JsonBag },
+		];
+		expect(options.body).toEqual(input);
+		// A wrong type is refused only where the schema knows the field.
+		expect(
+			inputSchema('bulkUpdateProductsByFilter').safeParse({
+				...input,
+				product: { visible: 'no' },
+			}).success,
+		).toBe(false);
+	});
+
+	it('takes any key in the fields of a translation', () => {
+		const schema = inputSchema('bulkUpdateTranslationContentByKey');
+		const contents = (fields: JsonBag) => ({
+			contents: [
+				{ content: { schemaId: 's', entityId: 'e', locale: 'fr', fields } },
+			],
+		});
+		const taken = contents({ textValue: { textValue: 'Bonjour' }, old: {} });
+		expect(schema.safeParse(taken).success).toBe(true);
 	});
 
 	it('rejects malformed typed fields in bulk product payloads', async () => {
