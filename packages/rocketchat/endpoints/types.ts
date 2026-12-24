@@ -5165,10 +5165,6 @@ export const rocketchatEndpointInputSchemas = {
 			.describe(
 				'User ID of the agent who looks after the contact. An empty text removes the agent.',
 			),
-		wipeConflicts: z
-			.boolean()
-			.optional()
-			.describe('Drop the other values of fields that have two'),
 	}),
 	'livechatContacts.resolveConflicts': z.strictObject({
 		contactId: z.string().min(1).describe("The contact's ID."),

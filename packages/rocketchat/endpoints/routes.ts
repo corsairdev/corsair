@@ -513,8 +513,9 @@ export const routes = {
 	'channels.setCustomFields': {
 		method: 'POST',
 		path: '/api/v1/channels.setCustomFields',
-		description: 'Set the custom fields of a channel.',
-		riskLevel: 'write',
+		description:
+			'Replace all custom fields of a channel. The ones you leave out are removed.',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'channels.setAnnouncement': {
@@ -795,8 +796,9 @@ export const routes = {
 	'groups.setCustomFields': {
 		method: 'POST',
 		path: '/api/v1/groups.setCustomFields',
-		description: 'Set the custom fields of a private group.',
-		riskLevel: 'write',
+		description:
+			'Replace all custom fields of a private group. The ones you leave out are removed.',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'groups.setAnnouncement': {
@@ -1669,7 +1671,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/emoji-custom.update',
 		description: 'Change a custom emoji.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'multipart/form-data',
 		file: 'emoji',
 	},
@@ -1911,7 +1913,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/contacts.update',
 		description: 'Change a personal contact. Fields you leave out are cleared.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'contacts.setFavorite': {
@@ -2228,7 +2230,7 @@ export const routes = {
 		path: '/api/v1/livechat/room.saveInfo',
 		description:
 			"Change the topic, tags, priority or custom fields of a conversation, or the details of its visitor. The account's automations may message the customer.",
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'livechat.setPriority': {
@@ -2474,14 +2476,15 @@ export const routes = {
 		path: '/api/v1/omnichannel/contacts.update',
 		description:
 			"Change a customer contact. A list you send replaces the one before. The account's automations may message the customer.",
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'livechatContacts.resolveConflicts': {
 		method: 'POST',
 		path: '/api/v1/omnichannel/contacts.conflicts',
-		description: 'Choose the right values where a contact has two.',
-		riskLevel: 'write',
+		description:
+			'Choose the right values where a contact has two. The other values are dropped.',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'livechatContacts.block': {
@@ -2538,7 +2541,7 @@ export const routes = {
 		path: '/api/v1/livechat/agents.saveInfo',
 		description:
 			'Change the details and departments of an agent. The departments replace the ones before.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'livechatAgents.toggleAvailability': {
@@ -2770,7 +2773,7 @@ export const routes = {
 		path: '/api/v1/livechat/tags.save',
 		description:
 			'Create a conversation tag, or change one with its _id. An unknown ID changes nothing and gives no error. It needs a paid plan.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'livechatTags.remove': {
@@ -2898,8 +2901,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/canned-responses',
 		description:
-			'Create a canned response, or change one with its _id. It needs a paid plan.',
-		riskLevel: 'write',
+			'Create a canned response, or replace one with its _id. It needs a paid plan.',
+		riskLevel: 'destructive',
 		type: 'application/json',
 	},
 	'cannedResponses.remove': {

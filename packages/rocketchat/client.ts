@@ -15,8 +15,6 @@ export type Route = {
 	type?: string;
 	/** Response format when it isn't JSON. */
 	accept?: string;
-	/** The API can answer with an empty body. */
-	empty?: true;
 	/** The whole request body is the input field "body". */
 	whole?: true;
 	/** Body values this operation always sends. */
@@ -300,8 +298,14 @@ export async function deliver(
 	// A refusal can also come with HTTP 200.
 	if (isRecord(data) && data.success === false)
 		throw refuse(response.status, errorCode(data));
-	if (!text.trim() && route.empty) return null;
 	if (data === undefined)
-		throw new Error(label + ': the answer was not valid JSON.' + doubt);
+		throw new Error(
+			route.riskLevel === 'read'
+				? label + ': the answer was not valid JSON.'
+				: 'Rocket.Chat accepted ' +
+						id +
+						', but its reply could not be read.' +
+						doubt,
+		);
 	return data;
 }
