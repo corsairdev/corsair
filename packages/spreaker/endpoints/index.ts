@@ -1431,7 +1431,14 @@ export const operations = {
 			from: z.iso.date(),
 			to: z.iso.date(),
 		}),
-		page(stat),
+		page(
+			stat.extend({
+				episode_id: id,
+				title: z.string().nullish(),
+				is_deleted: z.boolean().nullish(),
+				is_transferred: z.boolean().nullish(),
+			}),
+		),
 		'Retrieve a Show\u2019s Episodes\u2019 Total Play Statistics.',
 		'',
 	),

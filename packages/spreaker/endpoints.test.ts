@@ -270,3 +270,24 @@ it('returns a safe failure for a non-HTTPS audio redirect', async () => {
 	);
 	expect(spy).toHaveBeenCalledTimes(1);
 });
+
+it('requires episode identities on episode totals and follows the show-specific page', async () => {
+	const args = { show_id: 1433865, from: '2026-06-01', to: '2026-06-07' };
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(cases['statistics.userTotals']!.reply))
+		.mockResolvedValueOnce(
+			Response.json(cases['statistics.episodeTotals']!.reply),
+		)
+		.mockResolvedValueOnce(Response.json({ response: { items: [] } }));
+	await expect(api.statistics.episodeTotals(args)).rejects.toThrow(
+		/Invalid Spreaker response/,
+	);
+	const page = await api.statistics.episodeTotals(args);
+	expect(page.items.map((row) => row.episode_id)).toEqual([
+		7869337, 7869150, 7811083,
+	]);
+	expect(page.next_url).toBeTruthy();
+	await api.statistics.episodeTotals({ ...args, next_url: page.next_url! });
+	expect(String(spy.mock.calls[2]![0])).toBe(page.next_url);
+});
