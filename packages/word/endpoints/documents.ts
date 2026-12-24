@@ -14,6 +14,7 @@ import {
 	createFile,
 	downloadDocument,
 	listDocuments,
+	MAX_DOWNLOAD_BYTES,
 	openDocument,
 	replaceItem,
 	resolveDocument,
@@ -127,7 +128,11 @@ export const download: WordEndpoints['documentsDownload'] = async (
 	);
 	return {
 		document: ref,
-		file: toFileOutput(bytes, DOCX_MIME, { filename: ref.name }),
+		file: toFileOutput(bytes, DOCX_MIME, {
+			filename: ref.name,
+			// Without a host's file store, a file up to the download limit still comes back inline.
+			maxBytes: MAX_DOWNLOAD_BYTES,
+		}),
 	};
 };
 
@@ -147,6 +152,7 @@ export const exportPdf: WordEndpoints['documentsExportPdf'] = async (
 		document: ref,
 		file: toFileOutput(bytes, 'application/pdf', {
 			filename: ref.name.replace(/\.docx$/i, '') + '.pdf',
+			maxBytes: MAX_DOWNLOAD_BYTES,
 		}),
 	};
 };

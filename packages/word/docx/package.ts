@@ -1,6 +1,6 @@
 import type { Document, Element } from '@xmldom/xmldom';
 import type { Zippable } from 'fflate';
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strToU8, unzipSync, zipSync } from 'fflate';
 import {
 	CT_NS,
 	childElements,
@@ -354,9 +354,21 @@ export class DocxPackage {
 				this.dirty.has(name) || !this.raw.has(name)
 					? strToU8(serializeXml(this.xml(name)))
 					: (this.raw.get(name) as Uint8Array);
+			// An edit never saves a document this plugin could not open again.
+			if (this.dirty.has(name) && bytes.byteLength > MAX_XML_PART_BYTES) {
+				throw new DocxFormatError(
+					`The edit would make a part of the document ${bytes.byteLength} bytes, more than the ${MAX_XML_PART_BYTES} this plugin edits, so nothing was saved.`,
+				);
+			}
 			out[name] = [bytes, { level: STORED.test(name) ? 0 : 6 }];
 		}
-		return zipSync(out);
+		const zipped = zipSync(out);
+		if (zipped.byteLength > MAX_DOCX_BYTES) {
+			throw new DocxFormatError(
+				`The edit would make the document ${zipped.byteLength} bytes, more than the ${MAX_DOCX_BYTES} this plugin edits, so nothing was saved.`,
+			);
+		}
+		return zipped;
 	}
 }
 
@@ -366,13 +378,23 @@ export class DocxPackage {
  */
 function decodeXml(bytes: Uint8Array): string {
 	const [a, b] = [bytes[0], bytes[1]];
-	if ((a === 0xff && b === 0xfe) || (a === 0x3c && b === 0x00)) {
-		return new TextDecoder('utf-16le').decode(bytes);
+	const encoding =
+		(a === 0xff && b === 0xfe) || (a === 0x3c && b === 0x00)
+			? 'utf-16le'
+			: (a === 0xfe && b === 0xff) || (a === 0x00 && b === 0x3c)
+				? 'utf-16be'
+				: 'utf-8';
+	try {
+		// Fatal: a malformed byte sequence is refused, not turned into U+FFFD
+		// and then written back over the original on the next save.
+		return new TextDecoder(encoding, { fatal: true })
+			.decode(bytes)
+			.replace(/^\ufeff/, '');
+	} catch {
+		throw new DocxFormatError(
+			`A part of the document is not valid ${encoding.toUpperCase()} text.`,
+		);
 	}
-	if ((a === 0xfe && b === 0xff) || (a === 0x00 && b === 0x3c)) {
-		return new TextDecoder('utf-16be').decode(bytes);
-	}
-	return strFromU8(bytes).replace(/^\ufeff/, '');
 }
 
 /** A relationship target, relative to its source part's folder, as a part name. */

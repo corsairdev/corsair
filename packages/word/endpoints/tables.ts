@@ -82,6 +82,7 @@ export const deleteRows: WordEndpoints['tablesDeleteRows'] = async (
 				'invalid',
 			);
 		}
+		doc.checkRowFields(tbl, input.fromRow, to);
 		for (const tr of rows.slice(input.fromRow, to + 1)) tbl.removeChild(tr);
 		doc.touch();
 		return { result: { deleted: to - input.fromRow + 1 }, changed: true };

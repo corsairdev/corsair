@@ -27,6 +27,21 @@ import {
 	wText,
 } from './xml';
 
+/** Most text one replace or fill may add to a document, in characters. */
+export const MAX_TEXT_GROWTH = 2_000_000;
+
+function previousElement(node: Node): Element | null {
+	let s = node.previousSibling;
+	while (s && s.nodeType !== 1) s = s.previousSibling;
+	return (s as Element | null) ?? null;
+}
+
+function nextElement(node: Node): Element | null {
+	let s = node.nextSibling;
+	while (s && s.nodeType !== 1) s = s.nextSibling;
+	return (s as Element | null) ?? null;
+}
+
 export type Block =
 	| { index: number; type: 'paragraph'; el: Element }
 	| { index: number; type: 'table'; el: Element };
@@ -227,6 +242,20 @@ export class WordDocument {
 		options: FindOptions & { headersAndFooters?: boolean; limit?: number } = {},
 	): number {
 		if (find === '') throw new DocxFormatError('The text to find is empty.');
+		// Bound the work before doing it: many matches times a long replacement
+		// could grow the document past what can be held, edited and saved.
+		const grows = replacement.length - find.length;
+		if (grows > 0) {
+			const n = Math.min(
+				this.count(find, options),
+				options.limit ?? Number.POSITIVE_INFINITY,
+			);
+			if (n * grows > MAX_TEXT_GROWTH) {
+				throw new DocxFormatError(
+					`That replacement would add ${n * grows} characters (${n} matches), more than the ${MAX_TEXT_GROWTH} one edit may add.`,
+				);
+			}
+		}
 		const pattern = matcher(find, options);
 		const parts = this.textParts(options.headersAndFooters !== false);
 		let count = 0;
@@ -398,6 +427,33 @@ export class WordDocument {
 		return spans;
 	}
 
+	/** Refuses deleting rows `from` to `to` when that would keep only one end of a field. */
+	checkRowFields(tbl: Element, from: number, to: number): void {
+		const rows = this.rowsOf(tbl);
+		const open: number[] = [];
+		const spans: [number, number][] = [];
+		rows.forEach((tr, i) => {
+			for (const fld of descendantsW(tr, 'fldChar')) {
+				const type = wAttr(fld, 'fldCharType');
+				if (type === 'begin') open.push(i);
+				else if (type === 'end') {
+					const start = open.pop();
+					if (start !== undefined) spans.push([start, i]);
+				}
+			}
+		});
+		// A field opened in the table and closed after it runs past the last row.
+		for (const start of open) spans.push([start, rows.length]);
+		const cut = spans.some(
+			([s, e]) => s !== e && (s >= from && s <= to) !== (e >= from && e <= to),
+		);
+		if (cut) {
+			throw new DocxFormatError(
+				'Those rows cut through a field, which would leave it broken. Delete the rows that hold the whole field, or none of it.',
+			);
+		}
+	}
+
 	/** The child of the body that holds `el`. */
 	private topLevel(el: Element): Element {
 		const body = this.body();
@@ -454,6 +510,11 @@ export class WordDocument {
 				'That range cuts through a field such as a table of contents, which would leave it broken. Widen or narrow the range to cover the whole field or none of it.',
 			);
 		}
+		// The elements on either side of the deleted run, to keep two tables apart.
+		const before = previousElement(this.topLevel(doomed[0]?.el as Element));
+		const after = nextElement(
+			this.topLevel(doomed[doomed.length - 1]?.el as Element),
+		);
 		for (const block of doomed) {
 			const parent = block.el.parentNode;
 			removeNode(block.el);
@@ -466,6 +527,16 @@ export class WordDocument {
 				const sdt = parent.parentNode;
 				if (sdt && isW(sdt, 'sdt')) removeNode(sdt);
 			}
+		}
+		// Word reads two tables that touch as one, so a paragraph stays between them.
+		if (
+			before &&
+			after &&
+			isW(before, 'tbl') &&
+			isW(after, 'tbl') &&
+			nextElement(before) === after
+		) {
+			insertAfter(wEl(this.xml, 'p'), before);
 		}
 		if (this.blocks().length === 0)
 			this.insertNodes([wEl(this.xml, 'p')], { at: 'end' });

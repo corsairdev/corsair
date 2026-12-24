@@ -20,7 +20,29 @@ import {
 	updateCell as tablesUpdateCell,
 } from './tables';
 import type { WordEndpointInputs } from './types';
-import { WordEndpointInputSchemas } from './types';
+import { WordEndpointInputSchemas, WordEndpointOutputSchemas } from './types';
+
+/**
+ * Checks a handler's result against its output schema, so a result that
+ * drifts from what the catalog promises fails here, not in a caller. The
+ * result is returned as it was: parsing would drop fields zod doesn't list.
+ * unknown: each operation returns its own shape, checked by its own schema.
+ */
+function checkOutput(key: keyof WordEndpointInputs, result: unknown): unknown {
+	const parsed = WordEndpointOutputSchemas[key].safeParse(result);
+	if (!parsed.success) {
+		const fields = [
+			...new Set(
+				parsed.error.issues.map((issue) => String(issue.path[0] ?? 'result')),
+			),
+		];
+		throw new WordAPIError(
+			`The plugin built a result that does not match its schema (${fields.join(', ')}). This is a bug in the plugin.`,
+			'internal',
+		);
+	}
+	return result;
+}
 
 /**
  * Core hands a call's arguments straight to the handler, so each handler
@@ -32,17 +54,22 @@ function checked<K extends keyof WordEndpointInputs & keyof WordEndpoints>(
 	handler: WordEndpoints[K],
 ): WordEndpoints[K] {
 	const schema = WordEndpointInputSchemas[key];
+	// unknown: one wrapper serves sixteen handlers with different input and
+	// output types; the schemas check both, and the cast back keeps each
+	// handler's own type for callers.
 	const run = handler as unknown as (ctx: unknown, input: unknown) => unknown;
 	return (async (ctx: unknown, input: unknown) => {
 		// TypeScript callers may hand upload a Blob, which has no JSON form and so
 		// isn't in the schema; resolveFileInput reads it as it is.
+		// unknown: checked with instanceof on the next line.
 		const file = (input as { file?: unknown } | null)?.file;
 		if (file instanceof Blob) {
 			const rest = schema.safeParse({
 				...(input as object),
 				file: 'blob:placeholder',
 			});
-			if (rest.success) return run(ctx, { ...rest.data, file });
+			if (rest.success)
+				return checkOutput(key, await run(ctx, { ...rest.data, file }));
 		}
 		const parsed = schema.safeParse(input);
 		if (!parsed.success) {
@@ -55,7 +82,7 @@ function checked<K extends keyof WordEndpointInputs & keyof WordEndpoints>(
 				.join('; ');
 			throw new WordAPIError(`Invalid input. ${problems}`, 'invalid');
 		}
-		return run(ctx, parsed.data);
+		return checkOutput(key, await run(ctx, parsed.data));
 	}) as unknown as WordEndpoints[K];
 }
 

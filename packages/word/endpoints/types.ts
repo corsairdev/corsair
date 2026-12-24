@@ -32,11 +32,14 @@ const targetShape = {
 		),
 };
 
+// unknown: zod's superRefine hands over the raw value before it is typed,
+// so the field is read without assuming its shape.
 function field(value: unknown, key: string): unknown {
 	if (value === null || typeof value !== 'object') return undefined;
 	return Object.entries(value).find(([k]) => k === key)?.[1];
 }
 
+// unknown: superRefine's value is untyped here; field() reads it safely.
 function oneTarget(value: unknown, ctx: z.RefinementCtx): void {
 	const given = ['itemId', 'path', 'url'].filter(
 		(k) => field(value, k) !== undefined,
@@ -242,6 +245,7 @@ const DocumentsCreateInputSchema = z.object({
 		),
 	markdown: z
 		.string()
+		.max(1_000_000)
 		.optional()
 		.describe(
 			'The content as Markdown: # headings, paragraphs, **bold**, *italic*, `code`, [links](https://...), - and 1. lists (nested too), tables, > quotes and code blocks. Leave out for an empty document.',
@@ -281,6 +285,7 @@ const DocumentsReplaceTextInputSchema = onDocument({
 		.describe('The exact text to find. It may span formatting changes.'),
 	replace: z
 		.string()
+		.max(100_000)
 		.describe(
 			'The new text. It takes the formatting of the text it replaces. \\n starts a new line.',
 		),
@@ -301,7 +306,7 @@ const DocumentsReplaceTextResponseSchema = EditResultSchema.extend({
 
 const DocumentsFillTemplateInputSchema = onDocument({
 	values: z
-		.record(z.string(), z.string())
+		.record(z.string(), z.string().max(100_000))
 		.describe(
 			'Placeholder name to text: { "name": "Ana" } fills {{name}} everywhere, headers and footers included.',
 		),
@@ -339,6 +344,7 @@ const positionShape = {
 		.describe('The block index for after or before, from documents.read.'),
 };
 
+// unknown: superRefine's value is untyped here; field() reads it safely.
 function needsBlock(value: unknown, ctx: z.RefinementCtx): void {
 	const position = field(value, 'position');
 	if (
@@ -359,6 +365,7 @@ const DocumentsInsertContentInputSchema = z
 		markdown: z
 			.string()
 			.min(1)
+			.max(1_000_000)
 			.describe(
 				"The content as Markdown: headings, paragraphs, lists, tables, links, quotes. Headings use the document's own heading styles.",
 			),

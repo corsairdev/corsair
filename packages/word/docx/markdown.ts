@@ -191,7 +191,8 @@ export class MarkdownWriter {
 
 	private list(token: Tokens.List, level: number, numId?: string): Element[] {
 		const id =
-			numId ?? this.newNumbering(token.ordered, Number(token.start) || 1);
+			numId ??
+			this.newNumbering(token.ordered, Number(token.start) || 1, level);
 		const out: Element[] = [];
 		for (const item of token.items) {
 			let first = true;
@@ -446,7 +447,11 @@ export class MarkdownWriter {
 	}
 
 	/** A numbering definition for one list: bullets, or numbers starting at `start`. */
-	private newNumbering(ordered: boolean, start: number): string {
+	private newNumbering(
+		ordered: boolean,
+		start: number,
+		startLevel = 0,
+	): string {
 		const pkg = this.doc.pkg;
 		let part = pkg.relatedPart(pkg.mainPart, REL_TYPE.numbering);
 		if (!part || !pkg.has(part)) {
@@ -477,7 +482,9 @@ export class MarkdownWriter {
 			const text = ordered ? `%${level + 1}.` : (bullets[level % 3] as string);
 			levels.push(
 				wEl(numbering, 'lvl', { ilvl: String(level) }, [
-					wEl(numbering, 'start', { val: String(level === 0 ? start : 1) }),
+					wEl(numbering, 'start', {
+						val: String(level === startLevel ? start : 1),
+					}),
 					wEl(numbering, 'numFmt', { val: fmt }),
 					wEl(numbering, 'lvlText', { val: text }),
 					wEl(numbering, 'lvlJc', { val: 'left' }),

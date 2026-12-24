@@ -793,3 +793,76 @@ describe('third review fixes', () => {
 		);
 	});
 });
+
+describe('fourth review fixes', () => {
+	it('refuses a part that is not valid UTF-8 instead of turning it into U+FFFD', () => {
+		const bytes = unzipSync(docx('<w:p><w:r><w:t>x</w:t></w:r></w:p>'));
+		const xml = bytes['word/document.xml'] as Uint8Array;
+		const bad = new Uint8Array(xml.byteLength + 1);
+		bad.set(xml);
+		// A lone continuation byte just before the closing tag.
+		const at = strFromU8(xml).indexOf('</w:t>');
+		bad.set(xml.subarray(0, at));
+		bad[at] = 0x80;
+		bad.set(xml.subarray(at), at + 1);
+		bytes['word/document.xml'] = bad;
+		expect(() => WordDocument.open(zipSync(bytes)).blocks()).toThrow(
+			/not valid UTF-8/,
+		);
+	});
+
+	it('refuses a replacement that would grow the document too much', () => {
+		const doc = WordDocument.open(
+			docx(`<w:p><w:r><w:t>${'a '.repeat(3000)}</w:t></w:r></w:p>`),
+		);
+		expect(() => doc.replaceText('a', 'x'.repeat(1000))).toThrow(
+			/more than the 2000000/,
+		);
+		expect(texts(doc)[0]?.startsWith('a a')).toBe(true);
+	});
+
+	it('never saves a part larger than it could open again', () => {
+		const filler =
+			'<w:p><w:r><w:t>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</w:t></w:r></w:p>'.repeat(
+				70_000,
+			);
+		const doc = WordDocument.open(
+			docx(`${filler}<w:p><w:r><w:t>END</w:t></w:r></w:p>`),
+		);
+		doc.replaceText('END', 'y'.repeat(1_500_000));
+		expect(() => doc.save()).toThrow(/nothing was saved/);
+	});
+
+	it('keeps a paragraph between two tables when the one between them is deleted', () => {
+		const tbl = '<w:tbl><w:tr><w:tc><w:p/></w:tc></w:tr></w:tbl>';
+		const doc = WordDocument.open(
+			docx(`${tbl}<w:p><w:r><w:t>between</w:t></w:r></w:p>${tbl}`),
+		);
+		doc.deleteBlocks(1, 1);
+		expect(partOf(doc.save(), 'word/document.xml')).toMatch(
+			/<\/w:tbl><w:p\/><w:tbl>/,
+		);
+	});
+
+	it('refuses deleting rows that hold one end of a field', () => {
+		const row = (inner: string) =>
+			`<w:tr><w:tc><w:p>${inner}</w:p></w:tc></w:tr>`;
+		const doc = WordDocument.open(
+			docx(
+				`<w:tbl>${row('<w:r><w:fldChar w:fldCharType="begin"/></w:r>')}${row('<w:r><w:fldChar w:fldCharType="end"/></w:r>')}${row('')}</w:tbl>`,
+			),
+		);
+		const tbl = doc.table(0);
+		expect(() => doc.checkRowFields(tbl, 1, 1)).toThrow(/cut through a field/);
+		expect(() => doc.checkRowFields(tbl, 0, 1)).not.toThrow();
+		expect(() => doc.checkRowFields(tbl, 2, 2)).not.toThrow();
+	});
+
+	it('starts a nested numbered list at its own number', () => {
+		const bytes = createDocument('- a\n  5. five\n  6. six');
+		const numbering = partOf(bytes, 'word/numbering.xml');
+		expect(numbering).toMatch(
+			/<w:lvl w:ilvl="1"><w:start w:val="5"\/><w:numFmt w:val="lowerLetter"\/>/,
+		);
+	});
+});

@@ -15,6 +15,7 @@ export function targetOf(input: DocumentTarget): DocumentTarget {
 }
 
 /** Our own refusals (a block out of range, a damaged file) as plugin errors with their message. */
+// unknown: a catch clause can hold anything; only DocxFormatError is changed.
 export function asPluginError(error: unknown): unknown {
 	if (error instanceof DocxFormatError)
 		return new WordAPIError(error.message, 'document');

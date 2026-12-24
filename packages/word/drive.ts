@@ -20,6 +20,7 @@ type GraphDriveItem = {
 	lastModifiedBy?: { user?: { displayName?: string } };
 	parentReference?: { driveId?: string };
 	file?: { mimeType?: string };
+	// unknown: only its presence matters (it marks a folder); its fields are never read.
 	folder?: unknown;
 };
 

@@ -684,6 +684,8 @@ describe('third review fixes', () => {
 
 	it('stops reading a download once it passes the limit', async () => {
 		const item = add('Big.docx', createDocument('x'));
+		let sent = 0;
+		let cancelled = false;
 		const realFetch = globalThis.fetch as jest.Mock;
 		const inner = realFetch.getMockImplementation() as (
 			i: unknown,
@@ -693,12 +695,14 @@ describe('third review fixes', () => {
 			if (String(input).includes('format=pdf')) {
 				// No Content-Length: the size is only known by reading.
 				const chunk = new Uint8Array(8 * 1024 * 1024);
-				let sent = 0;
 				const body = new ReadableStream<Uint8Array>({
 					pull(controller) {
 						sent += 1;
 						if (sent > 8) controller.close();
 						else controller.enqueue(chunk);
+					},
+					cancel() {
+						cancelled = true;
 					},
 				});
 				return new Response(body, {
@@ -711,6 +715,64 @@ describe('third review fixes', () => {
 		await expect(
 			client().documents.exportPdf({ itemId: item.id }),
 		).rejects.toThrow(/more than the 52428800 bytes/);
+		// Cancelled after the seventh 8 MB chunk passed 50 MB, before the last was read.
+		expect(cancelled).toBe(true);
+		expect(sent).toBeLessThan(9);
+	});
+
+	it('retries a refused download, and reports Retry-After in milliseconds', async () => {
+		const item = add('R.docx', createDocument('retried'));
+		const realFetch = globalThis.fetch as jest.Mock;
+		const inner = realFetch.getMockImplementation() as (
+			i: unknown,
+			init?: RequestInit,
+		) => Promise<Response>;
+		let refused = 0;
+		realFetch.mockImplementation(async (input: unknown, init?: RequestInit) => {
+			if (String(input).endsWith('/content') && refused < 2) {
+				refused += 1;
+				return new Response('{}', {
+					status: 429,
+					headers: { 'retry-after': '0' },
+				});
+			}
+			return inner(input, init);
+		});
+		const read = await client().documents.read({ itemId: item.id });
+		expect(read.blocks[0]).toMatchObject({ text: 'retried' });
+		expect(refused).toBe(2);
+
+		realFetch.mockImplementation(async (input: unknown, init?: RequestInit) => {
+			if (String(input).endsWith('/content')) {
+				return new Response('{"error":{"code":"x"}}', {
+					status: 503,
+					headers: { 'retry-after': '60' },
+				});
+			}
+			return inner(input, init);
+		});
+		await expect(
+			client().documents.read({ itemId: item.id }),
+		).rejects.toMatchObject({
+			status: 503,
+			retryAfter: 60_000,
+		});
+	});
+
+	it('returns a download inline up to its limit when no file store is set', async () => {
+		const item = add('M.docx', createDocument('x'.repeat(10)));
+		// Pad the stored file past core's 700 KB inline default with an extra part.
+		const { zipSync, unzipSync: unzip } = await import('fflate');
+		const parts = unzip(item.bytes);
+		parts['word/media/pad.bin'] = new Uint8Array(900_000).map(
+			(_, i) => (i * 7919) % 251,
+		);
+		item.bytes = zipSync(parts, { level: 0 });
+		const file = await client().documents.download({ itemId: item.id });
+		expect(file.file.contentOmitted).toBeUndefined();
+		expect(
+			Buffer.from(file.file.contentBase64 as string, 'base64').byteLength,
+		).toBe(item.bytes.byteLength);
 	});
 
 	it('keeps placeholder names out of input errors', async () => {
