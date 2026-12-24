@@ -18,8 +18,22 @@ const condition = z
 	.describe(
 		'Conditions, as a list or JSON text, such as [{"field":{"field":"email"},"op":"=","value":{"value":"alex@example.org"}}]',
 	);
+// Ontraport takes the ID 0 as every record there is, so a list of IDs never holds it.
+const recordId = identifier.refine(
+	(id) => /^(?!0+$)\d+(_\d+)*$/.test(String(id).trim()),
+	'Name each record by its ID',
+);
+const recordIds = z.array(recordId).min(1);
 const idList = z
-	.union([z.string().min(1), z.array(identifier).min(1)])
+	.union([
+		z
+			.string()
+			.refine(
+				(ids) => recordIds.safeParse(ids.split(',')).success,
+				'Name each record by its ID',
+			),
+		recordIds,
+	])
 	.describe('Record IDs, as a list or separated by commas');
 // Consent, sequences and the target of the call have operations or inputs of their own.
 const reserved = [
@@ -39,12 +53,12 @@ const fieldValues = z
 	.refine((fields) => !reserved.some((name) => name in fields), {
 		message: `Not here: ${reserved.join(', ')}`,
 	});
-/** A condition can be a list or its JSON text. An empty or unreadable one is no filter. */
+/** A condition can be a list or its JSON text. One that compares no field is no filter. */
 function filters(condition: unknown) {
 	try {
 		const rows =
 			typeof condition === 'string' ? JSON.parse(condition) : condition;
-		return Array.isArray(rows) && rows.length > 0;
+		return Array.isArray(rows) && JSON.stringify(rows).includes('"field":');
 	} catch {
 		return false;
 	}
@@ -443,7 +457,7 @@ export const ontraportEndpointInputSchemas = {
 			.min(0)
 			.describe('Object type: 0 is contacts, custom objects start at 10000'),
 		add_names: z.array(z.string().min(1)).min(1),
-		ids: z.array(identifier).min(1),
+		ids: recordIds,
 	}),
 	'objects.subscribe': z
 		.strictObject({
@@ -539,7 +553,7 @@ export const ontraportEndpointInputSchemas = {
 			.min(0)
 			.describe('Object type: 0 is contacts, custom objects start at 10000'),
 		remove_names: z.array(z.string().min(1)).min(1),
-		ids: z.array(identifier).min(1),
+		ids: recordIds,
 	}),
 	'objects.unsubscribe': z
 		.strictObject({
@@ -2823,7 +2837,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Object type: 0 is contacts, custom objects start at 10000'),
 		criteria: z
 			.union([
-				z.strictObject({ ids: z.array(identifier).min(1) }),
+				z.strictObject({ ids: recordIds }),
 				z.strictObject({ group_id: identifier, performAll: z.literal(1) }),
 			])
 			.describe(
@@ -3050,7 +3064,7 @@ export const ontraportEndpointInputSchemas = {
 		object_type_id: identifier.describe(
 			'0 for contacts. It must match the task message',
 		),
-		ids: z.array(identifier).min(1).describe('Record IDs'),
+		ids: recordIds,
 		message: z
 			.strictObject({
 				id: identifier.describe('ID of a task message, see messages.list'),
@@ -3066,12 +3080,12 @@ export const ontraportEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.describe('Object type: 0 is contacts, custom objects start at 10000'),
-		ids: z.array(identifier).min(1).describe('Task IDs'),
+		ids: recordIds.describe('Task IDs'),
 	}),
 	'tasks.complete': z
 		.strictObject({
 			object_type_id: identifier,
-			ids: z.array(identifier).min(1).describe('Task IDs'),
+			ids: recordIds.describe('Task IDs'),
 			data: z
 				.looseObject({
 					outcome: z
@@ -3357,40 +3371,22 @@ export const ontraportEndpointInputSchemas = {
 			.optional(),
 	}),
 	'transactions.refund': z.strictObject({
-		ids: z
-			.array(identifier)
-			.min(1)
-			.describe('Transaction IDs from transactions.list'),
+		ids: recordIds.describe('Transaction IDs from transactions.list'),
 	}),
 	'transactions.rerun': z.strictObject({
-		ids: z
-			.array(identifier)
-			.min(1)
-			.describe('Transaction IDs from transactions.list'),
+		ids: recordIds.describe('Transaction IDs from transactions.list'),
 	}),
 	'transactions.rerunCommissions': z.strictObject({
-		ids: z
-			.array(identifier)
-			.min(1)
-			.describe('Transaction IDs from transactions.list'),
+		ids: recordIds.describe('Transaction IDs from transactions.list'),
 	}),
 	'transactions.resendInvoice': z.strictObject({
-		ids: z
-			.array(identifier)
-			.min(1)
-			.describe('Transaction IDs from transactions.list'),
+		ids: recordIds.describe('Transaction IDs from transactions.list'),
 	}),
 	'transactions.void': z.strictObject({
-		ids: z
-			.array(identifier)
-			.min(1)
-			.describe('Transaction IDs from transactions.list'),
+		ids: recordIds.describe('Transaction IDs from transactions.list'),
 	}),
 	'transactions.writeOff': z.strictObject({
-		ids: z
-			.array(identifier)
-			.min(1)
-			.describe('Transaction IDs from transactions.list'),
+		ids: recordIds.describe('Transaction IDs from transactions.list'),
 	}),
 	'transactions.sendToCollections': z.strictObject({ id: identifier }),
 	'transactions.markDeclined': z.strictObject({ id: identifier }),

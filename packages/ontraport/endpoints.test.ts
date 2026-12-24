@@ -239,6 +239,16 @@ describe('Ontraport behaviour', () => {
 		refuses('contacts.deleteMany', { performAll: 1, search: ' ' });
 		refuses('contacts.deleteMany', { performAll: 1, condition: [] });
 		refuses('contacts.deleteMany', { performAll: 1, condition: '[ ]' });
+		refuses('contacts.deleteMany', { performAll: 1, condition: [[]] });
+		// Ontraport reads the ID 0 as every record, so no list of IDs takes it.
+		const lists = wire.filter((c) => 'ids' in c.args);
+		expect(lists.length).toBeGreaterThan(30);
+		for (const { id, args } of lists) {
+			accepts(id, args);
+			for (const ids of ['0', [0], ['0'], '1,0', ',', ' ', [1, 0], '00', 0, []])
+				refuses(id, { ...args, ids });
+		}
+		accepts('contacts.deleteMany', { ids: '1, 2' });
 		accepts('contacts.deleteMany', { performAll: 1, search: '[]' });
 		accepts('contacts.deleteMany', { performAll: 1, search: 'test' });
 	});
