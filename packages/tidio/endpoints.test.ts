@@ -200,6 +200,22 @@ it('says a change was accepted when only its reply is unreadable', async () => {
 	}
 });
 
+it('takes a refusal that comes with HTTP 200 as a refusal', async () => {
+	for (const { id, args } of [reading, changing]) {
+		mock.mockResolvedValueOnce(
+			Response.json({
+				...{ errors: [{ code: 'api_access_disabled', message: 'private' }] },
+				success: false,
+			}),
+		);
+		const refused = call(id, args);
+		await expect(refused).rejects.toThrow(
+			/was not accepted|not allowed|refused/,
+		);
+		await expect(refused).rejects.not.toThrow('private');
+	}
+});
+
 it('takes any readable answer without an error as success where nothing useful comes back', async () => {
 	const { id, args } = wire.find((c) => c.id === 'contacts.update')!;
 	const answers = ['', '{}', 'true', '{"id":1,"errors":[]}'];

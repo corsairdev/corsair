@@ -107,7 +107,7 @@ function errorCode(data: unknown) {
 	return isRecord(first) ? word(first.code) : undefined;
 }
 
-/** A change without a result can still name an error next to HTTP 200. */
+// A refusal can come with HTTP 200.
 const failed = (data: unknown) =>
 	isRecord(data) &&
 	(data.success === false ||
@@ -226,7 +226,7 @@ export async function deliver(
 	const data = parse(text);
 	if (!response.ok)
 		throw refuse(response.status, errorCode(data), retryAfter(response));
-	if (route.empty && failed(data)) throw refuse(400, errorCode(data));
+	if (failed(data)) throw refuse(400, errorCode(data));
 	if (route.empty && (!text.trim() || data !== undefined)) return null;
 	if (data === undefined)
 		throw new Error(
