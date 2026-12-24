@@ -289,3 +289,22 @@ it('does not report success while the shared app webhook is still off', async ()
 	await contract.subscribe(ctx, shared);
 	expect(users[0]!.userSubscriptionState).toBe('ACTIVE');
 });
+it('renews a rejected token once for a whole setup', async () => {
+	vendor();
+	const api = jest.mocked(globalThis.fetch).getMockImplementation()!;
+	let rejected = 0;
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		if (new Headers(init?.headers).get('authorization') === 'Bearer dead') {
+			rejected++;
+			return Response.json({ int_err_code: 'InvalidToken' }, { status: 403 });
+		}
+		return api(input, init);
+	});
+	const refresh = jest.fn(async () => 'bound');
+	await contract.subscribe(
+		{ ...ctx, key: 'dead', _refreshAuth: refresh },
+		request,
+	);
+	expect(refresh).toHaveBeenCalledTimes(1);
+	expect(rejected).toBe(1);
+});

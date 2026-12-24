@@ -7,6 +7,7 @@ import { sendAuthorized } from './client';
 import { events } from './events';
 
 type Context = {
+	_refreshAuth?: () => Promise<string>;
 	key: string;
 	authType?: string;
 	keys?: {

@@ -252,8 +252,9 @@ export async function sendAuthorized(
 			(!subscription && operations[id].riskLevel === 'read')
 		)
 			throw error;
-		const fresh = await ctx._refreshAuth();
-		return send(fresh, id, args, subscription);
+		// Webhook setup sends several requests with this context.
+		ctx.key = await ctx._refreshAuth();
+		return send(ctx.key, id, args, subscription);
 	}
 }
 
