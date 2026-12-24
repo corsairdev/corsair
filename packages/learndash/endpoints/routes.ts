@@ -196,7 +196,8 @@ export const routes = {
 			'course',
 			'lesson',
 		],
-		description: 'List topics. Set course or lesson for one of them.',
+		description:
+			'List topics. Set course for one course, and lesson as well to narrow it down.',
 		riskLevel: 'read',
 		empty: false,
 		list: true,
@@ -282,7 +283,8 @@ export const routes = {
 			'lesson',
 			'topic',
 		],
-		description: 'List quizzes. Set course, lesson or topic for one of them.',
+		description:
+			'List quizzes. Set course for one course, and lesson or topic as well to narrow it down.',
 		riskLevel: 'read',
 		empty: false,
 		list: true,
@@ -321,7 +323,7 @@ export const routes = {
 		path: '/ldlms/v2/sfwd-quiz/{id}',
 		query: [],
 		description:
-			'Edit the title, text, image or categories of a quiz. Learners see a change to something already published. Settings stay as they are.',
+			'Edit the title, text or image of a quiz. Learners see a change to something already published. Settings stay as they are.',
 		riskLevel: 'write',
 		empty: false,
 		single: true,
@@ -405,7 +407,7 @@ export const routes = {
 		path: '/ldlms/v2/sfwd-question/{id}',
 		query: [],
 		description:
-			'Edit the title, text, image or categories of a quiz question. Learners see a change to something already published. Settings stay as they are.',
+			'Edit the title, text or image of a quiz question. Learners see a change to something already published. Settings stay as they are.',
 		riskLevel: 'write',
 		empty: false,
 		single: true,
@@ -521,7 +523,17 @@ export const routes = {
 		path: '/ldlms/v2/sfwd-courses/{id}/steps',
 		query: ['type'],
 		description:
-			'Get the outline of a course: its lessons, topics and quizzes in order.',
+			'Get the outline of a course in the order learners see it: lessons, the topics and quizzes in each, and the quizzes at the end.',
+		riskLevel: 'read',
+		empty: false,
+		outline: true,
+	},
+	'courses.listSteps': {
+		method: 'GET',
+		path: '/ldlms/v2/sfwd-courses/{id}/steps',
+		query: ['type'],
+		description:
+			'See the steps of a course another way: as one ordered list, by type, or with the parents of each step.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -530,9 +542,10 @@ export const routes = {
 		path: '/ldlms/v2/sfwd-courses/{id}/steps',
 		query: [],
 		description:
-			'Set the whole outline of a course. Any lesson, topic or quiz you leave out drops out of the course. Keys are IDs.',
+			'Set the whole outline of a course, in order. Any lesson, topic or quiz you leave out drops out of the course, so read courses.getSteps right before and change that.',
 		riskLevel: 'destructive',
 		empty: false,
+		outline: true,
 	},
 	'courses.listUsers': {
 		method: 'GET',

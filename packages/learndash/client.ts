@@ -1,7 +1,8 @@
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
+import { keepOrder, readOutline, writeOutline } from './outline';
 
-// The site root, from whatever page of the site a person pasted.
+// The site root, from the home page or any admin page. A post's address can't be told from a folder.
 function siteRoot(value: string) {
 	const invalid = new Error(
 		'Use the address of your WordPress site, starting with https.',
@@ -76,7 +77,12 @@ export async function send(
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
-	const body = args.body === undefined ? undefined : JSON.stringify(args.body);
+	const body =
+		args.body === undefined
+			? undefined
+			: 'outline' in route
+				? writeOutline(args.body as Parameters<typeof writeOutline>[0])
+				: JSON.stringify(args.body);
 	const run = async (): Promise<unknown> => {
 		// WordPress shows the password in groups of four and ignores the spaces.
 		const password = key.replaceAll(' ', '');
@@ -118,7 +124,9 @@ export async function send(
 				if (res.ok) throw error;
 				return '';
 			});
-			const data = text.trim() ? parseJson(text) : undefined;
+			const data = text.trim()
+				? parseJson('outline' in route ? keepOrder(text) : text)
+				: undefined;
 			const info = errorInfo(data);
 
 			if (!res.ok || info.failed) {
@@ -175,9 +183,10 @@ export async function send(
 					{ retryAfter: retryAfter(res) },
 				);
 			}
-			if (route.empty && data === undefined) return null;
+			if (route.empty && !text.trim()) return null;
 			if (data === undefined) throw new Error();
 
+			if ('outline' in route) return readOutline(data);
 			// WordPress keeps the totals of a list in its headers.
 			if ('list' in route) {
 				if (!Array.isArray(data)) throw new Error();

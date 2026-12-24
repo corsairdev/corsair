@@ -46,34 +46,38 @@ function intercept() {
 }
 it('covers each registered operation once', () =>
 	expect(wire.map((t) => t.id).sort()).toEqual(Object.keys(schemas).sort()));
-it.each(wire)('$id sends the documented request', async (t) => {
-	const mock = intercept();
-	mock.mockResolvedValueOnce(
-		t.response === null
-			? new Response(null, { status: t.status })
-			: Response.json(t.response, { status: t.status }),
-	);
-	const result = await call(t.id, t.args);
-	expect(result).toEqual(
-		'list' in routes[t.id] ? { items: t.response } : t.response,
-	);
-	expect(endpointMeta[t.id].riskLevel).toBe(t.risk);
-	const [url, init] = mock.mock.calls.at(-1)!;
-	expect(String(url)).toBe(t.url);
-	expect(init).toMatchObject({ method: t.method, redirect: 'manual' });
-	const headers = new Headers(init?.headers);
-	expect(headers.get('accept')).toBe('application/json');
-	expect(headers.get('content-type')).toBe(
-		t.args.body === undefined ? null : 'application/json',
-	);
-	expect(headers.get('authorization')).toBe(
-		'Basic ' +
-			Buffer.from('course.admin@example.org:abcdEFGH1234').toString('base64'),
-	);
-	expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-		t.args.body,
-	);
-});
+// The outline has its own test, because the wire format differs from what callers see.
+it.each(wire.filter((t) => !('outline' in routes[t.id])))(
+	'$id sends the documented request',
+	async (t) => {
+		const mock = intercept();
+		mock.mockResolvedValueOnce(
+			t.response === null
+				? new Response(null, { status: t.status })
+				: Response.json(t.response, { status: t.status }),
+		);
+		const result = await call(t.id, t.args);
+		expect(result).toEqual(
+			'list' in routes[t.id] ? { items: t.response } : t.response,
+		);
+		expect(endpointMeta[t.id].riskLevel).toBe(t.risk);
+		const [url, init] = mock.mock.calls.at(-1)!;
+		expect(String(url)).toBe(t.url);
+		expect(init).toMatchObject({ method: t.method, redirect: 'manual' });
+		const headers = new Headers(init?.headers);
+		expect(headers.get('accept')).toBe('application/json');
+		expect(headers.get('content-type')).toBe(
+			t.args.body === undefined ? null : 'application/json',
+		);
+		expect(headers.get('authorization')).toBe(
+			'Basic ' +
+				Buffer.from('course.admin@example.org:abcdEFGH1234').toString('base64'),
+		);
+		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+			t.args.body,
+		);
+	},
+);
 const first = wire.find((t) => t.id === 'account.get')!;
 it('does not turn malformed lists into empty accounts', async () => {
 	const mock = intercept();
@@ -143,7 +147,7 @@ it('honors stored fields and permits per-field fallback only in confirmed defaul
 	}
 });
 
-it('finds the site from any page a person pastes, and only trusts https', async () => {
+it('finds the site from the home page or an admin page, and only trusts https', async () => {
 	const plain = wire.find((t) => t.id === 'courses.list')!;
 	for (const [site, root] of [
 		['https://school.example.org/', 'https://school.example.org'],
@@ -285,33 +289,49 @@ it('keeps publishing, prices and access out of the plain writes', async () => {
 		}).success,
 	).toBe(false);
 });
-it('saves back the outline and raw text it read', async () => {
-	const steps = {
-		'sfwd-lessons': {
-			'2': {
-				'sfwd-topic': { '4': { 'sfwd-quiz': { '5': {} } } },
-				'sfwd-quiz': {},
+it('keeps the lesson order, which JavaScript would sort by ID', async () => {
+	// Every shape the reference documents: maps, ID lists and PHP's empty arrays.
+	const reply =
+		'{"sfwd-lessons":{"20":{"sfwd-topic":{"9":{"sfwd-quiz":[7,5]},"4":{"sfwd-quiz":[]}},"sfwd-quiz":[]},"10":{"sfwd-topic":[],"sfwd-quiz":[8]}},"sfwd-quiz":{"6":[],"3":[]}}';
+	const mock = intercept();
+	const json = () =>
+		new Response(reply, { headers: { 'Content-Type': 'application/json' } });
+	mock.mockResolvedValueOnce(json()).mockResolvedValueOnce(json());
+	const got = await app.learndash.api.courses.getSteps({ id: 1 });
+	expect(got).toEqual({
+		lessons: [
+			{
+				id: 20,
+				topics: [
+					{ id: 9, quizzes: [7, 5] },
+					{ id: 4, quizzes: [] },
+				],
+				quizzes: [],
 			},
-		},
-		'sfwd-quiz': { '6': {} },
-	};
+			{ id: 10, topics: [], quizzes: [8] },
+		],
+		quizzes: [6, 3],
+	});
+	expect(
+		await app.learndash.api.courses.setSteps({ id: 1, body: got }),
+	).toEqual(got);
+	const [url, init] = mock.mock.calls.at(-1)!;
+	expect(String(url)).toBe(
+		'https://school.example.org/wp-json/ldlms/v2/sfwd-courses/1/steps',
+	);
+	expect(init?.method).toBe('PUT');
+	expect(init?.body).toBe(
+		'{"sfwd-lessons":{"20":{"sfwd-topic":{"9":{"sfwd-quiz":{"7":{},"5":{}}},"4":{"sfwd-quiz":{}}},"sfwd-quiz":{}},"10":{"sfwd-topic":{},"sfwd-quiz":{"8":{}}}},"sfwd-quiz":{"6":{},"3":{}}}',
+	);
+});
+it('saves back the raw text it read', async () => {
 	const raw = '<p>Your code is 123456</p>[learndash_login token="abc"]';
 	const mock = intercept();
 	mock
-		.mockResolvedValueOnce(Response.json(steps))
-		.mockResolvedValueOnce(Response.json(steps))
 		.mockResolvedValueOnce(
 			Response.json({ id: 1, content: { raw, rendered: '<p>x</p>' } }),
 		)
 		.mockResolvedValueOnce(Response.json({ id: 1 }));
-	const got = await app.learndash.api.courses.getSteps({ id: 1, type: 'h' });
-	await app.learndash.api.courses.setSteps({
-		id: 1,
-		body: got as Parameters<
-			typeof app.learndash.api.courses.setSteps
-		>[0]['body'],
-	});
-	expect(JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))).toEqual(steps);
 	const course = await app.learndash.api.courses.get({
 		id: 1,
 		context: 'edit',

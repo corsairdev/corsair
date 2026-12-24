@@ -32,8 +32,6 @@ const result = z.looseObject({
 	group_id: value,
 	user_id: value,
 });
-// Post IDs are the keys of the outline, and each holds the steps inside it.
-const quizzes = z.record(z.string().regex(/^\d+$/), z.strictObject({}));
 const course = z.looseObject({
 	id: identifier,
 	date: value,
@@ -465,17 +463,17 @@ const quizProgress = z.looseObject({
 	points_total: value,
 	statistic: value,
 });
-const topics = z.record(
-	z.string().regex(/^\d+$/),
-	z.strictObject({ 'sfwd-quiz': quizzes.optional() }),
-);
-const lessons = z.record(
-	z.string().regex(/^\d+$/),
-	z.strictObject({
-		'sfwd-topic': topics.optional(),
-		'sfwd-quiz': quizzes.optional(),
-	}),
-);
+const step = z.number().int().positive();
+const outline = z.object({
+	lessons: z.array(
+		z.object({
+			id: step,
+			topics: z.array(z.object({ id: step, quizzes: z.array(step) })),
+			quizzes: z.array(step),
+		}),
+	),
+	quizzes: z.array(step),
+});
 const userCourse = z.looseObject({
 	id: identifier,
 	date: value,
@@ -3997,20 +3995,36 @@ export const learndashEndpointInputSchemas = {
 	'courses.getSteps': z.strictObject({
 		id: segment,
 		type: z
-			.enum(['h', 't', 'r', 'l', 'co', 'legacy', 'sections', 'all'])
-			.optional()
+			.literal('h')
+			.default('h')
 			.describe(
-				'h is the nested outline that courses.setSteps takes. t lists steps by type, l in order.',
+				'The nested outline. Use courses.listSteps for the other views.',
+			),
+	}),
+	'courses.listSteps': z.strictObject({
+		id: segment,
+		type: z
+			.enum(['l', 'co', 't', 'r', 'sections'])
+			.describe(
+				'l is every step in order, co the order to complete them in, t the steps by type, r the parents of each step, sections the section headings.',
 			),
 	}),
 	'courses.setSteps': z.strictObject({
 		id: segment,
-		body: z
-			.strictObject({
-				'sfwd-lessons': lessons.optional(),
-				'sfwd-quiz': quizzes.optional(),
-			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		body: z.strictObject({
+			lessons: z.array(
+				z.strictObject({
+					id: step,
+					topics: z
+						.array(
+							z.strictObject({ id: step, quizzes: z.array(step).optional() }),
+						)
+						.optional(),
+					quizzes: z.array(step).optional(),
+				}),
+			),
+			quizzes: z.array(step).describe('Quizzes at the end of the course.'),
+		}),
 	}),
 	'courses.listUsers': z.strictObject({
 		id: segment,
@@ -5010,8 +5024,9 @@ export const learndashEndpointOutputSchemas = {
 		group,
 		z.looseObject({ deleted: z.boolean(), previous: group.nullish() }),
 	]),
-	'courses.getSteps': z.json(),
-	'courses.setSteps': z.json(),
+	'courses.getSteps': outline,
+	'courses.listSteps': z.json(),
+	'courses.setSteps': outline,
 	'courses.listUsers': page(user),
 	'courses.addUsers': z.union([z.array(result), z.strictObject({})]),
 	'courses.removeUsers': z.union([z.array(result), z.strictObject({})]),

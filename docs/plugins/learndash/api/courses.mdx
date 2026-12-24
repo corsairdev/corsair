@@ -1,7 +1,7 @@
 ---
 title: "LearnDash API: Courses"
 sidebarTitle: "Courses"
-description: "LearnDash API reference for Courses: 16 `learndash.api.*` operations with input and output types."
+description: "LearnDash API reference for Courses: 17 `learndash.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -556,7 +556,7 @@ await corsair.learndash.api.courses.get({ id: 101, context: 'edit' });
 
 `courses.getSteps`
 
-Get the outline of a course: its lessons, topics and quizzes in order.
+Get the outline of a course in the order learners see it: lessons, the topics and quizzes in each, and the quizzes at the end.
 
 **Risk:** `read`
 
@@ -569,11 +569,33 @@ await corsair.learndash.api.courses.getSteps({ id: 101, type: 'h' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
-| `type` | `h \| t \| r \| l \| co \| legacy \| sections \| all` | No | h is the nested outline that courses.setSteps takes. t lists steps by type, l in order. |
+| `type` | `h` | No | The nested outline. Use courses.listSteps for the other views. Defaults to "h". |
 
 
 
-**Output:** `JsonValue`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lessons` | `object[]` | Yes | — |
+| `quizzes` | `number[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lessons full type">
+
+```text
+{
+  id: number,
+  topics: {
+    id: number,
+    quizzes: number[]
+  }[],
+  quizzes: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -918,6 +940,32 @@ await corsair.learndash.api.courses.listPrerequisites({ id: 101, per_page: 25 })
 
 ---
 
+## listSteps
+
+`courses.listSteps`
+
+See the steps of a course another way: as one ordered list, by type, or with the parents of each step.
+
+**Risk:** `read`
+
+```ts
+await corsair.learndash.api.courses.listSteps({ id: 101, type: 'l' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `l \| co \| t \| r \| sections` | Yes | l is every step in order, co the order to complete them in, t the steps by type, r the parents of each step, sections the section headings. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
 ## listUsers
 
 `courses.listUsers`
@@ -1229,7 +1277,7 @@ await corsair.learndash.api.courses.removeUsers({
 
 `courses.setSteps`
 
-Set the whole outline of a course. Any lesson, topic or quiz you leave out drops out of the course. Keys are IDs.
+Set the whole outline of a course, in order. Any lesson, topic or quiz you leave out drops out of the course, so read courses.getSteps right before and change that.
 
 **Risk:** `destructive`
 
@@ -1237,19 +1285,19 @@ Set the whole outline of a course. Any lesson, topic or quiz you leave out drops
 await corsair.learndash.api.courses.setSteps({
 	id: 101,
 	body: {
-		'sfwd-lessons': {
-			201: {
-				'sfwd-topic': {
-					211: {
-						'sfwd-quiz': {},
-					},
-				},
-				'sfwd-quiz': {},
-			},
-		},
-		'sfwd-quiz': {
-			301: {},
-		},
+		lessons: [{
+			id: 220,
+			topics: [{
+				id: 211,
+				quizzes: [],
+			}],
+			quizzes: [],
+		}, {
+			id: 201,
+			topics: [],
+			quizzes: [305],
+		}],
+		quizzes: [301],
 	},
 });
 ```
@@ -1266,16 +1314,15 @@ await corsair.learndash.api.courses.setSteps({
 
 ```text
 {
-  sfwd-lessons?: Record<string, {
-    sfwd-topic?: Record<string, {
-      sfwd-quiz?: Record<string, {
-      }>
-    }>,
-    sfwd-quiz?: Record<string, {
-    }>
-  }>,
-  sfwd-quiz?: Record<string, {
-  }>
+  lessons: {
+    id: number,
+    topics?: {
+      id: number,
+      quizzes?: number[]
+    }[],
+    quizzes?: number[]
+  }[],
+  quizzes: number[]
 }
 ```
 </Accordion>
@@ -1283,7 +1330,29 @@ await corsair.learndash.api.courses.setSteps({
 
 
 
-**Output:** `JsonValue`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lessons` | `object[]` | Yes | — |
+| `quizzes` | `number[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lessons full type">
+
+```text
+{
+  id: number,
+  topics: {
+    id: number,
+    quizzes: number[]
+  }[],
+  quizzes: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---

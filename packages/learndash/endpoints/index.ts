@@ -62,6 +62,7 @@ export const endpoints = {
 		update: operation('courses.update'),
 		remove: operation('courses.remove'),
 		getSteps: operation('courses.getSteps'),
+		listSteps: operation('courses.listSteps'),
 		setSteps: operation('courses.setSteps'),
 		listUsers: operation('courses.listUsers'),
 		addUsers: operation('courses.addUsers'),
