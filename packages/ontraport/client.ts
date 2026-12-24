@@ -91,13 +91,12 @@ function reason(status: number) {
 	switch (status) {
 		case 403:
 			return 'denied access. The API key may lack this permission';
-		case 400:
 		case 422:
+			return 'could not use a field. Ontraport mostly says this about an invalid email address';
+		case 400:
 			return 'rejected the request fields';
 		case 401:
 			return 'could not authenticate the account';
-		case 403:
-			return 'denied access';
 		case 404:
 			return 'could not find the record';
 		case 409:

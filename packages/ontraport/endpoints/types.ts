@@ -1678,61 +1678,61 @@ export const ontraportEndpointInputSchemas = {
 		n_lead_source: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The lead source for the first tracking URL the contact arrived from. This field accepts the lead source name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The lead source for the first tracking URL the contact arrived from. This field accepts the lead source name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		n_content: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The content for the first tracking URL the contact arrived from. This field accepts the content name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The content for the first tracking URL the contact arrived from. This field accepts the content name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		n_medium: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The medium for the first tracking URL the contact arrived from. This field accepts the medium name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The medium for the first tracking URL the contact arrived from. This field accepts the medium name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		n_campaign: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The tracking campaign for the first tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The tracking campaign for the first tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		n_term: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The term for the first tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The term for the first tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		l_lead_source: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The lead source for the last tracking URL the contact arrived from. This field accepts the lead source name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The lead source for the last tracking URL the contact arrived from. This field accepts the lead source name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		l_content: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The content for the last tracking URL the contact arrived from. This field accepts the content name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The content for the last tracking URL the contact arrived from. This field accepts the content name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		l_medium: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The medium for the last tracking URL the contact arrived from. This field accepts the medium name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The medium for the last tracking URL the contact arrived from. This field accepts the medium name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		l_campaign: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The tracking campaign for the last tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The tracking campaign for the last tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		l_term: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The term for the last tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The term for the last tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		use_utm_names: z
@@ -1762,7 +1762,7 @@ export const ontraportEndpointInputSchemas = {
 			id: identifier.optional(),
 			unique_id: identifier
 				.describe(
-					"A unique identifier for the contact. This field is system generated and can't be updated. If the unique_id sent matches a contact in the account, that contact's data will be updated. Either id or unique_id are required.",
+					"A unique identifier for the contact. This field is system generated and can't be updated. If the unique_id sent matches a contact in the account, that contact's data will be updated. Either id or unique_id are required. If both are sent, unique_id will be ignored.",
 				)
 				.optional(),
 			firstname: z.string().describe("The contact's first name.").optional(),
@@ -1843,61 +1843,61 @@ export const ontraportEndpointInputSchemas = {
 			n_lead_source: z
 				.union([z.string(), z.number()])
 				.describe(
-					'The lead source for the first tracking URL the contact arrived from. This field accepts the lead source name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+					'The lead source for the first tracking URL the contact arrived from. This field accepts the lead source name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 				)
 				.optional(),
 			n_content: z
 				.union([z.string(), z.number()])
 				.describe(
-					'The content for the first tracking URL the contact arrived from. This field accepts the content name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+					'The content for the first tracking URL the contact arrived from. This field accepts the content name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 				)
 				.optional(),
 			n_medium: z
 				.union([z.string(), z.number()])
 				.describe(
-					'The medium for the first tracking URL the contact arrived from. This field accepts the medium name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+					'The medium for the first tracking URL the contact arrived from. This field accepts the medium name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 				)
 				.optional(),
 			n_campaign: z
 				.union([z.string(), z.number()])
 				.describe(
-					'The tracking campaign for the first tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+					'The tracking campaign for the first tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 				)
 				.optional(),
 			n_term: z
 				.union([z.string(), z.number()])
 				.describe(
-					'The term for the first tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+					'The term for the first tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 				)
 				.optional(),
 			l_lead_source: z
 				.union([z.string(), z.number()])
 				.describe(
-					'The lead source for the last tracking URL the contact arrived from. This field accepts the lead source name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+					'The lead source for the last tracking URL the contact arrived from. This field accepts the lead source name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 				)
 				.optional(),
 			l_content: z
 				.union([z.string(), z.number()])
 				.describe(
-					'The content for the last tracking URL the contact arrived from. This field accepts the content name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+					'The content for the last tracking URL the contact arrived from. This field accepts the content name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 				)
 				.optional(),
 			l_medium: z
 				.union([z.string(), z.number()])
 				.describe(
-					'The medium for the last tracking URL the contact arrived from. This field accepts the medium name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+					'The medium for the last tracking URL the contact arrived from. This field accepts the medium name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 				)
 				.optional(),
 			l_campaign: z
 				.union([z.string(), z.number()])
 				.describe(
-					'The tracking campaign for the last tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+					'The tracking campaign for the last tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 				)
 				.optional(),
 			l_term: z
 				.union([z.string(), z.number()])
 				.describe(
-					'The term for the last tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+					'The term for the last tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 				)
 				.optional(),
 			use_utm_names: z
@@ -2012,55 +2012,55 @@ export const ontraportEndpointInputSchemas = {
 		n_content: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The content for the first tracking URL the contact arrived from. This field accepts the content name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The content for the first tracking URL the contact arrived from. This field accepts the content name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		n_medium: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The medium for the first tracking URL the contact arrived from. This field accepts the medium name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The medium for the first tracking URL the contact arrived from. This field accepts the medium name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		n_campaign: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The tracking campaign for the first tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The tracking campaign for the first tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		n_term: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The term for the first tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The term for the first tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		l_lead_source: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The lead source for the last tracking URL the contact arrived from. This field accepts the lead source name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The lead source for the last tracking URL the contact arrived from. This field accepts the lead source name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		l_content: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The content for the last tracking URL the contact arrived from. This field accepts the content name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The content for the last tracking URL the contact arrived from. This field accepts the content name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		l_medium: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The medium for the last tracking URL the contact arrived from. This field accepts the medium name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The medium for the last tracking URL the contact arrived from. This field accepts the medium name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		l_campaign: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The tracking campaign for the last tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The tracking campaign for the last tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		l_term: z
 			.union([z.string(), z.number()])
 			.describe(
-				'The term for the last tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false.',
+				'The term for the last tracking URL the contact arrived from. This field accepts the tracking campaign name if use_utm_names has a value of true, and ID if it is not passed or has a value of false. Utm variables passed by name will be created if they do not exist.',
 			)
 			.optional(),
 		use_utm_names: z
@@ -2636,7 +2636,7 @@ export const ontraportEndpointInputSchemas = {
 			.number()
 			.int()
 			.describe(
-				'A binary integer flag indicating whether or not this message is transactional email. Values are mapped as follows: 0 => false 1 => true Transactional email is NOT marketing email.',
+				'A binary integer flag indicating whether or not this message is transactional email. Values are mapped as follows: 0 => false 1 => true Transactional email is NOT marketing email. When you set this flag to 1, the email will be sent even if a contact has already unsubscribed.',
 			)
 			.optional(),
 		subject: z.string().describe('The email subject line.').optional(),
@@ -2732,7 +2732,7 @@ export const ontraportEndpointInputSchemas = {
 			.number()
 			.int()
 			.describe(
-				'A binary integer flag indicating whether or not this message is transactional email. Values are mapped as follows: 0 => false 1 => true Transactional email is NOT marketing email.',
+				'A binary integer flag indicating whether or not this message is transactional email. Values are mapped as follows: 0 => false 1 => true Transactional email is NOT marketing email. When you set this flag to 1, the email will be sent even if a contact has already unsubscribed.',
 			)
 			.optional(),
 		subject: z.string().describe('The email subject line.').optional(),

@@ -114,7 +114,7 @@ export const routes = {
 		path: '/objects',
 		riskLevel: 'destructive',
 		description:
-			'Create a record of any object type, even if one like it exists. It can be a rule, message or price too, so it asks for approval. Use the operations of that type, or customObjects, where they exist.',
+			"Create a record of any object type, even if one like it exists. It can be a rule, message or price too, so it asks for approval. Use the operations of that type, or customObjects, where they exist. The account's automations may message the customer.",
 		query: [],
 		spread: 'fields',
 		contentType: 'application/json',
@@ -124,7 +124,7 @@ export const routes = {
 		path: '/objects',
 		riskLevel: 'destructive',
 		description:
-			'Change fields of a record of any object type, found by id or unique_id. Fields you leave out stay. It can be a rule, message or price too, so it asks for approval. Use the operations of that type, or customObjects, where they exist.',
+			"Change fields of a record of any object type, found by id or unique_id. Fields you leave out stay. It can be a rule, message or price too, so it asks for approval. Use the operations of that type, or customObjects, where they exist. The account's automations may message the customer.",
 		query: [],
 		spread: 'fields',
 		contentType: 'application/json',
@@ -134,7 +134,7 @@ export const routes = {
 		path: '/objects/saveorupdate',
 		riskLevel: 'destructive',
 		description:
-			'Update a record of any object type that matches a unique field such as email, or create it. It can be a rule, message or price too, so it asks for approval. Use the operations of that type, or customObjects, where they exist.',
+			"Update a record of any object type that matches a unique field such as email, or create it. It can be a rule, message or price too, so it asks for approval. Use the operations of that type, or customObjects, where they exist. The account's automations may message the customer.",
 		query: [],
 		spread: 'fields',
 		contentType: 'application/x-www-form-urlencoded',
@@ -144,7 +144,7 @@ export const routes = {
 		path: '/objects',
 		riskLevel: 'write',
 		description:
-			'Create a custom object record, even if one like it exists. It can start automations that send messages.',
+			"Create a custom object record, even if one like it exists. It can start automations that send messages. The account's automations may message the customer.",
 		query: [],
 		spread: 'fields',
 		contentType: 'application/json',
@@ -154,7 +154,7 @@ export const routes = {
 		path: '/objects',
 		riskLevel: 'write',
 		description:
-			'Change fields of a custom object record, found by id or unique_id. Fields you leave out stay. It can start automations that send messages.',
+			"Change fields of a custom object record, found by id or unique_id. Fields you leave out stay. It can start automations that send messages. The account's automations may message the customer.",
 		query: [],
 		spread: 'fields',
 		contentType: 'application/json',
@@ -164,7 +164,7 @@ export const routes = {
 		path: '/objects/saveorupdate',
 		riskLevel: 'write',
 		description:
-			'Update a custom object record that matches a unique field such as email, or create it. It can start automations that send messages.',
+			"Update a custom object record that matches a unique field such as email, or create it. It can start automations that send messages. The account's automations may message the customer.",
 		query: [],
 		spread: 'fields',
 		contentType: 'application/x-www-form-urlencoded',
@@ -1165,7 +1165,7 @@ export const routes = {
 		path: '/Contacts',
 		riskLevel: 'write',
 		description:
-			'Create a contact, even if the email address is already in use. contacts.saveOrUpdate avoids duplicates. It can start automations that send messages.',
+			"Create a contact, even if the email address is already in use. contacts.saveOrUpdate avoids duplicates. The account's automations may message the customer.",
 		query: [],
 		spread: 'custom_fields',
 		contentType: 'application/x-www-form-urlencoded',
@@ -1175,7 +1175,7 @@ export const routes = {
 		path: '/Contacts',
 		riskLevel: 'write',
 		description:
-			'Change fields of a contact, found by id or unique_id. Fields you leave out stay. It can start automations that send messages.',
+			"Change fields of a contact, found by id or unique_id. Fields you leave out stay. The account's automations may message the customer.",
 		query: [],
 		spread: 'custom_fields',
 		contentType: 'application/x-www-form-urlencoded',
@@ -1185,7 +1185,7 @@ export const routes = {
 		path: '/Contacts/saveorupdate',
 		riskLevel: 'write',
 		description:
-			'Update the contact with this email address, or create it. Empty text overwrites the saved value. It can start automations that send messages.',
+			"Update the contact with this email address, or create it. Empty text overwrites the saved value. The account's automations may message the customer.",
 		query: [],
 		spread: 'custom_fields',
 		contentType: 'application/x-www-form-urlencoded',
@@ -1806,7 +1806,7 @@ export const routes = {
 		path: '/Tasks',
 		riskLevel: 'write',
 		description:
-			"Change a task's owner, due date or status: 0 pending, 1 complete, 2 cancelled.",
+			"Change a task's owner, due date or status: 0 pending, 1 complete, 2 cancelled. The account's automations may message the customer.",
 		query: [],
 		contentType: 'application/x-www-form-urlencoded',
 	},
@@ -1834,7 +1834,7 @@ export const routes = {
 		path: '/task/complete',
 		riskLevel: 'write',
 		description:
-			"Complete tasks, with an outcome and a follow-up task if you like. An outcome can start automations. data can also set the record's fields, as task_form_<field>.",
+			"Complete tasks, with an outcome and a follow-up task if you like. An outcome can start automations. data can also set the record's fields, as task_form_<field>. The account's automations may message the customer.",
 		query: [],
 		empty: true,
 		contentType: 'application/json',
@@ -1871,7 +1871,7 @@ export const routes = {
 		path: '/transaction/processManual',
 		riskLevel: 'destructive',
 		description:
-			"Charge a contact's saved card, or a card token, for products now. A coupon code goes in offer.coupon. result_code 1 in the reply means it worked. A declined charge can open an order that is retried.",
+			"Charge a contact's saved card, or a card token, for products now. A coupon code goes in offer.coupon. result_code 1 in the reply means it worked. A declined charge can open an order that is retried. The account's automations may message the customer.",
 		query: [],
 		fixed: { chargeNow: 'chargeNow' },
 		contentType: 'application/json',
@@ -1881,7 +1881,7 @@ export const routes = {
 		path: '/transaction/processManual',
 		riskLevel: 'destructive',
 		description:
-			'Record a payment that was taken elsewhere, without charging anyone. An invoice can go to the contact unless invoice_template is -1.',
+			"Record a payment that was taken elsewhere, without charging anyone. An invoice can go to the contact unless invoice_template is -1. The account's automations may message the customer.",
 		query: [],
 		fixed: { chargeNow: 'chargeLog' },
 		contentType: 'application/json',
@@ -1891,7 +1891,7 @@ export const routes = {
 		path: '/transaction/requestPayment',
 		riskLevel: 'destructive',
 		description:
-			'Create an invoice for a contact. send_invoice true emails it with a payment page.',
+			"Create an invoice for a contact. send_invoice true emails it with a payment page. The account's automations may message the customer.",
 		query: [],
 		fixed: { chargeNow: 'requestPayment' },
 		contentType: 'application/json',
@@ -1901,7 +1901,7 @@ export const routes = {
 		path: '/transaction/payInvoice',
 		riskLevel: 'destructive',
 		description:
-			"Pay an open invoice with a contact's saved card, the default one unless cc_id is sent, or with a card token.",
+			"Pay an open invoice with a contact's saved card, the default one unless cc_id is sent, or with a card token. The account's automations may message the customer.",
 		query: [],
 		contentType: 'application/json',
 	},
@@ -1909,7 +1909,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/transaction/refund',
 		riskLevel: 'destructive',
-		description: 'Refund transactions to the customer.',
+		description:
+			"Refund transactions to the customer. The account's automations may message the customer.",
 		query: [],
 		empty: true,
 		contentType: 'application/json',
@@ -1919,7 +1920,7 @@ export const routes = {
 		path: '/transaction/rerun',
 		riskLevel: 'destructive',
 		description:
-			'Charge transactions again, for example after a declined card.',
+			"Charge transactions again, for example after a declined card. The account's automations may message the customer.",
 		query: [],
 		empty: true,
 		contentType: 'application/json',
@@ -1946,7 +1947,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/transaction/void',
 		riskLevel: 'destructive',
-		description: 'Void transactions that have not settled yet.',
+		description:
+			"Void transactions that have not settled yet. The account's automations may message the customer.",
 		query: [],
 		empty: true,
 		contentType: 'application/json',
@@ -1955,7 +1957,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/transaction/writeOff',
 		riskLevel: 'destructive',
-		description: 'Write off transactions you no longer expect to be paid.',
+		description:
+			"Write off transactions you no longer expect to be paid. The account's automations may message the customer.",
 		query: [],
 		empty: true,
 		contentType: 'application/json',
@@ -1964,7 +1967,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/transaction/convertToCollections',
 		riskLevel: 'destructive',
-		description: 'Mark a transaction as in collections.',
+		description:
+			"Mark a transaction as in collections. The account's automations may message the customer.",
 		query: [],
 		empty: true,
 		contentType: 'application/x-www-form-urlencoded',
@@ -1973,7 +1977,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/transaction/convertToDecline',
 		riskLevel: 'destructive',
-		description: 'Mark a transaction as declined.',
+		description:
+			"Mark a transaction as declined. The account's automations may message the customer.",
 		query: [],
 		empty: true,
 		contentType: 'application/x-www-form-urlencoded',
@@ -1983,7 +1988,7 @@ export const routes = {
 		path: '/transaction/markPaid',
 		riskLevel: 'destructive',
 		description:
-			'Mark a transaction as paid, without charging anyone. type: 0 card, 1 bank transfer, 2 card offline, 3 check, 4 other.',
+			"Mark a transaction as paid, without charging anyone. type: 0 card, 1 bank transfer, 2 card offline, 3 check, 4 other. The account's automations may message the customer.",
 		query: [],
 		empty: true,
 		contentType: 'application/x-www-form-urlencoded',
@@ -2008,7 +2013,7 @@ export const routes = {
 		path: '/transaction/order',
 		riskLevel: 'destructive',
 		description:
-			"Replace an open order's products, price or card. The next recurring charges use it.",
+			"Replace an open order's products, price or card. The next recurring charges use it. The account's automations may message the customer.",
 		query: [],
 		contentType: 'application/json',
 	},
