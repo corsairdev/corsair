@@ -213,6 +213,22 @@ function tidy(value: unknown): unknown {
 	);
 }
 
+/** The path of an error in the tidied reply. */
+function where(path: unknown, list: boolean) {
+	if (!Array.isArray(path)) return;
+	const parts = path
+		.slice(1)
+		.flatMap((part, i, all) =>
+			part === 'edges'
+				? ['nodes']
+				: part === 'node' && all[i - 2] === 'edges'
+					? []
+					: [part],
+		);
+	const text = [...(list ? ['items'] : []), ...parts].join('.');
+	return parts.length && /^[\w.]{1,200}$/.test(text) ? text : undefined;
+}
+
 /** What the reply holds for this operation, or the refusal in words. */
 function result(id: Id, document: Document, reply: unknown) {
 	const { data, errors } = Object(reply);
@@ -236,14 +252,17 @@ function result(id: Id, document: Document, reply: unknown) {
 	const tidied = tidy(value);
 	const plain = Array.isArray(tidied) ? { items: tidied } : tidied;
 	// Parts this account may not see come back empty, with the reason beside them.
-	const unreadable = refused
-		? errors
-				.map((error) => Object(error).path)
-				.filter(Array.isArray)
-				.map((path) => path.slice(1).join('.'))
-				.filter((path) => /^[\w.]{1,200}$/.test(path))
-				.slice(0, 20)
-		: [];
+	const named = new Set<string>();
+	let unnamed = 0;
+	for (const error of refused ? errors : []) {
+		const path = where(Object(error).path, Array.isArray(tidied));
+		if (path && named.size < 50) named.add(path);
+		else if (!path || !named.has(path)) unnamed++;
+	}
+	const unreadable = [
+		...named,
+		...(unnamed ? [`${unnamed} more that are not named here`] : []),
+	];
 	return unreadable.length ? { ...Object(plain), unreadable } : plain;
 }
 
@@ -266,33 +285,47 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				contentLength: upload.bytes.byteLength,
 			}
 		: args;
+	const numbered = Object.fromEntries(
+		Object.entries(values).map(([name, value]) => [
+			name,
+			document.integers?.includes(name) && value !== undefined
+				? Array.isArray(value)
+					? value.map(Number)
+					: Number(value)
+				: value,
+		]),
+	);
 	const written = document.inline ? pairs(values, document.inline) : '';
 	const body = document.inline
 		? { query: document.query.replace('$args', () => written) }
 		: {
 				query: document.query,
-				variables: document.input ? { input: values } : values,
+				variables: document.input ? { input: numbered } : numbered,
 			};
-	const ask = (token: string) =>
-		run(
+	// Pipefy also refuses a token inside a reply with status 200, so both are read here.
+	const ask = async (token: string) =>
+		result(
 			id,
-			{ ...routes[id], body: 'json', whole: true },
-			{
-				base: 'https://api.pipefy.com',
-				headers: { Authorization: `Bearer ${token}` },
-				secrets: [key, clientId, token],
-			},
-			{ body },
-			problem,
+			document,
+			await run(
+				id,
+				{ ...routes[id], body: 'json', whole: true },
+				{
+					base: 'https://api.pipefy.com',
+					headers: { Authorization: `Bearer ${token}` },
+					secrets: [key, clientId, token],
+				},
+				{ body },
+				problem,
+			),
 		);
 	const first = await grant(clientId, key);
-	const reply = await ask(first.token).catch(async (error) => {
+	const value = await ask(first.token).catch(async (error) => {
 		// A held token may have ended early. Status 401 means that nothing ran.
 		if (!first.held || !(error instanceof ApiError) || error.status !== 401)
 			throw error;
 		return ask((await grant(clientId, key, first.token)).token);
 	});
-	const value = result(id, document, reply);
 	if (!upload) return value;
 
 	const { url, downloadUrl } = Object(value);

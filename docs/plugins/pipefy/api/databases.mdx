@@ -1,7 +1,7 @@
 ---
 title: "Pipefy API: Databases"
 sidebarTitle: "Databases"
-description: "Pipefy API reference for Databases: 11 `pipefy.api.*` operations with input and output types."
+description: "Pipefy API reference for Databases: 12 `pipefy.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every opera
 
 `databases.create`
 
-Create a database. members.invite adds people.
+Create a database. members.invite adds people. databases.setAccess lets people of the organization in.
 
 **Risk:** `write`
 
@@ -27,7 +27,6 @@ await corsair.pipefy.api.databases.create({ name: 'Example', organization_id: 'a
 |------|------|----------|-------------|
 | `name` | `string` | Yes | The table name |
 | `organization_id` | `string \| number` | Yes | The id of the organization, from organizations.list. |
-| `authorization` | `read \| write` | No | The table authorization Valid options: - read - write |
 | `description` | `string` | No | The table description |
 | `labels` | `object[]` | No | Array of inputs to create table's labels |
 | `color` | `blue \| cyan \| gray \| green \| indigo \| lime \| pink \| purple \| orange \| red \| sky \| yellow` | No | The color. |
@@ -418,6 +417,50 @@ await corsair.pipefy.api.databases.search({ organizationId: 'abc123' });
 
 ---
 
+## setAccess
+
+`databases.setAccess`
+
+Choose what the people of the organization may do in a database: read, or read and write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.databases.setAccess({ id: 'abc123', authorization: 'read' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+| `authorization` | `read \| write` | Yes | read or write. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  authorization?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## setFieldOrder
 
 `databases.setFieldOrder`
@@ -556,7 +599,6 @@ await corsair.pipefy.api.databases.update({ id: 'abc123' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | The id. |
-| `authorization` | `read \| write` | No | The table authorization Valid options: - read - write |
 | `create_record_button_label` | `string` | No | The create record button text |
 | `description` | `string` | No | The table description |
 | `icon` | `string` | No | The icon name, such as rocket or cart. |

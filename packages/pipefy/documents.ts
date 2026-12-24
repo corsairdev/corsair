@@ -8,6 +8,8 @@ export type Document = {
 	input?: boolean;
 	/** The part of the result the operation is for. */
 	needs?: string;
+	/** Ids that the API wants as whole numbers. */
+	integers?: readonly string[];
 	/** The arguments are written into the document; the names listed hold enum values. */
 	inline?: readonly string[];
 };
@@ -210,7 +212,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 	},
 	'groups.listInterfaces': {
 		query:
-			'query { interfacesAvailableToGroup($args) { edges { node { availableRoles interface { id name } } } totalCount } }',
+			'query { interfacesAvailableToGroup($args) { edges { node { availableRoles interface { id name } } } pageInfo { endCursor hasNextPage } totalCount } }',
 		field: 'interfacesAvailableToGroup',
 		inline: [],
 	},
@@ -268,6 +270,12 @@ export const documents: Record<keyof typeof routes, Document> = {
 	'pipes.setPublicForm': {
 		query:
 			'mutation($input: UpdatePipeInput!) { updatePipe(input: $input) { pipe { id name public publicForm { active url title } } } }',
+		field: 'updatePipe',
+		input: true,
+	},
+	'pipes.setCardRules': {
+		query:
+			'mutation($input: UpdatePipeInput!) { updatePipe(input: $input) { pipe { id name only_admin_can_remove_cards only_assignees_can_edit_cards } } }',
 		field: 'updatePipe',
 		input: true,
 	},
@@ -460,6 +468,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 		query:
 			'query($organizationId: ID!, $pipeIds: [Int!]!, $pagination: ReportPaginationInput!, $sortBy: ReportSortDirectionInput!, $filter: ReportCardsFilter, $partialPipeAccess: Boolean) { cardSearch(organizationId: $organizationId, pipeIds: $pipeIds, pagination: $pagination, sortBy: $sortBy, filter: $filter, partialPipeAccess: $partialPipeAccess) { count next_page previous_page wait cards { id title current_phase { id name } pipe { id name } } } }',
 		field: 'cardSearch',
+		integers: ['pipeIds'],
 	},
 	'cards.query': {
 		query:
@@ -526,7 +535,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 	},
 	'cards.listActivities': {
 		query:
-			'query { activities($args) { edges { node { __typename ...on PhaseActivity { timestamp kind target direction } ...on EmailActivity { timestamp inboxEmailId shortBody address attachmentsCount } } } } }',
+			'query { activities($args) { edges { node { __typename ...on PhaseActivity { timestamp kind target direction } ...on EmailActivity { timestamp inboxEmailId shortBody address attachmentsCount } } } pageInfo { endCursor hasNextPage } } }',
 		field: 'activities',
 		inline: ['order'],
 	},
@@ -710,6 +719,12 @@ export const documents: Record<keyof typeof routes, Document> = {
 	'databases.setPublicForm': {
 		query:
 			'mutation($input: UpdateTableInput!) { updateTable(input: $input) { table { id name public publicForm { active url title } } } }',
+		field: 'updateTable',
+		input: true,
+	},
+	'databases.setAccess': {
+		query:
+			'mutation($input: UpdateTableInput!) { updateTable(input: $input) { table { id name authorization } } }',
 		field: 'updateTable',
 		input: true,
 	},
@@ -929,6 +944,7 @@ export const documents: Record<keyof typeof routes, Document> = {
 			'mutation($input: ExportOrganizationReportInput!) { exportOrganizationReport(input: $input) { organizationReportExport { id state fileURL startedAt finishedAt requestedBy { id name } } } }',
 		field: 'exportOrganizationReport',
 		input: true,
+		integers: ['organizationId', 'organizationReportId', 'pipeIds'],
 	},
 	'reports.getOrganizationExport': {
 		query:
@@ -1239,6 +1255,12 @@ export const documents: Record<keyof typeof routes, Document> = {
 		query:
 			'mutation($input: UpdateTagsVisibilityByCategoryInput!) { updateTagsVisibilityByCategory(input: $input) { success } }',
 		field: 'updateTagsVisibilityByCategory',
+		input: true,
+	},
+	'tags.setVisibility': {
+		query:
+			'mutation($input: UpdateTagInput!) { updateTag(input: $input) { uuid name visibleToMembers } }',
+		field: 'updateTag',
 		input: true,
 	},
 	'tags.deleteCategory': {

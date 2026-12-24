@@ -163,7 +163,7 @@ export const routes = {
 		method: 'POST',
 		path: '/graphql',
 		body: 'json',
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'Export the members of an organization and get an address to download the file.',
 	},
@@ -333,7 +333,8 @@ export const routes = {
 		path: '/graphql',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Change the name, look, due time or card rules of a pipe.',
+		description:
+			'Change the name, look, due time or views of a pipe. pipes.setCardRules sets who may edit or delete cards.',
 	},
 	'pipes.setPublicForm': {
 		method: 'POST',
@@ -342,6 +343,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Open or close the public form of a pipe, change how it looks, or make the pipe public.',
+	},
+	'pipes.setCardRules': {
+		method: 'POST',
+		path: '/graphql',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Choose who may work on the cards of a pipe: whether only admins can delete them, and whether only assignees can edit them.',
 	},
 	'pipes.clone': {
 		method: 'POST',
@@ -628,7 +637,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Create a card in a pipe, with values for its start form fields. This starts the automations and webhooks of the pipe.',
+			'Create a card in a pipe, with values for its start form fields. This starts the automations and webhooks of the pipe. The automations of the pipe may message people.',
 	},
 	'cards.update': {
 		method: 'POST',
@@ -636,14 +645,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change the title, due date, assignees or labels of a card. Assignees and labels replace the ones that are there.',
+			'Change the title, due date, assignees or labels of a card. Assignees and labels replace the ones that are there. This can start the automations of the pipe, which may message people.',
 	},
 	'cards.updateField': {
 		method: 'POST',
 		path: '/graphql',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Set one field of a card. The new value replaces the old one.',
+		description:
+			'Set one field of a card. The new value replaces the old one. This can start the automations of the pipe, which may message people.',
 	},
 	'cards.updateFields': {
 		method: 'POST',
@@ -651,7 +661,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Set up to 30 fields of a card or a database record, or add and remove single values. Values that were not accepted are named in userErrors.',
+			'Set up to 30 fields of a card or a database record, or add and remove single values. Values that were not accepted are named in userErrors. This can start automations, which may message people.',
 	},
 	'cards.move': {
 		method: 'POST',
@@ -659,7 +669,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Move a card to another phase. The required fields of its phase must be filled in. This starts the automations and webhooks of the pipe.',
+			'Move a card to another phase. The required fields of its phase must be filled in. This starts the automations and webhooks of the pipe. The automations of the pipe may message people.',
 	},
 	'cards.duplicate': {
 		method: 'POST',
@@ -667,7 +677,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Copy a card. The copy holds the title and start form values, or all values with fullCopy.',
+			'Copy a card. The copy holds the title and start form values, or all values with fullCopy. This can start the automations of the pipe, which may message people.',
 	},
 	'cards.delete': {
 		method: 'POST',
@@ -682,7 +692,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Connect two cards as parent and child, through a pipe relation or a connection field.',
+			'Connect two cards as parent and child, through a pipe relation or a connection field. This can start the automations of the pipe, which may message people.',
 	},
 	'cards.listActivities': {
 		method: 'POST',
@@ -916,7 +926,8 @@ export const routes = {
 		path: '/graphql',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Create a database. members.invite adds people.',
+		description:
+			'Create a database. members.invite adds people. databases.setAccess lets people of the organization in.',
 	},
 	'databases.update': {
 		method: 'POST',
@@ -932,6 +943,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Open or close the public form of a database, change how it looks, or make the database public.',
+	},
+	'databases.setAccess': {
+		method: 'POST',
+		path: '/graphql',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Choose what the people of the organization may do in a database: read, or read and write.',
 	},
 	'databases.delete': {
 		method: 'POST',
@@ -1005,7 +1024,8 @@ export const routes = {
 		path: '/graphql',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Create a record in a database.',
+		description:
+			'Create a record in a database. This can start automations, which may message people.',
 	},
 	'records.createConnected': {
 		method: 'POST',
@@ -1013,21 +1033,23 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Create a record in a database this account cannot open, through the connection field that points to it.',
+			'Create a record in a database this account cannot open, through the connection field that points to it. This can start automations, which may message people.',
 	},
 	'records.update': {
 		method: 'POST',
 		path: '/graphql',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Change the title, status or due date of a record.',
+		description:
+			'Change the title, status or due date of a record. This can start automations, which may message people.',
 	},
 	'records.setField': {
 		method: 'POST',
 		path: '/graphql',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Set one field of a record.',
+		description:
+			'Set one field of a record. This can start automations, which may message people.',
 	},
 	'records.delete': {
 		method: 'POST',
@@ -1412,8 +1434,9 @@ export const routes = {
 		method: 'POST',
 		path: '/graphql',
 		body: 'json',
-		riskLevel: 'write',
-		description: 'Copy an AI agent.',
+		riskLevel: 'destructive',
+		description:
+			'Copy an AI agent. The copy can start working on cards by itself.',
 	},
 	'aiAgents.delete': {
 		method: 'POST',
@@ -1637,8 +1660,16 @@ export const routes = {
 		method: 'POST',
 		path: '/graphql',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Show the tags of a category to members, or hide them.',
+	},
+	'tags.setVisibility': {
+		method: 'POST',
+		path: '/graphql',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Show one tag to members, or hide it. Pipefy wants the name every time.',
 	},
 	'tags.deleteCategory': {
 		method: 'POST',

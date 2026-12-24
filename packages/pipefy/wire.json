@@ -926,7 +926,7 @@
         }
       }
     },
-    "risk": "read",
+    "risk": "write",
     "expected": {
       "success": true,
       "url": "https://app.pipefy.com/open-cards/301234567",
@@ -1453,7 +1453,7 @@
     "path": "/graphql",
     "query": [],
     "body": {
-      "query": "query { interfacesAvailableToGroup(groupUuid: \"example\", searchTerm: \"example\", first: 25, after: \"example\") { edges { node { availableRoles interface { id name } } } totalCount } }"
+      "query": "query { interfacesAvailableToGroup(groupUuid: \"example\", searchTerm: \"example\", first: 25, after: \"example\") { edges { node { availableRoles interface { id name } } } pageInfo { endCursor hasNextPage } totalCount } }"
     },
     "encode": "json",
     "accept": "application/json",
@@ -1469,6 +1469,7 @@
               }
             }
           ],
+          "pageInfo": { "endCursor": "WyIxMCJd", "hasNextPage": false },
           "totalCount": 25
         }
       }
@@ -1482,6 +1483,7 @@
           "interface": { "id": "301234567", "name": "Example" }
         }
       ],
+      "pageInfo": { "endCursor": "WyIxMCJd", "hasNextPage": false },
       "totalCount": 25
     }
   },
@@ -2045,8 +2047,6 @@
       "id": "abc123",
       "name": "Example",
       "noun": "example",
-      "only_admin_can_remove_cards": true,
-      "only_assignees_can_edit_cards": true,
       "preferences": {
         "findable": true,
         "inboxEmailEnabled": true,
@@ -2068,8 +2068,6 @@
           "id": "abc123",
           "name": "Example",
           "noun": "example",
-          "only_admin_can_remove_cards": true,
-          "only_assignees_can_edit_cards": true,
           "preferences": {
             "findable": true,
             "inboxEmailEnabled": true,
@@ -2192,6 +2190,52 @@
           "url": "https://app.pipefy.com/open-cards/301234567",
           "title": "Example"
         }
+      }
+    }
+  },
+  {
+    "id": "pipes.setCardRules",
+    "args": {
+      "id": "abc123",
+      "only_admin_can_remove_cards": true,
+      "only_assignees_can_edit_cards": true
+    },
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {
+      "query": "mutation($input: UpdatePipeInput!) { updatePipe(input: $input) { pipe { id name only_admin_can_remove_cards only_assignees_can_edit_cards } } }",
+      "variables": {
+        "input": {
+          "id": "abc123",
+          "only_admin_can_remove_cards": true,
+          "only_assignees_can_edit_cards": true
+        }
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "updatePipe": {
+          "pipe": {
+            "id": "301234567",
+            "name": "Example",
+            "only_admin_can_remove_cards": true,
+            "only_assignees_can_edit_cards": true
+          }
+        }
+      }
+    },
+    "risk": "destructive",
+    "unconfirmed": true,
+    "expected": {
+      "pipe": {
+        "id": "301234567",
+        "name": "Example",
+        "only_admin_can_remove_cards": true,
+        "only_assignees_can_edit_cards": true
       }
     }
   },
@@ -2469,8 +2513,7 @@
       "index": 25,
       "lateness_time": 25,
       "name": "Example",
-      "pipe_id": "abc123",
-      "only_admin_can_move_to_previous": true
+      "pipe_id": "abc123"
     },
     "method": "POST",
     "path": "/graphql",
@@ -2485,8 +2528,7 @@
           "index": 25,
           "lateness_time": 25,
           "name": "Example",
-          "pipe_id": "abc123",
-          "only_admin_can_move_to_previous": true
+          "pipe_id": "abc123"
         }
       }
     },
@@ -2536,8 +2578,7 @@
       "done": true,
       "id": "abc123",
       "lateness_time": 25,
-      "name": "Example",
-      "only_admin_can_move_to_previous": true
+      "name": "Example"
     },
     "method": "POST",
     "path": "/graphql",
@@ -2552,8 +2593,7 @@
           "done": true,
           "id": "abc123",
           "lateness_time": 25,
-          "name": "Example",
-          "only_admin_can_move_to_previous": true
+          "name": "Example"
         }
       }
     },
@@ -4130,7 +4170,7 @@
     "id": "cards.search",
     "args": {
       "organizationId": "300000000",
-      "pipeIds": [1234],
+      "pipeIds": ["301234567"],
       "pagination": { "page": 1, "perPage": 50 },
       "sortBy": { "field": "title", "direction": "asc" },
       "filter": {
@@ -4162,7 +4202,7 @@
       "query": "query($organizationId: ID!, $pipeIds: [Int!]!, $pagination: ReportPaginationInput!, $sortBy: ReportSortDirectionInput!, $filter: ReportCardsFilter, $partialPipeAccess: Boolean) { cardSearch(organizationId: $organizationId, pipeIds: $pipeIds, pagination: $pagination, sortBy: $sortBy, filter: $filter, partialPipeAccess: $partialPipeAccess) { count next_page previous_page wait cards { id title current_phase { id name } pipe { id name } } } }",
       "variables": {
         "organizationId": "300000000",
-        "pipeIds": [1234],
+        "pipeIds": [301234567],
         "pagination": { "page": 1, "perPage": 50 },
         "sortBy": { "field": "title", "direction": "asc" },
         "filter": {
@@ -4648,8 +4688,7 @@
         "fieldUuid": "example",
         "nextConnectorField": {}
       },
-      "title": "Example",
-      "submitterEmail": "sam@example.org"
+      "title": "Example"
     },
     "method": "POST",
     "path": "/graphql",
@@ -4678,8 +4717,7 @@
             "fieldUuid": "example",
             "nextConnectorField": {}
           },
-          "title": "Example",
-          "submitterEmail": "sam@example.org"
+          "title": "Example"
         }
       }
     },
@@ -5127,7 +5165,7 @@
     "path": "/graphql",
     "query": [],
     "body": {
-      "query": "query { activities(cardUuid: \"example\", order: asc, first: 25, after: \"example\") { edges { node { __typename ...on PhaseActivity { timestamp kind target direction } ...on EmailActivity { timestamp inboxEmailId shortBody address attachmentsCount } } } } }"
+      "query": "query { activities(cardUuid: \"example\", order: asc, first: 25, after: \"example\") { edges { node { __typename ...on PhaseActivity { timestamp kind target direction } ...on EmailActivity { timestamp inboxEmailId shortBody address attachmentsCount } } } pageInfo { endCursor hasNextPage } } }"
     },
     "encode": "json",
     "accept": "application/json",
@@ -5149,7 +5187,8 @@
                 "attachmentsCount": 25
               }
             }
-          ]
+          ],
+          "pageInfo": { "endCursor": "WyIxMCJd", "hasNextPage": false }
         }
       }
     },
@@ -5167,7 +5206,8 @@
           "address": "Example",
           "attachmentsCount": 25
         }
-      ]
+      ],
+      "pageInfo": { "endCursor": "WyIxMCJd", "hasNextPage": false }
     }
   },
   {
@@ -6845,7 +6885,6 @@
     "args": {
       "name": "Example",
       "organization_id": "abc123",
-      "authorization": "read",
       "description": "example",
       "labels": [{ "color": "#2f80ed", "name": "Example" }],
       "color": "blue",
@@ -6860,7 +6899,6 @@
         "input": {
           "name": "Example",
           "organization_id": "abc123",
-          "authorization": "read",
           "description": "example",
           "labels": [{ "color": "#2f80ed", "name": "Example" }],
           "color": "blue",
@@ -6898,7 +6936,6 @@
     "id": "databases.update",
     "args": {
       "id": "abc123",
-      "authorization": "read",
       "create_record_button_label": "example",
       "description": "example",
       "icon": "example",
@@ -6916,7 +6953,6 @@
       "variables": {
         "input": {
           "id": "abc123",
-          "authorization": "read",
           "create_record_button_label": "example",
           "description": "example",
           "icon": "example",
@@ -7037,6 +7073,40 @@
           "url": "https://app.pipefy.com/open-cards/301234567",
           "title": "Example"
         }
+      }
+    }
+  },
+  {
+    "id": "databases.setAccess",
+    "args": { "id": "abc123", "authorization": "read" },
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {
+      "query": "mutation($input: UpdateTableInput!) { updateTable(input: $input) { table { id name authorization } } }",
+      "variables": { "input": { "id": "abc123", "authorization": "read" } }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "updateTable": {
+          "table": {
+            "id": "301234567",
+            "name": "Example",
+            "authorization": "Example"
+          }
+        }
+      }
+    },
+    "risk": "destructive",
+    "unconfirmed": true,
+    "expected": {
+      "table": {
+        "id": "301234567",
+        "name": "Example",
+        "authorization": "Example"
       }
     }
   },
@@ -9241,9 +9311,10 @@
           }
         ]
       },
-      "organizationId": 123456789,
-      "pipeIds": [987654321, 987654322],
-      "sortBy": { "field": "due_date", "direction": "asc" }
+      "organizationId": "301234567",
+      "pipeIds": ["301234567"],
+      "sortBy": { "field": "due_date", "direction": "asc" },
+      "organizationReportId": "301234567"
     },
     "method": "POST",
     "path": "/graphql",
@@ -9263,9 +9334,10 @@
               }
             ]
           },
-          "organizationId": 123456789,
-          "pipeIds": [987654321, 987654322],
-          "sortBy": { "field": "due_date", "direction": "asc" }
+          "organizationId": 301234567,
+          "pipeIds": [301234567],
+          "sortBy": { "field": "due_date", "direction": "asc" },
+          "organizationReportId": 301234567
         }
       }
     },
@@ -11124,7 +11196,7 @@
         }
       }
     },
-    "risk": "write",
+    "risk": "destructive",
     "expected": {
       "agent": {
         "uuid": "e6237646-45b3-4725-b973-56d8b6bdb389",
@@ -12279,8 +12351,7 @@
       "description": "example",
       "name": "Example",
       "tagCategoryUuid": "example",
-      "uuid": "example",
-      "visibleToMembers": true
+      "uuid": "example"
     },
     "method": "POST",
     "path": "/graphql",
@@ -12292,8 +12363,7 @@
           "description": "example",
           "name": "Example",
           "tagCategoryUuid": "example",
-          "uuid": "example",
-          "visibleToMembers": true
+          "uuid": "example"
         }
       }
     },
@@ -12512,8 +12582,43 @@
     "response": {
       "data": { "updateTagsVisibilityByCategory": { "success": true } }
     },
-    "risk": "write",
+    "risk": "destructive",
     "expected": { "success": true }
+  },
+  {
+    "id": "tags.setVisibility",
+    "args": { "name": "Example", "uuid": "example", "visibleToMembers": true },
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {
+      "query": "mutation($input: UpdateTagInput!) { updateTag(input: $input) { uuid name visibleToMembers } }",
+      "variables": {
+        "input": {
+          "name": "Example",
+          "uuid": "example",
+          "visibleToMembers": true
+        }
+      }
+    },
+    "encode": "json",
+    "accept": "application/json",
+    "status": 200,
+    "response": {
+      "data": {
+        "updateTag": {
+          "uuid": "e6237646-45b3-4725-b973-56d8b6bdb389",
+          "name": "Example",
+          "visibleToMembers": true
+        }
+      }
+    },
+    "risk": "destructive",
+    "expected": {
+      "uuid": "e6237646-45b3-4725-b973-56d8b6bdb389",
+      "name": "Example",
+      "visibleToMembers": true
+    }
   },
   {
     "id": "tags.deleteCategory",

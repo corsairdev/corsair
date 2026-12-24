@@ -18,6 +18,8 @@ const flag = z.union([z.boolean(), z.number(), z.string()]);
 const open = z.json();
 // Named values that differ per account.
 const map = z.record(z.string(), z.json());
+/** Pipefy reads these ids as whole numbers. */
+const whole = z.union([z.number().int(), z.string().regex(/^\d+$/)]);
 
 const memberInputInput = z.strictObject({
 	role_name: z
@@ -132,7 +134,8 @@ const publicFormSettingsInputInput = z.strictObject({
 		),
 });
 const fieldConditionActionInputInput = z.strictObject({
-	actionId: id
+	actionId: z
+		.string()
 		.optional()
 		.describe('The condition action Valid options: - hide - show'),
 	id: id.optional().describe('The id.'),
@@ -202,7 +205,7 @@ const advancedSearchInput = z.strictObject({
 	OR: z.array(open).optional().describe('Logical OR on all given filters'),
 });
 const findCardsInput = z.strictObject({
-	fieldId: id.describe('The field id'),
+	fieldId: z.string().describe('The field id'),
 	fieldValue: z.string().describe('The field value'),
 });
 const reportPaginationInputInput = z.strictObject({
@@ -218,8 +221,10 @@ const reportCardsFilterInput = z.strictObject({
 		.array(open)
 		.optional()
 		.describe('Groups that must be matched accordingly to the passed operator'),
-	id: id.optional().describe('The id.'),
-	lastId: id
+	id: z.number().int().optional().describe('The id.'),
+	lastId: z
+		.number()
+		.int()
 		.optional()
 		.describe('Meta data used to allow tracking of each query level'),
 	operator: z
@@ -229,7 +234,7 @@ const reportCardsFilterInput = z.strictObject({
 	queries: z
 		.array(
 			z.strictObject({
-				id: id.optional(),
+				id: z.number().int().optional(),
 				type: z
 					.enum([
 						'email',
@@ -373,7 +378,7 @@ const fieldValueInputInput = z.strictObject({
 });
 const fieldValuesColumnsInputInput = z.strictObject({
 	column: z.string().optional().describe('The spreadsheet column'),
-	fieldId: id.optional().describe('The field ID'),
+	fieldId: z.string().optional().describe('The field ID'),
 });
 const emailAttachmentInputInput = z.strictObject({
 	fileName: z.string().optional().describe('The file name'),
@@ -382,7 +387,7 @@ const emailAttachmentInputInput = z.strictObject({
 	publicUrl: z.string().optional().describe("The file's public URL"),
 });
 const fieldMapInputInput = z.strictObject({
-	fieldId: id.optional().describe('The parent-card field ID'),
+	fieldId: z.string().optional().describe('The parent-card field ID'),
 	inputMode: z
 		.string()
 		.optional()
@@ -416,7 +421,7 @@ const batchFileInput = z.strictObject({
 		.describe('The downloadUrl from files.upload or files.createUpload.'),
 	format: z.enum(['csv', 'json']).describe('csv or json.'),
 	fieldColumns: z
-		.array(z.strictObject({ fieldId: id, column: z.string() }))
+		.array(z.strictObject({ fieldId: z.string(), column: z.string() }))
 		.describe(
 			'Which column fills which field. Connection and attachment fields are not accepted.',
 		),
@@ -556,7 +561,7 @@ const automationActionParamsInputInput = z.strictObject({
 		.string()
 		.optional()
 		.describe('The body that will be sent in HTTP Request'),
-	card_id: id.optional().describe('The id of the card.'),
+	card_id: z.string().optional().describe('The id of the card.'),
 	email_template_id: id
 		.optional()
 		.describe('The email template to be used for this automation'),
@@ -1074,14 +1079,6 @@ export const pipefyEndpointInputSchemas = {
 		id: id.describe('The id.'),
 		name: z.string().optional().describe('The pipe name'),
 		noun: z.string().optional().describe('Noun for pipe registries'),
-		only_admin_can_remove_cards: z
-			.boolean()
-			.optional()
-			.describe('Whether only the Admin can delete cards'),
-		only_assignees_can_edit_cards: z
-			.boolean()
-			.optional()
-			.describe('Whether only assignee can edit the card'),
 		preferences: repoPreferenceInputInput
 			.optional()
 			.describe('The pipe preferences'),
@@ -1097,6 +1094,17 @@ export const pipefyEndpointInputSchemas = {
 		publicFormSettings: publicFormSettingsInputInput
 			.optional()
 			.describe('Public form settings'),
+	}),
+	'pipes.setCardRules': z.strictObject({
+		id: id.describe('The id.'),
+		only_admin_can_remove_cards: z
+			.boolean()
+			.optional()
+			.describe('Whether only the Admin can delete cards'),
+		only_assignees_can_edit_cards: z
+			.boolean()
+			.optional()
+			.describe('Whether only assignee can edit the card'),
 	}),
 	'pipes.clone': z.strictObject({
 		organization_id: id.describe(
@@ -1143,10 +1151,6 @@ export const pipefyEndpointInputSchemas = {
 			.describe("The phase's SLA in seconds"),
 		name: z.string().describe('The phase name'),
 		pipe_id: id.describe('The id of the pipe.'),
-		only_admin_can_move_to_previous: z
-			.boolean()
-			.optional()
-			.describe('ARGUMENT IS DEPRECATED!'),
 	}),
 	'phases.update': z.strictObject({
 		can_receive_card_directly_from_draft: z
@@ -1179,10 +1183,6 @@ export const pipefyEndpointInputSchemas = {
 			.optional()
 			.describe("The phase's SLA in seconds"),
 		name: z.string().describe('The phase name'),
-		only_admin_can_move_to_previous: z
-			.boolean()
-			.optional()
-			.describe('ARGUMENT IS DEPRECATED!'),
 	}),
 	'phases.updateSettings': z.strictObject({
 		canReceiveCardDirectlyFromDraft: z
@@ -1487,7 +1487,7 @@ export const pipefyEndpointInputSchemas = {
 		organizationId: id.describe(
 			'The id of the organization, from organizations.list.',
 		),
-		pipeIds: z.array(id).describe('The ids of the pipes, as numbers.'),
+		pipeIds: z.array(whole).describe('The ids of the pipes, as numbers.'),
 		pagination: reportPaginationInputInput,
 		sortBy: reportSortDirectionInputInput,
 		filter: reportCardsFilterInput.optional().describe('The filter.'),
@@ -1536,10 +1536,6 @@ export const pipefyEndpointInputSchemas = {
 				'The connection field that leads to this pipe or database, when it is opened from another one.',
 			),
 		title: z.string().optional().describe('The title.'),
-		submitterEmail: z
-			.string()
-			.optional()
-			.describe('Public form submitter email'),
 	}),
 	'cards.update': z.strictObject({
 		assignee_ids: z.array(id).optional().describe('The assignee IDs'),
@@ -1686,7 +1682,7 @@ export const pipefyEndpointInputSchemas = {
 		emails: z
 			.array(z.string())
 			.optional()
-			.describe('The people to invite, each with an email and a role_name.'),
+			.describe('Email addresses of the people to assign the task to.'),
 		title: z.string().optional().describe('The title.'),
 	}),
 	'emails.list': z.strictObject({ cardId: id.describe('The id of the card.') }),
@@ -1875,10 +1871,6 @@ export const pipefyEndpointInputSchemas = {
 		organization_id: id.describe(
 			'The id of the organization, from organizations.list.',
 		),
-		authorization: z
-			.enum(['read', 'write'])
-			.optional()
-			.describe('The table authorization Valid options: - read - write'),
 		description: z.string().optional().describe('The table description'),
 		labels: z
 			.array(labelInputInput)
@@ -1908,10 +1900,6 @@ export const pipefyEndpointInputSchemas = {
 	}),
 	'databases.update': z.strictObject({
 		id: id.describe('The id.'),
-		authorization: z
-			.enum(['read', 'write'])
-			.optional()
-			.describe('The table authorization Valid options: - read - write'),
 		create_record_button_label: z
 			.string()
 			.optional()
@@ -1956,6 +1944,10 @@ export const pipefyEndpointInputSchemas = {
 		publicFormSettings: publicFormSettingsInputInput
 			.optional()
 			.describe('Public form settings'),
+	}),
+	'databases.setAccess': z.strictObject({
+		id: id.describe('The id.'),
+		authorization: z.enum(['read', 'write']).describe('read or write.'),
 	}),
 	'databases.delete': z.strictObject({ id: id.describe('The id.') }),
 	'databases.createField': z.strictObject({
@@ -2105,7 +2097,7 @@ export const pipefyEndpointInputSchemas = {
 			.optional()
 			.describe('Returns the first _n_ elements from the list.'),
 		search: findCardsInput.describe('Arguments to be used to find cards'),
-		tableId: id.describe('The table ID'),
+		tableId: z.string().describe('The table ID'),
 	}),
 	'records.listConnected': z.strictObject({
 		after: z
@@ -2400,16 +2392,16 @@ export const pipefyEndpointInputSchemas = {
 			.optional()
 			.describe('The columns to include. All when left out.'),
 		filter: reportCardsFilterInput.optional().describe('The filter.'),
-		organizationId: id.describe(
+		organizationId: whole.describe(
 			'The id of the organization, from organizations.list.',
 		),
-		organizationReportId: id
+		organizationReportId: whole
 			.optional()
 			.describe(
 				'An optional reference to a previously saved report (which is being exported by this task)',
 			),
 		pipeIds: z
-			.array(id)
+			.array(whole)
 			.optional()
 			.describe('The pipes to be included in the exportation'),
 		sortBy: reportSortDirectionInputInput
@@ -2871,10 +2863,6 @@ export const pipefyEndpointInputSchemas = {
 		name: z.string().describe('The Tag name'),
 		tagCategoryUuid: z.string().optional().describe('The tag category UUID'),
 		uuid: z.string().describe('The uuid.'),
-		visibleToMembers: z
-			.boolean()
-			.optional()
-			.describe('If the tag is visible to members'),
 	}),
 	'tags.delete': z.strictObject({ uuid: z.string().describe('The uuid.') }),
 	'tags.addToResource': z.strictObject({
@@ -2904,6 +2892,11 @@ export const pipefyEndpointInputSchemas = {
 	'tags.setCategoryVisibility': z.strictObject({
 		tagCategoryUuid: z.string().describe('The tag category UUID'),
 		visibleToMembers: z.boolean().describe('The visibility status of the tags'),
+	}),
+	'tags.setVisibility': z.strictObject({
+		name: z.string().describe('The Tag name'),
+		uuid: z.string().describe('The uuid.'),
+		visibleToMembers: z.boolean().describe('If the tag is visible to members'),
 	}),
 	'tags.deleteCategory': z.strictObject({
 		uuid: z.string().describe('The uuid.'),
@@ -3479,6 +3472,9 @@ export const pipefyEndpointOutputSchemas = {
 					.nullish(),
 			}),
 		),
+		pageInfo: z
+			.looseObject({ endCursor: text.nullish(), hasNextPage: flag.nullish() })
+			.nullish(),
 		totalCount: count.nullish(),
 	}),
 	'groups.create': z.looseObject({
@@ -3701,6 +3697,14 @@ export const pipefyEndpointOutputSchemas = {
 					title: text.nullish(),
 				})
 				.nullish(),
+		}),
+	}),
+	'pipes.setCardRules': z.looseObject({
+		pipe: z.looseObject({
+			id: id.nullish(),
+			name: text.nullish(),
+			only_admin_can_remove_cards: flag.nullish(),
+			only_assignees_can_edit_cards: flag.nullish(),
 		}),
 	}),
 	'pipes.clone': z.looseObject({
@@ -4782,6 +4786,9 @@ export const pipefyEndpointOutputSchemas = {
 				attachmentsCount: count.nullish(),
 			}),
 		),
+		pageInfo: z
+			.looseObject({ endCursor: text.nullish(), hasNextPage: flag.nullish() })
+			.nullish(),
 	}),
 	'cards.import': z.looseObject({
 		cardsImportation: z.looseObject({
@@ -5383,6 +5390,13 @@ export const pipefyEndpointOutputSchemas = {
 					title: text.nullish(),
 				})
 				.nullish(),
+		}),
+	}),
+	'databases.setAccess': z.looseObject({
+		table: z.looseObject({
+			id: id.nullish(),
+			name: text.nullish(),
+			authorization: text.nullish(),
 		}),
 	}),
 	'databases.delete': z.looseObject({ success: flag }),
@@ -6918,6 +6932,11 @@ export const pipefyEndpointOutputSchemas = {
 	'tags.createCategory': z.looseObject({ uuid: text, name: text.nullish() }),
 	'tags.updateCategory': z.looseObject({ uuid: text, name: text.nullish() }),
 	'tags.setCategoryVisibility': z.looseObject({ success: flag }),
+	'tags.setVisibility': z.looseObject({
+		uuid: text,
+		name: text.nullish(),
+		visibleToMembers: flag.nullish(),
+	}),
 	'tags.deleteCategory': z.looseObject({ success: flag }),
 	'webhooks.list': z.looseObject({
 		id: id.nullish(),

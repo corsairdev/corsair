@@ -13,7 +13,7 @@ Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every opera
 
 `cards.connect`
 
-Connect two cards as parent and child, through a pipe relation or a connection field.
+Connect two cards as parent and child, through a pipe relation or a connection field. This can start the automations of the pipe, which may message people.
 
 **Risk:** `write`
 
@@ -66,7 +66,7 @@ await corsair.pipefy.api.cards.connect({
 
 `cards.create`
 
-Create a card in a pipe, with values for its start form fields. This starts the automations and webhooks of the pipe.
+Create a card in a pipe, with values for its start form fields. This starts the automations and webhooks of the pipe. The automations of the pipe may message people.
 
 **Risk:** `write`
 
@@ -89,7 +89,6 @@ await corsair.pipefy.api.cards.create({ pipe_id: 'abc123' });
 | `pipe_id` | `string \| number` | Yes | The id of the pipe. |
 | `throughConnectors` | `object` | No | The connection field that leads to this pipe or database, when it is opened from another one. |
 | `title` | `string` | No | The title. |
-| `submitterEmail` | `string` | No | Public form submitter email |
 
 <AccordionGroup>
 <Accordion title="fields_attributes full type">
@@ -191,7 +190,7 @@ await corsair.pipefy.api.cards.delete({ id: 'abc123' });
 
 `cards.duplicate`
 
-Copy a card. The copy holds the title and start form values, or all values with fullCopy.
+Copy a card. The copy holds the title and start form values, or all values with fullCopy. This can start the automations of the pipe, which may message people.
 
 **Risk:** `write`
 
@@ -263,7 +262,7 @@ await corsair.pipefy.api.cards.find({
 
 ```text
 {
-  fieldId: string | number,
+  fieldId: string,
   fieldValue: string
 }
 ```
@@ -695,7 +694,7 @@ await corsair.pipefy.api.cards.import({ pipeId: 'abc123', url: 'https://example.
 ```text
 {
   column?: string,
-  fieldId?: string | number
+  fieldId?: string
 }[]
 ```
 </Accordion>
@@ -879,6 +878,7 @@ await corsair.pipefy.api.cards.listActivities({ cardUuid: 'example' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="nodes full type">
@@ -895,6 +895,16 @@ await corsair.pipefy.api.cards.listActivities({ cardUuid: 'example' });
   address?: string | number | null,
   attachmentsCount?: number | string | null
 }[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1210,7 +1220,7 @@ await corsair.pipefy.api.cards.listInPhase({ phaseId: 'abc123' });
 
 `cards.move`
 
-Move a card to another phase. The required fields of its phase must be filled in. This starts the automations and webhooks of the pipe.
+Move a card to another phase. The required fields of its phase must be filled in. This starts the automations and webhooks of the pipe. The automations of the pipe may message people.
 
 **Risk:** `write`
 
@@ -1409,7 +1419,7 @@ Search the cards of several pipes at once with a filter, in pages. When wait is 
 ```ts
 await corsair.pipefy.api.cards.search({
 	organizationId: '300000000',
-	pipeIds: [1234],
+	pipeIds: ['301234567'],
 	pagination: { page: 1, perPage: 50 },
 	sortBy: { field: 'title', direction: 'asc' },
 });
@@ -1420,7 +1430,7 @@ await corsair.pipefy.api.cards.search({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `organizationId` | `string \| number` | Yes | The id of the organization, from organizations.list. |
-| `pipeIds` | `(string \| number)[]` | Yes | The ids of the pipes, as numbers. |
+| `pipeIds` | `(number \| string)[]` | Yes | The ids of the pipes, as numbers. |
 | `pagination` | `object` | Yes | — |
 | `sortBy` | `object` | Yes | — |
 | `filter` | `object` | No | The filter. |
@@ -1452,11 +1462,11 @@ await corsair.pipefy.api.cards.search({
 ```text
 {
   groups?: JsonValue[],
-  id?: string | number,
-  lastId?: string | number,
+  id?: number,
+  lastId?: number,
   operator?: and | or,
   queries?: {
-    id?: string | number,
+    id?: number,
     type?: email | number | string | group_select | select | date | boolean,
     field: string,
     label?: string,
@@ -1508,7 +1518,7 @@ await corsair.pipefy.api.cards.search({
 
 `cards.update`
 
-Change the title, due date, assignees or labels of a card. Assignees and labels replace the ones that are there.
+Change the title, due date, assignees or labels of a card. Assignees and labels replace the ones that are there. This can start the automations of the pipe, which may message people.
 
 **Risk:** `write`
 
@@ -1572,7 +1582,7 @@ await corsair.pipefy.api.cards.update({ id: 'abc123' });
 
 `cards.updateField`
 
-Set one field of a card. The new value replaces the old one.
+Set one field of a card. The new value replaces the old one. This can start the automations of the pipe, which may message people.
 
 **Risk:** `write`
 
@@ -1639,7 +1649,7 @@ await corsair.pipefy.api.cards.updateField({
 
 `cards.updateFields`
 
-Set up to 30 fields of a card or a database record, or add and remove single values. Values that were not accepted are named in userErrors.
+Set up to 30 fields of a card or a database record, or add and remove single values. Values that were not accepted are named in userErrors. This can start automations, which may message people.
 
 **Risk:** `write`
 

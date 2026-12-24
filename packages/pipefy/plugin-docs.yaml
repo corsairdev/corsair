@@ -26,11 +26,12 @@ overviewNote: 'In Pipefy, a Super Admin opens Members and Permissions > Service 
 
 
   Start with organizations.list for ids, then pipes.search and pipes.get for phases, labels and field ids. Most
-  calls take the numeric id; the ones named Uuid take the uuid that the same replies give. Lists return `nodes`
-  with `pageInfo`: pass endCursor back as after while hasNextPage is true, with at most 50 items a page. Field values
-  are set by field id, such as "customer_name". Creating or moving a card runs the automations and webhooks of its
-  pipe. A reply names the parts this account may not see in `unreadable`. Pipefy does not sign its webhooks, so
-  this plugin does not receive them.
+  calls take the numeric id; the ones named Uuid take the uuid that the same replies give. Operations that take
+  `after` return `nodes` with `pageInfo`: pass its endCursor back as after while hasNextPage is true, with at most
+  50 items a page. The other lists come whole, in `items` or under their own name. Field values are set by field
+  id, such as "customer_name". Creating, changing or moving a card runs the automations and webhooks of its pipe,
+  and those may message people. A reply names the parts this account may not see in `unreadable`. Pipefy does not
+  sign its webhooks, so this plugin does not receive them.
 
 
   [Pipefy API reference](https://developers.pipefy.com/reference)'
@@ -206,6 +207,9 @@ apiExamples:
   pipes.setPublicForm:
     args:
       id: abc123
+  pipes.setCardRules:
+    args:
+      id: abc123
   pipes.clone:
     args:
       organization_id: abc123
@@ -339,7 +343,7 @@ apiExamples:
     args:
       organizationId: '300000000'
       pipeIds:
-      - 1234
+      - '301234567'
       pagination:
         page: 1
         perPage: 50
@@ -468,6 +472,9 @@ apiExamples:
   files.upload:
     args:
       organizationId: abc123
+      file:
+        base64: SGVsbG8=
+        filename: hello.txt
   relations.list:
     args:
       pipeId: abc123
@@ -525,6 +532,10 @@ apiExamples:
   databases.setPublicForm:
     args:
       id: abc123
+  databases.setAccess:
+    args:
+      id: abc123
+      authorization: read
   databases.delete:
     args:
       id: abc123
@@ -681,7 +692,10 @@ apiExamples:
       id: abc123
   reports.exportOfOrganization:
     args:
-      organizationId: 123456789
+      organizationId: '301234567'
+      organizationReportId: '301234567'
+      pipeIds:
+      - '301234567'
   reports.getOrganizationExport:
     args:
       id: export-uuid-123
@@ -912,6 +926,11 @@ apiExamples:
   tags.setCategoryVisibility:
     args:
       tagCategoryUuid: example
+      visibleToMembers: true
+  tags.setVisibility:
+    args:
+      name: Example
+      uuid: example
       visibleToMembers: true
   tags.deleteCategory:
     args:

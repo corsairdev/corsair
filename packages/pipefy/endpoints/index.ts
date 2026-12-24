@@ -112,6 +112,7 @@ export const endpoints = {
 		create: operation('pipes.create'),
 		update: operation('pipes.update'),
 		setPublicForm: operation('pipes.setPublicForm'),
+		setCardRules: operation('pipes.setCardRules'),
 		clone: operation('pipes.clone'),
 		delete: operation('pipes.delete'),
 		listTemplates: operation('pipes.listTemplates'),
@@ -212,6 +213,7 @@ export const endpoints = {
 		create: operation('databases.create'),
 		update: operation('databases.update'),
 		setPublicForm: operation('databases.setPublicForm'),
+		setAccess: operation('databases.setAccess'),
 		delete: operation('databases.delete'),
 		createField: operation('databases.createField'),
 		updateField: operation('databases.updateField'),
@@ -326,6 +328,7 @@ export const endpoints = {
 		createCategory: operation('tags.createCategory'),
 		updateCategory: operation('tags.updateCategory'),
 		setCategoryVisibility: operation('tags.setCategoryVisibility'),
+		setVisibility: operation('tags.setVisibility'),
 		deleteCategory: operation('tags.deleteCategory'),
 	},
 	webhooks: {

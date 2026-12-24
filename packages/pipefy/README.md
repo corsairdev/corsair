@@ -26,6 +26,6 @@ const result = await corsair.pipefy.api.cards.list({"pipe_id": "301234567", "fir
 
 ## Good to know
 
-Start with organizations.list for ids, then pipes.search and pipes.get for phases, labels and field ids. Most calls take the numeric id; the ones named Uuid take the uuid that the same replies give. Lists return `nodes` with `pageInfo`: pass endCursor back as after while hasNextPage is true, with at most 50 items a page. Field values are set by field id, such as "customer_name". Creating or moving a card runs the automations and webhooks of its pipe. A reply names the parts this account may not see in `unreadable`. Pipefy does not sign its webhooks, so this plugin does not receive them.
+Start with organizations.list for ids, then pipes.search and pipes.get for phases, labels and field ids. Most calls take the numeric id; the ones named Uuid take the uuid that the same replies give. Operations that take `after` return `nodes` with `pageInfo`: pass its endCursor back as after while hasNextPage is true, with at most 50 items a page. The other lists come whole, in `items` or under their own name. Field values are set by field id, such as "customer_name". Creating, changing or moving a card runs the automations and webhooks of its pipe, and those may message people. A reply names the parts this account may not see in `unreadable`. Pipefy does not sign its webhooks, so this plugin does not receive them.
 
 [Pipefy API reference](https://developers.pipefy.com/reference)

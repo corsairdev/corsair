@@ -69,6 +69,24 @@ it('signs in again when the token ran out or was refused', async () => {
 	expect(mock).toHaveBeenCalledTimes(10);
 });
 
+it('signs in again when the refusal comes inside a good reply', async () => {
+	const api = app();
+	const refused = () =>
+		Response.json({
+			data: null,
+			errors: [{ message: 'x', extensions: { code: 'UNAUTHORIZED' } }],
+		});
+	mock.mockResolvedValueOnce(token('one')).mockResolvedValueOnce(me());
+	await api.users.me({});
+	mock.mockResolvedValueOnce(refused());
+	mock.mockResolvedValueOnce(token('two')).mockResolvedValueOnce(me());
+	expect(await api.users.me({})).toEqual({ id: '1' });
+	expect(auth(4)).toBe('Bearer two');
+	mock.mockResolvedValueOnce(refused());
+	mock.mockResolvedValueOnce(token('three')).mockResolvedValueOnce(refused());
+	expect(await caught(api.users.me({}))).toMatchObject({ status: 401 });
+});
+
 it('says when the service account is not accepted, and tries afresh next time', async () => {
 	const api = app();
 	mock.mockResolvedValueOnce(
@@ -168,6 +186,56 @@ it('gives what could be read and names what could not', async () => {
 	await expect(api.webhooks.list({ pipeId: '1' })).rejects.toMatchObject({
 		status: 403,
 	});
+});
+
+it('names unreadable parts by their place in the reply', async () => {
+	const api = app();
+	const denied = (...path: unknown[]) => ({ message: 'x', path });
+	mock.mockResolvedValueOnce(token());
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: {
+				cards: {
+					edges: [{ node: { id: '1', assignees: null } }],
+					pageInfo: { hasNextPage: false },
+				},
+			},
+			errors: [
+				denied('cards', 'edges', 0, 'node', 'assignees'),
+				denied('cards', 'a b'),
+				{ message: 'x' },
+			],
+		}),
+	);
+	expect(await api.cards.list({ pipe_id: '1' })).toMatchObject({
+		nodes: [{ id: '1' }],
+		unreadable: ['nodes.0.assignees', '2 more that are not named here'],
+	});
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: { organizations: [{ id: '1', name: null }] },
+			errors: [denied('organizations', 0, 'name')],
+		}),
+	);
+	expect(await api.organizations.list({})).toMatchObject({
+		unreadable: ['items.0.name'],
+	});
+});
+
+it('refuses a list reply without its list', async () => {
+	const api = app();
+	mock.mockResolvedValueOnce(token());
+	for (const [list, reply] of [
+		[() => api.cards.list({ pipe_id: '1' }), { cards: { pageInfo: {} } }],
+		[() => api.organizations.list({}), { organizations: {} }],
+		[
+			() => api.pipes.search({ organizationId: '1' }),
+			{ organization: { id: '1' } },
+		],
+	] as const) {
+		mock.mockResolvedValueOnce(Response.json({ data: reply }));
+		await expect(list()).rejects.toThrow('shape');
+	}
 });
 
 it('does not pass off a refusal as done', async () => {
