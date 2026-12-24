@@ -11,6 +11,7 @@ import {
 	BlogMarkdownError,
 	blocksFromMarkdown,
 } from '@/lib/blog-from-markdown';
+import { PREVIEW_PATH } from '@/lib/blog-preview-path';
 import type { PortableBlock } from '@/lib/llms-full';
 import { portableTextToMarkdown } from '@/lib/llms-full';
 
@@ -41,7 +42,7 @@ export function previewPath(
 	token = process.env.BLOG_PUBLISH_TOKEN ?? '',
 ): string {
 	const until = Date.now() + PREVIEW_MINUTES * 60_000;
-	return `/blog/preview/${slug}?until=${until}&key=${previewKey(slug, until, token)}`;
+	return `${PREVIEW_PATH}${slug}?until=${until}&key=${previewKey(slug, until, token)}`;
 }
 
 /**

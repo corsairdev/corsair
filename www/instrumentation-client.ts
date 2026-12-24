@@ -1,5 +1,6 @@
 import posthog from 'posthog-js';
 
+import { PREVIEW_PATH } from '@/lib/blog-preview-path';
 import { installCampaignLinks } from '@/lib/claim-campaign';
 import { scrubEvent } from '@/lib/posthog-privacy';
 import { HUB_URL } from '@/lib/site/site';
@@ -34,7 +35,7 @@ if (!projectToken || !host) {
 			`${missingVariable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missingVariable} is configured`,
 		);
 	}
-} else if (!location.pathname.startsWith('/blog/preview/')) {
+} else if (!location.pathname.startsWith(PREVIEW_PATH)) {
 	// Not on a draft's preview: its address holds the key that opens it.
 	posthog.init(projectToken, {
 		// Route ingestion through /ingest (see next.config rewrites) so ad
