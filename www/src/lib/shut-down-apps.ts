@@ -41,7 +41,7 @@ const SHUT_DOWN_APPS: Readonly<Record<string, ShutDownApp>> = {
 			{
 				name: 'X (Twitter)',
 				href: '/integrations/twitter',
-				text: 'For posting. It uses the official X API, and you approve access on X.',
+				text: 'For posting. It uses the official X API. You need your own X developer app, and X bills it for each call.',
 			},
 			{
 				name: 'Which operation replaces which',
