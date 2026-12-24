@@ -308,7 +308,7 @@ export const routes = {
 		path: '/v1.0/notes/{noteId}',
 		query: [],
 		body: true,
-		empty: true,
+		none: true,
 		riskLevel: 'write',
 		description:
 			'Edits (updates) the content and pin state of an existing note.',
@@ -317,7 +317,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/v1.0/notes/{noteId}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes a note by ID. You need manage permission on the lead that owns the note.',
@@ -709,7 +709,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/v1.0/logType/{logTypeId}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			"Deletes a manual log entry by its ID. Only entries whose logType is logCall, logEmail or logText can be deleted here; deletion of other timeline types returns 404 RESOURCE_NOT_EXIST. You need manage permission on the entry's lead.",
@@ -1079,7 +1079,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/v1.0/webhook/{subscribeId}',
 		query: [],
-		empty: true,
+		none: true,
 		riskLevel: 'destructive',
 		description:
 			'Deletes a webhook subscription by ID. Only the user who created the subscription can delete it.',

@@ -139,6 +139,7 @@ export async function send(
 		force?: Json;
 		fixed?: Record<string, string>;
 		empty?: boolean;
+		none?: boolean;
 		riskLevel: string;
 	};
 	const { method } = route;
@@ -211,7 +212,7 @@ export async function send(
 		try {
 			data = text ? parse(text) : undefined;
 		} catch {
-			if (res.ok) throw new Error('Unreadable');
+			if (res.ok && !route.none) throw new Error('Unreadable');
 		}
 		const code = codeOf(data) || plain(text, res);
 		const safe =
@@ -222,6 +223,8 @@ export async function send(
 				: '';
 		if (!res.ok) throw fail(statusOf(safe, res.status), safe, res);
 		if (failed(data)) throw fail(statusOf(safe, 400), safe, res);
+		// The change went through. No reply is documented, so whatever came with it is left out.
+		if (route.none) return null;
 		if (data === undefined) {
 			if (route.empty) return null;
 			throw new Error('Unreadable');

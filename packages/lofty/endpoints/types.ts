@@ -635,7 +635,7 @@ const leadTransactionInput = z.strictObject({
 	commissionRate: z
 		.number()
 		.optional()
-		.describe('Commission rate, expressed as a percentage (e.g.'),
+		.describe('Commission rate, expressed as a percentage (e.g. 3 for 3%).'),
 	gci: z
 		.number()
 		.optional()
@@ -1561,7 +1561,9 @@ const leadTransactionPropertyAddressInput = z.strictObject({
 	label: z
 		.string()
 		.optional()
-		.describe('Free-form label for the address (e.g.'),
+		.describe(
+			"Free-form label for the address (e.g. 'Investment', 'Primary Residence').",
+		),
 	state: z.string().optional().describe('State or province code.'),
 	city: z.string().optional().describe('City.'),
 	zipCode: z.string().optional().describe('Postal / ZIP code.'),
@@ -3468,7 +3470,7 @@ export const loftyEndpointInputSchemas = {
 			.string()
 			.nullable()
 			.optional()
-			.describe('Timezone in IANA format (e.g.'),
+			.describe('Timezone in IANA format (e.g. America/Los_Angeles).'),
 	}),
 	'leads.listChangeLog': z.strictObject({
 		leadId: id.describe('ID of the lead.'),
@@ -3550,7 +3552,7 @@ export const loftyEndpointInputSchemas = {
 			.string()
 			.nullable()
 			.optional()
-			.describe('IANA timezone code (e.g.'),
+			.describe("IANA timezone code (e.g. 'America/New_York')."),
 	}),
 	'tasks.get': z.strictObject({
 		taskId: id.describe('ID of the task or appointment to retrieve.'),
@@ -3946,7 +3948,9 @@ export const loftyEndpointInputSchemas = {
 			commissionRate: z
 				.number()
 				.optional()
-				.describe('Commission rate, expressed as a percentage (e.g.'),
+				.describe(
+					'Commission rate, expressed as a percentage (e.g. 3 for 3%).',
+				),
 			gci: z
 				.number()
 				.optional()
@@ -4315,7 +4319,7 @@ export const loftyEndpointInputSchemas = {
 		limit: z.number().int().optional().describe('Items per page, 1-50.'),
 	}),
 	'websiteLeads.listActivities': z.strictObject({
-		leadId: id.describe('CRM lead id, e.g.'),
+		leadId: id.describe('CRM lead id, e.g. from List website leads.'),
 		siteId: id.optional().describe('Website to read.'),
 		startDate: z
 			.string()
@@ -4889,7 +4893,7 @@ export const loftyEndpointOutputSchemas = {
 	'routing.listRoles': z.array(AssignRole),
 	'routing.listMembers': z.array(AssignMember),
 	'massActions.create': MassActionResponse,
-	'massActions.get': z.string(),
+	'massActions.get': z.union([map, z.string()]),
 	'salesAgents.list': SalesAgentListResponseV2.extend({
 		salesAgents: z.array(SalesAgentResponseV2),
 	}),
@@ -4964,13 +4968,76 @@ export const loftyEndpointOutputSchemas = {
 	'websiteDraft.editMenu': SiteEditResult,
 	'websiteDraft.getCode': SiteCode,
 	'websiteDraft.replaceCode': SiteEditResult,
-	'blogPosts.list': z.string(),
-	'blogPosts.get': z.string(),
-	'blogPosts.listCategories': z.string(),
-	'blogPosts.saveDraft': z.string(),
-	'blogPosts.unpublish': z.string(),
-	'blogPosts.delete': z.string(),
-	'websiteBuild.getStatus': BuildStatus,
+	'blogPosts.list': z
+		.looseObject({
+			page: number.nullish(),
+			size: number.nullish(),
+			total: number.nullish(),
+			posts: z
+				.array(
+					z.looseObject({
+						postId: number.nullish(),
+						title: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.extend({
+			posts: z.array(
+				z.looseObject({
+					postId: number.nullish(),
+					title: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			),
+		}),
+	'blogPosts.get': z.looseObject({
+		postId: number.nullish(),
+		title: z.string().nullish(),
+		status: z.string().nullish(),
+		content: z.string().nullish(),
+	}),
+	'blogPosts.listCategories': z
+		.looseObject({
+			categories: z
+				.array(
+					z.looseObject({
+						categoryId: number.nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.extend({
+			categories: z.array(
+				z.looseObject({
+					categoryId: number.nullish(),
+					name: z.string().nullish(),
+				}),
+			),
+		}),
+	'blogPosts.saveDraft': z.looseObject({
+		postId: number.nullish(),
+		slug: z.string().nullish(),
+		status: z.string().nullish(),
+		url: z.string().nullish(),
+		note: z.string().nullish(),
+		cmsEditUrl: z.string().nullish(),
+	}),
+	'blogPosts.unpublish': z.looseObject({
+		postId: number.nullish(),
+		status: z.string().nullish(),
+		cmsEditUrl: z.string().nullish(),
+	}),
+	'blogPosts.delete': z.looseObject({
+		postId: number.nullish(),
+		status: z.string().nullish(),
+	}),
+	'websiteBuild.getStatus': z.union([
+		BuildStatus,
+		z.array(z.looseObject({ target: z.string().nullish() })),
+	]),
 	'websiteBuild.listTemplates': z.array(BuildTemplate),
 	'websiteBuild.getUpgrade': UpgradeInfo,
 	'websiteBuild.preview': BuildPreview,
@@ -4979,6 +5046,20 @@ export const loftyEndpointOutputSchemas = {
 	'websiteBuild.start': BuildStarted,
 	'leads.createAndWelcome': LeadIdResponse,
 	'leads.replaceTags': LeadIdResponse,
-	'blogPosts.edit': z.string(),
-	'blogPosts.publish': z.string(),
+	'blogPosts.edit': z.looseObject({
+		postId: number.nullish(),
+		slug: z.string().nullish(),
+		status: z.string().nullish(),
+		url: z.string().nullish(),
+		note: z.string().nullish(),
+		cmsEditUrl: z.string().nullish(),
+	}),
+	'blogPosts.publish': z.looseObject({
+		postId: number.nullish(),
+		slug: z.string().nullish(),
+		status: z.string().nullish(),
+		url: z.string().nullish(),
+		note: z.string().nullish(),
+		cmsEditUrl: z.string().nullish(),
+	}),
 } as const;

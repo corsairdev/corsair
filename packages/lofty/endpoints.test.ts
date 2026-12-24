@@ -190,6 +190,21 @@ it('treats a non-zero errorCode as a refusal', async () => {
 	expect(e).toMatchObject({ status: 400 });
 	expect(String(e)).not.toContain('private words');
 });
+it('reads the build targets and the status of one', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json([{ target: 'site:12' }, { target: 'new' }]),
+	);
+	expect(await call('websiteBuild.getStatus', {})).toEqual([
+		{ target: 'site:12' },
+		{ target: 'new' },
+	]);
+	mock.mockResolvedValueOnce(
+		Response.json({ target: 'new', buildStatus: 'running' }),
+	);
+	expect(await call('websiteBuild.getStatus', { target: 'new' })).toMatchObject(
+		{ buildStatus: 'running' },
+	);
+});
 it('reads long decimals and long ids in one reply', () => {
 	const note = 'a "9007199254740993" \\ 1';
 	expect(
@@ -204,4 +219,11 @@ it('reads long decimals and long ids in one reply', () => {
 		id: '9007199254740993',
 		note,
 	});
+});
+it('does not turn a finished change into an error when no reply is documented', async () => {
+	const c = wire.find((w) => w.id === 'notes.update')!;
+	for (const body of ['{"status":0,"message":"OK"}', 'OK', '']) {
+		mock.mockResolvedValueOnce(new Response(body));
+		expect(await call(c.id, c.args)).toBeNull();
+	}
 });

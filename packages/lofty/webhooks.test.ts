@@ -197,6 +197,17 @@ it('leaves a ping without an event name', () => {
 	const body = '{"eventType":"ping","webhookId":123456}';
 	expect(contract.verify(req(body, sign(body)), secret)).toBe(true);
 	expect(contract.eventName(req(body, sign(body)))).toBeNull();
+	expect(contract.handshake!(req(body, sign(body)), secret)).toMatchObject({
+		status: 200,
+	});
+	expect(
+		contract.handshake!(
+			req(body, { ...sign(body), 'webhook-signature': 'v1,AAAA' }),
+			secret,
+		),
+	).toMatchObject({ status: 401 });
+	const event = '{"teamId":1,"listId":2}';
+	expect(contract.handshake!(req(event, sign(event)), secret)).toBeNull();
 });
 describe('setup', () => {
 	const key = JSON.stringify({ token: 'fixture' }),
@@ -278,6 +289,15 @@ describe('setup', () => {
 		const made = await contract.subscribe!({ key }, ask);
 		expect(made.secret!.split(' ')).toHaveLength(13);
 		expect(store.some((h) => h.subscribeId === 2)).toBe(true);
+		// The next setup removes the leftover and keeps the working set.
+		stuck = false;
+		expect(
+			await contract.subscribe!({ key }, { ...ask, current: made }),
+		).toEqual({ vendorId: made.vendorId });
+		expect(store.map((h) => h.subscribeId)).toEqual([
+			1,
+			...made.vendorId.split(',').map(Number),
+		]);
 	});
 	it('names the missing permission and cleans up a half-made set', async () => {
 		refuse = 3;

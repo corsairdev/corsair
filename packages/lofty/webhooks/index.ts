@@ -291,6 +291,14 @@ export const webhookContract: PluginWebhookContract = {
 		const p = parse(req.rawBody, req.headers);
 		return p ? events[p.kind] : null;
 	},
+	// Hub relays this answer, so a paused webhook also comes back there.
+	handshake(request, secret) {
+		if (!isPing({ headers: request.headers, body: request.rawBody }))
+			return null;
+		return verify(request, secret)
+			? { status: 200, body: { ok: true } }
+			: { status: 401, body: { error: 'Invalid Lofty signature' } };
+	},
 	async subscribe(ctx: { key: string }, { target, current }) {
 		return allowed(async () => {
 			const have = await owned(ctx.key, target);
@@ -298,8 +306,15 @@ export const webhookContract: PluginWebhookContract = {
 			if (
 				kept.length === kinds.length &&
 				kept.every((id) => have.some((h) => String(h.subscribeId) === id))
-			)
+			) {
+				// Finish a cleanup that failed last time.
+				await Promise.allSettled(
+					have
+						.filter((h) => !kept.includes(String(h.subscribeId)))
+						.map((h) => remove(ctx.key, h.subscribeId)),
+				);
 				return { vendorId: current!.vendorId };
+			}
 			// Lofty shows a secret once, so a missing one means a new set. The old set goes after the new one works.
 			const made: { id: string; secret: string }[] = [];
 			try {
@@ -346,8 +361,9 @@ type SafeHook = {
 		passToAfter?: string,
 	) => void | Promise<void>;
 };
+// Setup calls and pings are answered here and never reach a caller's hook.
 export type SafeHooks = {
-	[G in keyof typeof webhooks]?: {
+	[G in Exclude<keyof typeof webhooks, 'setup' | 'system'>]?: {
 		[K in keyof (typeof webhooks)[G]]?: SafeHook;
 	};
 };
