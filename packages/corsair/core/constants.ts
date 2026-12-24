@@ -866,6 +866,7 @@ export const BaseProviders = [
 	'kommo',
 	'kontentai',
 	'koyeb',
+	'kraken',
 	'krakenio',
 	'krea',
 	'kroger',
@@ -2609,6 +2610,7 @@ export const ProviderDisplayNames = {
 	kommo: 'Kommo',
 	kontentai: 'Kontent.ai',
 	koyeb: 'Koyeb',
+	kraken: 'Kraken',
 	krakenio: 'Kraken.io',
 	krea: 'Krea',
 	kroger: 'Kroger',
@@ -4359,6 +4361,7 @@ export type AllProviders =
 	| 'kommo'
 	| 'kontentai'
 	| 'koyeb'
+	| 'kraken'
 	| 'krakenio'
 	| 'krea'
 	| 'kroger'
