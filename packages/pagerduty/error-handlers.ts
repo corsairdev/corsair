@@ -76,6 +76,9 @@ export const errorHandlers = {
 	},
 	NETWORK_ERROR: {
 		match: (error, context) => {
+			// PagerDuty answered, so the network is fine, whatever words it used. A
+			// refused incident must not be sent again.
+			if (error instanceof ApiError) return false;
 			const errorMessage = error.message.toLowerCase();
 			return (
 				errorMessage.includes('network') ||
