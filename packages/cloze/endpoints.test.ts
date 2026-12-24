@@ -5,8 +5,7 @@ import { ApiError } from 'corsair/http';
 import { parse } from './client';
 import { endpointMeta } from './endpoints';
 import { errorHandlers } from './error-handlers';
-import type { clozeEndpointSchemas } from './index';
-import { cloze } from './index';
+import { cloze, clozeEndpointSchemas } from './index';
 
 // The independent request snapshots cover heterogeneous JSON bodies and replies.
 type Case = {
@@ -20,6 +19,8 @@ type Case = {
 	// The request body depends on the operation.
 	body: unknown;
 	status?: number;
+	// What the caller gets, where it differs from the raw reply. Its shape depends on the operation too.
+	result?: unknown;
 };
 const wire: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -52,7 +53,9 @@ it.each(wire)('$id $method', async (c) => {
 			headers: { 'Content-Type': 'application/json' },
 		}),
 	);
-	expect(await call(c.id, c.args)).toBeDefined();
+	expect(await call(c.id, c.args)).toEqual(
+		Object.hasOwn(c, 'result') ? c.result : c.response,
+	);
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [url, init] = mock.mock.calls[0]!;
 	expect(String(url)).toBe(c.url);
@@ -78,6 +81,19 @@ it('rejects malformed replies and never replays an ambiguous change', async () =
 	);
 	expect(mock).toHaveBeenCalledTimes(2);
 });
+it.each(['<html>Gateway</html>', '{"id":'])(
+	'says that a change went through when only its reply %j is unreadable',
+	async (body) => {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(call(change.id, change.args)).rejects.toThrow(
+			/accepted the change, but its reply couldn't be read\. Check the outcome/,
+		);
+		mock.mockResolvedValueOnce(new Response(body));
+		const e = await call(readCase.id, readCase.args).catch((x: Error) => x);
+		expect(e).toBeInstanceOf(Error);
+		expect(String(e)).not.toContain('accepted the change');
+	},
+);
 it.each([readCase, change])(
 	'keeps status and Retry-After on $id without exposing request data',
 	async (c) => {
@@ -237,6 +253,71 @@ it('puts nothing in another account from a plain call', async () => {
 	expect(endpointMeta['people.share'].riskLevel).toBe('destructive');
 	expect(endpointMeta['people.submitFormToAccounts'].riskLevel).toBe(
 		'destructive',
+	);
+});
+it('names the fields the replies really have', async () => {
+	const { output: steps } = clozeEndpointSchemas['account.listSteps'],
+		{ output: list } = clozeEndpointSchemas['webhookSubscriptions.list'],
+		{ output: found } = clozeEndpointSchemas['projects.find'];
+	// These read declared fields, so a wrong name fails the type check too.
+	expect(
+		steps.parse({
+			errorcode: 0,
+			segments: {
+				supplier: {
+					current: { steps: [{ name: 'append samples', key: 's-00000' }] },
+				},
+			},
+		}).segments?.supplier?.current?.steps?.[0]?.key,
+	).toBe('s-00000');
+	expect(
+		list.parse({
+			errorcode: 0,
+			list: [{ uniqueId: 'abc', event: 'person.change' }],
+		}).list?.[0]?.uniqueId,
+	).toBe('abc');
+	const count: number | string | null | undefined = found.parse({
+		errorcode: 0,
+		availablecount: 6577,
+	}).availablecount;
+	expect(count).toBe(6577);
+});
+it('refuses a malformed custom field at any depth', async () => {
+	const emails = [{ value: 'ana@example.com' }];
+	for (const field of [
+		null,
+		{},
+		{ id: 'custom1' },
+		{ id: 'custom1', type: 'number', value: 'abc' },
+		{ id: 'custom1', type: 'text', value: 'x', shareTo: 'team' },
+		{ id: 'r', type: 'record', value: [null] },
+		{ id: 'r', type: 'record', value: [{ type: 'text', value: 'x' }] },
+	])
+		await expect(
+			call('people.update', { body: { emails, customFields: [field] } }),
+		).rejects.toThrow(/Invalid/);
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(Response.json({ errorcode: 0 }));
+	await call('people.update', {
+		body: {
+			emails,
+			customFields: [
+				{ id: 'custom1', type: 'number', value: 4 },
+				{
+					id: 'r',
+					type: 'record',
+					value: [{ id: 'a', type: 'text', value: 'x' }],
+				},
+			],
+		},
+	});
+});
+it('says that a change went through when its reply has another shape', async () => {
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(
+		call('people.update', wire.find((w) => w.id === 'people.update')!.args),
+	).rejects.toThrow(
+		/accepted the change, but its reply was not the documented one\. Check the outcome/,
 	);
 });
 it('reads long decimals and long ids in one reply', () => {

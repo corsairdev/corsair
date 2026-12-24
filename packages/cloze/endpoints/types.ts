@@ -4,6 +4,28 @@ import { z } from 'zod';
 const value = z.json();
 const map = z.record(z.string(), z.unknown());
 const id = z.union([z.string().min(1), z.number().int()]);
+// A field inside a record field has the same shapes again. Its value is open JSON at that depth, and Cloze checks it.
+const nestedField = z.strictObject({
+	id: z.string().min(1),
+	type: z.string().min(1),
+	name: z.string().optional(),
+	private: z.boolean().optional(),
+	replace: z.boolean().optional(),
+	value: value.optional(),
+	min: value.optional(),
+	max: value.optional(),
+	unit: z.string().optional(),
+});
+const recordField = nestedField.extend({
+	type: z.literal(['record', 'records']),
+	value: z.array(z.union([nestedField, z.array(nestedField)])).nullable(),
+});
+// A record linked back to one that is already open is only named, never changed.
+const nestedRecord = z.strictObject({
+	name: z.string().optional(),
+	syncKey: z.string().optional(),
+	portableId: z.string().optional(),
+});
 const number = z.union([z.number(), z.string()]);
 const ContactAddress = z.looseObject({
 	street: z.string().nullish(),
@@ -41,15 +63,21 @@ const UserProfile = z.looseObject({
 	scopes: z.array(z.string()).nullish(),
 	rights: map.nullish(),
 });
+const Segments = z.record(z.string(), z.boolean());
+const FieldValueEntry = z.looseObject({
+	label: z.string().nullish(),
+	locked: z.boolean().nullish(),
+	segments: Segments.nullish(),
+});
 const FieldCustomization = z.looseObject({
 	id: number.nullish(),
 	type: z.string().nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
-	values: map.nullish(),
+	values: z.record(z.string(), FieldValueEntry).nullish(),
 	relations: value.optional(),
 	locked: z.boolean().nullish(),
-	segments: map.nullish(),
+	segments: Segments.nullish(),
 });
 const PictureRef = z.looseObject({
 	url: z.string().nullish(),
@@ -88,7 +116,7 @@ const CustomFieldKeywords = z.looseObject({
 	replace: z.boolean().nullish(),
 	formatted: z.array(z.string()).nullish(),
 	type: z.string().nullish(),
-	value: z.array(z.string()).nullish(),
+	value: z.union([z.array(z.string()), z.string(), z.null()]).nullish(),
 });
 const CustomFieldBoolean = z.looseObject({
 	id: number.nullish(),
@@ -244,7 +272,7 @@ const CustomFieldPerson = z.looseObject({
 	replace: z.boolean().nullish(),
 	formatted: z.string().nullish(),
 	type: z.string().nullish(),
-	value: value.optional(),
+	value: z.union([z.null(), RelationRef]).nullish(),
 });
 const CustomFieldEntity = z.looseObject({
 	id: number.nullish(),
@@ -253,7 +281,7 @@ const CustomFieldEntity = z.looseObject({
 	replace: z.boolean().nullish(),
 	formatted: z.string().nullish(),
 	type: z.string().nullish(),
-	value: value.optional(),
+	value: z.union([z.null(), RelationRef]).nullish(),
 });
 const CustomFieldProject = z.looseObject({
 	id: number.nullish(),
@@ -262,7 +290,7 @@ const CustomFieldProject = z.looseObject({
 	replace: z.boolean().nullish(),
 	formatted: z.string().nullish(),
 	type: z.string().nullish(),
-	value: value.optional(),
+	value: z.union([z.null(), RelationRef]).nullish(),
 });
 const CustomFieldContact = z.looseObject({
 	id: number.nullish(),
@@ -271,7 +299,7 @@ const CustomFieldContact = z.looseObject({
 	replace: z.boolean().nullish(),
 	formatted: z.string().nullish(),
 	type: z.string().nullish(),
-	value: value.optional(),
+	value: z.union([z.null(), RelationRef]).nullish(),
 });
 const CustomFieldReference = z.looseObject({
 	id: number.nullish(),
@@ -280,7 +308,7 @@ const CustomFieldReference = z.looseObject({
 	replace: z.boolean().nullish(),
 	formatted: z.string().nullish(),
 	type: z.string().nullish(),
-	value: value.optional(),
+	value: z.union([z.null(), RelationRef]).nullish(),
 });
 const CustomFieldPeople = z.looseObject({
 	id: number.nullish(),
@@ -651,7 +679,7 @@ const customFieldTextInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('text').describe('type of the custom field'),
 	value: z.string().nullable().describe('value of the custom field'),
 });
 const customFieldKeywordInput = z.strictObject({
@@ -672,7 +700,7 @@ const customFieldKeywordInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('keyword').describe('type of the custom field'),
 	value: z.string().nullable().describe('value of the custom field'),
 });
 const customFieldKeywordsInput = z.strictObject({
@@ -693,8 +721,10 @@ const customFieldKeywordsInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
-	value: z.array(z.string()).nullable().describe('value of the custom field'),
+	type: z.literal('keywords').describe('type of the custom field'),
+	value: z
+		.union([z.array(z.string()), z.string(), z.null()])
+		.describe('value of the custom field'),
 });
 const customFieldBooleanInput = z.strictObject({
 	id: id.describe('Unique Id of the custom field'),
@@ -714,7 +744,7 @@ const customFieldBooleanInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('boolean').describe('type of the custom field'),
 	value: z.boolean().nullable().describe('value of the custom field'),
 });
 const customFieldDateInput = z.strictObject({
@@ -735,7 +765,7 @@ const customFieldDateInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('date').describe('type of the custom field'),
 	value: z.string().nullable().describe('value of the custom field'),
 });
 const customFieldDateTimeInput = z.strictObject({
@@ -756,7 +786,7 @@ const customFieldDateTimeInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('datetime').describe('type of the custom field'),
 	value: z.string().nullable().describe('value of the custom field'),
 });
 const customFieldNumberInput = z.strictObject({
@@ -777,7 +807,7 @@ const customFieldNumberInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('number').describe('type of the custom field'),
 	value: z.number().int().nullable().describe('value of the custom field'),
 	unit: z.string().optional().describe('Unit of measure.'),
 });
@@ -799,7 +829,7 @@ const customFieldDecimalInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('decimal').describe('type of the custom field'),
 	value: z.number().nullable().describe('value of the custom field'),
 	unit: z.string().optional().describe('Unit of measure.'),
 });
@@ -821,7 +851,7 @@ const customFieldCurrencyInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('currency').describe('type of the custom field'),
 	value: z.number().nullable().describe('value of the custom field'),
 	unit: z.string().optional().describe('Unit of measure.'),
 });
@@ -843,7 +873,7 @@ const customFieldRangeInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('range').describe('type of the custom field'),
 	min: z
 		.number()
 		.nullable()
@@ -872,7 +902,7 @@ const customFieldDatesInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('dates').describe('type of the custom field'),
 	value: z.array(z.string()).nullable().describe('value of the custom field'),
 });
 const customFieldDateTimesInput = z.strictObject({
@@ -893,7 +923,7 @@ const customFieldDateTimesInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('datetimes').describe('type of the custom field'),
 	value: z.array(z.string()).nullable().describe('value of the custom field'),
 });
 const customFieldCounterInput = z.strictObject({
@@ -914,7 +944,7 @@ const customFieldCounterInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('counter').describe('type of the custom field'),
 	value: z.number().nullable().describe('value of the custom field'),
 });
 const customFieldAccumulatorInput = z.strictObject({
@@ -935,7 +965,7 @@ const customFieldAccumulatorInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('accumulator').describe('type of the custom field'),
 	value: z
 		.number()
 		.nullable()
@@ -960,9 +990,9 @@ const customFieldRecordsInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('records').describe('type of the custom field'),
 	value: z
-		.array(z.array(value))
+		.array(z.array(nestedField))
 		.nullable()
 		.describe(
 			'Array of records (each an array of fields) in the records field',
@@ -986,7 +1016,7 @@ const customFieldObjectInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('object').describe('type of the custom field'),
 	value: map.nullable().describe('value of the custom field'),
 });
 const customFieldObjectsInput = z.strictObject({
@@ -1007,7 +1037,7 @@ const customFieldObjectsInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('objects').describe('type of the custom field'),
 	value: z.array(map).nullable().describe('value of the custom field'),
 });
 const relationRefInput = z.strictObject({
@@ -1037,9 +1067,9 @@ const customFieldPersonInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('person').describe('type of the custom field'),
 	value: z
-		.union([value, relationRefInput])
+		.union([z.null(), relationRefInput])
 		.describe('value of the custom field'),
 });
 const customFieldEntityInput = z.strictObject({
@@ -1060,9 +1090,9 @@ const customFieldEntityInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('entity').describe('type of the custom field'),
 	value: z
-		.union([value, relationRefInput])
+		.union([z.null(), relationRefInput])
 		.describe('value of the custom field'),
 });
 const customFieldProjectInput = z.strictObject({
@@ -1083,9 +1113,9 @@ const customFieldProjectInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('project').describe('type of the custom field'),
 	value: z
-		.union([value, relationRefInput])
+		.union([z.null(), relationRefInput])
 		.describe('value of the custom field'),
 });
 const customFieldContactInput = z.strictObject({
@@ -1106,9 +1136,9 @@ const customFieldContactInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('contact').describe('type of the custom field'),
 	value: z
-		.union([value, relationRefInput])
+		.union([z.null(), relationRefInput])
 		.describe('value of the custom field'),
 });
 const customFieldReferenceInput = z.strictObject({
@@ -1129,9 +1159,9 @@ const customFieldReferenceInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('reference').describe('type of the custom field'),
 	value: z
-		.union([value, relationRefInput])
+		.union([z.null(), relationRefInput])
 		.describe('value of the custom field'),
 });
 const customFieldPeopleInput = z.strictObject({
@@ -1152,7 +1182,7 @@ const customFieldPeopleInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('people').describe('type of the custom field'),
 	value: z
 		.array(relationRefInput)
 		.nullable()
@@ -1176,7 +1206,7 @@ const customFieldEntitiesInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('entities').describe('type of the custom field'),
 	value: z
 		.array(relationRefInput)
 		.nullable()
@@ -1200,7 +1230,7 @@ const customFieldProjectsInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('projects').describe('type of the custom field'),
 	value: z
 		.array(relationRefInput)
 		.nullable()
@@ -1224,7 +1254,7 @@ const customFieldContactsInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('contacts').describe('type of the custom field'),
 	value: z
 		.array(relationRefInput)
 		.nullable()
@@ -1248,7 +1278,7 @@ const customFieldReferencesInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('references').describe('type of the custom field'),
 	value: z
 		.array(relationRefInput)
 		.nullable()
@@ -1269,7 +1299,7 @@ const customFieldInput = z.union([
 	customFieldDateTimesInput,
 	customFieldCounterInput,
 	customFieldAccumulatorInput,
-	value,
+	recordField,
 	customFieldRecordsInput,
 	customFieldObjectInput,
 	customFieldObjectsInput,
@@ -1302,7 +1332,7 @@ const customFieldRecordInput = z.strictObject({
 		.describe(
 			'replace the existing value instead of merging it in. Note that this is not applicable for team member updates where replace is always true.',
 		),
-	type: z.string().describe('type of the custom field'),
+	type: z.literal('record').describe('type of the custom field'),
 	value: z
 		.array(customFieldInput)
 		.nullable()
@@ -2190,8 +2220,8 @@ const APISubscriptionUsage = z.looseObject({
 	resumeDate: number.nullish(),
 });
 const APIFilter = z.looseObject({
-	person: map.nullish(),
-	changes: map.nullish(),
+	person: z.record(z.string(), map).nullish(),
+	changes: z.record(z.string(), map).nullish(),
 });
 const SubscriptionRef = z.looseObject({
 	uniqueid: z.string().nullish(),
@@ -2206,6 +2236,7 @@ const SubscriptionRef = z.looseObject({
 	suspended: z.boolean().nullish(),
 	usage: APISubscriptionUsage.nullish(),
 	filters: z.array(APIFilter).nullish(),
+	uniqueId: number.nullish(),
 });
 const personFormRefInput = z.strictObject({
 	account: z
@@ -4392,7 +4423,7 @@ export const clozeEndpointInputSchemas = {
 				.max(60000)
 				.optional()
 				.describe(
-					'In the case messages need to be retrieved from a source, this is the maximum wait time in ms (default 5000).',
+					'In the case messages need to be retrieved from a source, this is the maximum wait time in ms (default 5000). From 0 to 60000.',
 				),
 		}),
 	}),
@@ -4445,7 +4476,16 @@ export const clozeEndpointInputSchemas = {
 					'the additional nodes where the team member can be found; removes any previous visibleAt nodes',
 				),
 			customFields: z
-				.array(customFieldInput)
+				.array(
+					z.union([
+						customFieldInput,
+						z.strictObject({
+							id: id,
+							name: z.string().optional(),
+							value: value.describe('value of the custom field'),
+						}),
+					]),
+				)
 				.optional()
 				.describe(
 					"array of custom fields to set in the member's personal profile",
@@ -4768,411 +4808,350 @@ export const clozeEndpointInputSchemas = {
 	}),
 } as const;
 export const clozeEndpointOutputSchemas = {
-	'account.getProfile': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			profile: UserProfile.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'account.listCustomFields': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			list: z.array(FieldCustomization).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'account.listPeopleStages': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			list: z
-				.array(
+	'account.getProfile': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		profile: UserProfile.nullish(),
+	}),
+	'account.listCustomFields': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		list: z.array(FieldCustomization).nullish(),
+	}),
+	'account.listPeopleStages': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		list: z
+			.array(
+				z.looseObject({
+					name: z.string().nullish(),
+					key: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'account.listProjectStages': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		list: z
+			.array(
+				z.looseObject({
+					name: z.string().nullish(),
+					key: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'account.listPeopleSegments': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		list: z
+			.array(
+				z.looseObject({
+					name: z.string().nullish(),
+					key: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'account.listProjectSegments': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		list: z
+			.array(
+				z.looseObject({
+					name: z.string().nullish(),
+					key: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'account.listSteps': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		segments: z
+			.record(
+				z.string(),
+				z.record(
+					z.string(),
 					z.looseObject({
-						name: z.string().nullish(),
-						key: z.string().nullish(),
-					}),
-				)
-				.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'account.listProjectStages': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			list: z
-				.array(
-					z.looseObject({
-						name: z.string().nullish(),
-						key: z.string().nullish(),
-					}),
-				)
-				.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'account.listPeopleSegments': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			list: z
-				.array(
-					z.looseObject({
-						name: z.string().nullish(),
-						key: z.string().nullish(),
-					}),
-				)
-				.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'account.listProjectSegments': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			list: z
-				.array(
-					z.looseObject({
-						name: z.string().nullish(),
-						key: z.string().nullish(),
-					}),
-				)
-				.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'account.listSteps': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			segments: z
-				.looseObject({
-					stages: z
-						.looseObject({
-							steps: z
-								.looseObject({
-									name: z.string().nullish(),
-									key: z.string().nullish(),
-								})
-								.nullish(),
-						})
-						.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'account.listViews': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			people: z
-				.looseObject({
-					label: z
-						.looseObject({
-							singular: z.string().nullish(),
-							plural: z.string().nullish(),
-						})
-						.nullish(),
-					views: z
-						.array(
-							z.looseObject({
-								id: number.nullish(),
-								name: z.string().nullish(),
-							}),
-						)
-						.nullish(),
-				})
-				.nullish(),
-			companies: z
-				.looseObject({
-					label: z
-						.looseObject({
-							singular: z.string().nullish(),
-							plural: z.string().nullish(),
-						})
-						.nullish(),
-					views: z
-						.array(
-							z.looseObject({
-								id: number.nullish(),
-								name: z.string().nullish(),
-							}),
-						)
-						.nullish(),
-				})
-				.nullish(),
-			projects: z
-				.looseObject({
-					label: z
-						.looseObject({
-							singular: z.string().nullish(),
-							plural: z.string().nullish(),
-						})
-						.nullish(),
-					views: z
-						.array(
-							z.looseObject({
-								id: number.nullish(),
-								name: z.string().nullish(),
-							}),
-						)
-						.nullish(),
-				})
-				.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'account.listKeywords': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			keywords: z
-				.array(z.looseObject({ id: number.nullish(), count: number.nullish() }))
-				.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'account.listRecipientLists': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			keywords: z
-				.array(
-					z.looseObject({
-						id: number.nullish(),
-						name: z.string().nullish(),
-						query: z.string().nullish(),
-					}),
-				)
-				.nullish(),
-			views: z
-				.array(
-					z.looseObject({
-						id: number.nullish(),
-						name: z.string().nullish(),
-						query: z.string().nullish(),
-						type: z.string().nullish(),
-					}),
-				)
-				.nullish(),
-			subscriptions: z
-				.array(
-					z.looseObject({
-						id: number.nullish(),
-						name: z.string().nullish(),
-						query: z.string().nullish(),
-					}),
-				)
-				.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'people.find': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			availablecount: number.nullish(),
-			pagenumber: number.nullish(),
-			pagesize: number.nullish(),
-			people: z.array(PersonRef).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'people.get': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			person: PersonRef.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'people.getMany': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			people: z.array(PersonRef).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'people.listChanges': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			availablecount: number.nullish(),
-			cursor: z.string().nullish(),
-			people: z.array(PersonRef).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'people.listTimeline': TimelineQueryResponse.extend({ errorcode: number }),
-	'people.create': BasicResponse.extend({ errorcode: number }),
-	'people.update': BasicResponse.extend({ errorcode: number }),
-	'people.submitForm': FormResponse.extend({ errorcode: number }),
-	'people.delete': z
-		.looseObject({ errorcode: number.nullish(), message: z.string().nullish() })
-		.extend({ errorcode: number }),
-	'companies.find': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			availablecount: number.nullish(),
-			pagenumber: number.nullish(),
-			pagesize: number.nullish(),
-			companies: z.array(CompanyRef).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'companies.get': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			company: CompanyRef.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'companies.getMany': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			companies: z.array(CompanyRef).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'companies.listChanges': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			availablecount: number.nullish(),
-			cursor: z.string().nullish(),
-			companies: z.array(CompanyRef).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'companies.listTimeline': TimelineQueryResponse.extend({ errorcode: number }),
-	'companies.create': BasicResponse.extend({ errorcode: number }),
-	'companies.update': BasicResponse.extend({ errorcode: number }),
-	'companies.delete': z
-		.looseObject({ errorcode: number.nullish(), message: z.string().nullish() })
-		.extend({ errorcode: number }),
-	'projects.find': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			pagenumber: number.nullish(),
-			pagesize: number.nullish(),
-			projects: z.array(ProjectRef).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'projects.get': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			project: ProjectRef.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'projects.getMany': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			projects: z.array(ProjectRef).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'projects.listChanges': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			availablecount: number.nullish(),
-			cursor: z.string().nullish(),
-			projects: z.array(ProjectRef).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'projects.listTimeline': TimelineQueryResponse.extend({ errorcode: number }),
-	'projects.findSimilar': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			projects: z.array(ProjectRef).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'projects.getHistogram': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			histogram: z
-				.array(
-					z.looseObject({
-						gte: number.nullish(),
-						lt: number.nullish(),
-						n: number.nullish(),
-					}),
-				)
-				.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'projects.create': BasicResponse.extend({ errorcode: number }),
-	'projects.update': BasicResponse.extend({ errorcode: number }),
-	'projects.delete': z
-		.looseObject({ errorcode: number.nullish(), message: z.string().nullish() })
-		.extend({ errorcode: number }),
-	'timeline.createTodo': BasicResponse.extend({ errorcode: number }),
-	'timeline.logCommunication': BasicResponse.extend({ errorcode: number }),
-	'timeline.addContent': BasicResponse.extend({ errorcode: number }),
-	'messages.getMany': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			messages: z.array(MessageRef).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'messages.getBody': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			mimeType: z.string().nullish(),
-			expires: z.string().nullish(),
-			lightMode: z.boolean().nullish(),
-			body: z.string().nullish(),
-		})
-		.extend({ errorcode: number }),
-	'messages.listOpens': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			more: z.boolean().nullish(),
-			next: z.string().nullish(),
-			messages: z
-				.array(
-					z.looseObject({
-						message: z.string().nullish(),
-						date: number.nullish(),
-						threadId: number.nullish(),
-						opens: z
+						steps: z
 							.array(
 								z.looseObject({
-									about: map.nullish(),
-									breakdown: z
-										.array(
-											z.looseObject({
-												date: number.nullish(),
-												cookie: z.string().nullish(),
-											}),
-										)
-										.nullish(),
+									name: z.string().nullish(),
+									key: z.string().nullish(),
 								}),
 							)
 							.nullish(),
 					}),
-				)
-				.nullish(),
-		})
-		.extend({ errorcode: number }),
-	'team.listMembers': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			list: z.array(TeamMember).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'team.listRoles': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			list: z.array(TeamRole).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'team.listNodes': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			list: z.array(SubTeamNode).nullish(),
-		})
-		.extend({ errorcode: number }),
+				),
+			)
+			.nullish(),
+	}),
+	'account.listViews': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		people: z
+			.looseObject({
+				label: z
+					.looseObject({
+						singular: z.string().nullish(),
+						plural: z.string().nullish(),
+					})
+					.nullish(),
+				views: z
+					.array(
+						z.looseObject({ id: number.nullish(), name: z.string().nullish() }),
+					)
+					.nullish(),
+			})
+			.nullish(),
+		companies: z
+			.looseObject({
+				label: z
+					.looseObject({
+						singular: z.string().nullish(),
+						plural: z.string().nullish(),
+					})
+					.nullish(),
+				views: z
+					.array(
+						z.looseObject({ id: number.nullish(), name: z.string().nullish() }),
+					)
+					.nullish(),
+			})
+			.nullish(),
+		projects: z
+			.looseObject({
+				label: z
+					.looseObject({
+						singular: z.string().nullish(),
+						plural: z.string().nullish(),
+					})
+					.nullish(),
+				views: z
+					.array(
+						z.looseObject({ id: number.nullish(), name: z.string().nullish() }),
+					)
+					.nullish(),
+			})
+			.nullish(),
+	}),
+	'account.listKeywords': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		keywords: z
+			.array(z.looseObject({ id: number.nullish(), count: number.nullish() }))
+			.nullish(),
+	}),
+	'account.listRecipientLists': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		keywords: z
+			.array(
+				z.looseObject({
+					id: number.nullish(),
+					name: z.string().nullish(),
+					query: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		views: z
+			.array(
+				z.looseObject({
+					id: number.nullish(),
+					name: z.string().nullish(),
+					query: z.string().nullish(),
+					type: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		subscriptions: z
+			.array(
+				z.looseObject({
+					id: number.nullish(),
+					name: z.string().nullish(),
+					query: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'people.find': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		availablecount: number.nullish(),
+		pagenumber: number.nullish(),
+		pagesize: number.nullish(),
+		people: z.array(PersonRef).nullish(),
+	}),
+	'people.get': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		person: PersonRef.nullish(),
+	}),
+	'people.getMany': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		people: z.array(PersonRef).nullish(),
+	}),
+	'people.listChanges': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		availablecount: number.nullish(),
+		cursor: z.string().nullish(),
+		people: z.array(PersonRef).nullish(),
+	}),
+	'people.listTimeline': TimelineQueryResponse.extend({ errorcode: number }),
+	'people.create': BasicResponse.extend({ errorcode: number }),
+	'people.update': BasicResponse.extend({ errorcode: number }),
+	'people.submitForm': FormResponse.extend({ errorcode: number }),
+	'people.delete': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+	}),
+	'companies.find': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		availablecount: number.nullish(),
+		pagenumber: number.nullish(),
+		pagesize: number.nullish(),
+		companies: z.array(CompanyRef).nullish(),
+	}),
+	'companies.get': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		company: CompanyRef.nullish(),
+	}),
+	'companies.getMany': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		companies: z.array(CompanyRef).nullish(),
+	}),
+	'companies.listChanges': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		availablecount: number.nullish(),
+		cursor: z.string().nullish(),
+		companies: z.array(CompanyRef).nullish(),
+	}),
+	'companies.listTimeline': TimelineQueryResponse.extend({ errorcode: number }),
+	'companies.create': BasicResponse.extend({ errorcode: number }),
+	'companies.update': BasicResponse.extend({ errorcode: number }),
+	'companies.delete': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+	}),
+	'projects.find': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		pagenumber: number.nullish(),
+		pagesize: number.nullish(),
+		projects: z.array(ProjectRef).nullish(),
+		availablecount: number.nullish(),
+	}),
+	'projects.get': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		project: ProjectRef.nullish(),
+	}),
+	'projects.getMany': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		projects: z.array(ProjectRef).nullish(),
+	}),
+	'projects.listChanges': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		availablecount: number.nullish(),
+		cursor: z.string().nullish(),
+		projects: z.array(ProjectRef).nullish(),
+	}),
+	'projects.listTimeline': TimelineQueryResponse.extend({ errorcode: number }),
+	'projects.findSimilar': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		projects: z.array(ProjectRef).nullish(),
+	}),
+	'projects.getHistogram': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		histogram: z
+			.array(
+				z.looseObject({
+					gte: number.nullish(),
+					lt: number.nullish(),
+					n: number.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'projects.create': BasicResponse.extend({ errorcode: number }),
+	'projects.update': BasicResponse.extend({ errorcode: number }),
+	'projects.delete': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+	}),
+	'timeline.createTodo': BasicResponse.extend({ errorcode: number }),
+	'timeline.logCommunication': BasicResponse.extend({ errorcode: number }),
+	'timeline.addContent': BasicResponse.extend({ errorcode: number }),
+	'messages.getMany': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		messages: z.array(MessageRef).nullish(),
+	}),
+	'messages.getBody': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		mimeType: z.string().nullish(),
+		expires: z.string().nullish(),
+		lightMode: z.boolean().nullish(),
+		body: z.string().nullish(),
+	}),
+	'messages.listOpens': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		more: z.boolean().nullish(),
+		next: z.string().nullish(),
+		messages: z
+			.array(
+				z.looseObject({
+					message: z.string().nullish(),
+					date: number.nullish(),
+					threadId: number.nullish(),
+					opens: z
+						.array(
+							z.looseObject({
+								about: map.nullish(),
+								breakdown: z
+									.array(
+										z.looseObject({
+											date: number.nullish(),
+											cookie: z.string().nullish(),
+										}),
+									)
+									.nullish(),
+							}),
+						)
+						.nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'team.listMembers': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		list: z.array(TeamMember).nullish(),
+	}),
+	'team.listRoles': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		list: z.array(TeamRole).nullish(),
+	}),
+	'team.listNodes': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		list: z.array(SubTeamNode).nullish(),
+	}),
 	'team.updateMember': BasicResponse.extend({ errorcode: number }),
 	'analytics.queryMyActivity': z.array(
 		z.looseObject({
@@ -5184,37 +5163,32 @@ export const clozeEndpointOutputSchemas = {
 		}),
 	),
 	'analytics.queryTeamActivity': map,
-	'analytics.refreshTeamActivity': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			oldest: number.nullish(),
-			newest: number.nullish(),
-			users: number.nullish(),
-			skipped: number.nullish(),
-			updated: number.nullish(),
-		})
-		.extend({ errorcode: number }),
+	'analytics.refreshTeamActivity': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		oldest: number.nullish(),
+		newest: number.nullish(),
+		users: number.nullish(),
+		skipped: number.nullish(),
+		updated: number.nullish(),
+	}),
 	'analytics.queryProjects': map,
 	'analytics.queryLeads': map,
 	'analytics.queryFunnel': map,
-	'webhookSubscriptions.list': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			list: z.array(SubscriptionRef).nullish(),
-		})
-		.extend({ errorcode: number }),
-	'webhookSubscriptions.create': z
-		.looseObject({
-			errorcode: number.nullish(),
-			message: z.string().nullish(),
-			uniqueid: z.string().nullish(),
-		})
-		.extend({ errorcode: number }),
-	'webhookSubscriptions.delete': z
-		.looseObject({ errorcode: number.nullish(), message: z.string().nullish() })
-		.extend({ errorcode: number }),
+	'webhookSubscriptions.list': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		list: z.array(SubscriptionRef).nullish(),
+	}),
+	'webhookSubscriptions.create': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+		uniqueid: z.string().nullish(),
+	}),
+	'webhookSubscriptions.delete': z.looseObject({
+		errorcode: number,
+		message: z.string().nullish(),
+	}),
 	'people.submitFormToAccounts': FormResponse.extend({ errorcode: number }),
 	'people.share': BasicResponse.extend({ errorcode: number }),
 	'people.startCampaign': BasicResponse.extend({ errorcode: number }),

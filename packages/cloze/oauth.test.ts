@@ -120,6 +120,57 @@ it('retries one refused request, saving the rotated refresh token', async () => 
 		db.cleanup();
 	}
 });
+it('renews the sign-in for a refused change too, and sends it once more', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'cloze', 'default');
+		const app = createCorsair({
+			plugins: [cloze({ ...options, authType: 'oauth_2' })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		await app.keys.cloze.issue_new_dek();
+		await app.keys.cloze.set_client_id('client');
+		await app.keys.cloze.set_client_secret('private');
+		await app.cloze.keys.issue_new_dek();
+
+		await app.cloze.keys.set_access_token('old');
+		await app.cloze.keys.set_refresh_token('first');
+		const fetchSpy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(null, { status: 401 }))
+			.mockResolvedValueOnce(
+				Response.json({
+					access_token: 'next',
+					refresh_token: 'rotated',
+					expires_in: 3600,
+				}),
+			)
+			.mockResolvedValueOnce(Response.json({ errorcode: 0 }));
+		await app.cloze.api.people.create({
+			body: {
+				name: 'Lucy Gregorian',
+				headline: 'Senior VP at Lucid Marketing',
+				stage: 'lead',
+				segment: 'customer',
+				emails: [{ value: 'lucyg@lucidmarketing.com', work: true }],
+				customFields: [
+					{ id: 'lead-source', type: 'keywords', value: 'hubspot' },
+				],
+			},
+		});
+		expect(fetchSpy).toHaveBeenCalledTimes(3);
+		expect(String(fetchSpy.mock.calls[1]![0])).toBe(
+			'https://www.cloze.com/oauth/token',
+		);
+		expect(
+			new Headers(fetchSpy.mock.calls[2]![1]?.headers).get('Authorization'),
+		).toBe('Bearer next');
+		expect(await app.cloze.keys.get_refresh_token()).toBe('rotated');
+	} finally {
+		db.cleanup();
+	}
+});
 
 it('uses a Hub-backed customer grant without local client credentials', async () => {
 	const plugin = cloze({
