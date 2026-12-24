@@ -1202,6 +1202,7 @@ export const BaseProviders = [
 	'pleo',
 	'plivo',
 	'ploid',
+	'podbean',
 	'podio',
 	'podium',
 	'pointagram',
@@ -2947,6 +2948,7 @@ export const ProviderDisplayNames = {
 	pleo: 'Pleo',
 	plivo: 'Plivo',
 	ploid: 'Ploid',
+	podbean: 'Podbean',
 	podio: 'Podio',
 	podium: 'Podium',
 	pointagram: 'Pointagram',
@@ -4699,6 +4701,7 @@ export type AllProviders =
 	| 'pleo'
 	| 'plivo'
 	| 'ploid'
+	| 'podbean'
 	| 'podio'
 	| 'podium'
 	| 'pointagram'
