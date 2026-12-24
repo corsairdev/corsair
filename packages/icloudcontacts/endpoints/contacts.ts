@@ -7,6 +7,7 @@ import {
 	edit,
 	listIds,
 	readAll,
+	readGroups,
 	readMany,
 	readOne,
 	remove,
@@ -16,16 +17,19 @@ import type { Card } from '../vcard';
 import {
 	adoptCard,
 	applyFields,
+	callIt,
+	changeMembers,
 	createCard,
+	decodeFile,
 	describe,
 	isGroup,
 	membersOf,
-	nameOf,
 	photoOf,
 	photoType,
 	readCards,
 	setPhoto,
 	uidOf,
+	withPhoto,
 	writeCard,
 } from '../vcard';
 import { operation } from './operation';
@@ -34,6 +38,8 @@ import { schemas } from './types';
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
 const MAX_IMPORT_CONTACTS = 200;
+/** Each photo is a request of its own, and a whole address book of them would take minutes. */
+const MAX_EXPORT_PHOTOS = 25;
 const AT_ONCE = 4;
 
 const invalid = (message: string) =>
@@ -61,12 +67,39 @@ export async function groupMembers(key: string, op: string, groupId: string) {
 		op,
 		uids.map((uid) => `${uid}.vcf`),
 	);
-	if (direct.length === uids.length) return direct;
+	const people = (cards: Stored[]) =>
+		cards.filter(({ card }) => !isGroup(card));
+	if (direct.length === uids.length) return people(direct);
 	// Cards made by other apps can be stored under a name that is not their uid.
 	const wanted = new Set(uids.map((uid) => uid.toUpperCase()));
-	return (await readAll(key, op)).filter(({ card }) =>
+	return people(await readAll(key, op)).filter(({ card }) =>
 		wanted.has(uidOf(card)?.toUpperCase() ?? ''),
 	);
+}
+
+/** A photo's bytes, from the card or from the link iCloud put in its place. */
+async function photoBytes(key: string, op: string, card: Card) {
+	const photo = photoOf(card);
+	if (!photo) return null;
+	if ('bytes' in photo) return photo.bytes;
+	// iCloud keeps photos on another of its servers, behind the same login.
+	return (await dav(key, { op, method: 'GET', url: photo.url })).bytes;
+}
+
+/** A deleted person's uid stays in every group they were in. Tidying up is best effort: the delete is done. */
+async function leaveGroups(key: string, uid: string | null) {
+	if (!uid) return;
+	try {
+		for (const group of await readGroups(key, 'contacts.delete'))
+			if (
+				membersOf(group.card).some((m) => m.toUpperCase() === uid.toUpperCase())
+			)
+				await edit(key, 'contacts.delete', group.id, undefined, (card) =>
+					changeMembers(card, [], [uid]),
+				);
+	} catch {
+		// A group that still counts someone who is gone does no harm.
+	}
 }
 
 export const contacts = {
@@ -111,7 +144,7 @@ export const contacts = {
 		...schemas.contactsSearch,
 		riskLevel: 'read',
 		description:
-			'Find contacts by name, email, phone number, company, place or note. Accents, case and phone formats do not matter',
+			'Find contacts by name, email, phone number, company, place or note. Accents, case and phone formats do not matter. A full email or phone number finds only who has it. Check the name before you write to or call someone',
 		run: async (key, { query, limit }) => {
 			const found = (await readAll(key, 'contacts.search'))
 				.filter(({ card }) => !isGroup(card))
@@ -176,7 +209,8 @@ export const contacts = {
 	delete: operation({
 		...schemas.contactsDelete,
 		riskLevel: 'destructive',
-		description: "Delete a contact from iCloud and all the owner's devices",
+		description:
+			"Delete a contact from iCloud, its groups and all the owner's devices",
 		run: async (key, { contactId, etag }) => {
 			// Read first, so a group id can't delete a group from here.
 			const stored = person(await readOne(key, 'contacts.delete', contactId));
@@ -186,6 +220,7 @@ export const contacts = {
 				contactId,
 				etag ?? stored.etag ?? undefined,
 			);
+			await leaveGroups(key, uidOf(stored.card));
 			return { deleted: true as const, contactId };
 		},
 	}),
@@ -197,23 +232,12 @@ export const contacts = {
 			const { card } = person(
 				await readOne(key, 'contacts.getPhoto', contactId),
 			);
-			const photo = photoOf(card);
-			if (!photo)
+			const bytes = await photoBytes(key, 'contacts.getPhoto', card);
+			if (!bytes)
 				throw new ICloudContactsError(
 					'This contact has no photo.',
 					'not_found',
 				);
-			const bytes =
-				'bytes' in photo
-					? photo.bytes
-					: // iCloud keeps photos on another of its servers, behind the same login.
-						(
-							await dav(key, {
-								op: 'contacts.getPhoto',
-								method: 'GET',
-								url: photo.url,
-							})
-						).bytes;
 			const [extension, contentType] = photoType(bytes) ?? [
 				'bin',
 				'application/octet-stream',
@@ -264,7 +288,8 @@ export const contacts = {
 	export: operation({
 		...schemas.contactsExport,
 		riskLevel: 'read',
-		description: 'Get contacts as one .vcf file, to hand to another app',
+		description:
+			'Get contacts as one .vcf file, to hand to another app. Photos are in it for up to 25 contacts at a time',
 		run: async (key, { contactIds }) => {
 			const ids = [...new Set(contactIds)];
 			const found = await readMany(key, 'contacts.export', ids);
@@ -275,8 +300,24 @@ export const contacts = {
 					'not_found',
 				);
 			}
+			for (const stored of found) person(stored);
+			const cards: Card[] = [];
+			for (let i = 0; i < found.length; i += AT_ONCE)
+				cards.push(
+					...(await Promise.all(
+						found.slice(i, i + AT_ONCE).map(async ({ card }) => {
+							const bytes =
+								found.length > MAX_EXPORT_PHOTOS
+									? null
+									: await photoBytes(key, 'contacts.export', card).catch(
+											() => null,
+										);
+							return withPhoto(card, bytes);
+						}),
+					)),
+				);
 			return toFileOutput(
-				Buffer.from(found.map(({ card }) => writeCard(card)).join(''), 'utf8'),
+				Buffer.from(cards.map(writeCard).join(''), 'utf8'),
 				'text/vcard',
 				{ filename: 'contacts.vcf' },
 			);
@@ -286,13 +327,13 @@ export const contacts = {
 		...schemas.contactsImport,
 		riskLevel: 'write',
 		description:
-			'Add the contacts of a .vcf file. Each becomes a new contact, even when the person is there already',
+			'Add the contacts of a .vcf file. Each becomes a new contact, even when the person is there already. leftOut names what could not come along',
 		run: async (key, { file }) => {
 			const { bytes } = await resolveFileInput(file, {
 				maxBytes: MAX_IMPORT_BYTES,
 				fallbackName: 'contacts.vcf',
 			});
-			const cards = readCards(Buffer.from(bytes).toString('utf8')).filter(
+			const cards = readCards(decodeFile(bytes)).filter(
 				(card) => !isGroup(card),
 			);
 			if (!cards.length)
@@ -301,22 +342,26 @@ export const contacts = {
 				throw invalid(
 					`The file has ${cards.length} contacts. Import ${MAX_IMPORT_CONTACTS} at most in one call.`,
 				);
-			const imported: { contactId: string; name: string }[] = [];
+			const imported: {
+				contactId: string;
+				name: string;
+				leftOut: string[];
+			}[] = [];
 			const failed: { name: string; reason: string }[] = [];
 			const add = async (card: Card) => {
 				try {
 					const uid = randomUUID().toUpperCase();
-					const made = adoptCard(card, uid);
+					const { card: made, leftOut } = adoptCard(card, uid);
 					const contactId = `${uid}.vcf`;
 					await save(key, 'contacts.import', contactId, made, null);
-					imported.push({ contactId, name: nameOf(made) });
+					imported.push({ contactId, name: callIt(made), leftOut });
 				} catch (error) {
 					if (
 						!(error instanceof ApiError) &&
 						!(error instanceof ICloudContactsError)
 					)
 						throw error;
-					failed.push({ name: nameOf(card), reason: error.message });
+					failed.push({ name: callIt(card), reason: error.message });
 				}
 			};
 			for (let i = 0; i < cards.length; i += AT_ONCE)

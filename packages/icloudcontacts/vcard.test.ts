@@ -5,6 +5,7 @@ import {
 	changeMembers,
 	createCard,
 	createGroup,
+	decodeFile,
 	describe as describeCard,
 	membersOf,
 	photoOf,
@@ -77,6 +78,7 @@ describe('reading a card', () => {
 			],
 			addresses: [
 				{
+					poBox: null,
 					street: 'Calle Mayor 5\n2º A',
 					city: 'Madrid',
 					state: null,
@@ -112,7 +114,7 @@ describe('reading a card', () => {
 
 	it('survives damaged and odd cards', () => {
 		expect(readCards('not a card')).toEqual([]);
-		expect(readCards('BEGIN:VCARD\nFN:Cut off')).toEqual([]);
+		expect(readCards('BEGIN:VCARD\nEND:VCARD')).toEqual([]);
 		expect(read(vcf('no colon here', ':x', 'FN:Ok', 'TEL:', 'N')).name).toBe(
 			'Ok',
 		);
@@ -149,13 +151,7 @@ describe('changing a card', () => {
 	it('keeps an unchanged phone, email or address with all Apple stored beside it', () => {
 		const contact = read(IPHONE);
 		const text = change({
-			emails: [
-				...contact.emails.map(({ email, label }) => ({
-					email: email.toLowerCase(),
-					label,
-				})),
-				{ email: 'new@example.com', label: 'work' },
-			],
+			emails: [...contact.emails, { email: 'new@example.com', label: 'work' }],
 			phones: contact.phones.slice(0, 1),
 			addresses: contact.addresses,
 		});
@@ -272,7 +268,7 @@ describe('files from other apps', () => {
 				'END:VCARD',
 			].join('\r\n'),
 		);
-		const made = describeCard(adoptCard(card!, 'NEW'), place);
+		const made = describeCard(adoptCard(card!, 'NEW').card, place);
 		expect(made).toMatchObject({
 			uid: 'NEW',
 			name: 'Jürgen Müller',
@@ -286,20 +282,20 @@ describe('files from other apps', () => {
 		const [card, plain] = readCards(
 			`BEGIN:VCARD\nVERSION:4.0\nFN:Bo Li\nN:Li;Bo;;;\nTEL;TYPE="work,voice";VALUE=uri:tel:+1-555-0100\nBDAY:--0409\nPHOTO:data:image/png;base64,${png}\nEND:VCARD\nBEGIN:VCARD\nVERSION:4.0\nFN:Just A Name\nEND:VCARD\n`,
 		);
-		const made = adoptCard(card!, 'NEW');
+		const { card: made } = adoptCard(card!, 'NEW');
 		expect(describeCard(made, place)).toMatchObject({
 			phones: [{ phone: '+1-555-0100', label: 'work' }],
 			birthday: '--04-09',
 			hasPhoto: true,
 		});
 		expect(photoOf(made)).toEqual({ bytes: Buffer.from(png, 'base64') });
-		expect(describeCard(adoptCard(plain!, 'N2'), place).name).toBe(
+		expect(describeCard(adoptCard(plain!, 'N2').card, place).name).toBe(
 			'Just A Name',
 		);
 	});
 
 	it('keeps a 3.0 card as it is, with a new identity and no memberships', () => {
-		const text = writeCard(adoptCard(readCard(IPHONE), 'NEW'));
+		const text = writeCard(adoptCard(readCard(IPHONE), 'NEW').card);
 		expect(text).toContain('UID:NEW');
 		expect(text).not.toContain('1E482EE8');
 		expect(text).toContain('item2.X-APPLE-SUBLOCALITY:Centro');
@@ -335,21 +331,326 @@ describe('search', () => {
 		['nunez', 80],
 		['ANA MARIA', 80],
 		['an nu', 60],
+		['ana maria nunez, dra', 80],
 		['ana@example.com', 100],
-		['612345678', 100],
+		['+34 612 34 56 78', 100],
 		['0034 612 34 56 78', 100],
-		['+34 612 345 678', 100],
-		['madrid cardiologia', 20],
-		['luis', 20],
+		['612345678', 90],
+		['\u202a+34\u2011612\u2011345\u2011678\u202c', 100],
+		['345 678', 50],
+		['madrid cardiologia', 30],
+		['luis', 30],
+		['28013', 30],
 		['bob', 0],
 		['ana bob', 0],
 		['699999999', 0],
+		['a@example.com', 0],
 	])('%s scores %i', (query, expected) => {
 		expect(score(ana, query)).toBe(expected);
 	});
-	it('matches a number stored without its country code', () => {
+
+	it('gives the wrong person for none of these', () => {
+		const card = (name: string, ...lines: string[]) =>
+			read(vcf(`FN:${name}`, ...lines));
+		expect(
+			score(card('Diana', 'EMAIL:diana@example.com'), 'ana@example.com'),
+		).toBe(0);
+		expect(score(card('Bob Silva', 'TITLE:Manager'), 'ana silva')).toBe(0);
+		expect(
+			score(
+				card('Carl', 'TEL:+1 415 200 0100', 'TEL:+1 212 555 0199'),
+				'+1 415 555 0199',
+			),
+		).toBe(0);
+		expect(score(card('Aaron', 'TEL:555-0199'), '+44 20 7555 0199')).toBe(0);
+		expect(score(card('Eve', 'TEL:+1 717 555 0100'), '007')).toBe(0);
+	});
+
+	it('knows a number with and without its country code, and prefers the exact one', () => {
 		const local = read(vcf('FN:B', 'TEL:(415) 555-0199'));
-		expect(score(local, '+1 415 555 0199')).toBe(100);
+		expect(score(local, '+1 415 555 0199')).toBe(90);
 		expect(score(local, '+1 212 555 0199')).toBe(0);
+		expect(
+			score(read(vcf('FN:C', 'TEL:098765 43210')), '+91 98765 43210'),
+		).toBe(90);
+	});
+
+	it.each([
+		['Søren Kjær', 'soren kjaer'],
+		['Łukasz', 'lukasz'],
+		['Conan O’Brien', "o'brien"],
+		['Conan OBrien', "o'brien"],
+		['Jean-Luc Picard', 'luc picard'],
+		['Ana Silva', 'silva, ana'],
+		['Weiß', 'weiss'],
+		['山田太郎', '太郎'],
+	])('finds %s by %s', (name, query) => {
+		expect(score(read(vcf(`FN:${name}`)), query)).toBeGreaterThanOrEqual(60);
+	});
+});
+
+describe('what a review found', () => {
+	const change = (fields: Parameters<typeof applyFields>[1], from: string) =>
+		writeCard(applyFields(readCard(from), fields)).replaceAll('\r\n ', '');
+	const NAMED_ONLY = vcf('N:;;;;', 'FN:Jane van Doe', 'EMAIL:jane@x.com');
+
+	it('keeps a name that is only in the shown line', () => {
+		expect(read(change({ company: 'Acme' }, NAMED_ONLY))).toMatchObject({
+			name: 'Jane van Doe',
+			firstName: 'Jane van',
+			lastName: 'Doe',
+			company: 'Acme',
+			isCompany: false,
+		});
+		expect(read(change({ note: 'x' }, NAMED_ONLY)).name).toBe('Jane van Doe');
+		expect(
+			read(change({ firstName: 'Janet', lastName: 'Doe' }, NAMED_ONLY)).name,
+		).toBe('Janet Doe');
+		const { card } = adoptCard(
+			readCards(
+				'BEGIN:VCARD\nVERSION:4.0\nFN:Jane Doe\nORG:Globex\nEND:VCARD',
+			)[0]!,
+			'N',
+		);
+		expect(describeCard(card, place)).toMatchObject({
+			name: 'Jane Doe',
+			lastName: 'Doe',
+			company: 'Globex',
+			isCompany: false,
+		});
+	});
+
+	it('lets the shown name follow what it was made of, and only that', () => {
+		const phoneOnly = vcf(
+			'N:;;;;',
+			'FN:+1 415 555 0100',
+			'TEL;type=CELL:+1 415 555 0100',
+		);
+		expect(
+			read(change({ phones: [{ phone: '+1 212 555 0199' }] }, phoneOnly)).name,
+		).toBe('+1 212 555 0199');
+		const company = vcf(
+			'N:Li;Bo;;;',
+			'FN:Acme',
+			'ORG:Acme',
+			'X-ABShowAs:COMPANY',
+		);
+		expect(read(change({ company: 'Acme Two' }, company))).toMatchObject({
+			name: 'Acme Two',
+			isCompany: true,
+		});
+		expect(
+			read(change({ jobTitle: 'x' }, vcf('N:Li;Bo;;;', 'FN:Big Bo'))).name,
+		).toBe('Big Bo');
+	});
+
+	it('leaves other values of a shared item group alone', () => {
+		const shared = vcf(
+			'N:X;;;;',
+			'FN:X',
+			'ITEM1.TEL:+1 415 555 0100',
+			'item1.EMAIL:a@x.com',
+			'item1.X-ABLabel:Office',
+		);
+		const after = read(
+			change({ emails: [{ email: 'b@x.com', label: 'work' }] }, shared),
+		);
+		expect(after).toMatchObject({
+			phones: [{ phone: '+1 415 555 0100', label: 'Office' }],
+			emails: [{ email: 'b@x.com', label: 'work' }],
+		});
+		const two = vcf(
+			'N:X;;;;',
+			'FN:X',
+			'item1.EMAIL:a@x.com',
+			'item1.EMAIL:b@x.com',
+			'item1.X-ABLabel:Office',
+		);
+		expect(
+			read(change({ emails: [{ email: 'a@x.com', label: 'Office' }] }, two))
+				.emails,
+		).toEqual([{ email: 'a@x.com', label: 'Office' }]);
+		expect(change({ emails: [] }, two)).not.toContain('X-ABLabel');
+	});
+
+	it('saves a number or address written another way', () => {
+		const card = vcf(
+			'N:X;;;;',
+			'FN:X',
+			'TEL;type=CELL;type=pref:4155550100',
+			'EMAIL;type=HOME:Ana@X.com',
+		);
+		const text = change(
+			{
+				phones: [{ phone: '(415) 555-0100', label: 'mobile' }],
+				emails: [{ email: 'ana@x.com' }],
+			},
+			card,
+		);
+		expect(text).toContain('TEL;type=CELL;type=pref:(415) 555-0100');
+		expect(text).toContain('EMAIL;type=HOME:ana@x.com');
+	});
+
+	it('keeps what the reader does not show', () => {
+		expect(
+			change(
+				{ department: 'Ops' },
+				vcf('N:X;;;;', 'FN:X', 'ORG:Acme;Sales;West'),
+			),
+		).toContain('ORG:Acme;Ops;West');
+		const home = vcf(
+			'N:X;;;;',
+			'FN:X',
+			'item1.ADR;type=HOME:PO 7;Suite 2;1 Main St;Austin;TX;78701;USA',
+			'item1.X-ABADR:us',
+			'item1.X-APPLE-SUBLOCALITY:Zilker',
+		);
+		const [address] = read(home).addresses;
+		expect(address).toMatchObject({
+			poBox: 'PO 7',
+			street: 'Suite 2\n1 Main St',
+		});
+		expect(change({ addresses: [address!] }, home)).toContain(
+			'ADR;type=HOME:PO 7;Suite 2;1 Main St;',
+		);
+		const { poBox: _, ...rest } = address!;
+		const typo = change(
+			{ addresses: [{ ...rest, street: '1 Main Street' }] },
+			home,
+		);
+		expect(typo).toContain(
+			'item1.ADR;type=HOME:PO 7;;1 Main Street;Austin;TX;78701;USA',
+		);
+		expect(typo).toMatch(
+			/item1\.X-ABADR:us[\s\S]*item1\.X-APPLE-SUBLOCALITY:Zilker/,
+		);
+		const work = change({ addresses: [{ ...address!, label: 'work' }] }, home);
+		expect(work).toContain('item1.ADR;type=WORK:');
+		expect(work).toContain('SUBLOCALITY:Zilker');
+		expect(
+			change({ addresses: [{ ...address!, city: 'Dallas' }] }, home),
+		).not.toContain('Zilker');
+		expect(read(vcf('N:X;;;;', 'FN:X', 'NOTE:One', 'NOTE:Two')).note).toBe(
+			'One\nTwo',
+		);
+	});
+
+	it('marks a date without a year the way Apple does', () => {
+		const text = change(
+			{ dates: [{ date: '--09-12' }] },
+			vcf('N:X;;;;', 'FN:X'),
+		);
+		expect(text).toContain(
+			'X-ABDATE;type=pref;X-APPLE-OMIT-YEAR=1604:1604-09-12',
+		);
+		const odd = vcf(
+			'N:X;;;;',
+			'FN:X',
+			'BDAY:spring 1990',
+			'item1.X-ABDATE:someday',
+			'item1.X-ABLabel:Party',
+		);
+		const { birthday, dates } = read(odd);
+		expect(
+			change({ birthday, dates: [...dates, { date: '2020-01-02' }] }, odd),
+		).toMatch(/BDAY:spring 1990[\s\S]*item1\.X-ABDATE:someday/);
+	});
+
+	it('loses nobody in a damaged or nested file', () => {
+		const names = (text: string) =>
+			readCards(text).map((card) => describeCard(card, place).name);
+		expect(
+			names(
+				'BEGIN:VCARD\nVERSION:2.1\nN:Boss;Big\nFN:Big Boss\nAGENT:\nBEGIN:VCARD\nFN:Sue\nEND:VCARD\nTEL:1\nEND:VCARD',
+			),
+		).toEqual(['Big Boss']);
+		expect(
+			names(
+				'BEGIN:VCARD\nFN:One\nBEGIN:VCARD\nFN:Two\nEND:VCARD\n\uFEFFBEGIN:VCARD\nFN:Three\nEND:VCARD',
+			),
+		).toEqual(['One', 'Two', 'Three']);
+		expect(
+			names(
+				'BEGIN:VCARD\nFN;ENCODING=QUOTED-PRINTABLE:Q=\nEND:VCARD\nBEGIN:VCARD\nFN:R\nEND:VCARD',
+			),
+		).toEqual(['Q=', 'R']);
+	});
+
+	it('refuses a card built to take for ever', () => {
+		const lines = Array.from(
+			{ length: 16_000 },
+			(_, i) => `TEL;TYPE=x${i}:${i}`,
+		);
+		const begin = Date.now();
+		expect(() => readCards(vcf('FN:X', ...lines))).toThrow(
+			/more than 1000 lines/,
+		);
+		const most = readCards(
+			vcf('FN:X', ...lines.slice(0, 900)).replace('3.0', '4.0'),
+		)[0]!;
+		adoptCard(most, 'N');
+		expect(Date.now() - begin).toBeLessThan(1000);
+	});
+
+	it('reads files that are not UTF-8', () => {
+		const text = 'BEGIN:VCARD\r\nFN:Jürgen Müller\r\nEND:VCARD\r\n';
+		const latin = Uint8Array.from([...text].map((c) => c.charCodeAt(0)));
+		const wide = Buffer.from(`\uFEFF${text}`, 'utf16le');
+		for (const bytes of [
+			Buffer.from(text),
+			latin,
+			wide,
+			Buffer.from(wide).swap16(),
+		])
+			expect(
+				readCards(decodeFile(bytes)).map(
+					(card) => describeCard(card, place).name,
+				),
+			).toEqual(['Jürgen Müller']);
+	});
+
+	it('brings old and new kinds of card along, and says what could not come', () => {
+		const [card] = readCards(
+			[
+				'BEGIN:VCARD',
+				'VERSION:4.0',
+				'N:Li;Bo;;;',
+				'FN:Bo Li',
+				'ANNIVERSARY:20150912',
+				'RELATED;TYPE=spouse;VALUE=text:Ana',
+				'ROLE:Cook',
+				'IMPP:xmpp:bo@example.org',
+				'NOTE:One',
+				'NOTE:Two',
+				'ORG:Acme;Sales;West',
+				'TEL;TYPE="cell,text":+1 555 0100',
+				'TEL:+1 555 0111',
+				'LOGO:data:image/png;base64,AAAA',
+				'BDAY:1985',
+				'END:VCARD',
+			].join('\n'),
+		);
+		const { card: made, leftOut } = adoptCard(card!, 'N');
+		expect(describeCard(made, place)).toMatchObject({
+			dates: [{ date: '2015-09-12', label: 'anniversary' }],
+			relatedNames: [{ name: 'Ana', label: 'spouse' }],
+			jobTitle: 'Cook',
+			note: 'One\nTwo',
+			phones: [
+				{ phone: '+1 555 0100', label: 'mobile' },
+				{ phone: '+1 555 0111', label: null },
+			],
+			birthday: null,
+		});
+		expect(writeCard(made)).toContain('IMPP:xmpp:bo@example.org');
+		expect(writeCard(made)).toContain('ORG:Acme;Sales;West');
+		expect(leftOut).toEqual(['logo', 'birthday "1985"']);
+		const [encoded] = readCards(
+			'BEGIN:VCARD\nVERSION:2.1\nN;ENCODING=QUOTED-PRINTABLE:Li=3BWu;Bo\nEND:VCARD',
+		);
+		expect(describeCard(adoptCard(encoded!, 'N').card, place)).toMatchObject({
+			lastName: 'Li;Wu',
+			firstName: 'Bo',
+		});
 	});
 });

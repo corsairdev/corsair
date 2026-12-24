@@ -20,7 +20,9 @@ const label = (examples: string) =>
 const DATE = 'Like 1990-04-09, or --04-09 when the year is not known.';
 
 const fields = {
-	firstName: field,
+	firstName: field.describe(
+		'There is no single name field: send firstName and lastName.',
+	),
 	lastName: field,
 	middleName: field,
 	prefix: field.describe('Like Dr.'),
@@ -32,15 +34,24 @@ const fields = {
 	department: field,
 	jobTitle: field,
 	emails: z
-		.array(z.object({ email: z.email(), label: label('home, work') }))
+		.array(
+			z.strictObject({
+				// Loose on purpose: an odd address already on the card has to go back with the rest.
+				email: z
+					.string()
+					.max(320)
+					.regex(/^[^\s@]+@[^\s@]+$/, 'must be an email address'),
+				label: label('home, work'),
+			}),
+		)
 		.max(100)
 		.optional(),
 	phones: z
 		.array(
-			z.object({
+			z.strictObject({
 				phone: z
 					.string()
-					.regex(/\d/, 'must be a phone number')
+					.min(1)
 					.max(100)
 					.describe('With the country code when you know it.'),
 				label: label('mobile, home, work, main, iphone, home fax, work fax'),
@@ -50,7 +61,8 @@ const fields = {
 		.optional(),
 	addresses: z
 		.array(
-			z.object({
+			z.strictObject({
+				poBox: field,
 				street: field,
 				city: field,
 				state: field,
@@ -63,7 +75,7 @@ const fields = {
 		.optional(),
 	urls: z
 		.array(
-			z.object({
+			z.strictObject({
 				url: z.string().min(1).max(2000),
 				label: label('homepage, home, work'),
 			}),
@@ -72,7 +84,7 @@ const fields = {
 		.optional(),
 	relatedNames: z
 		.array(
-			z.object({
+			z.strictObject({
 				name: z.string().min(1).max(500),
 				label: label(
 					'spouse, partner, mother, father, child, friend, manager, assistant',
@@ -83,7 +95,7 @@ const fields = {
 		.optional(),
 	dates: z
 		.array(
-			z.object({
+			z.strictObject({
 				date: z.string().describe(DATE),
 				label: label('anniversary'),
 			}),
@@ -114,6 +126,7 @@ const Contact = z.object({
 	phones: z.array(z.object({ phone: z.string(), label: nullable })),
 	addresses: z.array(
 		z.object({
+			poBox: nullable,
 			street: nullable,
 			city: nullable,
 			state: nullable,
@@ -142,14 +155,14 @@ const Group = z.object({
 });
 const group = z.object({ group: Group });
 const groupName = z.string().trim().min(1).max(255);
-const members = z.object({
+const members = z.strictObject({
 	groupId,
 	contactIds: z.array(contactId).min(1).max(200),
 });
 
 export const schemas = {
 	contactsList: {
-		input: z.object({
+		input: z.strictObject({
 			groupId: groupId.optional().describe('Only the people in this group.'),
 			limit: z.int().min(1).max(500).default(100),
 			cursor: z
@@ -164,13 +177,13 @@ export const schemas = {
 		}),
 	},
 	contactsSearch: {
-		input: z.object({
+		input: z.strictObject({
 			query: z
 				.string()
 				.trim()
 				.min(1)
 				.describe(
-					'A name, email, phone number, company, place or word from the notes. Every word has to match.',
+					'A name, email, phone number, company, place or word from the notes. Every word has to match the start of a word on the card.',
 				),
 			limit: z.int().min(1).max(200).default(20),
 		}),
@@ -179,9 +192,9 @@ export const schemas = {
 			total: z.number().describe('How many matched, beyond limit too.'),
 		}),
 	},
-	contactsGet: { input: z.object({ contactId }), output: contact },
+	contactsGet: { input: z.strictObject({ contactId }), output: contact },
 	contactsCreate: {
-		input: z.object({
+		input: z.strictObject({
 			...fields,
 			uid: z
 				.string()
@@ -194,7 +207,7 @@ export const schemas = {
 		output: contact,
 	},
 	contactsUpdate: {
-		input: z.object({
+		input: z.strictObject({
 			contactId,
 			etag,
 			...fields,
@@ -205,15 +218,15 @@ export const schemas = {
 		output: contact,
 	},
 	contactsDelete: {
-		input: z.object({ contactId, etag }),
+		input: z.strictObject({ contactId, etag }),
 		output: z.object({ deleted: z.literal(true), contactId: z.string() }),
 	},
 	contactsGetPhoto: {
-		input: z.object({ contactId }),
+		input: z.strictObject({ contactId }),
 		output: FileOutputSchema,
 	},
 	contactsUpdatePhoto: {
-		input: z.object({
+		input: z.strictObject({
 			contactId,
 			etag,
 			photo: FileInputSchema.describe(
@@ -223,32 +236,42 @@ export const schemas = {
 		output: contact,
 	},
 	contactsDeletePhoto: {
-		input: z.object({ contactId, etag }),
+		input: z.strictObject({ contactId, etag }),
 		output: contact,
 	},
 	contactsExport: {
-		input: z.object({
+		input: z.strictObject({
 			contactIds: z.array(contactId).min(1).max(500),
 		}),
 		output: FileOutputSchema,
 	},
 	contactsImport: {
-		input: z.object({
+		input: z.strictObject({
 			file: FileInputSchema.describe(
 				'A .vcf file with one or more contacts: a public URL to it, or {base64, filename}.',
 			),
 		}),
 		output: z.object({
-			imported: z.array(z.object({ contactId: z.string(), name: z.string() })),
+			imported: z.array(
+				z.object({
+					contactId: z.string(),
+					name: z.string(),
+					leftOut: z
+						.array(z.string())
+						.describe(
+							'What iCloud has no place for, like a logo or a birthday that is not a real date.',
+						),
+				}),
+			),
 			failed: z.array(z.object({ name: z.string(), reason: z.string() })),
 		}),
 	},
 	groupsList: {
-		input: z.object({}),
+		input: z.strictObject({}),
 		output: z.object({ groups: z.array(Group) }),
 	},
 	groupsCreate: {
-		input: z.object({
+		input: z.strictObject({
 			name: groupName,
 			contactIds: z
 				.array(contactId)
@@ -259,11 +282,11 @@ export const schemas = {
 		output: group,
 	},
 	groupsUpdate: {
-		input: z.object({ groupId, name: groupName }),
+		input: z.strictObject({ groupId, name: groupName }),
 		output: group,
 	},
 	groupsDelete: {
-		input: z.object({ groupId }),
+		input: z.strictObject({ groupId }),
 		output: z.object({ deleted: z.literal(true), groupId: z.string() }),
 	},
 	groupsAddContacts: { input: members, output: group },

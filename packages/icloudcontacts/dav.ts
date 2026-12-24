@@ -191,9 +191,18 @@ export async function dav(key: string, request: DavRequest): Promise<DavReply> {
 			await wait(pause);
 			continue;
 		}
-		throw failure(request, status, response.statusText, {
-			retryAfter,
-		});
+		// A card that is already there answers 403 too, so only other requests ask who this is.
+		const revoked =
+			status === 403 &&
+			!request.signIn &&
+			!request.headers?.['If-None-Match'] &&
+			!(await stillSignedIn(key));
+		throw failure(
+			revoked ? { ...request, signIn: true } : request,
+			status,
+			response.statusText,
+			{ retryAfter },
+		);
 	}
 }
 
@@ -205,6 +214,21 @@ export type XmlNode = {
 	text: string;
 	children: XmlNode[];
 };
+
+/** One control character in someone's note makes a whole reply bad XML, so they go first. */
+const readableXml = (xml: string) =>
+	xml
+		.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+		.replace(/&#(x[\da-f]+|\d+);/gi, (reference, code: string) => {
+			const point = /^x/i.test(code)
+				? Number.parseInt(code.slice(1), 16)
+				: Number(code);
+			return [9, 10, 13].includes(point) ||
+				(point >= 32 && point < 0xfffe) ||
+				(point >= 0x10000 && point <= 0x10ffff)
+				? reference
+				: '';
+		});
 
 /** Element names without their namespace: none of the ones read here clash. */
 export function parseXml(xml: string): XmlNode {
@@ -237,7 +261,7 @@ export function parseXml(xml: string): XmlNode {
 	parser.on('text', addText);
 	// Inside CDATA, &amp; means itself.
 	parser.on('cdata', addText);
-	parser.write(xml).close();
+	parser.write(readableXml(xml)).close();
 	return root;
 }
 
@@ -417,6 +441,17 @@ export function account(key: string): Promise<Account> {
 		if (accounts.get(id)?.found === found) accounts.delete(id);
 	});
 	return found;
+}
+
+/** iCloud can answer 403 both to a revoked password and to something it doesn't allow. Asking again who this is tells them apart. */
+async function stillSignedIn(key: string): Promise<boolean> {
+	accounts.delete(createHash('sha256').update(key).digest('hex'));
+	try {
+		await account(key);
+		return true;
+	} catch (error) {
+		return !(error instanceof ApiError && [401, 403].includes(error.status));
+	}
 }
 
 /** Tests start from an account nobody has looked up yet. */

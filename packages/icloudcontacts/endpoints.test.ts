@@ -242,7 +242,11 @@ describe('writing', () => {
 			deleted: true,
 			contactId: 'a.vcf',
 		});
-		expect(icloud.calls.at(-1)?.headers['if-match']).toBe('"v1"');
+		expect(
+			icloud.calls.find(({ method }) => method === 'DELETE')?.headers,
+		).toMatchObject({ 'if-match': '"old"' });
+		// Their groups stop counting them too.
+		expect((await api.groups.list({})).groups[0]?.contactCount).toBe(0);
 		expect([...icloud.cards.keys()]).toEqual([
 			'b & c.vcf',
 			'g.vcf',
@@ -320,6 +324,7 @@ describe('writing', () => {
 			{
 				contactId: expect.stringMatching(/^[0-9A-F-]{36}\.vcf$/),
 				name: 'New Two',
+				leftOut: [],
 			},
 		]);
 		await expect(
@@ -377,6 +382,90 @@ describe('writing', () => {
 			groupId: crew.id,
 		});
 		expect(icloud.cards.has('a.vcf')).toBe(true);
+	});
+});
+
+describe('what a review found', () => {
+	beforeEach(fill);
+
+	it('export carries the photo itself, not a link only the owner can open', async () => {
+		await api.contacts.updatePhoto({
+			contactId: 'a.vcf',
+			photo: { base64: png.toString('base64') },
+		});
+		const text = async (contactIds: string[]) => {
+			const file = await api.contacts.export({ contactIds });
+			return (
+				file.text ?? Buffer.from(file.contentBase64 ?? '', 'base64').toString()
+			).replaceAll('\r\n ', '');
+		};
+		expect(await text(['a.vcf'])).toContain(
+			`PHOTO;ENCODING=b;TYPE=PNG:${png.toString('base64')}`,
+		);
+		expect(await text(['a.vcf'])).not.toContain('gateway.icloud.com');
+		icloud.photos.clear();
+		expect(await text(['a.vcf', 'b & c.vcf'])).not.toContain('PHOTO');
+		await expect(
+			api.contacts.export({ contactIds: ['a.vcf', 'g.vcf'] }),
+		).rejects.toThrow(/is a group/);
+	});
+
+	it('a group inside a group is not a person in it', async () => {
+		icloud.put('outer.vcf', group('outer', 'Outer', 'a', 'g'));
+		expect(
+			(await api.contacts.list({ groupId: 'outer.vcf' })).contacts.map(
+				({ name }) => name,
+			),
+		).toEqual(['Zoë Diaz']);
+	});
+
+	it('refuses fields it does not have, instead of saving half of what was meant', async () => {
+		const input = { name: 'Ana Silva', phones: [{ phone: '1' }] };
+		await expect(api.contacts.create(input)).rejects.toThrow(/name/);
+		expect(icloud.sent).toEqual([]);
+	});
+
+	it('sends back an odd address that is on the card already', async () => {
+		icloud.put(
+			'odd.vcf',
+			vcf(
+				'odd',
+				'Odd One',
+				'EMAIL:zoe@localhost',
+				'EMAIL:jürgen@müller.de',
+				'TEL:ask Ana',
+			),
+		);
+		const { contact } = await api.contacts.get({ contactId: 'odd.vcf' });
+		const { contact: after } = await api.contacts.update({
+			contactId: 'odd.vcf',
+			emails: [...contact.emails, { email: 'new@example.com' }],
+			phones: contact.phones,
+		});
+		expect(after.emails.map(({ email }) => email)).toEqual([
+			'zoe@localhost',
+			'jürgen@müller.de',
+			'new@example.com',
+		]);
+	});
+
+	it('tells a revoked password from something iCloud does not allow', async () => {
+		await api.groups.list({});
+		const refuse = ({ method }: { method: string }) =>
+			method === 'GET' ? new Response(null, { status: 403 }) : null;
+		icloud.queue.push(refuse, () => new Response(null, { status: 403 }));
+		await expect(api.contacts.get({ contactId: 'a.vcf' })).rejects.toThrow(
+			/refused the sign-in/,
+		);
+		icloud.queue.push(refuse);
+		await expect(api.contacts.get({ contactId: 'a.vcf' })).rejects.toThrow(
+			/does not allow this/,
+		);
+	});
+
+	it('one control character does not hide everyone', async () => {
+		icloud.put('ctl.vcf', vcf('ctl', 'Ctl', 'NOTE:a\u000bb'));
+		expect((await api.contacts.search({ query: 'zoe diaz' })).total).toBe(1);
 	});
 });
 
