@@ -168,12 +168,10 @@ export async function makeWixRequest<T>(
 	};
 
 	try {
-		// Automatic 429 retries are limited to safe (GET/HEAD/OPTIONS) and
-		// idempotent (DELETE) methods. POST/PUT/PATCH bodies such as
-		// bulkCreateProductsWithInventory and bulkDeleteProducts are not
-		// idempotent and Wix offers no stable idempotency key here, so a
-		// throttled write must surface instead of silently re-executing.
-		const retryable = ['GET', 'HEAD', 'OPTIONS', 'DELETE'].includes(method);
+		// Only a read is repeated by itself after a 429. A second delete can undo
+		// something newer, like a draft or a check-in made since the first, and
+		// Wix offers no idempotency key for the other writes.
+		const retryable = ['GET', 'HEAD', 'OPTIONS'].includes(method);
 		return await request<T>(config, requestOptions, {
 			rateLimitConfig: retryable
 				? WIX_RATE_LIMIT_CONFIG

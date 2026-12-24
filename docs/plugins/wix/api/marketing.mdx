@@ -55,7 +55,7 @@ await corsair.wix.api.marketing.deleteSenderDetails({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `senderId` | `string` | Yes | — |
+| `senderDetailsId` | `string` | Yes | — |
 
 
 
@@ -82,7 +82,7 @@ await corsair.wix.api.marketing.deleteSenderEmail({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `emailId` | `string` | Yes | — |
+| `senderEmailId` | `string` | Yes | — |
 
 
 
@@ -109,7 +109,6 @@ await corsair.wix.api.marketing.enablePointsExpiration({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `programId` | `string` | No | — |
 
 
 
@@ -117,7 +116,39 @@ await corsair.wix.api.marketing.enablePointsExpiration({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pointsExpiration` | `string` | No | — |
+| `loyaltyProgram` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="loyaltyProgram full type">
+
+```text
+{
+  name?: string | number | null,
+  pointDefinition?: {
+    customName?: string | number | null,
+    icon?: JsonValue | null
+  } | null,
+  status?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  pointsExpiration?: {
+    status?: string | number | null,
+    monthsOfInactivity?: number | string | null,
+    expiringPointsPercentage?: number | string | null
+  } | null,
+  premiumFeatures?: {
+    loyaltyProgram?: boolean | null,
+    tiers?: boolean | null,
+    pointsExpiration?: boolean | null
+  } | null,
+  socialMediaSettings?: {
+    channels?: JsonValue[] | null
+  } | null,
+  assignPointsForOldOrders?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -148,16 +179,31 @@ await corsair.wix.api.marketing.getCurrentMemberCoupons({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `coupons` | `object[]` | No | — |
+| `loyaltyCoupons` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="coupons full type">
+<Accordion title="loyaltyCoupons full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  id?: string | number | null,
+  accountId?: string | number | null,
+  memberId?: string | number | null,
+  transactionId?: string | number | null,
+  couponReference?: {
+    couponId?: string | number | null,
+    code?: string | number | null,
+    name?: string | number | null,
+    specification?: JsonValue | null,
+    deleted?: boolean | null
+  } | null,
+  status?: string | number | null,
+  rewardName?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  refundable?: boolean | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -184,6 +230,7 @@ await corsair.wix.api.marketing.getSenderDetails({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
+| `senderDetailsId` | `string` | Yes | — |
 
 
 
@@ -191,8 +238,26 @@ await corsair.wix.api.marketing.getSenderDetails({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string` | No | — |
-| `email` | `string` | No | — |
+| `senderDetails` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="senderDetails full type">
+
+```text
+{
+  id?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  fromName?: string | number | null,
+  fromEmailAddress?: string | number | null,
+  default?: boolean | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -216,9 +281,25 @@ await corsair.wix.api.marketing.listCampaigns({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `status` | `string` | No | — |
+| `campaignIds` | `string[]` | No | IDs of campaigns to retrieve |
+| `optionIncludeStatistics` | `boolean` | No | Whether to include 'publishingData.statistics' in the returned campaign object. Default: 'false' |
+| `paging` | `object` | No | — |
+| `statuses` | `string[]` | No | Campaign statuses to filter by. When not specified, returns campaigns with 'ACTIVE' and 'ARCHIVED' statuses. One of: ACTIVE, ARCHIVED, DELETED |
+| `visibilityStatuses` | `string[]` | No | Visibility statuses to filter by. One of: DRAFT, PUBLISHED, TEMPLATE |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -226,33 +307,51 @@ await corsair.wix.api.marketing.listCampaigns({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `campaigns` | `object[]` | No | — |
-| `pagingMetadata` | `object` | No | — |
+| `paging` | `object \| null` | No | — |
+| `campaigns` | `object[] \| null` | No | — |
 
 <AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null
+} | null
+```
+</Accordion>
+
 <Accordion title="campaigns full type">
 
 ```text
 {
-  campaignId?: string,
-  title?: string,
-  status?: string,
-  visibilityStatus?: string,
-  dateCreated?: string,
-  dateUpdated?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="pagingMetadata full type">
-
-```text
-{
-  count?: number,
-  offset?: number,
-  total?: number,
-  tooManyToCount?: boolean
-}
+  campaignId?: string | number | null,
+  title?: string | number | null,
+  firstImageUrl?: string | number | null,
+  editorType?: string | number | null,
+  status?: string | number | null,
+  visibilityStatus?: string | number | null,
+  distributionStatus?: string | number | null,
+  publishingData?: {
+    landingPageUrl?: string | number | null,
+    statistics?: JsonValue | null,
+    datePublished?: string | number | null,
+    wasResentToNonOpeners?: boolean | null
+  } | null,
+  dateCreated?: string | number | null,
+  dateUpdated?: string | number | null,
+  dateScheduled?: string | number | null,
+  rejectionData?: {
+    rejectionReasons?: (string | number)[] | null
+  } | null,
+  samplingData?: {
+    totalContactCount?: number | string | null,
+    newContactCount?: number | string | null,
+    sampleContactCount?: number | string | null,
+    evaluation?: JsonValue | null,
+    userActions?: JsonValue | null
+  } | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -282,6 +381,7 @@ await corsair.wix.api.marketing.queryLoyaltyCheckoutDiscounts({});
 | `filter` | `Record<string, JsonValue>` | No | — |
 | `sort` | `object[]` | No | — |
 | `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `fields` | `string[]` | No | — |
@@ -305,6 +405,16 @@ await corsair.wix.api.marketing.queryLoyaltyCheckoutDiscounts({});
 {
   limit?: number,
   offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
 }
 ```
 </Accordion>
@@ -365,14 +475,41 @@ await corsair.wix.api.marketing.updateReferralProgram({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `revision` | `string` | No | — |
-| `program` | `object` | No | — |
+| `referralProgram` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="program full type">
+<Accordion title="referralProgram full type">
 
 ```text
 {
+  name?: string,
+  revision: string,
+  referredFriendReward?: {
+    couponOptions?: {
+      fixedAmountOptions?: {
+      },
+      percentageOptions?: {
+      },
+      minimumSubtotal?: number,
+      scope?: {
+      },
+      name?: string,
+      discountType?: string,
+      limitedToOneItem?: boolean,
+      appliesToSubscriptions?: boolean,
+      discountedCycleCount?: number
+    },
+    loyaltyPointsOptions?: {
+      amount?: number
+    },
+    type?: string
+  },
+  referringCustomerReward?: JsonValue,
+  successfulReferralActions?: string[],
+  emails?: {
+    encourageToReferFriends?: string[],
+    notifyCustomersAboutReward?: boolean
+  }
 }
 ```
 </Accordion>
@@ -384,14 +521,33 @@ await corsair.wix.api.marketing.updateReferralProgram({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `program` | `object` | No | — |
+| `referralProgram` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="program full type">
+<Accordion title="referralProgram full type">
 
 ```text
 {
-}
+  name?: string | number | null,
+  status?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  referredFriendReward?: {
+    couponOptions?: JsonValue | null,
+    loyaltyPointsOptions?: JsonValue | null,
+    type?: string | number | null
+  } | null,
+  referringCustomerReward?: JsonValue | null,
+  successfulReferralActions?: (string | number)[] | null,
+  emails?: {
+    encourageToReferFriends?: (string | number)[] | null,
+    notifyCustomersAboutReward?: boolean | null
+  } | null,
+  premiumFeatures?: {
+    referralProgram?: boolean | null
+  } | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

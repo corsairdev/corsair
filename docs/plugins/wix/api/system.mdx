@@ -35,31 +35,7 @@ await corsair.wix.api.system.bulkDeleteReportsByFilter({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```text
-{
-  id?: string,
-  revision?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="bulkActionMetadata full type">
-
-```text
-{
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
-```
-</Accordion>
-</AccordionGroup>
+| `jobId` | `string \| number \| null` | No | — |
 
 
 
@@ -83,7 +59,7 @@ await corsair.wix.api.system.deleteSecret({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `secretId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
 
 
 
@@ -110,11 +86,36 @@ await corsair.wix.api.system.deleteUserFavorite({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `pageId` | `string` | Yes | — |
+| `favoriteId` | `string` | Yes | — |
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `favoriteList` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="favoriteList full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  favorites?: {
+    id?: string | number | null,
+    pageId?: string | number | null,
+    relativeUrl?: string | number | null,
+    title?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -177,16 +178,19 @@ await corsair.wix.api.system.getPurchaseHistory({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `purchases` | `object[]` | No | — |
+| `purchases` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="purchases full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  productId?: string | number | null,
+  price?: string | number | null,
+  currency?: string | number | null,
+  billingCycle?: string | number | null,
+  dateCreated?: string | number | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -213,7 +217,21 @@ await corsair.wix.api.system.listAppPermissions({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `appId` | `string` | No | — |
+| `appId` | `string` | Yes | App GUID. You can find the app GUID on the Home page in the app's dashboard |
+| `consistent` | `boolean` | No | Whether to retrieve the most recent permissions information |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -221,16 +239,35 @@ await corsair.wix.api.system.listAppPermissions({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `permissions` | `object[]` | No | — |
+| `appPermissions` | `object[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="permissions full type">
+<Accordion title="appPermissions full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  appId?: string | number | null,
+  permission?: {
+    permissionId?: string | number | null
+  } | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagingMetadata full type">
+
+```text
+{
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null,
+  hasNext?: boolean | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -257,7 +294,7 @@ await corsair.wix.api.system.listAppPlansByAppId({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `appId` | `string` | Yes | — |
+| `appIds` | `string` | Yes | One app ID. Wix refuses several in this call |
 
 
 
@@ -265,16 +302,36 @@ await corsair.wix.api.system.listAppPlansByAppId({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `plans` | `object[]` | No | — |
+| `taxSettings` | `object \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `currencySymbol` | `string \| number \| null` | No | — |
+| `appPlans` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="plans full type">
+<Accordion title="taxSettings full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  showPriceWithTax?: boolean | null,
+  percentage?: string | number | null,
+  taxType?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appPlans full type">
+
+```text
+{
+  id?: string | number | null,
+  plans?: {
+    id?: string | number | null,
+    vendorId?: string | number | null,
+    name?: string | number | null,
+    benefits?: (string | number)[] | null,
+    prices?: JsonValue[] | null
+  }[] | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -301,9 +358,33 @@ await corsair.wix.api.system.updateOperationGroupTagsByFilter({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
+| `assignTags` | `object` | No | Common object for tags |
 | `filter` | `Record<string, JsonValue>` | Yes | — |
-| `assignTags` | `string[]` | No | — |
-| `unassignTags` | `string[]` | No | — |
+| `unassignTags` | `object` | No | Common object for tags |
+
+<AccordionGroup>
+<Accordion title="assignTags full type">
+
+```text
+{
+  privateTags?: {
+    tagIds?: string[]
+  },
+  tags?: JsonValue
+}
+```
+</Accordion>
+
+<Accordion title="unassignTags full type">
+
+```text
+{
+  privateTags?: JsonValue,
+  tags?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -311,31 +392,7 @@ await corsair.wix.api.system.updateOperationGroupTagsByFilter({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```text
-{
-  id?: string,
-  revision?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="bulkActionMetadata full type">
-
-```text
-{
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
-```
-</Accordion>
-</AccordionGroup>
+| `jobId` | `string \| number \| null` | No | — |
 
 
 
