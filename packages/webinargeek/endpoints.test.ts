@@ -9,6 +9,7 @@ import { webinargeek, webinargeekEndpointSchemas } from './index';
 type Id = keyof typeof webinargeekEndpointSchemas;
 type Case = {
 	id: Id;
+	// Arguments differ per operation.
 	args: Record<string, unknown>;
 	method: string;
 	path: string;
