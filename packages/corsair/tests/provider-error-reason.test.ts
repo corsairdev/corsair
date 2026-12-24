@@ -106,6 +106,24 @@ describe('ApiError message carries the provider reason', () => {
 		);
 	});
 
+	it('PagerDuty: the details listed next to a general message', async () => {
+		const body = {
+			error: {
+				message: 'Arguments Caused Error',
+				code: 2001,
+				errors: ['Assignee cannot be empty', 'Service is disabled'],
+			},
+		};
+		respondWith(400, body, 'Bad Request');
+
+		const error = await failure();
+
+		expect(error.message).toBe(
+			'Bad Request: Arguments Caused Error: Assignee cannot be empty; Service is disabled',
+		);
+		expect(error.body).toEqual(body);
+	});
+
 	it('Google nested error.message; the numeric code is left out', async () => {
 		respondWith(
 			403,
@@ -374,6 +392,22 @@ describe('providerReason', () => {
 			'The token is invalid (SUBSCRIPTION_TOKEN_INVALID)',
 		],
 		[{ title: 'Invalid request', type: 'about:blank' }, 'Invalid request'],
+		[
+			{
+				error: { message: 'Bad input', code: 'bad_input', errors: ['a', 'b'] },
+			},
+			'Bad input: a; b (bad_input)',
+		],
+		[
+			{ error: { message: 'No user', errors: ['jo@example.com not found'] } },
+			'No user: [email] not found',
+		],
+		[{ error: { message: 'Not Found', errors: ['Not Found'] } }, 'Not Found'],
+		[{ error: { message: 'Not Found', errors: [] } }, 'Not Found'],
+		[
+			{ error: { message: 'Quota', errors: [{ reason: 'dailyLimit' }] } },
+			'Quota',
+		],
 		[
 			{ errors: [{ message: 'Field x missing', code: 'missing_field' }] },
 			'Field x missing (missing_field)',

@@ -87,17 +87,28 @@ const fieldErrors = (errors: unknown): string | undefined => {
 	return parts.length > 0 ? parts.join('; ') : undefined;
 };
 
+// PagerDuty's message only names the kind of problem ("Arguments Caused
+// Error"); what is wrong is in the list of strings next to it.
+const withDetails = (message: unknown, errors: unknown): string | undefined => {
+	const text = asText(message);
+	const details = Array.isArray(errors) ? asText(errors) : undefined;
+	return text && details && !text.includes(details)
+		? `${text}: ${details}`
+		: text;
+};
+
 /**
  * The provider's own short reason for refusing a call, read from the error
  * body: what a status word can never say ("insufficient balance", "Resource
  * not accessible by integration", "Gmail API has not been used in project …").
  *
- * Reads, in order: `error.message` (Google, Microsoft Graph, Stripe, Kalshi),
- * `message`, `error_description` (OAuth), a string `error`, `error.detail`
- * and `detail` (Brave, RFC 7807), `errors[0].message` (GraphQL, GitHub),
- * `title`, Rails-style `errors` (`{"title": ["is too long"]}` or a list of
- * strings), then a plain-text body. When the object the reason came from also
- * has a string `code`, or an OAuth body has a code-shaped `error` next to its
+ * Reads, in order: `error.message` (Google, Microsoft Graph, Stripe, Kalshi)
+ * with the strings in `error.errors` after it (PagerDuty), `message`,
+ * `error_description` (OAuth), a string `error`, `error.detail` and `detail`
+ * (Brave, RFC 7807), `errors[0].message` (GraphQL, GitHub), `title`,
+ * Rails-style `errors` (`{"title": ["is too long"]}` or a list of strings),
+ * then a plain-text body. When the object the reason came from also has a
+ * string `code`, or an OAuth body has a code-shaped `error` next to its
  * description, the code follows in brackets: `insufficient balance
  * (insufficient_balance)`.
  *
@@ -124,7 +135,7 @@ export function providerReason(
 			: undefined;
 
 	const candidates: Array<[unknown, Fields | undefined]> = [
-		[nested?.message, nested],
+		[withDetails(nested?.message, nested?.errors), nested],
 		[body.message, body],
 		[body.error_description, body],
 		[body.error, body],
