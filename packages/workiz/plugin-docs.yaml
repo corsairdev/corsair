@@ -1,0 +1,742 @@
+displayName: Workiz
+domain: workiz.com
+description: Schedule jobs, manage clients, leads, estimates, invoices, inventory and time sheets, and text customers from Workiz.
+category: crm
+readmeAuthLine: In Workiz, add the Developer API from the Feature Center, open its settings and copy the API token. API access comes
+  with the Standard plan and above.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API token
+  check:
+    op: users.list
+overviewNote: 'In Workiz, add the Developer API from the Feature Center, open its settings and copy the API token. API access comes
+  with the Standard plan and above.
+
+
+  Start with `jobs.list` or `search.all`. Workiz ids start with a short code, such as `JOB-` for a job, `CL-` for a client and `USR-`
+  for a person. Pass them exactly as returned.
+
+
+  Lists return `hasMore`. To get the next page, send the next `page` number. `jobs.list` and `leads.list` only cover recent records
+  unless you give dates.
+
+
+  Changing a job, lead or estimate can start the automations you set up in Workiz, and those can text or email customers.
+
+
+  Leads, tasks, custom fields, franchises and inventory need their Workiz add-ons. Workiz marks some calls as beta and may change them.
+
+
+  Webhook events are not offered, because Workiz sends a fixed token with them and no signature.
+
+
+  [API reference](https://developer.workiz.com/)'
+examples:
+  read:
+    path: users.list
+    title: Returns the people in the account, technicians included.
+    args: {}
+apiExamples:
+  jobTypes.list:
+    args: {}
+  jobTypes.create:
+    args:
+      body:
+        name: Some type
+        displayOrder: 1
+  jobTypes.get:
+    args:
+      id: JT-8718036049ec4c4d
+  jobTypes.update:
+    args:
+      id: JT-8718036049ec4c4d
+      body:
+        name: Some type
+  jobTypes.disable:
+    args:
+      id: JT-8718036049ec4c4d
+  adGroups.list:
+    args: {}
+  adGroups.create:
+    args:
+      body:
+        name: Group 1
+        displayOrder: 1
+  adGroups.get:
+    args:
+      id: AG-71b8d7310acbf8cc
+  adGroups.update:
+    args:
+      id: AG-71b8d7310acbf8cc
+      body:
+        name: Group 1
+  adGroups.disable:
+    args:
+      id: AG-71b8d7310acbf8cc
+  tasks.list:
+    args: {}
+  tasks.create:
+    args:
+      body:
+        title: Doctor appointment
+        start: '2024-07-25 09:00:00'
+        end: '2024-07-25 11:00:00'
+        parentId: JOB-BA5r7o4bqzR9MONa
+  tasks.get:
+    args:
+      id: '1201'
+      taskId: TSK-3e6cca162914f48f
+  tasks.update:
+    args:
+      id: '1201'
+      taskId: TSK-3e6cca162914f48f
+      body:
+        status: Done
+  tasks.delete:
+    args:
+      id: '1201'
+      taskId: TSK-3e6cca162914f48f
+  tasks.addTag:
+    args:
+      taskId: TSK-3e6cca162914f48f
+      body:
+        tagId: TAG-16a94b03317f6e64
+  tasks.removeTag:
+    args:
+      taskId: TSK-3e6cca162914f48f
+      tagId: TAG-16a94b03317f6e64
+  events.list:
+    args: {}
+  events.create:
+    args:
+      body:
+        title: Doctor appointment
+        start: '2024-07-25 09:00:00'
+        end: '2024-07-25 11:00:00'
+  events.get:
+    args:
+      id: EVT-Dxgp7NRjo6kXb5eG
+  events.update:
+    args:
+      id: EVT-Dxgp7NRjo6kXb5eG
+      body:
+        status: Done
+  events.delete:
+    args:
+      id: EVT-Dxgp7NRjo6kXb5eG
+  timeOff.list:
+    args: {}
+  timeOff.create:
+    args:
+      body:
+        techId: USR-38c1ee5c4efa38a4
+        startDate: '2024-07-25 09:00:00'
+        endDate: '2024-07-25 11:00:00'
+  timeOff.listUpcoming:
+    args: {}
+  timeOff.get:
+    args:
+      id: TO-de9750285414508f
+  timeOff.update:
+    args:
+      id: TO-de9750285414508f
+      body:
+        techId: USR-38c1ee5c4efa38a4
+  timeOff.delete:
+    args:
+      id: TO-de9750285414508f
+  clients.list:
+    args: {}
+  clients.create:
+    args:
+      body:
+        firstName: John
+  clients.get:
+    args:
+      id: CL-OvmDp2yvv1yqMwRl
+  clients.update:
+    args:
+      id: CL-OvmDp2yvv1yqMwRl
+      body:
+        firstName: John
+  clients.delete:
+    args:
+      id: CL-OvmDp2yvv1yqMwRl
+  clients.addTag:
+    args:
+      clientId: CL-OvmDp2yvv1yqMwRl
+      body:
+        tagId: TAG-16a94b03317f6e64
+  clients.removeTag:
+    args:
+      clientId: CL-OvmDp2yvv1yqMwRl
+      tagId: TAG-16a94b03317f6e64
+  clientNotes.list:
+    args:
+      clientId: CL-OvmDp2yvv1yqMwRl
+  clientNotes.create:
+    args:
+      clientId: CL-OvmDp2yvv1yqMwRl
+      body:
+        note: Customer requested a follow-up call.
+  clientNotes.get:
+    args:
+      clientId: CL-OvmDp2yvv1yqMwRl
+      noteId: CLN-211d1676f4b90c40
+  clientNotes.update:
+    args:
+      clientId: CL-OvmDp2yvv1yqMwRl
+      noteId: CLN-211d1676f4b90c40
+      body:
+        note: Customer requested a follow-up call.
+  clientNotes.delete:
+    args:
+      clientId: CL-OvmDp2yvv1yqMwRl
+      noteId: CLN-211d1676f4b90c40
+  tags.list:
+    args: {}
+  tags.create:
+    args:
+      body:
+        name: Opportunity
+        color: '#0059a0'
+        type: job
+  tags.update:
+    args:
+      id: TAG-16a94b03317f6e64
+      body:
+        name: Opportunity
+  tags.delete:
+    args:
+      id: TAG-16a94b03317f6e64
+  commissions.list:
+    args: {}
+  commissions.listTotals:
+    args: {}
+  jobs.list:
+    args: {}
+  jobs.create:
+    args:
+      body:
+        jobTypeId: JT-38c1ee5c4efa38a4
+        clientInfo: {}
+  jobs.get:
+    args:
+      id: JOB-BA5r7o4bqzR9MONa
+  jobs.update:
+    args:
+      id: JOB-BA5r7o4bqzR9MONa
+      body:
+        status: Submitted
+  jobs.addPayment:
+    args:
+      id: JOB-BA5r7o4bqzR9MONa
+      body:
+        type: cash
+        amount: 100
+  jobs.attachFromLinks:
+    args:
+      id: JOB-LwqGJnRwvZPaNe5E
+      body:
+        attachments:
+        - fileUrl: https://example.com/files/site-photo.jpg
+  leads.list:
+    args: {}
+  leads.create:
+    args:
+      body:
+        clientInfo: {}
+  leads.get:
+    args:
+      id: LD-LwqGJnRwvZPaNe5E
+  leads.update:
+    args:
+      id: LD-LwqGJnRwvZPaNe5E
+      body:
+        status: new
+  leads.convertToJob:
+    args:
+      leadId: LD-LwqGJnRwvZPaNe5E
+  leads.reactivate:
+    args:
+      leadId: LD-LwqGJnRwvZPaNe5E
+  leads.markLost:
+    args:
+      leadId: LD-LwqGJnRwvZPaNe5E
+  leads.attachFromLinks:
+    args:
+      id: LD-LwqGJnRwvZPaNe5E
+      body:
+        attachments:
+        - fileUrl: https://example.com/files/site-photo.jpg
+  jobs.addTag:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+      body:
+        tagId: TAG-16a94b03317f6e64
+  jobs.removeTag:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+      tagId: TAG-16a94b03317f6e64
+  leads.addTag:
+    args:
+      leadId: LD-LwqGJnRwvZPaNe5E
+      body:
+        tagId: TAG-16a94b03317f6e64
+  leads.removeTag:
+    args:
+      leadId: LD-LwqGJnRwvZPaNe5E
+      tagId: TAG-16a94b03317f6e64
+  users.list:
+    args: {}
+  users.get:
+    args:
+      id: USR-A21Lz3rPQxkYqRNo
+  users.addJobTypes:
+    args:
+      id: USR-A21Lz3rPQxkYqRNo
+      body:
+        jobTypes:
+        - JT-38c1ee5c4efa38a4
+        - JT-38c1ee5c4efa38a5
+  users.removeJobTypes:
+    args:
+      id: USR-A21Lz3rPQxkYqRNo
+      body:
+        jobTypes:
+        - JT-38c1ee5c4efa38a4
+        - JT-38c1ee5c4efa38a5
+  items.list:
+    args: {}
+  items.create:
+    args:
+      body:
+        name: Water heater
+        price: 399.99
+  items.get:
+    args:
+      id: ITM-4a7d0e91c3b85f26
+  items.update:
+    args:
+      id: ITM-4a7d0e91c3b85f26
+      body:
+        name: Water heater
+  items.delete:
+    args:
+      id: ITM-4a7d0e91c3b85f26
+  franchises.list:
+    args: {}
+  franchises.get:
+    args:
+      id: FR-3e6cca162914f48f
+  leadStatuses.list:
+    args: {}
+  leadStatuses.create:
+    args:
+      body:
+        name: Submitted
+  leadStatuses.delete:
+    args:
+      name: Submitted
+  itemCategories.list:
+    args: {}
+  itemCategories.get:
+    args:
+      id: ITC-9b2c1d4e7f0a3b56
+  invoices.list:
+    args: {}
+  invoices.create:
+    args:
+      body:
+        clientId: CL-OvmDp2yvv1yqMwRl
+  invoices.get:
+    args:
+      id: IV-LwqGJnRwvZPaNe5E
+  invoices.addPayment:
+    args:
+      id: IV-LwqGJnRwvZPaNe5E
+      body:
+        type: cash
+        amount: 100
+  invoices.attachFromLinks:
+    args:
+      id: IV-LwqGJnRwvZPaNe5E
+      body:
+        attachments:
+        - fileUrl: https://example.com/files/site-photo.jpg
+  timeSheets.list:
+    args: {}
+  timeSheets.create:
+    args:
+      body:
+        techId: USR-81ce48127c24fd23
+        startDate: '2024-07-25 09:00:00'
+        endDate: '2024-07-25 09:00:00'
+  timeSheets.get:
+    args:
+      id: TS-f4e29a5a3f8a01a6
+  timeSheets.update:
+    args:
+      id: TS-f4e29a5a3f8a01a6
+      body:
+        techId: USR-81ce48127c24fd23
+  timeSheets.delete:
+    args:
+      id: TS-f4e29a5a3f8a01a6
+  itemCustomFields.list:
+    args: {}
+  itemCustomFields.create:
+    args:
+      body:
+        name: Warranty length
+        type: text
+  itemCustomFields.get:
+    args:
+      id: ICF-63f1a0c8be24d975
+  itemCustomFields.update:
+    args:
+      id: ICF-63f1a0c8be24d975
+      body:
+        name: Warranty length
+  itemCustomFields.delete:
+    args:
+      id: ICF-63f1a0c8be24d975
+  inventories.list:
+    args: {}
+  inventories.create:
+    args:
+      body:
+        name: Truck 1
+  inventories.get:
+    args:
+      id: INV-7c3e9a1b5d2f8046
+  inventories.update:
+    args:
+      id: INV-7c3e9a1b5d2f8046
+      body:
+        name: Truck 1
+  inventories.delete:
+    args:
+      id: INV-7c3e9a1b5d2f8046
+  inventories.listStock:
+    args:
+      inventoryId: INV-7c3e9a1b5d2f8046
+  inventories.addStock:
+    args:
+      inventoryId: INV-7c3e9a1b5d2f8046
+      body:
+        itemId: ITM-4a7d0e91c3b85f26
+        quantity: 5
+  inventories.moveStock:
+    args:
+      inventoryId: INV-7c3e9a1b5d2f8046
+      itemId: ITM-4a7d0e91c3b85f26
+      body:
+        toInventoryId: INV-2b8f4c6d0e1a3957
+        quantity: 2
+  inventories.removeStock:
+    args:
+      inventoryId: INV-7c3e9a1b5d2f8046
+      itemId: ITM-4a7d0e91c3b85f26
+      body:
+        quantity: 1
+        reason: Damaged in transit
+  itemBrands.list:
+    args: {}
+  itemBrands.create:
+    args:
+      body:
+        name: Carrier
+  itemBrands.get:
+    args:
+      id: ITB-4d8a2f6c1b9e3075
+  itemBrands.update:
+    args:
+      id: ITB-4d8a2f6c1b9e3075
+      body:
+        name: Carrier
+  itemBrands.delete:
+    args:
+      id: ITB-4d8a2f6c1b9e3075
+  search.all:
+    args:
+      term: john doe
+  jobs.addItems:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+      body:
+        items:
+        - itemId: ITM-4a7d0e91c3b85f26
+  jobs.updateItem:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+      lineItemId: JLI-BA5r7o4bqzR9MONa
+      body:
+        quantity: 2
+  jobs.removeItem:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+      lineItemId: JLI-BA5r7o4bqzR9MONa
+  invoices.addItems:
+    args:
+      invoiceId: IV-LwqGJnRwvZPaNe5E
+      body:
+        items:
+        - itemId: ITM-4a7d0e91c3b85f26
+  invoices.updateItem:
+    args:
+      invoiceId: IV-LwqGJnRwvZPaNe5E
+      lineItemId: ILI-BA5r7o4bqzR9MONa
+      body:
+        quantity: 2
+  invoices.removeItem:
+    args:
+      invoiceId: IV-LwqGJnRwvZPaNe5E
+      lineItemId: ILI-BA5r7o4bqzR9MONa
+  jobSubStatuses.list:
+    args: {}
+  jobSubStatuses.create:
+    args:
+      body:
+        name: New
+        parentName: In progress
+        color: silver
+  jobSubStatuses.get:
+    args:
+      id: JSS-BA5r7o4bqzR9MONa
+  jobSubStatuses.update:
+    args:
+      id: JSS-BA5r7o4bqzR9MONa
+      body:
+        name: New
+  jobSubStatuses.delete:
+    args:
+      id: JSS-BA5r7o4bqzR9MONa
+  jobs.listTeam:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+  jobs.assignTechnician:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+      body:
+        technitionId: USR-BA5r7o4bqzR9MONa
+  jobs.setPrimaryTechnician:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+      userId: USR-BA5r7o4bqzR9MONa
+  jobs.removeTechnician:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+      userId: USR-BA5r7o4bqzR9MONa
+  leads.listTeam:
+    args:
+      leadId: LD-BA5r7o4bqzR9MONa
+  leads.assignTechnician:
+    args:
+      leadId: LD-BA5r7o4bqzR9MONa
+      body:
+        technitionId: USR-BA5r7o4bqzR9MONa
+  leads.setPrimaryTechnician:
+    args:
+      leadId: LD-BA5r7o4bqzR9MONa
+      userId: USR-BA5r7o4bqzR9MONa
+  leads.removeTechnician:
+    args:
+      leadId: LD-BA5r7o4bqzR9MONa
+      userId: USR-BA5r7o4bqzR9MONa
+  jobNotes.list:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+  jobNotes.create:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+      body:
+        note: Customer asked to call before arriving.
+  jobNotes.get:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+      noteId: JNT-8cddc18e7b0458fa
+  jobNotes.update:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+      noteId: JNT-8cddc18e7b0458fa
+      body:
+        note: Customer asked to call 30 minutes before arriving.
+  jobNotes.delete:
+    args:
+      jobId: JOB-BA5r7o4bqzR9MONa
+      noteId: JNT-8cddc18e7b0458fa
+  leadNotes.list:
+    args:
+      leadId: LD-BA5r7o4bqzR9MONa
+  leadNotes.create:
+    args:
+      leadId: LD-BA5r7o4bqzR9MONa
+      body:
+        note: Customer asked to call before arriving.
+  leadNotes.get:
+    args:
+      leadId: LD-BA5r7o4bqzR9MONa
+      noteId: JNT-8cddc18e7b0458fa
+  leadNotes.update:
+    args:
+      leadId: LD-BA5r7o4bqzR9MONa
+      noteId: JNT-8cddc18e7b0458fa
+      body:
+        note: Customer asked to call 30 minutes before arriving.
+  leadNotes.delete:
+    args:
+      leadId: LD-BA5r7o4bqzR9MONa
+      noteId: JNT-8cddc18e7b0458fa
+  customFields.list:
+    args: {}
+  customFields.create:
+    args:
+      body:
+        entityType: JOB
+        name: Custom Field 1
+        type: Text
+  customFields.get:
+    args:
+      id: CF-eYLPK7198xVp6Z8q
+  customFields.update:
+    args:
+      id: CF-eYLPK7198xVp6Z8q
+      body:
+        name: Custom Field 1
+  customFields.delete:
+    args:
+      id: CF-eYLPK7198xVp6Z8q
+  customFieldGroups.list:
+    args: {}
+  customFieldGroups.create:
+    args:
+      body:
+        entityType: JOB
+        name: Custom Fields Group 1
+  customFieldGroups.get:
+    args:
+      id: CFG-eYLPK7198xVp6Z8q
+  customFieldGroups.update:
+    args:
+      id: CFG-eYLPK7198xVp6Z8q
+      body:
+        name: Custom Fields Group 1
+  customFieldGroups.delete:
+    args:
+      id: CFG-eYLPK7198xVp6Z8q
+  taxes.list:
+    args: {}
+  taxes.create:
+    args:
+      body:
+        name: Sales tax
+  taxes.get:
+    args:
+      id: TAX-8d2a6f1b4c9e3075
+  taxes.disable:
+    args:
+      id: TAX-8d2a6f1b4c9e3075
+  availability.listSlots:
+    args: {}
+  availability.listConflicts:
+    args:
+      date: '2026-01-15'
+  calls.list:
+    args: {}
+  calls.get:
+    args:
+      id: CAL-5e2a9c7b1d4f8e36
+  conversations.list:
+    args: {}
+  messages.list:
+    args:
+      contactId: CL-8kQ2zW
+  messages.send:
+    args:
+      contactId: CL-8kQ2zW
+      body:
+        message: Hi Jane, your tech is on the way.
+  messages.get:
+    args:
+      contactId: CL-8kQ2zW
+      messageId: MSG-3xV9pL
+  estimates.list:
+    args: {}
+  estimates.create:
+    args:
+      body:
+        clientId: CL-OvmDp2yvv1yqMwRl
+  estimates.get:
+    args:
+      id: ES-LwqGJnRwvZPaNe5E
+  estimates.update:
+    args:
+      id: ES-LwqGJnRwvZPaNe5E
+      body:
+        name: Roof repair
+  estimates.delete:
+    args:
+      id: ES-LwqGJnRwvZPaNe5E
+  estimates.addPayment:
+    args:
+      id: ES-LwqGJnRwvZPaNe5E
+      body:
+        type: cash
+        amount: 100
+  estimates.attachFromLinks:
+    args:
+      id: ES-LwqGJnRwvZPaNe5E
+      body:
+        attachments:
+        - fileUrl: https://example.com/files/site-photo.jpg
+  estimates.addItems:
+    args:
+      estimateId: ES-LwqGJnRwvZPaNe5E
+      body:
+        items:
+        - itemId: ITM-4a7d0e91c3b85f26
+  estimates.updateItem:
+    args:
+      estimateId: ES-LwqGJnRwvZPaNe5E
+      lineItemId: ELI-8Ow5ZQ2y3Lk7vEa1
+      body:
+        quantity: 2
+  estimates.removeItem:
+    args:
+      estimateId: ES-LwqGJnRwvZPaNe5E
+      lineItemId: ELI-8Ow5ZQ2y3Lk7vEa1
+  payments.list:
+    args: {}
+  payments.get:
+    args:
+      id: PAY-BA5r7o4bqzR9MONa
+  estimates.setStatus:
+    args:
+      id: ES-LwqGJnRwvZPaNe5E
+      body:
+        status: Approved
+  items.updateAndClearStock:
+    args:
+      id: ITM-4a7d0e91c3b85f26
+      body:
+        clearStock: true
+  jobs.attachFile:
+    args:
+      id: JOB-BA5r7o4bqzR9MONa
+      file: https://example.com/photo.jpg
+  leads.attachFile:
+    args:
+      id: LD-BA5r7o4bqzR9MONa
+      file: https://example.com/photo.jpg
+  invoices.attachFile:
+    args:
+      id: INV-BA5r7o4bqzR9MONa
+      file: https://example.com/photo.jpg
+  estimates.attachFile:
+    args:
+      id: EST-BA5r7o4bqzR9MONa
+      file: https://example.com/photo.jpg

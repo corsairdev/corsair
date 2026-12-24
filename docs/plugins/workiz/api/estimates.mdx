@@ -1,0 +1,1047 @@
+---
+title: "Workiz API: Estimates"
+sidebarTitle: "Estimates"
+description: "Workiz API reference for Estimates: 12 `workiz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workiz API reference](/plugins/workiz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addItems
+
+`estimates.addItems`
+
+Adds line items, created from inventory items, after the existing line items of an Estimate and returns the line items added, in the order sent. The Estimate totals, tax and discount are recalculated; get the Estimate to read them.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.estimates.addItems({
+	estimateId: 'ES-LwqGJnRwvZPaNe5E',
+	body: {
+		items: [{ itemId: 'ITM-4a7d0e91c3b85f26' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string \| number` | Yes | The estimate ID (prefix ES-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    itemId: string | number,
+    quantity?: number,
+    price?: number,
+    cost?: number,
+    name?: string,
+    description?: string,
+    taxable?: boolean,
+    soldBy?: string,
+    customFields?: {
+      id: string | number,
+      value: string
+    }[],
+    optional?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  productId?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  total?: number | string | null,
+  cost?: number | string | null,
+  taxable?: boolean | null,
+  discountable?: boolean | null,
+  optional?: boolean | null,
+  soldBy?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  customFields?: {
+    id?: number | string | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addPayment
+
+`estimates.addPayment`
+
+Records a payment on an estimate. No money moves.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workiz.api.estimates.addPayment({
+	id: 'ES-LwqGJnRwvZPaNe5E',
+	body: { type: 'cash', amount: 100 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The estimate ID (prefix ES-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: cash | credit | check,
+  amount: number,
+  confirmationCode?: string,
+  date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `tipAmount` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `estimateId` | `number \| string \| null` | No | — |
+| `confirmationCode` | `string \| null` | No | — |
+| `collectedById` | `number \| string \| null` | No | — |
+| `invoiceId` | `number \| string \| null` | No | — |
+| `jobId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## attachFile
+
+`estimates.attachFile`
+
+Uploads a file of up to 24 MB and attaches it to an estimate.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.estimates.attachFile({ id: 'EST-BA5r7o4bqzR9MONa', file: 'https://example.com/photo.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  fileUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## attachFromLinks
+
+`estimates.attachFromLinks`
+
+Attaches up to 5 files from public links. If one can't be downloaded, none are added. Use estimates.attachFile for a file you have.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.estimates.attachFromLinks({
+	id: 'ES-LwqGJnRwvZPaNe5E',
+	body: {
+		attachments: [{ fileUrl: 'https://example.com/files/site-photo.jpg' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Estimate ID (prefix ES-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attachments?: {
+    fileUrl: string,
+    type?: pdf | jpeg | jpg | jpe | png | gif | webp | doc | docx | xls | xlsx | csv,
+    name?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  fileUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`estimates.create`
+
+Creates a new Estimate for a client. When jobId is provided, the estimate is attached to that job or lead (which must belong to the client) and numbered after it; otherwise a standalone estimate is created for the client, which is refused with 403 when the account does not allow standalone estimates.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.estimates.create({
+	body: { clientId: 'CL-OvmDp2yvv1yqMwRl' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clientId: string | number,
+  jobId?: string | number,
+  name?: string,
+  description?: string,
+  notes?: string,
+  createdDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `serialId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `imageUrl` | `string \| null` | No | — |
+| `clientId` | `number \| string \| null` | No | — |
+| `jobId` | `number \| string \| null` | No | — |
+| `discountAmount` | `number \| string \| null` | No | — |
+| `taxPercent` | `number \| string \| null` | No | — |
+| `taxableAmount` | `number \| string \| null` | No | — |
+| `taxAmount` | `number \| string \| null` | No | — |
+| `isDepositPercentage` | `boolean \| null` | No | — |
+| `deposit` | `number \| string \| null` | No | — |
+| `subTotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `declineReason` | `string \| null` | No | — |
+| `lineItems` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `signatureImage` | `object \| null` | No | — |
+| `sentDate` | `string \| null` | No | — |
+| `estimateDate` | `string \| null` | No | — |
+| `lastViewedDate` | `string \| null` | No | — |
+| `statusUpdatedAt` | `string \| null` | No | — |
+| `approvedAt` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: number | string | null,
+  productId?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  total?: number | string | null,
+  cost?: number | string | null,
+  taxable?: boolean | null,
+  discountable?: boolean | null,
+  optional?: boolean | null,
+  soldBy?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  customFields?: {
+    id?: number | string | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  amount?: number | string | null,
+  tipAmount?: number | string | null,
+  type?: string | null,
+  status?: string | null,
+  estimateId?: number | string | null,
+  confirmationCode?: string | null,
+  collectedById?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  fileUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signatureImage full type">
+
+```text
+{
+  id?: number | string | null,
+  signedByName?: string | null,
+  imageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`estimates.delete`
+
+Deletes an Estimate and its line items. An Estimate with payments cannot be deleted until they are deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workiz.api.estimates.delete({ id: 'ES-LwqGJnRwvZPaNe5E' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the Estimate (prefix ES-). |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`estimates.get`
+
+Retrieves a single Estimate by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.estimates.get({ id: 'ES-LwqGJnRwvZPaNe5E' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The estimate ID (prefix ES-). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `serialId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `imageUrl` | `string \| null` | No | — |
+| `clientId` | `number \| string \| null` | No | — |
+| `jobId` | `number \| string \| null` | No | — |
+| `discountAmount` | `number \| string \| null` | No | — |
+| `taxPercent` | `number \| string \| null` | No | — |
+| `taxableAmount` | `number \| string \| null` | No | — |
+| `taxAmount` | `number \| string \| null` | No | — |
+| `isDepositPercentage` | `boolean \| null` | No | — |
+| `deposit` | `number \| string \| null` | No | — |
+| `subTotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `declineReason` | `string \| null` | No | — |
+| `lineItems` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `signatureImage` | `object \| null` | No | — |
+| `sentDate` | `string \| null` | No | — |
+| `estimateDate` | `string \| null` | No | — |
+| `lastViewedDate` | `string \| null` | No | — |
+| `statusUpdatedAt` | `string \| null` | No | — |
+| `approvedAt` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: number | string | null,
+  productId?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  total?: number | string | null,
+  cost?: number | string | null,
+  taxable?: boolean | null,
+  discountable?: boolean | null,
+  optional?: boolean | null,
+  soldBy?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  customFields?: {
+    id?: number | string | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  amount?: number | string | null,
+  tipAmount?: number | string | null,
+  type?: string | null,
+  status?: string | null,
+  estimateId?: number | string | null,
+  confirmationCode?: string | null,
+  collectedById?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  fileUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signatureImage full type">
+
+```text
+{
+  id?: number | string | null,
+  signedByName?: string | null,
+  imageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`estimates.list`
+
+Retrieves a paginated list of Estimates, optionally filtered by date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.estimates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+| `field` | `created` | No | The field to sort results by. |
+| `order` | `ASC \| DESC` | No | The sort direction. |
+| `dateProperty` | `updated \| created` | No | The estimate date field to apply the date filter to. |
+| `dateOperator` | `prev \| next \| between` | No | Comparison operator for the date filter. |
+| `date` | `string` | No | Date value(s) for the filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  serialId?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  notes?: string | null,
+  imageUrl?: string | null,
+  clientId?: number | string | null,
+  jobId?: number | string | null,
+  taxPercent?: number | string | null,
+  taxableAmount?: number | string | null,
+  taxAmount?: number | string | null,
+  isDepositPercentage?: boolean | null,
+  deposit?: number | string | null,
+  subTotal?: number | string | null,
+  total?: number | string | null,
+  declineReason?: string | null,
+  sentDate?: string | null,
+  estimateDate?: string | null,
+  lastViewedDate?: string | null,
+  statusUpdatedAt?: string | null,
+  approvedAt?: string | null,
+  updated?: string | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeItem
+
+`estimates.removeItem`
+
+Deletes the line item. The Estimate totals, tax and discount are recalculated as a side effect.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workiz.api.estimates.removeItem({ estimateId: 'ES-LwqGJnRwvZPaNe5E', lineItemId: 'ELI-8Ow5ZQ2y3Lk7vEa1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string \| number` | Yes | The estimate ID (prefix ES-). |
+| `lineItemId` | `string \| number` | Yes | The line item ID (prefix ELI-). |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setStatus
+
+`estimates.setStatus`
+
+Changes the status of an estimate. Won puts any other won estimate of the job back to Pending, and Approved can decline the others. Automations you set up in Workiz can run and contact the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workiz.api.estimates.setStatus({
+	id: 'ES-LwqGJnRwvZPaNe5E',
+	body: { status: 'Approved' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the Estimate (prefix ES-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `serialId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `imageUrl` | `string \| null` | No | — |
+| `clientId` | `number \| string \| null` | No | — |
+| `jobId` | `number \| string \| null` | No | — |
+| `discountAmount` | `number \| string \| null` | No | — |
+| `taxPercent` | `number \| string \| null` | No | — |
+| `taxableAmount` | `number \| string \| null` | No | — |
+| `taxAmount` | `number \| string \| null` | No | — |
+| `isDepositPercentage` | `boolean \| null` | No | — |
+| `deposit` | `number \| string \| null` | No | — |
+| `subTotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `declineReason` | `string \| null` | No | — |
+| `lineItems` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `signatureImage` | `object \| null` | No | — |
+| `sentDate` | `string \| null` | No | — |
+| `estimateDate` | `string \| null` | No | — |
+| `lastViewedDate` | `string \| null` | No | — |
+| `statusUpdatedAt` | `string \| null` | No | — |
+| `approvedAt` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: number | string | null,
+  productId?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  total?: number | string | null,
+  cost?: number | string | null,
+  taxable?: boolean | null,
+  discountable?: boolean | null,
+  optional?: boolean | null,
+  soldBy?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  customFields?: {
+    id?: number | string | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  amount?: number | string | null,
+  tipAmount?: number | string | null,
+  type?: string | null,
+  status?: string | null,
+  estimateId?: number | string | null,
+  confirmationCode?: string | null,
+  collectedById?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  fileUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signatureImage full type">
+
+```text
+{
+  id?: number | string | null,
+  signedByName?: string | null,
+  imageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`estimates.update`
+
+Updates the name, description, notes or date of an estimate. Use estimates.setStatus for its status.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.estimates.update({
+	id: 'ES-LwqGJnRwvZPaNe5E',
+	body: { name: 'Roof repair' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the Estimate (prefix ES-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  notes?: string,
+  estimateDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `serialId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `imageUrl` | `string \| null` | No | — |
+| `clientId` | `number \| string \| null` | No | — |
+| `jobId` | `number \| string \| null` | No | — |
+| `discountAmount` | `number \| string \| null` | No | — |
+| `taxPercent` | `number \| string \| null` | No | — |
+| `taxableAmount` | `number \| string \| null` | No | — |
+| `taxAmount` | `number \| string \| null` | No | — |
+| `isDepositPercentage` | `boolean \| null` | No | — |
+| `deposit` | `number \| string \| null` | No | — |
+| `subTotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `declineReason` | `string \| null` | No | — |
+| `lineItems` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `signatureImage` | `object \| null` | No | — |
+| `sentDate` | `string \| null` | No | — |
+| `estimateDate` | `string \| null` | No | — |
+| `lastViewedDate` | `string \| null` | No | — |
+| `statusUpdatedAt` | `string \| null` | No | — |
+| `approvedAt` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: number | string | null,
+  productId?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  total?: number | string | null,
+  cost?: number | string | null,
+  taxable?: boolean | null,
+  discountable?: boolean | null,
+  optional?: boolean | null,
+  soldBy?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  customFields?: {
+    id?: number | string | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: number | string | null,
+  date?: string | null,
+  amount?: number | string | null,
+  tipAmount?: number | string | null,
+  type?: string | null,
+  status?: string | null,
+  estimateId?: number | string | null,
+  confirmationCode?: string | null,
+  collectedById?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  fileUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signatureImage full type">
+
+```text
+{
+  id?: number | string | null,
+  signedByName?: string | null,
+  imageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateItem
+
+`estimates.updateItem`
+
+Changes the fields sent and returns the updated line item. The Estimate totals, tax and discount are recalculated; get the Estimate to read them.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.estimates.updateItem({
+	estimateId: 'ES-LwqGJnRwvZPaNe5E',
+	lineItemId: 'ELI-8Ow5ZQ2y3Lk7vEa1',
+	body: { quantity: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimateId` | `string \| number` | Yes | The estimate ID (prefix ES-). |
+| `lineItemId` | `string \| number` | Yes | The line item ID (prefix ELI-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  quantity?: number,
+  price?: number,
+  cost?: number,
+  name?: string,
+  description?: string,
+  taxable?: boolean,
+  soldBy?: string,
+  customFields?: {
+    id: string | number,
+    value: string
+  }[],
+  optional?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `productId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `cost` | `number \| string \| null` | No | — |
+| `taxable` | `boolean \| null` | No | — |
+| `discountable` | `boolean \| null` | No | — |
+| `optional` | `boolean \| null` | No | — |
+| `soldBy` | `object \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="soldBy full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

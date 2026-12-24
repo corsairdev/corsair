@@ -1,0 +1,121 @@
+---
+title: "Workiz API: Availability"
+sidebarTitle: "Availability"
+description: "Workiz API reference for Availability: 2 `workiz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workiz API reference](/plugins/workiz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listConflicts
+
+`availability.listConflicts`
+
+Returns the entities (jobs, leads, tasks, events, recurrences, time-offs) that are occupying capacity on the requested date, including fully booked slots. Use this call to investigate why a specific date has reduced or no availability.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.availability.listConflicts({ date: '2026-01-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | The date to retrieve blocking entities for, in YYYY-MM-DD format. |
+| `slotLength` | `number` | No | The slot length in minutes. |
+| `jobTypes` | `string` | No | Comma-separated list of job type IDs (prefix JT-). |
+| `availableBased` | `number` | No | Overrides the account capacity mode for this request only: 0 = no capacity limit, 1 = based on available technicians, 2 = maximum jobs per slot. |
+| `totalSpots` | `number` | No | Overrides the total capacity per slot for this request only. |
+| `scheduleOffset` | `number` | No | Overrides the minimum notice window in hours for this request only. |
+| `showHolidays` | `number` | No | Overrides whether public holidays block slots for this request only: 0 = ignore holidays, 1 = apply the holiday calendar. |
+| `ignoreUserAvailability` | `boolean` | No | When true, ignores per-technician working hours for this request and computes availability from business hours and account-level capacity only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalResults` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  startTime?: string | null,
+  startTimestamp?: number | string | null,
+  blockingEntities?: {
+    type?: string | null,
+    id?: number | string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSlots
+
+`availability.listSlots`
+
+Returns the list of available booking slots for the account within the requested date range. Only slots that still have open capacity are returned, so a day with no returned slots is fully booked or unavailable.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.availability.listSlots({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | The first date of the range to return availability for, in YYYY-MM-DD format. |
+| `endDate` | `string` | No | The last date of the range to return availability for, in YYYY-MM-DD format. |
+| `slotLength` | `number` | No | The slot length in minutes. |
+| `jobTypes` | `string` | No | Comma-separated list of job type IDs (prefix JT-). |
+| `availableBased` | `number` | No | Overrides the account capacity mode for this request only: 0 = no capacity limit, 1 = based on available technicians, 2 = maximum jobs per slot. |
+| `totalSpots` | `number` | No | Overrides the total capacity per slot for this request only. |
+| `scheduleOffset` | `number` | No | Overrides the minimum notice window in hours for this request only. |
+| `showHolidays` | `number` | No | Overrides whether public holidays block slots for this request only: 0 = ignore holidays, 1 = apply the holiday calendar. |
+| `ignoreUserAvailability` | `boolean` | No | When true, ignores per-technician working hours for this request and computes availability from business hours and account-level capacity only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalResults` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  startTime?: string | null,
+  startTimestamp?: number | string | null,
+  slotLength?: number | string | null,
+  totalSpots?: number | string | null,
+  openSpots?: number | string | null,
+  userIds?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
