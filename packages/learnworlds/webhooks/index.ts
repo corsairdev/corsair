@@ -160,7 +160,7 @@ function verify(
 
 	// LearnWorlds sends a pre-shared value, not a MAC over the request.
 	const given = header(headers, 'learnworlds-webhook-signature');
-	if (!given || !secret?.trim() || !rawBody || !parse(rawBody)) return false;
+	if (!given || !secret?.trim() || !rawBody) return false;
 	const expected = Buffer.from('v1=' + secret.replace(/^v1=/, ''));
 	const actual = Buffer.from(given);
 	return (

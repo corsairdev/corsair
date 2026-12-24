@@ -420,7 +420,9 @@ export const learnworldsEndpointInputSchemas = {
 	'memory.remove': z.strictObject({ id: segment }),
 	'memory.updateSection': z.strictObject({
 		id: segment,
-		section: segment,
+		section: z
+			.enum(['profile_context', 'goals', 'needs'])
+			.describe('The part of the summary to change.'),
 		body: z.strictObject({ text: z.string() }),
 	}),
 	'memory.setStatus': z.strictObject({
@@ -2969,7 +2971,7 @@ export const learnworldsEndpointOutputSchemas = {
 	'users.listSegments': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				segmentId: identifier.nullish(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
 			}),

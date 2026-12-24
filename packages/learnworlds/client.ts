@@ -170,7 +170,11 @@ export async function send(
 			});
 			const data = text.trim() ? parseJson(text) : undefined;
 			const info = errorInfo(data);
-			if (!renew && (res.status === 401 || info.code === 'access_denied')) {
+			// A successful record can hold a code of its own, such as a coupon's.
+			const denied =
+				res.status === 401 ||
+				((!res.ok || info.failed) && info.code === 'access_denied');
+			if (!renew && denied) {
 				if (tokens.get(entry.id) === entry) tokens.delete(entry.id);
 				return run(true);
 			}

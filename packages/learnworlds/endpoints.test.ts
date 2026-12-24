@@ -247,3 +247,19 @@ it('preserves custom fields when editing a profile and rejects access changes on
 		}).success,
 	).toBe(false);
 });
+it('does not repeat a change whose record happens to hold the code access_denied', async () => {
+	const mock = intercept();
+	const t = wire.find((x) => x.id === 'promotions.createCoupon')!;
+	mock.mockResolvedValueOnce(
+		Response.json({ ...(t.response as object), code: 'access_denied' }),
+	);
+	expect(await call(t.id, t.args)).toMatchObject({ code: 'access_denied' });
+	expect(mock.mock.calls.filter(([url]) => String(url) === t.url)).toHaveLength(
+		1,
+	);
+});
+it('stops an input error at the field that holds custom names', async () => {
+	await expect(
+		call('users.list', { customFields: { 'cf_private@example.org': 5 } }),
+	).rejects.toThrow(/input at customFields$/);
+});
