@@ -3,6 +3,21 @@ import { z } from 'zod';
 
 // Ids come back as text or numbers, depending on the call. Both are taken as input.
 const id = z.union([z.string().min(1), z.number()]);
+// A day that the calendar does not have, such as 2027-02-30, is refused.
+const when = z.string().refine((text) => {
+	const day =
+		/^(?<year>\d{4})-(?<month>\d\d)-(?<date>\d\d)/.exec(text)?.groups ??
+		/^(?<month>\d\d)-(?<date>\d\d)-(?<year>\d{4})/.exec(text)?.groups;
+	if (!day) return true;
+	const { year, month, date } = day;
+	const real = new Date(
+		Date.UTC(Number(year), Number(month) - 1, Number(date)),
+	);
+	return (
+		real.getUTCMonth() + 1 === Number(month) &&
+		real.getUTCDate() === Number(date)
+	);
+}, 'This day does not exist');
 
 const currencyRecord = z.looseObject({
 	id: z.string().nullish(),
@@ -408,8 +423,7 @@ export const textmagicEndpointInputSchemas = {
 			.describe(
 				'Unix time to send at. Textmagic asks for it as the start when rrule is given. Otherwise use sendingDateTime.',
 			),
-		sendingDateTime: z
-			.string()
+		sendingDateTime: when
 			.optional()
 			.describe(
 				'Send later, as 2027-05-27 13:05:10 in sendingTimezone. Use 10 or more for the seconds.',
@@ -492,8 +506,7 @@ export const textmagicEndpointInputSchemas = {
 			.optional()
 			.describe('Message text. Leave it out with templateId.'),
 		templateId: id.optional().describe('Template to use instead of text'),
-		sendingDateTime: z
-			.string()
+		sendingDateTime: when
 			.optional()
 			.describe(
 				'When it would go out, as 2027-05-27 13:05:10 in sendingTimezone',
@@ -550,8 +563,7 @@ export const textmagicEndpointInputSchemas = {
 			.optional()
 			.describe('Message text. Leave it out with templateId.'),
 		templateId: id.optional().describe('Template to use instead of text'),
-		sendingDateTime: z
-			.string()
+		sendingDateTime: when
 			.optional()
 			.describe(
 				'When it would go out, as 2027-05-27 13:05:10 in sendingTimezone',
@@ -1801,9 +1813,9 @@ export const textmagicEndpointInputSchemas = {
 		recipients: recipientsInput2.describe('Campaign recipients configuration.'),
 		scheduleParams: z
 			.strictObject({
-				startDateTime: z
-					.string()
-					.describe('When to start sending the campaign (ISO 8601 format).'),
+				startDateTime: when.describe(
+					'When to start sending the campaign (ISO 8601 format).',
+				),
 				timezone: z
 					.string()
 					.describe('Timezone for the schedule (e.g., "America/New_York").'),

@@ -107,17 +107,19 @@ export const routes = {
 		method: 'GET',
 		path: '/api/v2/callback/settings',
 		description:
-			'Read the addresses that get delivery updates and incoming messages.',
+			'Read the addresses that get delivery updates and incoming messages. Keys in an address show as ***.',
 		riskLevel: 'read',
+		mask: true,
 	},
 	'callbacks.update': {
 		method: 'PUT',
 		path: '/api/v2/callback/settings',
 		description:
-			'Change the addresses that get delivery updates and incoming messages. It replaces both.',
+			'Change the addresses that get delivery updates and incoming messages. It replaces both. Give whole addresses, also a part that callbacks.get hides.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 		blank: true,
+		mask: true,
 	},
 	'lookups.phone': {
 		method: 'GET',
