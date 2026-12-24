@@ -1,0 +1,153 @@
+---
+title: "iCloud Contacts plugin"
+sidebarTitle: "Overview"
+description: "Find, add and edit the people in Apple's iCloud Contacts, with their phones, emails, addresses, birthdays, notes, photos and groups."
+---
+
+Use **iCloud Contacts** through Corsair: one client, typed API calls.
+
+Apple has no sign-in button for iCloud Contacts, so you connect with an app-specific password. It takes a minute:
+
+1. Open [account.apple.com](https://account.apple.com) and sign in. Two-factor authentication has to be on.
+2. Go to **Sign-In and Security**, then **App-Specific Passwords**, and add one. Call it Corsair.
+3. Paste it here, with the email or phone number you sign in to your Apple Account with. That can differ from your @icloud.com address. A phone number needs its country code.
+
+If you connected iCloud Calendar, the same password works here. Your normal Apple password does not, so don't paste it. An app-specific password is not limited to contacts: Apple lets it open the account's iCloud mail and calendars too. You can revoke it on the same page at any time. Changing your Apple password cancels it, and you then connect again with a new one.
+
+Finding people: contacts.search ignores accents, case and how a phone number is written, so "zoe" finds Zoë and 4155550199 finds (415) 555-0199. A full email address finds only the people who have it. A full phone number also finds one that differs only by a missing country or area code, and three to seven digits match anywhere in a number, so check the name before you use it. It reads the whole address book each time.
+
+Changing people: only the fields you send change, and null clears one. A list, such as phones or emails, is replaced as a whole. To add a number, read the contact and send the old ones with the new one. Everything else on the card stays as Apple stored it. Changes and deletes reach all the owner's devices, and iCloud does not merge duplicates.
+
+Approval: contacts.delete, contacts.deletePhoto and groups.delete are marked destructive. In the SDK that alone does not stop an agent. Set `permissions: { mode: 'cautious' }` on the plugin so that these three wait for approval. Other changes still go through, also when they remove something, such as contacts.update with `note: null`. Gate those one by one with `overrides`. See [permissions](/concepts/permissions).
+
+One contact can hold 550 KB, so keep a photo under about 400 KB. Social profiles can be read but not changed. Groups are what the Contacts app calls lists. A .vcf import takes versions 2.1, 3.0 and 4.0, and `leftOut` names what iCloud has no place for. iCloud sends no webhooks.
+
+**What you get:**
+
+- 17 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/icloudcontacts better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/icloudcontacts better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/icloudcontacts better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/icloudcontacts better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { icloudcontacts } from '@corsair-dev/icloudcontacts';
+
+export const corsair = createCorsair({
+	plugins: [
+		icloudcontacts({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the iCloud Contacts credentials for the selected tenant and account. Supply `api_key`, `apple_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+icloudcontacts({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'icloudcontacts',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find someone's number**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.icloudcontacts.api.contacts.search({ query: 'ana silva' });
+```
+
+
+**Save a new contact**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.icloudcontacts.api.contacts.create({
+	firstName: 'Ana',
+	lastName: 'Silva',
+	company: 'Acme',
+	emails: [{ email: 'ana@example.com', label: 'work' }],
+	phones: [{ phone: '+1 415 555 0100', label: 'mobile' }],
+});
+```
+
+
+See the full list on the [API](/plugins/icloudcontacts/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/icloudcontacts/api">
+    Every `icloudcontacts.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
