@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
 import { send } from '../client';
 import type { OntraportContext } from '../index';
+import type { Route } from './routes';
 import { routes } from './routes';
 import {
 	ontraportEndpointInputSchemas as inputs,
@@ -51,14 +52,15 @@ function operation<K extends OperationId>(
 		);
 		const output = outputs[id].safeParse(reply);
 		if (!output.success) {
+			// The change is made, and this call has nothing to tell.
+			const route: Route = routes[id];
+			if (route.empty) return null as Output<K>;
 			const field =
 				nameOf(outputs[id], output.error.issues[0]?.path) || 'the top level';
-			const warning =
-				routes[id].riskLevel === 'read'
-					? ''
-					: ' The request was accepted, so check the outcome before retrying.';
 			throw new Error(
-				`Ontraport ${id} sent a reply this plugin does not recognise at ${field}.${warning}`,
+				route.riskLevel === 'read'
+					? `Ontraport ${id} sent a reply this plugin does not recognise at ${field}.`
+					: `Ontraport ${id}: the service made the change, but its reply was unexpected at ${field}. Check the outcome before retrying.`,
 			);
 		}
 		// This ID picked the schema that just validated the value.

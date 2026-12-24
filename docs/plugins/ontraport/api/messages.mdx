@@ -13,7 +13,7 @@ Part of the [Ontraport API reference](/plugins/ontraport/api), which lists every
 
 `messages.create`
 
-Save an email, SMS or task template. It sends nothing. type is e-mail (HTML), template (ONTRAmail), sms or task.
+Save an email, SMS or task template. messages.send sends it. type is e-mail (HTML), template (ONTRAmail), sms or task.
 
 **Risk:** `write`
 
@@ -176,7 +176,7 @@ await corsair.ontraport.api.messages.list({ range: 10 });
 
 `messages.send`
 
-Send a saved message or your own text by email or SMS to these records. It goes out right away.
+Send a saved message or your own text by email or SMS to these records. It goes out right away. Ontraport reads a group_id of 0 as every record, so that is refused.
 
 **Risk:** `destructive`
 
@@ -195,7 +195,7 @@ await corsair.ontraport.api.messages.send({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
-| `criteria` | `object` | Yes | Who gets it: ids, or group_id with performAll 1. group_id 0 is everyone |
+| `criteria` | `object` | Yes | Who gets it: ids, or the ID of a saved group with performAll 1 |
 | `message` | `object` | Yes | A saved message by id, or the content itself |
 
 <AccordionGroup>
@@ -224,7 +224,8 @@ await corsair.ontraport.api.messages.send({
   send_out_name?: string,
   reply_to_email?: string,
   message_body?: string,
-  plaintext?: string
+  plaintext?: string,
+  send_to?: string
 }
 ```
 </Accordion>

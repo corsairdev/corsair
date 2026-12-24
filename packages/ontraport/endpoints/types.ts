@@ -53,17 +53,7 @@ const fieldValues = z
 	.refine((fields) => !reserved.some((name) => name in fields), {
 		message: `Not here: ${reserved.join(', ')}`,
 	});
-/** A condition can be a list or its JSON text. One that compares no field is no filter. */
-function filters(condition: unknown) {
-	try {
-		const rows =
-			typeof condition === 'string' ? JSON.parse(condition) : condition;
-		return Array.isArray(rows) && JSON.stringify(rows).includes('"field":');
-	} catch {
-		return false;
-	}
-}
-/** Bulk calls name their records. Without a target Ontraport would take every one. */
+/** Bulk calls take exactly one target. Ontraport reads a group_id of 0 as everyone, and never says which of two targets wins. */
 const targeted = (input: {
 	ids?: unknown;
 	performAll?: unknown;
@@ -71,13 +61,13 @@ const targeted = (input: {
 	condition?: unknown;
 	search?: unknown;
 }) =>
-	input.ids !== undefined ||
-	(input.performAll === 1 &&
-		(Boolean(Number(input.group_id)) ||
-			filters(input.condition) ||
-			Boolean(String(input.search ?? '').trim())));
+	input.ids !== undefined
+		? [input.performAll, input.group_id, input.condition, input.search].every(
+				(other) => other === undefined,
+			)
+		: input.performAll === 1 && input.group_id !== undefined;
 const target = {
-	message: 'Send ids, or performAll 1 with a group_id, condition or search',
+	message: 'Send ids alone, or performAll 1 with the group_id of a saved group',
 	path: ['ids'],
 };
 
@@ -105,9 +95,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -123,7 +111,7 @@ export const ontraportEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.describe('Object type: 0 is contacts, custom objects start at 10000'),
-		id: identifier,
+		id: recordId,
 	}),
 	'objects.listByTag': z.strictObject({
 		objectID: z
@@ -131,7 +119,7 @@ export const ontraportEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.describe('Object type: 0 is contacts, custom objects start at 10000'),
-		tag_id: identifier.optional(),
+		tag_id: recordId.optional(),
 		tag_name: z.string().describe('Used when tag_id is missing').optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
 		range: z
@@ -149,9 +137,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -206,9 +192,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 	}),
 	'objects.listSections': z.strictObject({
 		objectID: z
@@ -234,7 +218,7 @@ export const ontraportEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.describe('Object type: 0 is contacts, custom objects start at 10000'),
-			id: identifier.optional(),
+			id: recordId.optional(),
 			unique_id: identifier.optional(),
 			fields: fieldValues.describe('New values by field name'),
 		})
@@ -272,7 +256,7 @@ export const ontraportEndpointInputSchemas = {
 				.int()
 				.min(10000)
 				.describe('Object type of a custom object, 10000 or higher'),
-			id: identifier.optional(),
+			id: recordId.optional(),
 			unique_id: identifier.optional(),
 			fields: fieldValues.describe('New values by field name'),
 		})
@@ -301,7 +285,7 @@ export const ontraportEndpointInputSchemas = {
 			.int()
 			.min(0)
 			.describe('Object type: 0 is contacts, custom objects start at 10000'),
-		id: identifier,
+		id: recordId,
 	}),
 	'objects.deleteMany': z
 		.strictObject({
@@ -313,19 +297,26 @@ export const ontraportEndpointInputSchemas = {
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 			start: z.number().int().min(0).describe('Records to skip').optional(),
 			range: z
 				.number()
 				.int()
 				.min(1)
-				.describe('Most records to change')
+				.max(50)
+				.describe('Most records to change, 50 at most')
 				.optional(),
 		})
 		.refine(targeted, target),
@@ -434,19 +425,26 @@ export const ontraportEndpointInputSchemas = {
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 			start: z.number().int().min(0).describe('Records to skip').optional(),
 			range: z
 				.number()
 				.int()
 				.min(1)
-				.describe('Most records to change')
+				.max(50)
+				.describe('Most records to change, 50 at most')
 				.optional(),
 		})
 		.refine(targeted, target),
@@ -474,13 +472,19 @@ export const ontraportEndpointInputSchemas = {
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 		})
 		.refine(targeted, target),
 	'objects.addToSequences': z
@@ -494,19 +498,26 @@ export const ontraportEndpointInputSchemas = {
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 			start: z.number().int().min(0).describe('Records to skip').optional(),
 			range: z
 				.number()
 				.int()
 				.min(1)
-				.describe('Most records to change')
+				.max(50)
+				.describe('Most records to change, 50 at most')
 				.optional(),
 		})
 		.refine(targeted, target),
@@ -530,19 +541,26 @@ export const ontraportEndpointInputSchemas = {
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 			start: z.number().int().min(0).describe('Records to skip').optional(),
 			range: z
 				.number()
 				.int()
 				.min(1)
-				.describe('Most records to change')
+				.max(50)
+				.describe('Most records to change, 50 at most')
 				.optional(),
 		})
 		.refine(targeted, target),
@@ -570,13 +588,19 @@ export const ontraportEndpointInputSchemas = {
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 		})
 		.refine(targeted, target),
 	'objects.removeFromSequences': z
@@ -590,19 +614,26 @@ export const ontraportEndpointInputSchemas = {
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 			start: z.number().int().min(0).describe('Records to skip').optional(),
 			range: z
 				.number()
 				.int()
 				.min(1)
-				.describe('Most records to change')
+				.max(50)
+				.describe('Most records to change, 50 at most')
 				.optional(),
 		})
 		.refine(targeted, target),
@@ -618,19 +649,26 @@ export const ontraportEndpointInputSchemas = {
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 			start: z.number().int().min(0).describe('Records to skip').optional(),
 			range: z
 				.number()
 				.int()
 				.min(1)
-				.describe('Most records to change')
+				.max(50)
+				.describe('Most records to change, 50 at most')
 				.optional(),
 		})
 		.refine(targeted, target),
@@ -646,19 +684,26 @@ export const ontraportEndpointInputSchemas = {
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 			start: z.number().int().min(0).describe('Records to skip').optional(),
 			range: z
 				.number()
 				.int()
 				.min(1)
-				.describe('Most records to change')
+				.max(50)
+				.describe('Most records to change, 50 at most')
 				.optional(),
 		})
 		.refine(targeted, target),
@@ -724,9 +769,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -736,7 +779,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'calendarTemplates.get': z.strictObject({ id: identifier }),
+	'calendarTemplates.get': z.strictObject({ id: recordId }),
 	'calendarEventTypes.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -764,7 +807,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'calendarEventTypes.get': z.strictObject({ id: identifier }),
+	'calendarEventTypes.get': z.strictObject({ id: recordId }),
 	'automations.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -783,9 +826,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -795,7 +836,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'automations.get': z.strictObject({ id: identifier }),
+	'automations.get': z.strictObject({ id: recordId }),
 	'contacts.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -814,9 +855,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -826,7 +865,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'contacts.get': z.strictObject({ id: identifier }),
+	'contacts.get': z.strictObject({ id: recordId }),
 	'commissions.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -845,9 +884,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -857,7 +894,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'commissions.get': z.strictObject({ id: identifier }),
+	'commissions.get': z.strictObject({ id: recordId }),
 	'creditCards.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -876,9 +913,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -888,7 +923,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'creditCards.get': z.strictObject({ id: identifier }),
+	'creditCards.get': z.strictObject({ id: recordId }),
 	'forms.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -907,9 +942,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -919,7 +952,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'forms.get': z.strictObject({ id: identifier }),
+	'forms.get': z.strictObject({ id: recordId }),
 	'groups.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -938,9 +971,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -950,7 +981,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'groups.get': z.strictObject({ id: identifier }),
+	'groups.get': z.strictObject({ id: recordId }),
 	'inboxes.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -969,9 +1000,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -985,7 +1014,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('CSV returns names in place of IDs')
 			.optional(),
 	}),
-	'inboxes.get': z.strictObject({ id: identifier }),
+	'inboxes.get': z.strictObject({ id: recordId }),
 	'channels.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1004,9 +1033,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1020,7 +1047,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('CSV returns names in place of IDs')
 			.optional(),
 	}),
-	'channels.get': z.strictObject({ id: identifier }),
+	'channels.get': z.strictObject({ id: recordId }),
 	'conversations.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1039,9 +1066,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1055,7 +1080,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('CSV returns names in place of IDs')
 			.optional(),
 	}),
-	'conversations.get': z.strictObject({ id: identifier }),
+	'conversations.get': z.strictObject({ id: recordId }),
 	'spamConversations.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1074,9 +1099,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1090,7 +1113,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('CSV returns names in place of IDs')
 			.optional(),
 	}),
-	'spamConversations.get': z.strictObject({ id: identifier }),
+	'spamConversations.get': z.strictObject({ id: recordId }),
 	'landingPages.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1109,9 +1132,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1121,7 +1142,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'landingPages.get': z.strictObject({ id: identifier }),
+	'landingPages.get': z.strictObject({ id: recordId }),
 	'messages.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1140,9 +1161,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1152,7 +1171,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'messages.get': z.strictObject({ id: identifier }),
+	'messages.get': z.strictObject({ id: recordId }),
 	'offers.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1171,9 +1190,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1183,7 +1200,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'offers.get': z.strictObject({ id: identifier }),
+	'offers.get': z.strictObject({ id: recordId }),
 	'openOrders.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1202,9 +1219,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1214,7 +1229,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'openOrders.get': z.strictObject({ id: identifier }),
+	'openOrders.get': z.strictObject({ id: recordId }),
 	'orders.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1233,9 +1248,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1245,7 +1258,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'orders.get': z.strictObject({ id: identifier }),
+	'orders.get': z.strictObject({ id: recordId }),
 	'products.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1264,9 +1277,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1276,7 +1287,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'products.get': z.strictObject({ id: identifier }),
+	'products.get': z.strictObject({ id: recordId }),
 	'purchaseLogs.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1295,9 +1306,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1307,7 +1316,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'purchaseLogs.get': z.strictObject({ id: identifier }),
+	'purchaseLogs.get': z.strictObject({ id: recordId }),
 	'purchases.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1326,9 +1335,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1338,7 +1345,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'purchases.get': z.strictObject({ id: identifier }),
+	'purchases.get': z.strictObject({ id: recordId }),
 	'rules.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1357,9 +1364,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1369,7 +1374,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'rules.get': z.strictObject({ id: identifier }),
+	'rules.get': z.strictObject({ id: recordId }),
 	'sites.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1388,9 +1393,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1400,7 +1403,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'sites.get': z.strictObject({ id: identifier }),
+	'sites.get': z.strictObject({ id: recordId }),
 	'siteMembers.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1419,9 +1422,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1431,7 +1432,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'siteMembers.get': z.strictObject({ id: identifier }),
+	'siteMembers.get': z.strictObject({ id: recordId }),
 	'transactions.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1450,9 +1451,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1462,7 +1461,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'transactions.get': z.strictObject({ id: identifier }),
+	'transactions.get': z.strictObject({ id: recordId }),
 	'tags.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1481,9 +1480,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1493,7 +1490,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'tags.get': z.strictObject({ id: identifier }),
+	'tags.get': z.strictObject({ id: recordId }),
 	'tagSubscribers.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1512,9 +1509,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1524,7 +1519,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'tagSubscribers.get': z.strictObject({ id: identifier }),
+	'tagSubscribers.get': z.strictObject({ id: recordId }),
 	'tasks.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1543,9 +1538,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1555,7 +1548,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'tasks.get': z.strictObject({ id: identifier }),
+	'tasks.get': z.strictObject({ id: recordId }),
 	'webhooks.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1574,9 +1567,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1586,7 +1577,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'webhooks.get': z.strictObject({ id: identifier }),
+	'webhooks.get': z.strictObject({ id: recordId }),
 	'webhookLogs.list': z.strictObject({
 		ids: idList.optional(),
 		start: z.number().int().min(0).describe('Records to skip').optional(),
@@ -1605,9 +1596,7 @@ export const ontraportEndpointInputSchemas = {
 			.boolean()
 			.describe('Also search notes. Only with search')
 			.optional(),
-		group_id: identifier
-			.describe('Only records of this saved group')
-			.optional(),
+		group_id: recordId.describe('Only records of this saved group').optional(),
 		externs: z
 			.string()
 			.describe('Related fields to add, such as owner//firstname')
@@ -1617,7 +1606,7 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Fields to return, separated by commas')
 			.optional(),
 	}),
-	'webhookLogs.get': z.strictObject({ id: identifier }),
+	'webhookLogs.get': z.strictObject({ id: recordId }),
 	'contacts.create': z.strictObject({
 		firstname: z.string().describe("The contact's first name.").optional(),
 		lastname: z.string().describe("The contact's last name.").optional(),
@@ -1773,7 +1762,7 @@ export const ontraportEndpointInputSchemas = {
 	}),
 	'contacts.update': z
 		.strictObject({
-			id: identifier.optional(),
+			id: recordId.optional(),
 			unique_id: identifier
 				.describe(
 					"A unique identifier for the contact. This field is system generated and can't be updated. If the unique_id sent matches a contact in the account, that contact's data will be updated. Either id or unique_id are required. If both are sent, unique_id will be ignored.",
@@ -2098,33 +2087,44 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Other fields by name, such as f1500. See objects.getFields')
 			.optional(),
 	}),
-	'contacts.setConsent': z.strictObject({
-		id: identifier,
-		bulk_mail: z
-			.literal(0)
-			.describe('0 leaves only transactional email')
-			.optional(),
-		bulk_sms: z.literal(-3).describe('-3 unsubscribes from texts').optional(),
-	}),
-	'contacts.delete': z.strictObject({ id: identifier }),
+	'contacts.setConsent': z
+		.strictObject({
+			id: recordId,
+			bulk_mail: z
+				.literal(0)
+				.describe('0 leaves only transactional email')
+				.optional(),
+			bulk_sms: z.literal(-3).describe('-3 unsubscribes from texts').optional(),
+		})
+		.refine((v) => v.bulk_mail !== undefined || v.bulk_sms !== undefined, {
+			message: 'Send bulk_mail or bulk_sms',
+		}),
+	'contacts.delete': z.strictObject({ id: recordId }),
 	'contacts.deleteMany': z
 		.strictObject({
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 			start: z.number().int().min(0).describe('Records to skip').optional(),
 			range: z
 				.number()
 				.int()
 				.min(1)
-				.describe('Most records to change')
+				.max(50)
+				.describe('Most records to change, 50 at most')
 				.optional(),
 		})
 		.refine(targeted, target),
@@ -2443,7 +2443,7 @@ export const ontraportEndpointInputSchemas = {
 			.optional(),
 	}),
 	'calendarTemplates.update': z.strictObject({
-		id: identifier,
+		id: recordId,
 		location: z.string().describe('The event location.').optional(),
 		name: z.string().describe('The template name.').optional(),
 		title: z.string().describe('The event title.').optional(),
@@ -2461,17 +2461,17 @@ export const ontraportEndpointInputSchemas = {
 			)
 			.optional(),
 	}),
-	'calendarTemplates.delete': z.strictObject({ id: identifier }),
+	'calendarTemplates.delete': z.strictObject({ id: recordId }),
 	'calendarEventTypes.create': z.strictObject({ name: z.string().min(1) }),
-	'calendarEventTypes.delete': z.strictObject({ id: identifier }),
-	'creditCards.setDefault': z.strictObject({ id: identifier }),
-	'forms.getHtml': z.strictObject({ id: identifier }),
+	'calendarEventTypes.delete': z.strictObject({ id: recordId }),
+	'creditCards.setDefault': z.strictObject({ id: recordId }),
+	'forms.getHtml': z.strictObject({ id: recordId }),
 	'forms.listBlocks': z.strictObject({
 		page: z.number().int().min(0).describe('Page number, from 0').optional(),
 	}),
 	'forms.listBlocksByName': z.strictObject({ name: z.string().min(1) }),
 	'forms.save': z.strictObject({
-		id: identifier.optional(),
+		id: recordId.optional(),
 		name: z.string().max(300).optional(),
 		object_type_id: identifier.optional(),
 		fields: z
@@ -2491,12 +2491,12 @@ export const ontraportEndpointInputSchemas = {
 					.string()
 					.describe('Address told about each submission')
 					.optional(),
-				tags: z.array(identifier).optional(),
+				tags: z.array(recordId).optional(),
 				campaigns: z
-					.array(identifier)
+					.array(recordId)
 					.describe('Automations to add the contact to')
 					.optional(),
-				owner: identifier.optional(),
+				owner: recordId.optional(),
 				opt_in_settings: z
 					.enum(['single', 'double_optional', 'double_required'])
 					.optional(),
@@ -2506,77 +2506,34 @@ export const ontraportEndpointInputSchemas = {
 			)
 			.optional(),
 	}),
-	'landingPages.getHostedUrl': z.strictObject({ id: identifier }),
-	'groups.delete': z.strictObject({ id: identifier }),
+	'landingPages.getHostedUrl': z.strictObject({ id: recordId }),
+	'groups.delete': z.strictObject({ id: recordId }),
 	'inboxes.create': z.strictObject({
 		name: z.string().min(1),
-		default_assignee: identifier.describe('User ID'),
+		default_assignee: recordId.describe('User ID'),
 	}),
 	'inboxes.update': z.strictObject({
-		id: identifier,
+		id: recordId,
 		name: z.string().min(1).optional(),
-		default_assignee: identifier.describe('User ID').optional(),
+		default_assignee: recordId.describe('User ID').optional(),
 	}),
-	'inboxes.delete': z.strictObject({ id: identifier }),
-	'inboxes.deleteMany': z
-		.strictObject({
-			ids: idList.optional(),
-			performAll: z
-				.literal(1)
-				.describe(
-					'1 applies the change to every record the group, condition or search finds',
-				)
-				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
-			start: z.number().int().min(0).describe('Records to skip').optional(),
-			range: z
-				.number()
-				.int()
-				.min(1)
-				.describe('Most records to change')
-				.optional(),
-		})
-		.refine(targeted, target),
+	'inboxes.delete': z.strictObject({ id: recordId }),
+	'inboxes.deleteMany': z.strictObject({ ids: idList }),
 	'channels.create': z.strictObject({
 		name: z.string().min(1),
 		channel_type: z.enum(['sms', 'email']),
-		sms_number: identifier.describe('ID of the SMS number').optional(),
-		default_routing: identifier.describe('Inbox ID'),
+		sms_number: recordId.describe('ID of the SMS number').optional(),
+		default_routing: recordId.describe('Inbox ID'),
 	}),
-	'channels.update': z.strictObject({
-		id: identifier,
-		name: z.string().min(1),
-	}),
-	'channels.delete': z.strictObject({ id: identifier }),
-	'channels.deleteMany': z
-		.strictObject({
-			ids: idList.optional(),
-			performAll: z
-				.literal(1)
-				.describe(
-					'1 applies the change to every record the group, condition or search finds',
-				)
-				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
-			start: z.number().int().min(0).describe('Records to skip').optional(),
-			range: z
-				.number()
-				.int()
-				.min(1)
-				.describe('Most records to change')
-				.optional(),
-		})
-		.refine(targeted, target),
+	'channels.update': z.strictObject({ id: recordId, name: z.string().min(1) }),
+	'channels.delete': z.strictObject({ id: recordId }),
+	'channels.deleteMany': z.strictObject({ ids: idList }),
 	'conversations.create': z.strictObject({
-		contact_id: identifier,
-		channel_id: identifier,
+		contact_id: recordId,
+		channel_id: recordId,
 	}),
 	'conversations.listMessages': z.strictObject({
-		id: identifier,
+		id: recordId,
 		date: z
 			.number()
 			.int()
@@ -2598,43 +2555,23 @@ export const ontraportEndpointInputSchemas = {
 			)
 			.optional(),
 	}),
-	'conversations.getCounts': z.strictObject({ inboxID: identifier }),
-	'conversations.open': z.strictObject({ id: identifier }),
-	'conversations.close': z.strictObject({ id: identifier }),
-	'conversations.markRead': z.strictObject({ id: identifier }),
-	'conversations.markUnread': z.strictObject({ id: identifier }),
-	'conversations.markSpam': z.strictObject({ id: identifier }),
-	'conversations.unmarkSpam': z.strictObject({ id: identifier }),
-	'conversations.delete': z.strictObject({ id: identifier }),
-	'conversations.deleteMany': z
-		.strictObject({
-			ids: idList.optional(),
-			performAll: z
-				.literal(1)
-				.describe(
-					'1 applies the change to every record the group, condition or search finds',
-				)
-				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
-			start: z.number().int().min(0).describe('Records to skip').optional(),
-			range: z
-				.number()
-				.int()
-				.min(1)
-				.describe('Most records to change')
-				.optional(),
-		})
-		.refine(targeted, target),
+	'conversations.getCounts': z.strictObject({ inboxID: recordId }),
+	'conversations.open': z.strictObject({ id: recordId }),
+	'conversations.close': z.strictObject({ id: recordId }),
+	'conversations.markRead': z.strictObject({ id: recordId }),
+	'conversations.markUnread': z.strictObject({ id: recordId }),
+	'conversations.markSpam': z.strictObject({ id: recordId }),
+	'conversations.unmarkSpam': z.strictObject({ id: recordId }),
+	'conversations.delete': z.strictObject({ id: recordId }),
+	'conversations.deleteMany': z.strictObject({ ids: idList }),
 	'conversations.saveDraft': z.strictObject({
-		id: identifier,
+		id: recordId,
 		body: z.string().describe('Plain text'),
 		base_version: z.string(),
 		subject: z.string().describe('Only before the first message').optional(),
 	}),
 	'conversations.send': z.strictObject({
-		id: identifier,
+		id: recordId,
 		draft_version: z.string().min(1),
 		review_token: z.string().min(1),
 	}),
@@ -2734,7 +2671,7 @@ export const ontraportEndpointInputSchemas = {
 			.optional(),
 	}),
 	'messages.update': z.strictObject({
-		id: identifier,
+		id: recordId,
 		alias: z.string().describe('The message name.').optional(),
 		type: z
 			.string()
@@ -2829,37 +2766,58 @@ export const ontraportEndpointInputSchemas = {
 			)
 			.optional(),
 	}),
-	'messages.send': z.strictObject({
-		objectID: z
-			.number()
-			.int()
-			.min(0)
-			.describe('Object type: 0 is contacts, custom objects start at 10000'),
-		criteria: z
-			.union([
-				z.strictObject({ ids: recordIds }),
-				z.strictObject({ group_id: identifier, performAll: z.literal(1) }),
-			])
-			.describe(
-				'Who gets it: ids, or group_id with performAll 1. group_id 0 is everyone',
-			),
-		message: z
-			.strictObject({
-				id: identifier.describe('Saved message to send').optional(),
-				type: z.enum(['e-mail', 'sms']).optional(),
-				number: identifier
-					.describe('ID of the SMS number to send from. Needed for sms')
-					.optional(),
-				subject: z.string().optional(),
-				from: z.string().optional(),
-				send_from: z.string().optional(),
-				send_out_name: z.string().optional(),
-				reply_to_email: z.string().optional(),
-				message_body: z.string().optional(),
-				plaintext: z.string().optional(),
-			})
-			.describe('A saved message by id, or the content itself'),
-	}),
+	'messages.send': z
+		.strictObject({
+			objectID: z
+				.number()
+				.int()
+				.min(0)
+				.describe('Object type: 0 is contacts, custom objects start at 10000'),
+			criteria: z
+				.union([
+					z.strictObject({ ids: recordIds }),
+					z.strictObject({ group_id: recordId, performAll: z.literal(1) }),
+				])
+				.describe(
+					'Who gets it: ids, or the ID of a saved group with performAll 1',
+				),
+			message: z
+				.strictObject({
+					id: recordId.describe('Saved message to send').optional(),
+					type: z.enum(['e-mail', 'sms']).optional(),
+					number: recordId
+						.describe('ID of the SMS number to send from. Needed for sms')
+						.optional(),
+					subject: z.string().optional(),
+					from: z.string().optional(),
+					send_from: z.string().optional(),
+					send_out_name: z.string().optional(),
+					reply_to_email: z.string().optional(),
+					message_body: z.string().optional(),
+					plaintext: z.string().optional(),
+					send_to: z
+						.string()
+						.describe(
+							"Field that holds the recipient's address or number, such as sms_number for contacts",
+						)
+						.optional(),
+				})
+				.describe('A saved message by id, or the content itself'),
+		})
+		.refine((v) => v.message.type !== 'sms' || v.message.number !== undefined, {
+			message: 'An SMS needs number',
+			path: ['message', 'number'],
+		})
+		.refine(
+			(v) =>
+				v.message.type !== 'sms' ||
+				v.message.id !== undefined ||
+				(v.message.send_to && v.message.plaintext),
+			{
+				message: 'Your own SMS text needs plaintext and send_to',
+				path: ['message', 'plaintext'],
+			},
+		),
 	'offers.create': z.strictObject({
 		name: z.string().min(1),
 		public: z
@@ -2876,7 +2834,7 @@ export const ontraportEndpointInputSchemas = {
 			),
 	}),
 	'offers.update': z.strictObject({
-		id: identifier,
+		id: recordId,
 		name: z.string().min(1).optional(),
 		public: z
 			.number()
@@ -2900,59 +2858,72 @@ export const ontraportEndpointInputSchemas = {
 			.optional(),
 	}),
 	'products.update': z.strictObject({
-		id: identifier,
+		id: recordId,
 		name: z.string().min(1),
 		price: z.number().min(0).optional(),
 		custom_fields: fieldValues
 			.describe('Other product fields by name')
 			.optional(),
 	}),
-	'products.delete': z.strictObject({ id: identifier }),
+	'products.delete': z.strictObject({ id: recordId }),
 	'products.deleteMany': z
 		.strictObject({
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 			start: z.number().int().min(0).describe('Records to skip').optional(),
 			range: z
 				.number()
 				.int()
 				.min(1)
-				.describe('Most records to change')
+				.max(50)
+				.describe('Most records to change, 50 at most')
 				.optional(),
 		})
 		.refine(targeted, target),
-	'orders.delete': z.strictObject({ id: identifier }),
+	'orders.delete': z.strictObject({ id: recordId }),
 	'orders.deleteMany': z
 		.strictObject({
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 			start: z.number().int().min(0).describe('Records to skip').optional(),
 			range: z
 				.number()
 				.int()
 				.min(1)
-				.describe('Most records to change')
+				.max(50)
+				.describe('Most records to change, 50 at most')
 				.optional(),
 		})
 		.refine(targeted, target),
 	'rules.create': z.strictObject({
-		id: identifier.describe('The rule ID..').optional(),
 		tags: z.string().describe('The rule tags.').optional(),
 		name: z.string().describe("The rule's name."),
 		events: z
@@ -2972,7 +2943,7 @@ export const ontraportEndpointInputSchemas = {
 		),
 	}),
 	'rules.update': z.strictObject({
-		id: identifier,
+		id: recordId,
 		pause: z
 			.number()
 			.int()
@@ -3000,25 +2971,32 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Object ID of object rule is related to.')
 			.optional(),
 	}),
-	'rules.delete': z.strictObject({ id: identifier }),
+	'rules.delete': z.strictObject({ id: recordId }),
 	'rules.deleteMany': z
 		.strictObject({
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 			start: z.number().int().min(0).describe('Records to skip').optional(),
 			range: z
 				.number()
 				.int()
 				.min(1)
-				.describe('Most records to change')
+				.max(50)
+				.describe('Most records to change, 50 at most')
 				.optional(),
 		})
 		.refine(targeted, target),
@@ -3028,35 +3006,39 @@ export const ontraportEndpointInputSchemas = {
 			.describe('0 for contacts, the default')
 			.optional(),
 	}),
-	'tags.rename': z.strictObject({
-		id: identifier,
-		tag_name: z.string().min(1),
-	}),
-	'tags.delete': z.strictObject({ id: identifier }),
+	'tags.rename': z.strictObject({ id: recordId, tag_name: z.string().min(1) }),
+	'tags.delete': z.strictObject({ id: recordId }),
 	'tags.deleteMany': z
 		.strictObject({
 			ids: idList.optional(),
 			performAll: z
 				.literal(1)
+				.describe('1 applies the change to every record of the group')
+				.optional(),
+			group_id: recordId
 				.describe(
-					'1 applies the change to every record the group, condition or search finds',
+					'Saved group of the records, together with performAll 1. Not with ids',
 				)
 				.optional(),
-			group_id: identifier.describe('Saved group of the records').optional(),
-			condition: condition.optional(),
-			search: z.string().describe('Text the records must contain').optional(),
+			condition: condition.describe('Narrows the group').optional(),
+			search: z
+				.string()
+				.min(1)
+				.describe('Narrows the group to records with this text')
+				.optional(),
 			start: z.number().int().min(0).describe('Records to skip').optional(),
 			range: z
 				.number()
 				.int()
 				.min(1)
-				.describe('Most records to change')
+				.max(50)
+				.describe('Most records to change, 50 at most')
 				.optional(),
 		})
 		.refine(targeted, target),
 	'tasks.update': z.strictObject({
-		id: identifier,
-		owner: identifier.describe('User ID').optional(),
+		id: recordId,
+		owner: recordId.describe('User ID').optional(),
 		date_due: z.number().int().describe('Seconds since 1970').optional(),
 		status: z.number().int().min(0).max(2).optional(),
 	}),
@@ -3067,10 +3049,10 @@ export const ontraportEndpointInputSchemas = {
 		ids: recordIds,
 		message: z
 			.strictObject({
-				id: identifier.describe('ID of a task message, see messages.list'),
+				id: recordId.describe('ID of a task message, see messages.list'),
 				type: z.string().optional(),
 				due_date: z.number().int().describe('Days until it is due').optional(),
-				task_owner: identifier.describe('User ID').optional(),
+				task_owner: recordId.describe('User ID').optional(),
 			})
 			.describe('The task message'),
 	}),
@@ -3094,9 +3076,9 @@ export const ontraportEndpointInputSchemas = {
 						.optional(),
 					followup: z
 						.strictObject({
-							message_id: identifier.optional(),
+							message_id: recordId.optional(),
 							due_date: z.number().int().describe('Days from now').optional(),
-							task_owner: identifier.optional(),
+							task_owner: recordId.optional(),
 						})
 						.optional(),
 				})
@@ -3109,7 +3091,7 @@ export const ontraportEndpointInputSchemas = {
 			{ message: 'Email notifications are not supported here', path: ['data'] },
 		),
 	'tasks.reschedule': z.strictObject({
-		id: identifier,
+		id: recordId,
 		newtime: z.number().int().describe('Seconds since 1970'),
 	}),
 	'webhooks.subscribe': z.strictObject({
@@ -3120,14 +3102,14 @@ export const ontraportEndpointInputSchemas = {
 			.describe('Payload format, such as {"format":"notify"}')
 			.optional(),
 	}),
-	'webhooks.unsubscribe': z.strictObject({ id: identifier }),
+	'webhooks.unsubscribe': z.strictObject({ id: recordId }),
 	'transactions.charge': z.strictObject({
-		contact_id: identifier,
-		gateway_id: identifier.describe('ID of the payment gateway'),
+		contact_id: recordId,
+		gateway_id: recordId.describe('ID of the payment gateway'),
 		invoice_template: identifier.describe(
 			'Invoice template, 1 is the default one',
 		),
-		cc_id: identifier
+		cc_id: recordId
 			.describe('Saved card, otherwise the default one')
 			.optional(),
 		offer: z
@@ -3135,7 +3117,7 @@ export const ontraportEndpointInputSchemas = {
 				products: z
 					.array(
 						z.looseObject({
-							id: identifier.describe('Product ID'),
+							id: recordId.describe('Product ID'),
 							quantity: z.number().int().min(1),
 							total: z.number().optional(),
 							type: z
@@ -3150,13 +3132,13 @@ export const ontraportEndpointInputSchemas = {
 										unit: z
 											.enum(['day', 'week', 'month', 'quarter', 'year'])
 											.optional(),
-										id: identifier.optional(),
+										id: recordId.optional(),
 									}),
 								)
 								.optional(),
 							shipping: z.boolean().optional(),
 							tax: z.boolean().optional(),
-							owner: identifier.optional(),
+							owner: recordId.optional(),
 							trial_period_unit: z.string().optional(),
 							trial_period_count: z.number().int().optional(),
 							trial_price: z.number().optional(),
@@ -3190,7 +3172,9 @@ export const ontraportEndpointInputSchemas = {
 		external_order_id: identifier.optional(),
 		create_open_order_on_decline: z
 			.boolean()
-			.describe('Default: true')
+			.describe(
+				'false stops a declined charge from opening an order that is charged again. Default: true',
+			)
 			.optional(),
 		billing_address: z
 			.strictObject({
@@ -3216,13 +3200,13 @@ export const ontraportEndpointInputSchemas = {
 		internal_note: z.string().optional(),
 	}),
 	'transactions.log': z.strictObject({
-		contact_id: identifier,
+		contact_id: recordId,
 		offer: z
 			.looseObject({
 				products: z
 					.array(
 						z.looseObject({
-							id: identifier.describe('Product ID'),
+							id: recordId.describe('Product ID'),
 							quantity: z.number().int().min(1),
 							total: z.number().optional(),
 							type: z
@@ -3237,13 +3221,13 @@ export const ontraportEndpointInputSchemas = {
 										unit: z
 											.enum(['day', 'week', 'month', 'quarter', 'year'])
 											.optional(),
-										id: identifier.optional(),
+										id: recordId.optional(),
 									}),
 								)
 								.optional(),
 							shipping: z.boolean().optional(),
 							tax: z.boolean().optional(),
-							owner: identifier.optional(),
+							owner: recordId.optional(),
 							trial_period_unit: z.string().optional(),
 							trial_period_count: z.number().int().optional(),
 							trial_price: z.number().optional(),
@@ -3291,14 +3275,14 @@ export const ontraportEndpointInputSchemas = {
 		internal_note: z.string().optional(),
 	}),
 	'transactions.createInvoice': z.strictObject({
-		contact_id: identifier,
-		gateway_id: identifier.describe('Gateway of the payment page'),
+		contact_id: recordId,
+		gateway_id: recordId.describe('Gateway of the payment page'),
 		offer: z
 			.looseObject({
 				products: z
 					.array(
 						z.looseObject({
-							id: identifier.describe('Product ID'),
+							id: recordId.describe('Product ID'),
 							quantity: z.number().int().min(1),
 							total: z.number().optional(),
 							type: z
@@ -3313,13 +3297,13 @@ export const ontraportEndpointInputSchemas = {
 										unit: z
 											.enum(['day', 'week', 'month', 'quarter', 'year'])
 											.optional(),
-										id: identifier.optional(),
+										id: recordId.optional(),
 									}),
 								)
 								.optional(),
 							shipping: z.boolean().optional(),
 							tax: z.boolean().optional(),
-							owner: identifier.optional(),
+							owner: recordId.optional(),
 							trial_period_unit: z.string().optional(),
 							trial_period_count: z.number().int().optional(),
 							trial_price: z.number().optional(),
@@ -3358,8 +3342,8 @@ export const ontraportEndpointInputSchemas = {
 		internal_note: z.string().optional(),
 	}),
 	'transactions.payInvoice': z.strictObject({
-		invoice_id: identifier,
-		cc_id: identifier.optional(),
+		invoice_id: recordId,
+		cc_id: recordId.optional(),
 		payer: z
 			.strictObject({
 				pci_card_token: z.string().optional(),
@@ -3388,23 +3372,21 @@ export const ontraportEndpointInputSchemas = {
 	'transactions.writeOff': z.strictObject({
 		ids: recordIds.describe('Transaction IDs from transactions.list'),
 	}),
-	'transactions.sendToCollections': z.strictObject({ id: identifier }),
-	'transactions.markDeclined': z.strictObject({ id: identifier }),
+	'transactions.sendToCollections': z.strictObject({ id: recordId }),
+	'transactions.markDeclined': z.strictObject({ id: recordId }),
 	'transactions.markPaid': z.strictObject({
-		id: identifier,
+		id: recordId,
 		type: z.number().int().min(0).max(4).optional(),
 	}),
-	'transactions.listInvoicePayments': z.strictObject({
-		invoice_id: identifier,
-	}),
-	'openOrders.getDetails': z.strictObject({ id: identifier }),
+	'transactions.listInvoicePayments': z.strictObject({ invoice_id: recordId }),
+	'openOrders.getDetails': z.strictObject({ id: recordId }),
 	'openOrders.update': z.strictObject({
 		offer: z
 			.looseObject({
 				products: z
 					.array(
 						z.looseObject({
-							id: identifier,
+							id: recordId,
 							quantity: z.number().int().optional(),
 							price: z
 								.array(
@@ -3414,17 +3396,17 @@ export const ontraportEndpointInputSchemas = {
 										unit: z
 											.enum(['day', 'week', 'month', 'quarter', 'year'])
 											.optional(),
-										id: identifier.optional(),
+										id: recordId.optional(),
 									}),
 								)
 								.optional(),
 						}),
 					)
 					.min(1),
-				order_id: identifier,
-				offer_id: identifier,
-				cc_id: identifier.describe('Card to charge from now on'),
-				gateway_id: identifier.optional(),
+				order_id: recordId,
+				offer_id: recordId,
+				cc_id: recordId.describe('Card to charge from now on'),
+				gateway_id: recordId.optional(),
 			})
 			.describe(
 				'The whole new content of the order. Start from openOrders.getDetails',

@@ -31,7 +31,7 @@ pnpm add @corsair-dev/ontraport
 | `calendarTemplates.delete` | `ontraport.api.calendarTemplates.delete` | `destructive` | Delete a calendar template. |
 | `calendarTemplates.get` | `ontraport.api.calendarTemplates.get` | `read` | Get a calendar template. |
 | `calendarTemplates.list` | `ontraport.api.calendarTemplates.list` | `read` | List calendar templates. |
-| `calendarTemplates.update` | `ontraport.api.calendarTemplates.update` | `write` | Change a calendar template. Existing events stay as they are. |
+| `calendarTemplates.update` | `ontraport.api.calendarTemplates.update` | `write` | Change a calendar template.  |
 | `channels.create` | `ontraport.api.channels.create` | `write` | Create an email or SMS channel and choose the inbox it feeds. |
 | `channels.delete` | `ontraport.api.channels.delete` | `destructive` | Delete a channel, so its messages stop arriving. |
 | `channels.deleteMany` | `ontraport.api.channels.deleteMany` | `destructive` | Delete several channels, so their messages stop arriving. |
@@ -49,7 +49,7 @@ pnpm add @corsair-dev/ontraport
 | `contacts.setConsent` | `ontraport.api.contacts.setConsent` | `destructive` | Stop bulk email or texts for a contact. The API can't opt anyone back in. |
 | `contacts.update` | `ontraport.api.contacts.update` | `write` | Change fields of a contact, found by id or unique_id. Fields you leave out stay. The account's automations may message the customer. |
 | `conversations.close` | `ontraport.api.conversations.close` | `write` | Close a conversation. |
-| `conversations.create` | `ontraport.api.conversations.create` | `write` | Open a conversation with a contact in a channel. Nothing is sent yet. |
+| `conversations.create` | `ontraport.api.conversations.create` | `write` | Open a conversation with a contact in a channel. Send with conversations.saveDraft and conversations.send. |
 | `conversations.delete` | `ontraport.api.conversations.delete` | `destructive` | Delete a conversation. |
 | `conversations.deleteMany` | `ontraport.api.conversations.deleteMany` | `destructive` | Delete several conversations. |
 | `conversations.get` | `ontraport.api.conversations.get` | `read` | Get a conversation. |
@@ -60,7 +60,7 @@ pnpm add @corsair-dev/ontraport
 | `conversations.markSpam` | `ontraport.api.conversations.markSpam` | `write` | Mark a conversation as spam. |
 | `conversations.markUnread` | `ontraport.api.conversations.markUnread` | `write` | Mark an open conversation as unread for the user of this API key. |
 | `conversations.open` | `ontraport.api.conversations.open` | `write` | Open a closed conversation again. |
-| `conversations.saveDraft` | `ontraport.api.conversations.saveDraft` | `write` | Save your draft reply, which nobody else receives yet. base_version is the draft_version you last saw, or empty when there was none, so a newer draft isn't lost. The reply has the draft_version and review_token to send it. |
+| `conversations.saveDraft` | `ontraport.api.conversations.saveDraft` | `write` | Save your draft reply, to send later with conversations.send. base_version is the draft_version you last saw, or empty when there was none, so a newer draft isn't lost. The reply has the draft_version and review_token to send it. |
 | `conversations.send` | `ontraport.api.conversations.send` | `destructive` | Send your saved draft to the contact by email or web chat. Check status in the reply: only queued means it was accepted. A retry with the same draft_version sends nothing twice. |
 | `conversations.unmarkSpam` | `ontraport.api.conversations.unmarkSpam` | `write` | Mark a conversation as not spam. |
 | `creditCards.get` | `ontraport.api.creditCards.get` | `read` | Get one saved card. Only its last four digits are returned. |
@@ -87,15 +87,15 @@ pnpm add @corsair-dev/ontraport
 | `landingPages.get` | `ontraport.api.landingPages.get` | `read` | Get a landing page. |
 | `landingPages.getHostedUrl` | `ontraport.api.landingPages.getHostedUrl` | `read` | Get the public address of a landing page. |
 | `landingPages.list` | `ontraport.api.landingPages.list` | `read` | List landing pages. |
-| `messages.create` | `ontraport.api.messages.create` | `write` | Save an email, SMS or task template. It sends nothing. type is e-mail (HTML), template (ONTRAmail), sms or task. |
+| `messages.create` | `ontraport.api.messages.create` | `write` | Save an email, SMS or task template. messages.send sends it. type is e-mail (HTML), template (ONTRAmail), sms or task. |
 | `messages.get` | `ontraport.api.messages.get` | `read` | Get a message template. |
 | `messages.list` | `ontraport.api.messages.list` | `read` | List message templates. |
-| `messages.send` | `ontraport.api.messages.send` | `destructive` | Send a saved message or your own text by email or SMS to these records. It goes out right away. |
+| `messages.send` | `ontraport.api.messages.send` | `destructive` | Send a saved message or your own text by email or SMS to these records. It goes out right away. Ontraport reads a group_id of 0 as every record, so that is refused. |
 | `messages.update` | `ontraport.api.messages.update` | `destructive` | Change a message template. Automations that use it send the new version. |
 | `objects.addFields` | `ontraport.api.objects.addFields` | `write` | Add fields to a record type, in an existing section or a new one with this name. |
 | `objects.addTags` | `ontraport.api.objects.addTags` | `write` | Add tags to the records with these IDs. Tags can start automations that send messages. |
 | `objects.addTagsByName` | `ontraport.api.objects.addTagsByName` | `write` | Add tags by name to the records with these IDs. A tag that doesn't exist is created. Tags can start automations that send messages. |
-| `objects.addTagsInBulk` | `ontraport.api.objects.addTagsInBulk` | `destructive` | Add tags to every record a group, condition or search finds. Tags can start automations that send messages. |
+| `objects.addTagsInBulk` | `ontraport.api.objects.addTagsInBulk` | `destructive` | Add tags to every record of a saved group. A condition or search narrows it. Tags can start automations that send messages. |
 | `objects.addToSequences` | `ontraport.api.objects.addToSequences` | `destructive` | Add records to sequences, which then send their messages. |
 | `objects.count` | `ontraport.api.objects.count` | `read` | Count records of an object type, all or by condition, search or group. |
 | `objects.create` | `ontraport.api.objects.create` | `destructive` | Create a record of any object type, even if one like it exists. It can be a rule, message or price too, so it asks for approval. Use the operations of that type, or customObjects, where they exist. The account's automations may message the customer. |
@@ -113,7 +113,7 @@ pnpm add @corsair-dev/ontraport
 | `objects.removeFromSequences` | `ontraport.api.objects.removeFromSequences` | `destructive` | Take records out of sequences, so no more of their messages go out. |
 | `objects.removeTags` | `ontraport.api.objects.removeTags` | `write` | Remove tags from the records with these IDs. Tags can start automations that send messages. |
 | `objects.removeTagsByName` | `ontraport.api.objects.removeTagsByName` | `write` | Remove tags by name from the records with these IDs. Unknown names are ignored. Tags can start automations that send messages. |
-| `objects.removeTagsInBulk` | `ontraport.api.objects.removeTagsInBulk` | `destructive` | Remove tags from every record a group, condition or search finds. Tags can start automations that send messages. |
+| `objects.removeTagsInBulk` | `ontraport.api.objects.removeTagsInBulk` | `destructive` | Remove tags from every record of a saved group. A condition or search narrows it. Tags can start automations that send messages. |
 | `objects.saveOrUpdate` | `ontraport.api.objects.saveOrUpdate` | `destructive` | Update a record of any object type that matches a unique field such as email, or create it. It can be a rule, message or price too, so it asks for approval. Use the operations of that type, or customObjects, where they exist. The account's automations may message the customer. |
 | `objects.subscribe` | `ontraport.api.objects.subscribe` | `destructive` | Add records to automations or sequences, which then run and can send messages. |
 | `objects.unpause` | `ontraport.api.objects.unpause` | `destructive` | Start paused rules, sequences or sequence subscribers again, which can send messages. |
@@ -132,7 +132,7 @@ pnpm add @corsair-dev/ontraport
 | `orders.deleteMany` | `ontraport.api.orders.deleteMany` | `destructive` | Delete several orders. Ontraport hides them as past orders. |
 | `orders.get` | `ontraport.api.orders.get` | `read` | Get an order. |
 | `orders.list` | `ontraport.api.orders.list` | `read` | List orders. |
-| `products.create` | `ontraport.api.products.create` | `write` | Create a product. Nothing is sold until it is on a form or in a transaction. |
+| `products.create` | `ontraport.api.products.create` | `write` | Create a product to sell through forms and transactions. |
 | `products.delete` | `ontraport.api.products.delete` | `destructive` | Delete a product. |
 | `products.deleteMany` | `ontraport.api.products.deleteMany` | `destructive` | Delete several products. |
 | `products.get` | `ontraport.api.products.get` | `read` | Get a product. |
@@ -170,7 +170,7 @@ pnpm add @corsair-dev/ontraport
 | `tasks.list` | `ontraport.api.tasks.list` | `read` | List tasks. |
 | `tasks.reschedule` | `ontraport.api.tasks.reschedule` | `write` | Move a task to another date and time. |
 | `tasks.update` | `ontraport.api.tasks.update` | `write` | Change a task's owner, due date or status: 0 pending, 1 complete, 2 cancelled. The account's automations may message the customer. |
-| `transactions.charge` | `ontraport.api.transactions.charge` | `destructive` | Charge a contact's saved card, or a card token, for products now. A coupon code goes in offer.coupon. result_code 1 in the reply means it worked. A declined charge can open an order that is retried. The account's automations may message the customer. |
+| `transactions.charge` | `ontraport.api.transactions.charge` | `destructive` | Charge a contact's saved card, or a card token, for products now. A coupon code goes in offer.coupon. result_code 1 in the reply means it worked. A declined charge opens an order that is charged again, unless create_open_order_on_decline is false. The account's automations may message the customer. |
 | `transactions.createInvoice` | `ontraport.api.transactions.createInvoice` | `destructive` | Create an invoice for a contact. send_invoice true emails it with a payment page. The account's automations may message the customer. |
 | `transactions.get` | `ontraport.api.transactions.get` | `read` | Get a transaction. |
 | `transactions.list` | `ontraport.api.transactions.list` | `read` | List transactions. |

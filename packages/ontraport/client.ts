@@ -27,12 +27,15 @@ function hideHeaders(text: unknown) {
 }
 
 // Rows arrive as parsed JSON, so each field is checked before it is changed.
-function clean(id: string, data: any) {
-	const field = id.startsWith('webhookLogs.')
-		? 'request'
-		: id.startsWith('webhooks.')
-			? 'data'
-			: undefined;
+function clean(id: string, args: { objectID?: unknown }, data: any) {
+	// The generic calls reach the same records by type: 187 is a webhook log, 145 a webhook.
+	const type = Number(args.objectID);
+	const field =
+		id.startsWith('webhookLogs.') || type === 187
+			? 'request'
+			: id.startsWith('webhooks.') || type === 145
+				? 'data'
+				: undefined;
 	if (field)
 		for (const row of Array.isArray(data) ? data : [data])
 			if (row && typeof row === 'object' && field in row)
@@ -158,6 +161,7 @@ export async function send(
 	}
 	const unsure =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	let accepted = false;
 	try {
 		const response = await fetch(url, {
 			method: route.method,
@@ -166,6 +170,7 @@ export async function send(
 			redirect: 'error',
 			signal: AbortSignal.timeout(60_000),
 		});
+		accepted = response.ok && route.riskLevel !== 'read';
 		const read = readText(response);
 		// An error keeps its status even when its text can't be read.
 		const text = await (response.ok ? read : read.catch(() => ''));
@@ -198,11 +203,16 @@ export async function send(
 				`Ontraport ${id}: the service refused the request (422${errorCode(text)}).`,
 			);
 		// Several changes are confirmed without data.
-		if (!Object.hasOwn(reply, 'data') && !route.empty)
+		if (!route.empty && !Object.hasOwn(reply, 'data'))
 			throw new Error('no data');
-		return clean(id, reply.data ?? null);
+		return clean(id, args, reply?.data ?? null);
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
+		// The status said yes, so the change is made even if its reply is cut off or no JSON.
+		if (accepted)
+			throw new Error(
+				`Ontraport ${id}: the service accepted the change, but its reply couldn't be read.${unsure}`,
+			);
 		const problem =
 			error instanceof ReplyTooLarge
 				? 'the reply is larger than 25 MB. Ask for a smaller page or date range'

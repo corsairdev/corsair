@@ -3,8 +3,12 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import type { OperationId } from './endpoints';
 import { endpointMeta, endpointSchemas } from './endpoints';
+import type { Route } from './endpoints/routes';
+import { routes } from './endpoints/routes';
 import { ontraport } from './index';
 
+// Any JSON the vendor documents. The table is read at runtime, so nothing stricter is known.
+type Json = unknown;
 // Requests and replies taken from the vendor's reference, kept apart from the route table.
 const wire: {
 	id: OperationId;
@@ -12,23 +16,24 @@ const wire: {
 	method: string;
 	path: string;
 	query: string[][];
-	// Any JSON the vendor documents.
-	body: unknown;
-	response: unknown;
+	body: Json;
+	response: Json;
 	status: number;
 	risk: string;
 	contentType?: string;
 	accept?: string;
+	/** What the reads before the change answer, for calls that look first. */
+	before?: Json[];
 }[] = JSON.parse(readFileSync(join(__dirname, 'wire.json'), 'utf8'));
 const options = { key: 'fixture', appId: '2_123_app' };
 const plugin = ontraport({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
-// The table covers every operation, so calls are looked up by name.
+// The table covers every operation, so calls are looked up by name, past the typed tree.
 const api = app.ontraport.api as unknown as Record<
 	string,
-	Record<string, (args: unknown) => Promise<unknown>>
+	Record<string, (args: Json) => Promise<Json>>
 >;
-function call(id: string, args: unknown) {
+function call(id: string, args: Json) {
 	const [group = '', verb = ''] = id.split('.');
 	return api[group]![verb]!(args);
 }
@@ -51,16 +56,21 @@ beforeEach(() => {
 afterAll(() => {
 	mock.mockRestore();
 });
+const reads = (c: (typeof wire)[number]) => {
+	for (const reply of c.before ?? [])
+		mock.mockResolvedValueOnce(vendorReply(reply));
+};
 const row = (id: OperationId) => wire.find((c) => c.id === id)!;
 const read = row('tags.list');
 const change = wire.find((c) => c.risk === 'destructive')!;
 
 describe('requests and replies', () => {
 	it.each(wire)('$id sends $method $path', async (c) => {
+		reads(c);
 		mock.mockResolvedValueOnce(vendorReply(c.response, c.status));
 		expect(await call(c.id, c.args)).toEqual(c.response);
-		expect(mock).toHaveBeenCalledTimes(1);
-		const [target, init] = mock.mock.calls[0]!;
+		expect(mock).toHaveBeenCalledTimes((c.before?.length ?? 0) + 1);
+		const [target, init] = mock.mock.calls.at(-1)!;
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe(
 			'https://api.ontraport.com/1' + c.path,
@@ -168,6 +178,35 @@ describe('errors', () => {
 		expect(mock).toHaveBeenCalledTimes(1);
 	});
 
+	it('takes a blank reply or any JSON as done, and says when it can not be read', async () => {
+		for (const c of wire) {
+			const route: Route = routes[c.id];
+			if (!route.empty) continue;
+			for (const body of ['', '{}', 'true', '{"note":"x"}']) {
+				reads(c);
+				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+				await call(c.id, c.args);
+			}
+			for (const body of ['<html>ok</html>', '{"note":']) {
+				reads(c);
+				mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+				await expect(call(c.id, c.args)).rejects.toThrow(
+					c.risk === 'read' ? 'unreadable' : 'accepted the change',
+				);
+			}
+		}
+	});
+
+	it('never reports an accepted change as a plain failure', async () => {
+		for (const c of wire.filter((row) => row.risk !== 'read').slice(0, 12)) {
+			reads(c);
+			mock.mockResolvedValueOnce(new Response('{"cut', { status: 200 }));
+			await expect(call(c.id, c.args)).rejects.toThrow(
+				/accepted the change.*Check the outcome before retrying/,
+			);
+		}
+	});
+
 	it('says to check the outcome when a change may have gone through', async () => {
 		mock.mockRejectedValueOnce(new Error('socket hang up'));
 		await expect(call(change.id, change.args)).rejects.toThrow(
@@ -197,22 +236,98 @@ describe('Ontraport behaviour', () => {
 	const accepts = (id: OperationId, input: object) =>
 		expect(endpointSchemas[id].input.safeParse(input).success).toBe(true);
 
-	it('never sends a bulk change without a target', () => {
-		for (const id of [
-			'contacts.deleteMany',
-			'rules.deleteMany',
-			'tags.deleteMany',
-		] as const) {
-			refuses(id, {});
-			refuses(id, { performAll: 1 });
-			refuses(id, { performAll: 1, group_id: 0 });
-			refuses(id, { group_id: 5 });
-			refuses(id, { ids: [] });
-			accepts(id, { ids: [1] });
-			accepts(id, { performAll: 1, group_id: 5 });
+	it('gives a bulk change exactly one target', () => {
+		const bulk = wire.filter((c) => {
+			const { shape } = endpointSchemas[c.id].input as { shape: object };
+			return 'performAll' in shape && c.risk !== 'read';
+		});
+		expect(bulk.length).toBeGreaterThan(10);
+		for (const { id, args } of bulk) {
+			const {
+				ids: _ids,
+				performAll: _all,
+				group_id: _group,
+				...rest
+			} = args as Record<string, Json>;
+			const condition = [{ field: { field: 'email' }, op: '=', value: 'a' }];
+			accepts(id, { ...rest, ids: [5] });
+			accepts(id, { ...rest, performAll: 1, group_id: 5 });
+			accepts(id, { ...rest, performAll: 1, group_id: 5, condition });
+			for (const wrong of [
+				{},
+				{ performAll: 1 },
+				{ group_id: 5 },
+				{ performAll: 1, group_id: 0 },
+				{ performAll: 1, group_id: '0' },
+				{ performAll: 1, group_id: 'Customers' },
+				{ performAll: 1, condition },
+				{ performAll: 1, search: 'test' },
+				{ ids: '5', performAll: 1, group_id: 0 },
+				{ ids: [5], performAll: 1, group_id: 5 },
+				{ ids: [5], performAll: 1 },
+				{ ids: [5], group_id: 5 },
+				{ ids: [5], condition },
+				{ ids: [5], search: 'test' },
+			])
+				refuses(id, { ...rest, ...wrong });
 		}
-		refuses('messages.send', { objectID: 0, message: { id: 1 } });
-		refuses('messages.send', { objectID: 0, criteria: {}, message: { id: 1 } });
+		for (const id of [
+			'inboxes.deleteMany',
+			'channels.deleteMany',
+			'conversations.deleteMany',
+		] as const)
+			refuses(id, { performAll: 1, group_id: 5 });
+	});
+
+	it('sends an SMS text of your own, with its number and recipient field', () => {
+		const sms = { type: 'sms', number: 3, plaintext: 'Hi' };
+		const to = { objectID: 0, criteria: { ids: [1] } };
+		accepts('messages.send', {
+			...to,
+			message: { ...sms, send_to: 'sms_number' },
+		});
+		refuses('messages.send', { ...to, message: sms });
+		refuses('messages.send', {
+			...to,
+			message: { type: 'sms', plaintext: 'Hi', send_to: 'sms_number' },
+		});
+		for (const group_id of [0, '0', 'Everyone'])
+			refuses('messages.send', {
+				objectID: 0,
+				criteria: { group_id, performAll: 1 },
+				message: { id: 1 },
+			});
+		refuses('messages.send', {
+			objectID: 0,
+			criteria: { ids: [0] },
+			message: { id: 1 },
+		});
+	});
+
+	it('refuses the ID 0 for one record too, and a consent call that does nothing', () => {
+		for (const id of [
+			'contacts.delete',
+			'tags.delete',
+			'transactions.markPaid',
+		] as const)
+			refuses(id, { ...row(id).args, id: 0 });
+		refuses('objects.delete', { objectID: 0, id: 0 });
+		refuses('contacts.setConsent', { id: 1 });
+		refuses('rules.create', { ...row('rules.create').args, id: 5 });
+	});
+
+	it('hides webhook headers in the generic calls too', async () => {
+		const headers = { 'api-key': 'private' };
+		mock.mockResolvedValueOnce(
+			vendorReply([{ id: '1', data: JSON.stringify({ headers }) }]),
+		);
+		const hooks = await call('objects.list', { objectID: 145 });
+		mock.mockResolvedValueOnce(
+			vendorReply({ id: '1', request: JSON.stringify({ headers }) }),
+		);
+		const log = await call('objects.get', { objectID: 187, id: 1 });
+		expect(JSON.stringify([hooks, log])).not.toContain('private');
+		expect(JSON.stringify(log)).toContain('api-key');
 	});
 
 	it('keeps consent and card numbers out of ordinary fields', () => {
@@ -232,25 +347,19 @@ describe('Ontraport behaviour', () => {
 		});
 	});
 
-	it('only takes consent away, and refuses a blank search as a target', () => {
+	it('only takes consent away, and refuses the ID that means every record', () => {
 		accepts('contacts.setConsent', { id: 1, bulk_mail: 0, bulk_sms: -3 });
 		refuses('contacts.setConsent', { id: 1, bulk_mail: 1 });
 		refuses('contacts.setConsent', { id: 1, bulk_sms: 2 });
-		refuses('contacts.deleteMany', { performAll: 1, search: ' ' });
-		refuses('contacts.deleteMany', { performAll: 1, condition: [] });
-		refuses('contacts.deleteMany', { performAll: 1, condition: '[ ]' });
-		refuses('contacts.deleteMany', { performAll: 1, condition: [[]] });
 		// Ontraport reads the ID 0 as every record, so no list of IDs takes it.
 		const lists = wire.filter((c) => 'ids' in c.args);
-		expect(lists.length).toBeGreaterThan(30);
+		expect(lists.length).toBeGreaterThan(25);
 		for (const { id, args } of lists) {
 			accepts(id, args);
 			for (const ids of ['0', [0], ['0'], '1,0', ',', ' ', [1, 0], '00', 0, []])
 				refuses(id, { ...args, ids });
 		}
 		accepts('contacts.deleteMany', { ids: '1, 2' });
-		accepts('contacts.deleteMany', { performAll: 1, search: '[]' });
-		accepts('contacts.deleteMany', { performAll: 1, search: 'test' });
 	});
 
 	it('writes custom fields next to the known ones', async () => {
