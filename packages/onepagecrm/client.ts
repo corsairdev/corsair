@@ -103,7 +103,7 @@ async function store(
 ): Promise<Json> {
 	const auth = JSON.parse(resolved);
 	const ask = await fetch(
-		BASE +
+		base(auth) +
 			'/attachments/s3_form?contact_id=' +
 			encodeURIComponent(String(args.contact_id)),
 		{
@@ -169,7 +169,22 @@ async function store(
 		size: f.bytes.byteLength,
 	};
 }
-const BASE = 'https://app.onepagecrm.com/api/v3';
+// A sign-in can belong to a regional host, which the token reply names as aud: https://developer.onepagecrm.com/api/authentication/
+export function base(auth: { aud?: string }): string {
+	if (!auth.aud) return 'https://app.onepagecrm.com/api/v3';
+	const url = URL.canParse(auth.aud) ? new URL(auth.aud) : undefined;
+	if (
+		url?.protocol !== 'https:' ||
+		url.username ||
+		url.password ||
+		url.port ||
+		!/(^|\.)onepagecrm\.com$/.test(url.hostname)
+	)
+		throw new Error(
+			'The address saved for this OnePageCRM account is not one of onepagecrm.com. Connect OnePageCRM again.',
+		);
+	return url.origin + '/api/v3';
+}
 const authorize = (auth: { key?: string; userId?: string; token?: string }) =>
 	auth.token
 		? 'Bearer ' + auth.token
@@ -221,7 +236,7 @@ export async function send(
 			throw new Error('Invalid OnePageCRM ' + id + ' input at ' + name);
 		return encodeURIComponent(String(v));
 	});
-	const url = new URL(BASE + path);
+	const url = new URL(base(auth) + path);
 	for (const name of route.query) {
 		const v = args[name];
 		if (v == null) continue;

@@ -64,9 +64,9 @@ pnpm add @corsair-dev/onepagecrm
 | `contactFields.list` | `onepagecrm.api.contactFields.list` | `read` | Returns the custom fields for contacts with their type, and their choices where they have them. |
 | `contactFields.replaceChoices` | `onepagecrm.api.contactFields.replaceChoices` | `destructive` | Replaces the choices of a custom field. A choice you leave out is removed. Only admins can. |
 | `contactFields.update` | `onepagecrm.api.contactFields.update` | `write` | Updates a custom field for contacts. Only admins can. Use contactFields.replaceChoices for its choices. |
-| `contacts.addTag` | `onepagecrm.api.contacts.addTag` | `write` | Adds the tag to the contact. Tag names match the account's existing tags case-insensitively. |
+| `contacts.addTag` | `onepagecrm.api.contacts.addTag` | `write` | Adds a tag to a contact. An Autoflow set up in OnePageCRM can then start an email sequence to the contact. |
 | `contacts.closeSalesCycle` | `onepagecrm.api.contacts.closeSalesCycle` | `write` | Closes the sales cycle of a contact you are no longer selling to. contacts.reopenSalesCycle opens it again. |
-| `contacts.create` | `onepagecrm.api.contacts.create` | `write` | Creates a contact. Give last_name or company_name. A company_name that is new creates that company. next_action_name adds the first next action. |
+| `contacts.create` | `onepagecrm.api.contacts.create` | `write` | Creates a contact. Give last_name or company_name. A company_name that is new creates that company. next_action_name adds the first next action. An Autoflow set up in OnePageCRM can then start an email sequence to the contact. |
 | `contacts.delete` | `onepagecrm.api.contacts.delete` | `destructive` | Deletes a contact. contacts.restore brings it back for a limited time. |
 | `contacts.deleteMany` | `onepagecrm.api.contacts.deleteMany` | `destructive` | Deletes several contacts at once. |
 | `contacts.deletePhoto` | `onepagecrm.api.contacts.deletePhoto` | `destructive` | Removes a contact's photo and returns the updated contact, whose photo_url is then empty. No placeholder or default avatar is substituted by the API. |
@@ -77,7 +77,7 @@ pnpm add @corsair-dev/onepagecrm
 | `contacts.listAllAfter` | `onepagecrm.api.contacts.listAllAfter` | `read` | Returns the next 100 contacts after the last id of the previous reply. |
 | `contacts.listPinnedFiles` | `onepagecrm.api.contacts.listPinnedFiles` | `read` | The list of pinned attachments is sorted based on "pinned_at" field, i.e. most recent attachments come first, the list of attachments is paginated. |
 | `contacts.moveOutOfCompany` | `onepagecrm.api.contacts.moveOutOfCompany` | `destructive` | Takes a contact out of their company, and into another one if you name it. Moving the last contact out deletes the old company with its phone and address. |
-| `contacts.removeTag` | `onepagecrm.api.contacts.removeTag` | `write` | Removes the tag from the contact. |
+| `contacts.removeTag` | `onepagecrm.api.contacts.removeTag` | `write` | Removes a tag from a contact. An Autoflow set up in OnePageCRM can then start an email sequence to the contact. |
 | `contacts.reopenSalesCycle` | `onepagecrm.api.contacts.reopenSalesCycle` | `write` | Reopens a closed sales cycle for the contact, for the calling user. |
 | `contacts.restore` | `onepagecrm.api.contacts.restore` | `write` | Brings back a deleted contact. It works for 1 to 60 days, depending on the plan. |
 | `contacts.saveToGoogleContacts` | `onepagecrm.api.contacts.saveToGoogleContacts` | `write` | Copies a contact to your Google Contacts. OnePageCRM must be connected to Google first. |
@@ -86,7 +86,7 @@ pnpm add @corsair-dev/onepagecrm
 | `contacts.setStatus` | `onepagecrm.api.contacts.setStatus` | `write` | Sets the contact's status. The status must be one of the account's configured statuses. |
 | `contacts.star` | `onepagecrm.api.contacts.star` | `write` | Stars a contact, for you only. |
 | `contacts.unstar` | `onepagecrm.api.contacts.unstar` | `write` | Removes your star from a contact. |
-| `contacts.update` | `onepagecrm.api.contacts.update` | `write` | Updates a contact. Only the fields you send change. A list, such as emails or tags, is replaced as a whole. |
+| `contacts.update` | `onepagecrm.api.contacts.update` | `write` | Updates a contact. Only the fields you send change. A list, such as emails or tags, is replaced as a whole. A new company_name renames the company for all its contacts or moves the contact, and company_id moves the contact to a company that exists. An Autoflow set up in OnePageCRM can then start an email sequence to the contact. |
 | `dealFields.create` | `onepagecrm.api.dealFields.create` | `write` | Creates a custom field for deals. Only admins can. |
 | `dealFields.delete` | `onepagecrm.api.dealFields.delete` | `destructive` | Deletes a custom field for deals with the values stored in it. Only admins can. |
 | `dealFields.get` | `onepagecrm.api.dealFields.get` | `read` | Returns one deal custom field by ID, including its type and — for select_box and multiple_choice fields — the choices available. Unlike contact custom fields, deal fields cannot be of type anniversary. |
@@ -133,7 +133,7 @@ pnpm add @corsair-dev/onepagecrm
 | `predefinedActions.get` | `onepagecrm.api.predefinedActions.get` | `read` | Returns one predefined action template, including its text, days offset and the action_group_id of the group it belongs to. Passing a group's ID here returns not-found — use the predefined action groups endpoint for those. |
 | `predefinedActions.list` | `onepagecrm.api.predefinedActions.list` | `read` | Returns the account's predefined actions — reusable next-action templates, each with the text to apply and a days offset used to calculate the due date. Actions that belong to a group are included, and carry that group's action_group_id. |
 | `predefinedActions.update` | `onepagecrm.api.predefinedActions.update` | `write` | Updates a predefined action template's text (max 140 characters), days offset or position — but not its group membership, which is silently ignored if you send action_group_id. Use the groups endpoint to move an action between groups. |
-| `predefinedItemGroups.create` | `onepagecrm.api.predefinedItemGroups.create` | `write` | Creates a predefined item group. name is required and must be unique on the account, and items_ids lists the predefined items to bundle (up to 200). The group's cost and price are derived from its members. |
+| `predefinedItemGroups.create` | `onepagecrm.api.predefinedItemGroups.create` | `write` | Creates a group of predefined items. Check count or item_ids in the reply to see that the items were added, since a group can not be changed later. |
 | `predefinedItemGroups.delete` | `onepagecrm.api.predefinedItemGroups.delete` | `destructive` | Deletes a predefined item group. The predefined items it bundled are not deleted — only the grouping is removed. |
 | `predefinedItemGroups.get` | `onepagecrm.api.predefinedItemGroups.get` | `read` | Returns one predefined item group with the items it bundles. Its cost and price are the totals of its member items, and subcount is the number of item IDs the group holds. |
 | `predefinedItemGroups.list` | `onepagecrm.api.predefinedItemGroups.list` | `read` | Returns the groups of predefined items. include_items adds the items of each group. |

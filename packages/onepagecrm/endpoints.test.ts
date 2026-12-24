@@ -317,6 +317,89 @@ it('needs the user ID with a key, and not with a sign-in', async () => {
 		),
 	).rejects.toThrow(/user_id/);
 });
+it('uses the address of the sign-in, and only on onepagecrm.com', async () => {
+	const signedIn = (aud?: string) =>
+		createCorsair({
+			plugins: [
+				{
+					...onepagecrm({ permissions: { mode: 'open' } }),
+					keyBuilder: async () => JSON.stringify({ token: 't', aud }),
+				},
+			],
+		}).onepagecrm.api;
+	const users = wire.find((w) => w.id === 'users.list')!.response;
+	for (const [aud, host] of [
+		[undefined, 'app'],
+		['https://eu.onepagecrm.com', 'eu'],
+		['https://eu.onepagecrm.com/', 'eu'],
+	] as const) {
+		mock.mockReset().mockResolvedValueOnce(Response.json(users));
+		await signedIn(aud).users.list({});
+		expect(String(mock.mock.calls[0]![0])).toBe(
+			'https://' + host + '.onepagecrm.com/api/v3/users',
+		);
+	}
+	mock.mockReset();
+	for (const aud of [
+		'http://eu.onepagecrm.com',
+		'https://onepagecrm.com.example.org',
+		'https://evilonepagecrm.com',
+		'https://a@eu.onepagecrm.com',
+		'https://eu.onepagecrm.com:8443',
+		'eu',
+	])
+		await expect(signedIn(aud).users.list({})).rejects.toThrow(
+			/not one of onepagecrm\.com/,
+		);
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(
+		Response.json({
+			status: 0,
+			data: { url: 'https://example.org/', fields: {} },
+		}),
+	);
+	await signedIn('https://eu.onepagecrm.com')
+		.attachments.upload({
+			contact_id: 'c1',
+			reference_type: 'note',
+			reference_id: 'n1',
+			file: { url: 'data:text/plain;base64,aGVsbG8=', filename: 'a.txt' },
+		})
+		.catch(() => {});
+	expect(String(mock.mock.calls[0]![0])).toMatch(
+		/^https:\/\/eu\.onepagecrm\.com\/api\/v3\/attachments/,
+	);
+});
+it('carries the saved address with the token', async () => {
+	for (const authType of ['managed', 'oauth_2'] as const) {
+		const keys = {
+			get_aud: async () => 'https://eu.onepagecrm.com',
+			get_access_token: async () => 'fresh',
+			get_refresh_token: async () => null,
+			get_expires_at: async () => null,
+			get_integration_credentials: async () => ({
+				client_id: 'c',
+				client_secret: 's',
+			}),
+		};
+		const ctx = {
+			authType,
+			tenantId: 'default',
+			hasExplicitAccount: false,
+			keys,
+			hub: {
+				apiUrl: 'https://hub.test',
+				projectApiKey: 'fixture',
+				signingSecret: 'fixture',
+			},
+		};
+		expect(
+			JSON.parse(
+				await onepagecrm({ authType }).keyBuilder!(ctx as never, 'endpoint'),
+			),
+		).toEqual({ token: 'fresh', aud: 'https://eu.onepagecrm.com' });
+	}
+});
 it('reads long decimals and long ids in one reply', () => {
 	const note = 'a "9007199254740993" \\ 1';
 	expect(

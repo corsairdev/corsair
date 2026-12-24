@@ -89,7 +89,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Creates a contact. Give last_name or company_name. A company_name that is new creates that company. next_action_name adds the first next action.',
+			'Creates a contact. Give last_name or company_name. A company_name that is new creates that company. next_action_name adds the first next action. An Autoflow set up in OnePageCRM can then start an email sequence to the contact.',
 	},
 	'contacts.update': {
 		method: 'PUT',
@@ -99,7 +99,7 @@ export const routes = {
 		fixed: { partial: 'true' },
 		riskLevel: 'write',
 		description:
-			'Updates a contact. Only the fields you send change. A list, such as emails or tags, is replaced as a whole.',
+			'Updates a contact. Only the fields you send change. A list, such as emails or tags, is replaced as a whole. A new company_name renames the company for all its contacts or moves the contact, and company_id moves the contact to a company that exists. An Autoflow set up in OnePageCRM can then start an email sequence to the contact.',
 	},
 	'contacts.delete': {
 		method: 'DELETE',
@@ -138,14 +138,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			"Adds the tag to the contact. Tag names match the account's existing tags case-insensitively.",
+			'Adds a tag to a contact. An Autoflow set up in OnePageCRM can then start an email sequence to the contact.',
 	},
 	'contacts.removeTag': {
 		method: 'PUT',
 		path: '/contacts/{contact_id}/unassign_tag/{tag_name}',
 		query: [],
 		riskLevel: 'write',
-		description: 'Removes the tag from the contact.',
+		description:
+			'Removes a tag from a contact. An Autoflow set up in OnePageCRM can then start an email sequence to the contact.',
 	},
 	'contacts.setStatus': {
 		method: 'PUT',
@@ -1339,7 +1340,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'write',
 		description:
-			"Creates a predefined item group. name is required and must be unique on the account, and items_ids lists the predefined items to bundle (up to 200). The group's cost and price are derived from its members.",
+			'Creates a group of predefined items. Check count or item_ids in the reply to see that the items were added, since a group can not be changed later.',
 	},
 	'predefinedItemGroups.delete': {
 		method: 'DELETE',

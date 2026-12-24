@@ -916,7 +916,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -1045,7 +1045,9 @@ export const onepagecrmEndpointInputSchemas = {
 					}),
 				)
 				.optional()
-				.describe('Extra user-configurable data fields for Contacts.'),
+				.describe(
+					'Extra user-configurable data fields for Contacts. Only editable by admins.',
+				),
 			next_action_name: z
 				.string()
 				.max(140)
@@ -1182,7 +1184,9 @@ export const onepagecrmEndpointInputSchemas = {
 					}),
 				)
 				.optional()
-				.describe('Extra user-configurable data fields for Contacts.'),
+				.describe(
+					'Extra user-configurable data fields for Contacts. Only editable by admins.',
+				),
 		}),
 	}),
 	'contacts.delete': z.strictObject({ contact_id: id.describe('Contact ID') }),
@@ -1242,7 +1246,7 @@ export const onepagecrmEndpointInputSchemas = {
 	}),
 	'contacts.listPinnedFiles': z.strictObject({
 		contact_id: id.describe('Contact ID'),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -1395,7 +1399,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -1553,7 +1557,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -1629,7 +1633,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -1738,7 +1742,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -1850,7 +1854,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -1897,7 +1901,9 @@ export const onepagecrmEndpointInputSchemas = {
 					}),
 				)
 				.optional()
-				.describe('Extra user-configurable data fields for Companies.'),
+				.describe(
+					'Extra user-configurable data fields for Companies. Only editable by admins.',
+				),
 		}),
 	}),
 	'companies.listLinkedContacts': z.strictObject({
@@ -1921,7 +1927,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -1955,7 +1961,7 @@ export const onepagecrmEndpointInputSchemas = {
 	}),
 	'companies.listPinnedFiles': z.strictObject({
 		company_id: id.describe('Company ID'),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -2077,7 +2083,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -2181,7 +2187,9 @@ export const onepagecrmEndpointInputSchemas = {
 					}),
 				)
 				.optional()
-				.describe('Extra user-configurable data fields for Deals.'),
+				.describe(
+					'Extra user-configurable data fields for Deals. Only editable by admins.',
+				),
 			has_deal_items: z
 				.boolean()
 				.optional()
@@ -2295,7 +2303,9 @@ export const onepagecrmEndpointInputSchemas = {
 					}),
 				)
 				.optional()
-				.describe('Extra user-configurable data fields for Deals.'),
+				.describe(
+					'Extra user-configurable data fields for Deals. Only editable by admins.',
+				),
 			has_deal_items: z
 				.boolean()
 				.optional()
@@ -2394,7 +2404,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -2556,7 +2566,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -2651,7 +2661,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -2795,7 +2805,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -2903,7 +2913,7 @@ export const onepagecrmEndpointInputSchemas = {
 		attachment_id: id.describe('Attachment ID'),
 	}),
 	'filters.list': z.strictObject({
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -2912,7 +2922,7 @@ export const onepagecrmEndpointInputSchemas = {
 	}),
 	'filters.run': z.strictObject({ filter_id: id.describe('Filter ID') }),
 	'notifications.list': z.strictObject({
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -2982,7 +2992,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -3033,7 +3043,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -3083,7 +3093,7 @@ export const onepagecrmEndpointInputSchemas = {
 			.describe(
 				'Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by)',
 			),
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -3190,7 +3200,7 @@ export const onepagecrmEndpointInputSchemas = {
 		predefined_action_group_id: id.describe('Predefined Action Group ID'),
 	}),
 	'predefinedItems.list': z.strictObject({
-		page: z.number().int().optional().describe('Page number. Starts from 1.'),
+		page: z.number().int().optional().describe('Page number.'),
 		per_page: z
 			.number()
 			.int()
@@ -3247,9 +3257,7 @@ export const onepagecrmEndpointInputSchemas = {
 			deal_items: z
 				.array(z.string())
 				.optional()
-				.describe(
-					'List of IDs of the predefined/deal items in the predefined item group',
-				),
+				.describe('The items of the group.'),
 			items_ids: z
 				.array(id)
 				.max(200)

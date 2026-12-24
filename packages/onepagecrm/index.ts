@@ -15,14 +15,15 @@ import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { OnePageCRMSchema } from './schema';
 export const onepagecrmAuthConfig = {
-	oauth_2: { account: [] as const },
-	managed: { account: [] as const },
+	oauth_2: { account: ['aud'] as const },
+	managed: { account: ['aud'] as const },
 	api_key: { account: ['user_id'] as const },
 } as const satisfies PluginAuthConfig;
 export type OnePageCRMPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed' | 'api_key'>;
 	key?: string;
 	userId?: string;
+	aud?: string;
 	hooks?: OnePageCRMPlugin<OnePageCRMPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
@@ -147,10 +148,17 @@ export function onepagecrm<const T extends OnePageCRMPluginOptions>(
 					ctx.authType !== options.authType
 				)
 					throw new AuthMissingError('onepagecrm', options.authType);
+				// The token reply can name it. Without one, the usual address is used.
+				const aud =
+					(await storedValue(() =>
+						(
+							ctx.keys as { get_aud?: () => Promise<string | null> }
+						).get_aud?.(),
+					)) ?? (fallback ? options.aud : undefined);
 				const pack = (token: string) => {
 					if (!token || /[^!-~]/.test(token))
 						throw new AuthMissingError('onepagecrm', 'access_token');
-					return JSON.stringify({ token });
+					return JSON.stringify({ aud, token });
 				};
 				const token =
 					ctx.authType === 'managed'
