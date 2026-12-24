@@ -366,7 +366,10 @@ export const toodledoEndpointInputSchemas = {
 	'folders.list': z.strictObject({}),
 	'folders.create': z.strictObject({
 		name: z.string().min(1).max(64),
-		private: yes.optional(),
+		private: z
+			.union([z.literal(true), z.literal(1)])
+			.optional()
+			.describe('Hide it from people you share with.'),
 	}),
 	'folders.update': z.strictObject({
 		id: identifier,
@@ -378,7 +381,10 @@ export const toodledoEndpointInputSchemas = {
 	'contexts.list': z.strictObject({}),
 	'contexts.create': z.strictObject({
 		name: z.string().min(1).max(64),
-		private: yes.optional(),
+		private: z
+			.union([z.literal(true), z.literal(1)])
+			.optional()
+			.describe('Hide it from people you share with.'),
 	}),
 	'contexts.update': z.strictObject({
 		id: identifier,
@@ -392,7 +398,10 @@ export const toodledoEndpointInputSchemas = {
 		level: z.number().int().min(0).max(2).optional(),
 		contributes: identifier.optional(),
 		note: z.string().optional(),
-		private: yes.optional(),
+		private: z
+			.union([z.literal(true), z.literal(1)])
+			.optional()
+			.describe('Hide it from people you share with.'),
 	}),
 	'goals.update': z.strictObject({
 		id: identifier,

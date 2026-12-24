@@ -76,6 +76,21 @@ it.each(cases)('$id sends its form and reads the reply', async (c) => {
 	);
 });
 
+it('does not take an empty answer or a refused token for a working sign-in', async () => {
+	// What Toodledo answers to a wrong token.
+	const refused = {
+		errorCode: 2,
+		errorDesc: 'Unauthorized',
+		errors: [{ status: '2', message: 'Unauthorized' }],
+	};
+	mock()
+		.mockResolvedValueOnce(new Response(''))
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(Response.json(refused, { status: 401 }));
+	for (let i = 0; i < 2; i++)
+		await expect(call('account.get', {})).rejects.toThrow('Invalid or empty');
+	expect(await refusal('account.get', {})).toMatchObject({ status: 401 });
+});
 it('returns what worked and what did not', async () => {
 	// The answer to three tasks on Toodledo's "Adding Tasks" page.
 	mock().mockResolvedValueOnce(
