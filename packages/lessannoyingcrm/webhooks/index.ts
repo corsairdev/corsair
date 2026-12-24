@@ -15,6 +15,8 @@ import type {
 	LessAnnoyingCRMPluginOptions,
 } from '../index';
 
+// A delivery comes from outside, so it has no type until its schema has read it.
+type Delivery = unknown;
 const ref = z.union([z.number(), z.string()]);
 const maybeId = ref.nullish().catch(undefined);
 function header(headers: RawWebhookRequest['headers'], key: string) {
@@ -68,9 +70,9 @@ const normalized = z.object({
 	formId: maybeId,
 	submissionId: maybeId,
 });
-const field = (v: unknown, k: string) =>
-	v && typeof v === 'object' ? (v as Record<string, unknown>)[k] : undefined;
-const ids = (rows: unknown, k: string) =>
+const field = (v: Delivery, k: string) =>
+	v && typeof v === 'object' ? (v as Record<string, Delivery>)[k] : undefined;
+const ids = (rows: Delivery, k: string) =>
 	Array.isArray(rows)
 		? rows
 				.map((r) => field(r, k))
@@ -79,8 +81,8 @@ const ids = (rows: unknown, k: string) =>
 						typeof x === 'string' || typeof x === 'number',
 				)
 		: undefined;
-// The body is unknown until the schema reads it.
-function parse(body: unknown, _headers?: RawWebhookRequest['headers']) {
+// The body is Delivery until the schema reads it.
+function parse(body: Delivery, _headers?: RawWebhookRequest['headers']) {
 	try {
 		const v = incoming.parse(
 			typeof body === 'string' ? JSON.parse(body) : body,
@@ -147,7 +149,7 @@ function verify(
 // so only a caller who knows the code can turn it into a real key, and only once. Keys already saved stay.
 const handshake: CorsairWebhook<
 	LessAnnoyingCRMContext,
-	Record<string, unknown>,
+	Record<string, Delivery>,
 	{ ready: true }
 > = {
 	match: isHandshake,

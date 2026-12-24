@@ -195,7 +195,7 @@ it('swaps a setup code for the real key once, and refuses every other caller', a
 	}
 });
 it('describes what a before hook receives', async () => {
-	const before = jest.fn((ctx: unknown, args: unknown) => ({ ctx, args }));
+	const before = jest.fn((ctx: object, args: object) => ({ ctx, args }));
 	const app = createCorsair({
 		plugins: [
 			lessannoyingcrm({

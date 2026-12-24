@@ -19,6 +19,8 @@ type Case = {
 	// The request body depends on the operation.
 	body: unknown;
 	status?: number;
+	// What the caller gets, where it differs from the raw reply. Its shape depends on the operation too.
+	result?: unknown;
 };
 const wire: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -51,7 +53,9 @@ it.each(wire)('$id $method', async (c) => {
 			headers: { 'Content-Type': 'application/json' },
 		}),
 	);
-	expect(await call(c.id, c.args)).toBeDefined();
+	expect(await call(c.id, c.args)).toEqual(
+		Object.hasOwn(c, 'result') ? c.result : c.response,
+	);
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [url, init] = mock.mock.calls[0]!;
 	expect(String(url)).toBe(c.url);
@@ -77,6 +81,19 @@ it('rejects malformed replies and never replays an ambiguous change', async () =
 	);
 	expect(mock).toHaveBeenCalledTimes(2);
 });
+it.each(['<html>Gateway</html>', '{"id":'])(
+	'says that a change went through when only its reply %j is unreadable',
+	async (body) => {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(call(change.id, change.args)).rejects.toThrow(
+			/accepted the change, but its reply couldn't be read\. Check the outcome/,
+		);
+		mock.mockResolvedValueOnce(new Response(body));
+		const e = await call(readCase.id, readCase.args).catch((x: Error) => x);
+		expect(e).toBeInstanceOf(Error);
+		expect(String(e)).not.toContain('accepted the change');
+	},
+);
 it.each([readCase, change])(
 	'keeps status and Retry-After on $id without exposing request data',
 	async (c) => {
@@ -261,4 +278,29 @@ it('knows a wrong key from a refused request', async () => {
 	await expect(call('users.current', {})).rejects.toMatchObject({
 		status: 400,
 	});
+});
+it('reads any error code as a refusal, and an empty reply as done', async () => {
+	const c = wire.find((w) => w.id === 'contacts.update')!;
+	for (const ErrorCode of [5, 'not a safe code!']) {
+		mock.mockResolvedValueOnce(
+			Response.json({ ErrorCode, ErrorDescription: 'private words' }),
+		);
+		const e = await call(c.id, c.args).catch((x: Error) => x);
+		expect(e).toMatchObject({ status: 400 });
+		expect(String(e)).not.toContain('private words');
+	}
+	for (const body of ['{}', 'true', '']) {
+		mock.mockResolvedValueOnce(new Response(body));
+		expect(await call(c.id, c.args)).toBeNull();
+	}
+	for (const body of ['<html></html>', '{"a":']) {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(call(c.id, c.args)).rejects.toThrow(/accepted the change/);
+	}
+});
+it('takes a file link only over https', async () => {
+	await expect(
+		call('files.upload', { ContactId: '1', File: 'http://example.com/a.txt' }),
+	).rejects.toThrow(/https/);
+	expect(mock).not.toHaveBeenCalled();
 });

@@ -41,9 +41,13 @@ async function read(response: Response) {
 // Every call is one POST to the same address: https://account.lessannoyingcrm.com/api_docs/v2/Getting_Started/Connect
 const URL = 'https://api.lessannoyingcrm.com/v2/';
 const LIMIT = 50 * 1024 * 1024;
-type Json = Record<string, unknown>;
+// What Less Annoying CRM sends has no type until an endpoint's output schema has read it. Every operation has a shape of its own,
+// so no stricter type fits the code they share.
+type Reply = unknown;
+// An object in such a reply, or the checked input of any operation. The keys differ per operation.
+type Json = Record<string, Reply>;
 // Ids have 31 digits. They come as text, and any that arrive as a number are kept whole here.
-function parse(text: string): unknown {
+function parse(text: string): Reply {
 	return JSON.parse(
 		text.replace(
 			/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
@@ -97,7 +101,7 @@ export async function send(
 	resolved: string,
 	id: keyof typeof routes,
 	args: Json,
-): Promise<unknown> {
+): Promise<Reply> {
 	const auth = JSON.parse(resolved) as { key?: string; token?: string };
 	// The generated table keeps literal types per operation. This is the shape they share.
 	const route = routes[id] as {
@@ -123,6 +127,7 @@ export async function send(
 		// FileInputSchema checked the shape. Nothing is sent until the file is in hand.
 		const f = await resolveFileInput(args.File as FileInput, {
 			maxBytes: LIMIT,
+			httpsOnly: true,
 		});
 		body = new FormData();
 		body.append('Function', route.fn);
@@ -138,6 +143,7 @@ export async function send(
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
 	try {
+		const change = route.riskLevel !== 'read';
 		const res = await fetch(URL, {
 			method: 'POST',
 			headers,
@@ -148,14 +154,16 @@ export async function send(
 		const text = await read(res)
 			.then((b) => b.toString('utf8'))
 			.catch((e: Error) => {
-				if (res.ok) throw e;
-				return '';
+				if (!res.ok) return '';
+				throw change && e.message !== 'Response too large'
+					? new Error('Accepted')
+					: e;
 			});
-		let data: unknown;
+		let data: Reply;
 		try {
 			data = text.trim() ? parse(text) : undefined;
 		} catch {
-			if (res.ok && !route.empty) throw new Error('Unreadable');
+			if (res.ok) throw new Error(change ? 'Accepted' : 'Unreadable');
 		}
 		const error = data && typeof data === 'object' ? (data as Json) : {};
 		const code =
@@ -163,7 +171,8 @@ export async function send(
 			/^[A-Za-z0-9_.:-]{1,96}$/.test(error.ErrorCode)
 				? error.ErrorCode
 				: '';
-		if (!res.ok || code) {
+		// Any code is a refusal, whatever its form.
+		if (!res.ok || (error.ErrorCode != null && error.ErrorCode !== '')) {
 			// Their page spells the second field "ErrorDecription".
 			const [status, reason] = explain(
 				res.ok ? 400 : res.status,
@@ -205,9 +214,16 @@ export async function send(
 				filename: typeof name === 'string' ? name : undefined,
 			});
 		}
+		if (data === undefined && change) throw new Error('Accepted');
 		return data;
 	} catch (e) {
 		if (e instanceof ApiError) throw e;
+		if (e instanceof Error && e.message === 'Accepted')
+			throw new Error(
+				'Less Annoying CRM ' +
+					id +
+					": Less Annoying CRM accepted the change, but its reply couldn't be read. Check the outcome before retrying.",
+			);
 		const m = e instanceof Error ? e.message : '';
 		throw new Error(
 			'Less Annoying CRM ' +

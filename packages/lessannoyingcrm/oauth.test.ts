@@ -120,6 +120,52 @@ it('retries one refused request, saving the rotated refresh token', async () => 
 		db.cleanup();
 	}
 });
+it('renews the sign-in for a refused change too, and sends it once more', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'lessannoyingcrm', 'default');
+		const app = createCorsair({
+			plugins: [lessannoyingcrm({ ...options, authType: 'oauth_2' })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		await app.keys.lessannoyingcrm.issue_new_dek();
+		await app.keys.lessannoyingcrm.set_client_id('client');
+		await app.keys.lessannoyingcrm.set_client_secret('private');
+		await app.lessannoyingcrm.keys.issue_new_dek();
+
+		await app.lessannoyingcrm.keys.set_access_token('old');
+		await app.lessannoyingcrm.keys.set_refresh_token('first');
+		const fetchSpy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(null, { status: 401 }))
+			.mockResolvedValueOnce(
+				Response.json({
+					access_token: 'next',
+					refresh_token: 'rotated',
+					expires_in: 3600,
+				}),
+			)
+			.mockResolvedValueOnce(
+				Response.json({ ContactId: '4146238435982383232929390227415' }),
+			);
+		await app.lessannoyingcrm.api.contacts.create({
+			IsCompany: true,
+			AssignedTo: '4146238435982383232929390227415',
+			Name: 'Follow up with Ana',
+		});
+		expect(fetchSpy).toHaveBeenCalledTimes(3);
+		expect(String(fetchSpy.mock.calls[1]![0])).toBe(
+			'https://script.lessannoyingcrm.com/oauth/token.php',
+		);
+		expect(
+			new Headers(fetchSpy.mock.calls[2]![1]?.headers).get('Authorization'),
+		).toBe('Bearer next');
+		expect(await app.lessannoyingcrm.keys.get_refresh_token()).toBe('rotated');
+	} finally {
+		db.cleanup();
+	}
+});
 
 it('uses a Hub-backed customer grant without local client credentials', async () => {
 	const plugin = lessannoyingcrm({

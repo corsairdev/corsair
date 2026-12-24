@@ -1676,7 +1676,7 @@ export const lessannoyingcrmEndpointInputSchemas = {
 				}),
 			)
 			.describe(
-				'The options for a dropdown or checkbox field. To delete an exisitng option, leave its OptionId out of the array.',
+				'The options for a dropdown or checkbox field. To delete an existing option, leave its OptionId out of the array.',
 			),
 	}),
 	'files.upload': z.strictObject({ ContactId: id, File: FileInputSchema }),
