@@ -149,7 +149,9 @@ export const systemeioEndpointInputSchemas = {
 						}),
 						z.strictObject({
 							type: z.enum(['send_webhook']),
-							details: z.strictObject({ webhookUrl: z.string() }),
+							details: z.strictObject({
+								webhookUrl: z.url().refine((v) => !new URL(v).password),
+							}),
 						}),
 						z.strictObject({
 							type: z.enum(['enroll_in_course']),
@@ -294,7 +296,9 @@ export const systemeioEndpointInputSchemas = {
 						}),
 						z.strictObject({
 							type: z.enum(['send_webhook']),
-							details: z.strictObject({ webhookUrl: z.string() }),
+							details: z.strictObject({
+								webhookUrl: z.url().refine((v) => !new URL(v).password),
+							}),
 						}),
 						z.strictObject({
 							type: z.enum(['enroll_in_course']),
@@ -3382,8 +3386,8 @@ export const systemeioEndpointInputSchemas = {
 	'webhooks.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().max(255),
-			secret: z.string(),
-			url: z.string(),
+			secret: z.string().min(1),
+			url: z.url().refine((v) => !new URL(v).password),
 			subscriptions: z.array(
 				z.union([
 					z.enum([
@@ -3420,7 +3424,7 @@ export const systemeioEndpointInputSchemas = {
 		id: segment,
 		body: z.strictObject({
 			name: z.string().max(255).nullable().optional(),
-			secret: z.string().nullable().optional(),
+			secret: z.string().min(1).nullable().optional(),
 			subscriptions: z
 				.array(
 					z.union([
@@ -3491,7 +3495,10 @@ export const systemeioEndpointInputSchemas = {
 			}),
 			z.strictObject({ smsTemplateId: identifier, type: z.enum(['send_sms']) }),
 			z.strictObject({
-				webhookUrl: z.string().max(255),
+				webhookUrl: z
+					.url()
+					.refine((v) => !new URL(v).password)
+					.max(255),
 				type: z.enum(['send_webhook']),
 			}),
 			z.strictObject({
@@ -3703,7 +3710,10 @@ export const systemeioEndpointInputSchemas = {
 				afterStepId: identifier.nullable().optional(),
 				branch: z.enum(['yes', 'no']).nullable().optional(),
 				payload: z.strictObject({
-					webhookUrl: z.string().max(255),
+					webhookUrl: z
+						.url()
+						.refine((v) => !new URL(v).password)
+						.max(255),
 					type: z.enum(['send_webhook']),
 				}),
 			}),

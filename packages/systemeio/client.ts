@@ -115,7 +115,46 @@ export async function send(
 		}
 		const text = await read(res);
 		if (!text && route.empty) return null;
-		return JSON.parse(text);
+		const result = JSON.parse(text);
+		if (id.startsWith('webhooks.')) {
+			for (const row of id === 'webhooks.list' ? result.items : [result]) {
+				if (!row || typeof row !== 'object') continue;
+				Reflect.deleteProperty(row, 'secret');
+				if (typeof row.url === 'string') {
+					try {
+						const url = new URL(row.url);
+						if (url.password) {
+							url.password = '***';
+							row.url = url.href;
+						}
+					} catch {
+						Reflect.deleteProperty(row, 'url');
+					}
+				}
+			}
+		}
+		if (id.startsWith('rules.') || id.startsWith('workflowSteps.')) {
+			for (const row of result?.items ?? [result]) {
+				for (const setting of id.startsWith('rules.')
+					? (row?.actions ?? []).map(
+							(action: { details?: object }) => action.details,
+						)
+					: [row?.payload]) {
+					if (typeof setting?.webhookUrl === 'string') {
+						try {
+							const url = new URL(setting.webhookUrl);
+							if (url.password) {
+								url.password = '***';
+								setting.webhookUrl = url.href;
+							}
+						} catch {
+							Reflect.deleteProperty(setting, 'webhookUrl');
+						}
+					}
+				}
+			}
+		}
+		return result;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
 		const reason =
@@ -126,8 +165,14 @@ export async function send(
 	}
 }
 
-function readCode(data: { code?: string; error?: { code?: string } } | null) {
-	return data?.code ?? data?.error?.code;
+function readCode(
+	data: {
+		code?: string;
+		error?: { code?: string };
+		violations?: { code?: string }[];
+	} | null,
+) {
+	return data?.code ?? data?.error?.code ?? data?.violations?.[0]?.code;
 }
 function reason(status: number) {
 	switch (status) {

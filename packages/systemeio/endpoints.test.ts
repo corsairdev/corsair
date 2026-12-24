@@ -143,3 +143,44 @@ it('preserves throttle metadata and warns about ambiguous mutations', async () =
 	await expect(call(w.id, w.args)).rejects.toThrow('Check the outcome');
 	expect(mock).toHaveBeenCalledTimes(2);
 });
+it('round trips template text and clears a contact field with null', async () => {
+	const bodyHtml =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	mock
+		.mockResolvedValueOnce(Response.json({ id: 23, content: { bodyHtml } }))
+		.mockResolvedValueOnce(Response.json({ id: 23 }))
+		.mockResolvedValueOnce(Response.json({ id: 41 }));
+	const draft = await app.systemeio.api.newsletters.get({ id: 23 });
+	await app.systemeio.api.newsletters.update({
+		id: draft.id,
+		body: { content: { bodyHtml: draft.content?.bodyHtml } },
+	});
+	expect(
+		JSON.parse(String(mock.mock.calls[1]?.[1]?.body)).content.bodyHtml,
+	).toBe(bodyHtml);
+	await app.systemeio.api.contacts.update({
+		id: 41,
+		body: { fields: [{ slug: 'phone_number', value: null }] },
+	});
+	expect(
+		JSON.parse(String(mock.mock.calls[2]?.[1]?.body)).fields[0].value,
+	).toBeNull();
+});
+it('hides receiver credentials without filtering customer fields', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			items: [
+				{
+					id: '12',
+					secret: 'private',
+					url: 'https://user:private@example.org/hook',
+				},
+			],
+		}),
+	);
+	const result = await app.systemeio.api.webhooks.list({});
+	expect(JSON.stringify(result)).not.toContain('private');
+	expect(
+		systemeioEndpointSchemas['contacts.list'].output.safeParse({}).success,
+	).toBe(false);
+});

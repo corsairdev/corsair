@@ -1,0 +1,183 @@
+---
+title: "systeme.io API: Enrollments"
+sidebarTitle: "Enrollments"
+description: "systeme.io API reference for Enrollments: 3 `systemeio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [systeme.io API reference](/plugins/systemeio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`enrollments.create`
+
+Enroll a contact and grant course access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.systemeio.api.enrollments.create({
+	courseId: 1,
+	body: { contactId: 1, accessType: 'partial_access' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contactId: number | string | null,
+  accessType: partial_access | full_access | dripping_content | partial_dripping_access | null,
+  modules?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `course` | `object \| null` | No | — |
+| `accessType` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  registeredAt?: string | null,
+  locale?: string | null,
+  sourceURL?: string | null,
+  unsubscribed?: boolean | null,
+  bounced?: boolean | null,
+  needsConfirmation?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="course full type">
+
+```text
+{
+  id?: number | string | null,
+  locale?: string | null,
+  path?: string | null,
+  active?: boolean | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`enrollments.delete`
+
+Remove the enrollment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.systemeio.api.enrollments.delete({ id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`enrollments.list`
+
+List enrollment records.
+
+**Risk:** `read`
+
+```ts
+await corsair.systemeio.api.enrollments.list({ limit: 10, startingAfter: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `course` | `string` | No | — |
+| `contact` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `startingAfter` | `number \| string` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  contact?: {
+    id?: number | string | null,
+    email?: string | null,
+    registeredAt?: string | null,
+    locale?: string | null,
+    sourceURL?: string | null,
+    unsubscribed?: boolean | null,
+    bounced?: boolean | null,
+    needsConfirmation?: boolean | null
+  } | null,
+  course?: {
+    id?: number | string | null,
+    locale?: string | null,
+    path?: string | null,
+    active?: boolean | null,
+    name?: string | null
+  } | null,
+  accessType?: string | null,
+  active?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
