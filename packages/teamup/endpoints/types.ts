@@ -13,19 +13,108 @@ const segment = identifier.refine(
 const numeric = z.union([z.number(), z.string()]);
 // A linked record comes as its ID, or in full when expand names it.
 const linked = z.looseObject({ id: identifier.nullish() });
-// A filter without a value could match everything.
-const chosen = (v: Record<string, unknown>) =>
+// A misspelled or empty filter could match everyone, so only the filters of the
+// matching list are taken, and each needs a value.
+const chosen = (v: object) =>
 	Object.keys(v).length > 0 &&
 	Object.values(v).every((x) =>
 		Array.isArray(x) ? x.length > 0 : x !== '' && x !== null && x !== undefined,
 	);
-// These act on every record the filter matches. An empty one could match them all, so it is refused.
-const filter = z
-	.record(z.string(), z.json())
+const eventFilter = z
+	.strictObject({
+		active_customer: z.number().int().optional(),
+		applicable_to_recurring_reservation: z.number().int().optional(),
+		category: z.array(z.number().int()).optional(),
+		ends_at_gte: z.string().nullable().optional(),
+		ends_at_lte: z.string().nullable().optional(),
+		ids: z.array(identifier).optional(),
+		instructors: z.number().int().optional(),
+		local_starts_at_gte: z.string().optional(),
+		local_starts_at_lte: z.string().optional(),
+		max_allowed_age: z.number().int().optional(),
+		min_allowed_age: z.number().int().optional(),
+		occupancy_status: z
+			.array(
+				z.enum([
+					'full',
+					'has_registrations',
+					'has_waitlist',
+					'empty',
+					'not_full',
+				]),
+			)
+			.optional(),
+		offering_types: z.array(z.number().int()).optional(),
+		registration_timelines: z.array(z.number().int()).optional(),
+		start_gte: z.string().optional(),
+		start_lte: z.string().optional(),
+		starts_at_gte: z.string().optional(),
+		starts_at_lte: z.string().optional(),
+		status: z.array(z.enum(['active', 'cancelled'])).optional(),
+		venues: z.array(z.number().int()).optional(),
+	})
 	.refine(
 		chosen,
 		'Give at least one filter, such as ids, and leave out empty ones',
 	);
+const customerFilter = z
+	.strictObject({
+		active_memberships: z.array(z.number().int()).optional(),
+		age_gte: z.number().optional(),
+		age_lte: z.number().optional(),
+		autocomplete: z.string().optional(),
+		barcode: z.string().optional(),
+		broadcast_message_non_recipients: z.number().optional(),
+		broadcast_message_recipients: z.number().optional(),
+		can_delete: z.boolean().optional(),
+		deleted: z.boolean().optional(),
+		family: z.number().optional(),
+		ids: z.array(identifier).optional(),
+		query: z.string().optional(),
+		status: z.array(z.string()).optional(),
+	})
+	.refine(
+		chosen,
+		'Give at least one filter, such as ids, and leave out empty ones',
+	);
+const membershipFilter = z
+	.strictObject({
+		active_hold_end_date_gte: z.string().optional(),
+		active_hold_end_date_lte: z.string().optional(),
+		active_hold_start_date_gte: z.string().optional(),
+		active_hold_start_date_lte: z.string().optional(),
+		customer: z.array(z.number().int()).optional(),
+		expiration_date_gte: z.string().optional(),
+		expiration_date_lte: z.string().optional(),
+		has_active_hold: z.boolean().optional(),
+		has_expiration_date: z.boolean().optional(),
+		ids: z.array(identifier).optional(),
+		membership: z.array(z.number().int()).optional(),
+		membership_type: z
+			.array(z.enum(['pack', 'recurring', 'prepaid']))
+			.optional(),
+		owned_or_shared_with_customer: z.number().optional(),
+		owned_or_shared_with_family: z.number().optional(),
+		start_date_gte: z.string().optional(),
+		start_date_lte: z.string().optional(),
+		status: z
+			.array(z.enum(['active', 'hold', 'complete', 'cancelled']))
+			.optional(),
+	})
+	.refine(
+		chosen,
+		'Give at least one filter, such as ids, and leave out empty ones',
+	);
+const paging = [
+	'offset',
+	'limit',
+	'id_gt',
+	'page',
+	'page_size',
+	'sort',
+	'format',
+	'columns',
+];
 const outAttendanceRead = z.looseObject({
 	id: reference.nullish(),
 	object: z.json().nullish(),
@@ -7498,7 +7587,7 @@ const customerMembershipsPauseInput = z.strictObject({
 	body: z
 		.strictObject({
 			customermembership_ids: z.array(identifier).optional(),
-			customer_memberships: z.record(z.string(), z.json()).optional(),
+			customer_memberships: membershipFilter.optional(),
 			hold_type: z.enum(['open_ended', 'finite']),
 			start_date: z.string(),
 			end_date: z.string().optional(),
@@ -7507,10 +7596,8 @@ const customerMembershipsPauseInput = z.strictObject({
 		})
 		.refine(
 			(v) =>
-				Boolean(
-					v.customermembership_ids?.length ||
-						(v.customer_memberships && chosen(v.customer_memberships)),
-				),
+				v.customer_memberships !== undefined ||
+				Boolean(v.customermembership_ids?.length),
 			{ message: 'Choose the memberships', path: ['customermembership_ids'] },
 		),
 });
@@ -7519,7 +7606,7 @@ const customerMembershipsUpdatePausesInput = z.strictObject({
 	body: z
 		.strictObject({
 			customermembership_ids: z.array(identifier).optional(),
-			customer_memberships: z.record(z.string(), z.json()).optional(),
+			customer_memberships: membershipFilter.optional(),
 			start_date: z.string().optional(),
 			end_date: z.string().optional(),
 			days_to_add: z.number().int().optional(),
@@ -7528,10 +7615,8 @@ const customerMembershipsUpdatePausesInput = z.strictObject({
 		})
 		.refine(
 			(v) =>
-				Boolean(
-					v.customermembership_ids?.length ||
-						(v.customer_memberships && chosen(v.customer_memberships)),
-				),
+				v.customer_memberships !== undefined ||
+				Boolean(v.customermembership_ids?.length),
 			{ message: 'Choose the memberships', path: ['customermembership_ids'] },
 		),
 });
@@ -7541,14 +7626,12 @@ const customerMembershipsExtendInput = z.strictObject({
 		.strictObject({
 			customermembership_ids: z.array(identifier).optional(),
 			days: z.number().int(),
-			customer_memberships: z.record(z.string(), z.json()).optional(),
+			customer_memberships: membershipFilter.optional(),
 		})
 		.refine(
 			(v) =>
-				Boolean(
-					v.customermembership_ids?.length ||
-						(v.customer_memberships && chosen(v.customer_memberships)),
-				),
+				v.customer_memberships !== undefined ||
+				Boolean(v.customermembership_ids?.length),
 			{ message: 'Choose the memberships', path: ['customermembership_ids'] },
 		),
 });
@@ -7583,7 +7666,7 @@ const customersUpdateInput = z.strictObject({
 	expand: z.array(z.string()).optional(),
 	fields: z.array(z.string()).optional(),
 	id: segment,
-	body: z.looseObject({
+	body: z.strictObject({
 		first_name: z.string().optional(),
 		last_name: z.string().optional(),
 		email: z.string().optional(),
@@ -7621,7 +7704,7 @@ const customersDeleteManyInput = z.strictObject({
 	expand: z.array(z.string()).optional(),
 	fields: z.array(z.string()).optional(),
 	body: z.strictObject({
-		customers: filter,
+		customers: customerFilter,
 		cancel_active_memberships: z.boolean().optional(),
 		cancel_pending_payments: z.boolean().optional(),
 	}),
@@ -7785,18 +7868,10 @@ const customersResendInvitesInput = z.strictObject({
 		})
 		.refine(
 			(v) =>
-				Object.keys(v).some(
-					(k) =>
-						![
-							'offset',
-							'limit',
-							'id_gt',
-							'page',
-							'page_size',
-							'sort',
-							'format',
-							'columns',
-						].includes(k),
+				chosen(
+					Object.fromEntries(
+						Object.entries(v).filter(([k]) => !paging.includes(k)),
+					),
 				),
 			{ message: 'Choose the customers', path: ['ids'] },
 		),
@@ -7843,13 +7918,13 @@ const eventsCancelInput = z.strictObject({
 	provider_id: segment.optional(),
 	expand: z.array(z.string()).optional(),
 	fields: z.array(z.string()).optional(),
-	body: z.strictObject({ events: filter }),
+	body: z.strictObject({ events: eventFilter }),
 });
 const eventsReinstateInput = z.strictObject({
 	provider_id: segment.optional(),
 	expand: z.array(z.string()).optional(),
 	fields: z.array(z.string()).optional(),
-	body: z.strictObject({ events: filter }),
+	body: z.strictObject({ events: eventFilter }),
 });
 const eventsSaveByExternalIdInput = z.strictObject({
 	provider_id: segment.optional(),

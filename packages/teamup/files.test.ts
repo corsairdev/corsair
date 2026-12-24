@@ -120,10 +120,10 @@ it('returns customer text and field names as TeamUp sent them', async () => {
 
 type Tenant = {
 	keys: {
-		issue_new_dek: () => Promise<unknown>;
-		set_api_key: (key: string) => Promise<unknown>;
+		issue_new_dek: () => Promise<string>;
+		set_api_key: (key: string) => Promise<void>;
 	};
-	api: { businesses: { list: (args: object) => Promise<unknown> } };
+	api: { businesses: { list: (args: object) => Promise<object> } };
 };
 describe('M2M token', () => {
 	const used = (spy: ReturnType<typeof mock>) =>

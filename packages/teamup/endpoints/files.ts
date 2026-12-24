@@ -87,9 +87,9 @@ export const uploadImage: CorsairEndpoint<
 	const output = uploadOutput.safeParse(raw);
 	if (!output.success)
 		throw new Error(
-			'Invalid or empty TeamUp ' +
+			'TeamUp accepted ' +
 				name +
-				' response. Check the outcome before retrying.',
+				', but its reply was unexpected. Check the outcome before retrying.',
 		);
 	return output.data;
 };

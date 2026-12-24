@@ -45,9 +45,10 @@ function operation<K extends Id>(
 			!Object.keys(raw).length;
 		if (!output.success || empty)
 			throw new Error(
-				'Invalid or empty TeamUp ' +
-					id +
-					' response at ' +
+				(routes[id].riskLevel === 'read'
+					? 'Invalid or empty TeamUp ' + id + ' response at '
+					: // The change is made by now. Only the reply is not what the reference shows.
+						'TeamUp accepted ' + id + ', but its reply was unexpected at ') +
 					place(output.error?.issues[0]) +
 					'.' +
 					(routes[id].riskLevel === 'read'

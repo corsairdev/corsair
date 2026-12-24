@@ -3,9 +3,11 @@ import { ApiError } from 'corsair/http';
 import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
 
+// What a caller or the vendor sent, before a schema has checked it.
+export type Unchecked = unknown;
 type Id = keyof typeof routes;
 // Each operation has its own input, checked by its schema before it gets here.
-type Fields = Record<string, unknown>;
+type Fields = Record<string, Unchecked>;
 const MAX_REPLY = 32 * 1024 * 1024;
 
 function retryAfter(headers: Headers) {
@@ -18,7 +20,7 @@ function retryAfter(headers: Headers) {
 }
 
 // Only a short fixed code goes into an error. Messages can repeat customer data.
-function shortCode(value: unknown, key: string) {
+function shortCode(value: Unchecked, key: string) {
 	return (typeof value === 'string' || typeof value === 'number') &&
 		/^[A-Za-z0-9_.:-]{1,96}$/.test(String(value)) &&
 		!String(value).includes(key)
@@ -37,7 +39,7 @@ const reasons: Record<number, string> = {
 };
 
 // The error body is untrusted JSON, so every step is checked.
-function errorCode(value: unknown): unknown {
+function errorCode(value: Unchecked): Unchecked {
 	if (!value || typeof value !== 'object') return;
 	if ('error' in value) {
 		if (value.error && typeof value.error === 'object')
@@ -49,10 +51,10 @@ function errorCode(value: unknown): unknown {
 
 // Which fields were refused. Their names come from the reference. The messages
 // beside them can repeat customer data, so they stay out.
-function refusedFields(value: unknown) {
+function refusedFields(value: Unchecked) {
 	if (!value || typeof value !== 'object') return '';
 	const inner = 'error' in value ? value.error : undefined;
-	const all: Record<string, unknown> = {
+	const all: Record<string, Unchecked> = {
 		...value,
 		...(inner && typeof inner === 'object' ? inner : {}),
 	};
@@ -80,6 +82,19 @@ const hints: [RegExp, string][] = [
 const hint = (value: unknown) =>
 	hints.find(([pattern]) => pattern.test(JSON.stringify(value) ?? ''))?.[1];
 
+// A 200 can still hold a refusal.
+function saysNo(value: Unchecked) {
+	if (!value || typeof value !== 'object') return false;
+	return (
+		('success' in value && value.success === false) ||
+		('error' in value && Boolean(value.error)) ||
+		('errors' in value &&
+			(Array.isArray(value.errors)
+				? value.errors.length > 0
+				: Boolean(value.errors)))
+	);
+}
+
 async function readBody(response: Response) {
 	const reader = response.body?.getReader();
 	if (!reader) return Buffer.alloc(0);
@@ -104,7 +119,7 @@ export async function send(
 	args: Fields,
 	route: Route,
 	// The reply's shape depends on the operation, which checks it.
-): Promise<unknown> {
+): Promise<Unchecked> {
 	if (!key || /[^!-~]/.test(key))
 		throw new AuthMissingError('teamup', 'access_token');
 	const url = new URL(
@@ -172,7 +187,7 @@ export async function send(
 				warning,
 		);
 	const text = route.binary && response.ok ? '' : bytes.toString('utf8');
-	let value: unknown = null;
+	let value: Unchecked = null;
 	let malformed = false;
 	try {
 		if (route.binary && response.ok) value = bytes;
@@ -203,15 +218,24 @@ export async function send(
 	}
 	if (malformed)
 		throw new Error(
-			'TeamUp ' + id + ' returned an unreadable reply.' + warning,
+			route.riskLevel === 'read'
+				? 'TeamUp ' + id + ' returned an unreadable reply.'
+				: 'TeamUp accepted ' +
+						id +
+						", but its reply couldn't be read." +
+						warning,
 		);
+	if (route.empty) {
+		if (saysNo(value)) throw new Error('TeamUp refused ' + id + '.' + warning);
+		return null;
+	}
 	if (
 		(id === 'kisi.getConfig' || id === 'kisi.setKey') &&
 		value &&
 		typeof value === 'object'
 	) {
 		// The reply repeats the door system's API key.
-		const { api_key: _, ...rest } = value as Record<string, unknown>;
+		const { api_key: _, ...rest } = value as Record<string, Unchecked>;
 		return rest;
 	}
 	return value;

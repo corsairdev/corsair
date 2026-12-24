@@ -27,8 +27,8 @@ pnpm add @corsair-dev/teamup
 | `availabilitySchedules.list` | `teamup.api.availabilitySchedules.list` | `read` | List availability schedules. |
 | `availabilitySchedules.listOverrides` | `teamup.api.availabilitySchedules.listOverrides` | `read` | List the dates when an availability schedule has other hours. |
 | `availabilitySchedules.removeOffering` | `teamup.api.availabilitySchedules.removeOffering` | `destructive` | Stop offering a service in an availability schedule. |
-| `availabilitySchedules.setOverrides` | `teamup.api.availabilitySchedules.setOverrides` | `write` | Set other hours for some dates of an availability schedule. |
-| `availabilitySchedules.update` | `teamup.api.availabilitySchedules.update` | `write` | Change an availability schedule. |
+| `availabilitySchedules.setOverrides` | `teamup.api.availabilitySchedules.setOverrides` | `destructive` | Set other hours for some dates of an availability schedule. Customers book in them. |
+| `availabilitySchedules.update` | `teamup.api.availabilitySchedules.update` | `destructive` | Change an availability schedule. The hours you send replace the saved ones, and customers book in them. |
 | `bookings.checkOptions` | `teamup.api.bookings.checkOptions` | `read` | Find out how a customer can book or buy something: with a membership, by paying, or not at all. |
 | `broadcasts.create` | `teamup.api.broadcasts.create` | `write` | Save a text or email to many customers without sending it. Check who gets it with broadcasts.previewRecipients, then use broadcasts.send. |
 | `broadcasts.createAndSend` | `teamup.api.broadcasts.createAndSend` | `destructive` | Send a text or email to many customers right away. |
@@ -126,7 +126,7 @@ pnpm add @corsair-dev/teamup
 | `customers.resendInvite` | `teamup.api.customers.resendInvite` | `destructive` | Email a customer their invitation again. |
 | `customers.resendInvites` | `teamup.api.customers.resendInvites` | `destructive` | Email many customers their invitation again, by ID or by filter. This runs in the background. |
 | `customers.sendMissingForms` | `teamup.api.customers.sendMissingForms` | `destructive` | Email a customer the list of forms and waivers they still have to complete. |
-| `customers.update` | `teamup.api.customers.update` | `write` | Edit a customer. Fields left out keep their values. The account's automations may message the customer. |
+| `customers.update` | `teamup.api.customers.update` | `write` | Edit a customer. Fields left out keep their values. is_opted_into_broadcast_messages records whether the customer agreed to marketing messages. The account's automations may message the customer. |
 | `discountCodes.activateAll` | `teamup.api.discountCodes.activateAll` | `destructive` | Turn on every discount code that is off. |
 | `discountCodes.create` | `teamup.api.discountCodes.create` | `destructive` | Add a discount code. Customers can use it right away. |
 | `discountCodes.deactivateAll` | `teamup.api.discountCodes.deactivateAll` | `destructive` | Turn off every discount code. |
@@ -141,7 +141,7 @@ pnpm add @corsair-dev/teamup
 | `discountRules.update` | `teamup.api.discountRules.update` | `destructive` | Change a rule for what a discount code covers. |
 | `events.cancel` | `teamup.api.events.cancel` | `destructive` | Cancel every class that matches a filter, such as a list of ids or dates. Customers who booked can be told. Check the filter with events.list first. |
 | `events.confirmAttendance` | `teamup.api.events.confirmAttendance` | `write` | Mark a customer as present in a class. |
-| `events.create` | `teamup.api.events.create` | `write` | Add a class or appointment. Customers can book it. |
+| `events.create` | `teamup.api.events.create` | `destructive` | Add a class or appointment. Customers can book it. |
 | `events.get` | `teamup.api.events.get` | `read` | Read one class or appointment. |
 | `events.getDeadlines` | `teamup.api.events.getDeadlines` | `read` | Read until when customers can book or cancel a class. |
 | `events.list` | `teamup.api.events.list` | `read` | List classes and appointments. |
@@ -238,7 +238,7 @@ pnpm add @corsair-dev/teamup
 | `payRates.create` | `teamup.api.payRates.create` | `write` | Add an instructor pay rate. |
 | `payRates.get` | `teamup.api.payRates.get` | `read` | Read one instructor pay rate. |
 | `payRates.list` | `teamup.api.payRates.list` | `read` | List instructor pay rates. |
-| `payRates.update` | `teamup.api.payRates.update` | `write` | Change an instructor pay rate. |
+| `payRates.update` | `teamup.api.payRates.update` | `destructive` | Change an instructor pay rate. It can only be archived or brought back. |
 | `penaltyMessages.create` | `teamup.api.penaltyMessages.create` | `destructive` | Add an email that customers get about late cancels and no-shows. |
 | `penaltyMessages.delete` | `teamup.api.penaltyMessages.delete` | `destructive` | Delete an email about late cancels and no-shows. |
 | `penaltyMessages.get` | `teamup.api.penaltyMessages.get` | `read` | Read one email about late cancels and no-shows. |
@@ -300,7 +300,7 @@ pnpm add @corsair-dev/teamup
 | `rooms.get` | `teamup.api.rooms.get` | `read` | Read one room. |
 | `rooms.list` | `teamup.api.rooms.list` | `read` | List rooms. |
 | `rooms.reorder` | `teamup.api.rooms.reorder` | `write` | Change the order of the rooms in a venue. |
-| `rooms.update` | `teamup.api.rooms.update` | `write` | Change a room. |
+| `rooms.update` | `teamup.api.rooms.update` | `destructive` | Change a room. It can be archived. |
 | `segments.create` | `teamup.api.segments.create` | `write` | Add a customer segment. |
 | `segments.delete` | `teamup.api.segments.delete` | `destructive` | Delete a customer segment. |
 | `segments.get` | `teamup.api.segments.get` | `read` | Read one customer segment. |

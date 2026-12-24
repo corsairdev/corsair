@@ -15,6 +15,8 @@ export type Route = {
 	host?: string;
 	/** Media type of a reply that is not JSON. It comes back as text. */
 	accept?: string;
+	/** The reply says nothing beyond success. The operation returns null. */
+	empty?: true;
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -92,8 +94,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/availability_schedules/{id}',
 		query: [],
-		riskLevel: 'write',
-		description: 'Change an availability schedule.',
+		riskLevel: 'destructive',
+		description:
+			'Change an availability schedule. The hours you send replace the saved ones, and customers book in them.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 	},
 	'availabilitySchedules.delete': {
@@ -103,6 +106,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete an availability schedule.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
+		empty: true,
 	},
 	'closures.list': {
 		method: 'GET',
@@ -128,6 +132,7 @@ export const routes = {
 		description: 'Delete a closure.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'checkouts.list': {
 		method: 'GET',
@@ -164,6 +169,7 @@ export const routes = {
 		description: 'Delete a checkout.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'content.list': {
 		method: 'GET',
@@ -377,6 +383,7 @@ export const routes = {
 		description: 'Delete a customer segment.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'interactions.list': {
 		method: 'GET',
@@ -441,6 +448,7 @@ export const routes = {
 		description: 'Delete a lead form.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'leadSources.list': {
 		method: 'GET',
@@ -565,6 +573,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a step of an automation.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
+		empty: true,
 	},
 	'workflows.list': {
 		method: 'GET',
@@ -674,6 +683,7 @@ export const routes = {
 		description: 'Delete a customer field. Its saved answers go too.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'formSubmissions.list': {
 		method: 'GET',
@@ -758,6 +768,7 @@ export const routes = {
 		description: 'Delete a customer form.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'customerIssues.list': {
 		method: 'GET',
@@ -917,6 +928,7 @@ export const routes = {
 		description: 'Delete a rule for what a discount code covers.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'discountGroups.list': {
 		method: 'GET',
@@ -1019,7 +1031,7 @@ export const routes = {
 		method: 'POST',
 		path: '/events',
 		query: ['expand', 'fields'],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add a class or appointment. Customers can book it.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
@@ -1058,6 +1070,7 @@ export const routes = {
 		description:
 			'Delete a linked calendar account. TeamUp stops syncing with it.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
+		empty: true,
 	},
 	'calendarSync.list': {
 		method: 'GET',
@@ -1103,6 +1116,7 @@ export const routes = {
 		description: 'Delete a calendar sync setting.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'giftCards.get': {
 		method: 'GET',
@@ -1144,8 +1158,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/instructor_pay_rates/{id}',
 		query: ['expand', 'fields'],
-		riskLevel: 'write',
-		description: 'Change an instructor pay rate.',
+		riskLevel: 'destructive',
+		description:
+			'Change an instructor pay rate. It can only be archived or brought back.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
 	},
@@ -1240,6 +1255,7 @@ export const routes = {
 		description: 'Delete a link between a venue and a Wellhub gym.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'invoices.list': {
 		method: 'GET',
@@ -1302,6 +1318,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a membership category.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
+		empty: true,
 	},
 	'paymentPlans.list': {
 		method: 'GET',
@@ -1708,6 +1725,7 @@ export const routes = {
 		description: 'Delete a shop order item.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'storeOrders.list': {
 		method: 'GET',
@@ -1762,6 +1780,7 @@ export const routes = {
 		description: 'Delete a product attribute, such as size.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'storeVariants.list': {
 		method: 'GET',
@@ -1817,6 +1836,7 @@ export const routes = {
 		description: 'Delete a product variant.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'storeProducts.list': {
 		method: 'GET',
@@ -1873,6 +1893,7 @@ export const routes = {
 		description: 'Delete a shop product.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'rooms.list': {
 		method: 'GET',
@@ -1905,8 +1926,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/venue_rooms/{id}',
 		query: ['expand', 'fields'],
-		riskLevel: 'write',
-		description: 'Change a room.',
+		riskLevel: 'destructive',
+		description: 'Change a room. It can be archived.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
 	},
@@ -2061,6 +2082,7 @@ export const routes = {
 		description: 'Delete a webhook.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'joiningFees.list': {
 		method: 'GET',
@@ -2132,6 +2154,7 @@ export const routes = {
 		description:
 			'Set which services each availability schedule offers. Customers see the change when they book.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
+		empty: true,
 	},
 	'availabilitySchedules.removeOffering': {
 		method: 'DELETE',
@@ -2154,9 +2177,11 @@ export const routes = {
 		method: 'PATCH',
 		path: '/availability_schedules/{id}/overrides',
 		query: [],
-		riskLevel: 'write',
-		description: 'Set other hours for some dates of an availability schedule.',
+		riskLevel: 'destructive',
+		description:
+			'Set other hours for some dates of an availability schedule. Customers book in them.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
+		empty: true,
 	},
 	'availabilitySchedules.deleteOverrides': {
 		method: 'DELETE',
@@ -2165,6 +2190,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete the special hours of an availability schedule.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
+		empty: true,
 	},
 	'bulkActions.get': {
 		method: 'GET',
@@ -2243,6 +2269,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Remove an item from a checkout.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
+		empty: true,
 	},
 	'checkouts.setItemPrice': {
 		method: 'POST',
@@ -2380,6 +2407,7 @@ export const routes = {
 		description: 'Delete an email about late cancels and no-shows.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'formReminders.get': {
 		method: 'GET',
@@ -2470,6 +2498,7 @@ export const routes = {
 		description: 'Delete a push reminder.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
+		empty: true,
 	},
 	'crmSettings.get': {
 		method: 'GET',
@@ -2520,6 +2549,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Email a form to a customer to fill in.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
+		empty: true,
 	},
 	'forms.reorder': {
 		method: 'PATCH',
@@ -2663,7 +2693,7 @@ export const routes = {
 		query: ['expand', 'fields'],
 		riskLevel: 'write',
 		description:
-			"Edit a customer. Fields left out keep their values. The account's automations may message the customer.",
+			"Edit a customer. Fields left out keep their values. is_opted_into_broadcast_messages records whether the customer agreed to marketing messages. The account's automations may message the customer.",
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
 		lists: 'csv',
 	},
@@ -3042,6 +3072,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Let the families of members use this membership too.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
+		empty: true,
 	},
 	'memberships.reorder': {
 		method: 'PATCH',
@@ -3058,6 +3089,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change the order of services.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
+		empty: true,
 	},
 	'businesses.getAccountStatus': {
 		method: 'GET',
@@ -3209,6 +3241,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Change the order of the rooms in a venue.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
+		empty: true,
 	},
 	'venues.getBlockedTimes': {
 		method: 'GET',
@@ -3261,6 +3294,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Email a waiver to a customer to sign.',
 		headers: { 'TeamUp-Provider-ID': 'provider_id' },
+		empty: true,
 	},
 	'waivers.reorder': {
 		method: 'PATCH',
