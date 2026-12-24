@@ -1,0 +1,284 @@
+---
+title: "Buildium API: Administration"
+sidebarTitle: "Administration"
+description: "Buildium API reference for Administration: 7 `buildium.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Buildium API reference](/plugins/buildium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAccountingLockPeriodSettings
+
+`administration.getAccountingLockPeriodSettings`
+
+Retrieve accounting lock periods
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.administration.getAccountingLockPeriodSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Global` | `object \| null` | No | — |
+| `Overrides` | `JsonValue[] \| null` | No | — |
+| `FinancialAdministratorUserIds` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Global full type">
+
+```text
+{
+  LockDate?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGlobalPartialPaymentSettings
+
+`administration.getGlobalPartialPaymentSettings`
+
+Retrieve the partial payment settings for residents
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.administration.getGlobalPartialPaymentSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequirePaymentsInFull` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getUser
+
+`administration.getUser`
+
+Retrieve a user
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.administration.getUser({ userId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `UserTypes` | `JsonValue[] \| null` | No | — |
+| `IsActive` | `boolean \| number \| string \| null` | No | — |
+| `LastLogin` | `number \| string \| boolean \| null` | No | — |
+| `FirstName` | `number \| string \| boolean \| null` | No | — |
+| `LastName` | `number \| string \| boolean \| null` | No | — |
+| `CompanyName` | `number \| string \| boolean \| null` | No | — |
+| `Email` | `number \| string \| boolean \| null` | No | — |
+| `AlternateEmail` | `number \| string \| boolean \| null` | No | — |
+| `PhoneNumbers` | `JsonValue[] \| null` | No | — |
+| `UserRole` | `object \| null` | No | — |
+| `IsCompany` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="UserRole full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  Name?: JsonValue | null,
+  Description?: JsonValue | null,
+  NumberOfUsers?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUserRole
+
+`administration.getUserRole`
+
+Retrieve a user role
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.administration.getUserRole({ userRoleId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userRoleId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `number \| string \| boolean \| null` | No | — |
+| `Description` | `number \| string \| boolean \| null` | No | — |
+| `NumberOfUsers` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listUserRoles
+
+`administration.listUserRoles`
+
+Retrieve all user roles
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.administration.listUserRoles({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## listUsers
+
+`administration.listUsers`
+
+Retrieve all users
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.administration.listUsers({
+	roleids: [12],
+	usertypes: ['Staff'],
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleids` | `number[]` | No | — |
+| `usertypes` | `string[]` | No | — |
+| `status` | `string` | No | — |
+| `name` | `string` | No | — |
+| `email` | `string` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## patchGlobalPartialPaymentSettings
+
+`administration.patchGlobalPartialPaymentSettings`
+
+Update the partial payment settings for residents. Supply an ordered JSON Patch array.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.administration.patchGlobalPartialPaymentSettings({
+	body: [{ op: 'replace', path: '/RequirePaymentsInFull', value: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: add | remove | replace | test | move | copy,
+  path: string,
+  from?: string,
+  value?: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequirePaymentsInFull` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
