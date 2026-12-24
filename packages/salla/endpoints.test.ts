@@ -151,6 +151,18 @@ it('reports the status, code and wait of a throttled read', async () => {
 		headersRetryAfterMs: 4000,
 	});
 });
+it('names the refused fields and keeps their messages out', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{ error: { fields: { 'items.4.name': ['private'], 'a b': [] } } },
+			{ status: 422 },
+		),
+	);
+	const { message } = await refusal(byRisk('destructive'));
+	expect(message).toContain('Fields: items.4.name.');
+	expect(message).not.toContain('private');
+});
+
 it('never retries a throttled write and warns after an uncertain one', async () => {
 	const c = byRisk('destructive');
 	mock()

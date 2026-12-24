@@ -136,7 +136,7 @@ it.each(['managed', 'oauth_2'] as const)(
 									id: 1,
 									name: 'Acme',
 									entity: 'person',
-									email: 'Email',
+									email: 'sam@example.org',
 									avatar: 'Avatar',
 									plan: 'basic',
 									type: 'demo',

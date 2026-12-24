@@ -1,7 +1,7 @@
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { salla } from './index';
-import { webhookContract } from './webhooks';
+import { webhookContract, webhookSchemas } from './webhooks';
 
 // Salla's published customer.login example. The signature was made outside this package
 // with Python's hmac module, in the format of Salla's Node and PHP samples.
@@ -59,6 +59,11 @@ it('gives a hook IDs and no customer details', async () => {
 		createdAt: 'Tue Jan 25 2022 12:36:49 GMT+0300',
 		resourceId: 225167971,
 	});
+	const { payload } = before.mock.calls[0]![1];
+	expect(payload).toEqual(JSON.parse(rawBody));
+	expect(webhookSchemas['customers.login'].payload.parse(payload)).toEqual(
+		payload,
+	);
 	await processWebhook(client, headers, rawBody + ' ');
 	expect(before).toHaveBeenCalledTimes(1);
 	expect(after).toHaveBeenCalledTimes(1);
