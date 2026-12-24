@@ -254,7 +254,7 @@ export const routes = {
 		path: '/orders/batch-add-to-order',
 		riskLevel: 'destructive',
 		description:
-			"Charge products to many orders in bulk, using each buyer's saved payment method. Every product is charged to every order. Send product_ids or items, not both. Accepted, not finished: read each result with orders.getBatch.",
+			"Charge products to many orders in bulk, using each buyer's saved payment method. Every product is charged to every order. Send product_ids or items, not both. Accepted, not finished: follow it with orders.getBatch.",
 		query: [],
 	},
 	'orders.getBatch': {
@@ -262,7 +262,7 @@ export const routes = {
 		path: '/orders/batch-add-to-order/{batchId}',
 		riskLevel: 'read',
 		description:
-			'Get the progress and per-charge results of orders.batchAddProducts. It is complete once processed equals total.',
+			'Get the totals of orders.batchAddProducts and up to 1000 failed charges. It is complete once processed equals total.',
 		query: [],
 	},
 	'prices.list': {

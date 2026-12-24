@@ -32,6 +32,11 @@ function call(id: string, args: unknown) {
 	const [group = '', verb = ''] = id.split('.');
 	return api[group]![verb]!(args);
 }
+// Any JSON the vendor documents.
+const vendorReply = (data: unknown, status = 200) =>
+	data === null
+		? new Response(null, { status })
+		: Response.json(data, { status });
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
 	mock.mockReset().mockRejectedValue(new Error('offline'));
@@ -45,11 +50,7 @@ const change = wire.find((c) => c.risk === 'destructive')!;
 
 describe('requests and replies', () => {
 	it.each(wire)('$id sends $method $path', async (c) => {
-		mock.mockResolvedValueOnce(
-			c.response === null
-				? new Response(null, { status: c.status })
-				: Response.json(c.response, { status: c.status }),
-		);
+		mock.mockResolvedValueOnce(vendorReply(c.response, c.status));
 		expect(await call(c.id, c.args)).toEqual(c.response);
 		expect(mock).toHaveBeenCalledTimes(1);
 		const [target, init] = mock.mock.calls[0]!;
@@ -128,12 +129,25 @@ describe('errors', () => {
 		expect(String(failure)).not.toContain('alex@example.org');
 	});
 
+	it('keeps the status when the text of an error breaks off', async () => {
+		const broken = new ReadableStream({
+			start: (stream) => stream.error(new Error('cut off')),
+		});
+		mock.mockResolvedValueOnce(
+			new Response(broken, { status: 429, headers: { 'Retry-After': '75' } }),
+		);
+		await expect(call(read.id, read.args)).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 75_000,
+		});
+	});
+
 	it('retries a throttled read, not a change', async () => {
 		mock
 			.mockResolvedValueOnce(
 				new Response('', { status: 429, headers: { 'Retry-After': '0' } }),
 			)
-			.mockResolvedValueOnce(Response.json(read.response));
+			.mockResolvedValueOnce(vendorReply(read.response));
 		expect(await call(read.id, read.args)).toEqual(read.response);
 		mock
 			.mockReset()

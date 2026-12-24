@@ -79,11 +79,13 @@ export async function send(
 ): Promise<unknown> {
 	const route: Route = routes[id];
 	const rest = { ...args };
+
 	const path = route.path.replace(/\{(\w+)\}/g, (_, name: string) => {
 		const value = String(rest[name]);
 		delete rest[name];
 		return encodeURIComponent(value);
 	});
+	Object.assign(rest, route.fixed);
 	const url = new URL(BASE_URL + path);
 	for (const name of route.query) {
 		const value = rest[name];
@@ -93,7 +95,6 @@ export async function send(
 		for (const item of route.csv?.includes(name) ? [items.join(',')] : items)
 			url.searchParams.append(name, String(item));
 	}
-	Object.assign(rest, route.fixed);
 	const headers: Record<string, string> = {
 		Accept: 'application/json',
 		'sc-api': key,
@@ -113,7 +114,9 @@ export async function send(
 			redirect: 'error',
 			signal: AbortSignal.timeout(60_000),
 		});
-		const text = await readText(response);
+		const read = readText(response);
+		// An error keeps its status even when its text can't be read.
+		const text = await (response.ok ? read : read.catch(() => ''));
 		if (!response.ok)
 			throw new ApiError(
 				{ method: route.method, url: id },

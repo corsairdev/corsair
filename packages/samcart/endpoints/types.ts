@@ -2379,7 +2379,7 @@ export const samcartEndpointInputSchemas = {
 		breakdown: z
 			.enum(['product', 'variant', 'price'])
 			.describe(
-				'product (the default) returns one row per product, variant one row per product and variant, and price one row per product, variant and price. Not case-sensitive.',
+				'product (the default) returns one row per product, variant one row per product and variant, and price one row per product, variant and price.',
 			)
 			.optional(),
 		product_id: identifier
@@ -3220,7 +3220,16 @@ export const samcartEndpointOutputSchemas = {
 	'orders.get': OrderDetail,
 	'orders.updateCustomFields': OrderDetail,
 	'orders.addProduct': AddToOrderConfirmation,
-	'orders.batchAddProducts': AddToOrderBatchStatus,
+	'orders.batchAddProducts': z.looseObject({
+		batch_id: value,
+		status: z.string().nullish(),
+		total: numeric.nullish(),
+		processed: numeric.nullish(),
+		succeeded: numeric.nullish(),
+		failed: numeric.nullish(),
+		failures: z.array(AddToOrderBatchFailure).nullish(),
+		failures_truncated: z.boolean().nullish(),
+	}),
 	'orders.getBatch': AddToOrderBatchStatus,
 	'prices.list': z.looseObject({
 		data: z.array(Price),
