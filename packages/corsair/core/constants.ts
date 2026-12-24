@@ -604,6 +604,7 @@ export const BaseProviders = [
 	'formstackdocuments',
 	'fortnox',
 	'foursquare',
+	'fourthwall',
 	'frameio',
 	'fraudlabspro',
 	'fred',
@@ -2388,6 +2389,7 @@ export const ProviderDisplayNames = {
 	formstackdocuments: 'Formstack Documents',
 	fortnox: 'Fortnox',
 	foursquare: 'Foursquare',
+	fourthwall: 'Fourthwall',
 	frameio: 'Frame.io',
 	fraudlabspro: 'FraudLabs Pro',
 	fred: 'FRED',
@@ -4179,6 +4181,7 @@ export type AllProviders =
 	| 'formstackdocuments'
 	| 'fortnox'
 	| 'foursquare'
+	| 'fourthwall'
 	| 'frameio'
 	| 'fraudlabspro'
 	| 'fred'
