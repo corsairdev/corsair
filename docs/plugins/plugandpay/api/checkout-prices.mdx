@@ -1,0 +1,582 @@
+---
+title: "Plug&Pay API: Checkout Prices"
+sidebarTitle: "Checkout Prices"
+description: "Plug&Pay API reference for Checkout Prices: 8 `plugandpay.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plug&Pay API reference](/plugins/plugandpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checkoutPrices.create`
+
+Add a price to a checkout. It wins over the product's prices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.checkoutPrices.create({
+	checkout_id: 55,
+	regular: { amount: '100.00' },
+	interval: 'monthly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_id` | `string \| number` | Yes | — |
+| `first` | `object` | No | This determined the price of the first order. Only possible if product type is `subscription`. Set to `null` to stop using `first`. |
+| `interval` | `monthly \| yearly \| quarterly` | No | Required if product type is Subscription |
+| `is_suggested` | `boolean` | No | If more than one price is offered, the price will receive more attention in the checkout. |
+| `nr_of_cycles` | `number` | No | Number of installments. An order is created for each installment. |
+| `original` | `object` | No | This is the price that will indicate what the original amount would be without the discount. This value has no effect or calculations and will usually be shown small and crossed out. |
+| `regular` | `object` | Yes | This is the value that determines the amount of the product. Only discounts (except `original`) can override this value. |
+| `tiers` | `object[]` | No | Determine a different amount if more products are purchased. |
+
+<AccordionGroup>
+<Accordion title="first full type">
+
+```text
+{
+  amount?: string,
+  amount_with_tax?: string
+}
+```
+</Accordion>
+
+<Accordion title="original full type">
+
+```text
+{
+  amount?: string,
+  amount_with_tax?: string
+}
+```
+</Accordion>
+
+<Accordion title="regular full type">
+
+```text
+{
+  amount?: string,
+  amount_with_tax?: string
+}
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  amount?: string,
+  amount_with_tax?: string,
+  quantity?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  checkout_id?: string | number | null,
+  currency?: string | null,
+  first?: {
+    amount?: string | null,
+    amount_with_tax?: string | null
+  } | null,
+  interval?: string | null,
+  is_suggested?: boolean | null,
+  nr_of_cycles?: number | string | null,
+  original?: {
+    amount?: string | null,
+    amount_with_tax?: string | null
+  } | null,
+  regular?: {
+    amount?: string | null,
+    amount_with_tax?: string | null
+  } | null,
+  tiers?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    quantity?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`checkoutPrices.delete`
+
+Delete a checkout's price. The product's own price applies again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.checkoutPrices.delete({ checkout_id: '1024', price_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_id` | `string \| number` | Yes | — |
+| `price_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteStrategy
+
+`checkoutPrices.deleteStrategy`
+
+Remove the rule that changes a checkout's price, so its regular price applies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.checkoutPrices.deleteStrategy({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`checkoutPrices.get`
+
+Get one price of a checkout.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.checkoutPrices.get({ checkout_id: '1024', price_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_id` | `string \| number` | Yes | — |
+| `price_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  checkout_id?: string | number | null,
+  currency?: string | null,
+  first?: {
+    amount?: string | null,
+    amount_with_tax?: string | null
+  } | null,
+  interval?: string | null,
+  is_suggested?: boolean | null,
+  nr_of_cycles?: number | string | null,
+  original?: {
+    amount?: string | null,
+    amount_with_tax?: string | null
+  } | null,
+  regular?: {
+    amount?: string | null,
+    amount_with_tax?: string | null
+  } | null,
+  tiers?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    quantity?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStrategy
+
+`checkoutPrices.getStrategy`
+
+Get the rule that changes a checkout's price over time. Answers 404 when your shop doesn't have dynamic pricing.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.checkoutPrices.getStrategy({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `any \| null`
+
+
+---
+
+## list
+
+`checkoutPrices.list`
+
+List the prices set on a checkout. They win over the product's prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.checkoutPrices.list({ checkout_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  checkout_id?: string | number | null,
+  currency?: string | null,
+  first?: {
+    amount?: string | null,
+    amount_with_tax?: string | null
+  } | null,
+  interval?: string | null,
+  is_suggested?: boolean | null,
+  nr_of_cycles?: number | string | null,
+  original?: {
+    amount?: string | null,
+    amount_with_tax?: string | null
+  } | null,
+  regular?: {
+    amount?: string | null,
+    amount_with_tax?: string | null
+  } | null,
+  tiers?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    quantity?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: Record<string, any>[] | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStates
+
+`checkoutPrices.listStates`
+
+List past price states of a checkout. Set activates_before to a future time to see planned ones too.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.checkoutPrices.listStates({ checkout_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_id` | `string \| number` | Yes | — |
+| `limit` | `number` | No | Records per page, 25 by default |
+| `page` | `number` | No | Page number, from 1 |
+| `activates_after` | `string` | No | Only price snapshots that activate on or after this moment. Read in the timezone of your shop. |
+| `activates_before` | `string` | No | Only price snapshots that activate on or before this moment, read in the timezone of your shop. Defaults to now, so future snapshots are left out unless you pass a date in the future. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  activates_on?: string | null,
+  type?: string | null,
+  trigger?: string | null,
+  product_type?: string | null,
+  pricing_strategy_type?: string | null,
+  trial_duration?: number | string | null,
+  trial_price?: {
+    amount?: string | null,
+    amount_with_tax?: string | null
+  } | null,
+  interval?: string | null,
+  nr_of_cycles?: number | string | null,
+  iteration?: number | string | null,
+  pricing?: {
+    prices?: {
+      id?: string | number | null,
+      checkout_id?: string | number | null,
+      currency?: string | null,
+      interval?: string | null,
+      is_suggested?: boolean | null,
+      nr_of_cycles?: number | string | null
+    }[] | null
+  } | null,
+  user?: {
+    id?: string | number | null,
+    email?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: Record<string, any>[] | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`checkoutPrices.update`
+
+Change a price on a checkout.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.checkoutPrices.update({
+	checkout_id: 55,
+	price_id: 9,
+	regular: { amount: '90.00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout_id` | `string \| number` | Yes | — |
+| `price_id` | `string \| number` | Yes | — |
+| `first` | `object` | No | This determined the price of the first order. Only possible if product type is `subscription`. Set to `null` to stop using `first`. |
+| `interval` | `monthly \| yearly \| quarterly` | No | Required if product type is Subscription |
+| `is_suggested` | `boolean` | No | If more than one price is offered, the price will receive more attention in the checkout. |
+| `nr_of_cycles` | `number` | No | Number of installments. An order is created for each installment. |
+| `original` | `object` | No | This is the price that will indicate what the original amount would be without the discount. This value has no effect or calculations and will usually be shown small and crossed out. |
+| `regular` | `object` | No | This is the value that determines the amount of the product. Only discounts (except `original`) can override this value. |
+| `tiers` | `object[]` | No | Determine a different amount if more products are purchased. |
+
+<AccordionGroup>
+<Accordion title="first full type">
+
+```text
+{
+  amount?: string,
+  amount_with_tax?: string
+}
+```
+</Accordion>
+
+<Accordion title="original full type">
+
+```text
+{
+  amount?: string,
+  amount_with_tax?: string
+}
+```
+</Accordion>
+
+<Accordion title="regular full type">
+
+```text
+{
+  amount?: string,
+  amount_with_tax?: string
+}
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+  amount?: string,
+  amount_with_tax?: string,
+  quantity?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  checkout_id?: string | number | null,
+  currency?: string | null,
+  first?: {
+    amount?: string | null,
+    amount_with_tax?: string | null
+  } | null,
+  interval?: string | null,
+  is_suggested?: boolean | null,
+  nr_of_cycles?: number | string | null,
+  original?: {
+    amount?: string | null,
+    amount_with_tax?: string | null
+  } | null,
+  regular?: {
+    amount?: string | null,
+    amount_with_tax?: string | null
+  } | null,
+  tiers?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    quantity?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

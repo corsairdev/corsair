@@ -1,0 +1,1632 @@
+---
+title: "Plug&Pay API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Plug&Pay API reference for Subscriptions: 10 `plugandpay.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plug&Pay API reference](/plugins/plugandpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`subscriptions.addComment`
+
+Add an internal note to a subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.plugandpay.api.subscriptions.addComment({ id: 88, value: 'Called' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`subscriptions.cancel`
+
+Cancel a subscription, now or from termination_at. Reason 99 is another reason, which goes in cancellation_reason.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.subscriptions.cancel({
+	id: 88,
+	termination_at: '2027-01-31',
+	cancellation_reason_id: 99,
+	cancellation_reason: 'Moving abroad',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `termination_at` | `string` | No | — |
+| `cancellation_reason_id` | `string \| number` | No | Optional reason for cancellation ID. Options: - 1: no_time - 2: pricing - 3: features - 4: service - 5: unsuccessful - 6: no_result - 7: trials - 99: other This must be provided if 'cancellation_reason' is provided. |
+| `cancellation_reason` | `string` | No | Optional textual description of the cancellation reason. This must only be provided if 'cancellation_reason_id' is provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  cancelled_at?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  deleted_at?: string | null,
+  label?: string | null,
+  mode?: string | null,
+  reference?: string | null,
+  source?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  billing?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null,
+    payment_options?: {
+      customer_id?: string | number | null,
+      iban?: string | null,
+      mandate_id?: string | number | null,
+      method?: string | null,
+      name?: string | null,
+      provider?: string | null,
+      transaction_id?: string | number | null,
+      type?: string | null
+    } | null,
+    schedule?: {
+      anchored_at?: string | null,
+      dates?: string[] | null,
+      interval?: string | null,
+      last?: number | string | null,
+      last_at?: string | null,
+      latest?: number | string | null,
+      latest_at?: string | null,
+      next?: number | string | null,
+      next_at?: string | null,
+      latest_status?: string | null,
+      remaining?: number | string | null,
+      termination_at?: string | null
+    } | null
+  } | null,
+  cancellation_reason?: {
+    id?: string | number | null,
+    slug?: string | null,
+    label?: string | null,
+    explanation?: string | null
+  } | null,
+  commissions?: {
+    id?: string | number | null,
+    affiliate?: {
+      id?: string | number | null,
+      email?: string | null,
+      key?: string | null,
+      name?: string | null
+    } | null,
+    amount?: string | null,
+    created_at?: string | null,
+    mode?: string | null,
+    product_id?: string | number | null,
+    risk_score?: number | string | null,
+    status?: number | string | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    data?: Record<string, any> | null,
+    label?: string | null,
+    type?: string | null
+  }[] | null,
+  history?: {
+    id?: string | number | null,
+    changes?: {
+      key?: string | null,
+      old?: any | null,
+      new?: any | null
+    }[] | null,
+    created_at?: string | null,
+    meta?: Record<string, any> | null,
+    scheduled_at?: string | null,
+    user?: {
+      id?: string | number | null,
+      name?: string | null
+    } | null,
+    version?: number | string | null
+  }[] | null,
+  meta?: Record<string, string> | null,
+  pricing?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    discounts?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      type?: string | null
+    }[] | null,
+    proration?: {
+      amount?: string | null,
+      amount_with_tax?: string | null
+    } | null,
+    quantity?: number | string | null,
+    tax?: {
+      id?: string | number | null,
+      country?: string | null,
+      percentage?: string | null
+    } | null,
+    is_tax_included?: boolean | null
+  } | null,
+  product?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null,
+  shipping?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null
+  } | null,
+  tags?: string[] | null,
+  trial?: {
+    is_active?: boolean | null
+  } | null,
+  utm?: {
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_campaign?: string | null,
+    utm_content?: string | null,
+    utm_term?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+Create a subscription that bills the customer from billing.schedule.next_at. notifications ["invoice"] forces the invoice email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.subscriptions.create({
+	mode: 'live',
+	product: { id: 1234 },
+	billing: {
+		address: { country: 'NL' },
+		contact: { email: 'anouk.aksoy@example.net', firstname: 'Anouk', lastname: 'Aksoy' },
+		schedule: { interval: 'monthly', next_at: '2027-01-31' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Extra parts, separated by commas: billing, cancellation_reason, commissions, events, history, meta, pricing, product, product_images, shipping_address, tags, trial, utm |
+| `mode` | `test \| live` | No | — |
+| `billing` | `object` | No | — |
+| `cancellation_reason` | `object` | No | The reason the subscription was cancelled. |
+| `currency` | `EUR \| USD \| GBP` | No | The ISO 4217 currency code representing the currency used to pay for the order |
+| `meta` | `Record<string, string>` | No | Your own data to store with the subscription. Replaces the existing data. |
+| `pricing` | `object` | No | — |
+| `source` | `admin \| api \| checkouts import \| recurring \| upgrade \| upsell` | No | — |
+| `product` | `object` | No | — |
+| `shipping` | `object \| null` | No | The separate shipping (delivery) address, independent of the billing address. Send an `address` object to create or update it. Send `null` to remove the shipping address. |
+| `tags` | `string[]` | No | — |
+| `notifications` | `invoice[]` | No | An array of strings. Force certain notifications. |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  address: any,
+  contact: any,
+  schedule: any
+}
+```
+</Accordion>
+
+<Accordion title="cancellation_reason full type">
+
+```text
+{
+  id?: string | number | null,
+  explanation?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  amount?: string,
+  amount_with_tax?: string,
+  discounts?: {
+    amount?: string,
+    amount_with_tax?: string,
+    type?: promotion | sale | tier | intro | trial
+  }[],
+  proration?: {
+    amount?: string,
+    amount_with_tax?: string
+  },
+  quantity?: number,
+  tax?: {
+    id?: string | number
+  },
+  is_tax_included?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    city?: string,
+    country?: string,
+    street?: string,
+    housenumber?: string,
+    zipcode?: string
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  cancelled_at?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  deleted_at?: string | null,
+  label?: string | null,
+  mode?: string | null,
+  reference?: string | null,
+  source?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  billing?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null,
+    payment_options?: {
+      customer_id?: string | number | null,
+      iban?: string | null,
+      mandate_id?: string | number | null,
+      method?: string | null,
+      name?: string | null,
+      provider?: string | null,
+      transaction_id?: string | number | null,
+      type?: string | null
+    } | null,
+    schedule?: {
+      anchored_at?: string | null,
+      dates?: string[] | null,
+      interval?: string | null,
+      last?: number | string | null,
+      last_at?: string | null,
+      latest?: number | string | null,
+      latest_at?: string | null,
+      next?: number | string | null,
+      next_at?: string | null,
+      latest_status?: string | null,
+      remaining?: number | string | null,
+      termination_at?: string | null
+    } | null
+  } | null,
+  cancellation_reason?: {
+    id?: string | number | null,
+    slug?: string | null,
+    label?: string | null,
+    explanation?: string | null
+  } | null,
+  commissions?: {
+    id?: string | number | null,
+    affiliate?: {
+      id?: string | number | null,
+      email?: string | null,
+      key?: string | null,
+      name?: string | null
+    } | null,
+    amount?: string | null,
+    created_at?: string | null,
+    mode?: string | null,
+    product_id?: string | number | null,
+    risk_score?: number | string | null,
+    status?: number | string | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    data?: Record<string, any> | null,
+    label?: string | null,
+    type?: string | null
+  }[] | null,
+  history?: {
+    id?: string | number | null,
+    changes?: {
+      key?: string | null,
+      old?: any | null,
+      new?: any | null
+    }[] | null,
+    created_at?: string | null,
+    meta?: Record<string, any> | null,
+    scheduled_at?: string | null,
+    user?: {
+      id?: string | number | null,
+      name?: string | null
+    } | null,
+    version?: number | string | null
+  }[] | null,
+  meta?: Record<string, string> | null,
+  pricing?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    discounts?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      type?: string | null
+    }[] | null,
+    proration?: {
+      amount?: string | null,
+      amount_with_tax?: string | null
+    } | null,
+    quantity?: number | string | null,
+    tax?: {
+      id?: string | number | null,
+      country?: string | null,
+      percentage?: string | null
+    } | null,
+    is_tax_included?: boolean | null
+  } | null,
+  product?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null,
+  shipping?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null
+  } | null,
+  tags?: string[] | null,
+  trial?: {
+    is_active?: boolean | null
+  } | null,
+  utm?: {
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_campaign?: string | null,
+    utm_content?: string | null,
+    utm_term?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Delete a subscription with its history. Use subscriptions.cancel to stop it and keep the record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.subscriptions.delete({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string` | No | Extra parts, separated by commas: billing, cancellation_reason, commissions, events, history, meta, pricing, product, product_images, shipping_address, tags, trial, utm |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Get one subscription. include adds billing, product, pricing and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.subscriptions.get({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string` | No | Extra parts, separated by commas: billing, cancellation_reason, commissions, events, history, meta, pricing, product, product_images, shipping_address, tags, trial, utm |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  cancelled_at?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  deleted_at?: string | null,
+  label?: string | null,
+  mode?: string | null,
+  reference?: string | null,
+  source?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  billing?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null,
+    payment_options?: {
+      customer_id?: string | number | null,
+      iban?: string | null,
+      mandate_id?: string | number | null,
+      method?: string | null,
+      name?: string | null,
+      provider?: string | null,
+      transaction_id?: string | number | null,
+      type?: string | null
+    } | null,
+    schedule?: {
+      anchored_at?: string | null,
+      dates?: string[] | null,
+      interval?: string | null,
+      last?: number | string | null,
+      last_at?: string | null,
+      latest?: number | string | null,
+      latest_at?: string | null,
+      next?: number | string | null,
+      next_at?: string | null,
+      latest_status?: string | null,
+      remaining?: number | string | null,
+      termination_at?: string | null
+    } | null
+  } | null,
+  cancellation_reason?: {
+    id?: string | number | null,
+    slug?: string | null,
+    label?: string | null,
+    explanation?: string | null
+  } | null,
+  commissions?: {
+    id?: string | number | null,
+    affiliate?: {
+      id?: string | number | null,
+      email?: string | null,
+      key?: string | null,
+      name?: string | null
+    } | null,
+    amount?: string | null,
+    created_at?: string | null,
+    mode?: string | null,
+    product_id?: string | number | null,
+    risk_score?: number | string | null,
+    status?: number | string | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    data?: Record<string, any> | null,
+    label?: string | null,
+    type?: string | null
+  }[] | null,
+  history?: {
+    id?: string | number | null,
+    changes?: {
+      key?: string | null,
+      old?: any | null,
+      new?: any | null
+    }[] | null,
+    created_at?: string | null,
+    meta?: Record<string, any> | null,
+    scheduled_at?: string | null,
+    user?: {
+      id?: string | number | null,
+      name?: string | null
+    } | null,
+    version?: number | string | null
+  }[] | null,
+  meta?: Record<string, string> | null,
+  pricing?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    discounts?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      type?: string | null
+    }[] | null,
+    proration?: {
+      amount?: string | null,
+      amount_with_tax?: string | null
+    } | null,
+    quantity?: number | string | null,
+    tax?: {
+      id?: string | number | null,
+      country?: string | null,
+      percentage?: string | null
+    } | null,
+    is_tax_included?: boolean | null
+  } | null,
+  product?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null,
+  shipping?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null
+  } | null,
+  tags?: string[] | null,
+  trial?: {
+    is_active?: boolean | null
+  } | null,
+  utm?: {
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_campaign?: string | null,
+    utm_content?: string | null,
+    utm_term?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List subscriptions and instalment plans by customer, product, status, price or date. include adds billing, product, pricing and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `string \| number` | No | — |
+| `billing_schedule_interval` | `monthly \| yearly \| quarterly` | No | — |
+| `billing_schedule_latest_at` | `string` | No | `yyyy-mm-dd`, with regex: `\\d{4}-\\d{2}-\\d{2}`. |
+| `billing_schedule_next_at` | `string` | No | `yyyy-mm-dd`, with regex: `\\d{4}-\\d{2}-\\d{2}`. |
+| `country` | `string` | No | Format: `[A-Z]{2}` |
+| `has_duplicates` | `boolean` | No | Best-effort duplicate detection: subscriptions for which the same customer has another active one with the same product, type and billing cycle. |
+| `has_orders` | `boolean` | No | — |
+| `include` | `string` | No | Extra parts, separated by commas: billing, cancellation_reason, commissions, events, history, meta, pricing, product, product_images, shipping_address, tags, trial, utm |
+| `limit` | `number` | No | Records per page, 25 by default |
+| `price_min` | `number` | No | Only subscriptions with at least this amount per cycle, excluding tax. |
+| `price_max` | `number` | No | Only subscriptions with at most this amount per cycle, excluding tax. |
+| `since_cancelled_at` | `string` | No | Only subscriptions cancelled on or after this date. Format: `Y-m-d`. |
+| `until_cancelled_at` | `string` | No | Only subscriptions cancelled on or before this date. Format: `Y-m-d`. |
+| `mode` | `test \| live \| all` | No | Only orders created as test or only real orders. |
+| `page` | `number` | No | Page number, from 1 |
+| `product_id` | `string \| number` | No | — |
+| `product_group` | `string` | No | Only subscriptions with a specific product group. |
+| `q` | `string` | No | Search in: billing.firstname + ' ' + billing.lastname: contains billing.email: exact billing.company: contains id: exact product.title: contains product.sku: exact |
+| `since_created_at` | `string` | No | — |
+| `status` | `active \| cancelled \| ended \| inactive` | No | — |
+| `tag` | `string` | No | — |
+| `type` | `string` | No | One or more, separated by commas: subscription, installments |
+| `until_created_at` | `string` | No | — |
+| `direction` | `asc \| desc` | No | The direction of the list, which is always ordered by subscription id: `asc` returns the oldest subscription first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  cancelled_at?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  deleted_at?: string | null,
+  label?: string | null,
+  mode?: string | null,
+  reference?: string | null,
+  source?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  billing?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null,
+    payment_options?: {
+      customer_id?: string | number | null,
+      iban?: string | null,
+      mandate_id?: string | number | null,
+      method?: string | null,
+      name?: string | null,
+      provider?: string | null,
+      transaction_id?: string | number | null,
+      type?: string | null
+    } | null,
+    schedule?: {
+      anchored_at?: string | null,
+      dates?: string[] | null,
+      interval?: string | null,
+      last?: number | string | null,
+      last_at?: string | null,
+      latest?: number | string | null,
+      latest_at?: string | null,
+      next?: number | string | null,
+      next_at?: string | null,
+      latest_status?: string | null,
+      remaining?: number | string | null,
+      termination_at?: string | null
+    } | null
+  } | null,
+  cancellation_reason?: {
+    id?: string | number | null,
+    slug?: string | null,
+    label?: string | null,
+    explanation?: string | null
+  } | null,
+  commissions?: {
+    id?: string | number | null,
+    affiliate?: {
+      id?: string | number | null,
+      email?: string | null,
+      key?: string | null,
+      name?: string | null
+    } | null,
+    amount?: string | null,
+    created_at?: string | null,
+    mode?: string | null,
+    product_id?: string | number | null,
+    risk_score?: number | string | null,
+    status?: number | string | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    data?: Record<string, any> | null,
+    label?: string | null,
+    type?: string | null
+  }[] | null,
+  history?: {
+    id?: string | number | null,
+    changes?: {
+      key?: string | null,
+      old?: any | null,
+      new?: any | null
+    }[] | null,
+    created_at?: string | null,
+    meta?: Record<string, any> | null,
+    scheduled_at?: string | null,
+    user?: {
+      id?: string | number | null,
+      name?: string | null
+    } | null,
+    version?: number | string | null
+  }[] | null,
+  meta?: Record<string, string> | null,
+  pricing?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    discounts?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      type?: string | null
+    }[] | null,
+    proration?: {
+      amount?: string | null,
+      amount_with_tax?: string | null
+    } | null,
+    quantity?: number | string | null,
+    tax?: {
+      id?: string | number | null,
+      country?: string | null,
+      percentage?: string | null
+    } | null,
+    is_tax_included?: boolean | null
+  } | null,
+  product?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null,
+  shipping?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null
+  } | null,
+  tags?: string[] | null,
+  trial?: {
+    is_active?: boolean | null
+  } | null,
+  utm?: {
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_campaign?: string | null,
+    utm_content?: string | null,
+    utm_term?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: Record<string, any>[] | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`subscriptions.listComments`
+
+List the internal notes on a subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.subscriptions.listComments({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveBillingDate
+
+`subscriptions.moveBillingDate`
+
+Move the next billing date of a subscription forward or back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.subscriptions.moveBillingDate({ id: '1024', next_billing_date: '2026-09-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `next_billing_date` | `string` | Yes | The new billing date. Format: `Y-m-d`. Cannot be in the past. |
+
+
+
+**Output:** `any \| null`
+
+
+---
+
+## resume
+
+`subscriptions.resume`
+
+Resume a canceled subscription, so it bills again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.subscriptions.resume({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  cancelled_at?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  deleted_at?: string | null,
+  label?: string | null,
+  mode?: string | null,
+  reference?: string | null,
+  source?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  billing?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null,
+    payment_options?: {
+      customer_id?: string | number | null,
+      iban?: string | null,
+      mandate_id?: string | number | null,
+      method?: string | null,
+      name?: string | null,
+      provider?: string | null,
+      transaction_id?: string | number | null,
+      type?: string | null
+    } | null,
+    schedule?: {
+      anchored_at?: string | null,
+      dates?: string[] | null,
+      interval?: string | null,
+      last?: number | string | null,
+      last_at?: string | null,
+      latest?: number | string | null,
+      latest_at?: string | null,
+      next?: number | string | null,
+      next_at?: string | null,
+      latest_status?: string | null,
+      remaining?: number | string | null,
+      termination_at?: string | null
+    } | null
+  } | null,
+  cancellation_reason?: {
+    id?: string | number | null,
+    slug?: string | null,
+    label?: string | null,
+    explanation?: string | null
+  } | null,
+  commissions?: {
+    id?: string | number | null,
+    affiliate?: {
+      id?: string | number | null,
+      email?: string | null,
+      key?: string | null,
+      name?: string | null
+    } | null,
+    amount?: string | null,
+    created_at?: string | null,
+    mode?: string | null,
+    product_id?: string | number | null,
+    risk_score?: number | string | null,
+    status?: number | string | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    data?: Record<string, any> | null,
+    label?: string | null,
+    type?: string | null
+  }[] | null,
+  history?: {
+    id?: string | number | null,
+    changes?: {
+      key?: string | null,
+      old?: any | null,
+      new?: any | null
+    }[] | null,
+    created_at?: string | null,
+    meta?: Record<string, any> | null,
+    scheduled_at?: string | null,
+    user?: {
+      id?: string | number | null,
+      name?: string | null
+    } | null,
+    version?: number | string | null
+  }[] | null,
+  meta?: Record<string, string> | null,
+  pricing?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    discounts?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      type?: string | null
+    }[] | null,
+    proration?: {
+      amount?: string | null,
+      amount_with_tax?: string | null
+    } | null,
+    quantity?: number | string | null,
+    tax?: {
+      id?: string | number | null,
+      country?: string | null,
+      percentage?: string | null
+    } | null,
+    is_tax_included?: boolean | null
+  } | null,
+  product?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null,
+  shipping?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null
+  } | null,
+  tags?: string[] | null,
+  trial?: {
+    is_active?: boolean | null
+  } | null,
+  utm?: {
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_campaign?: string | null,
+    utm_content?: string | null,
+    utm_term?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Change a subscription's price, product, billing details or schedule. meta replaces all stored values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.subscriptions.update({
+	id: 88,
+	tags: ['vip'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string` | No | Extra parts, separated by commas: billing, cancellation_reason, commissions, events, history, meta, pricing, product, product_images, shipping_address, tags, trial, utm |
+| `billing` | `object` | No | — |
+| `cancellation_reason` | `object` | No | The reason the subscription was cancelled. |
+| `currency` | `EUR \| USD \| GBP` | No | The ISO 4217 currency code representing the currency used to pay for the order |
+| `meta` | `Record<string, string>` | No | Your own data to store with the subscription. Replaces the existing data. |
+| `pricing` | `object` | No | — |
+| `source` | `admin \| api \| checkouts import \| recurring \| upgrade \| upsell` | No | — |
+| `product` | `object` | No | — |
+| `shipping` | `object \| null` | No | The separate shipping (delivery) address, independent of the billing address. Send an `address` object to create or update it. Send `null` to remove the shipping address. |
+| `tags` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  address?: {
+    city?: string,
+    country?: string,
+    street?: string,
+    housenumber?: string,
+    zipcode?: string
+  },
+  contact?: {
+    company?: string,
+    email?: string,
+    firstname?: string,
+    lastname?: string,
+    tax_exempt?: reverse | none | unknown,
+    telephone?: string,
+    vat_id_number?: string
+  },
+  payment_options?: {
+    customer_id?: string | number,
+    iban?: string,
+    mandate_id?: string | number,
+    name?: string,
+    type?: manual | mail | mandate
+  },
+  schedule?: {
+    interval?: monthly | yearly | quarterly,
+    next_at?: string | null,
+    remaining?: number | null,
+    termination_at?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="cancellation_reason full type">
+
+```text
+{
+  id?: string | number | null,
+  explanation?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  amount?: string,
+  amount_with_tax?: string,
+  discounts?: {
+    amount?: string,
+    amount_with_tax?: string,
+    type?: promotion | sale | tier | intro | trial
+  }[],
+  proration?: {
+    amount?: string,
+    amount_with_tax?: string
+  },
+  quantity?: number,
+  tax?: {
+    id?: string | number
+  },
+  is_tax_included?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    city?: string,
+    country?: string,
+    street?: string,
+    housenumber?: string,
+    zipcode?: string
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  cancelled_at?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  deleted_at?: string | null,
+  label?: string | null,
+  mode?: string | null,
+  reference?: string | null,
+  source?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  billing?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null,
+    payment_options?: {
+      customer_id?: string | number | null,
+      iban?: string | null,
+      mandate_id?: string | number | null,
+      method?: string | null,
+      name?: string | null,
+      provider?: string | null,
+      transaction_id?: string | number | null,
+      type?: string | null
+    } | null,
+    schedule?: {
+      anchored_at?: string | null,
+      dates?: string[] | null,
+      interval?: string | null,
+      last?: number | string | null,
+      last_at?: string | null,
+      latest?: number | string | null,
+      latest_at?: string | null,
+      next?: number | string | null,
+      next_at?: string | null,
+      latest_status?: string | null,
+      remaining?: number | string | null,
+      termination_at?: string | null
+    } | null
+  } | null,
+  cancellation_reason?: {
+    id?: string | number | null,
+    slug?: string | null,
+    label?: string | null,
+    explanation?: string | null
+  } | null,
+  commissions?: {
+    id?: string | number | null,
+    affiliate?: {
+      id?: string | number | null,
+      email?: string | null,
+      key?: string | null,
+      name?: string | null
+    } | null,
+    amount?: string | null,
+    created_at?: string | null,
+    mode?: string | null,
+    product_id?: string | number | null,
+    risk_score?: number | string | null,
+    status?: number | string | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    data?: Record<string, any> | null,
+    label?: string | null,
+    type?: string | null
+  }[] | null,
+  history?: {
+    id?: string | number | null,
+    changes?: {
+      key?: string | null,
+      old?: any | null,
+      new?: any | null
+    }[] | null,
+    created_at?: string | null,
+    meta?: Record<string, any> | null,
+    scheduled_at?: string | null,
+    user?: {
+      id?: string | number | null,
+      name?: string | null
+    } | null,
+    version?: number | string | null
+  }[] | null,
+  meta?: Record<string, string> | null,
+  pricing?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    discounts?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      type?: string | null
+    }[] | null,
+    proration?: {
+      amount?: string | null,
+      amount_with_tax?: string | null
+    } | null,
+    quantity?: number | string | null,
+    tax?: {
+      id?: string | number | null,
+      country?: string | null,
+      percentage?: string | null
+    } | null,
+    is_tax_included?: boolean | null
+  } | null,
+  product?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    description?: string | null,
+    group?: string | null,
+    is_physical?: boolean | null,
+    ledger?: number | string | null,
+    public_title?: string | null,
+    sku?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null,
+  shipping?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null
+  } | null,
+  tags?: string[] | null,
+  trial?: {
+    is_active?: boolean | null
+  } | null,
+  utm?: {
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_campaign?: string | null,
+    utm_content?: string | null,
+    utm_term?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

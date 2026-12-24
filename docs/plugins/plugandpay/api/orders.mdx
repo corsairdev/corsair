@@ -1,0 +1,2327 @@
+---
+title: "Plug&Pay API: Orders"
+sidebarTitle: "Orders"
+description: "Plug&Pay API reference for Orders: 11 `plugandpay.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plug&Pay API reference](/plugins/plugandpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`orders.addComment`
+
+Add an internal note to an order.
+
+**Risk:** `write`
+
+```ts
+await corsair.plugandpay.api.orders.addComment({ id: 1234, value: 'Customer called' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`orders.create`
+
+Create an order. The payment type decides what happens: mail sends the customer a payment link, mandate charges by direct debit, manual does neither.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.orders.create({
+	billing: {
+		address: { country: 'NL' },
+		contact: { email: 'anouk.aksoy@example.net', firstname: 'Anouk', lastname: 'Aksoy' },
+	},
+	items: [{ product_id: 1234, quantity: 1 }],
+	payment: { type: 'manual' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Extra parts, separated by commas: action_history, billing, checkout, collection_costs, comments, commissions, custom_fields, custom_field_inputs, discounts, events, is_collectible, items, note, related_orders, payment, |
+| `billing` | `object` | Yes | — |
+| `comments` | `object[]` | No | Internal comments. |
+| `currency` | `EUR \| USD \| GBP` | No | The ISO 4217 currency code representing the currency used to pay for the order |
+| `invoice_status` | `concept \| final` | No | — |
+| `is_hidden` | `boolean` | No | With this you can hide an order that you would rather not show in the administration. For now, this only applies to failed direct debit. For other situations, we advise you to delete the order. |
+| `items` | `object[]` | Yes | — |
+| `meta` | `Record<string, string> \| null` | No | Your own data to store with the order. At most 100 keys, each value a string of at most 255 characters. |
+| `payment` | `object` | Yes | — |
+| `shipping` | `object` | No | Send only one of amount and amount_with_tax |
+| `mode` | `test \| live` | No | — |
+| `tags` | `string[]` | No | An array of strings. Regex: ^[A-z0-9-_]+$ |
+| `triggers` | `(order_created \| order_invoice_created \| order_payment_completed)[]` | No | An array of strings. Pretend that certain triggers have occurred. |
+| `notifications` | `invoice[]` | No | An array of strings. Force certain notifications. |
+| `use_peppol` | `boolean \| null` | No | Whether the invoice must also be sent through the Peppol network. |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  address?: {
+    city?: string,
+    country?: string,
+    street?: string,
+    housenumber?: string,
+    zipcode?: string
+  },
+  contact?: {
+    company?: string,
+    email?: string,
+    firstname?: string,
+    lastname?: string,
+    tax_exempt?: reverse | none | unknown,
+    telephone?: string,
+    vat_id_number?: string
+  },
+  external_reference?: string
+}
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    product_id: string | number,
+    amount?: string,
+    amount_with_tax?: string,
+    quantity?: number
+  } | {
+    amount?: string,
+    amount_with_tax?: string,
+    label: string,
+    quantity?: number,
+    tax: {
+      rate: {
+        id: string | number
+      }
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  customer_id?: string | number,
+  iban?: string,
+  mandate_id?: string | number,
+  name?: string,
+  type?: manual | mail | mandate
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  amount?: string,
+  amount_with_tax?: string,
+  tax: {
+    rate: {
+      id: string | number
+    }
+  },
+  pricing?: {
+    amount?: string,
+    amount_with_tax?: string,
+    tax: {
+      rate: {
+        id: string | number
+      }
+    }
+  } | null,
+  address?: {
+    city?: string,
+    country?: string,
+    street?: string,
+    housenumber?: string,
+    zipcode?: string
+  } | null,
+  contact?: {
+    company?: string,
+    email?: string,
+    firstname?: string,
+    lastname?: string,
+    tax_exempt?: reverse | none | unknown,
+    telephone?: string,
+    vat_id_number?: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: string | null,
+  amount_with_tax?: string | null,
+  cancelled_at?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | number | null,
+  debtor_status?: string | null,
+  debtor_step?: number | string | null,
+  deleted_at?: string | null,
+  device_type?: string | null,
+  has_waived_withdrawal_rights?: boolean | null,
+  invoice_date?: string | null,
+  invoice_number?: string | null,
+  invoice_status?: string | null,
+  invoice_url?: string | null,
+  is_cancellable?: boolean | null,
+  is_cancelled?: boolean | null,
+  is_first?: boolean | null,
+  is_hidden?: boolean | null,
+  is_pay_what_you_want?: boolean | null,
+  is_tax_included?: boolean | null,
+  meta?: Record<string, any> | null,
+  mode?: string | null,
+  pricing_strategy_type?: string | null,
+  proration?: string | null,
+  reference?: string | null,
+  source?: string | null,
+  updated_at?: string | null,
+  action_history?: {
+    failed_count?: number | string | null,
+    status?: string | null
+  } | null,
+  billing?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null,
+    external_reference?: string | null
+  } | null,
+  checkout?: {
+    id?: string | number | null,
+    allows_business_payments?: boolean | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    has_redirects_to_page?: boolean | null,
+    is_active?: boolean | null,
+    is_blueprint?: boolean | null,
+    is_expired?: boolean | null,
+    is_pwyw?: boolean | null,
+    name?: string | null,
+    pixel?: string | null,
+    preview_url?: string | null,
+    pricing_strategy?: Record<string, any> | null,
+    pwyw?: Record<string, any> | null,
+    redirects_to_other_page?: boolean | null,
+    return_url?: string | null,
+    shop?: Record<string, any> | null,
+    slug?: string | null,
+    split_test_id?: string | number | null,
+    timed_content?: Record<string, any> | null,
+    updated_at?: string | null,
+    url?: string | null,
+    usps?: Record<string, any> | null,
+    value_stack?: Record<string, any> | null,
+    video?: Record<string, any> | null,
+    warranty?: Record<string, any> | null,
+    webhooks?: string | null
+  } | null,
+  collection_costs?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    tax?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  comments?: {
+    id?: string | number | null,
+    value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  commissions?: {
+    id?: string | number | null,
+    affiliate?: {
+      id?: string | number | null,
+      email?: string | null,
+      key?: string | null,
+      name?: string | null
+    } | null,
+    amount?: string | null,
+    created_at?: string | null,
+    mode?: string | null,
+    product_id?: string | number | null,
+    risk_score?: number | string | null,
+    status?: number | string | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    data?: Record<string, any> | null,
+    label?: string | null,
+    type?: string | null
+  }[] | null,
+  is_collectible?: boolean | null,
+  items?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    custom_fields?: {
+      id?: string | number | null,
+      created_at?: string | null,
+      custom_field_id?: string | number | null,
+      input?: string | null,
+      label?: string | null,
+      order_id?: string | number | null,
+      product_id?: string | number | null,
+      updated_at?: string | null
+    }[] | null,
+    discounts?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      type?: string | null
+    }[] | null,
+    interval?: string | null,
+    label?: string | null,
+    order_id?: string | number | null,
+    original?: {
+      amount?: string | null,
+      amount_with_tax?: string | null
+    } | null,
+    period?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    pricing_state?: {
+      id?: string | number | null,
+      activates_on?: string | null,
+      type?: string | null,
+      trigger?: string | null,
+      product_type?: string | null,
+      pricing_strategy_type?: string | null,
+      trial_duration?: number | string | null,
+      trial_price?: {
+        amount?: string | null,
+        amount_with_tax?: string | null
+      } | null,
+      interval?: string | null,
+      nr_of_cycles?: number | string | null,
+      iteration?: number | string | null,
+      pricing?: {
+        prices?: {
+          id?: string | number | null,
+          checkout_id?: string | number | null,
+          currency?: string | null,
+          interval?: string | null,
+          is_suggested?: boolean | null,
+          nr_of_cycles?: number | string | null
+        }[] | null
+      } | null,
+      user?: {
+        id?: string | number | null,
+        email?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    product?: {
+      id?: string | number | null,
+      created_at?: string | null,
+      deleted_at?: string | null,
+      description?: string | null,
+      group?: string | null,
+      is_physical?: boolean | null,
+      ledger?: number | string | null,
+      public_title?: string | null,
+      sku?: string | null,
+      slug?: string | null,
+      title?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    } | null,
+    product_id?: string | number | null,
+    quantity?: number | string | null,
+    subscription?: {
+      id?: string | number | null,
+      cancelled_at?: string | null,
+      created_at?: string | null,
+      currency?: string | null,
+      deleted_at?: string | null,
+      label?: string | null,
+      mode?: string | null,
+      reference?: string | null,
+      source?: string | null,
+      status?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    } | null,
+    tax?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  note?: {
+    value?: string | null
+  } | null,
+  payment?: {
+    customer_id?: string | number | null,
+    iban?: string | null,
+    mandate_id?: string | number | null,
+    method?: string | null,
+    name?: string | null,
+    provider?: string | null,
+    transaction_id?: string | number | null,
+    type?: string | null,
+    order_id?: string | number | null,
+    is_cancelable?: boolean | null,
+    paid_at?: string | null,
+    status?: string | null,
+    transaction_status?: string | null,
+    url?: string | null
+  } | null,
+  related_orders?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    product_id?: string | number | null,
+    type?: string | null
+  }[] | null,
+  shipping?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    pricing?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      taxes?: {
+        amount?: string | null,
+        rate?: {
+          id?: string | number | null,
+          country?: string | null,
+          percentage?: string | null
+        } | null
+      }[] | null
+    } | null,
+    taxes?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    }[] | null,
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null
+  } | null,
+  tags?: string[] | null,
+  taxes?: {
+    amount?: string | null,
+    rate?: {
+      id?: string | number | null,
+      country?: string | null,
+      percentage?: string | null
+    } | null
+  }[] | null,
+  tos_files?: {
+    id?: string | number | null,
+    title?: string | null,
+    url?: string | null
+  }[] | null,
+  total_discounts?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    type?: string | null
+  }[] | null,
+  utm?: {
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_campaign?: string | null,
+    utm_content?: string | null,
+    utm_term?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orders.delete`
+
+Delete an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.orders.delete({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`orders.get`
+
+Get one order. include adds billing, items, payment, comments and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.orders.get({ id: 1234, include: 'billing,items,payment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string` | No | Extra parts, separated by commas: action_history, billing, checkout, collection_costs, comments, commissions, custom_fields, custom_field_inputs, discounts, events, is_collectible, items, note, related_orders, payment, |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: string | null,
+  amount_with_tax?: string | null,
+  cancelled_at?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | number | null,
+  debtor_status?: string | null,
+  debtor_step?: number | string | null,
+  deleted_at?: string | null,
+  device_type?: string | null,
+  has_waived_withdrawal_rights?: boolean | null,
+  invoice_date?: string | null,
+  invoice_number?: string | null,
+  invoice_status?: string | null,
+  invoice_url?: string | null,
+  is_cancellable?: boolean | null,
+  is_cancelled?: boolean | null,
+  is_first?: boolean | null,
+  is_hidden?: boolean | null,
+  is_pay_what_you_want?: boolean | null,
+  is_tax_included?: boolean | null,
+  meta?: Record<string, any> | null,
+  mode?: string | null,
+  pricing_strategy_type?: string | null,
+  proration?: string | null,
+  reference?: string | null,
+  source?: string | null,
+  updated_at?: string | null,
+  action_history?: {
+    failed_count?: number | string | null,
+    status?: string | null
+  } | null,
+  billing?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null,
+    external_reference?: string | null
+  } | null,
+  checkout?: {
+    id?: string | number | null,
+    allows_business_payments?: boolean | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    has_redirects_to_page?: boolean | null,
+    is_active?: boolean | null,
+    is_blueprint?: boolean | null,
+    is_expired?: boolean | null,
+    is_pwyw?: boolean | null,
+    name?: string | null,
+    pixel?: string | null,
+    preview_url?: string | null,
+    pricing_strategy?: Record<string, any> | null,
+    pwyw?: Record<string, any> | null,
+    redirects_to_other_page?: boolean | null,
+    return_url?: string | null,
+    shop?: Record<string, any> | null,
+    slug?: string | null,
+    split_test_id?: string | number | null,
+    timed_content?: Record<string, any> | null,
+    updated_at?: string | null,
+    url?: string | null,
+    usps?: Record<string, any> | null,
+    value_stack?: Record<string, any> | null,
+    video?: Record<string, any> | null,
+    warranty?: Record<string, any> | null,
+    webhooks?: string | null
+  } | null,
+  collection_costs?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    tax?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  comments?: {
+    id?: string | number | null,
+    value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  commissions?: {
+    id?: string | number | null,
+    affiliate?: {
+      id?: string | number | null,
+      email?: string | null,
+      key?: string | null,
+      name?: string | null
+    } | null,
+    amount?: string | null,
+    created_at?: string | null,
+    mode?: string | null,
+    product_id?: string | number | null,
+    risk_score?: number | string | null,
+    status?: number | string | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    data?: Record<string, any> | null,
+    label?: string | null,
+    type?: string | null
+  }[] | null,
+  is_collectible?: boolean | null,
+  items?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    custom_fields?: {
+      id?: string | number | null,
+      created_at?: string | null,
+      custom_field_id?: string | number | null,
+      input?: string | null,
+      label?: string | null,
+      order_id?: string | number | null,
+      product_id?: string | number | null,
+      updated_at?: string | null
+    }[] | null,
+    discounts?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      type?: string | null
+    }[] | null,
+    interval?: string | null,
+    label?: string | null,
+    order_id?: string | number | null,
+    original?: {
+      amount?: string | null,
+      amount_with_tax?: string | null
+    } | null,
+    period?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    pricing_state?: {
+      id?: string | number | null,
+      activates_on?: string | null,
+      type?: string | null,
+      trigger?: string | null,
+      product_type?: string | null,
+      pricing_strategy_type?: string | null,
+      trial_duration?: number | string | null,
+      trial_price?: {
+        amount?: string | null,
+        amount_with_tax?: string | null
+      } | null,
+      interval?: string | null,
+      nr_of_cycles?: number | string | null,
+      iteration?: number | string | null,
+      pricing?: {
+        prices?: {
+          id?: string | number | null,
+          checkout_id?: string | number | null,
+          currency?: string | null,
+          interval?: string | null,
+          is_suggested?: boolean | null,
+          nr_of_cycles?: number | string | null
+        }[] | null
+      } | null,
+      user?: {
+        id?: string | number | null,
+        email?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    product?: {
+      id?: string | number | null,
+      created_at?: string | null,
+      deleted_at?: string | null,
+      description?: string | null,
+      group?: string | null,
+      is_physical?: boolean | null,
+      ledger?: number | string | null,
+      public_title?: string | null,
+      sku?: string | null,
+      slug?: string | null,
+      title?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    } | null,
+    product_id?: string | number | null,
+    quantity?: number | string | null,
+    subscription?: {
+      id?: string | number | null,
+      cancelled_at?: string | null,
+      created_at?: string | null,
+      currency?: string | null,
+      deleted_at?: string | null,
+      label?: string | null,
+      mode?: string | null,
+      reference?: string | null,
+      source?: string | null,
+      status?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    } | null,
+    tax?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  note?: {
+    value?: string | null
+  } | null,
+  payment?: {
+    customer_id?: string | number | null,
+    iban?: string | null,
+    mandate_id?: string | number | null,
+    method?: string | null,
+    name?: string | null,
+    provider?: string | null,
+    transaction_id?: string | number | null,
+    type?: string | null,
+    order_id?: string | number | null,
+    is_cancelable?: boolean | null,
+    paid_at?: string | null,
+    status?: string | null,
+    transaction_status?: string | null,
+    url?: string | null
+  } | null,
+  related_orders?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    product_id?: string | number | null,
+    type?: string | null
+  }[] | null,
+  shipping?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    pricing?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      taxes?: {
+        amount?: string | null,
+        rate?: {
+          id?: string | number | null,
+          country?: string | null,
+          percentage?: string | null
+        } | null
+      }[] | null
+    } | null,
+    taxes?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    }[] | null,
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null
+  } | null,
+  tags?: string[] | null,
+  taxes?: {
+    amount?: string | null,
+    rate?: {
+      id?: string | number | null,
+      country?: string | null,
+      percentage?: string | null
+    } | null
+  }[] | null,
+  tos_files?: {
+    id?: string | number | null,
+    title?: string | null,
+    url?: string | null
+  }[] | null,
+  total_discounts?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    type?: string | null
+  }[] | null,
+  utm?: {
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_campaign?: string | null,
+    utm_content?: string | null,
+    utm_term?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPayment
+
+`orders.getPayment`
+
+Get the payment of an order with its status and link.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.orders.getPayment({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customer_id?: string | number | null,
+  iban?: string | null,
+  mandate_id?: string | number | null,
+  method?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  transaction_id?: string | number | null,
+  type?: string | null,
+  order_id?: string | number | null,
+  is_cancelable?: boolean | null,
+  paid_at?: string | null,
+  status?: string | null,
+  transaction_status?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List orders, newest first, by customer, product, payment status or date. include adds billing, items, payment, comments and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.orders.list({ payment_status: 'open', has_tax: true, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `string \| number` | No | — |
+| `checkout_id` | `string \| number` | No | — |
+| `contract_id` | `string \| number` | No | Separated by a comma. |
+| `contract_type` | `string` | No | One or more, separated by commas: one_off, subscription, installments |
+| `country` | `string` | No | Format: `[A-Z]{2}` |
+| `direction` | `asc \| desc` | No | — |
+| `discount_code` | `string` | No | — |
+| `email` | `string` | No | — |
+| `has_bump` | `boolean` | No | Only orders where an order bump was added on the checkout. |
+| `has_tax` | `boolean` | No | Only orders with tax. |
+| `include` | `string` | No | Extra parts, separated by commas: action_history, billing, checkout, collection_costs, comments, commissions, custom_fields, custom_field_inputs, discounts, events, is_collectible, items, note, related_orders, payment, |
+| `invoice_status` | `concept \| final` | No | concept: Invoice has not yet been created. final: Invoice has been created and cannot be edited. |
+| `is_deleted` | `boolean` | No | — |
+| `is_first` | `boolean` | No | Only first orders from subscriptions. |
+| `is_hidden` | `boolean` | No | Only orders that have been made invisible. |
+| `is_upsell` | `boolean` | No | Only orders that are an upsell. |
+| `limit` | `number` | No | Records per page, 25 by default |
+| `mode` | `test \| live \| all` | No | Only orders created as test or only real orders. |
+| `page` | `number` | No | Page number, from 1 |
+| `payment_method` | `string` | No | Separated by a comma. |
+| `payment_request_type` | `string` | No | One or more, separated by commas: mail, mandate, manual |
+| `payment_status` | `string` | No | One or more, separated by commas: open, paid, processing, credited, credit_invoice, reversed |
+| `payment_provider` | `string` | No | One or more, separated by commas: mollie, stripe |
+| `product_id` | `string \| number` | No | — |
+| `product_group` | `string` | No | Only orders with a specific product group. |
+| `promotion_id` | `string \| number` | No | Only orders on which a specific promotion was used. |
+| `tag` | `string` | No | Only orders with a specific tag. |
+| `q` | `string` | No | Search in: order.invoice_number: exact order.id: exact order.billing.firstname + ' ' + order.billing.lastname: contains order.billing.email: exact order.billing.company: contains order.items.label: contains |
+| `since_created_at` | `string` | No | Format: `\\d{4}-\\d{2}-\\d{2}` |
+| `since_invoice_date` | `string` | No | Format: `\\d{4}-\\d{2}-\\d{2}` |
+| `since_paid_at` | `string` | No | Format: `\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}` |
+| `since_updated_at` | `string` | No | Format: `\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}` |
+| `until_updated_at` | `string` | No | Format: `\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}` |
+| `sort` | `paid_at \| invoice_number \| invoice_date` | No | Field to sort by |
+| `source` | `admin \| all \| api \| checkouts import \| recurring \| upgrade \| upsell` | No | Filter by source where orders have been created from. |
+| `tax_exempt` | `none \| reverse \| unknown` | No | none: Orders that are not tax exempt. reverse: Orders that are tax exempt. unknown: Some older orders may not have this information. |
+| `until_created_at` | `string` | No | Format: `\\d{4}-\\d{2}-\\d{2}` |
+| `until_invoice_date` | `string` | No | Format: `\\d{4}-\\d{2}-\\d{2}` |
+| `until_paid_at` | `string` | No | Format: `\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: string | null,
+  amount_with_tax?: string | null,
+  cancelled_at?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | number | null,
+  debtor_status?: string | null,
+  debtor_step?: number | string | null,
+  deleted_at?: string | null,
+  device_type?: string | null,
+  has_waived_withdrawal_rights?: boolean | null,
+  invoice_date?: string | null,
+  invoice_number?: string | null,
+  invoice_status?: string | null,
+  invoice_url?: string | null,
+  is_cancellable?: boolean | null,
+  is_cancelled?: boolean | null,
+  is_first?: boolean | null,
+  is_hidden?: boolean | null,
+  is_pay_what_you_want?: boolean | null,
+  is_tax_included?: boolean | null,
+  meta?: Record<string, any> | null,
+  mode?: string | null,
+  pricing_strategy_type?: string | null,
+  proration?: string | null,
+  reference?: string | null,
+  source?: string | null,
+  updated_at?: string | null,
+  action_history?: {
+    failed_count?: number | string | null,
+    status?: string | null
+  } | null,
+  billing?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null,
+    external_reference?: string | null
+  } | null,
+  checkout?: {
+    id?: string | number | null,
+    allows_business_payments?: boolean | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    has_redirects_to_page?: boolean | null,
+    is_active?: boolean | null,
+    is_blueprint?: boolean | null,
+    is_expired?: boolean | null,
+    is_pwyw?: boolean | null,
+    name?: string | null,
+    pixel?: string | null,
+    preview_url?: string | null,
+    pricing_strategy?: Record<string, any> | null,
+    pwyw?: Record<string, any> | null,
+    redirects_to_other_page?: boolean | null,
+    return_url?: string | null,
+    shop?: Record<string, any> | null,
+    slug?: string | null,
+    split_test_id?: string | number | null,
+    timed_content?: Record<string, any> | null,
+    updated_at?: string | null,
+    url?: string | null,
+    usps?: Record<string, any> | null,
+    value_stack?: Record<string, any> | null,
+    video?: Record<string, any> | null,
+    warranty?: Record<string, any> | null,
+    webhooks?: string | null
+  } | null,
+  collection_costs?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    tax?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  comments?: {
+    id?: string | number | null,
+    value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  commissions?: {
+    id?: string | number | null,
+    affiliate?: {
+      id?: string | number | null,
+      email?: string | null,
+      key?: string | null,
+      name?: string | null
+    } | null,
+    amount?: string | null,
+    created_at?: string | null,
+    mode?: string | null,
+    product_id?: string | number | null,
+    risk_score?: number | string | null,
+    status?: number | string | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    data?: Record<string, any> | null,
+    label?: string | null,
+    type?: string | null
+  }[] | null,
+  is_collectible?: boolean | null,
+  items?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    custom_fields?: {
+      id?: string | number | null,
+      created_at?: string | null,
+      custom_field_id?: string | number | null,
+      input?: string | null,
+      label?: string | null,
+      order_id?: string | number | null,
+      product_id?: string | number | null,
+      updated_at?: string | null
+    }[] | null,
+    discounts?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      type?: string | null
+    }[] | null,
+    interval?: string | null,
+    label?: string | null,
+    order_id?: string | number | null,
+    original?: {
+      amount?: string | null,
+      amount_with_tax?: string | null
+    } | null,
+    period?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    pricing_state?: {
+      id?: string | number | null,
+      activates_on?: string | null,
+      type?: string | null,
+      trigger?: string | null,
+      product_type?: string | null,
+      pricing_strategy_type?: string | null,
+      trial_duration?: number | string | null,
+      trial_price?: {
+        amount?: string | null,
+        amount_with_tax?: string | null
+      } | null,
+      interval?: string | null,
+      nr_of_cycles?: number | string | null,
+      iteration?: number | string | null,
+      pricing?: {
+        prices?: {
+          id?: string | number | null,
+          checkout_id?: string | number | null,
+          currency?: string | null,
+          interval?: string | null,
+          is_suggested?: boolean | null,
+          nr_of_cycles?: number | string | null
+        }[] | null
+      } | null,
+      user?: {
+        id?: string | number | null,
+        email?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    product?: {
+      id?: string | number | null,
+      created_at?: string | null,
+      deleted_at?: string | null,
+      description?: string | null,
+      group?: string | null,
+      is_physical?: boolean | null,
+      ledger?: number | string | null,
+      public_title?: string | null,
+      sku?: string | null,
+      slug?: string | null,
+      title?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    } | null,
+    product_id?: string | number | null,
+    quantity?: number | string | null,
+    subscription?: {
+      id?: string | number | null,
+      cancelled_at?: string | null,
+      created_at?: string | null,
+      currency?: string | null,
+      deleted_at?: string | null,
+      label?: string | null,
+      mode?: string | null,
+      reference?: string | null,
+      source?: string | null,
+      status?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    } | null,
+    tax?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  note?: {
+    value?: string | null
+  } | null,
+  payment?: {
+    customer_id?: string | number | null,
+    iban?: string | null,
+    mandate_id?: string | number | null,
+    method?: string | null,
+    name?: string | null,
+    provider?: string | null,
+    transaction_id?: string | number | null,
+    type?: string | null,
+    order_id?: string | number | null,
+    is_cancelable?: boolean | null,
+    paid_at?: string | null,
+    status?: string | null,
+    transaction_status?: string | null,
+    url?: string | null
+  } | null,
+  related_orders?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    product_id?: string | number | null,
+    type?: string | null
+  }[] | null,
+  shipping?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    pricing?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      taxes?: {
+        amount?: string | null,
+        rate?: {
+          id?: string | number | null,
+          country?: string | null,
+          percentage?: string | null
+        } | null
+      }[] | null
+    } | null,
+    taxes?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    }[] | null,
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null
+  } | null,
+  tags?: string[] | null,
+  taxes?: {
+    amount?: string | null,
+    rate?: {
+      id?: string | number | null,
+      country?: string | null,
+      percentage?: string | null
+    } | null
+  }[] | null,
+  tos_files?: {
+    id?: string | number | null,
+    title?: string | null,
+    url?: string | null
+  }[] | null,
+  total_discounts?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    type?: string | null
+  }[] | null,
+  utm?: {
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_campaign?: string | null,
+    utm_content?: string | null,
+    utm_term?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: Record<string, any>[] | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`orders.listComments`
+
+List the internal notes on an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.orders.listComments({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  value?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`orders.refund`
+
+Refund an order to the customer and create its credit order. The order needs an invoice number and no earlier refund. It is accepted, not finished: check it with orders.getPayment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.orders.refund({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `any \| null`
+
+
+---
+
+## setPaymentStatus
+
+`orders.setPaymentStatus`
+
+Set an order's payment status by hand. It moves no money, but can start rules such as giving access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.orders.setPaymentStatus({ id: 1234, status: 'paid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `open \| paid \| processing \| credit_invoice \| credited \| reversed` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customer_id?: string | number | null,
+  iban?: string | null,
+  mandate_id?: string | number | null,
+  method?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  transaction_id?: string | number | null,
+  type?: string | null,
+  order_id?: string | number | null,
+  is_cancelable?: boolean | null,
+  paid_at?: string | null,
+  status?: string | null,
+  transaction_status?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTags
+
+`orders.setTags`
+
+Replace an order's tags or your own stored values (meta), or hide it in the admin. The customer sees none of this.
+
+**Risk:** `write`
+
+```ts
+await corsair.plugandpay.api.orders.setTags({
+	id: 1234,
+	tags: ['vip'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `is_hidden` | `boolean` | No | — |
+| `meta` | `Record<string, string> \| null` | No | Your own data to store with the order. At most 100 keys, each value a string of at most 255 characters. Replaces the existing data. |
+| `tags` | `string[]` | No | An array of strings. Regex: ^[A-z0-9-_]+$ |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: string | null,
+  amount_with_tax?: string | null,
+  cancelled_at?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | number | null,
+  debtor_status?: string | null,
+  debtor_step?: number | string | null,
+  deleted_at?: string | null,
+  device_type?: string | null,
+  has_waived_withdrawal_rights?: boolean | null,
+  invoice_date?: string | null,
+  invoice_number?: string | null,
+  invoice_status?: string | null,
+  invoice_url?: string | null,
+  is_cancellable?: boolean | null,
+  is_cancelled?: boolean | null,
+  is_first?: boolean | null,
+  is_hidden?: boolean | null,
+  is_pay_what_you_want?: boolean | null,
+  is_tax_included?: boolean | null,
+  meta?: Record<string, any> | null,
+  mode?: string | null,
+  pricing_strategy_type?: string | null,
+  proration?: string | null,
+  reference?: string | null,
+  source?: string | null,
+  updated_at?: string | null,
+  action_history?: {
+    failed_count?: number | string | null,
+    status?: string | null
+  } | null,
+  billing?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null,
+    external_reference?: string | null
+  } | null,
+  checkout?: {
+    id?: string | number | null,
+    allows_business_payments?: boolean | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    has_redirects_to_page?: boolean | null,
+    is_active?: boolean | null,
+    is_blueprint?: boolean | null,
+    is_expired?: boolean | null,
+    is_pwyw?: boolean | null,
+    name?: string | null,
+    pixel?: string | null,
+    preview_url?: string | null,
+    pricing_strategy?: Record<string, any> | null,
+    pwyw?: Record<string, any> | null,
+    redirects_to_other_page?: boolean | null,
+    return_url?: string | null,
+    shop?: Record<string, any> | null,
+    slug?: string | null,
+    split_test_id?: string | number | null,
+    timed_content?: Record<string, any> | null,
+    updated_at?: string | null,
+    url?: string | null,
+    usps?: Record<string, any> | null,
+    value_stack?: Record<string, any> | null,
+    video?: Record<string, any> | null,
+    warranty?: Record<string, any> | null,
+    webhooks?: string | null
+  } | null,
+  collection_costs?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    tax?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  comments?: {
+    id?: string | number | null,
+    value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  commissions?: {
+    id?: string | number | null,
+    affiliate?: {
+      id?: string | number | null,
+      email?: string | null,
+      key?: string | null,
+      name?: string | null
+    } | null,
+    amount?: string | null,
+    created_at?: string | null,
+    mode?: string | null,
+    product_id?: string | number | null,
+    risk_score?: number | string | null,
+    status?: number | string | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    data?: Record<string, any> | null,
+    label?: string | null,
+    type?: string | null
+  }[] | null,
+  is_collectible?: boolean | null,
+  items?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    custom_fields?: {
+      id?: string | number | null,
+      created_at?: string | null,
+      custom_field_id?: string | number | null,
+      input?: string | null,
+      label?: string | null,
+      order_id?: string | number | null,
+      product_id?: string | number | null,
+      updated_at?: string | null
+    }[] | null,
+    discounts?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      type?: string | null
+    }[] | null,
+    interval?: string | null,
+    label?: string | null,
+    order_id?: string | number | null,
+    original?: {
+      amount?: string | null,
+      amount_with_tax?: string | null
+    } | null,
+    period?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    pricing_state?: {
+      id?: string | number | null,
+      activates_on?: string | null,
+      type?: string | null,
+      trigger?: string | null,
+      product_type?: string | null,
+      pricing_strategy_type?: string | null,
+      trial_duration?: number | string | null,
+      trial_price?: {
+        amount?: string | null,
+        amount_with_tax?: string | null
+      } | null,
+      interval?: string | null,
+      nr_of_cycles?: number | string | null,
+      iteration?: number | string | null,
+      pricing?: {
+        prices?: {
+          id?: string | number | null,
+          checkout_id?: string | number | null,
+          currency?: string | null,
+          interval?: string | null,
+          is_suggested?: boolean | null,
+          nr_of_cycles?: number | string | null
+        }[] | null
+      } | null,
+      user?: {
+        id?: string | number | null,
+        email?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    product?: {
+      id?: string | number | null,
+      created_at?: string | null,
+      deleted_at?: string | null,
+      description?: string | null,
+      group?: string | null,
+      is_physical?: boolean | null,
+      ledger?: number | string | null,
+      public_title?: string | null,
+      sku?: string | null,
+      slug?: string | null,
+      title?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    } | null,
+    product_id?: string | number | null,
+    quantity?: number | string | null,
+    subscription?: {
+      id?: string | number | null,
+      cancelled_at?: string | null,
+      created_at?: string | null,
+      currency?: string | null,
+      deleted_at?: string | null,
+      label?: string | null,
+      mode?: string | null,
+      reference?: string | null,
+      source?: string | null,
+      status?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    } | null,
+    tax?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  note?: {
+    value?: string | null
+  } | null,
+  payment?: {
+    customer_id?: string | number | null,
+    iban?: string | null,
+    mandate_id?: string | number | null,
+    method?: string | null,
+    name?: string | null,
+    provider?: string | null,
+    transaction_id?: string | number | null,
+    type?: string | null,
+    order_id?: string | number | null,
+    is_cancelable?: boolean | null,
+    paid_at?: string | null,
+    status?: string | null,
+    transaction_status?: string | null,
+    url?: string | null
+  } | null,
+  related_orders?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    product_id?: string | number | null,
+    type?: string | null
+  }[] | null,
+  shipping?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    pricing?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      taxes?: {
+        amount?: string | null,
+        rate?: {
+          id?: string | number | null,
+          country?: string | null,
+          percentage?: string | null
+        } | null
+      }[] | null
+    } | null,
+    taxes?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    }[] | null,
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null
+  } | null,
+  tags?: string[] | null,
+  taxes?: {
+    amount?: string | null,
+    rate?: {
+      id?: string | number | null,
+      country?: string | null,
+      percentage?: string | null
+    } | null
+  }[] | null,
+  tos_files?: {
+    id?: string | number | null,
+    title?: string | null,
+    url?: string | null
+  }[] | null,
+  total_discounts?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    type?: string | null
+  }[] | null,
+  utm?: {
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_campaign?: string | null,
+    utm_content?: string | null,
+    utm_term?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orders.update`
+
+Change an order's billing or shipping details, debtor status, payment status or cancellation date.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.orders.update({ id: 1234, debtor_status: 'paused' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string` | No | Extra parts, separated by commas: action_history, billing, checkout, collection_costs, comments, commissions, custom_fields, custom_field_inputs, discounts, events, is_collectible, items, note, related_orders, payment, |
+| `billing` | `object` | No | — |
+| `cancelled_at` | `string \| null` | No | Date of cancellation, or null |
+| `debtor_status` | `active \| arrangement \| credited \| paid \| paused \| resumed \| stopped \| write-off \| null` | No | The status of the dunning process. Cannot be changed once the order is paid or credited. |
+| `is_hidden` | `boolean` | No | — |
+| `meta` | `Record<string, string> \| null` | No | Your own data to store with the order. At most 100 keys, each value a string of at most 255 characters. Replaces the existing data. |
+| `payment` | `object` | No | — |
+| `shipping` | `object` | No | — |
+| `tags` | `string[]` | No | An array of strings. Regex: ^[A-z0-9-_]+$ |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  address?: {
+    city?: string,
+    country?: string,
+    street?: string,
+    housenumber?: string,
+    zipcode?: string
+  },
+  contact?: {
+    company?: string,
+    email?: string,
+    firstname?: string,
+    lastname?: string,
+    tax_exempt?: reverse | none | unknown,
+    telephone?: string,
+    vat_id_number?: string
+  },
+  external_reference?: string
+}
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  status?: open | paid | processing | credit_invoice | credited | reversed
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    city?: string,
+    country?: string,
+    street?: string,
+    housenumber?: string,
+    zipcode?: string
+  } | null,
+  contact?: {
+    company?: string,
+    email?: string,
+    firstname?: string,
+    lastname?: string,
+    tax_exempt?: reverse | none | unknown,
+    telephone?: string,
+    vat_id_number?: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: string | null,
+  amount_with_tax?: string | null,
+  cancelled_at?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | number | null,
+  debtor_status?: string | null,
+  debtor_step?: number | string | null,
+  deleted_at?: string | null,
+  device_type?: string | null,
+  has_waived_withdrawal_rights?: boolean | null,
+  invoice_date?: string | null,
+  invoice_number?: string | null,
+  invoice_status?: string | null,
+  invoice_url?: string | null,
+  is_cancellable?: boolean | null,
+  is_cancelled?: boolean | null,
+  is_first?: boolean | null,
+  is_hidden?: boolean | null,
+  is_pay_what_you_want?: boolean | null,
+  is_tax_included?: boolean | null,
+  meta?: Record<string, any> | null,
+  mode?: string | null,
+  pricing_strategy_type?: string | null,
+  proration?: string | null,
+  reference?: string | null,
+  source?: string | null,
+  updated_at?: string | null,
+  action_history?: {
+    failed_count?: number | string | null,
+    status?: string | null
+  } | null,
+  billing?: {
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null,
+    external_reference?: string | null
+  } | null,
+  checkout?: {
+    id?: string | number | null,
+    allows_business_payments?: boolean | null,
+    created_at?: string | null,
+    deleted_at?: string | null,
+    has_redirects_to_page?: boolean | null,
+    is_active?: boolean | null,
+    is_blueprint?: boolean | null,
+    is_expired?: boolean | null,
+    is_pwyw?: boolean | null,
+    name?: string | null,
+    pixel?: string | null,
+    preview_url?: string | null,
+    pricing_strategy?: Record<string, any> | null,
+    pwyw?: Record<string, any> | null,
+    redirects_to_other_page?: boolean | null,
+    return_url?: string | null,
+    shop?: Record<string, any> | null,
+    slug?: string | null,
+    split_test_id?: string | number | null,
+    timed_content?: Record<string, any> | null,
+    updated_at?: string | null,
+    url?: string | null,
+    usps?: Record<string, any> | null,
+    value_stack?: Record<string, any> | null,
+    video?: Record<string, any> | null,
+    warranty?: Record<string, any> | null,
+    webhooks?: string | null
+  } | null,
+  collection_costs?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    tax?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  comments?: {
+    id?: string | number | null,
+    value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  commissions?: {
+    id?: string | number | null,
+    affiliate?: {
+      id?: string | number | null,
+      email?: string | null,
+      key?: string | null,
+      name?: string | null
+    } | null,
+    amount?: string | null,
+    created_at?: string | null,
+    mode?: string | null,
+    product_id?: string | number | null,
+    risk_score?: number | string | null,
+    status?: number | string | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    created_at?: string | null,
+    data?: Record<string, any> | null,
+    label?: string | null,
+    type?: string | null
+  }[] | null,
+  is_collectible?: boolean | null,
+  items?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    custom_fields?: {
+      id?: string | number | null,
+      created_at?: string | null,
+      custom_field_id?: string | number | null,
+      input?: string | null,
+      label?: string | null,
+      order_id?: string | number | null,
+      product_id?: string | number | null,
+      updated_at?: string | null
+    }[] | null,
+    discounts?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      type?: string | null
+    }[] | null,
+    interval?: string | null,
+    label?: string | null,
+    order_id?: string | number | null,
+    original?: {
+      amount?: string | null,
+      amount_with_tax?: string | null
+    } | null,
+    period?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    pricing_state?: {
+      id?: string | number | null,
+      activates_on?: string | null,
+      type?: string | null,
+      trigger?: string | null,
+      product_type?: string | null,
+      pricing_strategy_type?: string | null,
+      trial_duration?: number | string | null,
+      trial_price?: {
+        amount?: string | null,
+        amount_with_tax?: string | null
+      } | null,
+      interval?: string | null,
+      nr_of_cycles?: number | string | null,
+      iteration?: number | string | null,
+      pricing?: {
+        prices?: {
+          id?: string | number | null,
+          checkout_id?: string | number | null,
+          currency?: string | null,
+          interval?: string | null,
+          is_suggested?: boolean | null,
+          nr_of_cycles?: number | string | null
+        }[] | null
+      } | null,
+      user?: {
+        id?: string | number | null,
+        email?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    product?: {
+      id?: string | number | null,
+      created_at?: string | null,
+      deleted_at?: string | null,
+      description?: string | null,
+      group?: string | null,
+      is_physical?: boolean | null,
+      ledger?: number | string | null,
+      public_title?: string | null,
+      sku?: string | null,
+      slug?: string | null,
+      title?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    } | null,
+    product_id?: string | number | null,
+    quantity?: number | string | null,
+    subscription?: {
+      id?: string | number | null,
+      cancelled_at?: string | null,
+      created_at?: string | null,
+      currency?: string | null,
+      deleted_at?: string | null,
+      label?: string | null,
+      mode?: string | null,
+      reference?: string | null,
+      source?: string | null,
+      status?: string | null,
+      type?: string | null,
+      updated_at?: string | null
+    } | null,
+    tax?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  note?: {
+    value?: string | null
+  } | null,
+  payment?: {
+    customer_id?: string | number | null,
+    iban?: string | null,
+    mandate_id?: string | number | null,
+    method?: string | null,
+    name?: string | null,
+    provider?: string | null,
+    transaction_id?: string | number | null,
+    type?: string | null,
+    order_id?: string | number | null,
+    is_cancelable?: boolean | null,
+    paid_at?: string | null,
+    status?: string | null,
+    transaction_status?: string | null,
+    url?: string | null
+  } | null,
+  related_orders?: {
+    id?: string | number | null,
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    product_id?: string | number | null,
+    type?: string | null
+  }[] | null,
+  shipping?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    pricing?: {
+      amount?: string | null,
+      amount_with_tax?: string | null,
+      taxes?: {
+        amount?: string | null,
+        rate?: {
+          id?: string | number | null,
+          country?: string | null,
+          percentage?: string | null
+        } | null
+      }[] | null
+    } | null,
+    taxes?: {
+      amount?: string | null,
+      rate?: {
+        id?: string | number | null,
+        country?: string | null,
+        percentage?: string | null
+      } | null
+    }[] | null,
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      street?: string | null,
+      housenumber?: string | null,
+      zipcode?: string | null
+    } | null,
+    contact?: {
+      company?: string | null,
+      email?: string | null,
+      firstname?: string | null,
+      lastname?: string | null,
+      tax_exempt?: string | null,
+      telephone?: string | null,
+      vat_id_number?: string | null
+    } | null
+  } | null,
+  tags?: string[] | null,
+  taxes?: {
+    amount?: string | null,
+    rate?: {
+      id?: string | number | null,
+      country?: string | null,
+      percentage?: string | null
+    } | null
+  }[] | null,
+  tos_files?: {
+    id?: string | number | null,
+    title?: string | null,
+    url?: string | null
+  }[] | null,
+  total_discounts?: {
+    amount?: string | null,
+    amount_with_tax?: string | null,
+    type?: string | null
+  }[] | null,
+  utm?: {
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_campaign?: string | null,
+    utm_content?: string | null,
+    utm_term?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
