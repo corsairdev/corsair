@@ -7,6 +7,8 @@ readmeAuthLine: In Manus, open Settings > Developers and click Create API Key. C
   shows it once.
 recommendedAuth: api_key
 authInstructions:
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for manus. Until both are enabled,
+    use your own OAuth app.
   oauth_2: 'In Manus, open Settings > Developers > Open Apps and create an app with your callback URL. Choose its
     scopes there: create_task, manage_all_tasks, create_project, use_connectors or use_my_browsers. Open Apps need
     a Team account, and only people in the same team can sign in.'
@@ -26,12 +28,12 @@ overviewNote: 'In Manus, open Settings > Developers and click Create API Key. Co
   a question with tasks.sendMessage, and approve an action with tasks.confirmAction. If has_running_background_jobs
   is true, a stopped task can still add results. Tasks spend Manus credits, which usage.getCredits shows. Uploaded
   files are removed after 48 hours. Manus allows 10 new tasks and 10 messages a minute for each user, over all keys.
-  For events, Corsair Hub registers the webhook and saves the public key of Manus as webhook_signature. On your
-  own server, call webhooks.getPublicKey, save the key as webhookPublicKey, and set webhookUrl to the exact address
-  you gave webhooks.create, because Manus signs that address too. The event_id of a stopped task is the same each
-  time that task stops, so do not use it alone to skip repeats. Team accounts can also sign in with their own Manus
-  Open App: add the callback URL to the app and give it the scopes you need. Tokens of a standard Open App cannot
-  call agents, devices, usage, webhooks or skills.upload.
+  To receive events on your own server, call webhooks.getPublicKey, save the key as webhookPublicKey, and set webhookUrl
+  to the exact address you give webhooks.create, because Manus signs that address too. Manus tests a new address
+  first and wants status 200, so let your route answer 200 to a request the plugin does not know while you create
+  the webhook. The event_id of a stopped task is the same each time that task stops, so do not use it alone to skip
+  repeats. Team accounts can also sign in with their own Manus Open App: add the callback URL to the app and give
+  it the scopes you need. Tokens of a standard Open App cannot call agents, devices, usage, webhooks or skills.upload.
 
 
   [Manus API reference](https://open.manus.ai/docs/v2/introduction)'
@@ -59,6 +61,7 @@ apiExamples:
   agents.update:
     args:
       agent_id: agent_8fK2
+      nickname: Researcher
   artifacts.list:
     args: {}
   browsers.listOnline:
@@ -74,7 +77,10 @@ apiExamples:
     args:
       file_id: file_8fK2
   files.upload:
-    args: {}
+    args:
+      file:
+        base64: SGVsbG8=
+        filename: hello.txt
   projects.addFile:
     args:
       project_id: proj_8fK2
@@ -97,9 +103,12 @@ apiExamples:
   projects.update:
     args:
       project_id: proj_8fK2
+      name: Market research
   projects.setDefaults:
     args:
       project_id: proj_8fK2
+      skill_ids:
+      - skill_8fK2
   skills.get:
     args:
       skill_id: skill_8fK2
@@ -143,6 +152,7 @@ apiExamples:
   tasks.update:
     args:
       task_id: aB3dE5fG7hJ9kL1mN3pQ5r
+      title: EV makers 2026
   tasks.setVisibility:
     args:
       task_id: aB3dE5fG7hJ9kL1mN3pQ5r

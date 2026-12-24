@@ -9,6 +9,7 @@ import { manus, manusEndpointSchemas } from './index';
 type Id = keyof typeof manusEndpointSchemas;
 type Case = {
 	id: Id;
+	// Arguments differ per operation.
 	args: Record<string, unknown>;
 	method: string;
 	path: string;

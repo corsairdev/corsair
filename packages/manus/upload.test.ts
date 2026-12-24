@@ -67,7 +67,20 @@ it('refuses an address that is not https, and a file that did not arrive', async
 	mock
 		.mockResolvedValueOnce(Response.json({ ok: true, file, upload_url }))
 		.mockResolvedValueOnce(new Response(null, { status: 403 }));
-	await expect(api.files.upload(input)).rejects.toThrow('did not arrive');
+	await expect(api.files.upload(input)).rejects.toThrow(
+		'refused the file (403), so file file_1 is empty',
+	);
+	for (const unclear of [
+		() => Promise.reject(new Error('socket closed at private address')),
+		() => Promise.resolve(new Response(null, { status: 503 })),
+	]) {
+		mock
+			.mockResolvedValueOnce(Response.json({ ok: true, file, upload_url }))
+			.mockImplementationOnce(unclear);
+		await expect(api.files.upload(input)).rejects.toThrow(
+			'did not confirm file file_1. Look at it with files.get',
+		);
+	}
 });
 
 it('gives an empty list for a project without files', async () => {
@@ -76,6 +89,25 @@ it('gives an empty list for a project without files', async () => {
 		data: [],
 		has_more: false,
 	});
+});
+
+it('refuses any other list that is missing', async () => {
+	for (const list of [api.tasks.list, api.agents.list, api.webhooks.list]) {
+		mock.mockResolvedValueOnce(Response.json({ ok: true }));
+		await expect(list({})).rejects.toThrow('shape');
+	}
+});
+
+it('takes false as a change', async () => {
+	mock.mockResolvedValueOnce(Response.json({ ok: true, task_id: 't' }));
+	await api.tasks.update({ task_id: 't', is_archived: false });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		task_id: 't',
+		is_archived: false,
+	});
+	await expect(api.tasks.update({ task_id: 't' })).rejects.toThrow(
+		'at least one value',
+	);
 });
 
 it('explains a refusal in words, with the code of Manus', async () => {
@@ -94,10 +126,15 @@ it('explains a refusal in words, with the code of Manus', async () => {
 it('names real operations and arguments for following a task', () => {
 	const { job } = endpointMeta['tasks.create'] as {
 		job?: {
-			status: { op: keyof typeof routes; idArg: string };
+			status: {
+				op: keyof typeof routes;
+				idArg: string;
+				done: string[];
+			};
 			cancel?: { op: keyof typeof routes; idArg: string };
 		};
 	};
 	expect(routes[job!.status.op]).toMatchObject({ query: [job!.status.idArg] });
 	expect(routes).toHaveProperty([job!.cancel!.op]);
+	expect(job!.status.done).toEqual(['stopped']);
 });

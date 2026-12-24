@@ -404,7 +404,7 @@ export const manusEndpointInputSchemas = {
 				.describe('New description or bio for the agent.'),
 		})
 		.refine(
-			(value) => value.nickname ?? value.about !== undefined,
+			(value) => value.nickname !== undefined || value.about !== undefined,
 			'Give at least one value to change',
 		),
 	'artifacts.list': z.strictObject({
@@ -492,7 +492,7 @@ export const manusEndpointInputSchemas = {
 			.describe(
 				'Name of the file to upload, including extension (e.g., "report.pdf", "data.csv"). The extension helps determine the file type.',
 			),
-		file: FileInputSchema.describe('The file, up to 512 MB.'),
+		file: FileInputSchema.describe('The file, up to 100 MB.'),
 	}),
 	'projects.addFile': z.strictObject({
 		project_id: id.describe(
@@ -568,7 +568,7 @@ export const manusEndpointInputSchemas = {
 				),
 		})
 		.refine(
-			(value) => value.name ?? value.instruction !== undefined,
+			(value) => value.name !== undefined || value.instruction !== undefined,
 			'Give at least one value to change',
 		),
 	'projects.setDefaults': z
@@ -590,7 +590,8 @@ export const manusEndpointInputSchemas = {
 				),
 		})
 		.refine(
-			(value) => value.connector_ids ?? value.skill_ids !== undefined,
+			(value) =>
+				value.connector_ids !== undefined || value.skill_ids !== undefined,
 			'Give at least one value to change',
 		),
 	'skills.get': z.strictObject({
@@ -970,8 +971,8 @@ export const manusEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				value.title ??
-				value.enable_visible_in_task_list ??
+				value.title !== undefined ||
+				value.enable_visible_in_task_list !== undefined ||
 				value.is_archived !== undefined,
 			'Give at least one value to change',
 		),

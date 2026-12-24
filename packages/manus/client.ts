@@ -41,15 +41,15 @@ export async function send(
 		run(name, routes[name], target, values, problem);
 	if (id === 'files.upload') return upload(args, ask);
 	const reply = await ask(id, args);
-	// Manus documents for one list that it is left out when it is empty.
+	// Manus documents for this list that it is left out when it is empty.
 	// https://open.manus.ai/docs/v2/project.listFiles
-	if (!/\.list/.test(id) || Object(reply).ok !== true) return reply;
-	const list = id === 'tasks.listMessages' ? 'messages' : 'data';
-	return { [list]: [], ...Object(reply) };
+	if (id !== 'projects.listFiles' || Object(reply).ok !== true) return reply;
+	return { data: [], ...Object(reply) };
 }
 
 async function upload(
 	{ file: input, filename }: Loose,
+	// Replies are read field by field below, as nothing has checked them yet.
 	ask: (name: keyof typeof routes, values: Loose) => Promise<unknown>,
 ) {
 	// The input schema of this operation is FileInputSchema.
@@ -73,8 +73,14 @@ async function upload(
 		redirect: 'error',
 		signal: AbortSignal.timeout(170_000),
 	}).catch(() => undefined);
-	if (!sent?.ok)
-		throw new Error('Manus files.upload: the file did not arrive. Try again.');
+	if (!sent?.ok) {
+		const id = /^[\w-]{1,80}$/.test(made.file.id) ? ` ${made.file.id}` : '';
+		throw new Error(
+			sent && sent.status < 500
+				? `Manus files.upload: the storage refused the file (${sent.status}), so file${id} is empty. Try again.`
+				: `Manus files.upload: the storage did not confirm file${id}. Look at it with files.get before you upload it again.`,
+		);
+	}
 	// The file is there by now, so a failed look at its status is no failure.
 	const now = Object(
 		await ask('files.get', { file_id: made.file.id }).catch(() => undefined),

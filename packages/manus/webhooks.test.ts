@@ -1,6 +1,7 @@
 import { createHash, createSign, generateKeyPairSync } from 'node:crypto';
 import { WebhookSubscribeError } from 'corsair/core';
 import { manus } from './index';
+import { webhookSchemas } from './webhooks';
 
 const pair = () =>
 	generateKeyPairSync('rsa', {
@@ -199,6 +200,7 @@ it('checks the address from the settings, not from the request', async () => {
 			manus({ key: 'fixture' }) as typeof plugin,
 		),
 	).toMatchObject(refused);
+	// Only the options differ, so it can stand in for the plugin above.
 	const perTenant = manus({
 		key: 'fixture',
 		webhookUrl: (tenant) => `https://hooks.example.org/${tenant}`,
@@ -235,6 +237,10 @@ it('runs a before hook only on a signed delivery', async () => {
 	const ctx = { options: guarded.options, tenantId: 'default' };
 	await before({ ...ctx, key: publicKey } as never, args as never);
 	expect(seen).toEqual([expect.objectContaining({ taskId: 'task_abc123' })]);
+	// The documented payload is what the hook got, not what Manus sent.
+	const documented = webhookSchemas['task.created']!.payload;
+	expect(documented.parse(seen[0])).toEqual(seen[0]);
+	expect(documented.safeParse(created).success).toBe(false);
 	await before({ ...ctx, key: pair().publicKey } as never, args as never);
 	expect(seen).toHaveLength(1);
 });

@@ -27,13 +27,14 @@ function operation<K extends Id>(
 		// Every input schema is an object. The transport reads only the keys the route names.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
-		if (!output.success)
+		if (!output.success) {
+			const place = output.error.issues[0]?.path.join('.') || 'the top level';
 			throw new Error(
-				`Manus ${id} answered in a shape this operation does not know, at ${output.error.issues[0]?.path.join('.') || 'the top level'}.` +
-					(routes[id].riskLevel === 'read'
-						? ''
-						: ' Check the outcome before retrying.'),
+				routes[id].riskLevel === 'read'
+					? `Manus ${id} answered in a shape this operation does not know, at ${place}.`
+					: `Manus accepted ${id}, but its reply has a shape this operation does not know, at ${place}. Check the outcome before retrying.`,
 			);
+		}
 		// The schema for this id checked the value; indexing by id widened its type.
 		return output.data as Output<K>;
 	};
@@ -46,8 +47,8 @@ const job: EndpointJob = {
 		op: 'tasks.get',
 		idArg: 'task_id',
 		statusPath: 'task.status',
-		// A task that waits goes on only after an answer, so following it ends there too.
-		done: ['stopped', 'waiting'],
+		// A task that is waiting has not finished: it goes on after an answer.
+		done: ['stopped'],
 		failed: ['error', 'deleted'],
 	},
 	cancel: { op: 'tasks.stop', idArg: 'task_id' },
