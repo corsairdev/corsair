@@ -38,6 +38,11 @@ async function read(response: Response) {
 	}
 }
 
+// What Bitrix24 sends has no type until an endpoint's output schema has read it. Every operation has a shape of its own,
+// so no stricter type fits the code they share.
+type Reply = unknown;
+// An object in such a reply, or the checked input of any operation. The keys differ per operation.
+type Json = Record<string, Reply>;
 // The domain is part of the credential. Only Bitrix24 Cloud portal hosts may receive it.
 export function portal(value: string, webhook = false) {
 	const fail = () =>
@@ -76,7 +81,7 @@ export function portal(value: string, webhook = false) {
 }
 
 // Download links include temporary credentials. Only Drive object records have these fields.
-function driveRecord(value: unknown) {
+function driveRecord(value: Reply) {
 	if (value && typeof value === 'object') {
 		Reflect.deleteProperty(value, 'DOWNLOAD_URL');
 		Reflect.deleteProperty(value, 'DETAIL_URL_WITH_TOKEN');
@@ -167,7 +172,7 @@ async function call(
 	id: keyof typeof routes,
 	method: string,
 	v3: boolean,
-	fields: Record<string, unknown>,
+	fields: Json,
 	extra: Record<string, string> = {},
 ) {
 	const { origin, path, token } = JSON.parse(resolved);
@@ -209,14 +214,16 @@ async function call(
 	const text = await read(res)
 		.then((b) => b.toString('utf8'))
 		.catch((e: Error) => {
-			if (res.ok) throw e;
-			return '';
+			if (!res.ok) return '';
+			throw write && e.message !== 'Response too large'
+				? new Error('Accepted')
+				: e;
 		});
 	let data;
 	try {
 		data = JSON.parse(text);
 	} catch {
-		if (res.ok) throw new Error();
+		if (res.ok) throw new Error(write ? 'Accepted' : 'Unreadable');
 	}
 	// An error may arrive with status 200 or an empty code, so the key decides.
 	if (res.ok && !(data && typeof data === 'object' && 'error' in data))
@@ -261,7 +268,7 @@ async function call(
 }
 
 // The link carries its own short-lived token, so it stays in here and no header is sent with it.
-async function download(resolved: string, record: Record<string, unknown>) {
+async function download(resolved: string, record: Json) {
 	const { origin } = JSON.parse(resolved);
 	const link =
 		typeof record.DOWNLOAD_URL === 'string'
@@ -304,8 +311,8 @@ async function download(resolved: string, record: Record<string, unknown>) {
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
-	args: Record<string, unknown>,
-): Promise<unknown> {
+	args: Json,
+): Promise<Reply> {
 	const route = routes[id];
 	const { entity, directory, idempotencyKey, file, ...fields } = args;
 	const method = route.method
@@ -320,17 +327,17 @@ export async function send(
 				: ['id', 'title'];
 	if (file !== undefined) {
 		// FileInputSchema checked the shape. Failures here happen before anything reaches Bitrix24.
-		const f = await resolveFileInput(file as FileInput, { maxBytes: LIMIT });
+		const f = await resolveFileInput(file as FileInput, {
+			maxBytes: LIMIT,
+			httpsOnly: true,
+		});
 		if (method !== 'disk.file.uploadVersion')
 			fields.data = { NAME: f.filename };
 		fields.fileContent = [f.filename, Buffer.from(f.bytes).toString('base64')];
 	}
 	// Bitrix24 opens new pipelines to everyone unless this is sent as false.
 	if (id === 'smartProcesses.create')
-		fields.fields = {
-			...(fields.fields as Record<string, unknown>),
-			isSetOpenPermissions: false,
-		};
+		fields.fields = { ...(fields.fields as Json), isSetOpenPermissions: false };
 	try {
 		const data = await call(
 			resolved,
@@ -358,6 +365,12 @@ export async function send(
 		return data;
 	} catch (e) {
 		if (e instanceof ApiError) throw e;
+		if (e instanceof Error && e.message === 'Accepted')
+			throw new Error(
+				'Bitrix24 ' +
+					id +
+					": Bitrix24 accepted the change, but its reply couldn't be read. Check the outcome before retrying.",
+			);
 		const known =
 			e instanceof Error && e.message === 'Response too large'
 				? 'The file or reply is over 25 MB'

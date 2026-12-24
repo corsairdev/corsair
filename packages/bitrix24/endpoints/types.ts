@@ -25,6 +25,11 @@ const user = z.looseObject({
 	NAME: z.string().nullish(),
 	LAST_NAME: z.string().nullish(),
 });
+// The calendar of a to-do is open JSON, so the one key that invites people is looked up by hand.
+const invites = (calendar: z.infer<typeof value> | undefined) =>
+	calendar !== null &&
+	typeof calendar === 'object' &&
+	'attendeesId' in calendar;
 const crmFields = z
 	.looseObject({
 		title: z.string().nullish(),
@@ -388,15 +393,10 @@ export const bitrix24EndpointInputSchemas = {
 				.catchall(value),
 			idempotencyKey: retryKey,
 		})
-		.refine(
-			(v) =>
-				(v.fields as { calendar?: { attendeesId?: unknown } | null }).calendar
-					?.attendeesId === undefined,
-			{
-				message: 'Use events.createWithAttendees to invite people',
-				path: ['fields', 'calendar', 'attendeesId'],
-			},
-		),
+		.refine((v) => !invites(v.fields.calendar), {
+			message: 'Use events.createWithAttendees to invite people',
+			path: ['fields', 'calendar', 'attendeesId'],
+		}),
 	'todos.get': z.strictObject({
 		entity: z
 			.enum([
@@ -450,15 +450,10 @@ export const bitrix24EndpointInputSchemas = {
 			select: z.array(value).optional(),
 			idempotencyKey: retryKey,
 		})
-		.refine(
-			(v) =>
-				(v.fields as { calendar?: { attendeesId?: unknown } | null }).calendar
-					?.attendeesId === undefined,
-			{
-				message: 'Use events.createWithAttendees to invite people',
-				path: ['fields', 'calendar', 'attendeesId'],
-			},
-		),
+		.refine((v) => !invites(v.fields.calendar), {
+			message: 'Use events.createWithAttendees to invite people',
+			path: ['fields', 'calendar', 'attendeesId'],
+		}),
 	'addresses.list': z.strictObject({
 		select: z.array(value).optional(),
 		filter: z.array(value).optional(),
