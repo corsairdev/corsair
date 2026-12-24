@@ -66,6 +66,8 @@ function operation<K extends Id>(
 	};
 }
 
+// Object.keys and Object.fromEntries widen every key to string. Both maps are built
+// from the routes themselves, so no operation can be missing or extra.
 const ids = Object.keys(routes) as Id[];
 const routeMeta = Object.fromEntries(
 	ids.map((id) => {

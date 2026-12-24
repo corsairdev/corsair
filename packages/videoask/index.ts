@@ -50,6 +50,7 @@ export type VideoaskPlugin<T extends VideoaskPluginOptions> = CorsairPlugin<
 export { endpointSchemas as videoaskEndpointSchemas };
 
 export function videoask<const T extends VideoaskPluginOptions>(
+	// Every option can be left out, so an empty object fits any T.
 	incoming: VideoaskPluginOptions & T = {} as VideoaskPluginOptions & T,
 ): VideoaskPlugin<T> {
 	const options = {

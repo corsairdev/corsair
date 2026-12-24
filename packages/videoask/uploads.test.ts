@@ -178,3 +178,15 @@ it('sends risky settings to their own operations', async () => {
 	).rejects.toThrow('Invalid VideoAsk questions.update input');
 	expect(spy).not.toHaveBeenCalled();
 });
+
+it('takes files over https only', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	const file = 'http://files.invalid/x.png';
+	for (const upload of [
+		() => endpoints.questions.createFromFile(ctx, { form_id: 'f1', file }),
+		() => endpoints.questions.replaceMedia(ctx, { question_id: 'q1', file }),
+		() => endpoints.brands.uploadImage(ctx, { file }),
+	])
+		await expect(upload()).rejects.toThrow('must stay on https');
+	expect(spy).not.toHaveBeenCalled();
+});

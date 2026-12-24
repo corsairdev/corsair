@@ -163,6 +163,7 @@ export const createFromFile: Upload<'questions.createFromFile'> = async (
 	const name = 'questions.createFromFile';
 	const { file, organization_id, ...fields } = read(name, args);
 	const { file: blob, contentType } = await resolveFileInput(file, {
+		httpsOnly: true,
 		maxBytes: 25 * MB,
 	});
 	const body = {
@@ -190,6 +191,7 @@ export const createFromFile: Upload<'questions.createFromFile'> = async (
 	if (!target.success) throw new Error(unfinished);
 	await store(target.data, blob, unfinished);
 	const { media_upload: _, ...result } = question.data;
+	// Only the upload form is taken out, and the type marks it optional.
 	return result as typeof question.data;
 };
 
@@ -200,6 +202,7 @@ export const replaceMedia: Upload<'questions.replaceMedia'> = async (
 	const name = 'questions.replaceMedia';
 	const { file, organization_id, question_id } = read(name, args);
 	const { file: blob, contentType } = await resolveFileInput(file, {
+		httpsOnly: true,
 		maxBytes: 25 * MB,
 	});
 	const body = {
@@ -220,6 +223,7 @@ export const replaceMedia: Upload<'questions.replaceMedia'> = async (
 	if (!question.success || !target.success) throw badReply(name);
 	await store(target.data, blob, 'Try questions.replaceMedia again.');
 	const { media_upload: _, ...result } = question.data;
+	// Only the upload form is taken out, and the type marks it optional.
 	return result as typeof question.data;
 };
 
@@ -235,6 +239,7 @@ export const uploadImage: Upload<'brands.uploadImage'> = async (ctx, args) => {
 	const name = 'brands.uploadImage';
 	const { file, organization_id } = read(name, args);
 	const { file: blob, contentType } = await resolveFileInput(file, {
+		httpsOnly: true,
 		maxBytes: 5 * MB,
 	});
 	if (!/^image\/(?:png|jpeg|x-icon|vnd\.microsoft\.icon)$/i.test(contentType))
