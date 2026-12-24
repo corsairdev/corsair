@@ -740,6 +740,7 @@ export const BaseProviders = [
 	'hlrlookup',
 	'holded',
 	'holidayapi',
+	'homeassistant',
 	'honeybadger',
 	'honeycomb',
 	'honeyhive',
@@ -2468,6 +2469,7 @@ export const ProviderDisplayNames = {
 	hlrlookup: 'HLRLookup',
 	holded: 'Holded',
 	holidayapi: 'HolidayAPI',
+	homeassistant: 'Home Assistant',
 	honeybadger: 'Honeybadger',
 	honeycomb: 'Honeycomb',
 	honeyhive: 'HoneyHive',
@@ -4203,6 +4205,7 @@ export type AllProviders =
 	| 'hlrlookup'
 	| 'holded'
 	| 'holidayapi'
+	| 'homeassistant'
 	| 'honeybadger'
 	| 'honeycomb'
 	| 'honeyhive'
