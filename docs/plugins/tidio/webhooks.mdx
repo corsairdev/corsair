@@ -1,0 +1,1641 @@
+---
+title: "Tidio webhooks"
+sidebarTitle: "Webhooks"
+description: "Tidio incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Tidio plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/tidio/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `contacts`
+  - `created` (`contacts.created`)
+  - `updated` (`contacts.updated`)
+- `conversations`
+  - `operatorReplied` (`conversations.operatorReplied`)
+  - `solvedAutomatically` (`conversations.solvedAutomatically`)
+  - `solvedByLyro` (`conversations.solvedByLyro`)
+  - `solvedByOperator` (`conversations.solvedByOperator`)
+- `ratings`
+  - `created` (`ratings.created`)
+- `tickets`
+  - `created` (`tickets.created`)
+  - `holderChanged` (`tickets.holderChanged`)
+  - `operatorAssigned` (`tickets.operatorAssigned`)
+  - `replied` (`tickets.replied`)
+  - `statusUpdated` (`tickets.statusUpdated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Contacts
+
+### Created
+
+`contacts.created`
+
+A contact was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | — |
+| `webhook_id` | `string \| null` | Yes | — |
+| `created_at` | `number \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string | number | null,
+  ticket_id: number | null,
+  contact_id: string | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assigned_operator_id: string | null,
+  assigned_department_id: string | null,
+  contact_email: string | null,
+  new_holder: string | null,
+  previous_holder: string | null,
+  solved_at: string | null,
+  reason: string | null,
+  message: {
+    id: string | null,
+    operator_id: string | null,
+    operator_name: string | null,
+    message: string | null
+  } | null,
+  messages: {
+    message_id: string | null,
+    author_id: string | null,
+    author_type: string | null,
+    message_type: string | null,
+    message_content: string | null,
+    created_at: string | null,
+    attachments: string[] | null
+  }[] | null,
+  type: string | null,
+  score: number | null,
+  source: string | null,
+  comment: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact.created | contact.updated | conversation.operator_replied | conversation.solved_by_operator | conversation.solved_by_lyro | conversation.solved_automatically | ticket.created | ticket.replied | ticket.status_updated | ticket.operator_assigned | ticket.holder_changed | customer_satisfaction.rated,
+  deliveryId: string | null,
+  sentAt?: number | null,
+  contactId: string | null,
+  ticketId?: string | number | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assignedOperatorId: string | null,
+  assignedDepartmentId: string | null,
+  newHolder: string | null,
+  previousHolder: string | null,
+  solvedAt: string | null,
+  reason: string | null,
+  message?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  },
+  messages?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  }[],
+  rating?: {
+    score?: number | null,
+    of: string | null,
+    source: string | null,
+    comment: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tidio({
+    webhookHooks: {
+        contacts: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`contacts.updated`
+
+A contact changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | — |
+| `webhook_id` | `string \| null` | Yes | — |
+| `created_at` | `number \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string | number | null,
+  ticket_id: number | null,
+  contact_id: string | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assigned_operator_id: string | null,
+  assigned_department_id: string | null,
+  contact_email: string | null,
+  new_holder: string | null,
+  previous_holder: string | null,
+  solved_at: string | null,
+  reason: string | null,
+  message: {
+    id: string | null,
+    operator_id: string | null,
+    operator_name: string | null,
+    message: string | null
+  } | null,
+  messages: {
+    message_id: string | null,
+    author_id: string | null,
+    author_type: string | null,
+    message_type: string | null,
+    message_content: string | null,
+    created_at: string | null,
+    attachments: string[] | null
+  }[] | null,
+  type: string | null,
+  score: number | null,
+  source: string | null,
+  comment: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact.created | contact.updated | conversation.operator_replied | conversation.solved_by_operator | conversation.solved_by_lyro | conversation.solved_automatically | ticket.created | ticket.replied | ticket.status_updated | ticket.operator_assigned | ticket.holder_changed | customer_satisfaction.rated,
+  deliveryId: string | null,
+  sentAt?: number | null,
+  contactId: string | null,
+  ticketId?: string | number | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assignedOperatorId: string | null,
+  assignedDepartmentId: string | null,
+  newHolder: string | null,
+  previousHolder: string | null,
+  solvedAt: string | null,
+  reason: string | null,
+  message?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  },
+  messages?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  }[],
+  rating?: {
+    score?: number | null,
+    of: string | null,
+    source: string | null,
+    comment: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tidio({
+    webhookHooks: {
+        contacts: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Conversations
+
+### Operator Replied
+
+`conversations.operatorReplied`
+
+An operator wrote in a live chat.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | — |
+| `webhook_id` | `string \| null` | Yes | — |
+| `created_at` | `number \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string | number | null,
+  ticket_id: number | null,
+  contact_id: string | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assigned_operator_id: string | null,
+  assigned_department_id: string | null,
+  contact_email: string | null,
+  new_holder: string | null,
+  previous_holder: string | null,
+  solved_at: string | null,
+  reason: string | null,
+  message: {
+    id: string | null,
+    operator_id: string | null,
+    operator_name: string | null,
+    message: string | null
+  } | null,
+  messages: {
+    message_id: string | null,
+    author_id: string | null,
+    author_type: string | null,
+    message_type: string | null,
+    message_content: string | null,
+    created_at: string | null,
+    attachments: string[] | null
+  }[] | null,
+  type: string | null,
+  score: number | null,
+  source: string | null,
+  comment: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact.created | contact.updated | conversation.operator_replied | conversation.solved_by_operator | conversation.solved_by_lyro | conversation.solved_automatically | ticket.created | ticket.replied | ticket.status_updated | ticket.operator_assigned | ticket.holder_changed | customer_satisfaction.rated,
+  deliveryId: string | null,
+  sentAt?: number | null,
+  contactId: string | null,
+  ticketId?: string | number | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assignedOperatorId: string | null,
+  assignedDepartmentId: string | null,
+  newHolder: string | null,
+  previousHolder: string | null,
+  solvedAt: string | null,
+  reason: string | null,
+  message?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  },
+  messages?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  }[],
+  rating?: {
+    score?: number | null,
+    of: string | null,
+    source: string | null,
+    comment: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tidio({
+    webhookHooks: {
+        conversations: {
+            operatorReplied: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Solved Automatically
+
+`conversations.solvedAutomatically`
+
+A chat was solved by the automatic setting.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | — |
+| `webhook_id` | `string \| null` | Yes | — |
+| `created_at` | `number \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string | number | null,
+  ticket_id: number | null,
+  contact_id: string | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assigned_operator_id: string | null,
+  assigned_department_id: string | null,
+  contact_email: string | null,
+  new_holder: string | null,
+  previous_holder: string | null,
+  solved_at: string | null,
+  reason: string | null,
+  message: {
+    id: string | null,
+    operator_id: string | null,
+    operator_name: string | null,
+    message: string | null
+  } | null,
+  messages: {
+    message_id: string | null,
+    author_id: string | null,
+    author_type: string | null,
+    message_type: string | null,
+    message_content: string | null,
+    created_at: string | null,
+    attachments: string[] | null
+  }[] | null,
+  type: string | null,
+  score: number | null,
+  source: string | null,
+  comment: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact.created | contact.updated | conversation.operator_replied | conversation.solved_by_operator | conversation.solved_by_lyro | conversation.solved_automatically | ticket.created | ticket.replied | ticket.status_updated | ticket.operator_assigned | ticket.holder_changed | customer_satisfaction.rated,
+  deliveryId: string | null,
+  sentAt?: number | null,
+  contactId: string | null,
+  ticketId?: string | number | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assignedOperatorId: string | null,
+  assignedDepartmentId: string | null,
+  newHolder: string | null,
+  previousHolder: string | null,
+  solvedAt: string | null,
+  reason: string | null,
+  message?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  },
+  messages?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  }[],
+  rating?: {
+    score?: number | null,
+    of: string | null,
+    source: string | null,
+    comment: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tidio({
+    webhookHooks: {
+        conversations: {
+            solvedAutomatically: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Solved By Lyro
+
+`conversations.solvedByLyro`
+
+Lyro considers a chat finished.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | — |
+| `webhook_id` | `string \| null` | Yes | — |
+| `created_at` | `number \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string | number | null,
+  ticket_id: number | null,
+  contact_id: string | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assigned_operator_id: string | null,
+  assigned_department_id: string | null,
+  contact_email: string | null,
+  new_holder: string | null,
+  previous_holder: string | null,
+  solved_at: string | null,
+  reason: string | null,
+  message: {
+    id: string | null,
+    operator_id: string | null,
+    operator_name: string | null,
+    message: string | null
+  } | null,
+  messages: {
+    message_id: string | null,
+    author_id: string | null,
+    author_type: string | null,
+    message_type: string | null,
+    message_content: string | null,
+    created_at: string | null,
+    attachments: string[] | null
+  }[] | null,
+  type: string | null,
+  score: number | null,
+  source: string | null,
+  comment: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact.created | contact.updated | conversation.operator_replied | conversation.solved_by_operator | conversation.solved_by_lyro | conversation.solved_automatically | ticket.created | ticket.replied | ticket.status_updated | ticket.operator_assigned | ticket.holder_changed | customer_satisfaction.rated,
+  deliveryId: string | null,
+  sentAt?: number | null,
+  contactId: string | null,
+  ticketId?: string | number | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assignedOperatorId: string | null,
+  assignedDepartmentId: string | null,
+  newHolder: string | null,
+  previousHolder: string | null,
+  solvedAt: string | null,
+  reason: string | null,
+  message?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  },
+  messages?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  }[],
+  rating?: {
+    score?: number | null,
+    of: string | null,
+    source: string | null,
+    comment: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tidio({
+    webhookHooks: {
+        conversations: {
+            solvedByLyro: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Solved By Operator
+
+`conversations.solvedByOperator`
+
+An operator marked a chat as solved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | — |
+| `webhook_id` | `string \| null` | Yes | — |
+| `created_at` | `number \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string | number | null,
+  ticket_id: number | null,
+  contact_id: string | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assigned_operator_id: string | null,
+  assigned_department_id: string | null,
+  contact_email: string | null,
+  new_holder: string | null,
+  previous_holder: string | null,
+  solved_at: string | null,
+  reason: string | null,
+  message: {
+    id: string | null,
+    operator_id: string | null,
+    operator_name: string | null,
+    message: string | null
+  } | null,
+  messages: {
+    message_id: string | null,
+    author_id: string | null,
+    author_type: string | null,
+    message_type: string | null,
+    message_content: string | null,
+    created_at: string | null,
+    attachments: string[] | null
+  }[] | null,
+  type: string | null,
+  score: number | null,
+  source: string | null,
+  comment: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact.created | contact.updated | conversation.operator_replied | conversation.solved_by_operator | conversation.solved_by_lyro | conversation.solved_automatically | ticket.created | ticket.replied | ticket.status_updated | ticket.operator_assigned | ticket.holder_changed | customer_satisfaction.rated,
+  deliveryId: string | null,
+  sentAt?: number | null,
+  contactId: string | null,
+  ticketId?: string | number | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assignedOperatorId: string | null,
+  assignedDepartmentId: string | null,
+  newHolder: string | null,
+  previousHolder: string | null,
+  solvedAt: string | null,
+  reason: string | null,
+  message?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  },
+  messages?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  }[],
+  rating?: {
+    score?: number | null,
+    of: string | null,
+    source: string | null,
+    comment: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tidio({
+    webhookHooks: {
+        conversations: {
+            solvedByOperator: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Ratings
+
+### Created
+
+`ratings.created`
+
+A customer rated a chat or a ticket.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | — |
+| `webhook_id` | `string \| null` | Yes | — |
+| `created_at` | `number \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string | number | null,
+  ticket_id: number | null,
+  contact_id: string | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assigned_operator_id: string | null,
+  assigned_department_id: string | null,
+  contact_email: string | null,
+  new_holder: string | null,
+  previous_holder: string | null,
+  solved_at: string | null,
+  reason: string | null,
+  message: {
+    id: string | null,
+    operator_id: string | null,
+    operator_name: string | null,
+    message: string | null
+  } | null,
+  messages: {
+    message_id: string | null,
+    author_id: string | null,
+    author_type: string | null,
+    message_type: string | null,
+    message_content: string | null,
+    created_at: string | null,
+    attachments: string[] | null
+  }[] | null,
+  type: string | null,
+  score: number | null,
+  source: string | null,
+  comment: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact.created | contact.updated | conversation.operator_replied | conversation.solved_by_operator | conversation.solved_by_lyro | conversation.solved_automatically | ticket.created | ticket.replied | ticket.status_updated | ticket.operator_assigned | ticket.holder_changed | customer_satisfaction.rated,
+  deliveryId: string | null,
+  sentAt?: number | null,
+  contactId: string | null,
+  ticketId?: string | number | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assignedOperatorId: string | null,
+  assignedDepartmentId: string | null,
+  newHolder: string | null,
+  previousHolder: string | null,
+  solvedAt: string | null,
+  reason: string | null,
+  message?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  },
+  messages?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  }[],
+  rating?: {
+    score?: number | null,
+    of: string | null,
+    source: string | null,
+    comment: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tidio({
+    webhookHooks: {
+        ratings: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Tickets
+
+### Created
+
+`tickets.created`
+
+A ticket was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | — |
+| `webhook_id` | `string \| null` | Yes | — |
+| `created_at` | `number \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string | number | null,
+  ticket_id: number | null,
+  contact_id: string | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assigned_operator_id: string | null,
+  assigned_department_id: string | null,
+  contact_email: string | null,
+  new_holder: string | null,
+  previous_holder: string | null,
+  solved_at: string | null,
+  reason: string | null,
+  message: {
+    id: string | null,
+    operator_id: string | null,
+    operator_name: string | null,
+    message: string | null
+  } | null,
+  messages: {
+    message_id: string | null,
+    author_id: string | null,
+    author_type: string | null,
+    message_type: string | null,
+    message_content: string | null,
+    created_at: string | null,
+    attachments: string[] | null
+  }[] | null,
+  type: string | null,
+  score: number | null,
+  source: string | null,
+  comment: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact.created | contact.updated | conversation.operator_replied | conversation.solved_by_operator | conversation.solved_by_lyro | conversation.solved_automatically | ticket.created | ticket.replied | ticket.status_updated | ticket.operator_assigned | ticket.holder_changed | customer_satisfaction.rated,
+  deliveryId: string | null,
+  sentAt?: number | null,
+  contactId: string | null,
+  ticketId?: string | number | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assignedOperatorId: string | null,
+  assignedDepartmentId: string | null,
+  newHolder: string | null,
+  previousHolder: string | null,
+  solvedAt: string | null,
+  reason: string | null,
+  message?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  },
+  messages?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  }[],
+  rating?: {
+    score?: number | null,
+    of: string | null,
+    source: string | null,
+    comment: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tidio({
+    webhookHooks: {
+        tickets: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Holder Changed
+
+`tickets.holderChanged`
+
+A ticket moved between a person and the AI assistant.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | — |
+| `webhook_id` | `string \| null` | Yes | — |
+| `created_at` | `number \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string | number | null,
+  ticket_id: number | null,
+  contact_id: string | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assigned_operator_id: string | null,
+  assigned_department_id: string | null,
+  contact_email: string | null,
+  new_holder: string | null,
+  previous_holder: string | null,
+  solved_at: string | null,
+  reason: string | null,
+  message: {
+    id: string | null,
+    operator_id: string | null,
+    operator_name: string | null,
+    message: string | null
+  } | null,
+  messages: {
+    message_id: string | null,
+    author_id: string | null,
+    author_type: string | null,
+    message_type: string | null,
+    message_content: string | null,
+    created_at: string | null,
+    attachments: string[] | null
+  }[] | null,
+  type: string | null,
+  score: number | null,
+  source: string | null,
+  comment: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact.created | contact.updated | conversation.operator_replied | conversation.solved_by_operator | conversation.solved_by_lyro | conversation.solved_automatically | ticket.created | ticket.replied | ticket.status_updated | ticket.operator_assigned | ticket.holder_changed | customer_satisfaction.rated,
+  deliveryId: string | null,
+  sentAt?: number | null,
+  contactId: string | null,
+  ticketId?: string | number | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assignedOperatorId: string | null,
+  assignedDepartmentId: string | null,
+  newHolder: string | null,
+  previousHolder: string | null,
+  solvedAt: string | null,
+  reason: string | null,
+  message?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  },
+  messages?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  }[],
+  rating?: {
+    score?: number | null,
+    of: string | null,
+    source: string | null,
+    comment: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tidio({
+    webhookHooks: {
+        tickets: {
+            holderChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Operator Assigned
+
+`tickets.operatorAssigned`
+
+A ticket went to another operator.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | — |
+| `webhook_id` | `string \| null` | Yes | — |
+| `created_at` | `number \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string | number | null,
+  ticket_id: number | null,
+  contact_id: string | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assigned_operator_id: string | null,
+  assigned_department_id: string | null,
+  contact_email: string | null,
+  new_holder: string | null,
+  previous_holder: string | null,
+  solved_at: string | null,
+  reason: string | null,
+  message: {
+    id: string | null,
+    operator_id: string | null,
+    operator_name: string | null,
+    message: string | null
+  } | null,
+  messages: {
+    message_id: string | null,
+    author_id: string | null,
+    author_type: string | null,
+    message_type: string | null,
+    message_content: string | null,
+    created_at: string | null,
+    attachments: string[] | null
+  }[] | null,
+  type: string | null,
+  score: number | null,
+  source: string | null,
+  comment: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact.created | contact.updated | conversation.operator_replied | conversation.solved_by_operator | conversation.solved_by_lyro | conversation.solved_automatically | ticket.created | ticket.replied | ticket.status_updated | ticket.operator_assigned | ticket.holder_changed | customer_satisfaction.rated,
+  deliveryId: string | null,
+  sentAt?: number | null,
+  contactId: string | null,
+  ticketId?: string | number | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assignedOperatorId: string | null,
+  assignedDepartmentId: string | null,
+  newHolder: string | null,
+  previousHolder: string | null,
+  solvedAt: string | null,
+  reason: string | null,
+  message?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  },
+  messages?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  }[],
+  rating?: {
+    score?: number | null,
+    of: string | null,
+    source: string | null,
+    comment: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tidio({
+    webhookHooks: {
+        tickets: {
+            operatorAssigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Replied
+
+`tickets.replied`
+
+Someone replied to a ticket or added a note.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | — |
+| `webhook_id` | `string \| null` | Yes | — |
+| `created_at` | `number \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string | number | null,
+  ticket_id: number | null,
+  contact_id: string | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assigned_operator_id: string | null,
+  assigned_department_id: string | null,
+  contact_email: string | null,
+  new_holder: string | null,
+  previous_holder: string | null,
+  solved_at: string | null,
+  reason: string | null,
+  message: {
+    id: string | null,
+    operator_id: string | null,
+    operator_name: string | null,
+    message: string | null
+  } | null,
+  messages: {
+    message_id: string | null,
+    author_id: string | null,
+    author_type: string | null,
+    message_type: string | null,
+    message_content: string | null,
+    created_at: string | null,
+    attachments: string[] | null
+  }[] | null,
+  type: string | null,
+  score: number | null,
+  source: string | null,
+  comment: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact.created | contact.updated | conversation.operator_replied | conversation.solved_by_operator | conversation.solved_by_lyro | conversation.solved_automatically | ticket.created | ticket.replied | ticket.status_updated | ticket.operator_assigned | ticket.holder_changed | customer_satisfaction.rated,
+  deliveryId: string | null,
+  sentAt?: number | null,
+  contactId: string | null,
+  ticketId?: string | number | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assignedOperatorId: string | null,
+  assignedDepartmentId: string | null,
+  newHolder: string | null,
+  previousHolder: string | null,
+  solvedAt: string | null,
+  reason: string | null,
+  message?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  },
+  messages?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  }[],
+  rating?: {
+    score?: number | null,
+    of: string | null,
+    source: string | null,
+    comment: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tidio({
+    webhookHooks: {
+        tickets: {
+            replied: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Updated
+
+`tickets.statusUpdated`
+
+A ticket changed status.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | — |
+| `webhook_id` | `string \| null` | Yes | — |
+| `created_at` | `number \| null` | Yes | — |
+| `content` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id: string | number | null,
+  ticket_id: number | null,
+  contact_id: string | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assigned_operator_id: string | null,
+  assigned_department_id: string | null,
+  contact_email: string | null,
+  new_holder: string | null,
+  previous_holder: string | null,
+  solved_at: string | null,
+  reason: string | null,
+  message: {
+    id: string | null,
+    operator_id: string | null,
+    operator_name: string | null,
+    message: string | null
+  } | null,
+  messages: {
+    message_id: string | null,
+    author_id: string | null,
+    author_type: string | null,
+    message_type: string | null,
+    message_content: string | null,
+    created_at: string | null,
+    attachments: string[] | null
+  }[] | null,
+  type: string | null,
+  score: number | null,
+  source: string | null,
+  comment: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: contact.created | contact.updated | conversation.operator_replied | conversation.solved_by_operator | conversation.solved_by_lyro | conversation.solved_automatically | ticket.created | ticket.replied | ticket.status_updated | ticket.operator_assigned | ticket.holder_changed | customer_satisfaction.rated,
+  deliveryId: string | null,
+  sentAt?: number | null,
+  contactId: string | null,
+  ticketId?: string | number | null,
+  link: string | null,
+  status: string | null,
+  subject: string | null,
+  priority: string | null,
+  assignedOperatorId: string | null,
+  assignedDepartmentId: string | null,
+  newHolder: string | null,
+  previousHolder: string | null,
+  solvedAt: string | null,
+  reason: string | null,
+  message?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  },
+  messages?: {
+    id: string | null,
+    text: string | null,
+    authorType: string | null,
+    authorId: string | null,
+    authorName: string | null,
+    visibility: string | null,
+    createdAt: string | null,
+    attachments?: string[] | null
+  }[],
+  rating?: {
+    score?: number | null,
+    of: string | null,
+    source: string | null,
+    comment: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+tidio({
+    webhookHooks: {
+        tickets: {
+            statusUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

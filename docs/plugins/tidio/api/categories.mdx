@@ -1,0 +1,204 @@
+---
+title: "Tidio API: Categories"
+sidebarTitle: "Categories"
+description: "Tidio API reference for Categories: 5 `tidio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tidio API reference](/plugins/tidio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`categories.create`
+
+Create a category in one language, at the top level or under a parent. Categories nest up to 3 levels.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.categories.create({
+	siteId: '01JHMZH0VGQRE89TNXPJXSQ3MY',
+	language: 'en',
+	name: 'Getting started',
+	description: 'Everything you need to set up your account',
+	icon: 'rocket',
+	parent_id: '01JHN0A6P2W8K3R9T5Y7B1C4DE',
+	position: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | Yes | ID of the Help Center site |
+| `language` | `string` | Yes | Language of the first translation. Must be enabled for the site. |
+| `name` | `string` | Yes | Name of the category in this language |
+| `description` | `string \| null` | No | Description of the category in this language |
+| `icon` | `string \| null` | No | Icon of the category: the URL of an image, or the name of a built-in icon |
+| `parent_id` | `string \| null` | No | Category to create this category under. It must belong to the same site. Omit it, or send null, to create a top-level category. |
+| `position` | `number` | No | 0-based index of the category among its siblings, the categories with the same parent_id. A position past the end places it last. Omit it to place the category last. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`categories.list`
+
+List the categories of a site in tree order, each parent before its subcategories.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.categories.list({ siteId: '01JHMZH0VGQRE89TNXPJXSQ3MY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | Yes | ID of the Help Center site |
+| `cursor` | `string` | No | meta.cursor from the previous page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | null,
+  site_id?: string | null,
+  parent_id?: string | null,
+  icon?: string | null,
+  position?: number | null,
+  translations?: {
+    language?: string | null,
+    name?: string | null,
+    description?: string | null,
+    slug?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`categories.move`
+
+Move a category, with its subcategories and articles, under another parent or to the top level.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.categories.move({ categoryId: '01JHN0A6P2W8K3R9T5Y7B1C4DE', parent_id: '01JHN0A6P2W8K3R9T5Y7B1C4DE', position: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string` | Yes | ID of the Help Center category |
+| `parent_id` | `string \| null` | Yes | Category to move this category under. It must belong to the same site. Send null to move the category to the top level. |
+| `position` | `number` | No | 0-based index of the category among its new siblings, the categories with the same parent_id. A position past the end places it last. Omit it to place the category last. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## remove
+
+`categories.remove`
+
+Delete a category. Its subcategories move up one level. Its articles go to replacement_category_id, or to the parent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.categories.remove({ categoryId: '01JHN0A6P2W8K3R9T5Y7B1C4DE', replacement_category_id: '01JHN0B9R4T6Y8U0I2O4P6A8SD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string` | Yes | ID of the Help Center category |
+| `replacement_category_id` | `string` | No | ID of the Help Center category |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## setTranslation
+
+`categories.setTranslation`
+
+Set the name and description of a category in one language. Leaving out description clears it.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.categories.setTranslation({
+	categoryId: '01JHN0A6P2W8K3R9T5Y7B1C4DE',
+	language: 'en',
+	name: 'Getting started',
+	description: 'Everything you need to set up your account',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryId` | `string` | Yes | ID of the Help Center category |
+| `language` | `string` | Yes | Language code, for example en, pl or es-419 |
+| `name` | `string` | Yes | Name of the category in this language |
+| `description` | `string \| null` | No | Description of the category in this language. Omit it or send null to clear it. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+

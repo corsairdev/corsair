@@ -1,0 +1,155 @@
+---
+title: "Tidio plugin"
+sidebarTitle: "Overview"
+description: "Read chats, look after contacts and tickets, write help center articles, tune the Lyro AI agent and pull support reports from Tidio."
+---
+
+Use **Tidio** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In Tidio, open **Settings &gt; Developer &gt; OpenAPI** as the owner or an admin and choose **Generate API Key**. Copy both parts: the client ID starts with `ci_` and the secret with `cs_`. All plans include this API. The free plan allows 2,000 requests in 30 days.
+
+Two APIs share these keys. Live records such as contacts, tickets, help center articles and Lyro settings work right away. The `analytics` operations read daily reports. They need a paid plan and the **Analytics data access** switch on the same settings page. Their data is a day old and starts the day after you turn it on.
+
+Tidio's API cannot answer a live chat as an operator. `contacts.sendMessage` posts a message in the name of the visitor. To answer a customer, use `tickets.reply`. Use `tickets.addNote` for a note only your team sees.
+
+`articles.create`, `articles.addTranslation` and `articles.saveDraft` keep articles as drafts. `articles.updateTranslation` publishes them. Changes to Lyro take effect with visitors at once.
+
+Lists return `meta.cursor`. Pass it back as `cursor`; null means there are no more pages. Analytics filters take an operator and a value, such as `created_at: ["gte.2026-12-01", "lt.2026-12-08"]` or `status: "eq.open"`. Long analytics IDs come back as text so they stay exact.
+
+Corsair checks 12 signed events. Add the webhook in Tidio under **Settings &gt; Developer &gt; Webhooks** and store its secret as `webhook_signature`. Tidio sends no events for changes made through the API. It can send one twice, so skip a `deliveryId` you have handled.
+
+[API reference](https://developers.tidio.com/reference)
+
+**What you get:**
+
+- 89 typed API operations
+- 12 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/tidio better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/tidio better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/tidio better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/tidio better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { tidio } from '@corsair-dev/tidio';
+
+export const corsair = createCorsair({
+	plugins: [
+		tidio({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Tidio credentials for the selected tenant and account. Supply `api_key`, `client_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+tidio({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'tidio',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find a contact by email**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tidio.api.contacts.list({ email: 'sam@example.com' });
+```
+
+
+**Add a note to a ticket**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tidio.api.tickets.addNote({ ticketId: 10000, content: 'Asked the warehouse.', operator_id: '085c536d-1207-4dcd-b12a-bef31868c5c0' });
+```
+
+
+See the full list on the [API](/plugins/tidio/api) page.
+
+## Webhooks
+
+This plugin registers **12** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/tidio/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/tidio/api">
+    Every `tidio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/tidio/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,610 @@
+---
+title: "Tidio API: Contacts"
+sidebarTitle: "Contacts"
+description: "Tidio API reference for Contacts: 11 `tidio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tidio API reference](/plugins/tidio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a contact. Needs distinct_id, your own ID for the person, and at least one of email, first_name, last_name or phone. The same distinct_id cannot be used twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.contacts.create({
+	distinct_id: '123456',
+	email: 'email@example.com',
+	phone: '123 456 789',
+	first_name: 'John',
+	last_name: 'Doe',
+	email_consent: 'subscribed',
+	properties: [{ name: 'shoe_size', value: '44 (EU)' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_id` | `string` | Yes | ID of the contact in external system |
+| `email` | `string \| null` | No | Email address of the contact [RFC822] |
+| `phone` | `string \| null` | No | Phone number of the contact |
+| `first_name` | `string \| null` | No | First name of the contact |
+| `last_name` | `string \| null` | No | Last name of the contact |
+| `email_consent` | `subscribed \| unsubscribed \| null` | No | This field indicates if contact agreed to newsletter subscription |
+| `properties` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## createMany
+
+`contacts.createMany`
+
+Create up to 100 contacts. If one is invalid, none is saved.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.contacts.createMany({
+	contacts: [{
+		distinct_id: '123456',
+		email: 'email@example.com',
+		phone: '123 456 789',
+		first_name: 'John',
+		last_name: 'Doe',
+		email_consent: 'subscribed',
+		properties: [{ name: 'shoe_size', value: '44 (EU)' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  distinct_id: string,
+  email?: string | null,
+  phone?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email_consent?: subscribed | unsubscribed | null,
+  properties?: {
+    name?: string,
+    value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string | null,
+  distinct_id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  language?: string | null,
+  country?: string | null,
+  city?: string | null,
+  messenger_id?: string | null,
+  instagram_id?: string | null,
+  created_at?: string | null,
+  email_consent?: string | null,
+  properties?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Read one contact by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.contacts.get({ contactId: 'a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | ID of the contact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `distinct_id` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `messenger_id` | `string \| null` | No | — |
+| `instagram_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `email_consent` | `string \| null` | No | — |
+| `properties` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List website visitors known by name, email or phone, with their properties. Filter by exact email.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.contacts.list({ email: 'user@tidio.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | meta.cursor from the previous page |
+| `email` | `string` | No | Filter contacts by email address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string | null,
+  distinct_id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  language?: string | null,
+  country?: string | null,
+  city?: string | null,
+  messenger_id?: string | null,
+  instagram_id?: string | null,
+  created_at?: string | null,
+  email_consent?: string | null,
+  properties?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`contacts.listMessages`
+
+Read the chat conversation with a contact: their messages and those of operators and bots.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.contacts.listMessages({ contactId: 'a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | meta.cursor from the previous page |
+| `contactId` | `string` | Yes | ID of the contact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | — |
+| `conversation_url` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  author_type?: string | null,
+  author_id?: string | null,
+  message?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProperties
+
+`contacts.listProperties`
+
+List the contact properties defined in the project, with their type.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.contacts.listProperties({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | meta.cursor from the previous page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listViewedPages
+
+`contacts.listViewedPages`
+
+List the pages of your site a contact opened in the last 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.contacts.listViewedPages({ contactId: 'a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | meta.cursor from the previous page |
+| `contactId` | `string` | Yes | ID of the contact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewed_pages` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="viewed_pages full type">
+
+```text
+{
+  url?: string | null,
+  viewed_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`contacts.remove`
+
+Delete a contact. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.contacts.remove({ contactId: 'a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | ID of the contact |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## sendMessage
+
+`contacts.sendMessage`
+
+Post a chat message as if the contact had written it. Operators see it, and it can start bots and the Lyro AI agent. It is not a reply to the contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.contacts.sendMessage({ contactId: 'a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e', message: 'Hi, I need help with my order #2341.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | ID of the contact |
+| `message` | `string` | Yes | Message text (1–5000 characters). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change a contact. Only the fields given change. Custom properties must exist in the Tidio panel first. email_consent records whether the person agreed to a newsletter, so set it only when they did.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.contacts.update({
+	contactId: 'a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e',
+	email: 'email@example.com',
+	phone: '123 456 789',
+	first_name: 'John',
+	last_name: 'Doe',
+	email_consent: 'subscribed',
+	properties: [{ name: 'shoe_size', value: null }],
+	distinct_id: '123456',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | ID of the contact |
+| `email` | `string \| null` | No | Email address of the contact [RFC822] |
+| `phone` | `string \| null` | No | Phone number of the contact |
+| `first_name` | `string \| null` | No | First name of the contact |
+| `last_name` | `string \| null` | No | Last name of the contact |
+| `email_consent` | `subscribed \| unsubscribed \| null` | No | This field indicates if contact agreed to newsletter subscription |
+| `properties` | `object[]` | No | — |
+| `distinct_id` | `string` | No | ID of the contact in external system |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string,
+  value?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## updateMany
+
+`contacts.updateMany`
+
+Change up to 100 contacts. If one is invalid, none is saved.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.contacts.updateMany({
+	contacts: [{
+		id: 'a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e',
+		email: 'email@example.com',
+		phone: '123 456 789',
+		first_name: 'John',
+		last_name: 'Doe',
+		email_consent: 'subscribed',
+		properties: [{ name: 'shoe_size', value: null }],
+		distinct_id: '123456',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  phone?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email_consent?: subscribed | unsubscribed | null,
+  properties?: {
+    name?: string,
+    value?: JsonValue | null
+  }[],
+  distinct_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+

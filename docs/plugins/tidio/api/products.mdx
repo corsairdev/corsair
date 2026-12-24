@@ -1,0 +1,109 @@
+---
+title: "Tidio API: Products"
+sidebarTitle: "Products"
+description: "Tidio API reference for Products: 2 `tidio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tidio API reference](/plugins/tidio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## remove
+
+`products.remove`
+
+Delete a product from Lyro's recommendations. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.products.remove({ productId: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| number` | Yes | ID of the product |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## saveMany
+
+`products.saveMany`
+
+Add or replace up to 100 products Lyro can recommend to visitors. Send each product in full. If one is invalid, none is saved. Needs a Lyro plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.products.saveMany({
+	products: [{
+		id: 123,
+		url: 'https://example.com/products/1',
+		image_url: 'https://example.com/products/1/image.jpg',
+		title: 'White T-shirt',
+		description: 'White T-shirt 100% cotton',
+		default_currency: 'USD',
+		vendor: 'ACME',
+		product_type: 'clothes',
+		status: 'visible',
+		price: 10,
+		sku: 'FW25-DRS-M-W-203',
+		barcode: '0799439112766',
+		features: {
+			color: 'red',
+			size: 'M',
+			material: 'cotton',
+			waterproof: true,
+			available_sizes: 'S, M, L',
+			weight: 0.5,
+		},
+		updated_at: '2023-06-01T10:00:00+00:00',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id: string | number,
+  url: string,
+  image_url?: string,
+  title: string,
+  description: string,
+  default_currency: string,
+  vendor?: string,
+  product_type?: string,
+  status: visible | hidden,
+  price: number | null,
+  sku?: string,
+  barcode?: string,
+  features: Record<string, string | number | boolean>,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+

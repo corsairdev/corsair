@@ -1,0 +1,213 @@
+displayName: Tidio
+domain: tidio.com
+category: support
+description: "Read chats, look after contacts and tickets, write help center articles, tune the Lyro AI agent and pull support reports from Tidio."
+recommendedAuth: api_key
+connect:
+  fields:
+    client_id: { label: "Client ID", required: true, placeholder: "ci_0a1b2c3d4e5f" }
+    api_key: { label: "Client secret", required: true, placeholder: "cs_0a1b2c3d4e5f" }
+  check:
+    op: project.get
+overviewNote: |
+  In Tidio, open **Settings > Developer > OpenAPI** as the owner or an admin and choose **Generate API Key**. Copy both parts: the client ID starts with `ci_` and the secret with `cs_`. All plans include this API. The free plan allows 2,000 requests in 30 days.
+
+  Two APIs share these keys. Live records such as contacts, tickets, help center articles and Lyro settings work right away. The `analytics` operations read daily reports. They need a paid plan and the **Analytics data access** switch on the same settings page. Their data is a day old and starts the day after you turn it on.
+
+  Tidio's API cannot answer a live chat as an operator. `contacts.sendMessage` posts a message in the name of the visitor. To answer a customer, use `tickets.reply`. Use `tickets.addNote` for a note only your team sees.
+
+  `articles.create`, `articles.addTranslation` and `articles.saveDraft` keep articles as drafts. `articles.updateTranslation` publishes them. Changes to Lyro take effect with visitors at once.
+
+  Lists return `meta.cursor`. Pass it back as `cursor`; null means there are no more pages. Analytics filters take an operator and a value, such as `created_at: ["gte.2026-12-01", "lt.2026-12-08"]` or `status: "eq.open"`. Long analytics IDs come back as text so they stay exact.
+
+  Corsair checks 12 signed events. Add the webhook in Tidio under **Settings > Developer > Webhooks** and store its secret as `webhook_signature`. Tidio sends no events for changes made through the API. It can send one twice, so skip a `deliveryId` you have handled.
+
+  [API reference](https://developers.tidio.com/reference)
+examples:
+  read:
+    path: contacts.list
+    title: "Find a contact by email"
+    args: {"email": "sam@example.com"}
+  write:
+    path: tickets.addNote
+    title: "Add a note to a ticket"
+    args: {"ticketId": 10000, "content": "Asked the warehouse.", "operator_id": "085c536d-1207-4dcd-b12a-bef31868c5c0"}
+apiExamples:
+  contacts.list:
+    args: {"email": "user@tidio.com"}
+  contacts.get:
+    args: {"contactId": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e"}
+  contacts.create:
+    args: {"distinct_id": "123456", "email": "email@example.com", "phone": "123 456 789", "first_name": "John", "last_name": "Doe", "email_consent": "subscribed", "properties": [{"name": "shoe_size", "value": "44 (EU)"}]}
+  contacts.update:
+    args: {"contactId": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e", "email": "email@example.com", "phone": "123 456 789", "first_name": "John", "last_name": "Doe", "email_consent": "subscribed", "properties": [{"name": "shoe_size", "value": null}], "distinct_id": "123456"}
+  contacts.remove:
+    args: {"contactId": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e"}
+  contacts.createMany:
+    args: {"contacts": [{"distinct_id": "123456", "email": "email@example.com", "phone": "123 456 789", "first_name": "John", "last_name": "Doe", "email_consent": "subscribed", "properties": [{"name": "shoe_size", "value": "44 (EU)"}]}]}
+  contacts.updateMany:
+    args: {"contacts": [{"id": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e", "email": "email@example.com", "phone": "123 456 789", "first_name": "John", "last_name": "Doe", "email_consent": "subscribed", "properties": [{"name": "shoe_size", "value": null}], "distinct_id": "123456"}]}
+  contacts.listMessages:
+    args: {"contactId": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e"}
+  contacts.sendMessage:
+    args: {"contactId": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e", "message": "Hi, I need help with my order #2341."}
+  contacts.listViewedPages:
+    args: {"contactId": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e"}
+  contacts.listProperties:
+    args: {}
+  tickets.list:
+    args: {}
+  tickets.get:
+    args: {"ticketId": 10000}
+  tickets.create:
+    args: {"contact_email": "user@tidio.com", "subject": "Question about delivery", "message_content": "Is it possible to ship the product to the USA?", "assigned_department_id": "24f59f95-7c5e-434f-affe-b05a8772ef45", "custom_channel_id": "01K7PCM5YJHGH8G72MGFK36WKY", "tag_ids": [101], "custom_fields": [{"id": "01HF8N4A2B3C4D5E6F7G8H9J0K", "value": "Priority reason text"}]}
+  tickets.update:
+    args: {"ticketId": 10000, "status": "open", "priority": "normal", "assigned": {"type": "operator", "id": "085c536d-1207-4dcd-b12a-bef31868c5c0"}, "tag_ids": [101], "custom_fields": [{"id": "01HF8N4A2B3C4D5E6F7G8H9J0K", "value": "Priority reason text"}]}
+  tickets.reply:
+    args: {"ticketId": 10000, "author_type": "operator", "content": "Your order ships today.", "operator_id": "085c536d-1207-4dcd-b12a-bef31868c5c0"}
+  tickets.addNote:
+    args: {"ticketId": 10000, "content": "Asked the warehouse.", "operator_id": "085c536d-1207-4dcd-b12a-bef31868c5c0"}
+  tickets.remove:
+    args: {"ticketId": 10000}
+  tickets.listTags:
+    args: {}
+  tickets.listCustomFields:
+    args: {}
+  sites.list:
+    args: {}
+  sites.get:
+    args: {"siteId": "01JHMZH0VGQRE89TNXPJXSQ3MY"}
+  sites.create:
+    args: {"name": "Acme Help Center", "language": "en"}
+  sites.update:
+    args: {"siteId": "01JHMZH0VGQRE89TNXPJXSQ3MY", "name": "Acme Support", "published": true, "allow_indexing": true, "show_chat_widget": true}
+  sites.remove:
+    args: {"siteId": "01JHMZH0VGQRE89TNXPJXSQ3MY"}
+  sites.setLanguage:
+    args: {"siteId": "01JHMZH0VGQRE89TNXPJXSQ3MY", "language": "en", "name": "Centrum pomocy Acme", "seo_title": "Centrum pomocy Acme", "seo_description": "Odpowiedzi i pomoc od Acme."}
+  sites.disableLanguage:
+    args: {"siteId": "01JHMZH0VGQRE89TNXPJXSQ3MY", "language": "en"}
+  sites.setPrimaryLanguage:
+    args: {"siteId": "01JHMZH0VGQRE89TNXPJXSQ3MY", "language": "en"}
+  articles.list:
+    args: {"siteId": "01JHMZH0VGQRE89TNXPJXSQ3MY", "category_id": "01JHN0A6P2W8K3R9T5Y7B1C4DE"}
+  articles.get:
+    args: {"articleId": "01JHN0F3M7Q2X8V4N6J9K1H5GT"}
+  articles.create:
+    args: {"siteId": "01JHMZH0VGQRE89TNXPJXSQ3MY", "language": "en", "title": "How to reset your password", "body_html": "<p>Go to <strong>Settings</strong> and click <em>Reset password</em>.</p>", "summary": "Reset your password in three steps.", "category_id": "01JHN0A6P2W8K3R9T5Y7B1C4DE", "visibility": "public", "used_by": {"lyro": true, "copilot": false}}
+  articles.move:
+    args: {"articleId": "01JHN0F3M7Q2X8V4N6J9K1H5GT", "category_id": "01JHN0A6P2W8K3R9T5Y7B1C4DE"}
+  articles.remove:
+    args: {"articleId": "01JHN0F3M7Q2X8V4N6J9K1H5GT"}
+  articles.addTranslation:
+    args: {"articleId": "01JHN0F3M7Q2X8V4N6J9K1H5GT", "language": "en", "title": "Jak zresetować hasło", "body_html": "<p>Przejdź do <strong>Ustawień</strong>.</p>", "summary": "Zresetuj hasło w trzech krokach.", "visibility": "public", "used_by": {"lyro": true, "copilot": false}}
+  articles.updateTranslation:
+    args: {"articleId": "01JHN0F3M7Q2X8V4N6J9K1H5GT", "language": "en", "title": "How to reset your password", "body_html": "<p>Go to <strong>Settings</strong> and click <em>Reset password</em>.</p>", "summary": "Reset your password in three steps.", "visibility": "internal", "published": true, "used_by": {"lyro": true, "copilot": false}}
+  articles.saveDraft:
+    args: {"articleId": "01JHN0F3M7Q2X8V4N6J9K1H5GT", "language": "en", "title": "How to reset your password", "body_html": "<p>Go to <strong>Settings</strong> and click <em>Reset password</em>.</p>", "summary": "Reset your password in three steps."}
+  articles.removeTranslation:
+    args: {"articleId": "01JHN0F3M7Q2X8V4N6J9K1H5GT", "language": "en"}
+  categories.list:
+    args: {"siteId": "01JHMZH0VGQRE89TNXPJXSQ3MY"}
+  categories.create:
+    args: {"siteId": "01JHMZH0VGQRE89TNXPJXSQ3MY", "language": "en", "name": "Getting started", "description": "Everything you need to set up your account", "icon": "rocket", "parent_id": "01JHN0A6P2W8K3R9T5Y7B1C4DE", "position": 0}
+  categories.move:
+    args: {"categoryId": "01JHN0A6P2W8K3R9T5Y7B1C4DE", "parent_id": "01JHN0A6P2W8K3R9T5Y7B1C4DE", "position": 0}
+  categories.setTranslation:
+    args: {"categoryId": "01JHN0A6P2W8K3R9T5Y7B1C4DE", "language": "en", "name": "Getting started", "description": "Everything you need to set up your account"}
+  categories.remove:
+    args: {"categoryId": "01JHN0A6P2W8K3R9T5Y7B1C4DE", "replacement_category_id": "01JHN0B9R4T6Y8U0I2O4P6A8SD"}
+  lyro.listAudiences:
+    args: {}
+  lyro.listDataSources:
+    args: {"kind": ["qa", "folder"], "parent_id": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e", "order": "desc"}
+  lyro.createAnswer:
+    args: {"title": "How to use Tidio Chat", "content": "Detailed instructions on how to use Tidio Chat effectively."}
+  lyro.updateAnswer:
+    args: {"id": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e", "title": "How to use Tidio Chat - Updated", "content": "Updated detailed instructions on how to use Tidio Chat effectively."}
+  lyro.saveWebsite:
+    args: {"url": "https://example.com/help/shipping-policy", "content": "<html><h1>Shipping Policy</h1><p>We ship worldwide within 3-5 business days.</p></html>", "title": "Shipping Policy"}
+  lyro.scrapeWebsite:
+    args: {"url": "https://example.com/help/shipping-policy"}
+  lyro.listGuidances:
+    args: {}
+  lyro.getGuidance:
+    args: {"id": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e"}
+  lyro.createGuidance:
+    args: {"type": "handoff", "name": "Refund requests", "prompt": "Hand over every refund request above $100 to an operator.", "enabled": true, "audience_ids": ["b7c0f0c2-6f0e-4d53-9a5e-0a4cf0a5f1b2"]}
+  lyro.updateGuidance:
+    args: {"id": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e", "name": "Refund requests", "prompt": "Hand over every refund request above $100 to an operator.", "enabled": true, "audience_ids": ["b7c0f0c2-6f0e-4d53-9a5e-0a4cf0a5f1b2"]}
+  lyro.removeGuidance:
+    args: {"id": "a1b4ca4c-1108-4432-b256-1e4cf2bf6f9e"}
+  lyro.getGuidanceSettings:
+    args: {}
+  lyro.updateGuidanceSettings:
+    args: {"use_emojis": false}
+  lyro.getTone:
+    args: {}
+  lyro.updateTone:
+    args: {"template": "formal"}
+  lyro.getHandoff:
+    args: {}
+  lyro.updateHandoff:
+    args: {"online": {"mode": "custom_action", "action_id": "01HAVMVKF90KH3EC0HK2T6QYP6"}, "offline": {"mode": "custom_action", "action_id": "01HAVMVKF90KH3EC0HK2T6QYP6"}, "departments_enabled": false}
+  lyro.listHandoffActions:
+    args: {}
+  lyro.getHandoffMessages:
+    args: {}
+  lyro.updateHandoffMessages:
+    args: {"transfer_online": "Connecting you with our team now", "create_ticket_offline": "We'll get back to you by email", "transfer_offline": "transfer_offline", "no_transfer": "no_transfer", "create_ticket_online": "create_ticket_online"}
+  lyro.listExcludedAudiences:
+    args: {}
+  lyro.updateExcludedAudiences:
+    args: {"audience_ids": ["b7c0f0c2-6f0e-4d53-9a5e-0a4cf0a5f1b2"]}
+  lyro.draftTicketAnswer:
+    args: {"ticket_id": "01H6XZJ88T5PMRRQC3C54WY1EJ", "subject": "Question about delivery", "contact_email": "user@tidio.com", "contact_name": "John Doe", "recipient_email": "support@tidio.com", "messages": [{"created_at": "2023-01-01T00:00:00+00:00", "message_id": "01JVRXTTZ4ACV3JZTQS8ZVKASK", "author_type": "contact", "message_type": "public", "attachments": ["image.png"], "message_content": "Is it possible to ship the product to the USA?"}]}
+  products.saveMany:
+    args: {"products": [{"id": 123, "url": "https://example.com/products/1", "image_url": "https://example.com/products/1/image.jpg", "title": "White T-shirt", "description": "White T-shirt 100% cotton", "default_currency": "USD", "vendor": "ACME", "product_type": "clothes", "status": "visible", "price": 10, "sku": "FW25-DRS-M-W-203", "barcode": "0799439112766", "features": {"color": "red", "size": "M", "material": "cotton", "waterproof": true, "available_sizes": "S, M, L", "weight": 0.5}, "updated_at": "2023-06-01T10:00:00+00:00"}]}
+  products.remove:
+    args: {"productId": 101}
+  team.listOperators:
+    args: {}
+  team.listDepartments:
+    args: {}
+  project.get:
+    args: {}
+  analytics.listAgents:
+    args: {"_updated_at": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,_updated_at", "order": "_unique_id.asc", "limit": 100}
+  analytics.listAgentStatistics:
+    args: {"period_date": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,period_date", "order": "_unique_id.asc", "limit": 100}
+  analytics.listAgentThreads:
+    args: {"thread_started_at": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,thread_started_at", "order": "_unique_id.asc", "limit": 100}
+  analytics.listAgentThreadIntents:
+    args: {"period_date": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,period_date", "order": "_unique_id.asc", "limit": 100}
+  analytics.listFlowStatistics:
+    args: {"period_date": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,period_date", "order": "_unique_id.asc", "limit": 100}
+  analytics.listChatMessages:
+    args: {"time_sent": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,time_sent", "order": "_unique_id.asc", "limit": 100}
+  analytics.listChatRatings:
+    args: {"rate_created_at": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,rate_created_at", "order": "_unique_id.asc", "limit": 100}
+  analytics.listLyroDataSources:
+    args: {"created_at": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,created_at", "order": "_unique_id.asc", "limit": 100}
+  analytics.listLyroIntents:
+    args: {"period_date": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,period_date", "order": "_unique_id.asc", "limit": 100}
+  analytics.listLyroSuggestions:
+    args: {"_updated_at": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,_updated_at", "order": "_unique_id.asc", "limit": 100}
+  analytics.listLyroThreads:
+    args: {"thread_started_at": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,thread_started_at", "order": "_unique_id.asc", "limit": 100}
+  analytics.listProductRecommendations:
+    args: {"period_date": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,period_date", "order": "_unique_id.asc", "limit": 100}
+  analytics.listProjectStatistics:
+    args: {"period_date": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,period_date", "order": "_unique_id.asc", "limit": 100}
+  analytics.listAssistedSales:
+    args: {"period_date": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,period_date", "order": "_unique_id.asc", "limit": 100}
+  analytics.listSmartActions:
+    args: {"period_date": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,period_date", "order": "_unique_id.asc", "limit": 100}
+  analytics.listTickets:
+    args: {"created_at": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,created_at", "order": "_unique_id.asc", "limit": 100}
+  analytics.listTicketMessages:
+    args: {"time_sent": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,time_sent", "order": "_unique_id.asc", "limit": 100}
+  analytics.listTicketRatings:
+    args: {"rate_created_at": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,rate_created_at", "order": "_unique_id.asc", "limit": 100}
+  analytics.listVisitors:
+    args: {"created_at": ["gte.2026-12-01", "lt.2026-12-08"], "select": "_unique_id,created_at", "order": "_unique_id.asc", "limit": 100}
