@@ -5,8 +5,7 @@ import { ApiError } from 'corsair/http';
 import { parse } from './client';
 import { endpointMeta } from './endpoints';
 import { errorHandlers } from './error-handlers';
-import type { loftyEndpointSchemas } from './index';
-import { lofty } from './index';
+import { lofty, loftyEndpointSchemas } from './index';
 
 // The independent request snapshots cover heterogeneous JSON bodies and replies.
 type Case = {
@@ -204,6 +203,49 @@ it('reads the build targets and the status of one', async () => {
 	expect(await call('websiteBuild.getStatus', { target: 'new' })).toMatchObject(
 		{ buildStatus: 'running' },
 	);
+});
+it('never merges, deletes or reveals a lead from a plain change', async () => {
+	for (const args of [
+		{ leadId: '1', deduplicate: true, body: { emails: ['a@example.com'] } },
+		{ leadId: '1', body: { ownershipScope: 'TEAM' } },
+		{ leadId: '1', body: { isHidden: true } },
+	])
+		await expect(call('leads.update', args)).rejects.toThrow(/Invalid/);
+	await expect(
+		call('leads.create', {
+			body: { firstName: 'Bob', ownershipScope: 'TEAM' },
+		}),
+	).rejects.toThrow(/Invalid/);
+	await expect(
+		call('leads.replaceTags', {
+			leadId: '1',
+			deduplicate: true,
+			body: { tags: ['a'] },
+		}),
+	).rejects.toThrow(/Invalid/);
+	await expect(
+		call('offices.update', {
+			body: { id: 1, name: 'North', allowManageSub: true },
+		}),
+	).rejects.toThrow(/Invalid/);
+	await expect(
+		call('leads.setVisibility', {
+			leadId: '1',
+			body: { ownershipScope: 'OFFICE' },
+		}),
+	).rejects.toThrow(/ownershipId/);
+	expect(mock).not.toHaveBeenCalled();
+	expect(endpointMeta['leads.updateAndMerge']).toMatchObject({
+		riskLevel: 'destructive',
+		description: expect.stringContaining('this lead is deleted'),
+	});
+	expect(endpointMeta['leads.setVisibility'].riskLevel).toBe('destructive');
+});
+it('keeps the whole warning in the description of an input', () => {
+	expect(
+		loftyEndpointSchemas['leads.update'].input.shape.body.shape.pondId
+			.description,
+	).toContain("replaces the lead's agent");
 });
 it('reads long decimals and long ids in one reply', () => {
 	const note = 'a "9007199254740993" \\ 1';

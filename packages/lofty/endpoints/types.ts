@@ -137,33 +137,6 @@ const OrganizationOpResponse = z.looseObject({
 	message: z.string().nullish(),
 	data: map.nullish(),
 });
-const officeRequestInput = z.strictObject({
-	id: id
-		.optional()
-		.describe(
-			'Office ID. Required on update (POST /v1.0/org/office); ignored on create.',
-		),
-	parentId: id.optional().describe('Parent office ID.'),
-	name: z.string().optional().describe('Office name.'),
-	phone: z.string().optional().describe('Office phone number, digits only.'),
-	phoneCode: z
-		.string()
-		.optional()
-		.describe('Phone country calling code without the leading +.'),
-	phoneCountry: z
-		.string()
-		.optional()
-		.describe('ISO 3166-1 alpha-2 country code for the phone.'),
-	email: z.string().optional().describe('Office contact email.'),
-	city: z.string().optional().describe('City.'),
-	state: z.string().optional().describe('State or province.'),
-	zipcode: z.string().optional().describe('Postal / ZIP code.'),
-	streetAddress: z.string().optional().describe('Street address line.'),
-	allowManageSub: z
-		.boolean()
-		.optional()
-		.describe('Whether members of this office can manage its sub-offices.'),
-});
 const accountInfoInput = z.strictObject({
 	headUrl: z.string().optional().describe('The head url of the agent'),
 	lastName: z.string().describe('last name of the agent'),
@@ -211,7 +184,9 @@ const workInfoInput = z.strictObject({
 	licenses: z
 		.array(agentLicenseInput)
 		.optional()
-		.describe('License entries of the agent (up to 5).'),
+		.describe(
+			'License entries of the agent (up to 5). When provided it replaces the whole list ([] clears all); when absent the existing entries are left untouched.',
+		),
 });
 const itemInput = z.strictObject({
 	type: z.string().optional(),
@@ -623,9 +598,16 @@ const leadTransactionInput = z.strictObject({
 	transactionType: z
 		.enum(['Purchase', 'Listing', 'Lease', 'Other'])
 		.optional()
-		.describe('Transaction type.'),
+		.describe(
+			"Transaction type. Values not matching the team's configured pipeline types fall back silently to the first pipeline (typically 'Purchase / Pre-contract'); always pass a valid type to avoid this silent behavior.",
+		),
 	homePrice: z.number().optional().describe('Home price of the transaction.'),
-	transactionStatus: z.string().optional().describe('Transaction status name.'),
+	transactionStatus: z
+		.string()
+		.optional()
+		.describe(
+			"Transaction status name. Must match one of the statuses configured in the team's pipeline for the given transactionType; unmatched values silently fall back to the first status of that type.",
+		),
 	expectedCloseDate: id
 		.optional()
 		.describe('Expected close date, in milliseconds since Unix epoch (UTC).'),
@@ -677,7 +659,9 @@ const leadTransactionInput = z.strictObject({
 	customFields: z
 		.array(customFieldRequestInput)
 		.optional()
-		.describe('Custom field values; full-coverage update or insertion.'),
+		.describe(
+			"Custom field values; full-coverage update or insertion. See GET /v1.0/transaction/customfields for the team's custom field definitions.",
+		),
 	commissions: commissionsInput
 		.optional()
 		.describe('Commission structure (preSplit / split / postSplit).'),
@@ -712,7 +696,7 @@ const leadAssigineeRequestInput = z.strictObject({
 	pondId: id
 		.optional()
 		.describe(
-			'ID of the lead pond to move the lead into, as returned by GET /v1.0/team-features/lead-ponds.',
+			'ID of the lead pond to move the lead into, as returned by GET /v1.0/team-features/lead-ponds. Only valid on an Agent entry and in place of assignee: the pond replaces the agent assignee.',
 		),
 });
 const leadAssigneeRequestInput = z.strictObject({
@@ -859,8 +843,13 @@ const NoteListResponse = z.looseObject({
 });
 const NoteSingleResponse = z.looseObject({ note: NoteResponse.nullish() });
 const noteRequestInput = z.strictObject({
-	content: z.string().max(2000).describe('Note content.'),
-	leadId: id.describe('ID of the lead this note belongs to.'),
+	content: z
+		.string()
+		.max(2000)
+		.describe('Note content. Silently truncated to 2000 characters.'),
+	leadId: id.describe(
+		'ID of the lead this note belongs to. Must be accessible to the caller.',
+	),
 	isPin: z
 		.boolean()
 		.describe("Whether to pin this note to the top of the lead's timeline."),
@@ -907,11 +896,15 @@ const participantsRequestV2Input = z.strictObject({
 	agents: z
 		.array(id)
 		.optional()
-		.describe('Lofty user IDs of the agents attending.'),
+		.describe(
+			"Lofty user IDs of the agents attending. Each must be a member of the caller's team. Replaces the current agent attendees when supplied.",
+		),
 	leads: z
 		.array(id)
 		.optional()
-		.describe("Lead IDs attending in addition to the entry's own lead."),
+		.describe(
+			"Lead IDs attending in addition to the entry's own lead. Replaces the current extra lead attendees when supplied.",
+		),
 });
 const taskRequestV2Input = z.strictObject({
 	content: z.string().optional().describe('Description of the task'),
@@ -940,7 +933,11 @@ const taskRequestV2Input = z.strictObject({
 	assignedRoleId: id
 		.optional()
 		.describe('Lead role the task is assigned to, custom roles included.'),
-	ownerUserId: id.optional().describe('Lofty user ID owning the appointment.'),
+	ownerUserId: id
+		.optional()
+		.describe(
+			"Lofty user ID owning the appointment. Must be a member of the caller's team.",
+		),
 	participants: participantsRequestV2Input
 		.optional()
 		.describe('Extra attendees of the appointment.'),
@@ -967,7 +964,11 @@ const updateTaskRequestV2Input = z.strictObject({
 	assignedRoleId: id
 		.optional()
 		.describe('Lead role the task is assigned to, custom roles included.'),
-	ownerUserId: id.optional().describe('Lofty user ID owning the appointment.'),
+	ownerUserId: id
+		.optional()
+		.describe(
+			"Lofty user ID owning the appointment. Must be a member of the caller's team.",
+		),
 	participants: participantsRequestV2Input
 		.optional()
 		.describe('Extra attendees of the appointment.'),
@@ -1032,7 +1033,11 @@ const calendarRequestV2Input = z.strictObject({
 	assignedRoleId: id
 		.optional()
 		.describe('Lead role the task is assigned to, custom roles included.'),
-	ownerUserId: id.optional().describe('Lofty user ID owning the appointment.'),
+	ownerUserId: id
+		.optional()
+		.describe(
+			"Lofty user ID owning the appointment. Must be a member of the caller's team.",
+		),
 	participants: participantsRequestV2Input
 		.optional()
 		.describe('Extra attendees of the appointment.'),
@@ -1066,7 +1071,11 @@ const calendarUpdateRequestV2Input = z.strictObject({
 	assignedRoleId: id
 		.optional()
 		.describe('Lead role the task is assigned to, custom roles included.'),
-	ownerUserId: id.optional().describe('Lofty user ID owning the appointment.'),
+	ownerUserId: id
+		.optional()
+		.describe(
+			"Lofty user ID owning the appointment. Must be a member of the caller's team.",
+		),
 	participants: participantsRequestV2Input
 		.optional()
 		.describe('Extra attendees of the appointment.'),
@@ -1163,7 +1172,9 @@ const showingCreateRequestV2Input = z.strictObject({
 			'cancelled',
 		])
 		.optional()
-		.describe('Initial status.'),
+		.describe(
+			'Initial status. Defaults to scheduled. completed allows a past time range.',
+		),
 	note: z
 		.string()
 		.optional()
@@ -1219,7 +1230,12 @@ const showingFeedbackRequestV2Input = z.strictObject({
 		.enum(['buyer_agent', 'lead', 'listing_agent', 'partner'])
 		.optional()
 		.describe('Who gave the feedback.'),
-	authorName: z.string().optional().describe('Display name of the author.'),
+	authorName: z
+		.string()
+		.optional()
+		.describe(
+			'Display name of the author. Do not send an email address or phone number.',
+		),
 	content: z.string().optional().describe('Feedback text.'),
 	payload: map.optional().describe('Structured feedback exactly as submitted.'),
 	externalId: id.optional().describe("The partner's own id for this feedback."),
@@ -1263,24 +1279,39 @@ const sendSmsToAgentRequestInput = z.strictObject({
 	content: z
 		.string()
 		.describe("SMS content to send to the agent's phone number"),
-	agentId: id.optional().describe('User ID of the teammate to notify.'),
+	agentId: id
+		.optional()
+		.describe(
+			"User ID of the teammate to notify. Must belong to the caller's own team.",
+		),
 });
 const sendEmailToAgentRequestInput = z.strictObject({
 	subject: z.string().describe('Email subject'),
 	content: z.string().describe('Email body content (HTML supported)'),
-	agentId: id.optional().describe('User ID of the teammate to notify.'),
+	agentId: id
+		.optional()
+		.describe(
+			"User ID of the teammate to notify. Must belong to the caller's own team.",
+		),
 });
 const opportunityNotificationRequestInput = z.strictObject({
 	leadId: id.describe("Lead ID. Must belong to the caller's team."),
 	description: z
 		.string()
 		.optional()
-		.describe('Free-text description shown in the notification body.'),
+		.describe(
+			'Free-text description shown in the notification body. description and link form a combo; both must be non-empty for the details block to render.',
+		),
 	link: z
 		.string()
 		.optional()
 		.describe('Companion URL to description (see description field).'),
-	message: z.string().optional().describe('Optional free-text message.'),
+	message: z
+		.string()
+		.optional()
+		.describe(
+			'Optional free-text message. Rendered only for notificationType values that carry a leave-message context (e.g. 65); ignored by all other types.',
+		),
 	notificationType: z
 		.literal([
 			9, 10, 11, 27, 46, 47, 48, 50, 52, 65, 66, 89, 136, 137, 138, 139, 140,
@@ -1410,7 +1441,9 @@ const LogTypeSingleResponse = z.looseObject({
 	logType: LogTypeResponse.nullish(),
 });
 const logTypeRequestInput = z.strictObject({
-	leadId: id.describe('ID of the lead to attach this log to.'),
+	leadId: id.describe(
+		'ID of the lead to attach this log to. Must be accessible to the caller.',
+	),
 	logType: z
 		.enum(['logCall', 'logEmail', 'logText'])
 		.describe('Channel of the manual log entry.'),
@@ -1434,7 +1467,7 @@ const logTypeRequestInput = z.strictObject({
 		.string()
 		.max(5000)
 		.describe(
-			'Free-text body of the log entry: call notes, email body, or SMS content.',
+			'Free-text body of the log entry: call notes, email body, or SMS content. Silently truncated to 5000 characters.',
 		),
 	outboundOrInbound: z
 		.enum(['outbound', 'inbound'])
@@ -1603,7 +1636,7 @@ const transactionCustomFieldRequestInput = z.strictObject({
 		.array(id)
 		.optional()
 		.describe(
-			'Field groups to place the new field in, from GET /v1.0/transaction/forms.',
+			'Field groups to place the new field in, from GET /v1.0/transaction/forms. A field in no group is invisible - it will not appear on the transaction detail page, as a list column, or in filters.',
 		),
 });
 const TransactionFormResponse = z.looseObject({
@@ -1766,7 +1799,9 @@ const savedSearchLocationsInput = z.strictObject({
 const savedSearchCriteriaInput = z.strictObject({
 	locations: savedSearchLocationsInput
 		.optional()
-		.describe('Where the search looks.'),
+		.describe(
+			'Where the search looks. When writing: optional - omit it or send an empty object for a search without a location filter.',
+		),
 	priceMin: id.nullable().optional().describe('Minimum list price.'),
 	priceMax: id.nullable().optional().describe('Maximum list price.'),
 	soldPriceMin: id.nullable().optional().describe('Minimum sold price.'),
@@ -1857,7 +1892,7 @@ const savedSearchWriteRequestInput = z.strictObject({
 		.enum(['INSTANTLY', 'DAILY', 'WEEKLY', 'BIWEEKLY', 'MONTHLY', 'NEVER'])
 		.optional()
 		.describe(
-			'Delivery cadence: INSTANTLY, DAILY, WEEKLY, BIWEEKLY, MONTHLY, or NEVER to keep the search paused.',
+			'Delivery cadence: INSTANTLY, DAILY, WEEKLY, BIWEEKLY, MONTHLY, or NEVER to keep the search paused. Setting NEVER on update works like the pause endpoint and keeps the schedule, so resume can switch it back on.',
 		),
 	schedule: z
 		.strictObject({
@@ -1871,11 +1906,13 @@ const savedSearchWriteRequestInput = z.strictObject({
 		})
 		.optional()
 		.describe(
-			"Delivery slots keyed by weekday (SUN to SAT), AM or PM, in the team owner's time zone.",
+			"Delivery slots keyed by weekday (SUN to SAT), AM or PM, in the team owner's time zone. When omitted on an update that changes alertFrequency, the slots follow the new cadence: NEVER keeps them for a later resume, INSTANTLY clears them, DAILY keeps the days (Monday and Thursday morning if there were none), and WEEKLY, BIWEEKLY and MONTHLY keep the earliest day of the week (Monday morning if there were none).",
 		),
 	criteria: savedSearchCriteriaInput
 		.optional()
-		.describe('Filters of a saved search.'),
+		.describe(
+			'Filters of a saved search. Shared by reads and writes; rules marked "When writing" apply to create and update only. On update, sending criteria replaces every writable filter at once.',
+		),
 	recipientEmails: z
 		.array(z.string())
 		.optional()
@@ -2075,7 +2112,11 @@ const createMassActionRequestInput = z.strictObject({
 		.enum(['sms', 'email', 'tag', 'pipeline'])
 		.describe('Which bulk operation to run.'),
 	leadIds: z.array(id).describe('The leads to target.'),
-	params: z.record(z.string(), map).describe('Action-specific payload.'),
+	params: z
+		.record(z.string(), map)
+		.describe(
+			'Action-specific payload. - tag: tagsAdd and/or tagsRemove (string arrays; at least one non-empty).',
+		),
 });
 const MassActionResponse = z.looseObject({
 	planId: number.nullish(),
@@ -2158,7 +2199,9 @@ const assignWorkingLeadsRequestV2Input = z.strictObject({
 	salesAgent: z
 		.enum(['personal', 'team'])
 		.optional()
-		.describe("Optional: which of the caller's Sales Agents works every lead."),
+		.describe(
+			"Optional: which of the caller's Sales Agents works every lead. Omit to pick by lead ownership (a team lead goes to the team Sales Agent, a personal lead to the personal one).",
+		),
 });
 const AssignWorkingLeadsResultV2SucceededLead = z.looseObject({
 	leadId: number.nullish(),
@@ -2293,11 +2336,13 @@ const webhookRequestInput = z.strictObject({
 	permissionMode: z
 		.literal([0, 1])
 		.optional()
-		.describe('Recipient resolution mode.'),
+		.describe(
+			'Recipient resolution mode. 0 = assignment-based (default): callbacks fire for leads assigned to the subscribing user, or for company owners/admins. 1 = ownership-based: callbacks also fire for any lead the subscribing user manages by ownership (their team / office / personally owned), regardless of direct assignment.',
+		),
 	authHeader: webhookAuthHeaderInput
 		.optional()
 		.describe(
-			'Optional. A header Lofty adds to every delivery of this subscription, for receivers behind an API gateway that only accepts a fixed credential.',
+			'Optional. A header Lofty adds to every delivery of this subscription, for receivers behind an API gateway that only accepts a fixed credential. It is in addition to the signature headers, not a replacement for them.',
 		),
 });
 const WebhookSecretResponse = z.looseObject({
@@ -3019,13 +3064,17 @@ export const loftyEndpointInputSchemas = {
 		groupIds: z
 			.array(id)
 			.optional()
-			.describe('Office / group IDs to filter members by.'),
+			.describe(
+				'Office / group IDs to filter members by. When omitted, all visible members are returned.',
+			),
 		offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
-			.describe('Zero-based index of the first entry to return.'),
+			.describe(
+				'Zero-based index of the first entry to return. Values < 0 are silently reset to 0.',
+			),
 		limit: z
 			.number()
 			.int()
@@ -3045,8 +3094,70 @@ export const loftyEndpointInputSchemas = {
 	'organization.get': z.strictObject({}),
 	'organization.listPermissionProfiles': z.strictObject({}),
 	'organization.updateCompany': z.strictObject({ body: companyRequestInput }),
-	'offices.create': z.strictObject({ body: officeRequestInput }),
-	'offices.update': z.strictObject({ body: officeRequestInput }),
+	'offices.create': z.strictObject({
+		body: z.strictObject({
+			id: id
+				.optional()
+				.describe(
+					'Office ID. Required on update (POST /v1.0/org/office); ignored on create.',
+				),
+			parentId: id
+				.optional()
+				.describe(
+					'Parent office ID. Use 0 or null when creating a top-level office under the team.',
+				),
+			name: z.string().optional().describe('Office name.'),
+			phone: z
+				.string()
+				.optional()
+				.describe('Office phone number, digits only.'),
+			phoneCode: z
+				.string()
+				.optional()
+				.describe('Phone country calling code without the leading +.'),
+			phoneCountry: z
+				.string()
+				.optional()
+				.describe('ISO 3166-1 alpha-2 country code for the phone.'),
+			email: z.string().optional().describe('Office contact email.'),
+			city: z.string().optional().describe('City.'),
+			state: z.string().optional().describe('State or province.'),
+			zipcode: z.string().optional().describe('Postal / ZIP code.'),
+			streetAddress: z.string().optional().describe('Street address line.'),
+		}),
+	}),
+	'offices.update': z.strictObject({
+		body: z.strictObject({
+			id: id
+				.optional()
+				.describe(
+					'Office ID. Required on update (POST /v1.0/org/office); ignored on create.',
+				),
+			parentId: id
+				.optional()
+				.describe(
+					'Parent office ID. Use 0 or null when creating a top-level office under the team.',
+				),
+			name: z.string().optional().describe('Office name.'),
+			phone: z
+				.string()
+				.optional()
+				.describe('Office phone number, digits only.'),
+			phoneCode: z
+				.string()
+				.optional()
+				.describe('Phone country calling code without the leading +.'),
+			phoneCountry: z
+				.string()
+				.optional()
+				.describe('ISO 3166-1 alpha-2 country code for the phone.'),
+			email: z.string().optional().describe('Office contact email.'),
+			city: z.string().optional().describe('City.'),
+			state: z.string().optional().describe('State or province.'),
+			zipcode: z.string().optional().describe('Postal / ZIP code.'),
+			streetAddress: z.string().optional().describe('Street address line.'),
+		}),
+	}),
 	'agents.create': z.strictObject({ body: agentProfileInput }),
 	'agents.reactivate': z.strictObject({
 		agentId: id.describe('User ID of the agent to reactivate.'),
@@ -3081,7 +3192,12 @@ export const loftyEndpointInputSchemas = {
 			.describe(
 				'Search for contacts by if they have or have not been contacted.',
 			),
-		groups: z.string().optional().describe('Search for lead by group names.'),
+		groups: z
+			.string()
+			.optional()
+			.describe(
+				'Search for lead by group names. deprecated, use segments instead.',
+			),
 		segments: z
 			.string()
 			.optional()
@@ -3192,7 +3308,9 @@ export const loftyEndpointInputSchemas = {
 				.describe('Types of lead, expressed by ID.'),
 			assignedUserId: id
 				.optional()
-				.describe('ID of the agent to directly assign this lead to.'),
+				.describe(
+					'ID of the agent to directly assign this lead to. When provided, automatic lead routing is skipped. When omitted or empty, the lead is routed automatically based on routing rules.',
+				),
 			referredBy: z.string().optional().describe('The referee of the lead'),
 			stage: z
 				.string()
@@ -3276,28 +3394,17 @@ export const loftyEndpointInputSchemas = {
 				),
 			content: z.string().optional().describe('Note content'),
 			isPin: z.boolean().optional().describe('Pin this note or not'),
-			ownershipId: id
-				.optional()
-				.describe('The entity ID for the ownership scope.'),
-			ownershipScope: z
-				.string()
-				.optional()
-				.describe('Controls the visibility scope of the lead.'),
 			defaultInquiryParam: z.boolean().optional(),
 			specifiedAssignGroupId: z.boolean().optional(),
 			pondId: id
 				.optional()
 				.describe(
-					'ID of the lead pond to put this lead into, as returned by GET /v1.0/team-features/lead-ponds.',
+					'ID of the lead pond to put this lead into, as returned by GET /v1.0/team-features/lead-ponds. When provided, automatic lead routing is skipped and the lead has no agent assignee.',
 				),
 		}),
 	}),
 	'leads.update': z.strictObject({
 		leadId: id.describe('ID of the lead to update.'),
-		deduplicate: z
-			.boolean()
-			.optional()
-			.describe('Defaults to false: the lead is updated in place.'),
 		body: z.strictObject({
 			cannotText: z
 				.boolean()
@@ -3339,7 +3446,6 @@ export const loftyEndpointInputSchemas = {
 				.optional()
 				.describe('Id of the agent assigned to this contact'),
 			referredBy: z.string().optional().describe('The referee of the lead'),
-			isHidden: z.boolean().optional().describe('The lead is hidden or not'),
 			stage: z
 				.string()
 				.optional()
@@ -3402,13 +3508,6 @@ export const loftyEndpointInputSchemas = {
 				.describe(
 					"The lead's abbreviated language, en, fr, de, es, zh-CN, zh-TW, ja",
 				),
-			ownershipId: id
-				.optional()
-				.describe('The entity ID for the ownership scope.'),
-			ownershipScope: z
-				.string()
-				.optional()
-				.describe('Controls the visibility scope of the lead.'),
 			unsubscription: z
 				.boolean()
 				.optional()
@@ -3417,11 +3516,13 @@ export const loftyEndpointInputSchemas = {
 			tagsRemove: z
 				.array(z.string())
 				.optional()
-				.describe('Tags to remove from the lead, by literal name.'),
+				.describe(
+					'Tags to remove from the lead, by literal name. Names are matched literally, so a tag named "" is removed like any other. To remove ALL tags use the clearAllTags flag instead.',
+				),
 			pondId: id
 				.optional()
 				.describe(
-					'ID of the lead pond to move this lead into, as returned by GET /v1.0/team-features/lead-ponds.',
+					"ID of the lead pond to move this lead into, as returned by GET /v1.0/team-features/lead-ponds. The pond replaces the lead's agent assignee.",
 				),
 		}),
 	}),
@@ -3749,7 +3850,9 @@ export const loftyEndpointInputSchemas = {
 		teamView: z
 			.boolean()
 			.optional()
-			.describe("Search the team leads' communications."),
+			.describe(
+				"Search the team leads' communications. Requires ACCESS_ALL_TEAM_LEADS permission.",
+			),
 	}),
 	'communications.getText': z.strictObject({
 		communicationId: id.describe('Communication ID of the text message.'),
@@ -3777,7 +3880,9 @@ export const loftyEndpointInputSchemas = {
 			.describe('Number of entries per page.'),
 		currentId: id
 			.optional()
-			.describe('This parameter is used for page turning.'),
+			.describe(
+				'This parameter is used for page turning. It is recommended to use this parameter as a replacement for offset to turn the page within the limit.',
+			),
 	}),
 	'communications.listEmails': z.strictObject({
 		leadId: id.describe('ID of the lead whose email history to return.'),
@@ -3796,7 +3901,9 @@ export const loftyEndpointInputSchemas = {
 			.describe('Number of entries per page.'),
 		currentId: id
 			.optional()
-			.describe('This parameter is used for page turning.'),
+			.describe(
+				'This parameter is used for page turning. It is recommended to use this parameter as a replacement for offset to turn the page within the limit.',
+			),
 	}),
 	'communications.listCalls': z.strictObject({
 		leadId: id.describe('ID of the lead whose call history to return.'),
@@ -3815,7 +3922,9 @@ export const loftyEndpointInputSchemas = {
 			.describe('Number of entries per page.'),
 		currentId: id
 			.optional()
-			.describe('This parameter is used for page turning.'),
+			.describe(
+				'This parameter is used for page turning. It is recommended to use this parameter as a replacement for offset to turn the page within the limit.',
+			),
 	}),
 	'calls.list': z.strictObject({
 		limit: z
@@ -3853,10 +3962,14 @@ export const loftyEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Number of entries to return per page.'),
+			.describe(
+				'Number of entries to return per page. Values outside [1, 1000] are silently reset to 10. offset + limit must not exceed 20000.',
+			),
 		currentId: id
 			.optional()
-			.describe('This parameter is used for page turning.'),
+			.describe(
+				'This parameter is used for page turning. It is recommended to use this parameter as a replacement for offset to turn the page within the limit.',
+			),
 		sort: z
 			.enum(['createTime', 'id'])
 			.optional()
@@ -3928,7 +4041,9 @@ export const loftyEndpointInputSchemas = {
 			transactionType: z
 				.enum(['Purchase', 'Listing', 'Lease', 'Other'])
 				.optional()
-				.describe('Transaction type.'),
+				.describe(
+					"Transaction type. Values not matching the team's configured pipeline types fall back silently to the first pipeline (typically 'Purchase / Pre-contract'); always pass a valid type to avoid this silent behavior.",
+				),
 			homePrice: z
 				.number()
 				.optional()
@@ -3936,7 +4051,9 @@ export const loftyEndpointInputSchemas = {
 			transactionStatus: z
 				.string()
 				.optional()
-				.describe('Transaction status name.'),
+				.describe(
+					"Transaction status name. Must match one of the statuses configured in the team's pipeline for the given transactionType; unmatched values silently fall back to the first status of that type.",
+				),
 			expectedCloseDate: id
 				.optional()
 				.describe(
@@ -3996,7 +4113,9 @@ export const loftyEndpointInputSchemas = {
 			customFields: z
 				.array(customFieldRequestInput)
 				.optional()
-				.describe('Custom field values; full-coverage update or insertion.'),
+				.describe(
+					"Custom field values; full-coverage update or insertion. See GET /v1.0/transaction/customfields for the team's custom field definitions.",
+				),
 			commissions: commissionsInput
 				.optional()
 				.describe('Commission structure (preSplit / split / postSplit).'),
@@ -4348,7 +4467,9 @@ export const loftyEndpointInputSchemas = {
 		version: z
 			.string()
 			.optional()
-			.describe('published (default): the live page.'),
+			.describe(
+				"published (default): the live page. draft: the page as the site's draft has it, which is the live page where the draft did not change it; read this before editing.",
+			),
 	}),
 	'websitePages.getModule': z.strictObject({
 		pageId: id.describe('Page id, as listed by Audit pages.'),
@@ -4365,7 +4486,9 @@ export const loftyEndpointInputSchemas = {
 		version: z
 			.string()
 			.optional()
-			.describe('published (default): the live page.'),
+			.describe(
+				"published (default): the live page. draft: the page as the site's draft has it, which is the live page where the draft did not change it; read this before editing.",
+			),
 	}),
 	'websitePages.create': z.strictObject({ body: pageOperationRequestInput }),
 	'websitePages.edit': z.strictObject({
@@ -4436,7 +4559,9 @@ export const loftyEndpointInputSchemas = {
 			content: z
 				.string()
 				.optional()
-				.describe('The post body as HTML; required for a new post.'),
+				.describe(
+					'The post body as HTML; required for a new post. Scripts, forms and event handlers are removed.',
+				),
 			slug: z
 				.string()
 				.optional()
@@ -4567,7 +4692,9 @@ export const loftyEndpointInputSchemas = {
 				.describe('Types of lead, expressed by ID.'),
 			assignedUserId: id
 				.optional()
-				.describe('ID of the agent to directly assign this lead to.'),
+				.describe(
+					'ID of the agent to directly assign this lead to. When provided, automatic lead routing is skipped. When omitted or empty, the lead is routed automatically based on routing rules.',
+				),
 			referredBy: z.string().optional().describe('The referee of the lead'),
 			stage: z
 				.string()
@@ -4655,26 +4782,26 @@ export const loftyEndpointInputSchemas = {
 			isPin: z.boolean().optional().describe('Pin this note or not'),
 			ownershipId: id
 				.optional()
-				.describe('The entity ID for the ownership scope.'),
+				.describe(
+					'The entity ID for the ownership scope. Ignored when ownershipScope is TEAM.',
+				),
 			ownershipScope: z
 				.string()
 				.optional()
-				.describe('Controls the visibility scope of the lead.'),
+				.describe(
+					'Controls the visibility scope of the lead. TEAM — Account-wide: visible to all users in this Lofty client account. OFFICE — visible only within the specified office (requires ownershipId). PERSONAL — visible only to the specified agent (requires ownershipId). Note: ownershipScope = TEAM refers to the entire client account (the organization), not the Lofty "Team add-on" product.',
+				),
 			defaultInquiryParam: z.boolean().optional(),
 			specifiedAssignGroupId: z.boolean().optional(),
 			pondId: id
 				.optional()
 				.describe(
-					'ID of the lead pond to put this lead into, as returned by GET /v1.0/team-features/lead-ponds.',
+					'ID of the lead pond to put this lead into, as returned by GET /v1.0/team-features/lead-ponds. When provided, automatic lead routing is skipped and the lead has no agent assignee.',
 				),
 		}),
 	}),
 	'leads.replaceTags': z.strictObject({
 		leadId: id.describe('ID of the lead to update.'),
-		deduplicate: z
-			.boolean()
-			.optional()
-			.describe('Defaults to false: the lead is updated in place.'),
 		body: z.strictObject({
 			tags: z
 				.array(z.string())
@@ -4683,9 +4810,162 @@ export const loftyEndpointInputSchemas = {
 			clearAllTags: z
 				.boolean()
 				.optional()
-				.describe('Set to true to remove ALL tags from the lead.'),
+				.describe(
+					'Set to true to remove ALL tags from the lead. Takes precedence over tags / tagsAdd / tagsRemove.',
+				),
 		}),
 	}),
+	'leads.updateAndMerge': z.strictObject({
+		leadId: id.describe('ID of the lead to update.'),
+		body: z.strictObject({
+			cannotText: z
+				.boolean()
+				.optional()
+				.describe('false: can send message to the lead'),
+			cannotCall: z
+				.boolean()
+				.optional()
+				.describe('false: can call to the lead'),
+			cannotEmail: z
+				.boolean()
+				.optional()
+				.describe('false: can email to the lead'),
+			firstName: z
+				.string()
+				.optional()
+				.describe(
+					'The first/given name of the lead Caution: Max limit 30 characters.',
+				),
+			lastName: z
+				.string()
+				.optional()
+				.describe(
+					'The last/family name of the lead Caution: Max limit 30 characters.',
+				),
+			emails: z
+				.array(z.string())
+				.optional()
+				.describe('A list of email addresses associated with the lead'),
+			phones: z
+				.array(z.string())
+				.optional()
+				.describe('A list of phone numbers associated with the lead.'),
+			leadTypes: z
+				.array(z.number().int())
+				.optional()
+				.describe('Types of lead, expressed by ID.'),
+			assignedUserId: id
+				.optional()
+				.describe('Id of the agent assigned to this contact'),
+			referredBy: z.string().optional().describe('The referee of the lead'),
+			stage: z
+				.string()
+				.optional()
+				.describe('The stage the lead is in, less than 20 characters'),
+			segments: z
+				.array(z.string())
+				.optional()
+				.describe(
+					'The segments the lead is in Caution: Max limit 30 characters.If you exceed the limit,the import will success , but only import 30 characters in front.',
+				),
+			tagsAdd: z
+				.array(z.string())
+				.optional()
+				.describe('The tags associated with the lead.'),
+			source: z.string().optional().describe('The source of the lead'),
+			inquiry: leadInquiryInput.optional().describe('LeadInquirys'),
+			property: leadPropertyInput
+				.optional()
+				.describe('Lead property or mailing address details'),
+			customAttributeList: z
+				.array(customAttributeInput)
+				.optional()
+				.describe('User customized field'),
+			birthday: z
+				.string()
+				.optional()
+				.describe('The birthday of the lead(pattern:MMM d, yyyy)'),
+			buyingTimeFrame: z
+				.string()
+				.optional()
+				.describe(
+					'buying time frame, 1-3, 3-6, 6-12, 12+, Just Looking, Refinancing.',
+				),
+			preQual: z.string().optional().describe('Pre-qual, Yes or No.'),
+			houseToSell: z.string().optional().describe('House to Sell, Yes or No.'),
+			fthb: z.string().optional().describe('first time home buyer, Yes or No.'),
+			withBuyerAgent: z
+				.string()
+				.optional()
+				.describe('With buyer Agent, Yes or No.'),
+			sellingTimeFrame: z
+				.string()
+				.optional()
+				.describe(
+					'selling time frame, 1-3, 3-6, 6-12, 12+, Just Looking, Refinancing.',
+				),
+			mortgage: z.string().optional().describe('Mortgage, Yes or No.'),
+			buyHouse: z.string().optional().describe('Buy a house, Yes or No.'),
+			withListingAgent: z
+				.string()
+				.optional()
+				.describe('With listing agent, Yes or No.'),
+			leadFamilyMemberList: z
+				.array(leadFamilyMemberInput)
+				.optional()
+				.describe('A list of family members associated with the lead.'),
+			language: z
+				.string()
+				.optional()
+				.describe(
+					"The lead's abbreviated language, en, fr, de, es, zh-CN, zh-TW, ja",
+				),
+			unsubscription: z
+				.boolean()
+				.optional()
+				.describe('Unsubscription the email'),
+			leadTransaction: leadTransactionInput.optional(),
+			tagsRemove: z
+				.array(z.string())
+				.optional()
+				.describe(
+					'Tags to remove from the lead, by literal name. Names are matched literally, so a tag named "" is removed like any other. To remove ALL tags use the clearAllTags flag instead.',
+				),
+			pondId: id
+				.optional()
+				.describe(
+					"ID of the lead pond to move this lead into, as returned by GET /v1.0/team-features/lead-ponds. The pond replaces the lead's agent assignee.",
+				),
+		}),
+	}),
+	'leads.setVisibility': z
+		.strictObject({
+			leadId: id.describe('ID of the lead to update.'),
+			body: z.strictObject({
+				isHidden: z.boolean().optional().describe('The lead is hidden or not'),
+				ownershipId: id
+					.optional()
+					.describe(
+						'The entity ID for the ownership scope. Ignored when ownershipScope is TEAM.',
+					),
+				ownershipScope: z
+					.string()
+					.optional()
+					.describe(
+						'Controls the visibility scope of the lead. TEAM — Account-wide: visible to all users in this Lofty client account. OFFICE — visible only within the specified office (requires ownershipId). PERSONAL — visible only to the specified agent (requires ownershipId). Note: TEAM refers to the entire client account (the organization), not the Lofty "Team add-on" product.',
+					),
+			}),
+		})
+		.refine(
+			(v) =>
+				v.body.ownershipScope === undefined ||
+				v.body.ownershipScope === 'TEAM' ||
+				v.body.ownershipId !== undefined,
+			{
+				message: 'OFFICE and PERSONAL need an ownershipId',
+				path: ['body', 'ownershipId'],
+			},
+		),
 	'blogPosts.edit': z.strictObject({
 		body: z.strictObject({
 			postId: id.describe('The post to change; leave out to create one.'),
@@ -4693,7 +4973,9 @@ export const loftyEndpointInputSchemas = {
 			content: z
 				.string()
 				.optional()
-				.describe('The post body as HTML; required for a new post.'),
+				.describe(
+					'The post body as HTML; required for a new post. Scripts, forms and event handlers are removed.',
+				),
 			slug: z
 				.string()
 				.optional()
@@ -4741,8 +5023,12 @@ export const loftyEndpointInputSchemas = {
 				content: z
 					.string()
 					.optional()
-					.describe('The post body as HTML; required for a new post.'),
-				publish: z.enum(['now', 'schedule']).describe('now publishes at once.'),
+					.describe(
+						'The post body as HTML; required for a new post. Scripts, forms and event handlers are removed.',
+					),
+				publish: z
+					.enum(['now', 'schedule'])
+					.describe('now publishes at once. schedule publishes at publishAt.'),
 				publishAt: id
 					.optional()
 					.describe(
@@ -5046,6 +5332,8 @@ export const loftyEndpointOutputSchemas = {
 	'websiteBuild.start': BuildStarted,
 	'leads.createAndWelcome': LeadIdResponse,
 	'leads.replaceTags': LeadIdResponse,
+	'leads.updateAndMerge': LeadIdResponse,
+	'leads.setVisibility': LeadIdResponse,
 	'blogPosts.edit': z.looseObject({
 		postId: number.nullish(),
 		slug: z.string().nullish(),

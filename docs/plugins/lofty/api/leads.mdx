@@ -1,7 +1,7 @@
 ---
 title: "Lofty API: Leads"
 sidebarTitle: "Leads"
-description: "Lofty API reference for Leads: 15 `lofty.api.*` operations with input and output types."
+description: "Lofty API reference for Leads: 17 `lofty.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -131,7 +131,7 @@ await corsair.lofty.api.leads.assign({
 
 `leads.create`
 
-Creates a lead without sending a welcome email. The lead goes to assignedUserId or pondId, or through your routing rules when both are left out.
+Creates a lead without sending a welcome email. The lead goes to assignedUserId or pondId, or through your routing rules when both are left out. Only its agent sees it, unless leads.setVisibility opens it up. Smart Plans and auto-responders set up in Lofty may then message the lead.
 
 **Risk:** `write`
 
@@ -313,8 +313,6 @@ await corsair.lofty.api.leads.create({
   country?: string,
   content?: string,
   isPin?: boolean,
-  ownershipId?: string | number,
-  ownershipScope?: string,
   defaultInquiryParam?: boolean,
   specifiedAssignGroupId?: boolean,
   pondId?: string | number
@@ -776,7 +774,7 @@ await corsair.lofty.api.leads.list({});
 | `email` | `string` | No | Precise search for lead by email address. |
 | `assignedUserId` | `string \| number` | No | Search for contacts by user that is assigned to them. |
 | `contacted` | `boolean` | No | Search for contacts by if they have or have not been contacted. |
-| `groups` | `string` | No | Search for lead by group names. |
+| `groups` | `string` | No | Search for lead by group names. deprecated, use segments instead. |
 | `segments` | `string` | No | Search for lead by segment names. |
 | `allTags` | `string` | No | Search for lead with all tag names. |
 | `anyTags` | `string` | No | Search for lead with any tag names. |
@@ -1330,7 +1328,6 @@ await corsair.lofty.api.leads.replaceTags({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `leadId` | `string \| number` | Yes | ID of the lead to update. |
-| `deduplicate` | `boolean` | No | Defaults to false: the lead is updated in place. |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1422,6 +1419,53 @@ await corsair.lofty.api.leads.setInquiry({
 
 ---
 
+## setVisibility
+
+`leads.setVisibility`
+
+Changes who can see a lead. ownershipScope TEAM shows it to everyone in the account, OFFICE to one office and PERSONAL to one agent. isHidden hides it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.leads.setVisibility({
+	leadId: 100001,
+	body: { ownershipScope: 'OFFICE', ownershipId: 42 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  isHidden?: boolean,
+  ownershipId?: string | number,
+  ownershipScope?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number \| string \| null` | No | — |
+
+
+
+---
+
 ## trash
 
 `leads.trash`
@@ -1452,7 +1496,7 @@ await corsair.lofty.api.leads.trash({ leadId: 100001, reason: 'Duplicate contact
 
 `leads.update`
 
-Updates a lead. Only the fields you send change. A new list of emails or phones replaces the old one. Use tagsAdd and tagsRemove for tags.
+Updates a lead. Only the fields you send change. A new list of emails or phones replaces the old one. Use tagsAdd and tagsRemove for tags, leads.setVisibility for who can see it, and leads.updateAndMerge to merge duplicates. Smart Plans and auto-responders set up in Lofty may then message the lead.
 
 **Risk:** `write`
 
@@ -1468,7 +1512,6 @@ await corsair.lofty.api.leads.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `leadId` | `string \| number` | Yes | ID of the lead to update. |
-| `deduplicate` | `boolean` | No | Defaults to false: the lead is updated in place. |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1486,7 +1529,6 @@ await corsair.lofty.api.leads.update({
   leadTypes?: number[],
   assignedUserId?: string | number,
   referredBy?: string,
-  isHidden?: boolean,
   stage?: string,
   segments?: string[],
   tagsAdd?: string[],
@@ -1568,8 +1610,210 @@ await corsair.lofty.api.leads.update({
     birthday?: string
   }[],
   language?: string,
-  ownershipId?: string | number,
-  ownershipScope?: string,
+  unsubscription?: boolean,
+  leadTransaction?: {
+    transactionName: string,
+    leadName?: string,
+    assignedAgent?: string | number,
+    transactionType?: Purchase | Listing | Lease | Other,
+    homePrice?: number,
+    transactionStatus?: string,
+    expectedCloseDate?: string | number,
+    closeDate?: string | number,
+    commissionRate?: number,
+    gci?: number,
+    teamRevenue?: number,
+    agentRevenue?: number,
+    appointmentDate?: string | number,
+    agreementSignedDate?: string | number,
+    offerDate?: string | number,
+    contractDate?: string | number,
+    appraisalDate?: string | number,
+    homeInspectionDate?: string | number,
+    escrowDate?: string | number,
+    expiration?: string | number,
+    customFields?: {
+      id?: string | number,
+      value?: string
+    }[],
+    commissions?: {
+      preSplit?: {
+        id?: string | number,
+        splitPayType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        splitPayTo?: string | number,
+        splitPayToName?: string,
+        payType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        payTo?: string | number,
+        payToName?: string,
+        value?: string | number,
+        calculateType?: PERCENT | AMOUNT,
+        desc?: string
+      }[],
+      split?: {
+        id?: string | number,
+        splitPayType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        splitPayTo?: string | number,
+        splitPayToName?: string,
+        payType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        payTo?: string | number,
+        payToName?: string,
+        value?: string | number,
+        calculateType?: PERCENT | AMOUNT,
+        desc?: string
+      }[],
+      postSplit?: {
+        id?: string | number,
+        splitPayType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        splitPayTo?: string | number,
+        splitPayToName?: string,
+        payType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        payTo?: string | number,
+        payToName?: string,
+        value?: string | number,
+        calculateType?: PERCENT | AMOUNT,
+        desc?: string
+      }[]
+    }
+  },
+  tagsRemove?: string[],
+  pondId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## updateAndMerge
+
+`leads.updateAndMerge`
+
+Updates a lead and then merges duplicates. If another lead in the team shares its email after the update, this lead is merged into that one and this lead is deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.leads.updateAndMerge({
+	leadId: 100001,
+	body: {
+		emails: ['ana@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cannotText?: boolean,
+  cannotCall?: boolean,
+  cannotEmail?: boolean,
+  firstName?: string,
+  lastName?: string,
+  emails?: string[],
+  phones?: string[],
+  leadTypes?: number[],
+  assignedUserId?: string | number,
+  referredBy?: string,
+  stage?: string,
+  segments?: string[],
+  tagsAdd?: string[],
+  source?: string,
+  inquiry?: {
+    priceMin?: string | number,
+    priceMax?: string | number,
+    propertyType?: string[],
+    bedroomsMin?: number,
+    bathroomsMin?: string,
+    locations?: {
+      stateCode?: string,
+      city?: string,
+      zipCode?: string,
+      county?: string,
+      streetAddress?: string,
+      description?: string
+    }[],
+    id?: string | number,
+    leadUserId?: string | number,
+    bedroomsMax?: number,
+    bathroomsMax?: string,
+    modifyByAgent?: boolean,
+    createTime?: string,
+    updateTime?: string,
+    defaultValue?: boolean
+  },
+  property?: {
+    price?: string | number,
+    state?: string,
+    city?: string,
+    streetAddress?: string,
+    zipCode?: string,
+    county?: string,
+    propertyType?: string,
+    bedrooms?: number,
+    bathrooms?: number,
+    squareFeet?: string | number,
+    lotSize?: number,
+    parkingSpace?: string | number,
+    floors?: number,
+    mailAddress?: boolean,
+    id?: string | number,
+    leadUserId?: string | number,
+    listingId?: string | number,
+    autoListingId?: string | number,
+    label?: string,
+    note?: string,
+    listingStatus?: string,
+    labelList?: string,
+    pictureUrl?: string,
+    siteListingUrl?: string,
+    labelType?: string,
+    priceMax?: string | number,
+    priceMin?: string | number
+  },
+  customAttributeList?: {
+    attributeName: string,
+    attributeType: string,
+    value: string,
+    params?: string
+  }[],
+  birthday?: string,
+  buyingTimeFrame?: string,
+  preQual?: string,
+  houseToSell?: string,
+  fthb?: string,
+  withBuyerAgent?: string,
+  sellingTimeFrame?: string,
+  mortgage?: string,
+  buyHouse?: string,
+  withListingAgent?: string,
+  leadFamilyMemberList?: {
+    relationship?: string,
+    firstName: string,
+    lastName?: string,
+    phones?: string[],
+    emails?: string[],
+    birthday?: string
+  }[],
+  language?: string,
   unsubscription?: boolean,
   leadTransaction?: {
     transactionName: string,

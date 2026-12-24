@@ -89,6 +89,8 @@ export const endpoints = {
 		listChangeLog: operation('leads.listChangeLog'),
 		createAndWelcome: operation('leads.createAndWelcome'),
 		replaceTags: operation('leads.replaceTags'),
+		updateAndMerge: operation('leads.updateAndMerge'),
+		setVisibility: operation('leads.setVisibility'),
 	},
 	leadSettings: {
 		listTags: operation('leadSettings.listTags'),

@@ -136,9 +136,12 @@ function parse(body: unknown, headers?: RawWebhookRequest['headers']) {
 		return;
 	}
 }
+// A ping can come without the Lofty header. Its id then starts with probe-.
 const signed = (headers: RawWebhookRequest['headers']) =>
 	Boolean(
-		header(headers, 'webhook-signature') && header(headers, 'lofty-webhook-id'),
+		header(headers, 'webhook-signature') &&
+			(header(headers, 'lofty-webhook-id') ||
+				header(headers, 'webhook-id')?.startsWith('probe-')),
 	);
 // Standard Webhooks. Each event type has its own subscription and secret, so any stored secret may match.
 function verify(
@@ -221,6 +224,8 @@ async function allowed<T>(run: () => Promise<T>) {
 	} catch (e) {
 		if (e instanceof ApiError && e.status === 403)
 			throw new WebhookSubscribeError('missing_scope', 'Webhooks');
+		if (e instanceof ApiError && /WEBHOOK_EXCEED_LIMIT/.test(e.message))
+			throw new WebhookSubscribeError('limit');
 		throw e;
 	}
 }
@@ -275,11 +280,12 @@ export const webhooks = {
 	showing: { changed: receive('showing') },
 	system: { ping },
 };
+// The payload is what a before hook receives. The delivery itself is read by the schema named incoming.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([kind, path]) => [
 		path,
 		{
-			payload: incoming,
+			payload: normalized.extend({ kind: z.literal(kind as Kind) }),
 			response: normalized,
 			description: descriptions[kind as Kind],
 		},
@@ -299,26 +305,21 @@ export const webhookContract: PluginWebhookContract = {
 			? { status: 200, body: { ok: true } }
 			: { status: 401, body: { error: 'Invalid Lofty signature' } };
 	},
-	async subscribe(ctx: { key: string }, { target, current }) {
+	async subscribe(ctx: { key: string }, { target, current, secret }) {
 		return allowed(async () => {
 			const have = await owned(ctx.key, target);
-			const kept = (current?.vendorId ?? '').split(',').filter(Boolean);
-			if (
-				kept.length === kinds.length &&
-				kept.every((id) => have.some((h) => String(h.subscribeId) === id))
-			) {
-				// Finish a cleanup that failed last time.
-				await Promise.allSettled(
-					have
-						.filter((h) => !kept.includes(String(h.subscribeId)))
-						.map((h) => remove(ctx.key, h.subscribeId)),
-				);
-				return { vendorId: current!.vendorId };
-			}
-			// Lofty shows a secret once, so a missing one means a new set. The old set goes after the new one works.
+			const mine = (current?.vendorId ?? '').split(',').filter(Boolean);
+			// Webhooks that work are kept, and only the missing types are made. With no saved secrets, none of them can be checked.
+			const kept =
+				secret && current
+					? have.filter((h) => mine.includes(String(h.subscribeId)))
+					: [];
+			const missing = kinds
+				.map((_, i) => i + 1)
+				.filter((listId) => !kept.some((h) => h.listId === listId));
 			const made: { id: string; secret: string }[] = [];
 			try {
-				for (let listId = 1; listId <= kinds.length; listId++) {
+				for (const listId of missing) {
 					const r = z
 						.looseObject({ subscribeId: ref, secret: z.string().min(1) })
 						.parse(
@@ -332,14 +333,26 @@ export const webhookContract: PluginWebhookContract = {
 				await Promise.allSettled(made.map((m) => remove(ctx.key, m.id)));
 				throw e;
 			}
-			// The new secrets are shown once, so a failed cleanup must not lose them. Leftovers fail the signature check.
+			// What is left at this address belongs to an earlier try whose secrets were never saved. A failed cleanup waits for the next run.
 			await Promise.allSettled(
-				have.map((old) => remove(ctx.key, old.subscribeId)),
+				have
+					.filter((h) => !kept.includes(h))
+					.map((h) => remove(ctx.key, h.subscribeId)),
 			);
-			return {
-				vendorId: made.map((m) => m.id).join(','),
-				secret: made.map((m) => m.secret).join(' '),
-			};
+			const vendorId = [
+				...kept.map((h) => String(h.subscribeId)),
+				...made.map((m) => m.id),
+			].join(',');
+			// Lofty shows a secret once, and any saved one may match, so new ones are added to the saved ones.
+			return made.length
+				? {
+						vendorId,
+						secret: [
+							...(kept.length ? [secret] : []),
+							...made.map((m) => m.secret),
+						].join(' '),
+					}
+				: { vendorId };
 		});
 	},
 	async unsubscribe(ctx: { key: string }, { vendorId }) {

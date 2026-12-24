@@ -85,7 +85,7 @@ export function lofty<const T extends LoftyPluginOptions>(
 			authUrl: 'https://crm.lofty.com/page/vendor-auth.html',
 			tokenUrl: 'https://crm.lofty.com/api/user-web/oauth/token',
 			scopes: [],
-			tokenAuthMethod: 'basic',
+			tokenAuthMethod: 'body',
 			requiresRegisteredRedirect: true,
 			pkce: true,
 		},
@@ -143,7 +143,7 @@ export function lofty<const T extends LoftyPluginOptions>(
 					: await getOAuthAccessToken(ctx, {
 							plugin: 'lofty',
 							tokenUrl: 'https://crm.lofty.com/api/user-web/oauth/token',
-							tokenAuthMethod: 'basic',
+							tokenAuthMethod: 'body',
 						});
 			// The 401 retry replaces ctx.key with the refreshed token, so it is packed the same way.
 			const target = ctx as { _refreshAuth?: () => Promise<string> };

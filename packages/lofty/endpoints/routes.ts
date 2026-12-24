@@ -60,7 +60,8 @@ export const routes = {
 		query: [],
 		body: true,
 		riskLevel: 'write',
-		description: 'Updates an office of the team. Send its id in the body.',
+		description:
+			'Updates an office of the team. Send its id in the body. Whether its members manage sub-offices is set in Lofty itself.',
 	},
 	'agents.create': {
 		method: 'POST',
@@ -144,16 +145,16 @@ export const routes = {
 		force: { welcomeEmail: false, leadAlert: false },
 		riskLevel: 'write',
 		description:
-			'Creates a lead without sending a welcome email. The lead goes to assignedUserId or pondId, or through your routing rules when both are left out.',
+			'Creates a lead without sending a welcome email. The lead goes to assignedUserId or pondId, or through your routing rules when both are left out. Only its agent sees it, unless leads.setVisibility opens it up. Smart Plans and auto-responders set up in Lofty may then message the lead.',
 	},
 	'leads.update': {
 		method: 'PUT',
 		path: '/v1.0/leads/{leadId}',
-		query: ['deduplicate'],
+		query: [],
 		body: true,
 		riskLevel: 'write',
 		description:
-			'Updates a lead. Only the fields you send change. A new list of emails or phones replaces the old one. Use tagsAdd and tagsRemove for tags.',
+			'Updates a lead. Only the fields you send change. A new list of emails or phones replaces the old one. Use tagsAdd and tagsRemove for tags, leads.setVisibility for who can see it, and leads.updateAndMerge to merge duplicates. Smart Plans and auto-responders set up in Lofty may then message the lead.',
 	},
 	'leads.trash': {
 		method: 'DELETE',
@@ -591,7 +592,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'destructive',
 		description:
-			'Tells the agents of a lead about something the lead did. Some types also send them a text and an email.',
+			'Tells the agents of a lead about something the lead did. Some types also send them a text and an email. For a lead in a pond, every pond member is told.',
 	},
 	'communications.searchByAgent': {
 		method: 'GET',
@@ -1073,7 +1074,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Creates a new signing secret for a webhook. The old one works for 7 more days.',
+			'Creates a new signing secret for a webhook. The old one works for 7 more days. Do not use it on a webhook Corsair set up, because its events stop after those 7 days.',
 	},
 	'webhookSubscriptions.delete': {
 		method: 'DELETE',
@@ -1384,7 +1385,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Puts every change in the draft live at once. There is no way to publish a single page.',
+			'Puts every change in the draft live at once. There is no way to publish a single page. A team website passes the change on to the sites of its members.',
 	},
 	'websiteDraft.discard': {
 		method: 'POST',
@@ -1580,11 +1581,30 @@ export const routes = {
 	'leads.replaceTags': {
 		method: 'PUT',
 		path: '/v1.0/leads/{leadId}',
-		query: ['deduplicate'],
+		query: [],
 		body: true,
 		riskLevel: 'destructive',
 		description:
 			'Replaces every tag of a lead with the ones you send. clearAllTags removes them all.',
+	},
+	'leads.updateAndMerge': {
+		method: 'PUT',
+		path: '/v1.0/leads/{leadId}',
+		query: [],
+		body: true,
+		fixed: { deduplicate: 'true' },
+		riskLevel: 'destructive',
+		description:
+			'Updates a lead and then merges duplicates. If another lead in the team shares its email after the update, this lead is merged into that one and this lead is deleted.',
+	},
+	'leads.setVisibility': {
+		method: 'PUT',
+		path: '/v1.0/leads/{leadId}',
+		query: [],
+		body: true,
+		riskLevel: 'destructive',
+		description:
+			'Changes who can see a lead. ownershipScope TEAM shows it to everyone in the account, OFFICE to one office and PERSONAL to one agent. isHidden hides it.',
 	},
 	'blogPosts.edit': {
 		method: 'POST',

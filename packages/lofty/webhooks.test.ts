@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { lofty } from './index';
-import { webhookContract as contract } from './webhooks';
+import { webhookContract as contract, webhookSchemas } from './webhooks';
 
 // The secret format and signed string come from https://developer.lofty.com/concepts/webhooks
 const secret = 'whsec_bG9mdHktc2FtcGxlLXNpZ25pbmctc2VjcmV0LTAwMDE=';
@@ -193,6 +193,45 @@ it('answers a signed ping with success and runs no hook, and refuses a forged on
 	).toMatchObject({ success: false, statusCode: 401 });
 	expect(after).not.toHaveBeenCalled();
 });
+it('describes what a before hook receives, and answers a ping that only has a probe id', async () => {
+	const before = jest.fn((ctx: unknown, args: unknown) => ({ ctx, args }));
+	const app = createCorsair({
+		plugins: [
+			lofty({
+				webhookSecret: secret,
+				webhookHooks: { lead: { changed: { before: before as never } } },
+			}),
+		],
+	});
+	const body = JSON.stringify({
+		teamId: 1,
+		listId: 2,
+		updatedLead: [{ leadId: 456, updateTime: 1736935800000 }],
+	});
+	await processWebhook(app, sign(body), body);
+	const payload = (before.mock.calls[0]![1] as { payload: object }).payload;
+	expect(webhookSchemas['lead.changed']!.payload.parse(payload)).toEqual(
+		payload,
+	);
+	expect(
+		webhookSchemas['call.created']!.payload.safeParse(payload).success,
+	).toBe(false);
+	const ping = '{"eventType":"ping","webhookId":1}',
+		{ 'lofty-webhook-id': _, ...rest } = sign(ping);
+	const key = Buffer.from('lofty-sample-signing-secret-0001');
+	const probe = {
+		...rest,
+		'webhook-id': 'probe-1',
+		'webhook-signature':
+			'v1,' +
+			createHmac('sha256', key)
+				.update('probe-1.' + rest['webhook-timestamp'] + '.' + ping)
+				.digest('base64'),
+	};
+	expect((await processWebhook(app, probe, ping)).response).toMatchObject({
+		success: true,
+	});
+});
 it('leaves a ping without an event name', () => {
 	const body = '{"eventType":"ping","webhookId":123456}';
 	expect(contract.verify(req(body, sign(body)), secret)).toBe(true);
@@ -268,7 +307,10 @@ describe('setup', () => {
 		expect(made.secret!.split(' ')).toHaveLength(13);
 		calls.length = 0;
 		expect(
-			await contract.subscribe!({ key }, { ...ask, current: made }),
+			await contract.subscribe!(
+				{ key },
+				{ ...ask, secret: made.secret!, current: made },
+			),
 		).toEqual({ vendorId: made.vendorId });
 		expect(calls).toEqual(['GET /v1.0/webhooks']);
 		await contract.unsubscribe!(
@@ -292,12 +334,47 @@ describe('setup', () => {
 		// The next setup removes the leftover and keeps the working set.
 		stuck = false;
 		expect(
-			await contract.subscribe!({ key }, { ...ask, current: made }),
+			await contract.subscribe!(
+				{ key },
+				{ ...ask, secret: made.secret!, current: made },
+			),
 		).toEqual({ vendorId: made.vendorId });
 		expect(store.map((h) => h.subscribeId)).toEqual([
 			1,
 			...made.vendorId.split(',').map(Number),
 		]);
+	});
+	it('makes only the missing type and keeps the webhooks and secrets that work', async () => {
+		const made = await contract.subscribe!({ key }, ask);
+		const ids = made.vendorId.split(',');
+		store = store.filter((h) => String(h.subscribeId) !== ids[4]);
+		calls.length = 0;
+		const again = await contract.subscribe!(
+			{ key },
+			{ ...ask, secret: made.secret!, current: made },
+		);
+		expect(calls).toEqual(['GET /v1.0/webhooks', 'POST /v1.0/webhook']);
+		expect(again.vendorId.split(',')).toEqual([
+			...ids.filter((id) => id !== ids[4]),
+			String(next - 1),
+		]);
+		expect(again.secret!.startsWith(made.secret! + ' ')).toBe(true);
+		expect(again.secret!.split(' ')).toHaveLength(14);
+	});
+	it('says when Lofty allows no more webhooks', async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (_url, init) =>
+				init!.method === 'GET'
+					? Response.json([])
+					: Response.json(
+							{ code: 'WEBHOOK_EXCEED_LIMIT', message: 'no' },
+							{ status: 400 },
+						),
+			);
+		await expect(contract.subscribe!({ key }, ask)).rejects.toMatchObject({
+			code: 'limit',
+		});
 	});
 	it('names the missing permission and cleans up a half-made set', async () => {
 		refuse = 3;
