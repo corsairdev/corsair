@@ -13,6 +13,8 @@ import { z } from 'zod';
 import { parse as parseJson, send } from '../client';
 import type { LoftyContext, LoftyPlugin, LoftyPluginOptions } from '../index';
 
+// A delivery comes from outside, so it has no type until its schema has read it.
+type Delivery = unknown;
 const ref = z.union([z.number(), z.string()]);
 const maybeId = ref.nullish().catch(undefined);
 function header(headers: RawWebhookRequest['headers'], key: string) {
@@ -88,9 +90,9 @@ const idFields = [
 	'alertId',
 	'id',
 ] as const;
-const text = (v: unknown) => (typeof v === 'string' ? v : undefined);
-// The body is unknown until the schema reads it.
-function parse(body: unknown, headers?: RawWebhookRequest['headers']) {
+const text = (v: Delivery) => (typeof v === 'string' ? v : undefined);
+// The body is Delivery until the schema reads it.
+function parse(body: Delivery, headers?: RawWebhookRequest['headers']) {
 	try {
 		// Ids are 64-bit, so they are read as text when a number can't hold them.
 		const raw = typeof body === 'string' ? parseJson(body) : body;
@@ -104,11 +106,11 @@ function parse(body: unknown, headers?: RawWebhookRequest['headers']) {
 					return { action, id: item };
 				const row =
 					item && typeof item === 'object'
-						? (item as Record<string, unknown>)
+						? (item as Record<string, Delivery>)
 						: {};
 				const info =
 					row.changeInfo && typeof row.changeInfo === 'object'
-						? (row.changeInfo as Record<string, unknown>)
+						? (row.changeInfo as Record<string, Delivery>)
 						: {};
 				return {
 					action,
@@ -164,11 +166,15 @@ function verify(
 		.split(' ')
 		.filter((s) => s.startsWith('v1,'))
 		.map((s) => Buffer.from(s.slice(3), 'base64'));
+	// A saved secret may start with the id of its webhook and a colon.
 	return secret
 		.split(/\s+/)
 		.filter(Boolean)
 		.some((one) => {
-			const key = Buffer.from(one.replace(/^whsec_/, ''), 'base64');
+			const key = Buffer.from(
+				one.replace(/^\d+:/, '').replace(/^whsec_/, ''),
+				'base64',
+			);
 			if (key.length < 16) return false;
 			const digest = createHmac('sha256', key)
 				.update(id + '.' + time + '.' + rawBody)
@@ -192,7 +198,7 @@ function isPing(req: RawWebhookRequest) {
 }
 const ping: CorsairWebhook<
 	LoftyContext,
-	Record<string, unknown>,
+	Record<string, Delivery>,
 	{ ready: true }
 > = {
 	match: isPing,
@@ -319,7 +325,7 @@ export const webhookContract: PluginWebhookContract = {
 				.filter((listId) => !kept.some((h) => h.listId === listId));
 			// Others at this address come from a try whose secrets were never saved, so nothing can check what they send. They go first, since
 			// Lofty limits how many there can be. A failed cleanup waits for the next run.
-			await Promise.allSettled(
+			const swept = await Promise.allSettled(
 				have
 					.filter((h) => !kept.includes(h))
 					.map((h) => remove(ctx.key, h.subscribeId)),
@@ -338,20 +344,34 @@ export const webhookContract: PluginWebhookContract = {
 				}
 			} catch (e) {
 				await Promise.allSettled(made.map((m) => remove(ctx.key, m.id)));
+				// The limit may only be reached because old ones could not be removed. That passes, so it is not reported as the limit.
+				if (swept.some((r) => r.status === 'rejected'))
+					throw new Error(
+						'Lofty did not remove the old webhooks at this address. Try again later.',
+					);
 				throw e;
 			}
 			const vendorId = [
 				...kept.map((h) => String(h.subscribeId)),
 				...made.map((m) => m.id),
 			].join(',');
-			// Lofty shows a secret once, and any saved one may match, so new ones are added to the saved ones.
+			// Lofty shows a secret once, so the saved ones stay, apart from those of webhooks that are gone.
+			const saved = kept.length
+				? secret
+						.split(/\s+/)
+						.filter(
+							(s) =>
+								s &&
+								(!/^\d+:/.test(s) ||
+									kept.some((h) => s.startsWith(h.subscribeId + ':'))),
+						)
+				: [];
 			return made.length
 				? {
 						vendorId,
-						secret: [
-							...(kept.length ? [secret] : []),
-							...made.map((m) => m.secret),
-						].join(' '),
+						secret: [...saved, ...made.map((m) => m.id + ':' + m.secret)].join(
+							' ',
+						),
 					}
 				: { vendorId };
 		});

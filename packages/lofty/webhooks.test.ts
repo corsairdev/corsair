@@ -194,7 +194,7 @@ it('answers a signed ping with success and runs no hook, and refuses a forged on
 	expect(after).not.toHaveBeenCalled();
 });
 it('describes what a before hook receives, and answers a ping that only has a probe id', async () => {
-	const before = jest.fn((ctx: unknown, args: unknown) => ({ ctx, args }));
+	const before = jest.fn((ctx: object, args: object) => ({ ctx, args }));
 	const app = createCorsair({
 		plugins: [
 			lofty({
@@ -362,8 +362,14 @@ describe('setup', () => {
 			...ids.filter((id) => id !== ids[4]),
 			String(next - 1),
 		]);
-		expect(again.secret!.startsWith(made.secret! + ' ')).toBe(true);
-		expect(again.secret!.split(' ')).toHaveLength(14);
+		// The secret of the webhook that is gone goes too, and every other one stays.
+		const old = made.secret!.split(' ');
+		expect(again.secret!.split(' ')).toEqual([
+			...old.filter((s) => !s.startsWith(ids[4] + ':')),
+			next - 1 + ':' + secret,
+		]);
+		const body = JSON.stringify({ teamId: 1, listId: 2 });
+		expect(contract.verify(req(body, sign(body)), again.secret!)).toBe(true);
 	});
 	it('says when Lofty allows no more webhooks', async () => {
 		jest
@@ -379,6 +385,26 @@ describe('setup', () => {
 		await expect(contract.subscribe!({ key }, ask)).rejects.toMatchObject({
 			code: 'limit',
 		});
+	});
+	it('does not blame the limit while old webhooks are stuck', async () => {
+		store.push({ subscribeId: 2, listId: 3, callbackUrl: target });
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (_url, init) =>
+				init!.method === 'GET'
+					? Response.json(store)
+					: init!.method === 'DELETE'
+						? new Response(null, { status: 500 })
+						: Response.json(
+								{ code: 'WEBHOOK_EXCEED_LIMIT', message: 'no' },
+								{ status: 400 },
+							),
+			);
+		const e = await contract.subscribe!({ key }, ask).catch(
+			(x: Error & { code?: string }) => x,
+		);
+		expect(e).not.toHaveProperty('code', 'limit');
+		expect(String(e)).toMatch(/Try again later/);
 	});
 	it('names the missing permission and cleans up a half-made set', async () => {
 		refuse = 3;

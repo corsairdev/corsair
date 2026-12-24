@@ -32,9 +32,13 @@ async function read(response: Response) {
 	}
 }
 
-type Json = Record<string, unknown>;
+// What Lofty sends has no type until an endpoint's output schema has read it. Every operation has a shape of its own,
+// so no stricter type fits the code they share.
+type Reply = unknown;
+// An object in such a reply, or the checked input of any operation. The keys differ per operation.
+type Json = Record<string, Reply>;
 // Ids can be longer than a JavaScript number holds exactly. Those arrive as strings.
-export function parse(text: string): unknown {
+export function parse(text: string): Reply {
 	return JSON.parse(
 		text.replace(
 			/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
@@ -46,20 +50,20 @@ export function parse(text: string): unknown {
 	);
 }
 
-function codeOf(data: unknown): string {
+// Agent calls answer {"data":...,"errorCode":0}. Any other code is a refusal, as a number or as text.
+function refused(code: Reply) {
+	return code != null && !['', '0'].includes(String(code).trim());
+}
+function codeOf(data: Reply): string {
 	const d = data && typeof data === 'object' ? (data as Json) : {};
-	const c = d.code ?? d.errorCode;
+	const c = d.code ?? (refused(d.errorCode) ? d.errorCode : undefined);
 	return typeof c === 'string' || typeof c === 'number' ? String(c) : '';
 }
 // Lofty answers some failures with status 200 and {"code":200100,"message":"..."}.
 // https://developer.lofty.com/authentication/error-codes
-function failed(data: unknown) {
+function failed(data: Reply) {
 	const code = codeOf(data);
-	// Agent calls answer {"data":...,"errorCode":0}, and any other errorCode is a refusal.
-	if (
-		typeof (data as Json | undefined)?.errorCode === 'number' &&
-		(data as Json).errorCode !== 0
-	)
+	if (data && typeof data === 'object' && refused((data as Json).errorCode))
 		return true;
 	return Boolean(
 		code &&
@@ -128,7 +132,7 @@ export async function send(
 	resolved: string,
 	id: keyof typeof routes,
 	args: Json,
-): Promise<unknown> {
+): Promise<Reply> {
 	const auth = JSON.parse(resolved);
 	// The generated table keeps literal types per operation. This is the shape they share.
 	const route = routes[id] as {
@@ -204,15 +208,18 @@ export async function send(
 			redirect: 'error',
 			signal: AbortSignal.timeout(60000),
 		});
+		const change = route.riskLevel !== 'read';
 		const text = await read(res).catch((e: Error) => {
-			if (res.ok) throw e;
-			return '';
+			if (!res.ok) return '';
+			throw change && e.message !== 'Response too large'
+				? new Error('Accepted')
+				: e;
 		});
-		let data: unknown;
+		let data: Reply;
 		try {
-			data = text ? parse(text) : undefined;
+			data = text.trim() ? parse(text) : undefined;
 		} catch {
-			if (res.ok && !route.none) throw new Error('Unreadable');
+			if (res.ok) throw new Error(change ? 'Accepted' : 'Unreadable');
 		}
 		const code = codeOf(data) || plain(text, res);
 		const safe =
@@ -223,15 +230,21 @@ export async function send(
 				: '';
 		if (!res.ok) throw fail(statusOf(safe, res.status), safe, res);
 		if (failed(data)) throw fail(statusOf(safe, 400), safe, res);
-		// The change went through. No reply is documented, so whatever came with it is left out.
+		// No reply is documented for these, so whatever came with the finished change is left out.
 		if (route.none) return null;
 		if (data === undefined) {
 			if (route.empty) return null;
-			throw new Error('Unreadable');
+			throw new Error(change ? 'Accepted' : 'Unreadable');
 		}
 		return data;
 	} catch (e) {
 		if (e instanceof ApiError) throw e;
+		if (e instanceof Error && e.message === 'Accepted')
+			throw new Error(
+				'Lofty ' +
+					id +
+					": Lofty accepted the change, but its reply couldn't be read. Check the outcome before retrying.",
+			);
 		throw new Error(
 			'Lofty ' +
 				id +

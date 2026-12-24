@@ -19,6 +19,8 @@ type Case = {
 	// The request body depends on the operation.
 	body: unknown;
 	status?: number;
+	// What the caller gets, where it differs from the raw reply. Its shape depends on the operation too.
+	result?: unknown;
 };
 const wire: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -54,7 +56,9 @@ it.each(wire)('$id $method', async (c) => {
 			headers: { 'Content-Type': 'application/json' },
 		}),
 	);
-	expect(await call(c.id, c.args)).toBeDefined();
+	expect(await call(c.id, c.args)).toEqual(
+		Object.hasOwn(c, 'result') ? c.result : c.response,
+	);
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [url, init] = mock.mock.calls[0]!;
 	expect(String(url)).toBe(c.url);
@@ -80,6 +84,19 @@ it('rejects malformed replies and never replays an ambiguous change', async () =
 	);
 	expect(mock).toHaveBeenCalledTimes(2);
 });
+it.each(['<html>Gateway</html>', '{"id":'])(
+	'says that a change went through when only its reply %j is unreadable',
+	async (body) => {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(call(change.id, change.args)).rejects.toThrow(
+			/accepted the change, but its reply couldn't be read\. Check the outcome/,
+		);
+		mock.mockResolvedValueOnce(new Response(body));
+		const e = await call(readCase.id, readCase.args).catch((x: Error) => x);
+		expect(e).toBeInstanceOf(Error);
+		expect(String(e)).not.toContain('accepted the change');
+	},
+);
 it.each([readCase, change])(
 	'keeps status and Retry-After on $id without exposing request data',
 	async (c) => {
@@ -179,15 +196,17 @@ it('changes a live post only through the calls that need approval', async () => 
 	expect(mock).not.toHaveBeenCalled();
 });
 it('treats a non-zero errorCode as a refusal', async () => {
-	mock.mockResolvedValueOnce(
-		Response.json({ data: 0, errorCode: 4001, errorMsg: 'private words' }),
-	);
-	const e = await call(
-		'agents.create',
-		wire.find((c) => c.id === 'agents.create')!.args,
-	).catch((x: Error) => x);
-	expect(e).toMatchObject({ status: 400 });
-	expect(String(e)).not.toContain('private words');
+	const { args } = wire.find((c) => c.id === 'agents.create')!;
+	for (const errorCode of [4001, '4001', 'REFUSED']) {
+		mock.mockResolvedValueOnce(
+			Response.json({ data: 0, errorCode, errorMsg: 'private words' }),
+		);
+		const e = await call('agents.create', args).catch((x: Error) => x);
+		expect(e).toMatchObject({ status: 400 });
+		expect(String(e)).not.toContain('private words');
+	}
+	mock.mockResolvedValueOnce(Response.json({ data: 5, errorCode: '0' }));
+	expect(await call('agents.create', args)).toMatchObject({ data: 5 });
 });
 it('reads the build targets and the status of one', async () => {
 	mock.mockResolvedValueOnce(
@@ -250,6 +269,22 @@ it('keeps the whole warning in the description of an input', () => {
 			.description,
 	).toContain("replaces the lead's agent");
 });
+it('checks the replies Lofty gives no schema for', async () => {
+	for (const id of [
+		'featureAreas.list',
+		'featureAreas.listPages',
+		'websiteAnalytics.getTrafficTrend',
+		'websiteAnalytics.getVisitorsBySource',
+	]) {
+		const c = wire.find((w) => w.id === id)!;
+		for (const bad of ['words', 5, null]) {
+			mock.mockResolvedValueOnce(Response.json(bad));
+			await expect(call(id, c.args)).rejects.toThrow();
+		}
+	}
+	mock.mockResolvedValueOnce(Response.json({ page: 1 }));
+	await expect(call('featureAreas.list', {})).rejects.toThrow();
+});
 it('reads long decimals and long ids in one reply', () => {
 	const note = 'a "9007199254740993" \\ 1';
 	expect(
@@ -267,8 +302,12 @@ it('reads long decimals and long ids in one reply', () => {
 });
 it('does not turn a finished change into an error when no reply is documented', async () => {
 	const c = wire.find((w) => w.id === 'notes.update')!;
-	for (const body of ['{"status":0,"message":"OK"}', 'OK', '']) {
+	for (const body of ['{"status":0,"message":"OK"}', '{}', 'true', ' ', '']) {
 		mock.mockResolvedValueOnce(new Response(body));
 		expect(await call(c.id, c.args)).toBeNull();
+	}
+	for (const body of ['<html></html>', '{"status":']) {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(call(c.id, c.args)).rejects.toThrow(/accepted the change/);
 	}
 });

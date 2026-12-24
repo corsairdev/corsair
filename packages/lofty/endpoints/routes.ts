@@ -70,7 +70,7 @@ export const routes = {
 		body: true,
 		riskLevel: 'destructive',
 		description:
-			'Creates an agent on the team, who gets access to the account. An agent takes up a license seat.',
+			'Creates an agent on the team, who gets access to the account. An agent takes up a license seat. data is 0 when the person already is an agent.',
 	},
 	'agents.reactivate': {
 		method: 'POST',
@@ -145,7 +145,7 @@ export const routes = {
 		force: { welcomeEmail: false, leadAlert: false },
 		riskLevel: 'write',
 		description:
-			'Creates a lead without sending a welcome email. The lead goes to assignedUserId or pondId, or through your routing rules when both are left out. It starts out visible to the signed-in person only. leads.setVisibility changes that. Smart Plans and auto-responders set up in Lofty may then message the lead.',
+			'Creates a lead without sending a welcome email. The lead goes to assignedUserId or pondId, or through your routing rules when both are left out. Its visibility defaults to PERSONAL, owned by the signed-in person. leads.setVisibility changes that. Smart Plans and auto-responders set up in Lofty may then message the lead.',
 	},
 	'leads.update': {
 		method: 'PUT',

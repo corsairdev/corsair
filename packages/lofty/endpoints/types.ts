@@ -5,6 +5,10 @@ const value = z.unknown();
 const map = z.record(z.string(), z.unknown());
 const id = z.union([z.string().min(1), z.number().int()]);
 const number = z.union([z.number(), z.string()]);
+// Lofty names these fields and gives no example.
+const area = z.looseObject({ name: z.string().nullish() });
+// Lofty shows no fields for these three replies. They come as rows, or as an object that holds them.
+const rows = z.union([z.array(map), map]);
 const AgentLicense = z.looseObject({
 	label: z.string().nullish(),
 	value: z.string().nullish(),
@@ -2328,7 +2332,7 @@ const webhookRequestInput = z.strictObject({
 		.max(5000)
 		.optional()
 		.describe(
-			'Maximum number of events to include in a single callback batch.',
+			'Maximum number of events to include in a single callback batch. From 1 to 5000.',
 		),
 	permissionMode: z
 		.literal([0, 1])
@@ -2467,7 +2471,7 @@ const FeatureAreaHomeLinks = z.looseObject({
 const SiteStructure = z.looseObject({
 	navigation: z.array(NavigationNode).nullish(),
 	totalPages: number.nullish(),
-	pageTypeCounts: map.nullish(),
+	pageTypeCounts: z.record(z.string(), number).nullish(),
 	featureAreaHomeLinks: FeatureAreaHomeLinks.nullish(),
 });
 const SiteStructureSection = z.looseObject({
@@ -2721,7 +2725,7 @@ const WebsiteLeadListResponse = z.looseObject({
 	startDate: z.string().nullish(),
 	endDate: z.string().nullish(),
 	total: number.nullish(),
-	inquiryTypeCounts: map.nullish(),
+	inquiryTypeCounts: z.record(z.string(), number).nullish(),
 	leads: z.array(WebsiteLeadItem).nullish(),
 	nextCursor: z.string().nullish(),
 });
@@ -2732,7 +2736,7 @@ const WebsiteLeadActivityResponse = z.looseObject({
 	endDate: z.string().nullish(),
 	lastVisit: z.string().nullish(),
 	activeDays: number.nullish(),
-	counts: map.nullish(),
+	counts: z.record(z.string(), number).nullish(),
 	countsComplete: z.boolean().nullish(),
 	activities: z.array(WebsiteLeadEvent).nullish(),
 	nextCursor: z.string().nullish(),
@@ -2769,9 +2773,9 @@ const ModuleContent = z.looseObject({
 	index: number.nullish(),
 	total: number.nullish(),
 	name: z.string().nullish(),
-	module: map.nullish(),
+	module: z.record(z.string(), map).nullish(),
 	elided: z.array(ElidedField).nullish(),
-	fields: map.nullish(),
+	fields: z.record(z.string(), map).nullish(),
 	baseHash: z.string().nullish(),
 	draft: z.boolean().nullish(),
 });
@@ -2864,7 +2868,7 @@ const ContentDoc = z.looseObject({
 	doc: z.string().nullish(),
 	format: z.string().nullish(),
 	text: z.string().nullish(),
-	data: map.nullish(),
+	data: z.record(z.string(), map).nullish(),
 	title: z.string().nullish(),
 	preview: z.string().nullish(),
 });
@@ -2890,9 +2894,9 @@ const SiteTheme = z.looseObject({
 	siteId: number.nullish(),
 	draft: z.boolean().nullish(),
 	baseHash: z.string().nullish(),
-	vars: map.nullish(),
-	known: map.nullish(),
-	fonts: map.nullish(),
+	vars: z.record(z.string(), z.string()).nullish(),
+	known: z.record(z.string(), z.string()).nullish(),
+	fonts: z.record(z.string(), z.string()).nullish(),
 });
 const siteThemeEditInput = z.strictObject({
 	baseHash: z.string().optional(),
@@ -3075,7 +3079,7 @@ export const loftyEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Number of entries to return per page.'),
+			.describe('Number of entries to return per page. Starts at 1.'),
 		accountTypes: z
 			.array(z.enum(['normal', 'roster']))
 			.optional()
@@ -3155,13 +3159,13 @@ export const loftyEndpointInputSchemas = {
 	}),
 	'agents.create': z.strictObject({ body: agentProfileInput }),
 	'agents.reactivate': z.strictObject({
-		agentId: id.describe('User ID of the agent to reactivate.'),
+		agentId: id.describe('User ID of the agent to reactivate. Starts at 1.'),
 	}),
 	'agents.deactivate': z.strictObject({
-		agentId: id.describe('User ID of the agent to deactivate.'),
+		agentId: id.describe('User ID of the agent to deactivate. Starts at 1.'),
 	}),
 	'agents.addTags': z.strictObject({
-		agentId: id.describe('User ID of the agent to tag.'),
+		agentId: id.describe('User ID of the agent to tag. Starts at 1.'),
 		body: agentTagRequestInput,
 	}),
 	'leads.list': z.strictObject({
@@ -3258,7 +3262,7 @@ export const loftyEndpointInputSchemas = {
 			),
 	}),
 	'leads.get': z.strictObject({
-		leadId: id.describe('ID of the lead to retrieve.'),
+		leadId: id.describe('ID of the lead to retrieve. Starts at 1.'),
 		withTrash: z
 			.boolean()
 			.optional()
@@ -3399,7 +3403,7 @@ export const loftyEndpointInputSchemas = {
 		}),
 	}),
 	'leads.update': z.strictObject({
-		leadId: id.describe('ID of the lead to update.'),
+		leadId: id.describe('ID of the lead to update. Starts at 1.'),
 		body: z.strictObject({
 			cannotText: z
 				.boolean()
@@ -3522,30 +3526,36 @@ export const loftyEndpointInputSchemas = {
 		}),
 	}),
 	'leads.trash': z.strictObject({
-		leadId: id.describe('ID of the lead to trash.'),
+		leadId: id.describe('ID of the lead to trash. Starts at 1.'),
 		reason: z
 			.string()
 			.describe('Free-text reason recorded with the trash operation.'),
 	}),
 	'leads.addProperty': z.strictObject({
-		leadId: id.describe('ID of the lead whose property/address to update.'),
+		leadId: id.describe(
+			'ID of the lead whose property/address to update. Starts at 1.',
+		),
 		body: leadPropertyInput,
 	}),
 	'leads.setInquiry': z.strictObject({
-		leadId: id.describe('ID of the lead whose inquiry to set.'),
+		leadId: id.describe('ID of the lead whose inquiry to set. Starts at 1.'),
 		body: leadInquiryInput,
 	}),
 	'leads.assign': z.strictObject({
-		leadId: id.describe('ID of the lead to assign.'),
+		leadId: id.describe('ID of the lead to assign. Starts at 1.'),
 		body: z.array(leadAssigineeRequestInput),
 	}),
 	'leads.previewRouting': z.strictObject({ body: leadAssigneeRequestInput }),
 	'leads.logWebsiteActivity': z.strictObject({
-		leadId: id.describe('ID of the lead the activity happened on.'),
+		leadId: id.describe(
+			'ID of the lead the activity happened on. Starts at 1.',
+		),
 		body: leadActivityInput,
 	}),
 	'leads.listWebsiteActivities': z.strictObject({
-		leadId: id.describe('ID of the lead whose activities to return.'),
+		leadId: id.describe(
+			'ID of the lead whose activities to return. Starts at 1.',
+		),
 		curPage: z
 			.number()
 			.int()
@@ -3554,7 +3564,9 @@ export const loftyEndpointInputSchemas = {
 			.describe('Zero-based page index; page size is fixed at 100.'),
 	}),
 	'leads.listTimeline': z.strictObject({
-		leadId: id.describe('ID of the lead whose activities to return.'),
+		leadId: id.describe(
+			'ID of the lead whose activities to return. Starts at 1.',
+		),
 		currentId: id.optional().describe('Cursor-based pagination anchor.'),
 		offset: z
 			.number()
@@ -3569,7 +3581,7 @@ export const loftyEndpointInputSchemas = {
 			.describe('Timezone in IANA format (e.g. America/Los_Angeles).'),
 	}),
 	'leads.listChangeLog': z.strictObject({
-		leadId: id.describe('ID of the lead.'),
+		leadId: id.describe('ID of the lead. Starts at 1.'),
 		startTime: id
 			.optional()
 			.describe('Inclusive lower bound (milliseconds since Unix epoch, UTC).'),
@@ -3588,7 +3600,7 @@ export const loftyEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Number of entries per page.'),
+			.describe('Number of entries per page. From 1 to 1000.'),
 	}),
 	'leadSettings.listTags': z.strictObject({}),
 	'leadSettings.listCustomFields': z.strictObject({}),
@@ -3611,12 +3623,14 @@ export const loftyEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Number of entries to return per page.'),
+			.describe('Number of entries to return per page. Starts at 1.'),
 	}),
 	'leadPonds.list': z.strictObject({}),
-	'leadPonds.get': z.strictObject({ id: id.describe('ID of the lead pond.') }),
+	'leadPonds.get': z.strictObject({
+		id: id.describe('ID of the lead pond. Starts at 1.'),
+	}),
 	'notes.list': z.strictObject({
-		leadId: id.describe('ID of the lead whose notes to return.'),
+		leadId: id.describe('ID of the lead whose notes to return. Starts at 1.'),
 		includeSystemNote: z
 			.boolean()
 			.optional()
@@ -3625,19 +3639,19 @@ export const loftyEndpointInputSchemas = {
 			),
 	}),
 	'notes.get': z.strictObject({
-		noteId: id.describe('ID of the note to retrieve.'),
+		noteId: id.describe('ID of the note to retrieve. Starts at 1.'),
 	}),
 	'notes.create': z.strictObject({ body: noteRequestInput }),
 	'notes.update': z.strictObject({
-		noteId: id.describe('ID of the note to update.'),
+		noteId: id.describe('ID of the note to update. Starts at 1.'),
 		body: noteRequestInput,
 	}),
 	'notes.delete': z.strictObject({
-		noteId: id.describe('ID of the note to delete.'),
+		noteId: id.describe('ID of the note to delete. Starts at 1.'),
 	}),
 	'tasks.listForLead': z.strictObject({
 		leadId: id.describe(
-			'ID of the lead whose tasks and appointments to return.',
+			'ID of the lead whose tasks and appointments to return. Starts at 1.',
 		),
 	}),
 	'tasks.listMine': z.strictObject({
@@ -3651,23 +3665,31 @@ export const loftyEndpointInputSchemas = {
 			.describe("IANA timezone code (e.g. 'America/New_York')."),
 	}),
 	'tasks.get': z.strictObject({
-		taskId: id.describe('ID of the task or appointment to retrieve.'),
+		taskId: id.describe(
+			'ID of the task or appointment to retrieve. Starts at 1.',
+		),
 	}),
 	'tasks.create': z.strictObject({ body: taskRequestV2Input }),
 	'tasks.update': z.strictObject({
-		taskId: id.describe('ID of the task or appointment to update.'),
+		taskId: id.describe(
+			'ID of the task or appointment to update. Starts at 1.',
+		),
 		body: updateTaskRequestV2Input,
 	}),
 	'tasks.finish': z.strictObject({
-		taskId: id.describe('ID of the task or appointment to finish.'),
+		taskId: id.describe(
+			'ID of the task or appointment to finish. Starts at 1.',
+		),
 	}),
 	'tasks.reopen': z.strictObject({
 		taskId: id.describe(
-			'ID of the task or appointment to revert to not-completed.',
+			'ID of the task or appointment to revert to not-completed. Starts at 1.',
 		),
 	}),
 	'tasks.delete': z.strictObject({
-		taskId: id.describe('ID of the task or appointment to delete.'),
+		taskId: id.describe(
+			'ID of the task or appointment to delete. Starts at 1.',
+		),
 	}),
 	'calendar.list': z.strictObject({
 		leadId: id
@@ -3752,7 +3774,7 @@ export const loftyEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Maximum number of slots to return.'),
+			.describe('Maximum number of slots to return. Starts at 1.'),
 	}),
 	'showings.list': z.strictObject({
 		leadId: id.optional().describe('Restrict to one lead.'),
@@ -3835,7 +3857,7 @@ export const loftyEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Number of entries per page.'),
+			.describe('Number of entries per page. From 1 to 1000.'),
 		cursor: z
 			.string()
 			.optional()
@@ -3850,16 +3872,20 @@ export const loftyEndpointInputSchemas = {
 			),
 	}),
 	'communications.getText': z.strictObject({
-		communicationId: id.describe('Communication ID of the text message.'),
+		communicationId: id.describe(
+			'Communication ID of the text message. Starts at 1.',
+		),
 	}),
 	'communications.getEmail': z.strictObject({
-		communicationId: id.describe('Communication ID of the email.'),
+		communicationId: id.describe('Communication ID of the email. Starts at 1.'),
 	}),
 	'communications.getCall': z.strictObject({
-		communicationId: id.describe('Communication ID of the call.'),
+		communicationId: id.describe('Communication ID of the call. Starts at 1.'),
 	}),
 	'communications.listTexts': z.strictObject({
-		leadId: id.describe('ID of the lead whose text history to return.'),
+		leadId: id.describe(
+			'ID of the lead whose text history to return. Starts at 1.',
+		),
 		offset: z
 			.number()
 			.int()
@@ -3872,7 +3898,7 @@ export const loftyEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Number of entries per page.'),
+			.describe('Number of entries per page. From 1 to 1000.'),
 		currentId: id
 			.optional()
 			.describe(
@@ -3880,7 +3906,9 @@ export const loftyEndpointInputSchemas = {
 			),
 	}),
 	'communications.listEmails': z.strictObject({
-		leadId: id.describe('ID of the lead whose email history to return.'),
+		leadId: id.describe(
+			'ID of the lead whose email history to return. Starts at 1.',
+		),
 		offset: z
 			.number()
 			.int()
@@ -3893,7 +3921,7 @@ export const loftyEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Number of entries per page.'),
+			.describe('Number of entries per page. From 1 to 1000.'),
 		currentId: id
 			.optional()
 			.describe(
@@ -3901,7 +3929,9 @@ export const loftyEndpointInputSchemas = {
 			),
 	}),
 	'communications.listCalls': z.strictObject({
-		leadId: id.describe('ID of the lead whose call history to return.'),
+		leadId: id.describe(
+			'ID of the lead whose call history to return. Starts at 1.',
+		),
 		offset: z
 			.number()
 			.int()
@@ -3914,7 +3944,7 @@ export const loftyEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Number of entries per page.'),
+			.describe('Number of entries per page. From 1 to 1000.'),
 		currentId: id
 			.optional()
 			.describe(
@@ -3927,21 +3957,25 @@ export const loftyEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.optional()
-			.describe('Number of results to return per page.'),
+			.describe('Number of results to return per page. Starts at 1.'),
 		offset: z
 			.number()
 			.int()
 			.min(0)
 			.optional()
 			.describe('Zero-based index of the first entry to return.'),
-		leadId: id.describe('ID of the lead whose calls to return.'),
+		leadId: id.describe('ID of the lead whose calls to return. Starts at 1.'),
 	}),
-	'calls.get': z.strictObject({ callId: id.describe('ID of the call.') }),
+	'calls.get': z.strictObject({
+		callId: id.describe('ID of the call. Starts at 1.'),
+	}),
 	'calls.getRecordingUrl': z.strictObject({
-		callId: id.describe('ID of the call.'),
+		callId: id.describe('ID of the call. Starts at 1.'),
 	}),
 	'manualLogs.list': z.strictObject({
-		leadId: id.describe('ID of the lead whose manual logs to return.'),
+		leadId: id.describe(
+			'ID of the lead whose manual logs to return. Starts at 1.',
+		),
 		logType: z
 			.enum(['logCall', 'logEmail', 'logText'])
 			.describe('Channel filter.'),
@@ -3957,7 +3991,7 @@ export const loftyEndpointInputSchemas = {
 			.min(1)
 			.max(1000)
 			.optional()
-			.describe('Number of entries to return per page.'),
+			.describe('Number of entries to return per page. From 1 to 1000.'),
 		currentId: id
 			.optional()
 			.describe(
@@ -3972,11 +4006,15 @@ export const loftyEndpointInputSchemas = {
 		order: z.enum(['asc', 'desc']).optional().describe('Sort direction.'),
 	}),
 	'manualLogs.get': z.strictObject({
-		logTypeId: id.describe('ID of the manual log entry to retrieve.'),
+		logTypeId: id.describe(
+			'ID of the manual log entry to retrieve. Starts at 1.',
+		),
 	}),
 	'manualLogs.create': z.strictObject({ body: logTypeRequestInput }),
 	'manualLogs.delete': z.strictObject({
-		logTypeId: id.describe('ID of the manual log entry to delete.'),
+		logTypeId: id.describe(
+			'ID of the manual log entry to delete. Starts at 1.',
+		),
 	}),
 	'transactions.search': z.strictObject({
 		pageSize: z
@@ -4145,7 +4183,9 @@ export const loftyEndpointInputSchemas = {
 		showCondition: z.boolean().optional(),
 	}),
 	'savedSearches.list': z.strictObject({
-		leadId: id.describe('ID of the lead whose saved searches to list.'),
+		leadId: id.describe(
+			'ID of the lead whose saved searches to list. Starts at 1.',
+		),
 		source: z
 			.string()
 			.optional()
@@ -4158,24 +4198,34 @@ export const loftyEndpointInputSchemas = {
 			.describe('Include searches whose alerts are switched off.'),
 	}),
 	'savedSearches.create': z.strictObject({
-		leadId: id.describe('ID of the lead to create the saved search for.'),
+		leadId: id.describe(
+			'ID of the lead to create the saved search for. Starts at 1.',
+		),
 		body: savedSearchWriteRequestInput,
 	}),
 	'savedSearches.update': z.strictObject({
-		leadId: id.describe('ID of the lead the saved search belongs to.'),
-		savedSearchId: id.describe('ID of the saved search to update.'),
+		leadId: id.describe(
+			'ID of the lead the saved search belongs to. Starts at 1.',
+		),
+		savedSearchId: id.describe(
+			'ID of the saved search to update. Starts at 1.',
+		),
 		body: savedSearchWriteRequestInput,
 	}),
 	'savedSearches.delete': z.strictObject({
-		leadId: id.describe('ID of the lead the saved search belongs to.'),
-		savedSearchId: id.describe('ID of the saved search to delete.'),
+		leadId: id.describe(
+			'ID of the lead the saved search belongs to. Starts at 1.',
+		),
+		savedSearchId: id.describe(
+			'ID of the saved search to delete. Starts at 1.',
+		),
 	}),
 	'savedSearches.pause': z.strictObject({
-		leadId: id.describe('ID of the lead whose alerts to pause.'),
+		leadId: id.describe('ID of the lead whose alerts to pause. Starts at 1.'),
 		body: savedSearchPauseRequestInput,
 	}),
 	'savedSearches.resume': z.strictObject({
-		leadId: id.describe('ID of the lead whose alerts to resume.'),
+		leadId: id.describe('ID of the lead whose alerts to resume. Starts at 1.'),
 		body: savedSearchResumeRequestInput,
 	}),
 	'routing.listRules': z.strictObject({
@@ -4207,7 +4257,9 @@ export const loftyEndpointInputSchemas = {
 	}),
 	'massActions.create': z.strictObject({ body: createMassActionRequestInput }),
 	'massActions.get': z.strictObject({
-		planId: id.describe('ID of the plan, from the create response.'),
+		planId: id.describe(
+			'ID of the plan, from the create response. Starts at 1.',
+		),
 		showParams: z
 			.boolean()
 			.optional()
@@ -4255,10 +4307,12 @@ export const loftyEndpointInputSchemas = {
 	'webhookSubscriptions.list': z.strictObject({}),
 	'webhookSubscriptions.create': z.strictObject({ body: webhookRequestInput }),
 	'webhookSubscriptions.rotateSecret': z.strictObject({
-		subscribeId: id.describe('ID of the webhook to rotate.'),
+		subscribeId: id.describe('ID of the webhook to rotate. Starts at 1.'),
 	}),
 	'webhookSubscriptions.delete': z.strictObject({
-		subscribeId: id.describe('ID of the webhook subscription to delete.'),
+		subscribeId: id.describe(
+			'ID of the webhook subscription to delete. Starts at 1.',
+		),
 	}),
 	'websiteAudit.getOverview': z.strictObject({}),
 	'websiteAudit.listPages': z.strictObject({
@@ -4794,7 +4848,7 @@ export const loftyEndpointInputSchemas = {
 		}),
 	}),
 	'leads.replaceTags': z.strictObject({
-		leadId: id.describe('ID of the lead to update.'),
+		leadId: id.describe('ID of the lead to update. Starts at 1.'),
 		body: z.strictObject({
 			tags: z
 				.array(z.string())
@@ -4809,7 +4863,7 @@ export const loftyEndpointInputSchemas = {
 		}),
 	}),
 	'leads.updateAndMerge': z.strictObject({
-		leadId: id.describe('ID of the lead to update.'),
+		leadId: id.describe('ID of the lead to update. Starts at 1.'),
 		body: z.strictObject({
 			cannotText: z
 				.boolean()
@@ -4928,7 +4982,7 @@ export const loftyEndpointInputSchemas = {
 	}),
 	'leads.setVisibility': z
 		.strictObject({
-			leadId: id.describe('ID of the lead to update.'),
+			leadId: id.describe('ID of the lead to update. Starts at 1.'),
 			body: z.strictObject({
 				isHidden: z.boolean().optional().describe('The lead is hidden or not'),
 				ownershipId: id
@@ -5197,16 +5251,21 @@ export const loftyEndpointOutputSchemas = {
 	'websiteAudit.getTechnicalFiles': TechnicalFilesSection,
 	'websiteAudit.getIntegrations': IntegrationsSection,
 	'websitePages.updateSeo': UpdatePageSeoResponse,
-	'featureAreas.list': value,
-	'featureAreas.create': value,
+	'featureAreas.list': z.looseObject({
+		page: number.nullish(),
+		size: number.nullish(),
+		total: number.nullish(),
+		items: z.array(area),
+	}),
+	'featureAreas.create': z.looseObject({ items: z.array(area) }),
 	'featureAreas.get': FeatureAreaDetail,
-	'featureAreas.listPages': value,
+	'featureAreas.listPages': rows,
 	'websiteAnalytics.getTraffic': TrafficOverview,
-	'websiteAnalytics.getTrafficTrend': value,
+	'websiteAnalytics.getTrafficTrend': rows,
 	'websiteAnalytics.getTrafficByPageType': PageTypeTraffic,
 	'websiteAnalytics.getPageViewsByDevice': DeviceBreakdown,
 	'websiteAnalytics.getVisitorTypes': VisitorTypeBreakdown,
-	'websiteAnalytics.getVisitorsBySource': value,
+	'websiteAnalytics.getVisitorsBySource': rows,
 	'websiteAnalytics.getActivityBySource': VisitorActivityBySource,
 	'websiteAnalytics.getActivityByHour': HourlyActivity,
 	'websiteLeads.list': WebsiteLeadListResponse.extend({
@@ -5242,55 +5301,32 @@ export const loftyEndpointOutputSchemas = {
 	'websiteDraft.editMenu': SiteEditResult,
 	'websiteDraft.getCode': SiteCode,
 	'websiteDraft.replaceCode': SiteEditResult,
-	'blogPosts.list': z
-		.looseObject({
-			page: number.nullish(),
-			size: number.nullish(),
-			total: number.nullish(),
-			posts: z
-				.array(
-					z.looseObject({
-						postId: number.nullish(),
-						title: z.string().nullish(),
-						status: z.string().nullish(),
-					}),
-				)
-				.nullish(),
-		})
-		.extend({
-			posts: z.array(
-				z.looseObject({
-					postId: number.nullish(),
-					title: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			),
-		}),
+	'blogPosts.list': z.looseObject({
+		page: number.nullish(),
+		size: number.nullish(),
+		total: number.nullish(),
+		posts: z.array(
+			z.looseObject({
+				postId: number.nullish(),
+				title: z.string().nullish(),
+				status: z.string().nullish(),
+			}),
+		),
+	}),
 	'blogPosts.get': z.looseObject({
 		postId: number.nullish(),
 		title: z.string().nullish(),
 		status: z.string().nullish(),
 		content: z.string().nullish(),
 	}),
-	'blogPosts.listCategories': z
-		.looseObject({
-			categories: z
-				.array(
-					z.looseObject({
-						categoryId: number.nullish(),
-						name: z.string().nullish(),
-					}),
-				)
-				.nullish(),
-		})
-		.extend({
-			categories: z.array(
-				z.looseObject({
-					categoryId: number.nullish(),
-					name: z.string().nullish(),
-				}),
-			),
-		}),
+	'blogPosts.listCategories': z.looseObject({
+		categories: z.array(
+			z.looseObject({
+				categoryId: number.nullish(),
+				name: z.string().nullish(),
+			}),
+		),
+	}),
 	'blogPosts.saveDraft': z.looseObject({
 		postId: number.nullish(),
 		slug: z.string().nullish(),

@@ -178,6 +178,50 @@ it('retries one refused request, saving the rotated refresh token', async () => 
 		db.cleanup();
 	}
 });
+it('renews the sign-in for a refused change too, and sends it once more', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'lofty', 'default');
+		const app = createCorsair({
+			plugins: [lofty({ ...options, authType: 'oauth_2' })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		await app.keys.lofty.issue_new_dek();
+		await app.keys.lofty.set_client_id('client');
+		await app.keys.lofty.set_client_secret('private');
+		await app.lofty.keys.issue_new_dek();
+
+		await app.lofty.keys.set_access_token('old');
+		await app.lofty.keys.set_refresh_token('first');
+		const fetchSpy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(null, { status: 401 }))
+			.mockResolvedValueOnce(
+				Response.json({
+					access_token: 'next',
+					refresh_token: 'rotated',
+					expires_in: 3600,
+				}),
+			)
+			.mockResolvedValueOnce(
+				Response.json({ code: 0, message: 'success', data: {} }),
+			);
+		await app.lofty.api.organization.updateCompany({
+			body: { name: 'Lofty Realty Group' },
+		});
+		expect(fetchSpy).toHaveBeenCalledTimes(3);
+		expect(String(fetchSpy.mock.calls[1]![0])).toBe(
+			'https://crm.lofty.com/api/user-web/oauth/token',
+		);
+		expect(
+			new Headers(fetchSpy.mock.calls[2]![1]?.headers).get('Authorization'),
+		).toBe('Bearer next');
+		expect(await app.lofty.keys.get_refresh_token()).toBe('rotated');
+	} finally {
+		db.cleanup();
+	}
+});
 
 it('uses a Hub-backed customer grant without local client credentials', async () => {
 	const plugin = lofty({
