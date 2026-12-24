@@ -36,10 +36,11 @@ function operation<K extends Id>(
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(
-				'Invalid or empty Memberful ' +
-					id +
-					' response.' +
-					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
+				riskLevel === 'read'
+					? 'Invalid or empty Memberful ' + id + ' response.'
+					: 'Memberful accepted ' +
+							id +
+							', but its reply was not the documented one. Check the outcome before retrying.',
 			);
 		// The schema selected by this ID validated the result, but indexing widened the union.
 		return output.data as Output<K>;

@@ -95,6 +95,7 @@ const names: Record<string, string> = {
 };
 it('names all 22 events and passes on the right IDs', async () => {
 	expect(Object.keys(names)).toHaveLength(22);
+	// Each event passes on its own record, so these stay unknown until toMatchObject reads them.
 	const seen: Record<string, unknown> = {};
 	const grab = (name: string) => ({
 		after: async (_: unknown, r: { data?: unknown }) => {
@@ -181,7 +182,7 @@ it('names all 22 events and passes on the right IDs', async () => {
 });
 
 it('publishes the record a before hook receives, for every event', async () => {
-	const bodies: unknown[] = Object.values(examples);
+	const bodies = Object.values(examples);
 	const seen = new Set<string>();
 	for (const body of bodies) {
 		const rawBody = JSON.stringify(body);

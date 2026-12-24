@@ -16,6 +16,7 @@ type Sample = {
 	method: string;
 	status: number;
 	risk: string;
+	// GraphQL variables of any operation
 	variables: Record<string, unknown>;
 };
 const wire: Sample[] = JSON.parse(
@@ -79,7 +80,7 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
-	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
+	const e = await call(first.id, {}).catch((err) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
 	expect(e.message).not.toContain('private');
@@ -128,6 +129,7 @@ it('honors stored fields and permits per-field fallback only in confirmed defaul
 	}
 });
 
+// Takes any value, because some tests send replies the schemas refuse.
 const reply = (id: Id, value: unknown) =>
 	Response.json({ data: { [roots[id]]: value } });
 it('turns the published error replies into a status and a reason, without quoting them', async () => {
@@ -144,16 +146,33 @@ it('turns the published error replies into a status and a reason, without quotin
 	] as const) {
 		const mock = intercept();
 		mock.mockResolvedValueOnce(Response.json({ errors: [{ message }] }));
-		const e: unknown = await call('members.create', {
+		const e = await call('members.create', {
 			email: 'a@example.org',
 			fullName: 'A',
-		}).catch((err: unknown) => err);
+		}).catch((err) => err);
 		if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 		expect(e.status).toBe(status);
 		expect(e.message).toContain(text);
 		expect(e.message).not.toContain('private@example.org');
 		mock.mockRestore();
 	}
+});
+it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
+	for (const t of wire.filter((t) => t.risk !== 'read'))
+		for (const response of [
+			new Response('<html>'),
+			new Response('{"data":'),
+			new Response(''),
+			Response.json({ data: {} }),
+			reply(t.id, []),
+		]) {
+			const mock = intercept();
+			mock.mockResolvedValueOnce(response);
+			await expect(call(t.id, t.args)).rejects.toThrow(
+				/ accepted .+Check the outcome before retrying/,
+			);
+			mock.mockRestore();
+		}
 });
 it('does not repeat a metadata key in an error', async () => {
 	await expect(

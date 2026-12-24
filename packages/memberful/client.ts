@@ -76,10 +76,12 @@ export async function send(
 		routes[id].riskLevel === 'read'
 			? ''
 			: ' Check the outcome before retrying.';
+	// Inputs and fixed values of any operation, already checked by its schema.
 	const variables: Record<string, unknown> = { ...args, ...fixed[id] };
 	// The JSON scalars take encoded text.
 	for (const k of ['metadata', 'trackingParams'])
 		if (variables[k] != null) variables[k] = JSON.stringify(variables[k]);
+	let accepted = false;
 	try {
 		const res = await fetch(url, {
 			method: 'POST',
@@ -96,6 +98,7 @@ export async function send(
 			if (res.ok) throw error;
 			return '';
 		});
+		// data holds whatever the operation selects, and its own schema reads it later.
 		const body = parseJson(text) as
 			| {
 					data?: Record<string, unknown> | null;
@@ -137,10 +140,18 @@ export async function send(
 				{ retryAfter: retryAfter(res) },
 			);
 		}
+		accepted = routes[id].riskLevel !== 'read';
 		if (!body?.data || !(roots[id] in body.data)) throw new Error();
 		return body.data[roots[id]];
 	} catch (e) {
 		if (e instanceof ApiError) throw e;
+		if (accepted)
+			throw new Error(
+				'Memberful accepted ' +
+					id +
+					", but its reply couldn't be read." +
+					warning,
+			);
 		throw new Error(
 			'Memberful ' +
 				id +

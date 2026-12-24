@@ -241,7 +241,8 @@ export const webhooks = {
 		updated: receive('download.updated'),
 		deleted: receive('download.deleted'),
 	},
-}; // A before hook gets this flat record, never the delivery itself.
+};
+// A before hook gets this flat record, never the delivery itself.
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
