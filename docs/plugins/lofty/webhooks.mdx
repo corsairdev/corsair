@@ -1,0 +1,897 @@
+---
+title: "Lofty webhooks"
+sidebarTitle: "Webhooks"
+description: "Lofty incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Lofty plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/lofty/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `agent`
+  - `updated` (`agent.updated`)
+- `appointment`
+  - `changed` (`appointment.changed`)
+- `call`
+  - `created` (`call.created`)
+- `email`
+  - `created` (`email.created`)
+- `lead`
+  - `activity` (`lead.activity`)
+  - `changed` (`lead.changed`)
+  - `stageChanged` (`lead.stageChanged`)
+- `listingAlert`
+  - `changed` (`listingAlert.changed`)
+- `note`
+  - `changed` (`note.changed`)
+- `showing`
+  - `changed` (`showing.changed`)
+- `task`
+  - `changed` (`task.changed`)
+- `text`
+  - `created` (`text.created`)
+- `transaction`
+  - `changed` (`transaction.changed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Agent
+
+### Updated
+
+`agent.updated`
+
+An agent was created or changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number \| string` | Yes | — |
+| `listId` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: agent | lead | activity | alert | transaction | call | email | text | note | task | appointment | stage | showing,
+  deliveryId?: string,
+  teamId: number | string,
+  changes: {
+    action: string,
+    id: number | string | null,
+    leadId: number | string | null,
+    timelineId: number | string | null,
+    agentId: number | string | null,
+    feedbackId: number | string | null,
+    listingId: number | string | null,
+    updateTime: number | string | null,
+    status?: string,
+    previousStatus?: string,
+    oldStage?: string,
+    newStage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lofty({
+    webhookHooks: {
+        agent: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Appointment
+
+### Changed
+
+`appointment.changed`
+
+Appointments were created, updated, finished or deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number \| string` | Yes | — |
+| `listId` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: agent | lead | activity | alert | transaction | call | email | text | note | task | appointment | stage | showing,
+  deliveryId?: string,
+  teamId: number | string,
+  changes: {
+    action: string,
+    id: number | string | null,
+    leadId: number | string | null,
+    timelineId: number | string | null,
+    agentId: number | string | null,
+    feedbackId: number | string | null,
+    listingId: number | string | null,
+    updateTime: number | string | null,
+    status?: string,
+    previousStatus?: string,
+    oldStage?: string,
+    newStage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lofty({
+    webhookHooks: {
+        appointment: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Call
+
+### Created
+
+`call.created`
+
+Calls were made or logged. Read one with communications.getCall and its timelineId.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number \| string` | Yes | — |
+| `listId` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: agent | lead | activity | alert | transaction | call | email | text | note | task | appointment | stage | showing,
+  deliveryId?: string,
+  teamId: number | string,
+  changes: {
+    action: string,
+    id: number | string | null,
+    leadId: number | string | null,
+    timelineId: number | string | null,
+    agentId: number | string | null,
+    feedbackId: number | string | null,
+    listingId: number | string | null,
+    updateTime: number | string | null,
+    status?: string,
+    previousStatus?: string,
+    oldStage?: string,
+    newStage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lofty({
+    webhookHooks: {
+        call: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Email
+
+### Created
+
+`email.created`
+
+Emails were sent, received or logged. Read one with communications.getEmail and its timelineId.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number \| string` | Yes | — |
+| `listId` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: agent | lead | activity | alert | transaction | call | email | text | note | task | appointment | stage | showing,
+  deliveryId?: string,
+  teamId: number | string,
+  changes: {
+    action: string,
+    id: number | string | null,
+    leadId: number | string | null,
+    timelineId: number | string | null,
+    agentId: number | string | null,
+    feedbackId: number | string | null,
+    listingId: number | string | null,
+    updateTime: number | string | null,
+    status?: string,
+    previousStatus?: string,
+    oldStage?: string,
+    newStage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lofty({
+    webhookHooks: {
+        email: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Lead
+
+### Activity
+
+`lead.activity`
+
+Leads were active on the website.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number \| string` | Yes | — |
+| `listId` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: agent | lead | activity | alert | transaction | call | email | text | note | task | appointment | stage | showing,
+  deliveryId?: string,
+  teamId: number | string,
+  changes: {
+    action: string,
+    id: number | string | null,
+    leadId: number | string | null,
+    timelineId: number | string | null,
+    agentId: number | string | null,
+    feedbackId: number | string | null,
+    listingId: number | string | null,
+    updateTime: number | string | null,
+    status?: string,
+    previousStatus?: string,
+    oldStage?: string,
+    newStage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lofty({
+    webhookHooks: {
+        lead: {
+            activity: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Changed
+
+`lead.changed`
+
+Leads were created, updated or deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number \| string` | Yes | — |
+| `listId` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: agent | lead | activity | alert | transaction | call | email | text | note | task | appointment | stage | showing,
+  deliveryId?: string,
+  teamId: number | string,
+  changes: {
+    action: string,
+    id: number | string | null,
+    leadId: number | string | null,
+    timelineId: number | string | null,
+    agentId: number | string | null,
+    feedbackId: number | string | null,
+    listingId: number | string | null,
+    updateTime: number | string | null,
+    status?: string,
+    previousStatus?: string,
+    oldStage?: string,
+    newStage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lofty({
+    webhookHooks: {
+        lead: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Stage Changed
+
+`lead.stageChanged`
+
+Leads moved to another pipeline stage.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number \| string` | Yes | — |
+| `listId` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: agent | lead | activity | alert | transaction | call | email | text | note | task | appointment | stage | showing,
+  deliveryId?: string,
+  teamId: number | string,
+  changes: {
+    action: string,
+    id: number | string | null,
+    leadId: number | string | null,
+    timelineId: number | string | null,
+    agentId: number | string | null,
+    feedbackId: number | string | null,
+    listingId: number | string | null,
+    updateTime: number | string | null,
+    status?: string,
+    previousStatus?: string,
+    oldStage?: string,
+    newStage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lofty({
+    webhookHooks: {
+        lead: {
+            stageChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Listing Alert
+
+### Changed
+
+`listingAlert.changed`
+
+A listing alert changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number \| string` | Yes | — |
+| `listId` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: agent | lead | activity | alert | transaction | call | email | text | note | task | appointment | stage | showing,
+  deliveryId?: string,
+  teamId: number | string,
+  changes: {
+    action: string,
+    id: number | string | null,
+    leadId: number | string | null,
+    timelineId: number | string | null,
+    agentId: number | string | null,
+    feedbackId: number | string | null,
+    listingId: number | string | null,
+    updateTime: number | string | null,
+    status?: string,
+    previousStatus?: string,
+    oldStage?: string,
+    newStage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lofty({
+    webhookHooks: {
+        listingAlert: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Note
+
+### Changed
+
+`note.changed`
+
+Notes were created, updated or deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number \| string` | Yes | — |
+| `listId` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: agent | lead | activity | alert | transaction | call | email | text | note | task | appointment | stage | showing,
+  deliveryId?: string,
+  teamId: number | string,
+  changes: {
+    action: string,
+    id: number | string | null,
+    leadId: number | string | null,
+    timelineId: number | string | null,
+    agentId: number | string | null,
+    feedbackId: number | string | null,
+    listingId: number | string | null,
+    updateTime: number | string | null,
+    status?: string,
+    previousStatus?: string,
+    oldStage?: string,
+    newStage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lofty({
+    webhookHooks: {
+        note: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Showing
+
+### Changed
+
+`showing.changed`
+
+Showings were created, changed or cancelled, or got feedback.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number \| string` | Yes | — |
+| `listId` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: agent | lead | activity | alert | transaction | call | email | text | note | task | appointment | stage | showing,
+  deliveryId?: string,
+  teamId: number | string,
+  changes: {
+    action: string,
+    id: number | string | null,
+    leadId: number | string | null,
+    timelineId: number | string | null,
+    agentId: number | string | null,
+    feedbackId: number | string | null,
+    listingId: number | string | null,
+    updateTime: number | string | null,
+    status?: string,
+    previousStatus?: string,
+    oldStage?: string,
+    newStage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lofty({
+    webhookHooks: {
+        showing: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task
+
+### Changed
+
+`task.changed`
+
+Tasks were created, updated, finished or deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number \| string` | Yes | — |
+| `listId` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: agent | lead | activity | alert | transaction | call | email | text | note | task | appointment | stage | showing,
+  deliveryId?: string,
+  teamId: number | string,
+  changes: {
+    action: string,
+    id: number | string | null,
+    leadId: number | string | null,
+    timelineId: number | string | null,
+    agentId: number | string | null,
+    feedbackId: number | string | null,
+    listingId: number | string | null,
+    updateTime: number | string | null,
+    status?: string,
+    previousStatus?: string,
+    oldStage?: string,
+    newStage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lofty({
+    webhookHooks: {
+        task: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Text
+
+### Created
+
+`text.created`
+
+Texts were sent, received or logged. Read one with communications.getText and its timelineId.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number \| string` | Yes | — |
+| `listId` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: agent | lead | activity | alert | transaction | call | email | text | note | task | appointment | stage | showing,
+  deliveryId?: string,
+  teamId: number | string,
+  changes: {
+    action: string,
+    id: number | string | null,
+    leadId: number | string | null,
+    timelineId: number | string | null,
+    agentId: number | string | null,
+    feedbackId: number | string | null,
+    listingId: number | string | null,
+    updateTime: number | string | null,
+    status?: string,
+    previousStatus?: string,
+    oldStage?: string,
+    newStage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lofty({
+    webhookHooks: {
+        text: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Transaction
+
+### Changed
+
+`transaction.changed`
+
+Transactions were created, updated or deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number \| string` | Yes | — |
+| `listId` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: agent | lead | activity | alert | transaction | call | email | text | note | task | appointment | stage | showing,
+  deliveryId?: string,
+  teamId: number | string,
+  changes: {
+    action: string,
+    id: number | string | null,
+    leadId: number | string | null,
+    timelineId: number | string | null,
+    agentId: number | string | null,
+    feedbackId: number | string | null,
+    listingId: number | string | null,
+    updateTime: number | string | null,
+    status?: string,
+    previousStatus?: string,
+    oldStage?: string,
+    newStage?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lofty({
+    webhookHooks: {
+        transaction: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

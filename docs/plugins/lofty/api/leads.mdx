@@ -1,0 +1,1656 @@
+---
+title: "Lofty API: Leads"
+sidebarTitle: "Leads"
+description: "Lofty API reference for Leads: 15 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addProperty
+
+`leads.addProperty`
+
+Attaches a property or mailing address to a lead. It merges with one the lead already has at the same address, and with an id it updates that property.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.leads.addProperty({
+	leadId: 100001,
+	body: { price: 100000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead whose property/address to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  price?: string | number,
+  state?: string,
+  city?: string,
+  streetAddress?: string,
+  zipCode?: string,
+  county?: string,
+  propertyType?: string,
+  bedrooms?: number,
+  bathrooms?: number,
+  squareFeet?: string | number,
+  lotSize?: number,
+  parkingSpace?: string | number,
+  floors?: number,
+  mailAddress?: boolean,
+  id?: string | number,
+  leadUserId?: string | number,
+  listingId?: string | number,
+  autoListingId?: string | number,
+  label?: string,
+  note?: string,
+  listingStatus?: string,
+  labelList?: string,
+  pictureUrl?: string,
+  siteListingUrl?: string,
+  labelType?: string,
+  priceMax?: string | number,
+  priceMin?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## assign
+
+`leads.assign`
+
+Assigns a lead to one or more agents, one assignee per role (Agent, Assistant, Lender). You need manage permission on the lead, and the lead must belong to your team; otherwise the request fails with "no authority".
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.leads.assign({
+	leadId: 100001,
+	body: [{ role: 'Agent' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead to assign. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role: string,
+  assignee?: string,
+  pondId?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`leads.create`
+
+Creates a lead without sending a welcome email. The lead goes to assignedUserId or pondId, or through your routing rules when both are left out.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.leads.create({
+	body: { firstName: 'Bob' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cannotText?: boolean,
+  cannotCall?: boolean,
+  cannotEmail?: boolean,
+  firstName: string,
+  lastName?: string,
+  emails?: string[],
+  phones?: string[],
+  leadTypes?: number[],
+  assignedUserId?: string | number,
+  referredBy?: string,
+  stage?: string,
+  segments?: string[],
+  tags?: string[],
+  tagsAdd?: string[],
+  source?: string,
+  inquiry?: {
+    priceMin?: string | number,
+    priceMax?: string | number,
+    propertyType?: string[],
+    bedroomsMin?: number,
+    bathroomsMin?: string,
+    locations?: {
+      stateCode?: string,
+      city?: string,
+      zipCode?: string,
+      county?: string,
+      streetAddress?: string,
+      description?: string
+    }[],
+    id?: string | number,
+    leadUserId?: string | number,
+    bedroomsMax?: number,
+    bathroomsMax?: string,
+    modifyByAgent?: boolean,
+    createTime?: string,
+    updateTime?: string,
+    defaultValue?: boolean
+  },
+  property?: {
+    price?: string | number,
+    state?: string,
+    city?: string,
+    streetAddress?: string,
+    zipCode?: string,
+    county?: string,
+    propertyType?: string,
+    bedrooms?: number,
+    bathrooms?: number,
+    squareFeet?: string | number,
+    lotSize?: number,
+    parkingSpace?: string | number,
+    floors?: number,
+    mailAddress?: boolean,
+    id?: string | number,
+    leadUserId?: string | number,
+    listingId?: string | number,
+    autoListingId?: string | number,
+    label?: string,
+    note?: string,
+    listingStatus?: string,
+    labelList?: string,
+    pictureUrl?: string,
+    siteListingUrl?: string,
+    labelType?: string,
+    priceMax?: string | number,
+    priceMin?: string | number
+  },
+  unsubscription?: boolean,
+  customAttributeList?: {
+    attributeName: string,
+    attributeType: string,
+    value: string,
+    params?: string
+  }[],
+  birthday?: string,
+  assignGroupId?: string | number,
+  buyingTimeFrame?: string,
+  preQual?: string,
+  houseToSell?: string,
+  fthb?: string,
+  withBuyerAgent?: string,
+  sellingTimeFrame?: string,
+  mortgage?: string,
+  buyHouse?: string,
+  withListingAgent?: string,
+  leadTransaction?: {
+    transactionName: string,
+    leadName?: string,
+    assignedAgent?: string | number,
+    transactionType?: Purchase | Listing | Lease | Other,
+    homePrice?: number,
+    transactionStatus?: string,
+    expectedCloseDate?: string | number,
+    closeDate?: string | number,
+    commissionRate?: number,
+    gci?: number,
+    teamRevenue?: number,
+    agentRevenue?: number,
+    appointmentDate?: string | number,
+    agreementSignedDate?: string | number,
+    offerDate?: string | number,
+    contractDate?: string | number,
+    appraisalDate?: string | number,
+    homeInspectionDate?: string | number,
+    escrowDate?: string | number,
+    expiration?: string | number,
+    customFields?: {
+      id?: string | number,
+      value?: string
+    }[],
+    commissions?: {
+      preSplit?: {
+        id?: string | number,
+        splitPayType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        splitPayTo?: string | number,
+        splitPayToName?: string,
+        payType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        payTo?: string | number,
+        payToName?: string,
+        value?: string | number,
+        calculateType?: PERCENT | AMOUNT,
+        desc?: string
+      }[],
+      split?: {
+        id?: string | number,
+        splitPayType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        splitPayTo?: string | number,
+        splitPayToName?: string,
+        payType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        payTo?: string | number,
+        payToName?: string,
+        value?: string | number,
+        calculateType?: PERCENT | AMOUNT,
+        desc?: string
+      }[],
+      postSplit?: {
+        id?: string | number,
+        splitPayType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        splitPayTo?: string | number,
+        splitPayToName?: string,
+        payType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        payTo?: string | number,
+        payToName?: string,
+        value?: string | number,
+        calculateType?: PERCENT | AMOUNT,
+        desc?: string
+      }[]
+    }
+  },
+  leadFamilyMemberList?: {
+    relationship?: string,
+    firstName: string,
+    lastName?: string,
+    phones?: string[],
+    emails?: string[],
+    birthday?: string
+  }[],
+  language?: string,
+  country?: string,
+  content?: string,
+  isPin?: boolean,
+  ownershipId?: string | number,
+  ownershipScope?: string,
+  defaultInquiryParam?: boolean,
+  specifiedAssignGroupId?: boolean,
+  pondId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## createAndWelcome
+
+`leads.createAndWelcome`
+
+Creates a lead and can email them. welcomeEmail sends the welcome email, and leadAlert tells the agent about the new lead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.leads.createAndWelcome({
+	body: { firstName: 'Bob' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cannotText?: boolean,
+  cannotCall?: boolean,
+  cannotEmail?: boolean,
+  firstName: string,
+  lastName?: string,
+  emails?: string[],
+  phones?: string[],
+  leadTypes?: number[],
+  assignedUserId?: string | number,
+  referredBy?: string,
+  stage?: string,
+  segments?: string[],
+  tags?: string[],
+  tagsAdd?: string[],
+  source?: string,
+  inquiry?: {
+    priceMin?: string | number,
+    priceMax?: string | number,
+    propertyType?: string[],
+    bedroomsMin?: number,
+    bathroomsMin?: string,
+    locations?: {
+      stateCode?: string,
+      city?: string,
+      zipCode?: string,
+      county?: string,
+      streetAddress?: string,
+      description?: string
+    }[],
+    id?: string | number,
+    leadUserId?: string | number,
+    bedroomsMax?: number,
+    bathroomsMax?: string,
+    modifyByAgent?: boolean,
+    createTime?: string,
+    updateTime?: string,
+    defaultValue?: boolean
+  },
+  property?: {
+    price?: string | number,
+    state?: string,
+    city?: string,
+    streetAddress?: string,
+    zipCode?: string,
+    county?: string,
+    propertyType?: string,
+    bedrooms?: number,
+    bathrooms?: number,
+    squareFeet?: string | number,
+    lotSize?: number,
+    parkingSpace?: string | number,
+    floors?: number,
+    mailAddress?: boolean,
+    id?: string | number,
+    leadUserId?: string | number,
+    listingId?: string | number,
+    autoListingId?: string | number,
+    label?: string,
+    note?: string,
+    listingStatus?: string,
+    labelList?: string,
+    pictureUrl?: string,
+    siteListingUrl?: string,
+    labelType?: string,
+    priceMax?: string | number,
+    priceMin?: string | number
+  },
+  unsubscription?: boolean,
+  welcomeEmail?: boolean,
+  leadAlert?: boolean,
+  customAttributeList?: {
+    attributeName: string,
+    attributeType: string,
+    value: string,
+    params?: string
+  }[],
+  birthday?: string,
+  assignGroupId?: string | number,
+  buyingTimeFrame?: string,
+  preQual?: string,
+  houseToSell?: string,
+  fthb?: string,
+  withBuyerAgent?: string,
+  sellingTimeFrame?: string,
+  mortgage?: string,
+  buyHouse?: string,
+  withListingAgent?: string,
+  leadTransaction?: {
+    transactionName: string,
+    leadName?: string,
+    assignedAgent?: string | number,
+    transactionType?: Purchase | Listing | Lease | Other,
+    homePrice?: number,
+    transactionStatus?: string,
+    expectedCloseDate?: string | number,
+    closeDate?: string | number,
+    commissionRate?: number,
+    gci?: number,
+    teamRevenue?: number,
+    agentRevenue?: number,
+    appointmentDate?: string | number,
+    agreementSignedDate?: string | number,
+    offerDate?: string | number,
+    contractDate?: string | number,
+    appraisalDate?: string | number,
+    homeInspectionDate?: string | number,
+    escrowDate?: string | number,
+    expiration?: string | number,
+    customFields?: {
+      id?: string | number,
+      value?: string
+    }[],
+    commissions?: {
+      preSplit?: {
+        id?: string | number,
+        splitPayType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        splitPayTo?: string | number,
+        splitPayToName?: string,
+        payType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        payTo?: string | number,
+        payToName?: string,
+        value?: string | number,
+        calculateType?: PERCENT | AMOUNT,
+        desc?: string
+      }[],
+      split?: {
+        id?: string | number,
+        splitPayType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        splitPayTo?: string | number,
+        splitPayToName?: string,
+        payType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        payTo?: string | number,
+        payToName?: string,
+        value?: string | number,
+        calculateType?: PERCENT | AMOUNT,
+        desc?: string
+      }[],
+      postSplit?: {
+        id?: string | number,
+        splitPayType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        splitPayTo?: string | number,
+        splitPayToName?: string,
+        payType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        payTo?: string | number,
+        payToName?: string,
+        value?: string | number,
+        calculateType?: PERCENT | AMOUNT,
+        desc?: string
+      }[]
+    }
+  },
+  leadFamilyMemberList?: {
+    relationship?: string,
+    firstName: string,
+    lastName?: string,
+    phones?: string[],
+    emails?: string[],
+    birthday?: string
+  }[],
+  language?: string,
+  country?: string,
+  content?: string,
+  isPin?: boolean,
+  ownershipId?: string | number,
+  ownershipScope?: string,
+  defaultInquiryParam?: boolean,
+  specifiedAssignGroupId?: boolean,
+  pondId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`leads.get`
+
+Returns a lead by its id. Set withTrash to find it in the trash too.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.leads.get({ leadId: 100001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead to retrieve. |
+| `withTrash` | `boolean` | No | When true, include trashed leads in the lookup. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannotText` | `boolean \| null` | No | — |
+| `cannotCall` | `boolean \| null` | No | — |
+| `cannotEmail` | `boolean \| null` | No | — |
+| `leadId` | `number \| string \| null` | No | — |
+| `leadUserId` | `number \| string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `birthday` | `string \| null` | No | — |
+| `emails` | `string[] \| null` | No | — |
+| `phones` | `string[] \| null` | No | — |
+| `leadSource` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `stageId` | `number \| string \| null` | No | — |
+| `stage` | `string \| null` | No | — |
+| `assignedUserId` | `number \| string \| null` | No | — |
+| `assignedUser` | `string \| null` | No | — |
+| `lenderUserId` | `number \| string \| null` | No | — |
+| `score` | `number \| string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `teamId` | `number \| string \| null` | No | — |
+| `streetAddress` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zipCode` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `assignTime` | `string \| null` | No | — |
+| `facebook` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `hiddenFlag` | `boolean \| null` | No | — |
+| `referredBy` | `string \| null` | No | — |
+| `leadInquiry` | `object \| null` | No | — |
+| `leadPropertyList` | `object[] \| null` | No | — |
+| `customAttributes` | `object[] \| null` | No | — |
+| `lastUpdateTime` | `string \| null` | No | — |
+| `groups` | `string[] \| null` | No | — |
+| `segments` | `string[] \| null` | No | — |
+| `unsubscription` | `boolean \| null` | No | — |
+| `leadTypes` | `(number \| string)[] \| null` | No | — |
+| `lastTouch` | `string \| null` | No | — |
+| `lastVisit` | `string \| null` | No | — |
+| `phoneStatuses` | `(number \| string)[] \| null` | No | — |
+| `phoneConsentStates` | `string[] \| null` | No | — |
+| `assignCompletionStatus` | `boolean \| null` | No | — |
+| `buyingTimeFrame` | `string \| null` | No | — |
+| `preQual` | `string \| null` | No | — |
+| `houseToSell` | `string \| null` | No | — |
+| `fthb` | `string \| null` | No | — |
+| `withBuyerAgent` | `string \| null` | No | — |
+| `sellingTimeFrame` | `string \| null` | No | — |
+| `mortgage` | `string \| null` | No | — |
+| `buyHouse` | `string \| null` | No | — |
+| `withListingAgent` | `string \| null` | No | — |
+| `opportunity` | `string \| null` | No | — |
+| `leadFamilyMemberList` | `object[] \| null` | No | — |
+| `pondId` | `number \| string \| null` | No | — |
+| `pondName` | `string \| null` | No | — |
+| `customRoleList` | `object[] \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `ownershipId` | `number \| string \| null` | No | — |
+| `ownershipScope` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  leadId?: number | string | null,
+  tagId?: number | string | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  tagName?: string | null,
+  creatorUserId?: number | string | null,
+  visibleType?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="leadInquiry full type">
+
+```text
+{
+  priceMin?: number | string | null,
+  priceMax?: number | string | null,
+  propertyType?: string[] | null,
+  bedroomsMin?: number | string | null,
+  bathroomsMin?: string | null,
+  locations?: {
+    stateCode?: string | null,
+    city?: string | null,
+    zipCode?: string | null,
+    county?: string | null,
+    streetAddress?: string | null,
+    description?: string | null
+  }[] | null,
+  id?: number | string | null,
+  leadUserId?: number | string | null,
+  bedroomsMax?: number | string | null,
+  bathroomsMax?: string | null,
+  modifyByAgent?: boolean | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  defaultValue?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="leadPropertyList full type">
+
+```text
+{
+  price?: number | string | null,
+  state?: string | null,
+  city?: string | null,
+  streetAddress?: string | null,
+  zipCode?: string | null,
+  county?: string | null,
+  propertyType?: string | null,
+  bedrooms?: number | string | null,
+  bathrooms?: number | string | null,
+  squareFeet?: number | string | null,
+  lotSize?: number | string | null,
+  parkingSpace?: number | string | null,
+  floors?: number | string | null,
+  mailAddress?: boolean | null,
+  id?: number | string | null,
+  leadUserId?: number | string | null,
+  listingId?: number | string | null,
+  autoListingId?: number | string | null,
+  label?: string | null,
+  note?: string | null,
+  listingStatus?: string | null,
+  labelList?: string | null,
+  pictureUrl?: string | null,
+  siteListingUrl?: string | null,
+  labelType?: string | null,
+  priceMax?: number | string | null,
+  priceMin?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customAttributes full type">
+
+```text
+{
+  attributeName?: string | null,
+  attributeType?: string | null,
+  value?: string | null,
+  params?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="leadFamilyMemberList full type">
+
+```text
+{
+  relationship?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  phones?: string[] | null,
+  emails?: string[] | null,
+  birthday?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customRoleList full type">
+
+```text
+{
+  roleId?: number | string | null,
+  role?: string | null,
+  assigneeId?: number | string | null,
+  assignee?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`leads.list`
+
+Returns a page of leads matching the supplied filters with pagination metadata. Commonly filtered by assignedUserId (leads assigned to a specific agent) and contacted (whether the lead has or hasn't been reached yet) — see the parameter list for the full set of filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.leads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stage` | `string` | No | Search for lead by pipeline stage names. |
+| `source` | `string` | No | Search for lead by source name. |
+| `phone` | `string` | No | Precise search for lead by phone number. |
+| `email` | `string` | No | Precise search for lead by email address. |
+| `assignedUserId` | `string \| number` | No | Search for contacts by user that is assigned to them. |
+| `contacted` | `boolean` | No | Search for contacts by if they have or have not been contacted. |
+| `groups` | `string` | No | Search for lead by group names. |
+| `segments` | `string` | No | Search for lead by segment names. |
+| `allTags` | `string` | No | Search for lead with all tag names. |
+| `anyTags` | `string` | No | Search for lead with any tag names. |
+| `groupIds` | `string \| number` | No | Search for lead by office ids. |
+| `querySubGroup` | `boolean` | No | Query sub group leads or not |
+| `scrollId` | `string \| number` | No | Scroll ID for the search. |
+| `offset` | `number` | No | Start index of the responded leads |
+| `limit` | `number` | No | Quantitative limitation of responded leads, range: [1, 100] |
+| `sort` | `string` | No | The sort order can be one of the following: Default, LastContact, LastCall, LastEmail, LastActivity, CreateTime, Inquries, DeleteTime, AssignTime, Score,... |
+| `desc` | `boolean` | No | Descending sort(true) or ascending sort(false) |
+| `languages` | `string` | No | Search for lead with any languages (abbreviation) |
+| `preciseSearchFlag` | `boolean` | No | Whether to precise search for leads based on email or phone |
+| `roleAssigneeFilters` | `string` | No | [&#123;"roleName":"Lead assign role name","assigneeToIds":[111,222]&#125;] |
+| `key` | `string` | No | Search by name, phone or email |
+| `otherFilters` | `string` | No | URL-encoded JSON object with extra filter criteria. |
+| `returnFields` | `string` | No | Comma-separated source paths to load for each lead, for example data.lead,data.emailList,data.phoneList. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `get_metadata` | `object \| null` | No | — |
+| `leads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="get_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null,
+  scrollId?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="leads full type">
+
+```text
+{
+  cannotText?: boolean | null,
+  cannotCall?: boolean | null,
+  cannotEmail?: boolean | null,
+  leadId?: number | string | null,
+  leadUserId?: number | string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  birthday?: string | null,
+  emails?: string[] | null,
+  phones?: string[] | null,
+  leadSource?: number | string | null,
+  source?: string | null,
+  stageId?: number | string | null,
+  stage?: string | null,
+  assignedUserId?: number | string | null,
+  assignedUser?: string | null,
+  lenderUserId?: number | string | null,
+  score?: number | string | null,
+  tags?: {
+    leadId?: number | string | null,
+    tagId?: number | string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    tagName?: string | null,
+    creatorUserId?: number | string | null,
+    visibleType?: number | string | null
+  }[] | null,
+  teamId?: number | string | null,
+  streetAddress?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zipCode?: string | null,
+  createTime?: string | null,
+  assignTime?: string | null,
+  facebook?: string | null,
+  twitter?: string | null,
+  hiddenFlag?: boolean | null,
+  referredBy?: string | null,
+  leadInquiry?: {
+    priceMin?: number | string | null,
+    priceMax?: number | string | null,
+    propertyType?: string[] | null,
+    bedroomsMin?: number | string | null,
+    bathroomsMin?: string | null,
+    locations?: {
+      stateCode?: string | null,
+      city?: string | null,
+      zipCode?: string | null,
+      county?: string | null,
+      streetAddress?: string | null,
+      description?: string | null
+    }[] | null,
+    id?: number | string | null,
+    leadUserId?: number | string | null,
+    bedroomsMax?: number | string | null,
+    bathroomsMax?: string | null,
+    modifyByAgent?: boolean | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    defaultValue?: boolean | null
+  } | null,
+  leadPropertyList?: {
+    price?: number | string | null,
+    state?: string | null,
+    city?: string | null,
+    streetAddress?: string | null,
+    zipCode?: string | null,
+    county?: string | null,
+    propertyType?: string | null,
+    bedrooms?: number | string | null,
+    bathrooms?: number | string | null,
+    squareFeet?: number | string | null,
+    lotSize?: number | string | null,
+    parkingSpace?: number | string | null,
+    floors?: number | string | null,
+    mailAddress?: boolean | null,
+    id?: number | string | null,
+    leadUserId?: number | string | null,
+    listingId?: number | string | null,
+    autoListingId?: number | string | null,
+    label?: string | null,
+    note?: string | null,
+    listingStatus?: string | null,
+    labelList?: string | null,
+    pictureUrl?: string | null,
+    siteListingUrl?: string | null,
+    labelType?: string | null,
+    priceMax?: number | string | null,
+    priceMin?: number | string | null
+  }[] | null,
+  customAttributes?: {
+    attributeName?: string | null,
+    attributeType?: string | null,
+    value?: string | null,
+    params?: string | null
+  }[] | null,
+  lastUpdateTime?: string | null,
+  groups?: string[] | null,
+  segments?: string[] | null,
+  unsubscription?: boolean | null,
+  leadTypes?: (number | string)[] | null,
+  lastTouch?: string | null,
+  lastVisit?: string | null,
+  phoneStatuses?: (number | string)[] | null,
+  phoneConsentStates?: string[] | null,
+  assignCompletionStatus?: boolean | null,
+  buyingTimeFrame?: string | null,
+  preQual?: string | null,
+  houseToSell?: string | null,
+  fthb?: string | null,
+  withBuyerAgent?: string | null,
+  sellingTimeFrame?: string | null,
+  mortgage?: string | null,
+  buyHouse?: string | null,
+  withListingAgent?: string | null,
+  opportunity?: string | null,
+  leadFamilyMemberList?: {
+    relationship?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    phones?: string[] | null,
+    emails?: string[] | null,
+    birthday?: string | null
+  }[] | null,
+  pondId?: number | string | null,
+  pondName?: string | null,
+  customRoleList?: {
+    roleId?: number | string | null,
+    role?: string | null,
+    assigneeId?: number | string | null,
+    assignee?: string | null
+  }[] | null,
+  language?: string | null,
+  ownershipId?: number | string | null,
+  ownershipScope?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChangeLog
+
+`leads.listChangeLog`
+
+Returns system-event timeline entries for the lead, sorted by timelineTime descending (newest first), with offset-based pagination. Only system / change-log activity events are returned (e.g. stage changes, assignment/routing, subscriptions, smart-plan tasks).
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.leads.listChangeLog({ leadId: 100001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead. |
+| `startTime` | `string \| number` | No | Inclusive lower bound (milliseconds since Unix epoch, UTC). |
+| `endTime` | `string \| number` | No | Inclusive upper bound (milliseconds since Unix epoch, UTC). |
+| `pageNumber` | `number` | No | 0-based page index. |
+| `pageSize` | `number` | No | Number of entries per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasMore` | `number \| string \| null` | No | — |
+| `timeLines` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="timeLines full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  agentId?: number | string | null,
+  timelineType?: number | string | null,
+  timelineTypeDesc?: string | null,
+  timelineTime?: string | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  fromId?: number | string | null,
+  fromType?: number | string | null,
+  toId?: number | string | null,
+  toType?: number | string | null,
+  fromFirstName?: string | null,
+  fromLastName?: string | null,
+  toFirstName?: string | null,
+  toLastName?: string | null,
+  refId?: number | string | null,
+  sticky?: boolean | null,
+  canSticky?: boolean | null,
+  content?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeline
+
+`leads.listTimeline`
+
+Returns the calls, texts and emails of a lead in one timeline, oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.leads.listTimeline({ leadId: 100001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead whose activities to return. |
+| `currentId` | `string \| number` | No | Cursor-based pagination anchor. |
+| `offset` | `number` | No | Offset for offset-based pagination. |
+| `limit` | `number` | No | Page size, 1–1000. |
+| `timeZoneCode` | `string \| null` | No | Timezone in IANA format (e.g. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  agentId?: number | string | null,
+  activityTime?: string | null,
+  channel?: string | null,
+  communicationType?: string | null,
+  direction?: string | null,
+  callingOutcome?: string | null,
+  leadPhoneNumber?: string | null,
+  emailEventType?: string | null,
+  emailSubject?: string | null,
+  note?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWebsiteActivities
+
+`leads.listWebsiteActivities`
+
+Returns the lead's site-tracked activities (browse / search / favorite / showing request / submission) across tracking types 1, 2, 3, 23 and 39, merged and sorted by created time descending.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.leads.listWebsiteActivities({ leadId: 100001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead whose activities to return. |
+| `curPage` | `number` | No | Zero-based page index; page size is fixed at 100. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null,
+  link?: string | null,
+  picture?: string | null,
+  listing?: {
+    price?: number | string | null,
+    state?: string | null,
+    city?: string | null,
+    streetAddress?: string | null,
+    zipCode?: string | null,
+    county?: string | null,
+    propertyType?: string | null,
+    bedrooms?: number | string | null,
+    bathrooms?: number | string | null,
+    squareFeet?: number | string | null,
+    lotSize?: number | string | null,
+    parkingSpace?: number | string | null,
+    floors?: number | string | null,
+    mailAddress?: boolean | null,
+    id?: number | string | null,
+    leadUserId?: number | string | null,
+    listingId?: number | string | null,
+    autoListingId?: number | string | null,
+    label?: string | null,
+    note?: string | null,
+    listingStatus?: string | null,
+    labelList?: string | null,
+    pictureUrl?: string | null,
+    siteListingUrl?: string | null,
+    labelType?: string | null,
+    priceMax?: number | string | null,
+    priceMin?: number | string | null
+  } | null,
+  created?: number | string | null,
+  scheduledDate?: string | null,
+  pageName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## logWebsiteActivity
+
+`leads.logWebsiteActivity`
+
+Records something a lead did on a website, such as a search, a viewed listing or a showing request.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.leads.logWebsiteActivity({
+	leadId: 100001,
+	body: {
+		type: 'Search',
+		text: 'Search',
+		link: 'https://lofty.com',
+		picture: 'https://lofty.com/default.jpg',
+		created: 1747272300000,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead the activity happened on. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: string,
+  text: string,
+  link: string,
+  picture: string,
+  listing?: {
+    price?: string | number,
+    state?: string,
+    city?: string,
+    streetAddress?: string,
+    zipCode?: string,
+    county?: string,
+    propertyType?: string,
+    bedrooms?: number,
+    bathrooms?: number,
+    squareFeet?: string | number,
+    lotSize?: number,
+    parkingSpace?: string | number,
+    floors?: number,
+    mailAddress?: boolean,
+    id?: string | number,
+    leadUserId?: string | number,
+    listingId?: string | number,
+    autoListingId?: string | number,
+    label?: string,
+    note?: string,
+    listingStatus?: string,
+    labelList?: string,
+    pictureUrl?: string,
+    siteListingUrl?: string,
+    labelType?: string,
+    priceMax?: string | number,
+    priceMin?: string | number
+  },
+  created: string | number,
+  scheduledDate?: string,
+  pageName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## previewRouting
+
+`leads.previewRouting`
+
+Returns the assignees that would be selected by routing rules for a hypothetical lead matching the supplied name, email and other attributes. Useful for previewing routing before creating the lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.leads.previewRouting({
+	body: { firstName: 'Bob', email: '123456789@gmail.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  firstName: string,
+  lastName?: string,
+  email: string,
+  phone?: string,
+  birthday?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  leadId?: number | string | null,
+  leadUserId?: number | string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  customRoleAssignees?: {
+    agentFullName?: string | null,
+    roleId?: number | string | null,
+    role?: string | null,
+    assigneeId?: number | string | null,
+    assignee?: string | null,
+    permissionProfileName?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceTags
+
+`leads.replaceTags`
+
+Replaces every tag of a lead with the ones you send. clearAllTags removes them all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.leads.replaceTags({
+	leadId: 100001,
+	body: {
+		tags: ['Hot Lead', 'Zillow'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead to update. |
+| `deduplicate` | `boolean` | No | Defaults to false: the lead is updated in place. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags?: string[],
+  clearAllTags?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## setInquiry
+
+`leads.setInquiry`
+
+Sets what a lead is looking for: price range, property type, bedrooms, bathrooms and places.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.leads.setInquiry({
+	leadId: 100001,
+	body: { priceMin: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead whose inquiry to set. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  priceMin?: string | number,
+  priceMax?: string | number,
+  propertyType?: string[],
+  bedroomsMin?: number,
+  bathroomsMin?: string,
+  locations?: {
+    stateCode?: string,
+    city?: string,
+    zipCode?: string,
+    county?: string,
+    streetAddress?: string,
+    description?: string
+  }[],
+  id?: string | number,
+  leadUserId?: string | number,
+  bedroomsMax?: number,
+  bathroomsMax?: string,
+  modifyByAgent?: boolean,
+  createTime?: string,
+  updateTime?: string,
+  defaultValue?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## trash
+
+`leads.trash`
+
+Moves a lead to the trash. A reason is required and kept for audit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.leads.trash({ leadId: 100001, reason: 'Duplicate contact' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead to trash. |
+| `reason` | `string` | Yes | Free-text reason recorded with the trash operation. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## update
+
+`leads.update`
+
+Updates a lead. Only the fields you send change. A new list of emails or phones replaces the old one. Use tagsAdd and tagsRemove for tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.leads.update({
+	leadId: 100001,
+	body: { cannotText: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead to update. |
+| `deduplicate` | `boolean` | No | Defaults to false: the lead is updated in place. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cannotText?: boolean,
+  cannotCall?: boolean,
+  cannotEmail?: boolean,
+  firstName?: string,
+  lastName?: string,
+  emails?: string[],
+  phones?: string[],
+  leadTypes?: number[],
+  assignedUserId?: string | number,
+  referredBy?: string,
+  isHidden?: boolean,
+  stage?: string,
+  segments?: string[],
+  tagsAdd?: string[],
+  source?: string,
+  inquiry?: {
+    priceMin?: string | number,
+    priceMax?: string | number,
+    propertyType?: string[],
+    bedroomsMin?: number,
+    bathroomsMin?: string,
+    locations?: {
+      stateCode?: string,
+      city?: string,
+      zipCode?: string,
+      county?: string,
+      streetAddress?: string,
+      description?: string
+    }[],
+    id?: string | number,
+    leadUserId?: string | number,
+    bedroomsMax?: number,
+    bathroomsMax?: string,
+    modifyByAgent?: boolean,
+    createTime?: string,
+    updateTime?: string,
+    defaultValue?: boolean
+  },
+  property?: {
+    price?: string | number,
+    state?: string,
+    city?: string,
+    streetAddress?: string,
+    zipCode?: string,
+    county?: string,
+    propertyType?: string,
+    bedrooms?: number,
+    bathrooms?: number,
+    squareFeet?: string | number,
+    lotSize?: number,
+    parkingSpace?: string | number,
+    floors?: number,
+    mailAddress?: boolean,
+    id?: string | number,
+    leadUserId?: string | number,
+    listingId?: string | number,
+    autoListingId?: string | number,
+    label?: string,
+    note?: string,
+    listingStatus?: string,
+    labelList?: string,
+    pictureUrl?: string,
+    siteListingUrl?: string,
+    labelType?: string,
+    priceMax?: string | number,
+    priceMin?: string | number
+  },
+  customAttributeList?: {
+    attributeName: string,
+    attributeType: string,
+    value: string,
+    params?: string
+  }[],
+  birthday?: string,
+  buyingTimeFrame?: string,
+  preQual?: string,
+  houseToSell?: string,
+  fthb?: string,
+  withBuyerAgent?: string,
+  sellingTimeFrame?: string,
+  mortgage?: string,
+  buyHouse?: string,
+  withListingAgent?: string,
+  leadFamilyMemberList?: {
+    relationship?: string,
+    firstName: string,
+    lastName?: string,
+    phones?: string[],
+    emails?: string[],
+    birthday?: string
+  }[],
+  language?: string,
+  ownershipId?: string | number,
+  ownershipScope?: string,
+  unsubscription?: boolean,
+  leadTransaction?: {
+    transactionName: string,
+    leadName?: string,
+    assignedAgent?: string | number,
+    transactionType?: Purchase | Listing | Lease | Other,
+    homePrice?: number,
+    transactionStatus?: string,
+    expectedCloseDate?: string | number,
+    closeDate?: string | number,
+    commissionRate?: number,
+    gci?: number,
+    teamRevenue?: number,
+    agentRevenue?: number,
+    appointmentDate?: string | number,
+    agreementSignedDate?: string | number,
+    offerDate?: string | number,
+    contractDate?: string | number,
+    appraisalDate?: string | number,
+    homeInspectionDate?: string | number,
+    escrowDate?: string | number,
+    expiration?: string | number,
+    customFields?: {
+      id?: string | number,
+      value?: string
+    }[],
+    commissions?: {
+      preSplit?: {
+        id?: string | number,
+        splitPayType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        splitPayTo?: string | number,
+        splitPayToName?: string,
+        payType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        payTo?: string | number,
+        payToName?: string,
+        value?: string | number,
+        calculateType?: PERCENT | AMOUNT,
+        desc?: string
+      }[],
+      split?: {
+        id?: string | number,
+        splitPayType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        splitPayTo?: string | number,
+        splitPayToName?: string,
+        payType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        payTo?: string | number,
+        payToName?: string,
+        value?: string | number,
+        calculateType?: PERCENT | AMOUNT,
+        desc?: string
+      }[],
+      postSplit?: {
+        id?: string | number,
+        splitPayType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        splitPayTo?: string | number,
+        splitPayToName?: string,
+        payType?: TEAM | AGENT | VENDOR_PARTNER | LEAD | OTHER | BROKERAGE | UPLINE,
+        payTo?: string | number,
+        payToName?: string,
+        value?: string | number,
+        calculateType?: PERCENT | AMOUNT,
+        desc?: string
+      }[]
+    }
+  },
+  tagsRemove?: string[],
+  pondId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number \| string \| null` | No | — |
+
+
+
+---
+

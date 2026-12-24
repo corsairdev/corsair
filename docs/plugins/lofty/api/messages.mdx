@@ -1,0 +1,300 @@
+---
+title: "Lofty API: Messages"
+sidebarTitle: "Messages"
+description: "Lofty API reference for Messages: 6 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## sendEmail
+
+`messages.sendEmail`
+
+Sends an email to a lead from your own address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.messages.sendEmail({
+	body: { subject: 'Welcome to our service', content: 'Hello, this is a test email', leadId: 563172647619608 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: string,
+  content: string,
+  leadId: string | number,
+  toEmail?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `number \| string \| null` | No | — |
+| `toEmail` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+
+
+
+---
+
+## sendEmailToAgent
+
+`messages.sendEmailToAgent`
+
+Sends a system email to your own email address by default, or to the teammate named by agentId when supplied. Unsafe HTML (scripts, iframes, forms, event handlers) is removed from the content of an email to a teammate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.messages.sendEmailToAgent({
+	body: { subject: 'You have a new lead assigned.', content: '<p>Hello, you have a new lead.</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: string,
+  content: string,
+  agentId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## sendOpportunityAlert
+
+`messages.sendOpportunityAlert`
+
+Tells the agents of a lead about something the lead did. Some types also send them a text and an email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.messages.sendOpportunityAlert({
+	body: { leadId: 100001, notificationType: 11 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  leadId: string | number,
+  description?: string,
+  link?: string,
+  message?: string,
+  notificationType: 9 | 10 | 11 | 27 | 46 | 47 | 48 | 50 | 52 | 65 | 66 | 89 | 136 | 137 | 138 | 139 | 140 | 141 | 162 | 164 | 165 | 166 | 167 | 168
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | string | null,
+  msg?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendSms
+
+`messages.sendSms`
+
+Sends a text to a lead from your Lofty number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.messages.sendSms({
+	body: { content: 'Hello, this is a test message', leadId: 563172647619608 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phoneNumber?: string,
+  phoneCode?: string,
+  content: string,
+  leadId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `number \| string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `phoneCode` | `string \| null` | No | — |
+
+
+
+---
+
+## sendSmsToAgent
+
+`messages.sendSmsToAgent`
+
+Sends a system SMS message to your own phone number by default, or to the teammate named by agentId when supplied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.messages.sendSmsToAgent({
+	body: { content: 'You have a new lead assigned.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string,
+  agentId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## sendTaskReminder
+
+`messages.sendTaskReminder`
+
+Sends an in-app push notification to the agent assigned to the given task or appointment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.messages.sendTaskReminder({
+	body: { taskId: 123456, type: 'TASK' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  taskId: string | number,
+  type: TASK | APPOINTMENT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

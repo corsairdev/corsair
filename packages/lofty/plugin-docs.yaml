@@ -1,0 +1,686 @@
+displayName: Lofty
+domain: lofty.com
+description: Work leads, tasks, showings, transactions, messages and the agent website in Lofty, the real estate CRM once called Chime.
+category: crm
+readmeAuthLine: Sign in to Lofty with your own developer application. Create it in the Lofty Developer Portal, add the redirect address,
+  and choose the permissions it needs. New applications work for testing right away and need a review by Lofty before other people can
+  use them. Lofty asks people not to share API keys, so this plugin has no API key option.
+recommendedAuth: oauth_2
+overviewNote: 'Sign in to Lofty with your own developer application. Create it in the Lofty Developer Portal, add the redirect address,
+  and choose the permissions it needs. New applications work for testing right away and need a review by Lofty before other people can
+  use them. Lofty asks people not to share API keys, so this plugin has no API key option.
+
+
+  Start with `users.current` to see who is signed in, then `leads.list`. Lead ids are long numbers, so keep them as text exactly as
+  returned.
+
+
+  Permissions are chosen on the application, not in the request. After you add one, sign in again, because a saved sign-in keeps the
+  permissions it started with.
+
+
+  Tasks and appointments share their ids. `calendar.create` returns an id such as `12345-task`, which the other `calendar` calls take
+  as it is.
+
+
+  Creating a lead sends no welcome email. Use `leads.createAndWelcome` for that. Website changes go to a draft first, and `websiteDraft.publish`
+  puts the whole draft live.
+
+
+  Events arrive signed. With a sign-in, Corsair sets up all 13 event types and removes them when you disconnect.
+
+
+  [API reference](https://developer.lofty.com/)'
+examples:
+  read:
+    path: users.current
+    title: Returns the signed-in person and their team.
+    args: {}
+apiExamples:
+  users.current:
+    args: {}
+  members.list:
+    args: {}
+  members.getByEmail:
+    args:
+      account: alice@example.com
+  organization.get:
+    args: {}
+  organization.listPermissionProfiles:
+    args: {}
+  organization.updateCompany:
+    args:
+      body:
+        name: Lofty Realty Group
+  offices.create:
+    args:
+      body:
+        id: 563172647619608
+  offices.update:
+    args:
+      body:
+        id: 563172647619608
+  agents.create:
+    args:
+      body:
+        accountType: 3
+        accountInfo:
+          lastName: Bob
+          firstName: Bob
+          emailAddress: aaaa@google.com
+  agents.reactivate:
+    args:
+      agentId: 100234
+  agents.deactivate:
+    args:
+      agentId: 100234
+  agents.addTags:
+    args:
+      agentId: 100234
+      body:
+        tagNames:
+        - VIP
+        - Premium
+  leads.list:
+    args: {}
+  leads.get:
+    args:
+      leadId: 100001
+  leads.create:
+    args:
+      body:
+        firstName: Bob
+  leads.update:
+    args:
+      leadId: 100001
+      body:
+        cannotText: false
+  leads.trash:
+    args:
+      leadId: 100001
+      reason: Duplicate contact
+  leads.addProperty:
+    args:
+      leadId: 100001
+      body:
+        price: 100000
+  leads.setInquiry:
+    args:
+      leadId: 100001
+      body:
+        priceMin: 1
+  leads.assign:
+    args:
+      leadId: 100001
+      body:
+      - role: Agent
+  leads.previewRouting:
+    args:
+      body:
+        firstName: Bob
+        email: 123456789@gmail.com
+  leads.logWebsiteActivity:
+    args:
+      leadId: 100001
+      body:
+        type: Search
+        text: Search
+        link: https://lofty.com
+        picture: https://lofty.com/default.jpg
+        created: 1747272300000
+  leads.listWebsiteActivities:
+    args:
+      leadId: 100001
+  leads.listTimeline:
+    args:
+      leadId: 100001
+  leads.listChangeLog:
+    args:
+      leadId: 100001
+  leadSettings.listTags:
+    args: {}
+  leadSettings.listCustomFields:
+    args: {}
+  leadSettings.createCustomField:
+    args:
+      body:
+        attributeName: Smith
+        attributeType: number, text, date, anniversary_date, single_select, multi_select, percentage, currency
+        value: Smith
+  leadSettings.listPipelines:
+    args: {}
+  leadPonds.list:
+    args: {}
+  leadPonds.get:
+    args:
+      id: 12345
+  notes.list:
+    args:
+      leadId: 100001
+  notes.get:
+    args:
+      noteId: 400000012345
+  notes.create:
+    args:
+      body:
+        content: Discussed Austin inventory, will send pre-approval doc tomorrow.
+        leadId: 563172647619608
+        isPin: false
+  notes.update:
+    args:
+      noteId: 400000012345
+      body:
+        content: Discussed Austin inventory, will send pre-approval doc tomorrow.
+        leadId: 563172647619608
+        isPin: false
+  notes.delete:
+    args:
+      noteId: 400000012345
+  tasks.listForLead:
+    args:
+      leadId: 100001
+  tasks.listMine:
+    args: {}
+  tasks.get:
+    args:
+      taskId: 563172647619608
+  tasks.create:
+    args:
+      body:
+        type: Call
+  tasks.update:
+    args:
+      taskId: 563172647619608
+      body:
+        content: Send an email to my lead
+  tasks.finish:
+    args:
+      taskId: 563172647619608
+  tasks.reopen:
+    args:
+      taskId: 563172647619608
+  tasks.delete:
+    args:
+      taskId: 563172647619608
+  calendar.list:
+    args: {}
+  calendar.get:
+    args:
+      calendarId: 12345-task
+  calendar.create:
+    args:
+      body:
+        type: TASK
+        content: Follow up with client about property
+        leadId: 563172647619608
+        timeZoneCode: America/Los_Angeles
+  calendar.update:
+    args:
+      calendarId: 12345-task
+      body:
+        content: Tile arrives Tuesday
+  calendar.finish:
+    args:
+      calendarId: 12345-task
+  calendar.reopen:
+    args:
+      calendarId: 12345-task
+  calendar.delete:
+    args:
+      calendarId: 12345-task
+  calendar.listAvailableSlots:
+    args: {}
+  showings.list:
+    args: {}
+  showings.get:
+    args:
+      showingId: 987654321
+  showings.create:
+    args:
+      body:
+        leadId: 563172647619608
+        listing: {}
+        startAt: '2026-11-01T10:00:00-07:00'
+        endAt: '2026-11-01T10:30:00-07:00'
+  showings.update:
+    args:
+      showingId: 987654321
+      body:
+        startAt: '2026-11-01T11:00:00-07:00'
+  showings.cancel:
+    args:
+      showingId: 987654321
+  showings.listFeedback:
+    args:
+      showingId: 987654321
+  showings.addFeedback:
+    args:
+      showingId: 987654321
+      body:
+        authorType: buyer_agent
+  messages.sendSms:
+    args:
+      body:
+        content: Hello, this is a test message
+        leadId: 563172647619608
+  messages.sendEmail:
+    args:
+      body:
+        subject: Welcome to our service
+        content: Hello, this is a test email
+        leadId: 563172647619608
+  messages.sendTaskReminder:
+    args:
+      body:
+        taskId: 123456
+        type: TASK
+  messages.sendSmsToAgent:
+    args:
+      body:
+        content: You have a new lead assigned.
+  messages.sendEmailToAgent:
+    args:
+      body:
+        subject: You have a new lead assigned.
+        content: <p>Hello, you have a new lead.</p>
+  messages.sendOpportunityAlert:
+    args:
+      body:
+        leadId: 100001
+        notificationType: 11
+  communications.searchByAgent:
+    args:
+      startTime: 946710000000
+      endTime: 954486000000
+  communications.getText:
+    args:
+      communicationId: 563172647619608
+  communications.getEmail:
+    args:
+      communicationId: 563172647619608
+  communications.getCall:
+    args:
+      communicationId: 563172647619608
+  communications.listTexts:
+    args:
+      leadId: 100001
+  communications.listEmails:
+    args:
+      leadId: 100001
+  communications.listCalls:
+    args:
+      leadId: 100001
+  calls.list:
+    args:
+      leadId: 100001
+  calls.get:
+    args:
+      callId: 563172647619608
+  calls.getRecordingUrl:
+    args:
+      callId: 563172647619608
+  manualLogs.list:
+    args:
+      leadId: 100001
+      logType: logCall
+  manualLogs.get:
+    args:
+      logTypeId: 563172647619608
+  manualLogs.create:
+    args:
+      body:
+        leadId: 563172647619608
+        logType: logCall
+        content: Discussed Austin inventory, will send pre-approval doc tomorrow.
+  manualLogs.delete:
+    args:
+      logTypeId: 563172647619608
+  transactions.search:
+    args: {}
+  transactions.listPipelines:
+    args: {}
+  transactions.listForLead:
+    args:
+      leadId: 100001
+  transactions.get:
+    args:
+      leadId: 100001
+      transactionId: 10001
+  transactions.create:
+    args:
+      leadId: 100001
+      body:
+        transactionName: 123 Main St
+  transactions.update:
+    args:
+      leadId: 100001
+      transactionId: 10001
+      body:
+        transactionName: 123 Main St
+  transactions.getAddress:
+    args:
+      leadId: 100001
+      transactionId: 10001
+  transactions.replaceAddress:
+    args:
+      leadId: 100001
+      body:
+        transactionId: 10001
+  transactions.listCustomFields:
+    args: {}
+  transactions.createCustomField:
+    args:
+      body:
+        attributeName: Mailer Sent
+        attributeType: date
+  transactions.listFieldGroups:
+    args:
+      type: 1
+  listings.search:
+    args: {}
+  savedSearches.list:
+    args:
+      leadId: 100001
+  savedSearches.create:
+    args:
+      leadId: 100001
+      body:
+        category: PROPERTY_ALERT
+  savedSearches.update:
+    args:
+      leadId: 100001
+      savedSearchId: 88123456789
+      body:
+        category: PROPERTY_ALERT
+  savedSearches.delete:
+    args:
+      leadId: 100001
+      savedSearchId: 88123456789
+  savedSearches.pause:
+    args:
+      leadId: 100001
+      body:
+        categories:
+        - PROPERTY_ALERT
+  savedSearches.resume:
+    args:
+      leadId: 100001
+      body:
+        savedSearchIds:
+        - 88123456789
+  routing.listRules:
+    args:
+      type: '1'
+  routing.updateRule:
+    args:
+      type: '1'
+      body:
+        id: 1201
+  routing.getDefaultRule:
+    args:
+      type: '1'
+  routing.updateDefaultRule:
+    args:
+      type: '1'
+      body:
+        roleId: 1201
+  routing.listRoles:
+    args: {}
+  routing.listMembers:
+    args:
+      type: '1'
+  massActions.create:
+    args:
+      body:
+        type: sms
+        leadIds:
+        - 1201
+        params: {}
+  massActions.get:
+    args:
+      planId: 83920145
+  salesAgents.list:
+    args: {}
+  salesAgents.getQuota:
+    args: {}
+  salesAgents.getForLead:
+    args:
+      leadId: 563172647619608
+  salesAgents.listWorkingLeads:
+    args: {}
+  salesAgents.assignLeads:
+    args:
+      body:
+        leadIds:
+        - 563172647619608
+        - 563172647619609
+  salesAgents.stopLead:
+    args:
+      leadId: 563172647619608
+  ai.prepareInsight:
+    args:
+      body:
+        leadId: 100001
+        appointmentId: 200001
+  ai.listLeadAnalyses:
+    args: {}
+  ai.analyzeLeads:
+    args:
+      body:
+        leadIds:
+        - 100001
+        - 100002
+  ai.getCallSummary:
+    args:
+      callRecordId: 100001
+  ai.generateCallSummary:
+    args:
+      body:
+        callRecordId: 123456
+        leadId: 100001
+  ai.generateCallScript:
+    args:
+      body:
+        leadId: 100001
+        taskId: 300001
+  vendors.list:
+    args: {}
+  webhookSubscriptions.list:
+    args: {}
+  webhookSubscriptions.create:
+    args:
+      body:
+        listId: 2
+        callbackUrl: https://example.com/webhooks/lofty
+  webhookSubscriptions.rotateSecret:
+    args:
+      subscribeId: 563172647619608
+  webhookSubscriptions.delete:
+    args:
+      subscribeId: 563172647619608
+  websiteAudit.getOverview:
+    args: {}
+  websiteAudit.listPages:
+    args: {}
+  websiteAudit.getPage:
+    args:
+      pageId: 1201
+  websiteAudit.getSeoSettings:
+    args: {}
+  websiteAudit.getStructure:
+    args: {}
+  websiteAudit.getTechnicalFiles:
+    args: {}
+  websiteAudit.getIntegrations:
+    args: {}
+  websitePages.updateSeo:
+    args:
+      body:
+        pages:
+        - pageId: 123456
+  featureAreas.list:
+    args: {}
+  featureAreas.create:
+    args:
+      body:
+        type: 4
+        city: Irvine
+  featureAreas.get:
+    args:
+      featureAreaId: 1201
+  featureAreas.listPages:
+    args:
+      featureAreaId: 1201
+  websiteAnalytics.getTraffic:
+    args: {}
+  websiteAnalytics.getTrafficTrend:
+    args: {}
+  websiteAnalytics.getTrafficByPageType:
+    args: {}
+  websiteAnalytics.getPageViewsByDevice:
+    args: {}
+  websiteAnalytics.getVisitorTypes:
+    args: {}
+  websiteAnalytics.getVisitorsBySource:
+    args: {}
+  websiteAnalytics.getActivityBySource:
+    args: {}
+  websiteAnalytics.getActivityByHour:
+    args: {}
+  websiteLeads.list:
+    args: {}
+  websiteLeads.listActivities:
+    args:
+      leadId: 1201
+  websitePages.get:
+    args:
+      pageId: 1201
+  websitePages.getModule:
+    args:
+      pageId: 1201
+      index: 3
+  websitePages.create:
+    args:
+      body:
+        name: Smith
+  websitePages.edit:
+    args:
+      pageId: 1201
+      body:
+        baseHash: Smith
+  websitePages.rename:
+    args:
+      pageId: 1201
+      body:
+        name: Smith
+  websitePages.duplicate:
+    args:
+      pageId: 1201
+      body:
+        name: Smith
+  websitePages.delete:
+    args:
+      pageId: 1201
+  websitePages.updateCode:
+    args:
+      pageId: 1201
+      body:
+        name: Smith
+  websitePages.createLandingPage:
+    args:
+      body:
+        name: Smith
+  websiteDraft.listTemplates:
+    args: {}
+  websiteDraft.listGuides:
+    args: {}
+  websiteDraft.getGuide:
+    args:
+      module: Smith
+      doc: Smith
+  websiteDraft.get:
+    args: {}
+  websiteDraft.publish:
+    args: {}
+  websiteDraft.discard:
+    args: {}
+  websiteDraft.getTheme:
+    args: {}
+  websiteDraft.updateTheme:
+    args:
+      body:
+        baseHash: Smith
+  websiteDraft.listFonts:
+    args: {}
+  websiteDraft.getPart:
+    args:
+      source: Smith
+  websiteDraft.editPart:
+    args:
+      source: Smith
+      body:
+        baseHash: Smith
+  websiteDraft.editMenu:
+    args:
+      body:
+        baseHash: Smith
+  websiteDraft.getCode:
+    args: {}
+  websiteDraft.replaceCode:
+    args:
+      body:
+        script: Smith
+  blogPosts.list:
+    args: {}
+  blogPosts.get:
+    args:
+      postId: 1201
+  blogPosts.listCategories:
+    args: {}
+  blogPosts.saveDraft:
+    args:
+      body:
+        postId: 1201
+  blogPosts.unpublish:
+    args:
+      postId: 1201
+  blogPosts.delete:
+    args:
+      postId: 1201
+  websiteBuild.getStatus:
+    args: {}
+  websiteBuild.listTemplates:
+    args:
+      target: Smith
+  websiteBuild.getUpgrade:
+    args: {}
+  websiteBuild.preview:
+    args:
+      target: Smith
+  websiteBuild.collectProfile:
+    args:
+      body:
+        target: Smith
+  websiteBuild.updateProfile:
+    args:
+      body:
+        target: Smith
+  websiteBuild.start:
+    args:
+      body:
+        target: Smith
+  leads.createAndWelcome:
+    args:
+      body:
+        firstName: Bob
+  leads.replaceTags:
+    args:
+      leadId: 100001
+      body:
+        tags:
+        - Hot Lead
+        - Zillow
+  blogPosts.publish:
+    args:
+      body:
+        publish: draft

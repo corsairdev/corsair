@@ -1,0 +1,646 @@
+---
+title: "Lofty API: Website Draft"
+sidebarTitle: "Website Draft"
+description: "Lofty API reference for Website Draft: 14 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## discard
+
+`websiteDraft.discard`
+
+Throws away every unpublished change in the draft.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.websiteDraft.discard({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string \| null` | No | — |
+| `draftId` | `number \| string \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+| `globals` | `string[] \| null` | No | — |
+| `previewUrl` | `string \| null` | No | — |
+| `cmsEditUrl` | `string \| null` | No | — |
+| `affectedPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  pageId?: number | string | null,
+  name?: string | null,
+  uri?: string | null,
+  deleted?: boolean | null,
+  updatedAt?: number | string | null,
+  previewUrl?: string | null,
+  new?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editMenu
+
+`websiteDraft.editMenu`
+
+Changes the navigation menu in the draft, one operation after another.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.websiteDraft.editMenu({
+	body: { baseHash: 'Smith' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  baseHash?: string,
+  ops?: {
+    op?: string,
+    path?: string,
+    name?: string,
+    link?: string,
+    target?: string,
+    visible?: boolean,
+    parent?: string,
+    list?: string,
+    index?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string \| null` | No | — |
+| `part` | `string \| null` | No | — |
+| `baseHash` | `string \| null` | No | — |
+| `changes` | `string[] \| null` | No | — |
+| `previewUrl` | `string \| null` | No | — |
+| `cmsEditUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## editPart
+
+`websiteDraft.editPart`
+
+Changes fields of the header, the footer or the logo in the draft: data holds only the fields to change (objects merge, arrays and plain values are replaced whole) and unset the dot paths to remove. A field that is a reference to another part cannot be written.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.websiteDraft.editPart({
+	source: 'Smith',
+	body: { baseHash: 'Smith' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | header, footer or logo. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  baseHash?: string,
+  data?: Record<string, any>,
+  unset?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string \| null` | No | — |
+| `part` | `string \| null` | No | — |
+| `baseHash` | `string \| null` | No | — |
+| `changes` | `string[] \| null` | No | — |
+| `previewUrl` | `string \| null` | No | — |
+| `cmsEditUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`websiteDraft.get`
+
+What is waiting to be published: the pages the draft changes, creates or deletes, each with a previewUrl, plus a previewUrl of the home page and the cmsEditUrl that opens the draft in the CMS editor. globals names the site level parts the draft changes, such as menu. pages and globals are empty when nothing is waiting.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteDraft.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string \| null` | No | — |
+| `draftId` | `number \| string \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+| `globals` | `string[] \| null` | No | — |
+| `previewUrl` | `string \| null` | No | — |
+| `cmsEditUrl` | `string \| null` | No | — |
+| `affectedPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  pageId?: number | string | null,
+  name?: string | null,
+  uri?: string | null,
+  deleted?: boolean | null,
+  updatedAt?: number | string | null,
+  previewUrl?: string | null,
+  new?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCode
+
+`websiteDraft.getCode`
+
+The JavaScript and the stylesheet that run on every page of your website, as the draft has them.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteDraft.getCode({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string \| null` | No | — |
+| `script` | `string \| null` | No | — |
+| `style` | `string \| null` | No | — |
+| `draft` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getGuide
+
+`websiteDraft.getGuide`
+
+Returns one of the guides on writing website content.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteDraft.getGuide({ module: 'Smith', doc: 'Smith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | guides, or a module name such as md-hero. |
+| `doc` | `string` | Yes | A guide topic, overview, or one of the module's variants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string \| null` | No | — |
+| `doc` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `data` | `Record<string, any> \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `preview` | `string \| null` | No | — |
+
+
+
+---
+
+## getPart
+
+`websiteDraft.getPart`
+
+The header, the footer, the logo or the navigation menu of your website, as the draft has it (the live one where the draft did not change it). data is the part's settings; baseHash identifies this version and goes back with an edit.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteDraft.getPart({ source: 'Smith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | header, footer, logo or menu. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `draft` | `boolean \| null` | No | — |
+| `baseHash` | `string \| null` | No | — |
+| `data` | `Record<string, any> \| null` | No | — |
+| `notes` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getTheme
+
+`websiteDraft.getTheme`
+
+The theme of your website as the draft has it: vars are the colour and size variables that can be set, known says what each is for, and fonts names the font in use for title, paragraph and button.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteDraft.getTheme({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string \| null` | No | — |
+| `draft` | `boolean \| null` | No | — |
+| `baseHash` | `string \| null` | No | — |
+| `vars` | `Record<string, any> \| null` | No | — |
+| `known` | `Record<string, any> \| null` | No | — |
+| `fonts` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## listFonts
+
+`websiteDraft.listFonts`
+
+The font families your website can use - the platform's and the ones uploaded for it - each with the fonts it gives headings, body text and buttons when chosen as the font style, and its single fonts by full name.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteDraft.listFonts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `families` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="families full type">
+
+```text
+{
+  family?: string | null,
+  titleFont?: string | null,
+  paragraphFont?: string | null,
+  buttonFont?: string | null,
+  fonts?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGuides
+
+`websiteDraft.listGuides`
+
+What there is to read before writing to a page: guides (how to write a custom code block, where to make a change) and modules, every page module with a summary, its variants (styles) and addBlock, true for the modules the Lofty editor offers to every user in its Add Block panel.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteDraft.listGuides({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage` | `string \| null` | No | — |
+| `guides` | `object[]` | Yes | — |
+| `modules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="guides full type">
+
+```text
+{
+  topic?: string | null,
+  title?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="modules full type">
+
+```text
+{
+  name?: string | null,
+  display?: string | null,
+  summary?: string | null,
+  addBlock?: boolean | null,
+  defaultVariant?: string | null,
+  variants?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`websiteDraft.listTemplates`
+
+What a page can be created from on your website. pageTemplates are the ordinary pages: template is the key to pass, defaultUrl the address the template suggests, themes the styles the page comes in (the names of the designs that have it) and defaultTheme the one used when none is chosen, which is the site's own design where it has the page. blank is a page with only the header and footer. landingPageTypes are the landing pages, each with what it needs: listingId for a single property or live tour page, listingSource for a multi property page, areaId for a feature area page.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteDraft.listTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string \| null` | No | — |
+| `siteTemplate` | `string \| null` | No | — |
+| `pageTemplates` | `object[]` | Yes | — |
+| `landingPageTypes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageTemplates full type">
+
+```text
+{
+  template?: string | null,
+  title?: string | null,
+  defaultUrl?: string | null,
+  themes?: string[] | null,
+  defaultTheme?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="landingPageTypes full type">
+
+```text
+{
+  type?: string | null,
+  needs?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`websiteDraft.publish`
+
+Puts every change in the draft live at once. There is no way to publish a single page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.websiteDraft.publish({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string \| null` | No | — |
+| `draftId` | `number \| string \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+| `globals` | `string[] \| null` | No | — |
+| `previewUrl` | `string \| null` | No | — |
+| `cmsEditUrl` | `string \| null` | No | — |
+| `affectedPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  pageId?: number | string | null,
+  name?: string | null,
+  uri?: string | null,
+  deleted?: boolean | null,
+  updatedAt?: number | string | null,
+  previewUrl?: string | null,
+  new?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceCode
+
+`websiteDraft.replaceCode`
+
+Replaces the JavaScript or stylesheet that runs on every page, in the draft. Read it first with websiteDraft.getCode and send it back with your change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.websiteDraft.replaceCode({
+	body: { script: 'Smith' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  script?: string,
+  style?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string \| null` | No | — |
+| `part` | `string \| null` | No | — |
+| `baseHash` | `string \| null` | No | — |
+| `changes` | `string[] \| null` | No | — |
+| `previewUrl` | `string \| null` | No | — |
+| `cmsEditUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## updateTheme
+
+`websiteDraft.updateTheme`
+
+Changes the theme in the draft. vars sets colour and size variables, only the ones known lists. fontStyle sets one font family for headings, body text and buttons at once; paragraphFont sets a family for the body text; titleFont and buttonFont set a single font by its full name.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.websiteDraft.updateTheme({
+	body: { baseHash: 'Smith' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  baseHash?: string,
+  vars?: Record<string, string>,
+  fontStyle?: string,
+  titleFont?: string,
+  buttonFont?: string,
+  paragraphFont?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string \| null` | No | — |
+| `part` | `string \| null` | No | — |
+| `baseHash` | `string \| null` | No | — |
+| `changes` | `string[] \| null` | No | — |
+| `previewUrl` | `string \| null` | No | — |
+| `cmsEditUrl` | `string \| null` | No | — |
+
+
+
+---
+

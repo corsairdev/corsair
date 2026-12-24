@@ -1,0 +1,225 @@
+---
+title: "Lofty API: Blog Posts"
+sidebarTitle: "Blog Posts"
+description: "Lofty API reference for Blog Posts: 7 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`blogPosts.delete`
+
+Moves a post to the CMS trash, off the website, and frees its address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.blogPosts.delete({ postId: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string \| number` | Yes | Post id, as listed by Blog posts. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## get
+
+`blogPosts.get`
+
+One post in full: the list fields plus content (HTML), author, featuredImage, imageAltText, showFeatureImage, seoTitle, seoDescription and seoKeyword.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.blogPosts.get({ postId: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string \| number` | Yes | Post id, as listed by Blog posts. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## list
+
+`blogPosts.list`
+
+The website's posts, newest first, without their content: postId, title, slug, status (draft, published, scheduled), the live url of a published post, publishedAt or scheduledAt, updatedAt, category names and cmsEditUrl, the CMS Blog page opened on the post.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.blogPosts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | all (default), draft, published or scheduled. |
+| `keyword` | `string` | No | Words in the title; needs a status other than all. |
+| `page` | `number` | No | Page number from 1. |
+| `size` | `number` | No | 1-50, default 20. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## listCategories
+
+`blogPosts.listCategories`
+
+Lists the blog categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.blogPosts.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string`
+
+
+---
+
+## publish
+
+`blogPosts.publish`
+
+Publishes a blog post now, or schedules it with publishAt.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.blogPosts.publish({
+	body: { publish: 'draft' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  postId?: string | number,
+  title?: string,
+  content?: string,
+  publish: draft | now | schedule,
+  publishAt?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## saveDraft
+
+`blogPosts.saveDraft`
+
+Creates a draft blog post, or changes a post when postId is given. A post that is already live stays live with the new text.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.blogPosts.saveDraft({
+	body: { postId: 1201 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  postId?: string | number,
+  title?: string,
+  content?: string,
+  slug?: string,
+  author?: string,
+  featuredImage?: string,
+  imageAltText?: string,
+  showFeatureImage?: boolean,
+  categoryIds?: (string | number)[],
+  seoTitle?: string,
+  seoDescription?: string,
+  seoKeyword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## unpublish
+
+`blogPosts.unpublish`
+
+Takes a post off the website: a published post goes back to draft, a scheduled one loses its schedule. A draft is refused (422001).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.blogPosts.unpublish({ postId: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string \| number` | Yes | Post id, as listed by Blog posts. |
+
+
+
+**Output:** `string`
+
+
+---
+

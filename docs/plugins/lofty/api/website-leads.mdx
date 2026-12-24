@@ -1,0 +1,172 @@
+---
+title: "Lofty API: Website Leads"
+sidebarTitle: "Website Leads"
+description: "Lofty API reference for Website Leads: 2 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`websiteLeads.list`
+
+Leads that registered on the website in the period, newest registration first: contact details, when and on which page they registered, the source channel (classified like the Traffic Report), their latest inquiry (registration, message, showing request, form submit or valuation, with the listing and message) and their last visit. total counts every registration of the period; leads holds only the ones you can see in the CRM, so a page can hold fewer than limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteLeads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | No | Website to read. |
+| `startDate` | `string` | No | First day of the period, yyyy-MM-dd, in the agent's CRM time zone. |
+| `endDate` | `string` | No | Last day of the period, yyyy-MM-dd. |
+| `inquiryType` | `string` | No | Only leads whose latest inquiry is of this type: registration, message, showing_request, form_submit or valuation. |
+| `keyword` | `string` | No | Only leads whose name, email or phone contains this text. |
+| `cursor` | `string` | No | nextCursor of the previous page; omit for the first page. |
+| `limit` | `number` | No | Items per page, 1-50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `inquiryTypeCounts` | `Record<string, any> \| null` | No | — |
+| `leads` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="leads full type">
+
+```text
+{
+  leadId?: number | string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  emails?: string[] | null,
+  phones?: string[] | null,
+  registeredAt?: string | null,
+  siteId?: number | string | null,
+  channel?: string | null,
+  utmSource?: string | null,
+  landingPageUrl?: string | null,
+  referrerUrl?: string | null,
+  latestInquiry?: {
+    type?: string | null,
+    time?: string | null,
+    listing?: string | null,
+    pageUrl?: string | null,
+    message?: string | null,
+    description?: string | null
+  } | null,
+  lastVisit?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivities
+
+`websiteLeads.listActivities`
+
+One lead's activity on the website in the period, newest first: listings viewed and favorited, searches and saved searches, showing requests, messages, form submits, valuation and seller requests, and registrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteLeads.listActivities({ leadId: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | CRM lead id, e.g. |
+| `siteId` | `string \| number` | No | Website to read. |
+| `startDate` | `string` | No | First day of the period, yyyy-MM-dd, in the agent's CRM time zone. |
+| `endDate` | `string` | No | Last day of the period, yyyy-MM-dd. |
+| `type` | `string` | No | Only this activity type: view_listing, favorite, search, saved_search, showing_request, message, form_submit, valuation or registration. |
+| `cursor` | `string` | No | nextCursor of the previous page; omit for the first page. |
+| `limit` | `number` | No | Items per page, 1-50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number \| string \| null` | No | — |
+| `registration` | `object \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `lastVisit` | `string \| null` | No | — |
+| `activeDays` | `number \| string \| null` | No | — |
+| `counts` | `Record<string, any> \| null` | No | — |
+| `countsComplete` | `boolean \| null` | No | — |
+| `activities` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="registration full type">
+
+```text
+{
+  leadId?: number | string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  emails?: string[] | null,
+  phones?: string[] | null,
+  registeredAt?: string | null,
+  siteId?: number | string | null,
+  channel?: string | null,
+  utmSource?: string | null,
+  landingPageUrl?: string | null,
+  referrerUrl?: string | null,
+  latestInquiry?: {
+    type?: string | null,
+    time?: string | null,
+    listing?: string | null,
+    pageUrl?: string | null,
+    message?: string | null,
+    description?: string | null
+  } | null,
+  lastVisit?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  type?: string | null,
+  time?: string | null,
+  listing?: string | null,
+  pageUrl?: string | null,
+  message?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,165 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { endpointMeta } from './endpoints';
+import { errorHandlers } from './error-handlers';
+import type { loftyEndpointSchemas } from './index';
+import { lofty } from './index';
+
+// The independent request snapshots cover heterogeneous JSON bodies and replies.
+type Case = {
+	id: keyof typeof loftyEndpointSchemas;
+	args: object;
+	response: unknown;
+	url: string;
+	method: string;
+	headers: Record<string, string>;
+	risk: string;
+	// The request body depends on the operation.
+	body: unknown;
+	status?: number;
+};
+const wire: Case[] = JSON.parse(
+	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
+);
+const options = {};
+const plugin = {
+	...lofty({ permissions: { mode: 'open' } }),
+	keyBuilder: async () => JSON.stringify({ token: 'fixture' }),
+};
+const app = createCorsair({ plugins: [plugin] });
+// Each operation has its own signature. The table invokes them by group and verb.
+const api = app.lofty.api as unknown as Record<
+	string,
+	Record<string, (args: object) => Promise<unknown>>
+>;
+function call(id: string, args: object) {
+	const [g, v] = id.split('.');
+	return api[g!]![v!]!(args);
+}
+const mock = jest
+	.spyOn(globalThis, 'fetch')
+	.mockRejectedValue(new Error('offline'));
+afterEach(() => {
+	mock.mockReset().mockRejectedValue(new Error('offline'));
+});
+afterAll(() => {
+	mock.mockRestore();
+});
+it.each(wire)('$id $method', async (c) => {
+	mock.mockResolvedValueOnce(
+		new Response(c.response === null ? null : JSON.stringify(c.response), {
+			status: c.status ?? 200,
+			headers: { 'Content-Type': 'application/json' },
+		}),
+	);
+	expect(await call(c.id, c.args)).toBeDefined();
+	expect(mock).toHaveBeenCalledTimes(1);
+	const [url, init] = mock.mock.calls[0]!;
+	expect(String(url)).toBe(c.url);
+	expect(init?.redirect).toBe('error');
+	expect(init?.method).toBe(c.method);
+	const h = new Headers(init?.headers);
+	for (const [k, v] of Object.entries(c.headers)) expect(h.get(k)).toBe(v);
+	expect(h.get('content-type')).toBe(c.headers['Content-Type'] ?? null);
+	expect(init?.body ? JSON.parse(String(init.body)) : null).toEqual(c.body);
+	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+});
+it('covers every published operation', () =>
+	expect([...wire.map((c) => c.id)].sort()).toEqual(
+		Object.keys(endpointMeta).sort(),
+	));
+const readCase = wire.find((c) => c.risk === 'read')!;
+const change = wire.find((c) => c.risk !== 'read')!;
+it('rejects malformed replies and never replays an ambiguous change', async () => {
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(readCase.id, readCase.args)).rejects.toThrow();
+	await expect(call(change.id, change.args)).rejects.toThrow(
+		/check the outcome/i,
+	);
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+it.each([readCase, change])(
+	'keeps status and Retry-After on $id without exposing request data',
+	async (c) => {
+		mock.mockResolvedValueOnce(
+			new Response('private details', {
+				status: 429,
+				headers: { 'Retry-After': '61' },
+			}),
+		);
+		const e = await call(c.id, c.args).catch((error: Error) => error);
+		expect(e).toBeInstanceOf(ApiError);
+		expect(e).toMatchObject({ status: 429, retryAfter: 61000 });
+		expect(JSON.stringify(e)).not.toContain('private details');
+		expect(await errorHandlers.RATE_LIMIT.handler(e as Error)).toMatchObject({
+			maxRetries: 0,
+		});
+	},
+);
+
+it('keeps ids that a JavaScript number would round', async () => {
+	mock.mockResolvedValueOnce(
+		new Response(
+			'{"lead":{"leadId":1738234566814937089,"firstName":"Bob \\"1738234566814937089\\"","score":12}}',
+		),
+	);
+	expect(
+		await call('leads.get', { leadId: '1738234566814937089' }),
+	).toMatchObject({
+		lead: {
+			leadId: '1738234566814937089',
+			firstName: 'Bob "1738234566814937089"',
+			score: 12,
+		},
+	});
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://api.lofty.com/v1.0/leads/1738234566814937089',
+	);
+});
+it.each([
+	[200, 200100, 403, /Developer Portal/],
+	[200, 'LEAD_NOT_EXIST', 404, /no lead/],
+	[401, 20004, 401, /Connect Lofty again/],
+	[400, 'INVALID_PARAMETER', 400, /INVALID_PARAMETER/],
+])(
+	'explains an error sent with status %s and code %s',
+	async (status, code, mapped, text) => {
+		mock.mockResolvedValueOnce(
+			Response.json({ code, message: 'private words' }, { status }),
+		);
+		const e = await call('leads.get', { leadId: 1 }).catch((x: Error) => x);
+		expect(e).toMatchObject({ status: mapped });
+		expect(String(e)).toMatch(text);
+		expect(String(e)).not.toContain('private words');
+	},
+);
+it('reads the wait time Lofty sends in milliseconds', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ code: 20003, message: 'Too Many Requests' },
+			{ status: 429, headers: { 'X-RateLimit-Reset': '65000' } },
+		),
+	);
+	expect(
+		await call('leads.get', { leadId: 1 }).catch((x: Error) => x),
+	).toMatchObject({ status: 429, retryAfter: 65000 });
+});
+it('creates a lead without emailing it, and refuses the option', async () => {
+	await expect(
+		call('leads.create', { body: { firstName: 'Bob', welcomeEmail: true } }),
+	).rejects.toThrow(/Invalid/);
+	mock.mockResolvedValueOnce(Response.json({ leadId: 5 }));
+	await call('leads.create', { body: { firstName: 'Bob' } });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]!.body))).toEqual({
+		firstName: 'Bob',
+		welcomeEmail: false,
+		leadAlert: false,
+	});
+});
+it('refuses a path that leaves its route', async () => {
+	for (const leadId of ['..', 'a/b', 'a\\b', ''])
+		await expect(call('leads.get', { leadId })).rejects.toThrow(/Invalid/);
+	expect(mock).not.toHaveBeenCalled();
+});

@@ -1,0 +1,419 @@
+---
+title: "Lofty API: Website Audit"
+sidebarTitle: "Website Audit"
+description: "Lofty API reference for Website Audit: 7 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getIntegrations
+
+`websiteAudit.getIntegrations`
+
+Whether Google Search Console, Bing Webmaster Tools and Google Business Profile are connected to your primary website, and whether the NAP (name, address, phone) on the site matches the Business Profile. For Bing, connected means the Bing account is linked and verified means the site is verified.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAudit.getIntegrations({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `string \| null` | No | — |
+| `siteId` | `number \| string \| null` | No | — |
+| `generatedAt` | `number \| string \| null` | No | — |
+| `partial` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  googleSearchConsole?: {
+    connected?: boolean | null,
+    verified?: boolean | null,
+    accountEmail?: string | null
+  } | null,
+  bingWebmasterTools?: {
+    connected?: boolean | null,
+    verified?: boolean | null,
+    expired?: boolean | null,
+    expiresAt?: number | string | null,
+    accountEmail?: string | null
+  } | null,
+  googleBusinessProfile?: {
+    connected?: boolean | null,
+    businessName?: string | null,
+    viewUrl?: string | null
+  } | null,
+  napConsistency?: {
+    field?: string | null,
+    siteValue?: string | null,
+    googleBusinessProfileValue?: string | null,
+    same?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOverview
+
+`websiteAudit.getOverview`
+
+Your primary website: id, domain, status, how many pages and how many Feature Areas it has. featureAreaCount is the site's Feature Area count, equal to featuredAreaCount of seo-settings and pageTypeCounts.feature_area of structure.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAudit.getOverview({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `string \| null` | No | — |
+| `siteId` | `number \| string \| null` | No | — |
+| `generatedAt` | `number \| string \| null` | No | — |
+| `partial` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  siteId?: number | string | null,
+  domainName?: string | null,
+  templateId?: number | string | null,
+  status?: number | string | null,
+  statusText?: string | null,
+  pageCount?: number | string | null,
+  featureAreaCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPage
+
+`websiteAudit.getPage`
+
+One page of your primary website: the fields of its Audit pages item, including the saved templates, plus its schema JSON. Only pages listed by Audit pages are found. The page carries fetchError when its live fetch failed; "redirected to another domain: …" means the page redirects off the site.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAudit.getPage({ pageId: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string \| number` | Yes | Page id, as listed by the pages endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `string \| null` | No | — |
+| `siteId` | `number \| string \| null` | No | — |
+| `generatedAt` | `number \| string \| null` | No | — |
+| `partial` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pageId?: number | string | null,
+  name?: string | null,
+  path?: string | null,
+  url?: string | null,
+  pageKey?: string | null,
+  title?: string | null,
+  description?: string | null,
+  keywords?: string | null,
+  rawTitle?: string | null,
+  rawDescription?: string | null,
+  rawKeywords?: string | null,
+  titleLength?: number | string | null,
+  descriptionLength?: number | string | null,
+  h1?: string | null,
+  h1Count?: number | string | null,
+  heroImageAltMissing?: boolean | null,
+  hasSchema?: boolean | null,
+  schemaTypes?: string[] | null,
+  updatedAt?: number | string | null,
+  fetchError?: string | null,
+  schemaJson?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSeoSettings
+
+`websiteAudit.getSeoSettings`
+
+Site-level SEO settings of your primary website: brand name, intro video link, site keywords and the site's Feature Areas (the first 50 by id, with their total count and version). featuredAreaCount is the site's Feature Area count, equal to featureAreaCount of overview.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAudit.getSeoSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `string \| null` | No | — |
+| `siteId` | `number \| string \| null` | No | — |
+| `generatedAt` | `number \| string \| null` | No | — |
+| `partial` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  brandName?: string | null,
+  introVideoLink?: string | null,
+  keywords?: string[] | null,
+  featuredAreas?: {
+    id?: number | string | null,
+    name?: string | null,
+    source?: string | null
+  }[] | null,
+  featuredAreaCount?: number | string | null,
+  featureAreaVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStructure
+
+`websiteAudit.getStructure`
+
+Navigation tree, page counts per type and how the Feature Area pages are linked from the home page of your primary website.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAudit.getStructure({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `string \| null` | No | — |
+| `siteId` | `number \| string \| null` | No | — |
+| `generatedAt` | `number \| string \| null` | No | — |
+| `partial` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  navigation?: {
+    label?: string | null,
+    url?: string | null,
+    external?: boolean | null,
+    children?: any[] | null
+  }[] | null,
+  totalPages?: number | string | null,
+  pageTypeCounts?: Record<string, any> | null,
+  featureAreaHomeLinks?: {
+    state?: string | null,
+    count?: number | string | null,
+    matched?: {
+      id?: number | string | null,
+      name?: string | null,
+      via?: string[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTechnicalFiles
+
+`websiteAudit.getTechnicalFiles`
+
+Robots.txt, sitemap.xml and llms.txt of your primary website as fetched from the live site: per file whether it exists, HTTP status, size, last-modified and any fetch error; the robots rules grouped by user agent (groups, each with its userAgents and disallow rules) and whether a sitemap is declared; the sitemap URL count.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAudit.getTechnicalFiles({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `string \| null` | No | — |
+| `siteId` | `number \| string \| null` | No | — |
+| `generatedAt` | `number \| string \| null` | No | — |
+| `partial` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  files?: {
+    key?: string | null,
+    url?: string | null,
+    httpStatus?: number | string | null,
+    exists?: boolean | null,
+    sizeBytes?: number | string | null,
+    lastModified?: number | string | null,
+    fetchError?: string | null
+  }[] | null,
+  robots?: {
+    groups?: {
+      userAgents?: string[] | null,
+      disallow?: string[] | null
+    }[] | null,
+    sitemapDeclared?: boolean | null
+  } | null,
+  sitemap?: {
+    urlCount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPages
+
+`websiteAudit.listPages`
+
+The menu pages of your primary website, the same pages as the CMS SEO &gt; Page SEO table, with their menu label, URL, SEO title, description and keywords (title and description lengths) and their saved templates (rawTitle, rawDescription, rawKeywords), H1, hero image alt, schema types and last update; at most 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAudit.listPages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `landing` | `boolean` | No | true lists the live landing pages instead of the menu pages. |
+| `keyword` | `string` | No | With landing=true: part of the name or address, at most 100 characters. |
+| `page` | `number` | No | Page number, from 1. |
+| `size` | `number` | No | Page size, clamped to 1-50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `string \| null` | No | — |
+| `siteId` | `number \| string \| null` | No | — |
+| `generatedAt` | `number \| string \| null` | No | — |
+| `partial` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  page?: number | string | null,
+  size?: number | string | null,
+  total?: number | string | null,
+  items?: {
+    pageId?: number | string | null,
+    name?: string | null,
+    path?: string | null,
+    url?: string | null,
+    pageKey?: string | null,
+    title?: string | null,
+    description?: string | null,
+    keywords?: string | null,
+    rawTitle?: string | null,
+    rawDescription?: string | null,
+    rawKeywords?: string | null,
+    titleLength?: number | string | null,
+    descriptionLength?: number | string | null,
+    h1?: string | null,
+    h1Count?: number | string | null,
+    heroImageAltMissing?: boolean | null,
+    hasSchema?: boolean | null,
+    schemaTypes?: string[] | null,
+    updatedAt?: number | string | null,
+    fetchError?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

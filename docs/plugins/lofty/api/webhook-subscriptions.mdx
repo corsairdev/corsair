@@ -1,0 +1,180 @@
+---
+title: "Lofty API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Lofty API reference for Webhook Subscriptions: 4 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Sends one type of event to a URL. The signing secret is in this reply only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.webhookSubscriptions.create({
+	body: { listId: 2, callbackUrl: 'https://example.com/webhooks/lofty' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listId: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13,
+  callbackUrl: string,
+  limit?: number,
+  permissionMode?: 0 | 1,
+  authHeader?: {
+    name: string,
+    value: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribeId` | `number \| string \| null` | No | — |
+| `teamId` | `number \| string \| null` | No | — |
+| `listId` | `number \| string \| null` | No | — |
+| `vendorId` | `number \| string \| null` | No | — |
+| `callbackUrl` | `string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `permissionMode` | `number \| string \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Deletes a webhook subscription by ID. Only the user who created the subscription can delete it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.webhookSubscriptions.delete({ subscribeId: 563172647619608 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribeId` | `string \| number` | Yes | ID of the webhook subscription to delete. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+Lists the webhooks this user created. Signing secrets are not included.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.webhookSubscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  subscribeId?: number | string | null,
+  teamId?: number | string | null,
+  listId?: number | string | null,
+  vendorId?: number | string | null,
+  callbackUrl?: string | null,
+  limit?: number | string | null,
+  permissionMode?: number | string | null,
+  secret?: string | null,
+  warnings?: {
+    code?: string | null,
+    message?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rotateSecret
+
+`webhookSubscriptions.rotateSecret`
+
+Creates a new signing secret for a webhook. The old one works for 7 more days.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.webhookSubscriptions.rotateSecret({ subscribeId: 563172647619608 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribeId` | `string \| number` | Yes | ID of the webhook to rotate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribeId` | `number \| string \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+| `previousSecretExpiresAt` | `string \| null` | No | — |
+
+
+
+---
+

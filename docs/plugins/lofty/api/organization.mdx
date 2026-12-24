@@ -1,0 +1,153 @@
+---
+title: "Lofty API: Organization"
+sidebarTitle: "Organization"
+description: "Lofty API reference for Organization: 3 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`organization.get`
+
+Returns the organization structure you belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.organization.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgType` | `number \| string \| null` | No | — |
+| `enterpriseInfo` | `object \| null` | No | — |
+| `multiTeamInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="enterpriseInfo full type">
+
+```text
+{
+  groupId?: number | string | null,
+  groupName?: string | null,
+  profileId?: number | string | null,
+  profileName?: string | null,
+  visibleOrgInfoList?: {
+    groupId?: number | string | null,
+    groupName?: string | null,
+    parentId?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="multiTeamInfo full type">
+
+```text
+{
+  multiTeamId?: number | string | null,
+  multiTeamName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPermissionProfiles
+
+`organization.listPermissionProfiles`
+
+Returns the permission profiles (role templates) defined on your team. Use these IDs when assigning roles to team members. You need MANAGE_TEAM_AGENT or MANAGE_PERMISSION_PROFILE permission; otherwise 400 VENDOR_HAS_NO_PERMISSION.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.organization.listPermissionProfiles({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCompany
+
+`organization.updateCompany`
+
+Updates the company record associated with your team. You need permission to manage team organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.organization.updateCompany({
+	body: { name: 'Lofty Realty Group' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  phone?: string,
+  phoneCode?: string,
+  phoneCountry?: string,
+  email?: string,
+  city?: string,
+  state?: string,
+  zipcode?: string,
+  streetAddress?: string,
+  header?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+

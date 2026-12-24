@@ -1,0 +1,233 @@
+import { createHmac } from 'node:crypto';
+import { processWebhook } from 'corsair';
+import { createCorsair } from 'corsair/core';
+import { lofty } from './index';
+import { webhookContract as contract } from './webhooks';
+
+// The secret format and signed string come from https://developer.lofty.com/concepts/webhooks
+const secret = 'whsec_bG9mdHktc2FtcGxlLXNpZ25pbmctc2VjcmV0LTAwMDE=';
+const now = () => String(Math.floor(Date.now() / 1000));
+function sign(rawBody: string, time = now(), one = secret) {
+	const key = Buffer.from('lofty-sample-signing-secret-0001');
+	expect(one.slice(6)).toBe(key.toString('base64'));
+	return {
+		'lofty-webhook-id': 'msg_1',
+		'webhook-id': 'msg_1',
+		'webhook-timestamp': time,
+		'webhook-signature':
+			'v1,bm90IHRoaXMgb25l v1,' +
+			createHmac('sha256', key)
+				.update('msg_1.' + time + '.' + rawBody)
+				.digest('base64'),
+	};
+}
+const req = (rawBody: string, headers: Record<string, string>) => ({
+	headers,
+	rawBody,
+	query: {},
+	url: 'https://example.org/hook',
+});
+it('accepts a signed delivery with any of the stored secrets, and refuses the rest', () => {
+	const body = JSON.stringify({
+		teamId: 123456,
+		listId: 2,
+		createdLead: [{ leadId: 456, updateTime: 1736935800000 }],
+	});
+	const many = 'whsec_' + Buffer.alloc(32, 1).toString('base64') + ' ' + secret;
+	expect(contract.verify(req(body, sign(body)), many)).toBe(true);
+	expect(contract.verify(req(body + ' ', sign(body)), many)).toBe(false);
+	expect(
+		contract.verify(req(body, sign(body, String(Number(now()) - 400))), many),
+	).toBe(false);
+	expect(
+		contract.verify(
+			req(body, sign(body)),
+			'whsec_' + Buffer.alloc(32, 1).toString('base64'),
+		),
+	).toBe(false);
+	expect(contract.eventName(req(body, sign(body)))).toBe('lead.changed');
+});
+// The documented payloads.
+it.each([
+	[
+		{ teamId: 1, listId: 4, alertId: 789 },
+		'listingAlert.changed',
+		[{ action: 'alertId', id: 789 }],
+	],
+	[
+		{
+			teamId: 1,
+			listId: 9,
+			createdNote: [{ noteId: 101, leadId: 456, agentId: 789 }],
+			updatedNote: { noteId: 102, leadId: 457 },
+		},
+		'note.changed',
+		[
+			{ action: 'createdNote', id: 101, leadId: 456, agentId: 789 },
+			{ action: 'updatedNote', id: 102, leadId: 457 },
+		],
+	],
+	[
+		{
+			teamId: 1,
+			listId: 6,
+			createdCall: [
+				{
+					callId: 101,
+					timelineId: 9876,
+					leadId: 456,
+					agentId: 789,
+					communicationType: 'MANUAL',
+				},
+			],
+		},
+		'call.created',
+		[{ action: 'createdCall', id: 101, timelineId: 9876, leadId: 456 }],
+	],
+	[
+		{
+			teamId: 1,
+			listId: 12,
+			updatedLeadstage: [
+				{
+					leadId: 456,
+					changeInfo: { oldstage: 'New Lead', newstage: 'Contacted' },
+				},
+			],
+		},
+		'lead.stageChanged',
+		[
+			{
+				action: 'updatedLeadstage',
+				leadId: 456,
+				oldStage: 'New Lead',
+				newStage: 'Contacted',
+			},
+		],
+	],
+	[
+		{
+			teamId: 1,
+			listId: 13,
+			updatedShowing: [
+				{
+					id: '987654321',
+					leadId: '563172647619608',
+					status: 'cancelled',
+					previousStatus: 'scheduled',
+				},
+			],
+		},
+		'showing.changed',
+		[
+			{
+				action: 'updatedShowing',
+				id: '987654321',
+				status: 'cancelled',
+				previousStatus: 'scheduled',
+			},
+		],
+	],
+])('delivers %j', async (payload, name, changes) => {
+	const after = jest.fn();
+	const [group, action] = name.split('.') as [string, string];
+	const app = createCorsair({
+		plugins: [
+			lofty({
+				webhookSecret: secret,
+				webhookHooks: { [group]: { [action]: { after } } },
+			}),
+		],
+	});
+	const body = JSON.stringify(payload);
+	const result = await processWebhook(app, sign(body), body);
+	expect(result.response).toMatchObject({ success: true });
+	expect(after.mock.calls[0]![1].data).toMatchObject({
+		deliveryId: 'msg_1',
+		teamId: 1,
+		changes,
+	});
+});
+it('leaves a ping without an event name', () => {
+	const body = '{"eventType":"ping","webhookId":123456}';
+	expect(contract.verify(req(body, sign(body)), secret)).toBe(true);
+	expect(contract.eventName(req(body, sign(body)))).toBeNull();
+});
+describe('setup', () => {
+	const key = JSON.stringify({ token: 'fixture' }),
+		target = 'https://example.org/hook';
+	const ask = { target, secret: '', resource: '' };
+	let store: { subscribeId: number; listId: number; callbackUrl: string }[],
+		next: number,
+		refuse: number | undefined;
+	const calls: string[] = [];
+	beforeEach(() => {
+		store = [
+			{
+				subscribeId: 1,
+				listId: 2,
+				callbackUrl: 'https://someone.example.com/',
+			},
+		];
+		next = 10;
+		refuse = undefined;
+		calls.length = 0;
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+			const path = new URL(String(url)).pathname;
+			calls.push(init!.method + ' ' + path);
+			if (init!.method === 'GET') return Response.json(store);
+			if (init!.method === 'DELETE') {
+				store = store.filter(
+					(h) => String(h.subscribeId) !== path.split('/').pop(),
+				);
+				return new Response(null);
+			}
+			const b = JSON.parse(String(init!.body));
+			if (b.listId === refuse)
+				return Response.json({ code: 200100, message: 'no' }, { status: 403 });
+			store.push({
+				subscribeId: next,
+				listId: b.listId,
+				callbackUrl: b.callbackUrl,
+			});
+			return Response.json({
+				subscribeId: next++,
+				teamId: 1,
+				listId: b.listId,
+				callbackUrl: b.callbackUrl,
+				secret,
+			});
+		});
+	});
+	afterEach(() => {
+		jest.restoreAllMocks();
+	});
+	it('subscribes to all 13 types once, keeps them on a repeat and removes only its own', async () => {
+		const made = await contract.subscribe!({ key }, ask);
+		expect(made.vendorId.split(',')).toHaveLength(13);
+		expect(made.secret!.split(' ')).toHaveLength(13);
+		calls.length = 0;
+		expect(
+			await contract.subscribe!({ key }, { ...ask, current: made }),
+		).toEqual({ vendorId: made.vendorId });
+		expect(calls).toEqual(['GET /v1.0/webhooks']);
+		await contract.unsubscribe!(
+			{ key },
+			{ vendorId: made.vendorId, resource: '' },
+		);
+		expect(store.map((h) => h.subscribeId)).toEqual([1]);
+	});
+	it('replaces what a failed try left, after the new set works', async () => {
+		store.push({ subscribeId: 2, listId: 3, callbackUrl: target });
+		await contract.subscribe!({ key }, ask);
+		expect(calls.at(-1)).toBe('DELETE /v1.0/webhook/2');
+		expect(store.some((h) => h.subscribeId === 1)).toBe(true);
+	});
+	it('names the missing permission and cleans up a half-made set', async () => {
+		refuse = 3;
+		await expect(contract.subscribe!({ key }, ask)).rejects.toMatchObject({
+			code: 'missing_scope',
+		});
+		expect(store.map((h) => h.subscribeId)).toEqual([1]);
+	});
+});

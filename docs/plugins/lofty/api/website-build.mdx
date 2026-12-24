@@ -1,0 +1,449 @@
+---
+title: "Lofty API: Website Build"
+sidebarTitle: "Website Build"
+description: "Lofty API reference for Website Build: 7 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## collectProfile
+
+`websiteBuild.collectProfile`
+
+Starts collecting the public profile of the agent for a website build. Follow it with websiteBuild.getStatus.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.websiteBuild.collectProfile({
+	body: { target: 'Smith' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  target?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getStatus
+
+`websiteBuild.getStatus`
+
+Without target: everything you may build a website for, as a list of BuildTarget - each existing website on a Full Website or Hyperlocal Website package (a build takes it down and replaces it), and new when a purchased package has no website yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteBuild.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | No | A target value from the build targets: site: for an existing website, new for the package without one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| null` | No | — |
+| `level` | `string \| null` | No | — |
+| `websitePackage` | `string \| null` | No | — |
+| `canBuild` | `boolean \| null` | No | — |
+| `existingSite` | `object \| null` | No | — |
+| `buildStatus` | `string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `site` | `object \| null` | No | — |
+| `nextAction` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="existingSite full type">
+
+```text
+{
+  siteId?: number | string | null,
+  domain?: string | null,
+  siteUrl?: string | null,
+  previewUrl?: string | null,
+  cmsEditUrl?: string | null,
+  comingSoon?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  step?: string | null,
+  status?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  fullName?: string | null,
+  company?: string | null,
+  logoUrl?: string | null,
+  bio?: string | null,
+  specialties?: string[] | null,
+  serviceAreas?: string[] | null,
+  testimonials?: {
+    reviewer?: string | null,
+    content?: string | null,
+    rating?: string | null
+  }[] | null,
+  notes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  siteId?: number | string | null,
+  domain?: string | null,
+  siteUrl?: string | null,
+  previewUrl?: string | null,
+  cmsEditUrl?: string | null,
+  comingSoon?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUpgrade
+
+`websiteBuild.getUpgrade`
+
+What you needs before the website can be changed - its content, its pages' SEO, its feature areas, or building one. status is ready when nothing is missing; upgrade when the website is on the Full Website package and can be upgraded; purchase when you has no package that can be changed here; not_offered when the Hyperlocal Website is not sold to your team; needs_permission when only the Edit Own Website permission is missing; use_other when this one cannot be changed but you holds the Hyperlocal Website on another website or package, listed in usable - nothing needs to be bought.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteBuild.getUpgrade({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | No | What was refused, as Build targets writes it: site: for a website, new for a package without a website. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `purchaseUrl` | `string \| null` | No | — |
+| `usable` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usable full type">
+
+```text
+{
+  target?: string | null,
+  siteId?: number | string | null,
+  domain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`websiteBuild.listTemplates`
+
+The website templates the target may be built with: Lofty's default templates and the team's own (custom). The three Hyperlocal-only templates are listed only for a Hyperlocal Website target. Returns a list of BuildTemplate.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteBuild.listTemplates({ target: 'Smith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | A target value from the build targets: site: for an existing website, new for the package without one. |
+| `style` | `string` | No | Only templates of this style, as named by a template's styles. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  templateId?: number | string | null,
+  name?: string | null,
+  templateValue?: string | null,
+  styles?: string[] | null,
+  thumbnail?: string | null,
+  custom?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## preview
+
+`websiteBuild.preview`
+
+Runs every check Start a build runs and starts nothing: the package (403004), the edit permission (403003), that a profile exists and that templateId is one of the target's templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteBuild.preview({ target: 'Smith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | A target value from the build targets: site: for an existing website, new for the package without one. |
+| `templateId` | `string \| number` | No | A templateId from Build templates; omit to let the build pick a template from the profile. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| null` | No | — |
+| `level` | `string \| null` | No | — |
+| `websitePackage` | `string \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `replacesSite` | `object \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  templateId?: number | string | null,
+  name?: string | null,
+  templateValue?: string | null,
+  styles?: string[] | null,
+  thumbnail?: string | null,
+  custom?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replacesSite full type">
+
+```text
+{
+  siteId?: number | string | null,
+  domain?: string | null,
+  siteUrl?: string | null,
+  previewUrl?: string | null,
+  cmsEditUrl?: string | null,
+  comingSoon?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  fullName?: string | null,
+  company?: string | null,
+  logoUrl?: string | null,
+  bio?: string | null,
+  specialties?: string[] | null,
+  serviceAreas?: string[] | null,
+  testimonials?: {
+    reviewer?: string | null,
+    content?: string | null,
+    rating?: string | null
+  }[] | null,
+  notes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`websiteBuild.start`
+
+Builds a new website from the profile. An existing website is taken down and replaced, so check websiteBuild.preview first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.websiteBuild.start({
+	body: { target: 'Smith' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  target?: string,
+  templateId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| null` | No | — |
+| `flowId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## updateProfile
+
+`websiteBuild.updateProfile`
+
+Changes the profile used for a website build. For a company owner, the company name and logo in the CRM change too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.websiteBuild.updateProfile({
+	body: { target: 'Smith' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  target?: string,
+  fullName?: string,
+  company?: string,
+  bio?: string,
+  specialties?: string[],
+  serviceAreas?: string[],
+  testimonials?: {
+    reviewer?: string,
+    content?: string,
+    rating?: string
+  }[],
+  logoUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fullName` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `logoUrl` | `string \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `specialties` | `string[] \| null` | No | — |
+| `serviceAreas` | `string[] \| null` | No | — |
+| `testimonials` | `object[] \| null` | No | — |
+| `notes` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="testimonials full type">
+
+```text
+{
+  reviewer?: string | null,
+  content?: string | null,
+  rating?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

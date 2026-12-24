@@ -1,0 +1,88 @@
+---
+title: "Lofty API: Mass Actions"
+sidebarTitle: "Mass Actions"
+description: "Lofty API reference for Mass Actions: 2 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`massActions.create`
+
+Sends a text or email, or changes tags or the stage, for up to 5,000 leads at once. It runs in the background and can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.massActions.create({
+	body: {
+		type: 'sms',
+		leadIds: [1201],
+		params: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: sms | email | tag | pipeline,
+  leadIds: (string | number)[],
+  params: Record<string, Record<string, any>>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planId` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`massActions.get`
+
+Returns a mass action plan's current status and task counts (done/in progress/paused/timeout/failed). Only returns a plan created by you.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.massActions.get({ planId: 83920145 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planId` | `string \| number` | Yes | ID of the plan, from the create response. |
+| `showParams` | `boolean` | No | Include the plan's original params/filter in the response. |
+
+
+
+**Output:** `string`
+
+
+---
+
