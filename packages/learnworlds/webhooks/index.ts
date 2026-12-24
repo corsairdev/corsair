@@ -95,20 +95,21 @@ const incoming = z.object({
 		new_plan: linked,
 	}),
 });
+const optionalId = ref.nullish();
 const normalized = z.object({
 	kind: z.enum(Object.keys(events) as Event[]),
 	schoolId: ref,
-	userId: maybeId,
-	courseId: maybeId,
-	paymentId: maybeId,
-	transactionId: maybeId,
-	certificateId: maybeId,
-	programId: maybeId,
-	subscriptionId: maybeId,
-	productId: maybeId,
+	userId: optionalId,
+	courseId: optionalId,
+	paymentId: optionalId,
+	transactionId: optionalId,
+	certificateId: optionalId,
+	programId: optionalId,
+	subscriptionId: optionalId,
+	productId: optionalId,
 	productType: z.string().nullish(),
-	planId: maybeId,
-	newPlanId: maybeId,
+	planId: optionalId,
+	newPlanId: optionalId,
 });
 
 type Payload = z.output<typeof normalized>;
