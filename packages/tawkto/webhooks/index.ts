@@ -313,7 +313,7 @@ export const webhookContract: PluginWebhookContract = {
 				await send(ctx.key, 'webhooks.update', {
 					hookId: kept.hookId,
 					propertyId,
-					config: { events: wanted, enabled: true },
+					config: { url: target, events: wanted, enabled: true },
 				});
 			if (!kept) {
 				const made = z.object({ data: z.object({ hookId: z.string() }) }).parse(

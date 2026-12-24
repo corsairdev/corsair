@@ -15,6 +15,8 @@ export type Route = {
 	type?: string;
 	/** Response format when it isn't JSON. */
 	accept?: string;
+	/** The operation reads or saves addresses that can carry a key. */
+	mask?: true;
 	/** The whole request body is the input field "body". */
 	whole?: true;
 	/** Body values this operation always sends. */
@@ -111,6 +113,48 @@ const statuses: Record<string, number> = {
 	service_unavailable: 503,
 };
 
+// The query and the sign-in part of an address can hold a key.
+const hidden = '***';
+
+function maskAddress(address: string) {
+	if (!/^https?:\/\//i.test(address)) return address;
+	return address.replace(/^([^/]*\/\/)[^/?#]*@/, '$1' + hidden + '@').replace(
+		/\?[^#]*/,
+		(query) =>
+			'?' +
+			query
+				.slice(1)
+				.split('&')
+				.map((part) =>
+					part.includes('=') ? part.split('=', 1)[0] + '=' + hidden : hidden,
+				)
+				.join('&'),
+	);
+}
+
+function maskAddresses(on: true | undefined, data: unknown): unknown {
+	if (!on) return data;
+	if (typeof data === 'string') return maskAddress(data);
+	if (Array.isArray(data)) return data.map((item) => maskAddresses(on, item));
+	if (!isRecord(data)) return data;
+	return Object.fromEntries(
+		Object.entries(data).map(([name, value]) => [
+			name,
+			maskAddresses(on, value),
+		]),
+	);
+}
+
+// A refusal can come with HTTP 200.
+const failed = (data: unknown) =>
+	isRecord(data) &&
+	(data.success === false ||
+		[data.error, data.errors].some((value) =>
+			typeof value === 'object' && value !== null
+				? Object.keys(value).length > 0
+				: Boolean(value),
+		));
+
 function segment(name: string, value: unknown) {
 	const text =
 		typeof value === 'string' || typeof value === 'number' ? String(value) : '';
@@ -131,6 +175,12 @@ export async function send(
 	args: Args,
 ): Promise<unknown> {
 	const route: Route = routes[id];
+	if (route.mask && /https?:\/\/[^\s"]*\*\*\*/i.test(JSON.stringify(args)))
+		throw new Error(
+			'tawk.to ' +
+				id +
+				': an address still has hidden parts (***). Give the whole address.',
+		);
 	const auth = JSON.parse(resolved) as Auth;
 	const rest: Args = { ...args };
 	const take = (name: string) => {
@@ -158,7 +208,10 @@ export async function send(
 		headers['Content-Type'] = route.type;
 		body = JSON.stringify(route.whole ? args.body : fields);
 	}
-	return deliver(id, url, { method: route.method, headers, body });
+	return maskAddresses(
+		route.mask,
+		await deliver(id, url, { method: route.method, headers, body }),
+	);
 }
 
 /** Sends one prepared request and turns every failure into an error a person can act on. */
@@ -226,6 +279,7 @@ export async function deliver(
 			errorCode(data),
 			retryAfter(response),
 		);
+	if (failed(data)) throw refuse(400, errorCode(data));
 	if (data === undefined)
 		throw new Error(
 			route.riskLevel === 'read'
@@ -265,7 +319,10 @@ export function readWebhooks(resolved: string, propertyId: string) {
 /** tawk.to takes an image in two steps: a short-lived address, then the file itself. */
 async function uploadImage(auth: Auth, input: FileInput, target: Args) {
 	const id = 'contacts.uploadImage';
-	const { file } = await resolveFileInput(input, { maxBytes: 1024 * 1024 });
+	const { file } = await resolveFileInput(input, {
+		maxBytes: 1024 * 1024,
+		httpsOnly: true,
+	});
 	const token = await deliver(
 		id,
 		new URL('https://api.tawk.to/v1/contact.upload-token'),

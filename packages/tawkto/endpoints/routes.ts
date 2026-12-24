@@ -887,6 +887,7 @@ export const routes = {
 			"Send a property's events to an HTTPS address. tawk.to signs them with a secret shown in its dashboard.",
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 	},
 	'webhooks.remove': {
 		method: 'POST',
@@ -894,13 +895,16 @@ export const routes = {
 		description: 'Delete a webhook. Its address stops getting events.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 	},
 	'webhooks.get': {
 		method: 'POST',
 		path: '/v1/webhooks.get',
-		description: 'Read one webhook without its signing secret.',
+		description:
+			'Read one webhook without its signing secret. Keys in an address show as ***.',
 		riskLevel: 'read',
 		type: 'application/json',
+		mask: true,
 		fixed: {
 			fields: {
 				hookId: true,
@@ -917,9 +921,11 @@ export const routes = {
 	'webhooks.list': {
 		method: 'POST',
 		path: '/v1/webhooks.list',
-		description: "List a property's webhooks without their signing secrets.",
+		description:
+			"List a property's webhooks without their signing secrets. Keys in an address show as ***.",
 		riskLevel: 'read',
 		type: 'application/json',
+		mask: true,
 		fixed: {
 			fields: {
 				hookId: true,
@@ -940,6 +946,7 @@ export const routes = {
 			'Change where a webhook sends events, which ones, or whether it is on.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 	},
 	'metrics.chats': {
 		method: 'POST',

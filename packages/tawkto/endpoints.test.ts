@@ -195,6 +195,60 @@ it('says a change was accepted when only its reply is unreadable', async () => {
 	}
 });
 
+it('takes a refusal that comes with HTTP 200 as a refusal', async () => {
+	for (const { id, args } of [reading, changing]) {
+		mock.mockResolvedValueOnce(
+			Response.json({
+				...{
+					ok: false,
+					error: 'forbidden',
+					message: 'insufficient_scope',
+					detail: 'private',
+				},
+				success: false,
+			}),
+		);
+		const refused = call(id, args);
+		await expect(refused).rejects.toThrow(
+			/was not accepted|not allowed|refused/,
+		);
+		await expect(refused).rejects.not.toThrow('private');
+	}
+});
+
+it('hides keys in saved addresses and never saves a hidden one', async () => {
+	const address = 'https://user:pass@example.com/hook?token=private&other#part';
+	mock.mockResolvedValueOnce(
+		Response.json({
+			ok: true,
+			data: { hooks: [{ hookId: 'h1', url: address }] },
+		}),
+	);
+	const reply = JSON.stringify(
+		await call(
+			'webhooks.list',
+			wire.find((c) => c.id === 'webhooks.list')!.args,
+		),
+	);
+	expect(reply).toContain('https://***@example.com/hook?token=***&***#part');
+	expect(reply).not.toMatch(/private|pass|other/);
+	mock.mockReset();
+	const kept = {
+		...wire.find((c) => c.id === 'webhooks.create')!.args,
+		url: 'https://example.com/a?token=***',
+	};
+	await expect(call('webhooks.create', kept)).rejects.toThrow('whole address');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('refuses a day that does not exist', async () => {
+	const { args } = wire.find((c) => c.id === 'chats.list')!;
+	await expect(
+		call('chats.list', { ...args, startDate: '2027-02-30' }),
+	).rejects.toThrow('startDate');
+	expect(mock).not.toHaveBeenCalled();
+});
+
 it('refuses an empty object where the vendor always sends a result', async () => {
 	mock.mockResolvedValueOnce(Response.json({ ok: true }));
 	await expect(
