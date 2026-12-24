@@ -266,6 +266,7 @@ export const BaseProviders = [
 	'chaser',
 	'chatbotkit',
 	'chatfai',
+	'chatwoot',
 	'chatwork',
 	'checkly',
 	'checkoutcom',
@@ -1998,6 +1999,7 @@ export const ProviderDisplayNames = {
 	chaser: 'Chaser',
 	chatbotkit: 'ChatBotKit',
 	chatfai: 'ChatFAI',
+	chatwoot: 'Chatwoot',
 	chatwork: 'Chatwork',
 	checkly: 'Checkly',
 	checkoutcom: 'Checkout.com',
@@ -3737,6 +3739,7 @@ export type AllProviders =
 	| 'chaser'
 	| 'chatbotkit'
 	| 'chatfai'
+	| 'chatwoot'
 	| 'chatwork'
 	| 'checkly'
 	| 'checkoutcom'
