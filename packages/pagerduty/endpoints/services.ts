@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { makePagerdutyRequest } from '../client';
+import { makePagerdutyRequest, recordId } from '../client';
 import type { PagerdutyEndpoints } from '../index';
 import {
 	PagerdutyEndpointInputSchemas,
@@ -37,16 +37,12 @@ export const list: PagerdutyEndpoints['servicesList'] = async (ctx, args) => {
 export const get: PagerdutyEndpoints['servicesGet'] = async (ctx, args) => {
 	const input = PagerdutyEndpointInputSchemas.servicesGet.parse(args);
 	const result = PagerdutyEndpointOutputSchemas.servicesGet.parse(
-		await makePagerdutyRequest(
-			`services/${encodeURIComponent(input.id)}`,
-			ctx.key,
-			{
-				authType: ctx.options.authType,
-				query: {
-					...(input.include && { 'include[]': input.include }),
-				},
+		await makePagerdutyRequest(`services/${recordId(input.id)}`, ctx.key, {
+			authType: ctx.options.authType,
+			query: {
+				...(input.include && { 'include[]': input.include }),
 			},
-		),
+		}),
 	);
 
 	await logEventFromContext(

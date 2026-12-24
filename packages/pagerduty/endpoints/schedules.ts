@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { makePagerdutyRequest } from '../client';
+import { makePagerdutyRequest, recordId } from '../client';
 import type { PagerdutyEndpoints } from '../index';
 import {
 	PagerdutyEndpointInputSchemas,
@@ -38,20 +38,16 @@ export const list: PagerdutyEndpoints['schedulesList'] = async (ctx, args) => {
 export const get: PagerdutyEndpoints['schedulesGet'] = async (ctx, args) => {
 	const input = PagerdutyEndpointInputSchemas.schedulesGet.parse(args);
 	const result = PagerdutyEndpointOutputSchemas.schedulesGet.parse(
-		await makePagerdutyRequest(
-			`schedules/${encodeURIComponent(input.id)}`,
-			ctx.key,
-			{
-				authType: ctx.options.authType,
-				query: {
-					time_zone: input.time_zone,
-					since: input.since,
-					until: input.until,
-					overflow: input.overflow,
-					include_next_oncall_for_user: input.include_next_oncall_for_user,
-				},
+		await makePagerdutyRequest(`schedules/${recordId(input.id)}`, ctx.key, {
+			authType: ctx.options.authType,
+			query: {
+				time_zone: input.time_zone,
+				since: input.since,
+				until: input.until,
+				overflow: input.overflow,
+				include_next_oncall_for_user: input.include_next_oncall_for_user,
 			},
-		),
+		}),
 	);
 
 	await logEventFromContext(
@@ -70,7 +66,7 @@ export const listUsers: PagerdutyEndpoints['schedulesListUsers'] = async (
 	const input = PagerdutyEndpointInputSchemas.schedulesListUsers.parse(args);
 	const result = PagerdutyEndpointOutputSchemas.schedulesListUsers.parse(
 		await makePagerdutyRequest(
-			`schedules/${encodeURIComponent(input.id)}/users`,
+			`schedules/${recordId(input.id)}/users`,
 			ctx.key,
 			{
 				authType: ctx.options.authType,

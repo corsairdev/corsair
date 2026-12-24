@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { makePagerdutyRequest } from '../client';
+import { makePagerdutyRequest, recordId } from '../client';
 import type { PagerdutyEndpoints } from '../index';
 import type { PagerdutyEndpointOutputs } from './types';
 
@@ -9,7 +9,7 @@ export const create: PagerdutyEndpoints['incidentNotesCreate'] = async (
 ) => {
 	const result = await makePagerdutyRequest<
 		PagerdutyEndpointOutputs['incidentNotesCreate']
-	>(`incidents/${input.incident_id}/notes`, ctx.key, {
+	>(`incidents/${recordId(input.incident_id)}/notes`, ctx.key, {
 		authType: ctx.options.authType,
 		method: 'POST',
 		from: input.from,
@@ -35,7 +35,7 @@ export const list: PagerdutyEndpoints['incidentNotesList'] = async (
 ) => {
 	const result = await makePagerdutyRequest<
 		PagerdutyEndpointOutputs['incidentNotesList']
-	>(`incidents/${input.incident_id}/notes`, ctx.key, {
+	>(`incidents/${recordId(input.incident_id)}/notes`, ctx.key, {
 		authType: ctx.options.authType,
 		query: {
 			limit: input.limit,
