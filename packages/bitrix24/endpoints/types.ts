@@ -362,31 +362,41 @@ export const bitrix24EndpointInputSchemas = {
 			.catchall(value),
 		idempotencyKey: retryKey,
 	}),
-	'todos.create': z.strictObject({
-		entity: z
-			.enum([
-				'company',
-				'contact',
-				'contractorcompany',
-				'contractorcontact',
-				'deal',
-				'documentcontact',
-				'lead',
-				'smartinvoice',
-			])
-			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
-		fields: z
-			.looseObject({
-				ownerId: identifier,
-				deadlineTime: z.string(),
-				subject: z.string().nullish(),
-				description: z.string().nullish(),
-				isImportant: z.boolean().nullish(),
-				pingOffsets: z.array(value).nullish(),
-			})
-			.catchall(value),
-		idempotencyKey: retryKey,
-	}),
+	'todos.create': z
+		.strictObject({
+			entity: z
+				.enum([
+					'company',
+					'contact',
+					'contractorcompany',
+					'contractorcontact',
+					'deal',
+					'documentcontact',
+					'lead',
+					'smartinvoice',
+				])
+				.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
+			fields: z
+				.looseObject({
+					ownerId: identifier,
+					deadlineTime: z.string(),
+					subject: z.string().nullish(),
+					description: z.string().nullish(),
+					isImportant: z.boolean().nullish(),
+					pingOffsets: z.array(value).nullish(),
+				})
+				.catchall(value),
+			idempotencyKey: retryKey,
+		})
+		.refine(
+			(v) =>
+				(v.fields as { calendar?: { attendeesId?: unknown } | null }).calendar
+					?.attendeesId === undefined,
+			{
+				message: 'Use events.createWithAttendees to invite people',
+				path: ['fields', 'calendar', 'attendeesId'],
+			},
+		),
 	'todos.get': z.strictObject({
 		entity: z
 			.enum([
@@ -421,24 +431,34 @@ export const bitrix24EndpointInputSchemas = {
 		order: map.optional(),
 		pagination: page.optional(),
 	}),
-	'todos.update': z.strictObject({
-		entity: z
-			.enum([
-				'company',
-				'contact',
-				'contractorcompany',
-				'contractorcontact',
-				'deal',
-				'documentcontact',
-				'lead',
-				'smartinvoice',
-			])
-			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
-		id: identifier,
-		fields: map,
-		select: z.array(value).optional(),
-		idempotencyKey: retryKey,
-	}),
+	'todos.update': z
+		.strictObject({
+			entity: z
+				.enum([
+					'company',
+					'contact',
+					'contractorcompany',
+					'contractorcontact',
+					'deal',
+					'documentcontact',
+					'lead',
+					'smartinvoice',
+				])
+				.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
+			id: identifier,
+			fields: map,
+			select: z.array(value).optional(),
+			idempotencyKey: retryKey,
+		})
+		.refine(
+			(v) =>
+				(v.fields as { calendar?: { attendeesId?: unknown } | null }).calendar
+					?.attendeesId === undefined,
+			{
+				message: 'Use events.createWithAttendees to invite people',
+				path: ['fields', 'calendar', 'attendeesId'],
+			},
+		),
 	'addresses.list': z.strictObject({
 		select: z.array(value).optional(),
 		filter: z.array(value).optional(),
@@ -949,44 +969,61 @@ export const bitrix24EndpointInputSchemas = {
 		userFieldsSync: z.string().optional(),
 		idempotencyKey: retryKey,
 	}),
-	'items.addFieldValue': z.strictObject({
-		entity: z
-			.enum([
-				'company',
-				'contact',
-				'contractorcompany',
-				'contractorcontact',
-				'deal',
-				'documentcontact',
-				'lead',
-				'mycompany',
-				'quote',
-				'smartinvoice',
-			])
-			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
-		id: identifier,
-		fieldName: z.string(),
-		value: value,
-		idempotencyKey: retryKey,
-	}),
-	'items.create': z.strictObject({
-		entity: z
-			.enum([
-				'company',
-				'contact',
-				'contractorcompany',
-				'contractorcontact',
-				'deal',
-				'documentcontact',
-				'lead',
-				'mycompany',
-				'quote',
-				'smartinvoice',
-			])
-			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
-		fields: crmFields,
-		idempotencyKey: retryKey,
-	}),
+	'items.addFieldValue': z
+		.strictObject({
+			entity: z
+				.enum([
+					'company',
+					'contact',
+					'contractorcompany',
+					'contractorcontact',
+					'deal',
+					'documentcontact',
+					'lead',
+					'mycompany',
+					'quote',
+					'smartinvoice',
+				])
+				.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
+			id: identifier,
+			fieldName: z.string(),
+			value: value,
+			idempotencyKey: retryKey,
+		})
+		.refine((v) => v.fieldName !== 'observersId', {
+			message: 'Use items.share to add observers',
+			path: ['fieldName'],
+		}),
+	'items.create': z
+		.strictObject({
+			entity: z
+				.enum([
+					'company',
+					'contact',
+					'contractorcompany',
+					'contractorcontact',
+					'deal',
+					'documentcontact',
+					'lead',
+					'mycompany',
+					'quote',
+					'smartinvoice',
+				])
+				.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
+			fields: crmFields,
+			idempotencyKey: retryKey,
+		})
+		.refine(
+			(v) =>
+				!['opened', 'observersId'].some((k) =>
+					Object.hasOwn(v.fields ?? {}, k),
+				),
+			{
+				message:
+					'opened and observersId change who can see the record. Use items.share',
+				path: ['fields'],
+			},
+		),
 	'items.count': z.strictObject({
 		entity: z
 			.enum([
@@ -1005,25 +1042,37 @@ export const bitrix24EndpointInputSchemas = {
 		select: map,
 		filter: z.array(value).optional(),
 	}),
-	'items.copy': z.strictObject({
-		entity: z
-			.enum([
-				'company',
-				'contact',
-				'contractorcompany',
-				'contractorcontact',
-				'deal',
-				'documentcontact',
-				'lead',
-				'mycompany',
-				'quote',
-				'smartinvoice',
-			])
-			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
-		id: identifier,
-		fields: crmFields.optional(),
-		idempotencyKey: retryKey,
-	}),
+	'items.copy': z
+		.strictObject({
+			entity: z
+				.enum([
+					'company',
+					'contact',
+					'contractorcompany',
+					'contractorcontact',
+					'deal',
+					'documentcontact',
+					'lead',
+					'mycompany',
+					'quote',
+					'smartinvoice',
+				])
+				.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
+			id: identifier,
+			fields: crmFields.optional(),
+			idempotencyKey: retryKey,
+		})
+		.refine(
+			(v) =>
+				!['opened', 'observersId'].some((k) =>
+					Object.hasOwn(v.fields ?? {}, k),
+				),
+			{
+				message:
+					'opened and observersId change who can see the record. Use items.share',
+				path: ['fields'],
+			},
+		),
 	'items.deleteFieldValue': z.strictObject({
 		entity: z
 			.enum([
@@ -1151,25 +1200,37 @@ export const bitrix24EndpointInputSchemas = {
 		contactId: identifier,
 		idempotencyKey: retryKey,
 	}),
-	'items.update': z.strictObject({
-		entity: z
-			.enum([
-				'company',
-				'contact',
-				'contractorcompany',
-				'contractorcontact',
-				'deal',
-				'documentcontact',
-				'lead',
-				'mycompany',
-				'quote',
-				'smartinvoice',
-			])
-			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
-		id: identifier,
-		fields: crmFields,
-		idempotencyKey: retryKey,
-	}),
+	'items.update': z
+		.strictObject({
+			entity: z
+				.enum([
+					'company',
+					'contact',
+					'contractorcompany',
+					'contractorcontact',
+					'deal',
+					'documentcontact',
+					'lead',
+					'mycompany',
+					'quote',
+					'smartinvoice',
+				])
+				.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
+			id: identifier,
+			fields: crmFields,
+			idempotencyKey: retryKey,
+		})
+		.refine(
+			(v) =>
+				!['opened', 'observersId'].some((k) =>
+					Object.hasOwn(v.fields ?? {}, k),
+				),
+			{
+				message:
+					'opened and observersId change who can see the record. Use items.share',
+				path: ['fields'],
+			},
+		),
 	'leads.convert': z.strictObject({
 		id: identifier,
 		entityTypeIds: z.array(value).optional(),
@@ -1567,10 +1628,13 @@ export const bitrix24EndpointInputSchemas = {
 		value: value,
 		idempotencyKey: retryKey,
 	}),
-	'smartProcesses.create': z.strictObject({
-		fields: map,
-		idempotencyKey: retryKey,
-	}),
+	'smartProcesses.create': z
+		.strictObject({ fields: map, idempotencyKey: retryKey })
+		.refine((v) => !v.fields.isSetOpenPermissions, {
+			message:
+				'isSetOpenPermissions opens new pipelines to everyone. Use smartProcesses.update',
+			path: ['fields', 'isSetOpenPermissions'],
+		}),
 	'smartProcesses.delete': z.strictObject({
 		entityTypeId: identifier,
 		idempotencyKey: retryKey,
@@ -2252,11 +2316,7 @@ export const bitrix24EndpointInputSchemas = {
 		FILTER: map.optional(),
 		start: identifier.optional(),
 	}),
-	'folders.create': z.strictObject({
-		id: identifier,
-		data: map,
-		rights: z.array(value).optional(),
-	}),
+	'folders.create': z.strictObject({ id: identifier, data: map }),
 	'folders.copyTo': z.strictObject({
 		id: identifier,
 		targetFolderId: identifier,
@@ -2282,11 +2342,7 @@ export const bitrix24EndpointInputSchemas = {
 		taskName: z.string(),
 	}),
 	'folders.listAccessLevels': z.strictObject({}),
-	'folders.createInStorage': z.strictObject({
-		id: identifier,
-		data: map,
-		rights: z.array(value).optional(),
-	}),
+	'folders.createInStorage': z.strictObject({ id: identifier, data: map }),
 	'storage.listChildren': z.strictObject({
 		id: identifier,
 		filter: map.optional(),
@@ -2897,6 +2953,38 @@ export const bitrix24EndpointInputSchemas = {
 			message: 'Give a section, or leave auto_detect_section out',
 			path: ['section'],
 		}),
+	'items.share': z.strictObject({
+		entity: z
+			.enum([
+				'company',
+				'contact',
+				'contractorcompany',
+				'contractorcontact',
+				'deal',
+				'documentcontact',
+				'lead',
+				'mycompany',
+				'quote',
+				'smartinvoice',
+			])
+			.or(z.string().regex(/^smartprocess[1-9]\d*$/)),
+		id: identifier,
+		fields: z
+			.strictObject({
+				opened: z
+					.boolean()
+					.optional()
+					.describe('true makes the record available to all users'),
+				observersId: z
+					.array(identifier)
+					.optional()
+					.describe('Every observer. Ones you leave out are removed'),
+			})
+			.refine((v) => Object.keys(v).length > 0, {
+				message: 'Give opened or observersId',
+			}),
+		idempotencyKey: retryKey,
+	}),
 } as const;
 export const bitrix24EndpointOutputSchemas = {
 	'users.profile': z.looseObject({
@@ -4927,6 +5015,11 @@ export const bitrix24EndpointOutputSchemas = {
 	}),
 	'events.createWithAttendees': z.looseObject({
 		result: identifier,
+		next: identifier.nullish(),
+		total: identifier.nullish(),
+	}),
+	'items.share': z.looseObject({
+		result: z.looseObject({ result: value }),
 		next: identifier.nullish(),
 		total: identifier.nullish(),
 	}),

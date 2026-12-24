@@ -99,7 +99,14 @@ function explain(code: string, http: number, ok: boolean) {
 			reason:
 				'The sign-in or inbound webhook is no longer valid. Connect Bitrix24 again.',
 		};
-	if (/^QUERY_LIMIT_EXCEEDED$|LIMITER_QUERYTIMELIMIT/.test(code))
+	// A database query was cancelled inside a method that was already running.
+	if (/LIMITER_QUERYTIMELIMIT/.test(code))
+		return {
+			status: 429,
+			reason:
+				'Bitrix24 stopped this call because it took too long. Ask for less at once, then try again.',
+		};
+	if (code === 'QUERY_LIMIT_EXCEEDED')
 		return {
 			status: 429,
 			reason:
@@ -176,10 +183,29 @@ async function call(
 				...extra,
 			},
 			body: JSON.stringify(token ? { ...fields, auth: token } : fields),
-			redirect: 'error',
+			redirect: 'manual',
 			signal: AbortSignal.timeout(fields.fileContent ? 180000 : 60000),
 		},
 	);
+	// An administrator changed the address or connected a domain. The credential is not sent on to the new one.
+	if (res.status >= 300 && res.status < 400) {
+		await res.body?.cancel();
+		throw new ApiError(
+			{ method: 'POST', url: id },
+			{
+				status: res.status,
+				ok: false,
+				statusText: 'Moved',
+				url: id,
+				body: undefined,
+			},
+			'Bitrix24 ' +
+				id +
+				' (' +
+				res.status +
+				'). The address of this Bitrix24 account has changed. Connect it again with the current address.',
+		);
+	}
 	const text = await read(res)
 		.then((b) => b.toString('utf8'))
 		.catch((e: Error) => {
@@ -207,7 +233,9 @@ async function call(
 	const unclear =
 		status >= 500 ||
 		status === 408 ||
-		/INTERNAL|TIMEOUT|UNAVAILABLE|UNEXPECTED|UNKNOWN_ERROR/.test(code);
+		/INTERNAL|TIMEOUT|UNAVAILABLE|UNEXPECTED|UNKNOWN_ERROR|LIMITER_QUERYTIMELIMIT/.test(
+			code,
+		);
 	throw new ApiError(
 		{ method: 'POST', url: id },
 		{

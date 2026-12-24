@@ -38,7 +38,7 @@ pnpm add @corsair-dev/bitrix24
 | `calendarResources.create` | `bitrix24.api.calendarResources.create` | `write` | Adds a resource, something that clients book, such as a car or a specialist's office. The method only creates the resource. To let clients book it, select the resource in the settings of the CRM field of type resourcebooking in the lead or deal detail form. |
 | `calendarResources.delete` | `bitrix24.api.calendarResources.delete` | `destructive` | Deletes a resource together with all its bookings. A deleted resource and its bookings cannot be restored. |
 | `calendarResources.list` | `bitrix24.api.calendarResources.list` | `read` | Retrieves a list of all resources in Bitrix24. Resources deleted with calendarResources.delete are not included in the list. The method has no filtering, sorting, or pagination: it returns all resources in a single response and ignores the start parameter. |
-| `calendarResources.update` | `bitrix24.api.calendarResources.update` | `write` | Changes the resource name. |
+| `calendarResources.update` | `bitrix24.api.calendarResources.update` | `destructive` | Changes the resource name. Every call also resets who has access: all employees can then edit the resource. |
 | `calendars.create` | `bitrix24.api.calendars.create` | `destructive` | Adds a new calendar. The method does not check whether the user from ownerId exists or whether the caller has rights to their calendar. The access setting shares the calendar with other people. |
 | `calendars.delete` | `bitrix24.api.calendars.delete` | `destructive` | Deletes a calendar along with all its events. A deleted calendar and its events cannot be restored. |
 | `calendars.list` | `bitrix24.api.calendars.list` | `read` | Retrieves a list of calendars of the specified type and owner to which the user has the right to view event time. The method has no pagination. |
@@ -79,7 +79,7 @@ pnpm add @corsair-dev/bitrix24
 | `chatUsers.delete` | `bitrix24.api.chatUsers.delete` | `destructive` | Excludes a participant from the chat. This removes data. |
 | `chatUsers.list` | `bitrix24.api.chatUsers.list` | `read` | Returns a list of chat participant IDs. |
 | `checklistItems.complete` | `bitrix24.api.checklistItems.complete` | `write` | Marks a checklist item as completed. The system sets the IS_COMPLETE field to Y and fills in the TOGGLED_BY and TOGGLED_DATE fields — who changed the item status and when. A repeated call for an already completed item does not change the data. |
-| `checklistItems.create` | `bitrix24.api.checklistItems.create` | `write` | Adds a new checklist item to a task. You can check permissions for adding an item using checklistItems.isActionAllowed. |
+| `checklistItems.create` | `bitrix24.api.checklistItems.create` | `write` | Adds a new checklist item to a task. You can check permissions for adding an item using checklistItems.isActionAllowed. People in MEMBERS are added to the task as participants or observers. |
 | `checklistItems.delete` | `bitrix24.api.checklistItems.delete` | `destructive` | Removes a checklist item together with all its subitems. If you delete the root item with PARENT_ID = 0, the entire checklist is deleted. |
 | `checklistItems.deleteAll` | `bitrix24.api.checklistItems.deleteAll` | `destructive` | Deletes all checklists of a task together with all their items, item participants, and files. |
 | `checklistItems.get` | `bitrix24.api.checklistItems.get` | `read` | Retrieves the description of a checklist item by its identifier. |
@@ -87,7 +87,7 @@ pnpm add @corsair-dev/bitrix24
 | `checklistItems.list` | `bitrix24.api.checklistItems.list` | `read` | Retrieves a list of checklist items in a task. Items of all checklists and nesting levels are returned as a single flat list without pagination: the start parameter is ignored, and the response has no next or total fields. |
 | `checklistItems.moveAfter` | `bitrix24.api.checklistItems.moveAfter` | `write` | Moves the checklist item ITEMID to a position after the item AFTERITEMID. Both items must belong to the same task TASKID. The items can be in different sublists, but after the move, ITEMID will receive the same PARENT_ID as AFTERITEMID. |
 | `checklistItems.renew` | `bitrix24.api.checklistItems.renew` | `write` | Marks a completed checklist item as incomplete. The system sets the IS_COMPLETE field to N and fills in the TOGGLED_BY and TOGGLED_DATE fields — who changed the item status and when. A repeated call for an already incomplete item does not change the data. |
-| `checklistItems.update` | `bitrix24.api.checklistItems.update` | `write` | Modifies an existing checklist item. You can check the permissions to modify the item using checklistItems.isActionAllowed. |
+| `checklistItems.update` | `bitrix24.api.checklistItems.update` | `write` | Modifies an existing checklist item. You can check the permissions to modify the item using checklistItems.isActionAllowed. People in MEMBERS are added to the task as participants or observers. |
 | `childTemplates.create` | `bitrix24.api.childTemplates.create` | `write` | Links templates to a parent template as child templates. |
 | `childTemplates.delete` | `bitrix24.api.childTemplates.delete` | `write` | Unlinks templates from their parent templates; the templates themselves are not deleted. |
 | `childTemplates.getIds` | `bitrix24.api.childTemplates.getIds` | `read` | Returns the identifiers of child templates for each passed template. |
@@ -163,8 +163,8 @@ pnpm add @corsair-dev/bitrix24
 | `files.uploadVersion` | `bitrix24.api.files.uploadVersion` | `write` | Uploads a new version of a file. Earlier versions stay in the history. |
 | `fileVersions.get` | `bitrix24.api.fileVersions.get` | `read` | Returns the version of a file. |
 | `folders.copyTo` | `bitrix24.api.folders.copyTo` | `write` | Copies a folder and its contents to the specified folder. Nested files and folders without read or download permission are skipped along with their contents; the rest are copied. The response does not report skipped objects. The response contains only the new root folder object of the copy. |
-| `folders.create` | `bitrix24.api.folders.create` | `write` | Creates a subfolder. |
-| `folders.createInStorage` | `bitrix24.api.folders.createInStorage` | `write` | Creates a folder in the root of the storage. |
+| `folders.create` | `bitrix24.api.folders.create` | `write` | Creates a subfolder. It takes the access of the folder it is in. Use folders.shareToUser to give someone access. |
+| `folders.createInStorage` | `bitrix24.api.folders.createInStorage` | `write` | Creates a folder in the root of the storage. It takes the access of the folder it is in. Use folders.shareToUser to give someone access. |
 | `folders.delete` | `bitrix24.api.folders.delete` | `destructive` | Permanently deletes a folder and all its contents. If you want to move the folder to the trash, use folders.trash. |
 | `folders.get` | `bitrix24.api.folders.get` | `read` | Returns data about a folder. |
 | `folders.listAccessLevels` | `bitrix24.api.folders.listAccessLevels` | `read` | Returns a list of available access levels. Use the obtained access level identifiers to set permissions on files during their upload. |
@@ -177,15 +177,16 @@ pnpm add @corsair-dev/bitrix24
 | `history.list` | `bitrix24.api.history.list` | `read` | Returns records about changes to the fields of CRM items — the same records as on the "History" tab of the item card. |
 | `itemActivities.list` | `bitrix24.api.itemActivities.list` | `read` | Returns activities bound to a single CRM item. The list includes activities with any binding to the item, and each activity is returned with all its bindings. Document and call list activities are not included in the list. |
 | `items.addFieldValue` | `bitrix24.api.items.addFieldValue` | `write` | Adds a single value to a multiple field of a CRM item and keeps the values already in the field. The items.update writes a multiple field as a whole: to add a value, you need to pass the entire new list. |
-| `items.copy` | `bitrix24.api.items.copy` | `write` | Creates a copy of a CRM item and returns the ID of the copy. CRM automation rules can run. |
+| `items.copy` | `bitrix24.api.items.copy` | `write` | Creates a copy of a CRM item and returns the ID of the copy. CRM automation rules can run. Use items.share for who can see it. |
 | `items.count` | `bitrix24.api.items.count` | `read` | Returns the number of CRM items that match a filter. For leads, deals, estimates, invoices, and SPAs, the method also calculates the total amount of items in the accounting currency, and for deals, the average amount as well. |
-| `items.create` | `bitrix24.api.items.create` | `write` | Creates a CRM item and returns its ID. CRM automation rules can run and may contact the client. |
+| `items.create` | `bitrix24.api.items.create` | `write` | Creates a CRM item and returns its ID. CRM automation rules can run and may contact the client. Use items.share for who can see it. |
 | `items.delete` | `bitrix24.api.items.delete` | `destructive` | Deletes a CRM item by ID. |
 | `items.deleteFieldValue` | `bitrix24.api.items.deleteFieldValue` | `destructive` | Removes a single value from a multiple field of a CRM item. The other values of the field are kept. |
 | `items.get` | `bitrix24.api.items.get` | `read` | Returns the fields of a CRM item by ID. |
 | `items.list` | `bitrix24.api.items.list` | `read` | Returns a list of CRM items with filtering, sorting, and pagination. The list includes only the items the user can view. The method skips items the user has no access to without returning an error. |
 | `items.setPrimaryContact` | `bitrix24.api.items.setPrimaryContact` | `write` | Makes one of the contacts already linked to a CRM item the primary contact. The primary contact is the one whose ID the item returns in the contactId field. All linked contacts are listed in the contactsId field. |
-| `items.update` | `bitrix24.api.items.update` | `write` | Updates the fields of an existing CRM item. Only the fields you send change. Moving to another stage can run automation rules that contact the client. Read the record again to confirm. |
+| `items.share` | `bitrix24.api.items.share` | `destructive` | Changes who can see a CRM record: opened makes it available to all users, and observersId replaces its observers. |
+| `items.update` | `bitrix24.api.items.update` | `write` | Updates the fields of an existing CRM item. Only the fields you send change. Moving to another stage can run automation rules that contact the client. Read the record again to confirm. Use items.share for who can see it. |
 | `leadAddresses.set` | `bitrix24.api.leadAddresses.set` | `write` | Sets a lead address. A lead has one address without a type or a separate ID, so the method both creates and updates it. The method changes only the passed fields, and the others are retained. A lead address is returned by addresses.get and deleted by addresses.delete. |
 | `leads.convert` | `bitrix24.api.leads.convert` | `destructive` | Converts a lead: creates a deal, contact, or company from it, or binds an existing contact and company. The method works the same way as conversion in the lead card and returns the created and bound items. stageId is CONVERTED, stageSemanticId is S. |
 | `leads.disable` | `bitrix24.api.leads.disable` | `destructive` | Switches CRM to the simple mode without leads and returns the new mode. |
@@ -222,7 +223,7 @@ pnpm add @corsair-dev/bitrix24
 | `notifications.search` | `bitrix24.api.notifications.search` | `read` | Searches the current user's notifications by text, type, date, and author. |
 | `notifications.sendPersonal` | `bitrix24.api.notifications.sendPersonal` | `destructive` | Sends a personal notification on behalf of the current user. |
 | `notifications.sendSystem` | `bitrix24.api.notifications.sendSystem` | `destructive` | Sends a system notification to a user. |
-| `notifications.setRead` | `bitrix24.api.notifications.setRead` | `write` | Marks the current user's notifications as read or unread. |
+| `notifications.setRead` | `bitrix24.api.notifications.setRead` | `write` | Marks the current user's notifications as read or unread. Without ONLY_CURRENT set to Y, every later notification changes too, and ID 0 marks them all as read. |
 | `openChannelChats.get` | `bitrix24.api.openChannelChats.get` | `read` | Returns an Open Channel chat bound to a CRM item: direction, Open Channel, channel, session, chat, and client rating. The method does not return activities of other kinds, such as calls and meetings. |
 | `openChannelChats.list` | `bitrix24.api.openChannelChats.list` | `read` | Returns Open Channel chats bound to a single CRM item, with the Open Channel, channel, session, chat, and client rating. The list includes only Open Channel chats: the method skips activities of other kinds, and they do not take up space on the page. |
 | `permissionFields.list` | `bitrix24.api.permissionFields.list` | `read` | Returns a list of the response fields of permissions.get, which returns the current user's permissions for a CRM item. |
@@ -286,7 +287,7 @@ pnpm add @corsair-dev/bitrix24
 | `settings.get` | `bitrix24.api.settings.get` | `read` | Returns a CRM setting by its id identifier: the current value and the schema of allowed values. |
 | `settings.list` | `bitrix24.api.settings.list` | `read` | Returns the CRM settings available to the user, with their current values and a schema of allowed values. |
 | `settings.set` | `bitrix24.api.settings.set` | `destructive` | Updates the value of a single CRM setting and returns the setting with the new value. |
-| `smartProcesses.create` | `bitrix24.api.smartProcesses.create` | `write` | Creates an SPA type and returns its entityTypeId. |
+| `smartProcesses.create` | `bitrix24.api.smartProcesses.create` | `write` | Creates an SPA type and returns its entityTypeId. Use smartProcesses.update to open its pipelines to everyone. |
 | `smartProcesses.delete` | `bitrix24.api.smartProcesses.delete` | `destructive` | Deletes an SPA type by its entityTypeId. |
 | `smartProcesses.get` | `bitrix24.api.smartProcesses.get` | `read` | Returns the settings of an SPA type by its entityTypeId. |
 | `smartProcesses.list` | `bitrix24.api.smartProcesses.list` | `read` | Returns SPA types with filtering, sorting, and pagination. |
@@ -318,7 +319,7 @@ pnpm add @corsair-dev/bitrix24
 | `taskFields.list` | `bitrix24.api.taskFields.list` | `read` | Returns a list of available task fields. |
 | `taskFlowMembers.list` | `bitrix24.api.taskFlowMembers.list` | `read` | Returns the employees of the flow team. |
 | `taskFlows.activate` | `bitrix24.api.taskFlows.activate` | `destructive` | Switches a flow to the opposite state: an enabled flow is disabled, and a disabled flow is enabled. You cannot set a specific state. A disabled flow does not assign assignees to new tasks. |
-| `taskFlows.create` | `bitrix24.api.taskFlows.create` | `write` | Creates a flow. A flow belongs to a group, and a new group is created when groupId is left out. |
+| `taskFlows.create` | `bitrix24.api.taskFlows.create` | `write` | Creates a flow. A flow belongs to a group, and a new group is created when groupId is left out. taskCreators says who may add tasks, up to everyone in the company, and the notify settings send messages to the performer or the flow administrator. |
 | `taskFlows.delete` | `bitrix24.api.taskFlows.delete` | `destructive` | Deletes a flow by its identifier. Deletion is irreversible: the flow is not moved to the Recycle Bin. The flow's tasks remain in the flow group with the same assignees, but their flowId field becomes empty. The method does not delete the flow group. |
 | `taskFlows.get` | `bitrix24.api.taskFlows.get` | `read` | Returns flow data by its identifier. |
 | `taskFlows.nameExists` | `bitrix24.api.taskFlows.nameExists` | `read` | Checks whether Bitrix24 already has a flow with this name. A flow name must be unique, so check it before creating or renaming a flow. The method is case-insensitive: it treats Sales flow and sales flow as the same name. |
@@ -340,7 +341,7 @@ pnpm add @corsair-dev/bitrix24
 | `tasks.complete` | `bitrix24.api.tasks.complete` | `write` | Completes a task: it moves the task to the Completed or Awaiting Control status. |
 | `tasks.create` | `bitrix24.api.tasks.create` | `write` | Adds a new task. The people named in the task are notified. |
 | `tasks.defer` | `bitrix24.api.tasks.defer` | `write` | Changes the task status to Deferred. |
-| `tasks.delegate` | `bitrix24.api.tasks.delegate` | `write` | Changes the responsible person and delegates the task to another user. You can check the right to delegate a task using the check access to task method. |
+| `tasks.delegate` | `bitrix24.api.tasks.delegate` | `write` | Changes the responsible person and delegates the task to another user. You can check the right to delegate a task using the check access to task method. The new assignee is notified. |
 | `tasks.delete` | `bitrix24.api.tasks.delete` | `destructive` | Deletes a task by its identifier. |
 | `tasks.disapprove` | `bitrix24.api.tasks.disapprove` | `write` | Returns a task under control to the assignee for revision. |
 | `tasks.get` | `bitrix24.api.tasks.get` | `read` | Returns information about a task by its identifier. Access to the data depends on permissions: - Administrators can see all tasks, - Managers can see their employees' tasks, - Others can only see tasks available to them. |
@@ -383,7 +384,7 @@ pnpm add @corsair-dev/bitrix24
 | `taskTemplateFiles.list` | `bitrix24.api.taskTemplateFiles.list` | `read` | Returns files attached to a task template. |
 | `taskTemplateHistory.count` | `bitrix24.api.taskTemplateHistory.count` | `read` | Returns the number of records in the task template recurrence history. |
 | `taskTemplateHistory.list` | `bitrix24.api.taskTemplateHistory.list` | `read` | Returns the template recurrence history: records of scheduled task creation. |
-| `taskTemplates.copy` | `bitrix24.api.taskTemplates.copy` | `write` | Creates a copy of a task template and returns it as saved. |
+| `taskTemplates.copy` | `bitrix24.api.taskTemplates.copy` | `destructive` | Creates a copy of a task template and returns it as saved. The copy keeps the access permissions of the template. If the template is recurring, the copy starts creating tasks on the schedule too. |
 | `taskTemplates.create` | `bitrix24.api.taskTemplates.create` | `destructive` | Creates a task template and returns it as saved. Setting replicate starts creating tasks on a schedule. |
 | `taskTemplates.delete` | `bitrix24.api.taskTemplates.delete` | `destructive` | Deletes a task template. |
 | `taskTemplates.get` | `bitrix24.api.taskTemplates.get` | `read` | Returns a task template by its ID. |
@@ -393,7 +394,7 @@ pnpm add @corsair-dev/bitrix24
 | `taskTemplates.saveFormDefaults` | `bitrix24.api.taskTemplates.saveFormDefaults` | `write` | Saves default values for the task template creation form. |
 | `taskTemplates.setRecurrence` | `bitrix24.api.taskTemplates.setRecurrence` | `destructive` | Enables or disables scheduled task creation from a template. |
 | `taskTemplates.update` | `bitrix24.api.taskTemplates.update` | `destructive` | Updates the passed fields of a task template. Setting replicate starts creating tasks on a schedule. |
-| `taskTemplateTasks.create` | `bitrix24.api.taskTemplateTasks.create` | `write` | Creates a task from a template and returns it. |
+| `taskTemplateTasks.create` | `bitrix24.api.taskTemplateTasks.create` | `write` | Creates a task from a template and returns it. The people named in the tasks are notified. |
 | `taskTemplateTasks.get` | `bitrix24.api.taskTemplateTasks.get` | `read` | Returns a task draft filled in from a template without creating a task. |
 | `templateRelatedTasks.create` | `bitrix24.api.templateRelatedTasks.create` | `write` | Links tasks to a template as related tasks. |
 | `templateRelatedTasks.delete` | `bitrix24.api.templateRelatedTasks.delete` | `write` | Unlinks related tasks from a template; the tasks themselves are not deleted. |
@@ -408,10 +409,10 @@ pnpm add @corsair-dev/bitrix24
 | `timelineComments.create` | `bitrix24.api.timelineComments.create` | `write` | Adds a comment to the timeline of a CRM item. Only colleagues see it. |
 | `timelineComments.get` | `bitrix24.api.timelineComments.get` | `read` | Returns one timeline comment. |
 | `timelineComments.list` | `bitrix24.api.timelineComments.list` | `read` | Returns the timeline comments of a CRM item. |
-| `todos.create` | `bitrix24.api.todos.create` | `write` | Creates a universal To-do activity in a CRM item and returns the created activity with all fields. A To-do activity is the same activity a user creates in the item card timeline: subject, description, deadline, reminders, color, clients, address, link, and calendar event. |
+| `todos.create` | `bitrix24.api.todos.create` | `write` | Creates a universal To-do activity in a CRM item and returns the created activity with all fields. A To-do activity is the same activity a user creates in the item card timeline: subject, description, deadline, reminders, color, clients, address, link, and calendar event. It invites nobody to its calendar event. Use events.createWithAttendees for that. |
 | `todos.get` | `bitrix24.api.todos.get` | `read` | Returns a universal To-do activity by ID: the activity fields, color, reminders, clients, address, link, and calendar event. The method finds only a To-do activity bound to an item of this object type. |
 | `todos.list` | `bitrix24.api.todos.list` | `read` | Returns To-do activities of a single CRM item. The list includes only To-do activities: the method skips activities of other kinds, and they do not take up space on the page. All activities of the item are returned by itemActivities.list. |
-| `todos.update` | `bitrix24.api.todos.update` | `write` | Updates an uncompleted To-do activity and returns it. |
+| `todos.update` | `bitrix24.api.todos.update` | `write` | Updates an uncompleted To-do activity and returns it. It invites nobody to its calendar event. Use events.createWithAttendees for that. |
 | `users.checkAccess` | `bitrix24.api.users.checkAccess` | `read` | Checks if the current user has at least one of the access codes passed in the ACCESS parameter. |
 | `users.current` | `bitrix24.api.users.current` | `read` | Get information about the current user. |
 | `users.invite` | `bitrix24.api.users.invite` | `destructive` | Invites a user to Bitrix24 and sends an invitation to EMAIL. For an employee, pass the department in UF_DEPARTMENT; for an external extranet user, pass EXTRANET and SONET_GROUP_ID. Bitrix24 emails the invitation. |

@@ -236,7 +236,7 @@ export const routes = {
 		defaults: false,
 		riskLevel: 'write',
 		description:
-			'Creates a universal To-do activity in a CRM item and returns the created activity with all fields. A To-do activity is the same activity a user creates in the item card timeline: subject, description, deadline, reminders, color, clients, address, link, and calendar event.',
+			'Creates a universal To-do activity in a CRM item and returns the created activity with all fields. A To-do activity is the same activity a user creates in the item card timeline: subject, description, deadline, reminders, color, clients, address, link, and calendar event. It invites nobody to its calendar event. Use events.createWithAttendees for that.',
 	},
 	'todos.get': {
 		method: 'crm.[type].activity.todo.get',
@@ -259,7 +259,8 @@ export const routes = {
 		v3: true,
 		defaults: false,
 		riskLevel: 'write',
-		description: 'Updates an uncompleted To-do activity and returns it.',
+		description:
+			'Updates an uncompleted To-do activity and returns it. It invites nobody to its calendar event. Use events.createWithAttendees for that.',
 	},
 	'addresses.list': {
 		method: 'crm.address.list',
@@ -657,7 +658,7 @@ export const routes = {
 		defaults: false,
 		riskLevel: 'write',
 		description:
-			'Creates a CRM item and returns its ID. CRM automation rules can run and may contact the client.',
+			'Creates a CRM item and returns its ID. CRM automation rules can run and may contact the client. Use items.share for who can see it.',
 	},
 	'items.count': {
 		method: 'crm.[type].aggregate',
@@ -673,7 +674,7 @@ export const routes = {
 		defaults: false,
 		riskLevel: 'write',
 		description:
-			'Creates a copy of a CRM item and returns the ID of the copy. CRM automation rules can run.',
+			'Creates a copy of a CRM item and returns the ID of the copy. CRM automation rules can run. Use items.share for who can see it.',
 	},
 	'items.deleteFieldValue': {
 		method: 'crm.[type].deletefieldvalue',
@@ -743,7 +744,7 @@ export const routes = {
 		defaults: false,
 		riskLevel: 'write',
 		description:
-			'Updates the fields of an existing CRM item. Only the fields you send change. Moving to another stage can run automation rules that contact the client. Read the record again to confirm.',
+			'Updates the fields of an existing CRM item. Only the fields you send change. Moving to another stage can run automation rules that contact the client. Read the record again to confirm. Use items.share for who can see it.',
 	},
 	'leads.convert': {
 		method: 'crm.lead.convert',
@@ -1162,7 +1163,8 @@ export const routes = {
 		v3: true,
 		defaults: false,
 		riskLevel: 'write',
-		description: 'Creates an SPA type and returns its entityTypeId.',
+		description:
+			'Creates an SPA type and returns its entityTypeId. Use smartProcesses.update to open its pipelines to everyone.',
 	},
 	'smartProcesses.delete': {
 		method: 'crm.smartprocess.delete',
@@ -1229,7 +1231,7 @@ export const routes = {
 		defaults: false,
 		riskLevel: 'write',
 		description:
-			'Adds a new checklist item to a task. You can check permissions for adding an item using checklistItems.isActionAllowed.',
+			'Adds a new checklist item to a task. You can check permissions for adding an item using checklistItems.isActionAllowed. People in MEMBERS are added to the task as participants or observers.',
 	},
 	'checklistItems.complete': {
 		method: 'task.checklistitem.complete',
@@ -1301,7 +1303,7 @@ export const routes = {
 		defaults: false,
 		riskLevel: 'write',
 		description:
-			'Modifies an existing checklist item. You can check the permissions to modify the item using checklistItems.isActionAllowed.',
+			'Modifies an existing checklist item. You can check the permissions to modify the item using checklistItems.isActionAllowed. People in MEMBERS are added to the task as participants or observers.',
 	},
 	'timeEntries.create': {
 		method: 'task.elapseditem.add',
@@ -1361,7 +1363,7 @@ export const routes = {
 		defaults: false,
 		riskLevel: 'write',
 		description:
-			'Creates a flow. A flow belongs to a group, and a new group is created when groupId is left out.',
+			'Creates a flow. A flow belongs to a group, and a new group is created when groupId is left out. taskCreators says who may add tasks, up to everyone in the company, and the notify settings send messages to the performer or the flow administrator.',
 	},
 	'taskFlows.delete': {
 		method: 'tasks.flow.Flow.delete',
@@ -1620,7 +1622,7 @@ export const routes = {
 		defaults: false,
 		riskLevel: 'write',
 		description:
-			'Changes the responsible person and delegates the task to another user. You can check the right to delegate a task using the check access to task method.',
+			'Changes the responsible person and delegates the task to another user. You can check the right to delegate a task using the check access to task method. The new assignee is notified.',
 	},
 	'tasks.delete': {
 		method: 'tasks.task.delete',
@@ -1900,8 +1902,9 @@ export const routes = {
 		method: 'tasks.template.copy',
 		v3: true,
 		defaults: false,
-		riskLevel: 'write',
-		description: 'Creates a copy of a task template and returns it as saved.',
+		riskLevel: 'destructive',
+		description:
+			'Creates a copy of a task template and returns it as saved. The copy keeps the access permissions of the template. If the template is recurring, the copy starts creating tasks on the schedule too.',
 	},
 	'taskTemplates.listCrmItems': {
 		method: 'tasks.template.crm.item.list',
@@ -1988,7 +1991,8 @@ export const routes = {
 		v3: true,
 		defaults: false,
 		riskLevel: 'write',
-		description: 'Creates a task from a template and returns it.',
+		description:
+			'Creates a task from a template and returns it. The people named in the tasks are notified.',
 	},
 	'taskTemplateTasks.get': {
 		method: 'tasks.template.task.get',
@@ -2202,7 +2206,8 @@ export const routes = {
 		v3: false,
 		defaults: false,
 		riskLevel: 'write',
-		description: 'Creates a subfolder.',
+		description:
+			'Creates a subfolder. It takes the access of the folder it is in. Use folders.shareToUser to give someone access.',
 	},
 	'folders.copyTo': {
 		method: 'disk.folder.copyTo',
@@ -2282,7 +2287,8 @@ export const routes = {
 		v3: false,
 		defaults: false,
 		riskLevel: 'write',
-		description: 'Creates a folder in the root of the storage.',
+		description:
+			'Creates a folder in the root of the storage. It takes the access of the folder it is in. Use folders.shareToUser to give someone access.',
 	},
 	'storage.listChildren': {
 		method: 'disk.storage.getChildren',
@@ -2660,8 +2666,9 @@ export const routes = {
 		method: 'calendar.resource.update',
 		v3: false,
 		defaults: false,
-		riskLevel: 'write',
-		description: 'Changes the resource name.',
+		riskLevel: 'destructive',
+		description:
+			'Changes the resource name. Every call also resets who has access: all employees can then edit the resource.',
 	},
 	'chats.setOwner': {
 		method: 'im.chat.setOwner',
@@ -2942,7 +2949,8 @@ export const routes = {
 		v3: false,
 		defaults: false,
 		riskLevel: 'write',
-		description: "Marks the current user's notifications as read or unread.",
+		description:
+			"Marks the current user's notifications as read or unread. Without ONLY_CURRENT set to Y, every later notification changes too, and ID 0 marks them all as read.",
 	},
 	'notifications.listTypes': {
 		method: 'im.notify.schema.get',
@@ -3128,5 +3136,13 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Adds an event and invites the people in attendees. Give from or from_ts, and to or to_ts. section is only needed when auto_detect_section is N.',
+	},
+	'items.share': {
+		method: 'crm.[type].update',
+		v3: true,
+		defaults: false,
+		riskLevel: 'destructive',
+		description:
+			'Changes who can see a CRM record: opened makes it available to all users, and observersId replaces its observers.',
 	},
 } as const;

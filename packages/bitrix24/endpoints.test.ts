@@ -55,7 +55,7 @@ it.each(wire)('$id $method', async (c) => {
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [url, init] = mock.mock.calls[0]!;
 	expect(String(url)).toBe(c.url);
-	expect(init?.redirect).toBe('error');
+	expect(init?.redirect).toBe('manual');
 	expect(init?.method).toBe(c.method);
 	const h = new Headers(init?.headers);
 	for (const [k, v] of Object.entries(c.headers)) expect(h.get(k)).toBe(v);
@@ -190,6 +190,97 @@ it('downloads a Drive file without sending credentials to the link', async () =>
 		/No download link/,
 	);
 	expect(mock).toHaveBeenCalledTimes(3);
+});
+it('opens nothing and invites nobody from a plain write', async () => {
+	for (const [id, args] of [
+		[
+			'folders.create',
+			{
+				id: 1,
+				data: { NAME: 'x' },
+				rights: [{ TASK_ID: 71, ACCESS_CODE: 'U1271' }],
+			},
+		],
+		['folders.createInStorage', { id: 1, data: { NAME: 'x' }, rights: [] }],
+		['items.update', { entity: 'deal', id: 1, fields: { opened: true } }],
+		[
+			'items.create',
+			{ entity: 'deal', fields: { title: 'x', observersId: [8] } },
+		],
+		['items.copy', { entity: 'deal', id: 1, fields: { opened: true } }],
+		[
+			'items.addFieldValue',
+			{ entity: 'deal', id: 1, fieldName: 'observersId', value: 8 },
+		],
+		[
+			'todos.create',
+			{
+				entity: 'deal',
+				fields: {
+					ownerId: 1,
+					deadlineTime: '2026-05-04T15:00:00Z',
+					calendar: { sectionId: 1, attendeesId: [2] },
+				},
+			},
+		],
+		[
+			'todos.update',
+			{ entity: 'deal', id: 1, fields: { calendar: { attendeesId: [2] } } },
+		],
+		[
+			'smartProcesses.create',
+			{ fields: { title: 'x', isSetOpenPermissions: true } },
+		],
+	] as const)
+		await expect(call(id, args)).rejects.toThrow(/Invalid/);
+	expect(mock).not.toHaveBeenCalled();
+	for (const id of [
+		'taskTemplates.copy',
+		'calendarResources.update',
+		'items.share',
+	] as const)
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
+	mock.mockResolvedValueOnce(
+		Response.json(wire.find((c) => c.id === 'items.share')!.response),
+	);
+	await call('items.share', {
+		entity: 'deal',
+		id: 15,
+		fields: { opened: true },
+	});
+	expect(JSON.parse(String(mock.mock.calls[0]![1]!.body))).toEqual({
+		id: 15,
+		fields: { opened: true },
+	});
+});
+it('says the address changed and does not send the credential on', async () => {
+	mock.mockResolvedValueOnce(
+		new Response(null, {
+			status: 301,
+			headers: { Location: 'https://crm.example.com/rest/' },
+		}),
+	);
+	const e = await call('tasks.create', tasks).catch((x: Error) => x);
+	expect(String(e)).toMatch(/address of this Bitrix24 account has changed/);
+	expect(String(e)).not.toContain('crm.example.com');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('does not claim that nothing ran when a query was stopped halfway', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					code: 'BITRIX_REST_V3_EXCEPTION_LIMITER_QUERYTIMELIMITEXCEPTION',
+					message: 'x',
+				},
+			},
+			{ status: 503, headers: { 'Retry-After': '61' } },
+		),
+	);
+	const e = await call('tasks.create', tasks).catch((x: Error) => x);
+	expect(e).toMatchObject({ status: 429 });
+	expect(String(e)).toMatch(/Check the outcome/);
+	expect(String(e)).not.toMatch(/nothing ran/i);
 });
 it('follows a download redirect only to a public https address', async () => {
 	for (const to of [

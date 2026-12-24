@@ -186,6 +186,7 @@ export const endpoints = {
 		list: operation('items.list'),
 		setPrimaryContact: operation('items.setPrimaryContact'),
 		update: operation('items.update'),
+		share: operation('items.share'),
 	},
 	duplicates: { merge: operation('duplicates.merge') },
 	permissionFields: { list: operation('permissionFields.list') },

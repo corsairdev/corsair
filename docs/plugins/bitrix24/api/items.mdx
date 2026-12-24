@@ -1,7 +1,7 @@
 ---
 title: "Bitrix24 API: Items"
 sidebarTitle: "Items"
-description: "Bitrix24 API reference for Items: 10 `bitrix24.api.*` operations with input and output types."
+description: "Bitrix24 API reference for Items: 11 `bitrix24.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -21,8 +21,8 @@ Adds a single value to a multiple field of a CRM item and keeps the values alrea
 await corsair.bitrix24.api.items.addFieldValue({
 	entity: 'smartprocess1038',
 	id: 27,
-	fieldName: 'observersId',
-	value: 1,
+	fieldName: 'UF_CRM_1687529546',
+	value: 'Heating',
 });
 ```
 
@@ -65,7 +65,7 @@ await corsair.bitrix24.api.items.addFieldValue({
 
 `items.copy`
 
-Creates a copy of a CRM item and returns the ID of the copy. CRM automation rules can run.
+Creates a copy of a CRM item and returns the ID of the copy. CRM automation rules can run. Use items.share for who can see it.
 
 **Risk:** `write`
 
@@ -184,7 +184,7 @@ await corsair.bitrix24.api.items.count({
 
 `items.create`
 
-Creates a CRM item and returns its ID. CRM automation rules can run and may contact the client.
+Creates a CRM item and returns its ID. CRM automation rules can run and may contact the client. Use items.share for who can see it.
 
 **Risk:** `write`
 
@@ -527,11 +527,76 @@ await corsair.bitrix24.api.items.setPrimaryContact({ entity: 'smartprocess1038',
 
 ---
 
+## share
+
+`items.share`
+
+Changes who can see a CRM record: opened makes it available to all users, and observersId replaces its observers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.items.share({
+	entity: 'deal',
+	id: 15,
+	fields: {
+		opened: true,
+		observersId: [8],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| deal \| documentcontact \| lead \| mycompany \| quote \| smartinvoice \| string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `fields` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  opened?: boolean,
+  observersId?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `items.update`
 
-Updates the fields of an existing CRM item. Only the fields you send change. Moving to another stage can run automation rules that contact the client. Read the record again to confirm.
+Updates the fields of an existing CRM item. Only the fields you send change. Moving to another stage can run automation rules that contact the client. Read the record again to confirm. Use items.share for who can see it.
 
 **Risk:** `write`
 
