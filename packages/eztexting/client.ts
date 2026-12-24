@@ -16,6 +16,8 @@ export type Route = {
 	accept?: string;
 	/** The reply carries nothing useful. */
 	empty?: true;
+	/** The operation reads or saves addresses that can carry a key. */
+	mask?: true;
 	/** The whole request body is the input field "body". */
 	whole?: true;
 	/** Body values this operation always sends. */
@@ -118,7 +120,39 @@ function hideSecrets(id: string, data: unknown) {
 	};
 }
 
-/** A change without a result can still name an error next to HTTP 200. */
+// The query and the sign-in part of an address can hold a key.
+const hidden = '***';
+
+function maskAddress(address: string) {
+	if (!/^https?:\/\//i.test(address)) return address;
+	return address.replace(/^([^/]*\/\/)[^/?#]*@/, '$1' + hidden + '@').replace(
+		/\?[^#]*/,
+		(query) =>
+			'?' +
+			query
+				.slice(1)
+				.split('&')
+				.map((part) =>
+					part.includes('=') ? part.split('=', 1)[0] + '=' + hidden : hidden,
+				)
+				.join('&'),
+	);
+}
+
+function maskAddresses(on: true | undefined, data: unknown): unknown {
+	if (!on) return data;
+	if (typeof data === 'string') return maskAddress(data);
+	if (Array.isArray(data)) return data.map((item) => maskAddresses(on, item));
+	if (!isRecord(data)) return data;
+	return Object.fromEntries(
+		Object.entries(data).map(([name, value]) => [
+			name,
+			maskAddresses(on, value),
+		]),
+	);
+}
+
+// A refusal can come with HTTP 200.
 const failed = (data: unknown) =>
 	isRecord(data) &&
 	(data.success === false ||
@@ -148,6 +182,12 @@ export async function send(
 	args: Args,
 ): Promise<unknown> {
 	const route: Route = routes[id];
+	if (route.mask && /https?:\/\/[^\s"]*\*\*\*/i.test(JSON.stringify(args)))
+		throw new Error(
+			'EZ Texting ' +
+				id +
+				': an address still has hidden parts (***). Give the whole address.',
+		);
 	const auth = JSON.parse(resolved) as Auth;
 	const rest: Args = { ...args };
 	const take = (name: string) => {
@@ -173,9 +213,12 @@ export async function send(
 		headers['Content-Type'] = route.type;
 		body = JSON.stringify(route.whole ? args.body : fields);
 	}
-	return hideSecrets(
-		id,
-		await deliver(id, url, { method: route.method, headers, body }),
+	return maskAddresses(
+		route.mask,
+		hideSecrets(
+			id,
+			await deliver(id, url, { method: route.method, headers, body }),
+		),
 	);
 }
 
@@ -238,7 +281,7 @@ export async function deliver(
 	const data = parse(text);
 	if (!response.ok)
 		throw refuse(response.status, errorCode(data), retryAfter(response));
-	if (route.empty && failed(data)) throw refuse(400, errorCode(data));
+	if (failed(data)) throw refuse(400, errorCode(data));
 	if (route.empty && (!text.trim() || data !== undefined)) return null;
 	if (data === undefined)
 		throw new Error(

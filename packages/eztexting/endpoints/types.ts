@@ -2,6 +2,21 @@ import { z } from 'zod';
 
 // Ids come back as text or numbers, depending on the call. Both are taken as input.
 const id = z.union([z.string().min(1), z.number()]);
+// A day that the calendar does not have, such as 2027-02-30, is refused.
+const when = z.string().refine((text) => {
+	const day =
+		/^(?<year>\d{4})-(?<month>\d\d)-(?<date>\d\d)/.exec(text)?.groups ??
+		/^(?<month>\d\d)-(?<date>\d\d)-(?<year>\d{4})/.exec(text)?.groups;
+	if (!day) return true;
+	const { year, month, date } = day;
+	const real = new Date(
+		Date.UTC(Number(year), Number(month) - 1, Number(date)),
+	);
+	return (
+		real.getUTCMonth() + 1 === Number(month) &&
+		real.getUTCDate() === Number(date)
+	);
+}, 'This day does not exist');
 // The vendor leaves the shape of these objects open: customers and integrations name the keys.
 const map = z.record(z.string(), z.json());
 
@@ -44,8 +59,7 @@ export const eztextingEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('Your business name, shown in brackets before the text'),
-		sendAt: z
-			.string()
+		sendAt: when
 			.optional()
 			.describe(
 				'When to send, with a time zone offset, such as 2027-11-20T09:00:00-08:00. Left out, it goes now.',
@@ -138,12 +152,10 @@ export const eztextingEndpointInputSchemas = {
 			.describe(
 				'Delivery states, separated by commas, such as DELIVERED,NOT_DELIVERED',
 			),
-		sentAfter: z
-			.string()
+		sentAfter: when
 			.optional()
 			.describe('Sent after this time, such as 2026-11-05T00:00:00Z'),
-		sentBefore: z
-			.string()
+		sentBefore: when
 			.optional()
 			.describe('Sent before this time, such as 2026-11-05T00:00:00Z'),
 	}),
@@ -169,14 +181,8 @@ export const eztextingEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('Field and direction, such as created,desc'),
-		sentAfter: z
-			.string()
-			.optional()
-			.describe('Sent after this day, as MM-dd-yyyy'),
-		sentBefore: z
-			.string()
-			.optional()
-			.describe('Sent before this day, as MM-dd-yyyy'),
+		sentAfter: when.optional().describe('Sent after this day, as MM-dd-yyyy'),
+		sentBefore: when.optional().describe('Sent before this day, as MM-dd-yyyy'),
 	}),
 	'messageReports.get': z.strictObject({
 		id: z.string().min(1).describe('Message ID from messages.send'),

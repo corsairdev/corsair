@@ -395,18 +395,22 @@ export const routes = {
 		description: 'List your keywords, the words people text to opt in.',
 		riskLevel: 'read',
 		query: ['page', 'size', 'sort'],
+		mask: true,
 	},
 	'keywords.get': {
 		method: 'GET',
 		path: '/v1/keywords/{keyword}',
-		description: 'Read a keyword with its settings.',
+		description:
+			'Read a keyword with its settings. Keys in an address show as ***.',
 		riskLevel: 'read',
+		mask: true,
 	},
 	'keywords.check': {
 		method: 'GET',
 		path: '/v1/keywords/{keyword}/check',
 		description: 'Check whether a keyword is free.',
 		riskLevel: 'read',
+		mask: true,
 	},
 	'keywords.update': {
 		method: 'PUT',
@@ -416,6 +420,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		type: 'application/json',
 		empty: true,
+		mask: true,
 	},
 	'keywords.acquire': {
 		method: 'POST',
@@ -424,6 +429,7 @@ export const routes = {
 			'Take a free keyword. It charges the card on file when your plan has none left.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 	},
 	'keywords.buy': {
 		method: 'POST',
@@ -431,6 +437,7 @@ export const routes = {
 		description: 'Buy a keyword with the card on file.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 	},
 	'keywords.release': {
 		method: 'DELETE',
@@ -438,6 +445,7 @@ export const routes = {
 		description: 'Give up a keyword. People can no longer opt in with it.',
 		riskLevel: 'destructive',
 		empty: true,
+		mask: true,
 	},
 	'credits.get': {
 		method: 'GET',
@@ -455,15 +463,19 @@ export const routes = {
 	'webhooks.list': {
 		method: 'GET',
 		path: '/v1/webhooks/subscriptions',
-		description: 'List webhooks. Signing secrets are left out.',
+		description:
+			'List webhooks. Signing secrets are left out. Keys in an address show as ***.',
 		riskLevel: 'read',
 		query: ['page', 'size', 'sort'],
+		mask: true,
 	},
 	'webhooks.get': {
 		method: 'GET',
 		path: '/v1/webhooks/subscriptions/{id}',
-		description: 'Read one webhook. The signing secret is left out.',
+		description:
+			'Read one webhook. The signing secret is left out. Keys in an address show as ***.',
 		riskLevel: 'read',
+		mask: true,
 	},
 	'webhooks.create': {
 		method: 'POST',
@@ -471,6 +483,7 @@ export const routes = {
 		description: 'Send events of one type to an HTTPS address.',
 		riskLevel: 'destructive',
 		type: 'application/json',
+		mask: true,
 	},
 	'webhooks.remove': {
 		method: 'DELETE',
@@ -478,5 +491,6 @@ export const routes = {
 		description: 'Delete a webhook. Its address gets no more events.',
 		riskLevel: 'destructive',
 		empty: true,
+		mask: true,
 	},
 } as const satisfies Record<string, Route>;
