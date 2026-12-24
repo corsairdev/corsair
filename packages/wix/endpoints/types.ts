@@ -277,7 +277,7 @@ const BulkActionMetadataSchema = z
 /**
  * Generic fallback for bulk-operation `results[]` and deprecated aliases.
  * These are operation outcomes, not domain resources: the only stable
- * contract across all 144 operations is an optional string `id`/`revision`
+ * contract across all 166 operations is an optional string `id`/`revision`
  * plus JSON-encodable values. Domain queries use dedicated typed schemas
  * below; this stays intentionally narrow so new Wix fields never break
  * existing callers. The two dead v1 endpoints (`sessions`, `catalogs`,
@@ -2319,7 +2319,14 @@ const FulfillmentReplySchema = z.looseObject({
 	createdDate: WixReplyTextSchema.nullish(),
 	status: WixReplyTextSchema.nullish(),
 	completed: z.boolean().nullish(),
-	lineItems: z.array(WixItemSchema).nullish(),
+	lineItems: z
+		.array(
+			z.looseObject({
+				id: WixReplyTextSchema.nullish(),
+				quantity: WixReplyNumberSchema.nullish(),
+			}),
+		)
+		.nullish(),
 	trackingInfo: z
 		.looseObject({
 			trackingNumber: WixReplyTextSchema.nullish(),
@@ -2363,31 +2370,32 @@ const FulfillmentStateFields = {
 } as const;
 const FulfillmentQuantitySchema = z.number().int().min(1).max(100000);
 
+const NewFulfillmentSchema = z.looseObject({
+	lineItems: z
+		.array(
+			z.looseObject({
+				id: z.string().describe("The ID of one of the order's lineItems"),
+				quantity: FulfillmentQuantitySchema.optional().describe(
+					'How many ship now. Left out, all that have not shipped yet',
+				),
+			}),
+		)
+		.min(1)
+		.max(300)
+		.describe('The items in this shipment'),
+	trackingInfo: z
+		.looseObject({
+			trackingNumber: TrackingNumberSchema,
+			shippingProvider: ShippingProviderSchema,
+			trackingLink: TrackingLinkSchema,
+		})
+		.optional(),
+	...FulfillmentStateFields,
+});
 const CreateOrderFulfillmentInputSchema = z.looseObject({
 	...SiteScopeFields,
 	orderId: FulfillmentOrderIdSchema,
-	fulfillment: z.looseObject({
-		lineItems: z
-			.array(
-				z.looseObject({
-					id: z.string().describe("The ID of one of the order's lineItems"),
-					quantity: FulfillmentQuantitySchema.optional().describe(
-						'How many ship now. Left out, all that have not shipped yet',
-					),
-				}),
-			)
-			.min(1)
-			.max(300)
-			.describe('The items in this shipment'),
-		trackingInfo: z
-			.looseObject({
-				trackingNumber: TrackingNumberSchema,
-				shippingProvider: ShippingProviderSchema,
-				trackingLink: TrackingLinkSchema,
-			})
-			.optional(),
-		...FulfillmentStateFields,
-	}),
+	fulfillment: NewFulfillmentSchema,
 });
 export type CreateOrderFulfillmentInput = z.infer<
 	typeof CreateOrderFulfillmentInputSchema
@@ -2448,6 +2456,789 @@ const ListOrderFulfillmentsResponseSchema = z.looseObject({
 });
 export type ListOrderFulfillmentsResponse = z.infer<
 	typeof ListOrderFulfillmentsResponseSchema
+>;
+
+const WixAmountSchema = z.looseObject({
+	amount: z
+		.string()
+		.regex(/^\d+(\.\d+)?$/)
+		.describe("A number as text, in the order's currency: 23.00"),
+});
+const WixReplyAmountSchema = z.looseObject({
+	amount: WixReplyTextSchema.nullish(),
+	formattedAmount: WixReplyTextSchema.nullish(),
+});
+const OrderAddressSchema = z.looseObject({
+	address: z
+		.looseObject({
+			country: z.string().optional().describe('Two letters: US'),
+			subdivision: z.string().optional().describe('State or province: US-NY'),
+			city: z.string().optional(),
+			postalCode: z.string().optional(),
+			addressLine: z.string().optional(),
+			addressLine2: z.string().optional(),
+		})
+		.optional(),
+	contactDetails: z
+		.looseObject({
+			firstName: z.string().optional(),
+			lastName: z.string().optional(),
+			phone: z.string().optional(),
+			company: z.string().optional(),
+		})
+		.optional(),
+});
+const PaymentStatusSchema = z.enum([
+	'APPROVED',
+	'PENDING',
+	'PENDING_MERCHANT',
+	'CANCELED',
+	'DECLINED',
+	'REFUNDED',
+	'PARTIALLY_REFUNDED',
+	'AUTHORIZED',
+	'VOIDED',
+]);
+const RefundItemsSchema = z
+	.looseObject({
+		lineItems: z
+			.array(
+				z.looseObject({
+					lineItemId: z
+						.string()
+						.describe("The ID of one of the order's lineItems"),
+					quantity: z.number().int().min(1),
+				}),
+			)
+			.optional(),
+		shipping: z
+			.looseObject({ amount: WixAmountSchema.optional() })
+			.optional()
+			.describe('Left without an amount, all of the shipping cost'),
+		additionalFees: z
+			.array(
+				z.looseObject({
+					additionalFeeId: z.string(),
+					amount: WixAmountSchema.optional(),
+				}),
+			)
+			.optional(),
+	})
+	.describe('What the refund is for');
+const PaymentReplySchema = z.looseObject({
+	id: WixReplyTextSchema.nullish(),
+	amount: WixReplyAmountSchema.nullish(),
+	status: WixReplyTextSchema.nullish(),
+	createdDate: WixReplyTextSchema.nullish(),
+	refundDisabled: z.boolean().nullish(),
+});
+// The parts of an order an agent looks for. Wix sends many more, and all of them are kept.
+const OrderReplySchema = z.looseObject({
+	id: WixReplyTextSchema.nullish(),
+	number: WixReplyTextSchema.nullish(),
+	status: WixReplyTextSchema.nullish(),
+	paymentStatus: WixReplyTextSchema.nullish(),
+	fulfillmentStatus: WixReplyTextSchema.nullish(),
+	currency: WixReplyTextSchema.nullish(),
+	createdDate: WixReplyTextSchema.nullish(),
+	buyerInfo: WixJsonValueSchema.nullish(),
+	lineItems: z
+		.array(
+			z.looseObject({
+				id: WixReplyTextSchema.nullish(),
+				quantity: WixReplyNumberSchema.nullish(),
+				productName: WixJsonValueSchema.nullish(),
+				catalogReference: WixJsonValueSchema.nullish(),
+				physicalProperties: WixJsonValueSchema.nullish(),
+			}),
+		)
+		.nullish(),
+	priceSummary: WixJsonValueSchema.nullish(),
+	shippingInfo: WixJsonValueSchema.nullish(),
+	recipientInfo: WixJsonValueSchema.nullish(),
+});
+const BulkResultSchema = z.looseObject({
+	itemMetadata: z
+		.looseObject({
+			id: WixReplyTextSchema.nullish(),
+			originalIndex: WixReplyNumberSchema.nullish(),
+			success: z.boolean().nullish(),
+			error: WixJsonValueSchema.nullish(),
+		})
+		.nullish(),
+});
+const ProductPriceSchema = z.looseObject({
+	actualPrice: WixAmountSchema.describe('What the buyer pays'),
+	compareAtPrice: WixAmountSchema.optional().describe(
+		'The crossed-out price before a discount',
+	),
+});
+const ProductVariantSchema = z.looseObject({
+	sku: z.string().optional(),
+	barcode: z.string().optional(),
+	visible: z.boolean().optional(),
+	price: ProductPriceSchema.optional(),
+	choices: z
+		.array(
+			z.looseObject({
+				optionChoiceNames: z
+					.looseObject({
+						optionName: z.string(),
+						choiceName: z.string(),
+						renderType: z.enum(['TEXT_CHOICES', 'SWATCH_CHOICES']).optional(),
+					})
+					.optional(),
+			}),
+		)
+		.optional()
+		.describe('Which choice of each option this variant is'),
+});
+const ProductDetailFields = {
+	visible: z
+		.boolean()
+		.optional()
+		.describe('Whether the product shows in the store'),
+	plainDescription: z.string().optional().describe('The description as HTML'),
+	media: z
+		.looseObject({
+			itemsInfo: z
+				.looseObject({
+					items: z.array(
+						z.looseObject({
+							id: z.string().optional(),
+							url: z.string().optional(),
+						}),
+					),
+				})
+				.optional(),
+		})
+		.optional()
+		.describe('Images, each a Wix media ID or an address'),
+	options: z
+		.array(
+			z.looseObject({
+				name: z.string().optional(),
+				optionRenderType: z.enum(['TEXT_CHOICES', 'SWATCH_CHOICES']).optional(),
+				choicesSettings: z
+					.looseObject({
+						choices: z.array(
+							z.looseObject({
+								name: z.string().optional(),
+								choiceType: z.enum(['CHOICE_TEXT', 'ONE_COLOR']).optional(),
+								colorCode: z.string().optional(),
+							}),
+						),
+					})
+					.optional(),
+			}),
+		)
+		.optional()
+		.describe('What a buyer chooses, such as size'),
+	brand: z
+		.looseObject({ id: z.string().optional(), name: z.string().optional() })
+		.optional(),
+	ribbon: z
+		.looseObject({ id: z.string().optional(), name: z.string().optional() })
+		.optional(),
+} as const;
+const ProductFieldsSchema = z
+	.array(z.string())
+	.optional()
+	.describe(
+		'More to return, such as URL, CURRENCY, PLAIN_DESCRIPTION, MEDIA_ITEMS_INFO or VARIANT_OPTION_CHOICE_NAMES',
+	);
+const ProductReplySchema = z.looseObject({
+	id: WixReplyTextSchema.nullish(),
+	revision: WixReplyTextSchema.nullish(),
+	name: WixReplyTextSchema.nullish(),
+	slug: WixReplyTextSchema.nullish(),
+	visible: z.boolean().nullish(),
+	productType: WixReplyTextSchema.nullish(),
+	variantsInfo: z
+		.looseObject({
+			variants: z
+				.array(
+					z.looseObject({
+						id: WixReplyTextSchema.nullish(),
+						sku: WixReplyTextSchema.nullish(),
+						price: WixJsonValueSchema.nullish(),
+						inventoryStatus: WixJsonValueSchema.nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.nullish(),
+	options: z.array(WixJsonValueSchema).nullish(),
+});
+const InventoryChangeSchema = z.looseObject({
+	id: z.string().min(1).describe('From queryInventory'),
+	revision: z.string().describe('The current revision, from queryInventory'),
+	quantity: z
+		.number()
+		.int()
+		.optional()
+		.describe('The number in stock, for an item that is counted'),
+	inStock: z.boolean().optional().describe('For an item that is not counted'),
+});
+const InventoryReasonSchema = z
+	.enum(['MANUAL', 'ORDER', 'REVERT_INVENTORY_CHANGE'])
+	.optional();
+const InventoryReplySchema = z.looseObject({
+	id: WixReplyTextSchema.nullish(),
+	revision: WixReplyTextSchema.nullish(),
+	variantId: WixReplyTextSchema.nullish(),
+	productId: WixReplyTextSchema.nullish(),
+	quantity: WixReplyNumberSchema.nullish(),
+	inStock: z.boolean().nullish(),
+});
+
+const GetOrderInputSchema = z.looseObject({
+	...SiteScopeFields,
+	id: FulfillmentOrderIdSchema,
+});
+export type GetOrderInput = z.infer<typeof GetOrderInputSchema>;
+const GetOrderResponseSchema = z.looseObject({
+	order: OrderReplySchema.nullish(),
+});
+export type GetOrderResponse = z.infer<typeof GetOrderResponseSchema>;
+
+const UpdateOrderInputSchema = z.looseObject({
+	...SiteScopeFields,
+	order: z
+		.looseObject({
+			id: FulfillmentOrderIdSchema,
+			buyerInfo: z.looseObject({ email: z.string().optional() }).optional(),
+			billingInfo: OrderAddressSchema.optional(),
+			recipientInfo: OrderAddressSchema.optional(),
+			shippingInfo: z
+				.looseObject({
+					logistics: z
+						.looseObject({ shippingDestination: OrderAddressSchema.optional() })
+						.optional(),
+				})
+				.optional()
+				.describe('shippingDestination is where the order is delivered'),
+			archived: z
+				.boolean()
+				.optional()
+				.describe('true hides the order from the main list in the dashboard'),
+			seenByAHuman: z.boolean().optional(),
+		})
+		.describe('The ID and the fields to change'),
+});
+export type UpdateOrderInput = z.infer<typeof UpdateOrderInputSchema>;
+const UpdateOrderResponseSchema = z.looseObject({
+	order: OrderReplySchema.nullish(),
+});
+export type UpdateOrderResponse = z.infer<typeof UpdateOrderResponseSchema>;
+
+const CancelOrderInputSchema = z.looseObject({
+	...SiteScopeFields,
+	id: FulfillmentOrderIdSchema,
+	sendOrderCanceledEmail: z
+		.boolean()
+		.optional()
+		.describe('Whether to email the buyer'),
+	customMessage: z.string().optional().describe('A note for that email'),
+	restockAllItems: z
+		.boolean()
+		.optional()
+		.describe('Whether to put the items back in stock'),
+});
+export type CancelOrderInput = z.infer<typeof CancelOrderInputSchema>;
+const CancelOrderResponseSchema = z.looseObject({
+	order: OrderReplySchema.nullish(),
+});
+export type CancelOrderResponse = z.infer<typeof CancelOrderResponseSchema>;
+
+const AddOrderActivitiesInputSchema = z.looseObject({
+	...SiteScopeFields,
+	orderId: FulfillmentOrderIdSchema,
+	orderActivities: z
+		.array(
+			z.looseObject({
+				activityType: z
+					.literal('MERCHANT_COMMENT')
+					.describe('The only type Wix lets an app add'),
+				merchantComment: z.looseObject({ message: z.string().min(1) }),
+			}),
+		)
+		.min(1)
+		.max(300),
+});
+export type AddOrderActivitiesInput = z.infer<
+	typeof AddOrderActivitiesInputSchema
+>;
+const AddOrderActivitiesResponseSchema = z.looseObject({
+	activityIds: z.array(z.string()).nullish(),
+	order: OrderReplySchema.nullish(),
+});
+export type AddOrderActivitiesResponse = z.infer<
+	typeof AddOrderActivitiesResponseSchema
+>;
+
+const DeleteOrderFulfillmentInputSchema = z.looseObject({
+	...SiteScopeFields,
+	orderId: FulfillmentOrderIdSchema,
+	fulfillmentId: z.string().min(1).describe('From listFulfillments'),
+});
+export type DeleteOrderFulfillmentInput = z.infer<
+	typeof DeleteOrderFulfillmentInputSchema
+>;
+const DeleteOrderFulfillmentResponseSchema = z.looseObject({
+	orderWithFulfillments: OrderWithFulfillmentsSchema.nullish(),
+});
+export type DeleteOrderFulfillmentResponse = z.infer<
+	typeof DeleteOrderFulfillmentResponseSchema
+>;
+
+const BulkCreateOrderFulfillmentsInputSchema = z.looseObject({
+	...SiteScopeFields,
+	ordersWithFulfillments: z
+		.array(
+			z.looseObject({
+				orderId: FulfillmentOrderIdSchema,
+				fulfillments: z.array(NewFulfillmentSchema).min(1),
+			}),
+		)
+		.min(1)
+		.max(100)
+		.describe('Each order once'),
+});
+export type BulkCreateOrderFulfillmentsInput = z.infer<
+	typeof BulkCreateOrderFulfillmentsInputSchema
+>;
+const BulkCreateOrderFulfillmentsResponseSchema = z.looseObject({
+	results: z.array(BulkResultSchema).nullish(),
+	bulkActionMetadata: BulkActionMetadataSchema.nullish(),
+});
+export type BulkCreateOrderFulfillmentsResponse = z.infer<
+	typeof BulkCreateOrderFulfillmentsResponseSchema
+>;
+
+const ListFulfillmentsByOrderIdsInputSchema = z.looseObject({
+	...SiteScopeFields,
+	orderIds: z.array(z.string()).min(1),
+});
+export type ListFulfillmentsByOrderIdsInput = z.infer<
+	typeof ListFulfillmentsByOrderIdsInputSchema
+>;
+const ListFulfillmentsByOrderIdsResponseSchema = z.looseObject({
+	ordersWithFulfillments: z.array(OrderWithFulfillmentsSchema).nullish(),
+});
+export type ListFulfillmentsByOrderIdsResponse = z.infer<
+	typeof ListFulfillmentsByOrderIdsResponseSchema
+>;
+
+const ListOrderTransactionsInputSchema = z.looseObject({
+	...SiteScopeFields,
+	orderId: FulfillmentOrderIdSchema,
+});
+export type ListOrderTransactionsInput = z.infer<
+	typeof ListOrderTransactionsInputSchema
+>;
+const ListOrderTransactionsResponseSchema = z.looseObject({
+	orderTransactions: z
+		.looseObject({
+			orderId: WixReplyTextSchema.nullish(),
+			payments: z.array(PaymentReplySchema).nullish(),
+			refunds: z.array(WixItemSchema).nullish(),
+		})
+		.nullish(),
+});
+export type ListOrderTransactionsResponse = z.infer<
+	typeof ListOrderTransactionsResponseSchema
+>;
+
+const ListTransactionsByOrderIdsInputSchema = z.looseObject({
+	...SiteScopeFields,
+	orderIds: z.array(z.string()).min(1),
+});
+export type ListTransactionsByOrderIdsInput = z.infer<
+	typeof ListTransactionsByOrderIdsInputSchema
+>;
+const ListTransactionsByOrderIdsResponseSchema = z.looseObject({
+	orderTransactions: z
+		.array(
+			z.looseObject({
+				orderId: WixReplyTextSchema.nullish(),
+				payments: z.array(PaymentReplySchema).nullish(),
+				refunds: z.array(WixItemSchema).nullish(),
+			}),
+		)
+		.nullish(),
+});
+export type ListTransactionsByOrderIdsResponse = z.infer<
+	typeof ListTransactionsByOrderIdsResponseSchema
+>;
+
+const AddOrderPaymentsInputSchema = z.looseObject({
+	...SiteScopeFields,
+	orderId: FulfillmentOrderIdSchema,
+	payments: z
+		.array(
+			z.looseObject({
+				amount: WixAmountSchema,
+				status: PaymentStatusSchema.optional().describe(
+					'APPROVED for money you already have',
+				),
+				createdDate: z
+					.string()
+					.optional()
+					.describe('When it was paid, as an ISO date and time'),
+				refundDisabled: z.boolean().optional(),
+				regularPaymentDetails: z
+					.looseObject({
+						offlinePayment: z
+							.boolean()
+							.optional()
+							.describe('true for cash, a check or a bank transfer'),
+						providerTransactionId: z
+							.string()
+							.optional()
+							.describe("The payment's ID where it was taken, such as Stripe"),
+						paymentMethodName: z
+							.looseObject({
+								buyerLanguageName: z
+									.string()
+									.optional()
+									.describe('Such as Cash or Bank transfer'),
+							})
+							.optional(),
+					})
+					.optional(),
+			}),
+		)
+		.min(1)
+		.max(50),
+});
+export type AddOrderPaymentsInput = z.infer<typeof AddOrderPaymentsInputSchema>;
+const AddOrderPaymentsResponseSchema = z.looseObject({
+	paymentsIds: z.array(z.string()).nullish(),
+	orderTransactions: WixJsonValueSchema.nullish(),
+});
+export type AddOrderPaymentsResponse = z.infer<
+	typeof AddOrderPaymentsResponseSchema
+>;
+
+const UpdateOrderPaymentStatusInputSchema = z.looseObject({
+	...SiteScopeFields,
+	orderId: FulfillmentOrderIdSchema,
+	paymentId: z.string().min(1).describe('From listTransactions'),
+	status: PaymentStatusSchema,
+});
+export type UpdateOrderPaymentStatusInput = z.infer<
+	typeof UpdateOrderPaymentStatusInputSchema
+>;
+const UpdateOrderPaymentStatusResponseSchema = z.looseObject({
+	orderTransactions: WixJsonValueSchema.nullish(),
+});
+export type UpdateOrderPaymentStatusResponse = z.infer<
+	typeof UpdateOrderPaymentStatusResponseSchema
+>;
+
+const GetOrderRefundabilityInputSchema = z.looseObject({
+	...SiteScopeFields,
+	orderId: FulfillmentOrderIdSchema,
+});
+export type GetOrderRefundabilityInput = z.infer<
+	typeof GetOrderRefundabilityInputSchema
+>;
+const GetOrderRefundabilityResponseSchema = z.looseObject({
+	payments: z
+		.array(
+			z.looseObject({
+				payment: z
+					.looseObject({
+						paymentId: WixReplyTextSchema.nullish(),
+						paymentMethod: WixReplyTextSchema.nullish(),
+						monetary: z
+							.looseObject({
+								paid: WixReplyAmountSchema.nullish(),
+								refunded: WixReplyAmountSchema.nullish(),
+								maxRefund: WixReplyAmountSchema.nullish(),
+							})
+							.nullish(),
+					})
+					.nullish(),
+				refundable: z.boolean().nullish(),
+				manuallyRefundable: WixJsonValueSchema.nullish(),
+				nonRefundable: WixJsonValueSchema.nullish(),
+			}),
+		)
+		.nullish(),
+	lineItems: z.array(WixJsonValueSchema).nullish(),
+});
+export type GetOrderRefundabilityResponse = z.infer<
+	typeof GetOrderRefundabilityResponseSchema
+>;
+
+const CalculateOrderRefundInputSchema = z.looseObject({
+	...SiteScopeFields,
+	orderId: FulfillmentOrderIdSchema,
+	refundItems: RefundItemsSchema,
+});
+export type CalculateOrderRefundInput = z.infer<
+	typeof CalculateOrderRefundInputSchema
+>;
+const CalculateOrderRefundResponseSchema = z.looseObject({
+	summary: z.looseObject({ total: WixReplyAmountSchema.nullish() }).nullish(),
+	available: z.boolean().nullish(),
+	notAvailable: WixJsonValueSchema.nullish(),
+	calculatedRefundItems: WixJsonValueSchema.nullish(),
+});
+export type CalculateOrderRefundResponse = z.infer<
+	typeof CalculateOrderRefundResponseSchema
+>;
+
+const RefundOrderPaymentsInputSchema = z.looseObject({
+	...SiteScopeFields,
+	orderId: FulfillmentOrderIdSchema,
+	paymentRefunds: z
+		.array(
+			z.looseObject({
+				paymentId: z
+					.string()
+					.min(1)
+					.describe('From listTransactions or getRefundability'),
+				amount: WixAmountSchema.optional().describe(
+					'How much to refund. Only a gift card or a membership payment goes without',
+				),
+				externalRefund: z
+					.boolean()
+					.optional()
+					.describe(
+						'true only records a refund you already made elsewhere. No money moves',
+					),
+			}),
+		)
+		.min(1),
+	refundItems: RefundItemsSchema.optional(),
+	customerReason: z.string().optional(),
+	sideEffects: z
+		.looseObject({
+			restock: z
+				.looseObject({
+					lineItems: z.array(
+						z.looseObject({
+							lineItemId: z.string(),
+							quantity: z.number().int().min(1),
+						}),
+					),
+				})
+				.optional()
+				.describe('Items to put back in stock'),
+			notifications: z
+				.looseObject({
+					sendCustomerEmail: z.boolean().optional(),
+					customMessage: z.string().optional(),
+				})
+				.optional()
+				.describe('Whether to email the buyer about the refund'),
+		})
+		.optional(),
+});
+export type RefundOrderPaymentsInput = z.infer<
+	typeof RefundOrderPaymentsInputSchema
+>;
+const RefundOrderPaymentsResponseSchema = z.looseObject({
+	refund: z
+		.looseObject({
+			id: WixReplyTextSchema.nullish(),
+			transactions: z
+				.array(
+					z.looseObject({
+						paymentId: WixReplyTextSchema.nullish(),
+						amount: WixReplyAmountSchema.nullish(),
+						refundStatus: WixReplyTextSchema.nullish(),
+						externalRefund: z.boolean().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.nullish(),
+});
+export type RefundOrderPaymentsResponse = z.infer<
+	typeof RefundOrderPaymentsResponseSchema
+>;
+
+const GetStoreProductInputSchema = z.looseObject({
+	...SiteScopeFields,
+	productId: z.string().min(1),
+	fields: ProductFieldsSchema,
+});
+export type GetStoreProductInput = z.infer<typeof GetStoreProductInputSchema>;
+const GetStoreProductResponseSchema = z.looseObject({
+	product: ProductReplySchema.nullish(),
+});
+export type GetStoreProductResponse = z.infer<
+	typeof GetStoreProductResponseSchema
+>;
+
+const CreateStoreProductInputSchema = z.looseObject({
+	...SiteScopeFields,
+	product: z.looseObject({
+		name: z.string().min(1),
+		productType: z.enum(['PHYSICAL', 'DIGITAL']),
+		physicalProperties: z
+			.looseObject({})
+			.optional()
+			.describe('Wix wants this for a PHYSICAL product, {} is enough'),
+		...ProductDetailFields,
+		variantsInfo: z
+			.looseObject({
+				variants: z
+					.array(ProductVariantSchema.extend({ price: ProductPriceSchema }))
+					.min(1),
+			})
+			.describe('A product without options has one variant'),
+	}),
+	fields: ProductFieldsSchema,
+});
+export type CreateStoreProductInput = z.infer<
+	typeof CreateStoreProductInputSchema
+>;
+const CreateStoreProductResponseSchema = z.looseObject({
+	product: ProductReplySchema.nullish(),
+});
+export type CreateStoreProductResponse = z.infer<
+	typeof CreateStoreProductResponseSchema
+>;
+
+const UpdateStoreProductInputSchema = z.looseObject({
+	...SiteScopeFields,
+	product: z.looseObject({
+		id: z.string().min(1),
+		revision: z.string().describe('The current revision, from getProduct'),
+		name: z.string().min(1).optional(),
+		...ProductDetailFields,
+		variantsInfo: z
+			.looseObject({
+				variants: z
+					.array(
+						ProductVariantSchema.extend({
+							id: z
+								.string()
+								.optional()
+								.describe('Without it Wix makes a new variant'),
+						}),
+					)
+					.min(1),
+			})
+			.optional()
+			.describe(
+				'All variants, not only the changed ones, together with options',
+			),
+	}),
+	fields: ProductFieldsSchema,
+});
+export type UpdateStoreProductInput = z.infer<
+	typeof UpdateStoreProductInputSchema
+>;
+const UpdateStoreProductResponseSchema = z.looseObject({
+	product: ProductReplySchema.nullish(),
+});
+export type UpdateStoreProductResponse = z.infer<
+	typeof UpdateStoreProductResponseSchema
+>;
+
+const DeleteStoreProductInputSchema = z.looseObject({
+	...SiteScopeFields,
+	productId: z.string().min(1),
+});
+export type DeleteStoreProductInput = z.infer<
+	typeof DeleteStoreProductInputSchema
+>;
+const DeleteStoreProductResponseSchema = z.looseObject({});
+export type DeleteStoreProductResponse = z.infer<
+	typeof DeleteStoreProductResponseSchema
+>;
+
+const UpdateInventoryItemInputSchema = z.looseObject({
+	...SiteScopeFields,
+	inventoryItem: InventoryChangeSchema,
+	reason: InventoryReasonSchema,
+});
+export type UpdateInventoryItemInput = z.infer<
+	typeof UpdateInventoryItemInputSchema
+>;
+const UpdateInventoryItemResponseSchema = z.looseObject({
+	inventoryItem: InventoryReplySchema.nullish(),
+});
+export type UpdateInventoryItemResponse = z.infer<
+	typeof UpdateInventoryItemResponseSchema
+>;
+
+const BulkUpdateInventoryItemsInputSchema = z.looseObject({
+	...SiteScopeFields,
+	inventoryItems: z
+		.array(z.looseObject({ inventoryItem: InventoryChangeSchema }))
+		.min(1)
+		.max(1000),
+	reason: InventoryReasonSchema,
+	returnEntity: z.boolean().optional(),
+});
+export type BulkUpdateInventoryItemsInput = z.infer<
+	typeof BulkUpdateInventoryItemsInputSchema
+>;
+const BulkUpdateInventoryItemsResponseSchema = z.looseObject({
+	results: z.array(BulkResultSchema).nullish(),
+	bulkActionMetadata: BulkActionMetadataSchema.nullish(),
+});
+export type BulkUpdateInventoryItemsResponse = z.infer<
+	typeof BulkUpdateInventoryItemsResponseSchema
+>;
+
+const BulkIncrementInventoryItemsInputSchema = z.looseObject({
+	...SiteScopeFields,
+	incrementData: z
+		.array(
+			z.looseObject({
+				inventoryItemId: z.string().min(1),
+				incrementBy: z.number().int().min(1),
+			}),
+		)
+		.min(1),
+	reason: InventoryReasonSchema,
+	returnEntity: z.boolean().optional(),
+});
+export type BulkIncrementInventoryItemsInput = z.infer<
+	typeof BulkIncrementInventoryItemsInputSchema
+>;
+const BulkIncrementInventoryItemsResponseSchema = z.looseObject({
+	results: z.array(BulkResultSchema).nullish(),
+	bulkActionMetadata: BulkActionMetadataSchema.nullish(),
+});
+export type BulkIncrementInventoryItemsResponse = z.infer<
+	typeof BulkIncrementInventoryItemsResponseSchema
+>;
+
+const BulkDecrementInventoryItemsInputSchema = z.looseObject({
+	...SiteScopeFields,
+	decrementData: z
+		.array(
+			z.looseObject({
+				inventoryItemId: z.string().min(1),
+				decrementBy: z.number().int().min(1),
+			}),
+		)
+		.min(1),
+	restrictInventory: z
+		.boolean()
+		.optional()
+		.describe('true refuses to go below zero. false allows it'),
+	reason: InventoryReasonSchema,
+	returnEntity: z.boolean().optional(),
+});
+export type BulkDecrementInventoryItemsInput = z.infer<
+	typeof BulkDecrementInventoryItemsInputSchema
+>;
+const BulkDecrementInventoryItemsResponseSchema = z.looseObject({
+	results: z.array(BulkResultSchema).nullish(),
+	bulkActionMetadata: BulkActionMetadataSchema.nullish(),
+});
+export type BulkDecrementInventoryItemsResponse = z.infer<
+	typeof BulkDecrementInventoryItemsResponseSchema
 >;
 
 // ── bookings ───────────────────────────────────────────────────────────────
@@ -6835,6 +7626,28 @@ export const WixEndpointInputSchemas = {
 	createOrderFulfillment: CreateOrderFulfillmentInputSchema,
 	updateOrderFulfillment: UpdateOrderFulfillmentInputSchema,
 	listOrderFulfillments: ListOrderFulfillmentsInputSchema,
+	getOrder: GetOrderInputSchema,
+	updateOrder: UpdateOrderInputSchema,
+	cancelOrder: CancelOrderInputSchema,
+	addOrderActivities: AddOrderActivitiesInputSchema,
+	deleteOrderFulfillment: DeleteOrderFulfillmentInputSchema,
+	bulkCreateOrderFulfillments: BulkCreateOrderFulfillmentsInputSchema,
+	listFulfillmentsByOrderIds: ListFulfillmentsByOrderIdsInputSchema,
+	listOrderTransactions: ListOrderTransactionsInputSchema,
+	listTransactionsByOrderIds: ListTransactionsByOrderIdsInputSchema,
+	addOrderPayments: AddOrderPaymentsInputSchema,
+	updateOrderPaymentStatus: UpdateOrderPaymentStatusInputSchema,
+	getOrderRefundability: GetOrderRefundabilityInputSchema,
+	calculateOrderRefund: CalculateOrderRefundInputSchema,
+	refundOrderPayments: RefundOrderPaymentsInputSchema,
+	getStoreProduct: GetStoreProductInputSchema,
+	createStoreProduct: CreateStoreProductInputSchema,
+	updateStoreProduct: UpdateStoreProductInputSchema,
+	deleteStoreProduct: DeleteStoreProductInputSchema,
+	updateInventoryItem: UpdateInventoryItemInputSchema,
+	bulkUpdateInventoryItems: BulkUpdateInventoryItemsInputSchema,
+	bulkIncrementInventoryItems: BulkIncrementInventoryItemsInputSchema,
+	bulkDecrementInventoryItems: BulkDecrementInventoryItemsInputSchema,
 	queryBookingsCategories: QueryBookingsCategoriesInputSchema,
 	deleteBookingsService: DeleteBookingsServiceInputSchema,
 	bulkDeleteBookingsServices: BulkDeleteBookingsServicesInputSchema,
@@ -6988,6 +7801,28 @@ export const WixEndpointOutputSchemas = {
 	createOrderFulfillment: CreateOrderFulfillmentResponseSchema,
 	updateOrderFulfillment: UpdateOrderFulfillmentResponseSchema,
 	listOrderFulfillments: ListOrderFulfillmentsResponseSchema,
+	getOrder: GetOrderResponseSchema,
+	updateOrder: UpdateOrderResponseSchema,
+	cancelOrder: CancelOrderResponseSchema,
+	addOrderActivities: AddOrderActivitiesResponseSchema,
+	deleteOrderFulfillment: DeleteOrderFulfillmentResponseSchema,
+	bulkCreateOrderFulfillments: BulkCreateOrderFulfillmentsResponseSchema,
+	listFulfillmentsByOrderIds: ListFulfillmentsByOrderIdsResponseSchema,
+	listOrderTransactions: ListOrderTransactionsResponseSchema,
+	listTransactionsByOrderIds: ListTransactionsByOrderIdsResponseSchema,
+	addOrderPayments: AddOrderPaymentsResponseSchema,
+	updateOrderPaymentStatus: UpdateOrderPaymentStatusResponseSchema,
+	getOrderRefundability: GetOrderRefundabilityResponseSchema,
+	calculateOrderRefund: CalculateOrderRefundResponseSchema,
+	refundOrderPayments: RefundOrderPaymentsResponseSchema,
+	getStoreProduct: GetStoreProductResponseSchema,
+	createStoreProduct: CreateStoreProductResponseSchema,
+	updateStoreProduct: UpdateStoreProductResponseSchema,
+	deleteStoreProduct: DeleteStoreProductResponseSchema,
+	updateInventoryItem: UpdateInventoryItemResponseSchema,
+	bulkUpdateInventoryItems: BulkUpdateInventoryItemsResponseSchema,
+	bulkIncrementInventoryItems: BulkIncrementInventoryItemsResponseSchema,
+	bulkDecrementInventoryItems: BulkDecrementInventoryItemsResponseSchema,
 	queryBookingsCategories: QueryBookingsCategoriesResponseSchema,
 	deleteBookingsService: DeleteBookingsServiceResponseSchema,
 	bulkDeleteBookingsServices: BulkDeleteBookingsServicesResponseSchema,
