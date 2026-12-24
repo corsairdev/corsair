@@ -1,0 +1,179 @@
+---
+title: "Cloze API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Cloze API reference for Webhook Subscriptions: 3 `cloze.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cloze API reference](/plugins/cloze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Sends changes to people, companies, projects or messages to a URL. Cloze does not sign them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloze.api.webhookSubscriptions.create({
+	body: {
+		event: 'person.audit.change',
+		target_url: 'https://mycallback/cloze/hook/person.audit.change',
+		scope: 'local',
+		filters: [{
+			person: { first: 'Tom' },
+			changes: {
+				stage: { after: 'done' },
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event?: person.change | project.change | company.change | person.audit.change | project.audit.change | company.audit.change | message.change,
+  target_url?: string,
+  label?: string,
+  scope?: local | team | hierarchy:/X/Y/Z | hierarchy:/X/Y/Z/*,
+  filters?: JsonValue,
+  client_type?: string,
+  client_reference?: string,
+  ttl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `JsonValue` | No | — |
+| `uniqueid` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Stops a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloze.api.webhookSubscriptions.delete({
+	body: { event: 'person.audit.change', uniqueid: 'iwpEBI9YmItIaXXXXXqARvJd8umaeduzRiu7-RD_LrOZvKymhvhgkTcVMwfuzxnrlg9O2dXVk4nWNh08AETg\\' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event?: string,
+  uniqueid?: string,
+  client_reference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `JsonValue` | No | — |
+
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+This method lets you list your subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.webhookSubscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `JsonValue` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  uniqueid?: string | null,
+  event?: string | null,
+  target_url?: string | null,
+  label?: string | null,
+  client_type?: string | null,
+  client_reference?: string | null,
+  scope?: string | null,
+  date?: number | string | null,
+  ttl?: number | string | null,
+  suspended?: boolean | null,
+  usage?: {
+    suspendReason?: string | null,
+    lastSuccessfulSend?: number | string | null,
+    lastSendAttempt?: number | string | null,
+    successCount?: number | string | null,
+    failCount?: number | string | null,
+    suspendDate?: number | string | null,
+    resumeDate?: number | string | null
+  } | null,
+  filters?: {
+    person?: Record<string, any> | null,
+    changes?: Record<string, any> | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

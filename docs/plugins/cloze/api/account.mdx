@@ -1,0 +1,530 @@
+---
+title: "Cloze API: Account"
+sidebarTitle: "Account"
+description: "Cloze API reference for Account: 10 `cloze.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cloze API reference](/plugins/cloze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getProfile
+
+`account.getProfile`
+
+Returns the connected user and their settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.account.getProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extended` | `boolean` | No | Return extended profile information, including bio |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `JsonValue` | No | — |
+| `profile` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  email?: string | null,
+  phone?: string | null,
+  address?: {
+    street?: string | null,
+    suite?: string | null,
+    pobox?: string | null,
+    city?: string | null,
+    region?: string | null,
+    country?: string | null,
+    postcode?: string | null,
+    mlsid?: string | null,
+    work?: boolean | null,
+    home?: boolean | null,
+    preferred?: boolean | null,
+    archived?: boolean | null,
+    type?: string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    formatted?: string | null
+  } | null,
+  name?: string | null,
+  first?: string | null,
+  last?: string | null,
+  photo?: string | null,
+  website?: string | null,
+  key?: string | null,
+  country?: string | null,
+  headline?: string | null,
+  bio?: string | null,
+  bioHtml?: string | null,
+  aka?: string[] | null,
+  scopes?: string[] | null,
+  rights?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`account.listCustomFields`
+
+Returns custom fields for the user. By default all custom fields are retrieved. An optional relationtype query parameter may be specified: one of person, project and company this returns custom field meta-data that apply to the specific relation type. Please refer to samples for further information.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.account.listCustomFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `relationtype` | `person \| project \| company` | No | person, project, or company or empty for all relation type customizations |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `JsonValue` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  values?: Record<string, any> | null,
+  relations?: JsonValue,
+  locked?: boolean | null,
+  segments?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKeywords
+
+`account.listKeywords`
+
+Returns the set of tags that apply to people, companies, or projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.account.listKeywords({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of tags to return |
+| `type` | `person \| company \| project` | No | Get the tags for this type of relation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `JsonValue` | No | — |
+| `keywords` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  id?: number | string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPeopleSegments
+
+`account.listPeopleSegments`
+
+Returns the people and company contact segments available within a cloze user account.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.account.listPeopleSegments({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `JsonValue` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  name?: string | null,
+  key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPeopleStages
+
+`account.listPeopleStages`
+
+Returns the Cloze stages that apply to people and company contacts. Returns the internal Cloze stage keys along with their user custom label.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.account.listPeopleStages({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `JsonValue` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  name?: string | null,
+  key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectSegments
+
+`account.listProjectSegments`
+
+Returns the project segments available within a cloze user account.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.account.listProjectSegments({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `JsonValue` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  name?: string | null,
+  key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectStages
+
+`account.listProjectStages`
+
+Returns the Cloze stages that apply to projects. Returns the internal Cloze project stage keys along with their user custom label.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.account.listProjectStages({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `JsonValue` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  name?: string | null,
+  key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecipientLists
+
+`account.listRecipientLists`
+
+Returns the tags, audiences, and subscriptions that can be lists of recipients for sending mail merges.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.account.listRecipientLists({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `JsonValue` | No | — |
+| `keywords` | `object[] \| null` | No | — |
+| `views` | `object[] \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  query?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="views full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  query?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  query?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSteps
+
+`account.listSteps`
+
+For segments, and stages within each segment, retrieve the steps available for a cloze user account. Optional query parameters may constrain the results by segment, or by segment and stage. Steps are returned as user labels and in Cloze internal step name format.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.account.listSteps({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment` | `string` | No | optional segment name |
+| `stage` | `string` | No | optional stage name, requires segment parameter to be provided if set |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `JsonValue` | No | — |
+| `segments` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  stages?: {
+    steps?: {
+      name?: string | null,
+      key?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listViews
+
+`account.listViews`
+
+Returns the set of views and audiences that apply to people, companies, and projects. Under the covers audiences and views are equivalent, but the term audience is used for people and view for companies and projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloze.api.account.listViews({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `JsonValue` | No | — |
+| `people` | `object \| null` | No | — |
+| `companies` | `object \| null` | No | — |
+| `projects` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  label?: {
+    singular?: string | null,
+    plural?: string | null
+  } | null,
+  views?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+  label?: {
+    singular?: string | null,
+    plural?: string | null
+  } | null,
+  views?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="projects full type">
+
+```text
+{
+  label?: {
+    singular?: string | null,
+    plural?: string | null
+  } | null,
+  views?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

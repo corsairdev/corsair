@@ -1,0 +1,258 @@
+---
+title: "Cloze API: Timeline"
+sidebarTitle: "Timeline"
+description: "Cloze API reference for Timeline: 3 `cloze.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cloze API reference](/plugins/cloze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContent
+
+`timeline.addContent`
+
+Adds a note, event or outside to-do to the timeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloze.api.timeline.addContent({
+	body: {
+		date: '2018-11-20T11:45:13Z',
+		style: 'note',
+		from: 'dave@incfire.com',
+		uniqueid: 'abc123456789',
+		source: 'example.org',
+		subject: 'Met with dana to discuss the contract',
+		body: 'We discussed the pricing terms in detail',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account?: string,
+  date?: string,
+  name?: string,
+  from?: string,
+  style?: event | note | todo | file,
+  update?: boolean,
+  uniqueid?: string,
+  source?: string,
+  threadid?: string,
+  references?: {
+    name?: string,
+    type: person | company | project,
+    ids: (string | number)[]
+  }[],
+  subject?: string,
+  preview?: string,
+  body?: string,
+  bodytype?: html | text,
+  template?: string,
+  customFields?: {
+    id: string | number,
+    name?: string,
+    type: text | keyword | keywords | boolean | date | datetime | number | decimal | currency | range | person | people | entity | entities | contact | contacts | project | projects | reference | references | dates | datetimes | record | records | counter | accumulator,
+    value?: JsonValue,
+    min?: number,
+    max?: number,
+    private?: boolean,
+    unit?: string
+  }[],
+  due?: string,
+  links?: {
+    title?: string,
+    value: string,
+    mimeType?: string,
+    displayType?: link | attachment
+  }[],
+  channelIcon?: string,
+  channelName?: string,
+  dateFormat?: us | international,
+  dryrun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## createTodo
+
+`timeline.createTodo`
+
+Creates a to-do, for yourself or for the team member in assignee. Send the same uniqueid again to update it.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloze.api.timeline.createTodo({
+	body: { subject: 'Smith' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  when?: JsonValue,
+  done?: boolean,
+  uniqueid?: string,
+  subject: string,
+  preview?: string,
+  references?: {
+    name?: string,
+    type: person | company | project,
+    ids: (string | number)[]
+  }[],
+  assigner?: string,
+  assignee?: string,
+  dateFormat?: us | international,
+  dryrun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## logCommunication
+
+`timeline.logCommunication`
+
+Adds a call, text, meeting, email or direct message that already took place to the timeline. Nothing is sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloze.api.timeline.logCommunication({
+	body: {
+		date: '2018-11-20T11:45:13Z',
+		style: 'call',
+		from: '+1 650-555-1212',
+		subject: 'Call with Dana Varenos',
+		recipients: [{ value: '+1 781-555-1212' }],
+		outcome: 'connected',
+		duration: 12,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  account?: string,
+  date?: JsonValue,
+  name?: string,
+  from?: string,
+  style?: email | call | text | meeting | message | inapp | postal | postal-bulk,
+  threadid?: string,
+  recipients?: {
+    name?: string,
+    value: string,
+    role?: to | cc | bcc | from
+  }[],
+  references?: {
+    name?: string,
+    type: person | company | project,
+    ids: (string | number)[]
+  }[],
+  subject?: string,
+  preview?: string,
+  body?: string,
+  bodytype?: html | text,
+  template?: string,
+  customFields?: {
+    id: string | number,
+    name?: string,
+    type: text | keyword | keywords | boolean | date | datetime | number | decimal | currency | range | person | people | entity | entities | contact | contacts | project | projects | reference | references | dates | datetimes | record | records | counter | accumulator,
+    value?: JsonValue,
+    min?: number,
+    max?: number,
+    private?: boolean,
+    unit?: string
+  }[],
+  due?: JsonValue,
+  duration?: number,
+  location?: string,
+  outcome?: leftvm | noanwser | connected,
+  direction?: inbound | outbound,
+  measureas?: string,
+  links?: {
+    title?: string,
+    value: string,
+    mimeType?: string,
+    displayType?: link | attachment
+  }[],
+  channelIcon?: string,
+  channelName?: string,
+  update?: boolean,
+  dateFormat?: us | international,
+  dryrun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorcode` | `number \| string` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
