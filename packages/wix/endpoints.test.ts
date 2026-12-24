@@ -401,6 +401,30 @@ describe('Wix endpoints', () => {
 		expect(mockMakeWixRequest).not.toHaveBeenCalled();
 	});
 
+	it('removes a billing or recipient address, but not where an order ships', async () => {
+		const update = endpointFn('orders', 'update');
+		const order = {
+			id: 'o1',
+			billingInfo: { address: null },
+			recipientInfo: { address: null },
+		};
+		await update(mockCtx, { order });
+		expect(
+			(mockMakeWixRequest.mock.calls[0]?.[2] as { body: JsonBag }).body,
+		).toEqual({ order });
+		await expect(
+			update(mockCtx, {
+				order: {
+					id: 'o1',
+					shippingInfo: {
+						logistics: { shippingDestination: { address: null } },
+					},
+				},
+			}),
+		).rejects.toThrow();
+		expect(mockMakeWixRequest).toHaveBeenCalledTimes(1);
+	});
+
 	describe('shipping an order', () => {
 		const items = [{ id: 'item-1' }];
 		const tracked = { trackingNumber: '12345', shippingProvider: 'fedex' };

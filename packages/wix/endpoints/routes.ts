@@ -704,7 +704,7 @@ export const wixRoutes: WixRoute[] = [
 		path: '/ecom/v1/order-billing/refund-payments',
 		specCode: 'WIX_REFUND_ORDER_PAYMENTS',
 		description:
-			'Tool to refund payments of an order. It sends money back to the buyer and cannot be undone. Use after getRefundability, with the exact payment and amount. It can also email the buyer and put items back in stock when you ask for it.',
+			'Tool to refund payments of an order. It sends money back to the buyer and cannot be undone. With externalRefund it only records a refund made elsewhere. Use after getRefundability, with the exact payment and amount. It can also email the buyer and put items back in stock when you ask for it.',
 		riskLevel: 'destructive',
 		irreversible: true,
 	},

@@ -2708,8 +2708,16 @@ const UpdateOrderInputSchema = z.looseObject({
 		.looseObject({
 			id: FulfillmentOrderIdSchema,
 			buyerInfo: z.looseObject({ email: z.string().optional() }).optional(),
-			billingInfo: OrderAddressSchema.optional(),
-			recipientInfo: OrderAddressSchema.optional(),
+			billingInfo: OrderAddressSchema.extend({
+				address: OrderAddressSchema.shape.address
+					.nullable()
+					.describe('null removes it'),
+			}).optional(),
+			recipientInfo: OrderAddressSchema.extend({
+				address: OrderAddressSchema.shape.address
+					.nullable()
+					.describe('null removes it'),
+			}).optional(),
 			shippingInfo: z
 				.looseObject({
 					logistics: z
