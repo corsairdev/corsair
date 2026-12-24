@@ -94,6 +94,8 @@ const metadata = {
 	patent_application_number: s,
 	patent_legal_status: s,
 };
+// Every field except hidden, which decides catalog publication.
+const { hidden: _, ...editable } = metadata;
 const newDocument = z.strictObject({ ...metadata, title: text, type: text });
 const document = z.looseObject({
 	id,
@@ -343,7 +345,21 @@ export const operations = {
 			data: z.strictObject({ ...metadata, title: s, type: s }).refine(changed),
 		}),
 		document,
-		'Update a reference, which may be shared. Setting hidden to false allows catalog publication. Null clears a field. Use if_unmodified_since to avoid overwriting a newer revision.',
+		'Update a reference, including whether it is hidden. Setting hidden to false allows catalog publication. Use documents.edit for every other field. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since.',
+		'',
+	),
+	'documents.edit': operation(
+		'documents.edit',
+		'write',
+		'PATCH',
+		'/documents/:id',
+		z.strictObject({
+			id,
+			if_unmodified_since: text.optional(),
+			data: z.strictObject({ ...editable, title: s, type: s }).refine(changed),
+		}),
+		document,
+		'Correct the title, authors, tags or other details of a reference, which may be shared. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since.',
 		'',
 	),
 	'documents.trash': operation(
@@ -353,7 +369,7 @@ export const operations = {
 		'/documents/:id/trash',
 		z.strictObject({ id }),
 		z.null(),
-		'Remove a reference from the library and send it to trash.',
+		'Remove a reference from the library and send it to trash. If the reference is in a group library, this applies for every member.',
 		'',
 	),
 	'documents.delete': operation(
@@ -363,7 +379,7 @@ export const operations = {
 		'/documents/:id',
 		z.strictObject({ id }),
 		z.null(),
-		'Permanently delete a reference from the library without using trash.',
+		'Permanently delete a reference from the library without using trash. If the reference is in a group library, this applies for every member.',
 		'',
 	),
 	'documents.deleted': operation(
@@ -402,7 +418,7 @@ export const operations = {
 	),
 	'trash.restore': operation(
 		'trash.restore',
-		'destructive',
+		'write',
 		'POST',
 		'/trash/:id/restore',
 		z.strictObject({ id }),
@@ -417,7 +433,7 @@ export const operations = {
 		'/trash/:id',
 		z.strictObject({ id }),
 		z.null(),
-		'Permanently remove a trashed reference.',
+		'Permanently remove a trashed reference. If the reference is in a group library, this applies for every member.',
 		'',
 	),
 	'catalog.lookup': operation(
@@ -605,7 +621,7 @@ export const operations = {
 	),
 	'folders.createSubfolder': operation(
 		'folders.createSubfolder',
-		'destructive',
+		'write',
 		'POST',
 		'/folders',
 		z.strictObject({ name: text, parent_id: id, group_id: id.optional() }),
@@ -625,7 +641,7 @@ export const operations = {
 	),
 	'folders.update': operation(
 		'folders.update',
-		'destructive',
+		'write',
 		'PATCH',
 		'/folders/:id',
 		z.strictObject({
@@ -660,7 +676,7 @@ export const operations = {
 	),
 	'folders.addDocument': operation(
 		'folders.addDocument',
-		'destructive',
+		'write',
 		'POST',
 		'/folders/:id/documents',
 		z.strictObject({ id, document_id: id }),
@@ -670,7 +686,7 @@ export const operations = {
 	),
 	'folders.removeDocument': operation(
 		'folders.removeDocument',
-		'destructive',
+		'write',
 		'DELETE',
 		'/folders/:id/documents/:document_id',
 		z.strictObject({ id, document_id: id }),
@@ -756,7 +772,7 @@ export const operations = {
 		'/files/:id',
 		z.strictObject({ id }),
 		z.null(),
-		'Permanently delete the attachment. Mendeley cannot recover it.',
+		'Permanently delete the attachment. Mendeley cannot recover it. If its reference is in a group library, this applies for every member.',
 		'',
 	),
 	'groups.list': operation(
@@ -1237,6 +1253,7 @@ export const mendeleyEndpoints = {
 		create: operations['documents.create'].endpoint,
 		createShared: operations['documents.createShared'].endpoint,
 		update: operations['documents.update'].endpoint,
+		edit: operations['documents.edit'].endpoint,
 		trash: operations['documents.trash'].endpoint,
 		delete: operations['documents.delete'].endpoint,
 		deleted: operations['documents.deleted'].endpoint,

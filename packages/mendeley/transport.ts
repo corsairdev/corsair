@@ -10,7 +10,7 @@ export function failure(c: Call, r: Response, status = r.status, code = '') {
 		(/^\d+$/.test(retry)
 			? Number(retry) * 1000
 			: Date.parse(retry) - Date.now());
-	const detail = /^[\w.:-]{1,96}$/.test(code) ? ' ' + code : '';
+	const detail = /^[\w.:/-]{1,96}$/.test(code) ? ' ' + code : '';
 	const message =
 		'Mendeley ' +
 		c.id +
@@ -63,7 +63,11 @@ export async function send(
 			try {
 				const data = JSON.parse(String(raw));
 				const vendor =
-					data?.error?.code ?? data?.error_code ?? data?.code ?? data?.error;
+					data?.errorId ??
+					data?.error?.code ??
+					data?.error_code ??
+					data?.code ??
+					data?.error;
 				if (typeof vendor === 'string' || typeof vendor === 'number')
 					code = String(vendor);
 			} catch {}

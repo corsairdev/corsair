@@ -89,9 +89,26 @@ function disposition(filename: string) {
 	);
 }
 
+// The header takes an HTTP date, and servers ignore any other form. Reads return
+// ISO timestamps, so convert them. HTTP dates have no milliseconds: rounding up
+// keeps a record that hasn't changed from being refused.
+function httpDate(value: string) {
+	const known =
+		/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(
+			value,
+		) ||
+		/^[A-Z][a-z]{2}, \d\d [A-Z][a-z]{2} \d{4} \d\d:\d\d:\d\d GMT$/.test(value);
+	const time = known ? Date.parse(value) : Number.NaN;
+	if (Number.isNaN(time))
+		throw new Error(
+			'Invalid if_unmodified_since. Pass the last_modified value from a read.',
+		);
+	return new Date(Math.ceil(time / 1000) * 1000).toUTCString();
+}
+
 async function writeBody(c: Call, args: Call['args'], headers: Headers) {
 	if (typeof args.if_unmodified_since === 'string') {
-		headers.set('if-unmodified-since', args.if_unmodified_since);
+		headers.set('if-unmodified-since', httpDate(args.if_unmodified_since));
 	}
 	if (c.mode === 'receipt') {
 		headers.set(
@@ -113,7 +130,7 @@ async function writeBody(c: Call, args: Call['args'], headers: Headers) {
 			headers.set('content-disposition', disposition(upload.filename));
 		if (
 			!/^[\w.+-]+\/[\w.+-]+$/.test(upload.contentType.split(';')[0]!.trim()) ||
-			/^application\/(?:vnd\.mendeley-|json\b)/i.test(upload.contentType)
+			/^application\/vnd\.mendeley-/i.test(upload.contentType)
 		)
 			throw new Error('Invalid binary file type');
 		headers.set('content-type', upload.contentType);
@@ -134,6 +151,7 @@ async function writeBody(c: Call, args: Call['args'], headers: Headers) {
 function datasetRecord(value: unknown) {
 	if (!value || typeof value !== 'object') return value;
 	Reflect.deleteProperty(value, 'access_code');
+	Reflect.deleteProperty(value, 'view_token');
 	if ('files' in value && Array.isArray(value.files))
 		for (const file of value.files) {
 			const details = file?.content_details;

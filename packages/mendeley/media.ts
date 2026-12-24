@@ -31,6 +31,10 @@ export const media: Record<string, { accept?: string; contentType?: string }> =
 			accept: 'application/vnd.mendeley-document.1+json',
 			contentType: 'application/vnd.mendeley-document.1+json',
 		},
+		'documents.edit': {
+			accept: 'application/vnd.mendeley-document.1+json',
+			contentType: 'application/vnd.mendeley-document.1+json',
+		},
 		'documents.trash': {},
 		'documents.delete': {},
 		'documents.deleted': {

@@ -278,6 +278,7 @@ it('masks temporary dataset capabilities without changing contributor fields', a
 			{
 				id: 'd',
 				access_code: 'private',
+				view_token: 'private',
 				files: [{ content_details: details }],
 				contributors: [contributor],
 			},
@@ -560,4 +561,101 @@ it('parses the documented institutions.list example 4', async () => {
 	];
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(body));
 	expect((await api.institutions.list({})).items).toEqual(body);
+});
+
+it.each([
+	// last_modified from a document read. HTTP dates have no milliseconds.
+	['2014-07-03T11:26:07.311Z', 'Thu, 03 Jul 2014 11:26:08 GMT'],
+	['2014-07-03T11:26:07.000Z', 'Thu, 03 Jul 2014 11:26:07 GMT'],
+	['2014-07-03T13:26:07+02:00', 'Thu, 03 Jul 2014 11:26:07 GMT'],
+	['Wed, 21 Oct 2015 07:28:00 GMT', 'Wed, 21 Oct 2015 07:28:00 GMT'],
+])('sends the overwrite guard %s as an HTTP date', async (value, header) => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json(cases['documents.update']!.reply),
+		);
+	for (const name of ['documents.update', 'documents.edit']) {
+		await invoke(name, {
+			id: 'd',
+			if_unmodified_since: value,
+			data: { tags: ['Reviewed'] },
+		});
+		expect(
+			new Headers(spy.mock.lastCall![1]!.headers).get('if-unmodified-since'),
+		).toBe(header);
+	}
+});
+it('refuses an overwrite guard Mendeley would ignore', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	for (const value of ['yesterday', '2014-07-03', '2014-07-03T11:26:07', '1'])
+		await expect(
+			api.documents.update({
+				id: 'd',
+				if_unmodified_since: value,
+				data: { tags: [] },
+			}),
+		).rejects.toThrow(/if_unmodified_since/);
+	expect(spy).not.toHaveBeenCalled();
+});
+it('uploads a JSON research file but not a Mendeley command body', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => new Response(null, { status: 201 }));
+	const upload = (contentType: string) =>
+		api.files.upload({
+			document_id: 'd',
+			file: { base64: 'e30=', filename: 'data.json', contentType },
+		});
+	await upload('application/json');
+	expect(new Headers(spy.mock.calls[0]![1]!.headers).get('content-type')).toBe(
+		'application/json',
+	);
+	await expect(
+		upload('application/vnd.mendeley-document.1+json'),
+	).rejects.toThrow(/file type/);
+	expect(spy).toHaveBeenCalledTimes(1);
+});
+it('passes on the errorId Mendeley returns, without its message', async () => {
+	// Body of GET /documents without a token.
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json(
+				{ message: 'private detail', errorId: 'oauth/NOT_AUTHORIZED' },
+				{ status: 403 },
+			),
+		);
+	const error = await api.documents.get({ id: 'd' }).catch((e: Error) => e);
+	expect(String(error)).toContain('403 oauth/NOT_AUTHORIZED');
+	expect(String(error)).not.toContain('private');
+});
+it('separates undoable edits from approvals and names group members', async () => {
+	const meta = (name: keyof typeof mendeleyEndpointSchemas) =>
+		plugin.endpointMeta![name]!;
+	for (const name of [
+		'documents.edit',
+		'trash.restore',
+		'folders.createSubfolder',
+		'folders.update',
+		'folders.addDocument',
+		'folders.removeDocument',
+	] as const)
+		expect(meta(name).riskLevel).toBe('write');
+	for (const name of [
+		'documents.trash',
+		'documents.delete',
+		'trash.delete',
+		'files.delete',
+	] as const)
+		expect(meta(name)).toMatchObject({
+			riskLevel: 'destructive',
+			description: expect.stringMatching(/for every member/),
+		});
+	const spy = jest.spyOn(globalThis, 'fetch');
+	// Catalog publication needs the approved operation.
+	await expect(
+		invoke('documents.edit', { id: 'd', data: { hidden: false } }),
+	).rejects.toThrow(/input/);
+	expect(spy).not.toHaveBeenCalled();
 });

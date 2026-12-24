@@ -1,7 +1,7 @@
 ---
 title: "Mendeley API: Documents"
 sidebarTitle: "Documents"
-description: "Mendeley API reference for Documents: 13 `mendeley.api.*` operations with input and output types."
+description: "Mendeley API reference for Documents: 14 `mendeley.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -390,7 +390,7 @@ await corsair.mendeley.api.documents.createShared({
 
 `documents.delete`
 
-Permanently delete a reference from the library without using trash.
+Permanently delete a reference from the library without using trash. If the reference is in a group library, this applies for every member.
 
 **Risk:** `destructive`
 
@@ -450,6 +450,149 @@ await corsair.mendeley.api.documents.deleted({ since: '2024-01-01T00:00:00Z' });
 (string | number | {
   id: string | number
 })[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edit
+
+`documents.edit`
+
+Correct the title, authors, tags or other details of a reference, which may be shared. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since.
+
+**Risk:** `write`
+
+```ts
+await corsair.mendeley.api.documents.edit({
+	id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc',
+	if_unmodified_since: '2014-07-03T11:26:07.311Z',
+	data: {
+		tags: ['Reviewed'],
+		abstract: null,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `if_unmodified_since` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  abstract?: string | null,
+  source?: string | null,
+  year?: number | string | null,
+  month?: number | string | null,
+  day?: number | string | null,
+  keywords?: string[] | null,
+  identifiers?: Record<string, string | null> | null,
+  tags?: string[] | null,
+  authors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  editors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  translators?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  websites?: string[] | null,
+  pages?: string | null,
+  volume?: string | null,
+  issue?: string | null,
+  publisher?: string | null,
+  city?: string | null,
+  edition?: string | null,
+  institution?: string | null,
+  series?: string | null,
+  chapter?: string | null,
+  revision?: string | null,
+  accessed?: string | null,
+  read?: boolean | null,
+  starred?: boolean | null,
+  authored?: boolean | null,
+  confirmed?: boolean | null,
+  citation_key?: string | null,
+  source_type?: string | null,
+  language?: string | null,
+  short_title?: string | null,
+  reprint_edition?: string | null,
+  genre?: string | null,
+  country?: string | null,
+  series_editor?: string | null,
+  code?: string | null,
+  medium?: string | null,
+  user_context?: string | null,
+  department?: string | null,
+  patent_owner?: string | null,
+  patent_application_number?: string | null,
+  patent_legal_status?: string | null,
+  title?: string | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `authors` | `object[] \| null` | No | — |
+| `editors` | `object[] \| null` | No | — |
+| `identifiers` | `Record<string, string \| null> \| null` | No | — |
+| `abstract` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `keywords` | `string[] \| null` | No | — |
+| `year` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `profile_id` | `string \| number \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `read` | `boolean \| null` | No | — |
+| `file_attached` | `boolean \| null` | No | — |
+| `reader_count` | `number \| string \| null` | No | — |
+| `has_pdf` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="editors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -818,7 +961,7 @@ await corsair.mendeley.api.documents.search({ query: 'cervid evolution', limit: 
 
 `documents.trash`
 
-Remove a reference from the library and send it to trash.
+Remove a reference from the library and send it to trash. If the reference is in a group library, this applies for every member.
 
 **Risk:** `destructive`
 
@@ -843,15 +986,16 @@ await corsair.mendeley.api.documents.trash({ id: 'cb58a7d9-8463-34e2-b1b8-457a38
 
 `documents.update`
 
-Update a reference, which may be shared. Setting hidden to false allows catalog publication. Null clears a field. Use if_unmodified_since to avoid overwriting a newer revision.
+Update a reference, including whether it is hidden. Setting hidden to false allows catalog publication. Use documents.edit for every other field. Null clears a field. To avoid overwriting a newer edit, pass the last_modified you read as if_unmodified_since.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.mendeley.api.documents.update({
 	id: 'cb58a7d9-8463-34e2-b1b8-457a3872ecdc',
-	if_unmodified_since: 'Wed, 21 Oct 2015 07:28:00 GMT',
+	if_unmodified_since: '2014-07-03T11:26:07.311Z',
 	data: {
+		hidden: true,
 		tags: ['Reviewed'],
 		abstract: null,
 	},
