@@ -90,6 +90,7 @@ function header(headers: RawWebhookRequest['headers'], name: string) {
 }
 
 // A direct delivery supplies the raw text, while Hub can supply a parsed body.
+// The body is whatever was sent. The schemas read it field by field.
 function parse(body: unknown, headers: RawWebhookRequest['headers']) {
 	try {
 		const v = incoming.parse(
@@ -237,7 +238,7 @@ async function rulesWith(key: string, mark: string) {
 }
 
 /** Runs a few calls at a time, to stay easy on the vendor's API. */
-async function each<T>(items: T[], run: (item: T) => Promise<unknown>) {
+async function each<T, R>(items: T[], run: (item: T) => Promise<R>) {
 	for (let start = 0; start < items.length; start += 4)
 		await Promise.all(items.slice(start, start + 4).map(run));
 }

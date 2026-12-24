@@ -1,5 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { z } from 'zod';
+import type { Args } from '../client';
 import { send } from '../client';
 import type { PlugAndPayContext } from '../index';
 import type { Route } from './routes';
@@ -45,11 +46,7 @@ function operation<K extends OperationId>(
 			throw new Error(`Invalid Plug&Pay ${id} input at ${where}`);
 		}
 		// Every input schema is an object, which TypeScript can't see through the indexed union.
-		const reply = await send(
-			ctx.key,
-			id,
-			input.data as Record<string, unknown>,
-		);
+		const reply = await send(ctx.key, id, input.data as Args);
 		const output = outputs[id].safeParse(reply);
 		if (!output.success) {
 			// The change is made, and this call has nothing to tell.

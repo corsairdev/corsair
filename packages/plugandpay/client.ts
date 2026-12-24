@@ -3,12 +3,18 @@ import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
 
 // Replies are parsed JSON, so each field is checked before it is changed.
-function withoutKey(rule: any) {
-	if (rule?.action_data && typeof rule.action_data === 'object')
-		Reflect.deleteProperty(rule.action_data, 'api_key');
+function withoutKey(rule: Reply) {
+	const { action_data } = (rule ?? {}) as { action_data?: Reply };
+	if (action_data && typeof action_data === 'object')
+		Reflect.deleteProperty(action_data, 'api_key');
 }
 
 const BASE_URL = 'https://api.plugandpay.com/v2';
+/** The checked input of any operation. The keys differ per operation, so no stricter type fits this shared code. */
+export type Args = Record<string, unknown>;
+/** What the service sent. It has no type until the output schema of the operation has read it. */
+export type Reply = unknown;
+
 const MAX_BYTES = 25 * 1024 * 1024;
 
 class ReplyTooLarge extends Error {}
@@ -59,12 +65,11 @@ function errorCode(body: string) {
 }
 
 /** Whether a reply that should say nothing names an error after all. */
-function holdsError(reply: unknown) {
+function holdsError(reply: Reply) {
 	if (!reply || typeof reply !== 'object') return false;
-	const { error, errors, errorCode } = reply as Record<string, unknown>;
-	return Boolean(
-		error || errorCode || (Array.isArray(errors) ? errors.length : errors),
-	);
+	const { error, errors, errorCode } = reply as Record<string, Reply>;
+	// A list or a map of errors can come back empty.
+	return Boolean(error || errorCode || Object.keys(Object(errors)).length);
 }
 
 function reason(status: number) {
@@ -90,9 +95,8 @@ function reason(status: number) {
 export async function send(
 	key: string,
 	id: keyof typeof routes,
-	// The operation's own input schema has already checked these values.
-	args: Record<string, unknown>,
-): Promise<unknown> {
+	args: Args,
+): Promise<Reply> {
 	const route: Route = routes[id];
 	const rest = { ...args };
 	if (route.copyId) rest[route.copyId] = rest.id;
@@ -101,7 +105,6 @@ export async function send(
 		delete rest[name];
 		return encodeURIComponent(value);
 	});
-	Object.assign(rest, route.fixed);
 	const url = new URL(BASE_URL + path);
 	for (const name of route.query) {
 		const value = rest[name];

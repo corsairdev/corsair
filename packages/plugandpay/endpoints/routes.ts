@@ -9,9 +9,7 @@ export type Route = {
 	bodyId?: string;
 	/** Body field that repeats the path's ID. */
 	copyId?: string;
-	/** Values this operation always sends. */
-	fixed?: Readonly<Record<string, unknown>>;
-	/** The vendor documents an empty reply for this call. */
+	/** The vendor documents no data in the reply to this change. */
 	empty?: boolean;
 };
 
@@ -639,7 +637,6 @@ export const routes = {
 		description:
 			"Get the rule that changes a checkout's price over time. Answers 404 when your shop doesn't have dynamic pricing.",
 		query: [],
-		empty: true,
 	},
 	'checkoutPrices.deleteStrategy': {
 		method: 'DELETE',

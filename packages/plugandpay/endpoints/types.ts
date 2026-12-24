@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Values Plug&Pay's reference shows without a shape, or whose shape the customer decides.
+// Nothing stricter than unknown would be true for them.
+const open = z.unknown();
 const identifier = z.union([z.string().min(1), z.number().int()]);
 // One path segment: refuse only what could change the route.
 const segment = z
@@ -13,7 +16,6 @@ const value = z.union([z.string(), z.number()]);
 const numeric = z.union([z.number(), z.string()]);
 const text = z.union([z.string(), z.number(), z.boolean()]);
 
-// Fields typed `unknown` hold data whose shape Plug&Pay or its customer decides, so nothing stricter would be true.
 const Stock = z.looseObject({
 	is_enabled: z.boolean().nullish(),
 	value: numeric.nullish(),
@@ -44,20 +46,20 @@ const CheckoutSummary = z.looseObject({
 	name: z.string().nullish(),
 	pixel: z.string().nullish(),
 	preview_url: z.string().nullish(),
-	pricing_strategy: z.record(z.string(), z.unknown()).nullish(),
-	pwyw: z.record(z.string(), z.unknown()).nullish(),
+	pricing_strategy: z.record(z.string(), open).nullish(),
+	pwyw: z.record(z.string(), open).nullish(),
 	redirects_to_other_page: z.boolean().nullish(),
 	return_url: z.string().nullish(),
-	shop: z.record(z.string(), z.unknown()).nullish(),
+	shop: z.record(z.string(), open).nullish(),
 	slug: z.string().nullish(),
 	split_test_id: value.nullish(),
-	timed_content: z.record(z.string(), z.unknown()).nullish(),
+	timed_content: z.record(z.string(), open).nullish(),
 	updated_at: z.string().nullish(),
 	url: z.string().nullish(),
-	usps: z.record(z.string(), z.unknown()).nullish(),
-	value_stack: z.record(z.string(), z.unknown()).nullish(),
-	video: z.record(z.string(), z.unknown()).nullish(),
-	warranty: z.record(z.string(), z.unknown()).nullish(),
+	usps: z.record(z.string(), open).nullish(),
+	value_stack: z.record(z.string(), open).nullish(),
+	video: z.record(z.string(), open).nullish(),
+	warranty: z.record(z.string(), open).nullish(),
 	webhooks: z.string().nullish(),
 });
 const Custom_field_type = z.string();
@@ -77,7 +79,7 @@ const Upload = z.looseObject({
 	id: value.nullish(),
 	filetype: z.string().nullish(),
 	height: numeric.nullish(),
-	meta: z.record(z.string(), z.unknown()).nullish(),
+	meta: z.record(z.string(), open).nullish(),
 	name: z.string().nullish(),
 	size: numeric.nullish(),
 	type: z.string().nullish(),
@@ -90,7 +92,7 @@ const Order_bump = z.looseObject({
 	checkout_id: value.nullish(),
 	checkout_name: z.string().nullish(),
 	description: z.string().nullish(),
-	image: z.record(z.string(), z.unknown()).nullish(),
+	image: z.record(z.string(), open).nullish(),
 	is_popup_reminder: z.boolean().nullish(),
 	is_valid: z.boolean().nullish(),
 	position: numeric.nullish(),
@@ -174,7 +176,7 @@ const Meta = z.looseObject({
 	current_page: numeric.nullish(),
 	from: numeric.nullish(),
 	last_page: numeric.nullish(),
-	links: z.array(z.record(z.string(), z.unknown())).nullish(),
+	links: z.array(z.record(z.string(), open)).nullish(),
 	path: z.string().nullish(),
 	per_page: numeric.nullish(),
 	to: numeric.nullish(),
@@ -279,7 +281,7 @@ const Commission = z.looseObject({
 const Event = z.looseObject({
 	id: value.nullish(),
 	created_at: z.string().nullish(),
-	data: z.record(z.string(), z.unknown()).nullish(),
+	data: z.record(z.string(), open).nullish(),
 	label: z.string().nullish(),
 	type: z.string().nullish(),
 });
@@ -458,7 +460,7 @@ const Order = z.looseObject({
 	is_hidden: z.boolean().nullish(),
 	is_pay_what_you_want: z.boolean().nullish(),
 	is_tax_included: z.boolean().nullish(),
-	meta: z.record(z.string(), z.unknown()).nullish(),
+	meta: z.record(z.string(), open).nullish(),
 	mode: Mode.nullish(),
 	pricing_strategy_type: z.string().nullish(),
 	proration: z.string().nullish(),
@@ -542,7 +544,7 @@ const Promotion = z.looseObject({
 	type: Promotion_type.nullish(),
 	updated_at: z.string().nullish(),
 	usage: numeric.nullish(),
-	value: z.union([numeric, z.record(z.string(), z.unknown())]).nullish(),
+	value: z.union([numeric, z.record(z.string(), open)]).nullish(),
 });
 const Payment_options = z.looseObject({
 	customer_id: value.nullish(),
@@ -622,13 +624,13 @@ const Subscription = z.looseObject({
 					.array(
 						z.looseObject({
 							key: z.string().nullish(),
-							old: z.unknown().nullish(),
-							new: z.unknown().nullish(),
+							old: open.nullish(),
+							new: open.nullish(),
 						}),
 					)
 					.nullish(),
 				created_at: z.string().nullish(),
-				meta: z.record(z.string(), z.unknown()).nullish(),
+				meta: z.record(z.string(), open).nullish(),
 				scheduled_at: z.string().nullish(),
 				user: z
 					.looseObject({ id: value.nullish(), name: z.string().nullish() })
@@ -680,7 +682,7 @@ const Checkout = z.looseObject({
 			url: z.string().nullish(),
 		})
 		.nullish(),
-	countdown: z.union([Countdown, z.array(z.unknown())]).nullish(),
+	countdown: z.union([Countdown, z.array(open)]).nullish(),
 	created_at: z.string().nullish(),
 	deleted_at: z.string().nullish(),
 	has_redirects_to_page: z.boolean().nullish(),
@@ -690,29 +692,29 @@ const Checkout = z.looseObject({
 	is_pwyw: z.boolean().nullish(),
 	media: z
 		.looseObject({
-			featured_image: z.unknown().nullish(),
-			image_banner: z.unknown().nullish(),
-			logo: z.unknown().nullish(),
-			media_usages: z.unknown().nullish(),
-			secondary_image: z.unknown().nullish(),
+			featured_image: open.nullish(),
+			image_banner: open.nullish(),
+			logo: open.nullish(),
+			media_usages: open.nullish(),
+			secondary_image: open.nullish(),
 		})
 		.nullish(),
 	name: z.string().nullish(),
 	order_bumps: z.array(Order_bump).nullish(),
 	payment_button_settings: z
 		.looseObject({
-			microcopies: z.array(z.record(z.string(), z.unknown())).nullish(),
+			microcopies: z.array(z.record(z.string(), open)).nullish(),
 			microcopy_style: z.string().nullish(),
 			use_microcopy: z.boolean().nullish(),
 		})
 		.nullish(),
 	pixel: z.string().nullish(),
-	popups: z.array(z.record(z.string(), z.unknown())).nullish(),
+	popups: z.array(z.record(z.string(), open)).nullish(),
 	preview_url: z.string().nullish(),
 	pricing: Checkout_pricingSummary.nullish(),
-	pricing_strategy: z.record(z.string(), z.unknown()).nullish(),
+	pricing_strategy: z.record(z.string(), open).nullish(),
 	product: ProductSummary.nullish(),
-	pwyw: z.record(z.string(), z.unknown()).nullish(),
+	pwyw: z.record(z.string(), open).nullish(),
 	redirects_to_other_page: z.boolean().nullish(),
 	return_url: z.string().nullish(),
 	settings: z
@@ -721,7 +723,7 @@ const Checkout = z.looseObject({
 			max_quantity: numeric.nullish(),
 		})
 		.nullish(),
-	shop: z.record(z.string(), z.unknown()).nullish(),
+	shop: z.record(z.string(), open).nullish(),
 	slug: z.string().nullish(),
 	split_test_id: value.nullish(),
 	statistics: z
@@ -738,7 +740,7 @@ const Checkout = z.looseObject({
 	template: z
 		.looseObject({
 			id: value.nullish(),
-			blocks: z.unknown().nullish(),
+			blocks: open.nullish(),
 			default_primary_color: z.string().nullish(),
 			default_secondary_color: z.string().nullish(),
 			description: z.string().nullish(),
@@ -747,15 +749,15 @@ const Checkout = z.looseObject({
 			type: z.string().nullish(),
 		})
 		.nullish(),
-	testimonials: z.array(z.record(z.string(), z.unknown())).nullish(),
-	timed_content: z.record(z.string(), z.unknown()).nullish(),
+	testimonials: z.array(z.record(z.string(), open)).nullish(),
+	timed_content: z.record(z.string(), open).nullish(),
 	updated_at: z.string().nullish(),
 	upsells: z.array(Upsell_base).nullish(),
 	url: z.string().nullish(),
-	usps: z.record(z.string(), z.unknown()).nullish(),
-	value_stack: z.record(z.string(), z.unknown()).nullish(),
-	video: z.record(z.string(), z.unknown()).nullish(),
-	warranty: z.record(z.string(), z.unknown()).nullish(),
+	usps: z.record(z.string(), open).nullish(),
+	value_stack: z.record(z.string(), open).nullish(),
+	video: z.record(z.string(), open).nullish(),
+	warranty: z.record(z.string(), open).nullish(),
 	webhooks: z.string().nullish(),
 	theme: z
 		.looseObject({
@@ -1033,7 +1035,7 @@ export const plugandpayEndpointInputSchemas = {
 							.strictObject({
 								is_editable: z.boolean().optional(),
 								label: z.string().optional(),
-								rates: z.array(z.record(z.string(), z.unknown())).optional(),
+								rates: z.array(z.record(z.string(), open)).optional(),
 							})
 							.optional(),
 					})
@@ -1210,7 +1212,7 @@ export const plugandpayEndpointInputSchemas = {
 							.strictObject({
 								is_editable: z.boolean().optional(),
 								label: z.string().optional(),
-								rates: z.array(z.record(z.string(), z.unknown())).optional(),
+								rates: z.array(z.record(z.string(), open)).optional(),
 							})
 							.optional(),
 					})
@@ -2466,9 +2468,47 @@ export const plugandpayEndpointInputSchemas = {
 		mode: z.enum(['test', 'live']).optional(),
 		billing: z
 			.strictObject({
-				address: z.unknown(),
-				contact: z.unknown(),
-				schedule: z.unknown(),
+				address: z.strictObject({
+					city: z.string().optional(),
+					country: z
+						.string()
+						.describe('ISO 3166-1 Alpha-2 (with regex: `[A-Z]{2}`)'),
+					street: z.string().optional(),
+					housenumber: z.string().optional(),
+					zipcode: z.string().optional(),
+				}),
+				contact: z.strictObject({
+					company: z.string().optional(),
+					email: z.string(),
+					firstname: z.string(),
+					lastname: z.string(),
+					tax_exempt: z
+						.enum(['reverse', 'none', 'unknown'])
+						.describe('With reverse, all prices must be sent without tax.')
+						.optional(),
+					telephone: z.string().optional(),
+					vat_id_number: z
+						.string()
+						.describe(
+							'A tax identification number or VAT identification number.',
+						)
+						.optional(),
+				}),
+				payment_options: z
+					.strictObject({
+						customer_id: identifier.optional(),
+						iban: z.string().optional(),
+						mandate_id: identifier.optional(),
+						name: z.string().optional(),
+						type: z.enum(['manual', 'mail', 'mandate']).optional(),
+					})
+					.optional(),
+				schedule: z.strictObject({
+					interval: z.enum(['monthly', 'yearly', 'quarterly']),
+					next_at: z.string().nullable(),
+					remaining: z.number().nullable().optional(),
+					termination_at: z.string().nullable().optional(),
+				}),
 			})
 			.optional(),
 		cancellation_reason: z
@@ -2986,7 +3026,7 @@ export const plugandpayEndpointInputSchemas = {
 							.strictObject({
 								is_editable: z.boolean().optional(),
 								label: z.string().optional(),
-								rates: z.array(z.record(z.string(), z.unknown())).optional(),
+								rates: z.array(z.record(z.string(), open)).optional(),
 							})
 							.optional(),
 					})
@@ -3160,7 +3200,7 @@ export const plugandpayEndpointInputSchemas = {
 							.strictObject({
 								is_editable: z.boolean().optional(),
 								label: z.string().optional(),
-								rates: z.array(z.record(z.string(), z.unknown())).optional(),
+								rates: z.array(z.record(z.string(), open)).optional(),
 							})
 							.optional(),
 					})
@@ -3555,7 +3595,10 @@ export const plugandpayEndpointInputSchemas = {
 		description: z.string().optional(),
 		product_id: identifier.optional(),
 		title: z.string().optional(),
-		image_id: z.unknown().optional(),
+		image_id: identifier
+			.nullable()
+			.describe('ID of an uploaded image')
+			.optional(),
 	}),
 	'checkoutContent.listMediaRelationTypes': z.strictObject({ id: segment }),
 } as const;
@@ -3593,7 +3636,7 @@ export const plugandpayEndpointOutputSchemas = {
 	'orders.delete': z.null(),
 	'orders.getPayment': z.looseObject({ data: Payment }),
 	'orders.setPaymentStatus': z.looseObject({ data: Payment.nullish() }),
-	'orders.refund': z.unknown().nullable(),
+	'orders.refund': open.nullable(),
 	'orders.listComments': z.looseObject({ data: z.array(Comment) }),
 	'orders.addComment': z.looseObject({ data: Comment.nullish() }),
 	'rules.create': z.looseObject({
@@ -3767,7 +3810,7 @@ export const plugandpayEndpointOutputSchemas = {
 	'subscriptions.delete': z.null(),
 	'subscriptions.cancel': z.looseObject({ data: Subscription.nullish() }),
 	'subscriptions.resume': z.looseObject({ data: Subscription.nullish() }),
-	'subscriptions.moveBillingDate': z.unknown().nullable(),
+	'subscriptions.moveBillingDate': open.nullable(),
 	'subscriptions.listComments': z.looseObject({ data: z.array(Comment) }),
 	'subscriptions.addComment': z.looseObject({ data: Comment.nullish() }),
 	'taxRates.list': z.looseObject({ data: z.array(Tax_rate) }),
@@ -3780,7 +3823,7 @@ export const plugandpayEndpointOutputSchemas = {
 	'checkouts.create': z.looseObject({ data: Checkout.nullish() }),
 	'checkouts.get': z.looseObject({ data: Checkout }),
 	'checkouts.update': z.looseObject({ data: Checkout.nullish() }),
-	'checkouts.delete': z.unknown().nullable(),
+	'checkouts.delete': open.nullable(),
 	'checkoutPrices.list': z.looseObject({
 		data: z.array(Price),
 		links: Links.nullish(),
@@ -3788,7 +3831,7 @@ export const plugandpayEndpointOutputSchemas = {
 	}),
 	'checkoutPrices.create': z.looseObject({ data: Price.nullish() }),
 	'checkouts.copy': z.looseObject({ data: Checkout.nullish() }),
-	'checkouts.restore': z.unknown().nullable(),
+	'checkouts.restore': open.nullable(),
 	'checkoutPrices.get': z.looseObject({ data: Price }),
 	'checkoutPrices.update': z.looseObject({ data: Price.nullish() }),
 	'checkoutPrices.delete': z.null(),
@@ -3806,12 +3849,12 @@ export const plugandpayEndpointOutputSchemas = {
 		data: Value_stack.nullish(),
 	}),
 	'checkoutContent.listMedia': z.looseObject({
-		data: z.array(z.record(z.string(), z.unknown())),
+		data: z.array(z.record(z.string(), open)),
 	}),
-	'checkoutContent.linkMedia': z.unknown().nullable(),
+	'checkoutContent.linkMedia': open.nullable(),
 	'checkoutContent.unlinkMedia': z.null(),
-	'checkoutContent.setPaymentButtonText': z.unknown().nullable(),
-	'checkoutPrices.getStrategy': z.unknown().nullable(),
+	'checkoutContent.setPaymentButtonText': open.nullable(),
+	'checkoutPrices.getStrategy': z.looseObject({ data: open.optional() }),
 	'checkoutPrices.deleteStrategy': z.null(),
 	'checkoutContent.applyTheme': z.looseObject({
 		message: z.string().nullish(),
@@ -3853,13 +3896,13 @@ export const plugandpayEndpointOutputSchemas = {
 			z.looseObject({
 				id: value.nullish(),
 				created_at: z.string().nullish(),
-				embed_url: z.unknown().nullish(),
-				external_id: z.unknown().nullish(),
-				min_playback_time: z.unknown().nullish(),
-				platform: z.unknown().nullish(),
-				thumbnail_path: z.unknown().nullish(),
+				embed_url: open.nullish(),
+				external_id: open.nullish(),
+				min_playback_time: open.nullish(),
+				platform: open.nullish(),
+				thumbnail_path: open.nullish(),
 				updated_at: z.string().nullish(),
-				video_id: z.unknown().nullish(),
+				video_id: open.nullish(),
 				video_url: z.string().nullish(),
 			}),
 		),
@@ -3869,13 +3912,13 @@ export const plugandpayEndpointOutputSchemas = {
 			.looseObject({
 				id: value.nullish(),
 				created_at: z.string().nullish(),
-				embed_url: z.unknown().nullish(),
-				external_id: z.unknown().nullish(),
-				min_playback_time: z.unknown().nullish(),
-				platform: z.unknown().nullish(),
-				thumbnail_path: z.unknown().nullish(),
+				embed_url: open.nullish(),
+				external_id: open.nullish(),
+				min_playback_time: open.nullish(),
+				platform: open.nullish(),
+				thumbnail_path: open.nullish(),
 				updated_at: z.string().nullish(),
-				video_id: z.unknown().nullish(),
+				video_id: open.nullish(),
 				video_url: z.string().nullish(),
 			})
 			.nullish(),
@@ -3915,8 +3958,8 @@ export const plugandpayEndpointOutputSchemas = {
 				id: value.nullish(),
 				name: z.string().nullish(),
 				text: z.string().nullish(),
-				upload: z.record(z.string(), z.unknown()).nullish(),
-				media: z.record(z.string(), z.unknown()).nullish(),
+				upload: z.record(z.string(), open).nullish(),
+				media: z.record(z.string(), open).nullish(),
 				is_featured: z.boolean().nullish(),
 			}),
 		),
@@ -3925,8 +3968,8 @@ export const plugandpayEndpointOutputSchemas = {
 		id: value.nullish(),
 		name: z.string().nullish(),
 		text: z.string().nullish(),
-		upload: z.unknown().nullish(),
-		media: z.unknown().nullish(),
+		upload: open.nullish(),
+		media: open.nullish(),
 		is_featured: z.boolean().nullish(),
 	}),
 	'orderBumps.list': z.looseObject({
@@ -3937,7 +3980,7 @@ export const plugandpayEndpointOutputSchemas = {
 				checkout_name: z.string().nullish(),
 				border_color: z.string().nullish(),
 				description: z.string().nullish(),
-				image: z.unknown().nullish(),
+				image: open.nullish(),
 				is_popup_reminder: z.boolean().nullish(),
 				product_id: value.nullish(),
 				product_title: z.string().nullish(),
@@ -3953,7 +3996,7 @@ export const plugandpayEndpointOutputSchemas = {
 				checkout_name: z.string().nullish(),
 				border_color: z.string().nullish(),
 				description: z.string().nullish(),
-				image: z.unknown().nullish(),
+				image: open.nullish(),
 				is_popup_reminder: z.boolean().nullish(),
 				product_id: value.nullish(),
 				product_title: z.string().nullish(),
@@ -3969,7 +4012,7 @@ export const plugandpayEndpointOutputSchemas = {
 				checkout_name: z.string().nullish(),
 				border_color: z.string().nullish(),
 				description: z.string().nullish(),
-				image: z.unknown().nullish(),
+				image: open.nullish(),
 				is_popup_reminder: z.boolean().nullish(),
 				product_id: value.nullish(),
 				product_title: z.string().nullish(),
@@ -3977,5 +4020,5 @@ export const plugandpayEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'checkoutContent.listMediaRelationTypes': z.unknown(),
+	'checkoutContent.listMediaRelationTypes': open,
 } as const;
