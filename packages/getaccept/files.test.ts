@@ -170,3 +170,12 @@ it('returns the text of a template as it was written', async () => {
 	});
 	expect(JSON.parse(String(spy.mock.calls[1]![1]?.body))).toEqual({ code });
 });
+
+it('asks for the job of an uploaded video', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json({ status: 1, id: 'pvmhqx9n', video_id: 'pvmhqx9n' }),
+	);
+	await expect(endpoints.videos.upload(ctx, { file })).rejects.toThrow(
+		'Invalid or empty GetAccept videos.upload response',
+	);
+});
