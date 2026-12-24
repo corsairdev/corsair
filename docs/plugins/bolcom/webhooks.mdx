@@ -1,0 +1,526 @@
+---
+title: "bol Retailer API webhooks"
+sidebarTitle: "Webhooks"
+description: "bol Retailer API incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The bol Retailer API plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/bolcom/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `orders`
+  - `cancellationRequested` (`orders.cancellationRequested`)
+  - `created` (`orders.created`)
+- `processes`
+  - `failed` (`processes.failed`)
+  - `succeeded` (`processes.succeeded`)
+  - `timedOut` (`processes.timedOut`)
+- `shipments`
+  - `transportUpdated` (`shipments.transportUpdated`)
+- `subscriptions`
+  - `test` (`subscriptions.test`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Orders
+
+### Cancellation Requested
+
+`orders.cancellationRequested`
+
+bol ORDER.ORDER_ITEM_CANCELLATION_REQUEST with retailer ID, resource ID and timestamp.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retailerId` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  resource: string,
+  type: string,
+  resourceId: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  retailerId: number | string,
+  timestamp: string,
+  event: {
+    resource: string,
+    type: string,
+    resourceId: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bolcom({
+    webhookHooks: {
+        orders: {
+            cancellationRequested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`orders.created`
+
+bol ORDER.ORDER_CREATED with retailer ID, resource ID and timestamp.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retailerId` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  resource: string,
+  type: string,
+  resourceId: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  retailerId: number | string,
+  timestamp: string,
+  event: {
+    resource: string,
+    type: string,
+    resourceId: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bolcom({
+    webhookHooks: {
+        orders: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Processes
+
+### Failed
+
+`processes.failed`
+
+bol PROCESS_STATUS.FAILURE with retailer ID, resource ID and timestamp.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retailerId` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  resource: string,
+  type: string,
+  resourceId: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  retailerId: number | string,
+  timestamp: string,
+  event: {
+    resource: string,
+    type: string,
+    resourceId: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bolcom({
+    webhookHooks: {
+        processes: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Succeeded
+
+`processes.succeeded`
+
+bol PROCESS_STATUS.SUCCESS with retailer ID, resource ID and timestamp.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retailerId` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  resource: string,
+  type: string,
+  resourceId: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  retailerId: number | string,
+  timestamp: string,
+  event: {
+    resource: string,
+    type: string,
+    resourceId: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bolcom({
+    webhookHooks: {
+        processes: {
+            succeeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Timed Out
+
+`processes.timedOut`
+
+bol PROCESS_STATUS.TIMEOUT with retailer ID, resource ID and timestamp.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retailerId` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  resource: string,
+  type: string,
+  resourceId: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  retailerId: number | string,
+  timestamp: string,
+  event: {
+    resource: string,
+    type: string,
+    resourceId: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bolcom({
+    webhookHooks: {
+        processes: {
+            timedOut: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Shipments
+
+### Transport Updated
+
+`shipments.transportUpdated`
+
+bol SHIPMENT.UPDATE_TRANSPORT_EVENT with retailer ID, resource ID and timestamp.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retailerId` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  resource: string,
+  type: string,
+  resourceId: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  retailerId: number | string,
+  timestamp: string,
+  event: {
+    resource: string,
+    type: string,
+    resourceId: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bolcom({
+    webhookHooks: {
+        shipments: {
+            transportUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriptions
+
+### Test
+
+`subscriptions.test`
+
+bol TEST.NEW with retailer ID, resource ID and timestamp.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retailerId` | `number \| string` | Yes | — |
+| `timestamp` | `string` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  resource: string,
+  type: string,
+  resourceId: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  retailerId: number | string,
+  timestamp: string,
+  event: {
+    resource: string,
+    type: string,
+    resourceId: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bolcom({
+    webhookHooks: {
+        subscriptions: {
+            test: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
