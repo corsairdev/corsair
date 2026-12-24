@@ -166,6 +166,7 @@ describe('webhook setup', () => {
 	function store(pages: object[][]) {
 		const made: { event: string; secret: string }[] = [];
 		const removed: string[] = [];
+		const changed: object[] = [];
 		mock().mockImplementation(async (input, init) => {
 			const url = new URL(String(input));
 			if (init?.method === 'GET')
@@ -178,10 +179,12 @@ describe('webhook setup', () => {
 				removed.push(url.searchParams.get('url') ?? '');
 				return Response.json(accepted, { status: 202 });
 			}
-			made.push(JSON.parse(String(init?.body)));
+			const sent = JSON.parse(String(init?.body));
+			if (init?.method === 'PUT') changed.push(sent);
+			else made.push(sent);
 			return Response.json({ ...accepted, data: { id: 1 } });
 		});
-		return { made, removed };
+		return { made, removed, changed };
 	}
 	const request = { target, secret: 's3cret', resource: '' };
 
@@ -199,30 +202,27 @@ describe('webhook setup', () => {
 		});
 		expect(removed).toEqual([]);
 	});
-	it('makes the whole set again with a new secret, wherever the old one is listed', async () => {
-		const { made, removed } = store([
-			rows(['order.created'], 'https://a.example'),
-			rows(all),
+	it('keeps what works, gives it the new secret and adds what is missing', async () => {
+		const { made, removed, changed } = store([
+			[
+				...rows(['order.created'], 'https://a.example'),
+				...rows(all.slice(0, 30)),
+			],
+			rows(all.slice(30, -1)),
 		]);
 		await subscribe(ctx, {
 			...request,
 			secret: 'changed',
 			current: { vendorId: target },
 		});
-		expect(removed).toEqual([target]);
-		expect(made).toHaveLength(all.length);
-		expect(new Set(made.map((m) => m.secret))).toEqual(new Set(['changed']));
-	});
-	it('starts over after a failed try and removes only its own address', async () => {
-		const { made, removed } = store([
-			[
-				...rows(all.slice(0, 3)),
-				...rows(['order.created'], 'https://a.example'),
-			],
-		]);
-		await subscribe(ctx, request);
-		expect(removed).toEqual([target]);
-		expect(made).toHaveLength(all.length);
+		expect(removed).toEqual([]);
+		expect(changed).toHaveLength(all.length - 1);
+		expect(changed[0]).toEqual({
+			url: target,
+			security_strategy: 'signature',
+			secret: 'changed',
+		});
+		expect(made.map((m) => m.event)).toEqual(all.slice(-1));
 	});
 	it('says which scope is missing', async () => {
 		mock().mockResolvedValueOnce(Response.json({}, { status: 403 }));

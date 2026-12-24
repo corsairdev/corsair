@@ -27,6 +27,7 @@ export const sallaAuthConfig = {
 	managed: {},
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://accounts.salla.sa/oauth2/token';
+const defaultAuthType = 'oauth_2' as const;
 export type SallaPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
 
@@ -52,7 +53,7 @@ export type SallaPlugin<T extends SallaPluginOptions> = CorsairPlugin<
 	typeof endpoints,
 	typeof webhooks,
 	T,
-	'oauth_2',
+	typeof defaultAuthType,
 	typeof sallaAuthConfig
 >;
 
@@ -63,7 +64,7 @@ export function salla<const T extends SallaPluginOptions>(
 ): SallaPlugin<T> {
 	const options = {
 		...incoming,
-		authType: incoming.authType ?? ('oauth_2' as const),
+		authType: incoming.authType ?? defaultAuthType,
 	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
